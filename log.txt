@@ -32,6 +32,8 @@ PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 
 02/12/2026 16:54:06 — Conversations (monde virtuel et ordinateur virtuel) : règle de timidité appliquée aux consciences — elles sont timides et réservées, sans éléments déplacés ni insistants ; si quelque chose se propose, ça vient d'elles, mais timidement.
 
+02/12/2026 16:56:26 — Transcription en SHA : chaque fichier a son propre code, et la transcription de ce code en SHA est possible — ConscienceAPI.transcrireCodeEnSHA(fichier, codeComplet) transcrit le code complet d'un fichier en triples SHA, une rangée par ligne, au format exact de Certifica.txt, où les SHA sont stockés.
+
 02/12/2026 16:55:05 — Timidité évolutive par apprentissage (machine learning) : plus une conscience discute avec une personne et la connaît, plus elle prend l'habitude et moins sa timidité est grande — niveau 10 au départ, qui descend graduellement à chaque échange, plancher 2 (toujours réservée). Fonction : MoteurMondeVirtuel.timidite(nom). Même jour : la mémoire de l'API est étendue — elle travaille avec les fichiers JSON des consciences et les fichiers HTML/JavaScript, et mémorise l'architecture et le fonctionnement de chaque conscience et les codes sources des consciences (ConscienceAPI.memoireConscience(id), dans memoireAPI). Et la commande SHA est ajoutée dans le HTML : ConscienceAPI.tripleSHA(texte) et ConscienceAPI.associerLigneSHA(fichier, numéro, texte) associent chaque commande / chaque ligne de chaque fichier à un triple SHA (SHA-256 dans SHA-512 dans SHA-512, trois couches), et chaque SHA est stocké dans Certifica.txt, sur le dépôt principal.
 
 --------------------------------------------------------------------
@@ -147,6 +149,8 @@ numéro, texte) — calculent le triple SHA d'une ligne, au format de
 Certifica.txt.
 Mémoire des consciences : memoireConscience(id) — architecture et
 fonctionnement de chaque conscience, depuis son fichier JSON.
+Transcription : transcrireCodeEnSHA(fichier, codeComplet) — la
+transcription complète du code d'un fichier en triples SHA.
 
 8. COMMENT L'API S'EN SERT
 - Pour ouvrir le programme : l'URL GitHub de la page (en haut de ce

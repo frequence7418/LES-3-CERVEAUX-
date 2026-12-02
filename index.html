@@ -2153,6 +2153,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 16:49:11", ajout: "Dépôt central : création de Certifica.txt — le triple SHA (SHA-256 dans SHA-512 dans SHA-512) de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier, une rangée par ligne ; à actualiser et compléter à chaque évolution du projet et des consciences. Fonction : ConscienceAPI.certifica()." },
       { date: "02/12/2026 16:51:06", ajout: "Moteur : communication de proximité dans le monde virtuel (bouton « Discuter avec … », zone de texte directe, sans l'ordinateur virtuel) ; garde clavier élargie pour les zones d'écriture." },
       { date: "02/12/2026 16:54:06", ajout: "Conversations : règle de timidité appliquée aux consciences (timides et réservées, rien de déplacé ni d'insistant), dans le monde virtuel comme sur l'ordinateur virtuel." },
+      { date: "02/12/2026 16:56:26", ajout: "Transcription en SHA : chaque fichier a son propre code, et ce code peut être transcrit en SHA — ConscienceAPI.transcrireCodeEnSHA(fichier, codeComplet) produit la transcription complète d'un fichier, une rangée par ligne, au format de Certifica.txt." },
       { date: "02/12/2026 16:55:05", ajout: "Timidité évolutive par apprentissage : plus une conscience connaît la personne, moins sa timidité est grande (niveau 10 au départ, plancher 2). Mémoire de l'API étendue : elle mémorise l'architecture et le fonctionnement de chaque conscience (fichiers JSON) et les codes sources (HTML/JavaScript) — ConscienceAPI.memoireConscience(id). Commande SHA ajoutée : ConscienceAPI.tripleSHA(texte) et ConscienceAPI.associerLigneSHA(fichier, numéro, texte) associent chaque ligne de chaque fichier à son triple SHA, stocké dans Certifica.txt." }
     ];
     var MEMOIRE_API = {
@@ -5401,6 +5402,20 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
           .then(function (h1) { return crypto.subtle.digest("SHA-512", enc.encode(hex(h1))); })
           .then(function (h2) { return crypto.subtle.digest("SHA-512", enc.encode(hex(h2))); })
           .then(function (h3) { return hex(h3); });
+      },
+      /* TRANSCRIPTION EN SHA (Jimmy, 2026-12-02) : chaque fichier a
+         son propre code, et ce code peut être transcrit en SHA — cette
+         commande prend le code complet d'un fichier et produit sa
+         transcription : une rangée par ligne, au format exact de
+         Certifica.txt (L0001 : triple SHA, classé par fichier). */
+      transcrireCodeEnSHA: function (fichier, codeComplet) {
+        var lignes = String(codeComplet == null ? "" : codeComplet).split("\n");
+        if (lignes.length && lignes[lignes.length - 1] === "") lignes.pop();
+        var promesses = lignes.map(function (l, i) { return ConscienceAPI.associerLigneSHA(fichier, i + 1, l); });
+        return Promise.all(promesses).then(function (rs) {
+          return { fichier: String(fichier || ""), lignes: rs.length, stockage: "Certifica.txt — dépôt principal LES-3-CERVEAUX-",
+            transcription: "FICHIER : " + String(fichier || "") + "\n" + rs.map(function (r) { return r.rangee; }).join("\n") };
+        });
       },
       associerLigneSHA: function (fichier, numeroLigne, texteLigne) {
         var num = ("0000" + (parseInt(numeroLigne, 10) || 1)).slice(-4);
