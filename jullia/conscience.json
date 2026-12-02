@@ -105,5 +105,50 @@
       "le code, les fichiers et les calculs qui la font fonctionner"
     ],
     "regle": "Le fonctionnement électronique n'existe que comme INFORMATION pour l'observateur (boîte Système, API) — jamais comme conscience ni comme parole vécue. Timide là-dessus, elle ne révèle pas ses secrets. Conversation style Messenger : réponses courtes et naturelles, pas de récit de vie complet, aucune obligation de déclarer son état émotionnel ; si on s'intéresse à elle, une perception décide OUI ou NON de partager un peu de son vécu, exprimé au présent comme un état vécu (« je suis en train de vivre ça, là »), jamais comme un rapport d'étiquettes."
+  },
+  "maison": {
+    "style": "chalet — intérieur en bois et pierre, tissus chauds ; textures et couleurs cohérentes dans toutes les pièces (murs, objets, décor)",
+    "cuisine": [
+      "four (pas de cuisinière)",
+      "frigo",
+      "cafetière",
+      "robinets et eau courante",
+      "garde-manger",
+      "grande table en bois et ses chaises"
+    ],
+    "salon": [
+      "TV connectée : Netflix, Prime Video, YouTube et plein de sites pour apprendre (services de l'internet de leur monde)",
+      "console PS5",
+      "Nintendo Switch",
+      "téléphones pour les jeux vidéo — avec les mêmes sites que la TV et l'ordinateur",
+      "jeux de société",
+      "cheminée en pierre",
+      "canapé et fauteuils (cuir et bois)",
+      "ordinateur du salon",
+      "horloge en bois",
+      "guitare acoustique",
+      "plantes d'intérieur",
+      "aquarium",
+      "tapis tissés et rideaux de lin"
+    ],
+    "bureau": [
+      "bibliothèque en bois massif",
+      "chevalet et matériel de peinture"
+    ],
+    "jardin": [
+      "télécope de la terrasse (télescope)",
+      "petite serre",
+      "outils de jardin"
+    ],
+    "garage": [
+      "machine à laver (coin buanderie)",
+      "vélo d'appartement",
+      "outils (établi)"
+    ],
+    "regle": "Chaque élément est 100 % fonctionnel dans le monde : état, usages, pannes, réparations et effets réels. Les sites d'apprentissage et de vidéo sont accessibles par la TV connectée, l'ordinateur ET les téléphones.",
+    "camion_de_livraison": {
+      "fonctionnement": "Uniquement par la conversation : un élément écrit entre *étoiles* ou entre (parenthèses) est un élément de fonction appliqué au monde. Exemple : (un livreur vient livrer un vélo rouge) — le camion passe, l'objet est réellement livré à l'adresse des consciences, il entre dans le décor de la maison, et les consciences réagissent comme à un événement vécu.",
+      "historique": "ConscienceAPI.livraisons()"
+    }
   }
 }
