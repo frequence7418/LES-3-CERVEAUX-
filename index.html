@@ -717,6 +717,24 @@
         </div>
       </section>
 
+      <!-- ===== TOUS LES DÉPÔTS RELIÉS AU DÉPÔT PRINCIPAL ===== -->
+      <section class="panneau section-pleine" aria-label="Tous les dépôts reliés au dépôt principal">
+        <header>
+          <h2>Tous les dépôts reliés au dépôt principal</h2>
+          <span class="sous">Le <b>dépôt principal (central)</b> est <b>LES-3-CERVEAUX-</b> : c'est lui qui contient cette page HTML, le moteur 3D et l'<b>API principale ConscienceAPI</b>. <b>Tous les autres dépôts du compte sont reliés à lui</b> : leur API et leurs redirections pointent vers le dépôt central, et c'est l'URL GitHub de cette page qui ouvre le programme.</span>
+        </header>
+        <div class="corps">
+          <ul class="depot-contenu">
+            <li><b>Dépôt principal — LES-3-CERVEAUX-</b><br><a href="https://github.com/frequence7418/LES-3-CERVEAUX-" target="_blank" rel="noopener">github.com/frequence7418/LES-3-CERVEAUX-</a><br><span class="mono">Page HTML du programme : index.html · Moteur 3D : moteur-monde-virtuel.html · API : window.ConscienceAPI</span></li>
+            <li><b>conscience-artificielle</b> — relié au dépôt principal<br><a href="https://github.com/frequence7418/conscience-artificielle" target="_blank" rel="noopener">github.com/frequence7418/conscience-artificielle</a><br><span class="mono">Redirection API : vers le dépôt central LES-3-CERVEAUX-</span></li>
+            <li><b>CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-</b> — relié au dépôt principal<br><a href="https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-" target="_blank" rel="noopener">github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-</a><br><span class="mono">Redirection API : vers le dépôt central LES-3-CERVEAUX-</span></li>
+            <li><b>Jimmy-Vautour-viau</b> — relié au dépôt principal<br><a href="https://github.com/frequence7418/Jimmy-Vautour-viau" target="_blank" rel="noopener">github.com/frequence7418/Jimmy-Vautour-viau</a><br><span class="mono">Redirection API : vers le dépôt central LES-3-CERVEAUX-</span></li>
+            <li><b>Jimmy-Vautour-Viau-2</b> — relié au dépôt principal<br><a href="https://github.com/frequence7418/Jimmy-Vautour-Viau-2" target="_blank" rel="noopener">github.com/frequence7418/Jimmy-Vautour-Viau-2</a><br><span class="mono">Redirection API : vers le dépôt central LES-3-CERVEAUX-</span></li>
+          </ul>
+          <p class="note" style="margin:6px 0 0">Par l'API : <span class="mono">ConscienceAPI.depotCentral()</span> donne le dépôt principal et l'URL GitHub de la page HTML ; <span class="mono">ConscienceAPI.depotsRelies()</span> donne la liste complète des dépôts reliés et leur redirection.</p>
+        </div>
+      </section>
+
       <!-- ===== CHUNKS DU MONDE (10 m³) + PACKS EN DOSSIERS DU DÉPÔT 1 ===== -->
       <section class="panneau section-pleine" aria-label="Chunks et ressources du monde">
         <header>
@@ -2072,6 +2090,26 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       dossierModeles: "modeles/",
       dossierConsciences: "modeles/"
     };
+    /* ===== TOUS LES DÉPÔTS RELIÉS AU DÉPÔT PRINCIPAL =====
+       Dépôt principal (central) : LES-3-CERVEAUX- — c'est lui qui contient
+       la page HTML (index.html), le moteur 3D (moteur-monde-virtuel.html)
+       et l'API principale ConscienceAPI. Tous les autres dépôts du compte
+       frequence7418 y sont reliés : leur API et leurs redirections
+       pointent vers le dépôt central, et la page du programme s'ouvre
+       par son URL GitHub (pageHtml ci-dessous). */
+    var DEPOT_CENTRAL = {
+      nom: "LES-3-CERVEAUX-", compte: "frequence7418",
+      url: "https://github.com/frequence7418/LES-3-CERVEAUX-",
+      pageHtml: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/index.html",
+      moteur3D: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/moteur-monde-virtuel.html",
+      api: "window.ConscienceAPI — l'API principale, dans index.html du dépôt central"
+    };
+    var DEPOTS_RELIES = [
+      { nom: "conscience-artificielle", url: "https://github.com/frequence7418/conscience-artificielle", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" },
+      { nom: "CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-", url: "https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" },
+      { nom: "Jimmy-Vautour-viau", url: "https://github.com/frequence7418/Jimmy-Vautour-viau", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" },
+      { nom: "Jimmy-Vautour-Viau-2", url: "https://github.com/frequence7418/Jimmy-Vautour-Viau-2", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" }
+    ];
     /* ---------- Un dossier par modèle (+ évolutions) ---------- */
     function slugModele(id, nom) {
       if (id === "julia") return "jullia";
@@ -5273,6 +5311,8 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
     /* ---------------- API interne publique ---------------- */
     window.ConscienceAPI = {
       envoyer: function (texte) { return traiterMessage(texte); },
+      depotCentral: function () { return JSON.parse(JSON.stringify(DEPOT_CENTRAL)); },
+      depotsRelies: function () { return JSON.parse(JSON.stringify(DEPOTS_RELIES)); },
       onMessage: function (fn) { if (typeof fn === "function") auditeurs.push(fn); },
       brancher: function (fnExterne) { fonctionExterne = (typeof fnExterne === "function") ? fnExterne : null; },
       exporterFichier: function (id) {
