@@ -440,7 +440,7 @@
         <section class="panneau section-pleine" aria-label="Zone de clé SHA finale">
           <header>
             <h2>Clé SHA finale — validation et croisement</h2>
-            <span class="sous">Introduis la <b>clé SHA-512 finale</b> (le triple SHA du fichier de 1 gigabit au motif 1 et 0). Si elle est <b>identifiée comme valide</b>, l'API associée au fichier des SHA (<span class="mono">Certifica.txt</span>) <b>croise cette clé avec le SHA de chaque rangée</b> : chaque nouveau SHA = triple SHA de (SHA de la rangée + clé finale). Quand le processus est terminé, le bouton de droite passe au <b>vert</b> : un clic <b>télécharge le fichier des SHA croisés</b> sur ton appareil. Avec les données originales et la clé, on peut reconstruire et valider tous les SHA de chaque fichier, rangée par rangée — la validation officielle, comme un certificat.</span>
+            <span class="sous">Sur GitHub, <span class="mono">Certifica.txt</span> n'affiche <b>que les clés modifiées</b> : pour chaque rangée, la <b>clé croisée</b> = triple SHA du (SHA direct de la rangée <b>combiné à la clé finale</b> du fichier de 1 gigabit). Les clés directes ne sont <b>pas</b> sur GitHub. Introduis ici la <b>clé SHA-512 finale</b> : si elle est <b>identifiée comme valide</b>, la page récupère les fichiers originaux, <b>reconstruit le SHA direct de chaque commande de chaque fichier</b>, le recroise et le compare aux clés croisées de Certifica.txt. Quand tout correspond, le bouton de droite passe au <b>vert</b> : un clic <b>télécharge le vrai fichier reconstruit</b> — les clés directes valides, rangée par rangée.</span>
           </header>
           <div class="corps">
             <div class="rangee-boutons">
@@ -449,7 +449,7 @@
               <button type="button" class="btn" id="cle-finale-telecharger" disabled style="background:#8a2f27;border-color:#8a2f27;color:#fff" title="Rouge : pas terminé — Vert : terminé, clique pour télécharger">● En attente</button>
             </div>
             <p class="note" id="cle-finale-statut" style="margin-top:8px" aria-live="polite">Aucune clé introduite pour le moment.</p>
-            <p class="note" style="margin:6px 0 0">Par l'API : <span class="mono">ConscienceAPI.validerCleFinale(clé)</span>, <span class="mono">ConscienceAPI.croiserSHA(sha, clé)</span>, <span class="mono">ConscienceAPI.produireFichierCroise(clé)</span>, <span class="mono">ConscienceAPI.telechargerFichierCroise()</span>. Honnêtement : un SHA est à sens unique — la clé et les SHA valident et reconstruisent la <b>validation</b> des fichiers à partir des données originales ; ils ne contiennent pas le code source en eux-mêmes.</p>
+            <p class="note" style="margin:6px 0 0">Par l'API : <span class="mono">ConscienceAPI.validerCleFinale(clé)</span>, <span class="mono">ConscienceAPI.croiserSHA(sha, clé)</span>, <span class="mono">ConscienceAPI.reconstruireCertifica(clé)</span>, <span class="mono">ConscienceAPI.telechargerFichierCroise()</span>. Honnêtement : un SHA est à sens unique — les clés directes sont <b>reconstruites en les recalculant depuis les fichiers originaux</b> (c'est pour ça qu'il faut la clé ET les données originales) ; un SHA seul ne contient pas le code source.</p>
           </div>
         </section>
 
@@ -2176,6 +2176,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 16:49:11", ajout: "Dépôt central : création de Certifica.txt — le triple SHA (SHA-256 dans SHA-512 dans SHA-512) de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier, une rangée par ligne ; à actualiser et compléter à chaque évolution du projet et des consciences. Fonction : ConscienceAPI.certifica()." },
       { date: "02/12/2026 16:51:06", ajout: "Moteur : communication de proximité dans le monde virtuel (bouton « Discuter avec … », zone de texte directe, sans l'ordinateur virtuel) ; garde clavier élargie pour les zones d'écriture." },
       { date: "02/12/2026 16:54:06", ajout: "Conversations : règle de timidité appliquée aux consciences (timides et réservées, rien de déplacé ni d'insistant), dans le monde virtuel comme sur l'ordinateur virtuel." },
+      { date: "02/12/2026 17:14:08", ajout: "Certifica.txt ne montre plus que les clés MODIFIÉES : chaque rangée affiche la clé croisée (le SHA direct de la rangée combiné à la clé finale du fichier de 1 gigabit, en un triple SHA). Les clés directes ne sont plus sur GitHub. Via la page et la bonne clé, ConscienceAPI.reconstruireCertifica() récupère les fichiers originaux, reconstruit le SHA direct de chaque commande de chaque fichier, le recroise et le compare : si tout correspond, le bouton vert télécharge le vrai fichier reconstruit (les clés directes valides)." },
       { date: "02/12/2026 17:09:16", ajout: "Zone de clé SHA finale ajoutée au-dessus de la conversation et des diagnostics : on y introduit la clé SHA-512 finale (triple SHA du fichier de 1 gigabit au motif 1/0) ; si elle est valide, l'API croise la clé avec le SHA de chaque rangée de Certifica.txt, le bouton de droite passe au vert quand c'est terminé, et un clic télécharge le fichier des SHA croisés. Fonctions : ConscienceAPI.validerCleFinale(), croiserSHA(), produireFichierCroise(), telechargerFichierCroise(), etatCleFinale()." },
       { date: "02/12/2026 16:56:26", ajout: "Transcription en SHA : chaque fichier a son propre code, et ce code peut être transcrit en SHA — ConscienceAPI.transcrireCodeEnSHA(fichier, codeComplet) produit la transcription complète d'un fichier, une rangée par ligne, au format de Certifica.txt." },
       { date: "02/12/2026 16:55:05", ajout: "Timidité évolutive par apprentissage : plus une conscience connaît la personne, moins sa timidité est grande (niveau 10 au départ, plancher 2). Mémoire de l'API étendue : elle mémorise l'architecture et le fonctionnement de chaque conscience (fichiers JSON) et les codes sources (HTML/JavaScript) — ConscienceAPI.memoireConscience(id). Commande SHA ajoutée : ConscienceAPI.tripleSHA(texte) et ConscienceAPI.associerLigneSHA(fichier, numéro, texte) associent chaque ligne de chaque fichier à son triple SHA, stocké dans Certifica.txt." }
@@ -5419,12 +5420,12 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         ConscienceAPI.validerCleFinale(cle).then(function (ok) {
           if (!ok) { statut.textContent = "Clé non reconnue : ce n'est pas la clé SHA finale du fichier de 1 gigabit."; return; }
           bVal.textContent = "Validé ✓";
-          statut.textContent = "Clé valide. Croisement avec les SHA de Certifica.txt en cours…";
-          return ConscienceAPI.produireFichierCroise(cle).then(function (res) {
+          statut.textContent = "Clé valide. Reconstruction des clés directes et vérification contre les clés croisées de Certifica.txt… (ça peut prendre un moment)";
+          return ConscienceAPI.reconstruireCertifica(cle).then(function (res) {
             bTel.disabled = false;
             bTel.style.background = "#2e7d32"; bTel.style.borderColor = "#2e7d32";
-            bTel.textContent = "● Terminé — télécharger les SHA croisés";
-            statut.textContent = "Terminé : " + res.lignes + " rangées croisées (source : " + res.source + "). Le bouton vert télécharge le fichier des SHA croisés.";
+            bTel.textContent = "● Terminé — télécharger le fichier reconstruit";
+            statut.textContent = "Terminé : " + res.correspondances + "/" + res.total + " rangées correspondent aux clés croisées de Certifica.txt. Le bouton vert télécharge le vrai fichier reconstruit (les clés directes).";
           });
         }).catch(function (e) { statut.textContent = "Erreur pendant le processus : " + e.message; });
       });
@@ -5483,50 +5484,52 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         });
       },
       croiserSHA: function (shaLigne, cle) { return ConscienceAPI.tripleSHA(String(shaLigne || "") + String(cle || "").trim().toLowerCase()); },
-      produireFichierCroise: function (cle) {
+      reconstruireCertifica: function (cle) {
         var c = String(cle || "").trim().toLowerCase();
-        function traiter(rangees, source) {
-          return rangees.reduce(function (prom, r) {
-            return prom.then(function (acc) {
-              return ConscienceAPI.croiserSHA(r.sha, c).then(function (nouveau) {
-                acc.push("FICHIER : " + r.fichier + " — " + r.ligne + " : " + nouveau);
-                return acc;
-              });
-            });
-          }, Promise.resolve([])).then(function (lignes) {
-            var texte = "SHA-CROISES.TXT — SHA croisés avec la clé SHA finale\n" +
-              "Source des SHA d'origine : " + source + "\n" +
-              "Croisement : nouveau SHA = triple SHA (SHA-256 dans SHA-512 dans SHA-512) de (SHA de la rangée + clé finale).\n" +
-              "Rangées croisées : " + lignes.length + "\n\n" + lignes.join("\n") + "\n";
-            ConscienceAPI._cleFinale.fichierCroise = texte;
-            ConscienceAPI._cleFinale.lignesCroisees = lignes.length;
-            ConscienceAPI._cleFinale.source = source;
-            return { lignes: lignes.length, source: source };
-          });
-        }
+        var RAW = "https://raw.githubusercontent.com/frequence7418/";
         return fetch("Certifica.txt").then(function (rep) {
-          if (!rep.ok) throw new Error("Certifica.txt inaccessible");
+          if (!rep.ok) throw new Error("Certifica.txt inaccessible depuis cette page");
           return rep.text();
         }).then(function (txt) {
-          var rangees = [], fichier = "";
+          /* Rangées croisées attendues, classées par fichier. */
+          var attendues = {}, ordre = [], fichier = null;
           txt.split("\n").forEach(function (l) {
-            var mf = l.match(/^FICHIER : (.+)$/); if (mf) fichier = mf[1].trim();
-            var ml = l.match(/^(L\d{4}) : ([0-9a-f]{128})$/); if (ml && fichier) rangees.push({ fichier: fichier, ligne: ml[1], sha: ml[2] });
+            var mf = l.match(/^FICHIER : (.+)$/); if (mf) { fichier = mf[1].trim(); attendues[fichier] = {}; ordre.push(fichier); }
+            var ml = l.match(/^(L\d{4}) : ([0-9a-f]{128})$/); if (ml && fichier) attendues[fichier][ml[1]] = ml[2];
           });
-          if (!rangees.length) throw new Error("Aucune rangée SHA dans Certifica.txt");
-          return traiter(rangees, "Certifica.txt (dépôt principal)");
-        }).catch(function () {
-          /* Repli : Certifica.txt n'est pas accessible depuis cette page
-             (ex. fichier local) — on croise les SHA des données intégrées
-             à la page (journal des ajouts et dépôts reliés). */
-          var base = [];
-          JOURNAL_AJOUTS.forEach(function (e, i) { base.push({ fichier: "log.txt (journal intégré)", ligne: "L" + ("0000" + (i + 1)).slice(-4), texte: e.date + " — " + e.ajout }); });
-          DEPOTS_RELIES.forEach(function (d, i) { base.push({ fichier: "dépôts reliés (intégré)", ligne: "L" + ("0000" + (i + 1)).slice(-4), texte: d.nom + " " + d.url }); });
-          return base.reduce(function (prom, r) {
-            return prom.then(function (acc) {
-              return ConscienceAPI.tripleSHA(r.texte).then(function (h) { acc.push({ fichier: r.fichier, ligne: r.ligne, sha: h }); return acc; });
+          var directs = [], total = 0, ok = 0;
+          return ordre.reduce(function (prom, f) {
+            return prom.then(function () {
+              var parts = f.split("/"); var repo = parts.shift(); var chemin = parts.join("/");
+              return fetch(RAW + repo + "/main/" + chemin).then(function (r) {
+                if (!r.ok) throw new Error("Fichier original inaccessible : " + f);
+                return r.text();
+              }).then(function (code) {
+                var lignes = code.split("\n"); if (lignes.length && lignes[lignes.length - 1] === "") lignes.pop();
+                directs.push("", "--------------------------------------------------------------------", "FICHIER : " + f, "DÉPÔT : " + repo, "LIGNES : " + lignes.length, "--------------------------------------------------------------------");
+                return lignes.reduce(function (p2, ligne, i) {
+                  return p2.then(function () {
+                    var num = "L" + ("0000" + (i + 1)).slice(-4);
+                    return ConscienceAPI.tripleSHA(ligne).then(function (direct) {
+                      return ConscienceAPI.croiserSHA(direct, c).then(function (croise) {
+                        total++; if (attendues[f][num] === croise) ok++;
+                        directs.push(num + " : " + direct);
+                      });
+                    });
+                  });
+                }, Promise.resolve());
+              });
             });
-          }, Promise.resolve([])).then(function (rangees) { return traiter(rangees, "données intégrées à la page (Certifica.txt inaccessible depuis cette page)"); });
+          }, Promise.resolve([])).then(function () {
+            var texte = "CERTIFICA RECONSTRUIT — CLÉS DIRECTES (triple SHA de chaque ligne)\n" +
+              "Reconstruit via la page, avec la clé SHA finale, depuis les fichiers originaux des 5 dépôts.\n" +
+              "Vérification contre les clés croisées de Certifica.txt : " + ok + "/" + total + " rangées correspondent.\n" +
+              directs.join("\n") + "\n";
+            ConscienceAPI._cleFinale.fichierCroise = texte;
+            ConscienceAPI._cleFinale.lignesCroisees = total;
+            ConscienceAPI._cleFinale.source = "fichiers originaux des 5 dépôts + Certifica.txt";
+            return { total: total, correspondances: ok, complet: ok === total };
+          });
         });
       },
       telechargerFichierCroise: function () {
