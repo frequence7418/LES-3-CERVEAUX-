@@ -149,6 +149,11 @@
     "camion_de_livraison": {
       "fonctionnement": "Uniquement par la conversation : un élément écrit entre *étoiles* ou entre (parenthèses) est un élément de fonction appliqué au monde. Exemple : (un livreur vient livrer un vélo rouge) — le camion passe, l'objet est réellement livré à l'adresse des consciences, il entre dans le décor de la maison, et les consciences réagissent comme à un événement vécu.",
       "historique": "ConscienceAPI.livraisons()"
+    },
+    "deplacements_avec_cible": "Un déplacement décrit dans les actions a toujours une direction précise : un accessoire ou un objet de la maison, l'autre conscience, ou un animal de compagnie. Arrivée près de la cible.",
+    "animaux_de_compagnie": {
+      "etat": "aucun pour l'instant",
+      "note": "Si un animal (chien, chat...) est livré par le camion de livraison via la conversation, il devient un compagnon de la maison et une cible de déplacement possible."
     }
   }
 }
