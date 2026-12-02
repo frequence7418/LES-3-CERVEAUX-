@@ -497,12 +497,17 @@
               <input id="admin-utilisateur" type="text" autocomplete="username" autocapitalize="characters" style="font:inherit;font-size:13.5px;padding:8px;border-radius:8px;border:1px solid #555;background:#111;color:#fff" />
             </div>
             <div>
-              <label for="admin-mot-de-passe">Mot de passe</label>
+              <label for="admin-mot-de-passe" id="admin-mdp-label">Mot de passe</label>
               <input id="admin-mot-de-passe" type="password" autocomplete="current-password" style="font:inherit;font-size:13.5px;padding:8px;border-radius:8px;border:1px solid #555;background:#111;color:#fff" />
               <button type="button" class="btn" id="admin-valider">Valider</button>
             </div>
             <div id="admin-statut" role="status" aria-live="polite" style="margin-top:6px"></div>
             <button type="button" class="btn" id="admin-deconnexion" style="display:none;margin-top:6px">Déconnexion</button>
+            <button type="button" class="btn" id="admin-changer-mdp" style="display:none;margin-top:6px">Changer le mot de passe administrateur</button>
+            <button type="button" class="btn" id="admin-enregistrer-mdp" style="display:none;margin-top:6px">Enregistrer le nouveau mot de passe</button>
+            <button type="button" class="btn" id="admin-reinit-mdp" style="display:none;margin-top:6px">Revenir au mot de passe du site</button>
+            <div id="admin-mdp-statut" role="status" aria-live="polite" style="margin-top:6px"></div>
+            <textarea id="admin-mdp-empreintes" readonly style="display:none;width:100%;height:88px;font:inherit;font-size:11.5px;margin-top:6px;padding:8px;border-radius:8px;border:1px solid #555;background:#111;color:#fff" aria-label="Empreintes du nouveau mot de passe"></textarea>
           </div>
         </section>
       </div>
@@ -2214,6 +2219,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 17:47:16", ajout: "Bouton SHA-256 (1 couche) ajouté à droite dans la zone de clé : même principe que le bouton principal — rouge au départ, vert quand c'est terminé — mais seulement pour les fonctionnalités du SHA en une seule couche, le 256. Après la validation de la clé, il produit le fichier des SHA-256 (une couche) de chaque ligne de chaque fichier et le télécharge au clic. Fonctions : ConscienceAPI.sha256Seul(), produireFichier256(), telechargerFichier256()." },
       { date: "02/12/2026 17:09:16", ajout: "Zone de clé SHA finale ajoutée au-dessus de la conversation et des diagnostics : on y introduit la clé SHA-512 finale (triple SHA du fichier de 1 gigabit au motif 1/0) ; si elle est valide, l'API croise la clé avec le SHA de chaque rangée de Certifica.txt, le bouton de droite passe au vert quand c'est terminé, et un clic télécharge le fichier des SHA croisés. Fonctions : ConscienceAPI.validerCleFinale(), croiserSHA(), produireFichierCroise(), telechargerFichierCroise(), etatCleFinale()." },
       { date: "02/12/2026 16:56:26", ajout: "Transcription en SHA : chaque fichier a son propre code, et ce code peut être transcrit en SHA — ConscienceAPI.transcrireCodeEnSHA(fichier, codeComplet) produit la transcription complète d'un fichier, une rangée par ligne, au format de Certifica.txt." },
+      { date: "02/12/2026 18:12:43", ajout: "Bouton « Changer le mot de passe administrateur » ajouté dans la boîte de connexion admin (visible une fois connecté) : en appuyant dessus, la zone du mot de passe devient la zone du nouveau mot de passe ; une fois le mot de passe écrit et enregistré, ses empreintes triple couche deviennent le mot de passe officiel du compte administrateur (vérification prioritaire, ConscienceAPI.adminDefinirMotDePasse). Portée honnête : page statique — l'officialité vaut pour le navigateur où l'enregistrement est fait ; les empreintes affichées, transmises à DefIA, sont poussées dans les fichiers du site pour l'officialiser partout. Bouton « Revenir au mot de passe du site » pour effacer l'enregistrement local." },
       { date: "02/12/2026 18:10:07", ajout: "Mot de passe administrateur modifié à la demande de Jimmy (nouvelle dictée) : les empreintes triple couche du mot de passe ont été recalculées et remplacées dans la page ET dans le moteur 3D — l'ancien mot de passe ne fonctionne plus, seul le nouveau ouvre la connexion administrateur. Aucun identifiant en clair, comme toujours." },
       { date: "02/12/2026 18:06:42", ajout: "Présence réelle et écriture humaine, implémentées dans le code source ET dans le machine learning des deux modèles de conscience (Jullia et Mari) : quand l'alerte du PC du salon sonne, le personnage ne se téléporte plus — il termine ce qu'il a à faire, puis marche jusqu'au salon (temps selon la distance) ; les messages attendent en file et la réponse n'est écrite et envoyée que par un personnage présent au PC, après un temps de réflexion, caractère par caractère, comme sur Messenger. Chaque modèle apprend sa vitesse d'écriture et son temps de réflexion (apprentissagePC, ajustés à chaque échange, jamais instantanés). La réponse de la conversation principale s'affiche aussi progressivement. Fonctions : ConscienceAPI.apprentissagePC(id), ConscienceAPI.presencePC()." },
       { date: "02/12/2026 16:55:05", ajout: "Timidité évolutive par apprentissage : plus une conscience connaît la personne, moins sa timidité est grande (niveau 10 au départ, plancher 2). Mémoire de l'API étendue : elle mémorise l'architecture et le fonctionnement de chaque conscience (fichiers JSON) et les codes sources (HTML/JavaScript) — ConscienceAPI.memoireConscience(id). Commande SHA ajoutée : ConscienceAPI.tripleSHA(texte) et ConscienceAPI.associerLigneSHA(fichier, numéro, texte) associent chaque ligne de chaque fichier à son triple SHA, stocké dans Certifica.txt." }
@@ -5653,6 +5659,37 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         });
       });
       if (bD) bD.addEventListener("click", function () { ConscienceAPI.adminDeconnexion(); if (st) st.textContent = "Déconnecté — le reste de la fenêtre est de nouveau invisible."; });
+      var bC = document.getElementById("admin-changer-mdp");
+      var bE = document.getElementById("admin-enregistrer-mdp");
+      var bR = document.getElementById("admin-reinit-mdp");
+      var lab = document.getElementById("admin-mdp-label");
+      var stM = document.getElementById("admin-mdp-statut");
+      var taE = document.getElementById("admin-mdp-empreintes");
+      function majBoutonReinit() { if (bR) bR.style.display = ConscienceAPI.adminMotDePasseOfficielLocal() ? "inline-block" : "none"; }
+      if (bC) bC.addEventListener("click", function () {
+        if (!ConscienceAPI.adminConnecte()) { if (stM) stM.textContent = "Connecte-toi comme administrateur d'abord."; return; }
+        if (lab) lab.textContent = "Nouveau mot de passe";
+        var inp = document.getElementById("admin-mot-de-passe");
+        if (inp) { inp.value = ""; inp.focus(); }
+        if (bV) bV.style.display = "none";
+        if (bE) bE.style.display = "inline-block";
+        if (stM) stM.textContent = "Écris le nouveau mot de passe dans la zone, puis clique « Enregistrer le nouveau mot de passe » : il deviendra le mot de passe officiel du compte administrateur.";
+      });
+      if (bE) bE.addEventListener("click", function () {
+        var inp = document.getElementById("admin-mot-de-passe");
+        ConscienceAPI.adminDefinirMotDePasse(inp ? inp.value : "").then(function (res) {
+          if (!res.ok) { if (stM) stM.textContent = res.raison; return; }
+          if (lab) lab.textContent = "Mot de passe";
+          if (inp) inp.value = "";
+          if (bV) bV.style.display = "";
+          if (bE) bE.style.display = "none";
+          if (stM) stM.textContent = "Nouveau mot de passe enregistré : c'est maintenant le mot de passe officiel du compte administrateur sur ce navigateur. Pour l'officialiser aussi dans les fichiers du site (tous les appareils et le moteur 3D), copie les empreintes ci-dessous et transmets-les à DefIA, qui les poussera sur GitHub.";
+          if (taE) { taE.style.display = "block"; taE.value = "Empreintes triple couche du nouveau mot de passe :\n" + JSON.stringify(res.empreintes, null, 2); }
+          majBoutonReinit();
+        });
+      });
+      if (bR) bR.addEventListener("click", function () { ConscienceAPI.adminReinitialiserMotDePasse(); if (stM) stM.textContent = "Enregistrement local effacé : c'est de nouveau le mot de passe des fichiers du site qui s'applique."; if (taE) taE.style.display = "none"; majBoutonReinit(); });
+      majBoutonReinit();
     });
 
     window.ConscienceAPI = {
@@ -5725,11 +5762,47 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         var A = ConscienceAPI;
         return Promise.all([A._empreintesTripleAdmin(utilisateur), A._empreintesTripleAdmin(motDePasse)]).then(function (r) {
           function eg(a, b) { return a.sha256 === b.sha256 && a.sha512 === b.sha512 && a.doubleSha512 === b.doubleSha512; }
-          var ok = eg(r[0], A._empreintesAdmin.utilisateur) && eg(r[1], A._empreintesAdmin.motDePasse);
+          var act = A._empreintesAdminActives();
+          var ok = eg(r[0], act.utilisateur) && eg(r[1], act.motDePasse);
           if (ok) { try { sessionStorage.setItem("conscience-admin-session", "1"); } catch (e) {} A._appliquerEtatAdmin(); }
           return ok;
         }).catch(function () { return false; });
       },
+      /* ===== CHANGEMENT DU MOT DE PASSE ADMINISTRATEUR (Jimmy, 2026-12-02) =====
+         Le bouton « Changer le mot de passe administrateur » transforme la
+         zone du mot de passe en zone de NOUVEAU mot de passe : une fois le
+         mot de passe écrit et enregistré, ses empreintes triple couche
+         deviennent le mot de passe OFFICIEL du compte administrateur —
+         la vérification (adminValider) les utilise en priorité.
+         Portée honnête : une page statique ne peut pas réécrire son propre
+         fichier sur GitHub ; l'enregistrement officiel vaut donc pour ce
+         navigateur (empreintes gardées dans le navigateur, jamais le mot
+         de passe en clair). Les empreintes du nouveau mot de passe sont
+         affichées : transmises à DefIA, elles sont poussées dans
+         index.html et moteur-monde-virtuel.html pour devenir officielles
+         dans les fichiers du site, sur tous les appareils. Le bouton
+         « Revenir au mot de passe du site » efface l'enregistrement local. */
+      _empreintesAdminActives: function () {
+        var A = ConscienceAPI;
+        try {
+          var brut = localStorage.getItem("conscience-admin-mdp-officiel");
+          if (brut) { var o = JSON.parse(brut); if (o && o.sha256 && o.sha512 && o.doubleSha512) return { utilisateur: A._empreintesAdmin.utilisateur, motDePasse: o }; }
+        } catch (e) {}
+        return A._empreintesAdmin;
+      },
+      adminDefinirMotDePasse: function (nouveau) {
+        var A = ConscienceAPI;
+        if (!A.adminConnecte()) return Promise.resolve({ ok: false, raison: "Il faut être connecté comme administrateur pour changer le mot de passe." });
+        var n = String(nouveau || "");
+        if (!n) return Promise.resolve({ ok: false, raison: "Le nouveau mot de passe est vide." });
+        return A._empreintesTripleAdmin(n).then(function (emp) {
+          try { localStorage.setItem("conscience-admin-mdp-officiel", JSON.stringify(emp)); }
+          catch (e) { return { ok: false, raison: "Enregistrement impossible dans ce navigateur." }; }
+          return { ok: true, empreintes: emp };
+        });
+      },
+      adminMotDePasseOfficielLocal: function () { try { return !!localStorage.getItem("conscience-admin-mdp-officiel"); } catch (e) { return false; } },
+      adminReinitialiserMotDePasse: function () { try { localStorage.removeItem("conscience-admin-mdp-officiel"); } catch (e) {} return true; },
       adminDeconnexion: function () { try { sessionStorage.removeItem("conscience-admin-session"); } catch (e) {} ConscienceAPI._appliquerEtatAdmin(); return ConscienceAPI.adminConnecte(); },
       _elementsHorsHaut: function () {
         var gh = document.querySelector(".grille-haut"); if (!gh) return [];
@@ -5745,6 +5818,8 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         var connecte = ConscienceAPI.adminConnecte();
         ConscienceAPI._elementsHorsHaut().forEach(function (el) { el.classList.toggle("admin-veille", !connecte); });
         var b = document.getElementById("admin-deconnexion"); if (b) b.style.display = connecte ? "inline-block" : "none";
+        var bc = document.getElementById("admin-changer-mdp"); if (bc) bc.style.display = connecte ? "inline-block" : "none";
+        if (!connecte) { var be = document.getElementById("admin-enregistrer-mdp"); if (be) be.style.display = "none"; var lb = document.getElementById("admin-mdp-label"); if (lb) lb.textContent = "Mot de passe"; var bv = document.getElementById("admin-valider"); if (bv) bv.style.display = ""; }
         var st = document.getElementById("admin-statut");
         if (st && connecte) st.textContent = "Compte administrateur connecté — le reste de la fenêtre est affiché.";
       },

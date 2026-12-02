@@ -56,6 +56,8 @@ PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 
 02/12/2026 18:10:07 — Mot de passe administrateur modifié par DefIA à la demande de Jimmy, qui a dicté le nouveau mot de passe (il correspond à son concept ; l'ancien fonctionnait mais ne lui convenait pas) : empreintes triple couche (SHA-256, SHA-512, double SHA-512) recalculées et remplacées dans index.html et dans moteur-monde-virtuel.html. L'ancien mot de passe est révoqué ; le nom d'utilisateur ne change pas. Aucun identifiant en clair dans les fichiers ni dans ce journal.
 
+02/12/2026 18:12:43 — Bouton « Changer le mot de passe administrateur » ajouté sur le site (boîte de connexion admin, visible une fois connecté), selon la mécanique demandée par Jimmy : en appuyant sur le bouton, la zone de texte du mot de passe devient la zone du nouveau mot de passe ; une fois un mot de passe écrit et enregistré, ses empreintes triple couche sont enregistrées comme mot de passe officiel du compte administrateur et la vérification (adminValider) les utilise en priorité (ConscienceAPI.adminDefinirMotDePasse, adminMotDePasseOfficielLocal, adminReinitialiserMotDePasse). Portée honnête inscrite dans le code : une page statique ne peut pas réécrire son fichier sur GitHub — l'officialité vaut pour le navigateur où l'enregistrement est fait ; les empreintes affichées peuvent être transmises à DefIA pour être poussées dans index.html et moteur-monde-virtuel.html et devenir officielles dans les fichiers du site. Bouton « Revenir au mot de passe du site » pour effacer l'enregistrement local.
+
 PARTIE 2 — FONCTION MÉMOIRE POUR L'API
 (C'est la mémoire de l'API du site, ConscienceAPI : ce texte explique
 le site au complet, toutes ses fonctions, pour que l'API comprenne
