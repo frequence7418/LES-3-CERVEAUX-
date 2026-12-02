@@ -192,6 +192,25 @@ body.moteur-autonome #admin-connexion{position:fixed;right:12px;top:64px;z-index
 #admin-elements button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px solid #33413a;background:#1e2620;color:#e6ece7;padding:7px 12px;margin:4px 6px 0 0;min-height:38px}
 body.moteur-autonome #admin-elements{position:fixed;left:12px;right:336px;bottom:12px;z-index:45}
 @media (max-width:700px){body.moteur-autonome #admin-elements{right:12px;bottom:auto;top:auto;position:fixed;left:12px;max-height:38vh;overflow:auto}body.moteur-autonome #admin-connexion{top:auto;bottom:12px}}
+/* ---------- Communication de proximité (Jimmy, 2026-12-02) ----------
+   Bouton en BAS À DROITE, À L'INTÉRIEUR de la fenêtre du moteur : il
+   n'apparaît QUE quand le joueur est proche d'un personnage. Un clic
+   ouvre le panneau de dialogue juste au-dessus : zone de texte pour
+   écrire DIRECTEMENT au personnage, sur place, dans le monde virtuel —
+   sans passer par l'ordinateur virtuel. */
+#moteur-btn-discuter{position:absolute;right:12px;bottom:12px;z-index:32;display:none;max-width:70%;border-radius:10px;border:1.5px solid rgba(238,212,136,.55);background:rgba(20,14,8,.85);color:#ffe9b8;font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:12px 16px;min-height:48px;touch-action:none}
+#moteur-btn-discuter:hover{background:rgba(46,32,14,.92)}
+#moteur-dialogue{position:absolute;right:12px;bottom:72px;z-index:33;display:none;width:min(430px,calc(100% - 24px));max-height:62%;flex-direction:column;border-radius:12px;border:1.5px solid rgba(238,212,136,.55);background:rgba(16,12,8,.94);color:#f2ede3;box-shadow:0 10px 30px rgba(0,0,0,.55)}
+#moteur-dialogue .dlg-entete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(238,212,136,.3)}
+#moteur-dialogue .dlg-nom{font-weight:700;color:#ffe9b8;font-size:15px}
+#moteur-dialogue .dlg-fermer{border:1px solid rgba(238,212,136,.4);background:transparent;color:#ffe9b8;border-radius:8px;width:36px;height:36px;font-size:16px;cursor:pointer}
+#moteur-dialogue .dlg-messages{overflow-y:auto;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:90px}
+#moteur-dialogue .dlg-msg{font-size:14px;line-height:1.5;padding:8px 10px;border-radius:10px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+#moteur-dialogue .dlg-moi{align-self:flex-end;background:#31445c;color:#eaf2ff}
+#moteur-dialogue .dlg-lui{align-self:flex-start;background:#2c2620;color:#f2ede3}
+#moteur-dialogue .dlg-ligne{display:flex;gap:8px;padding:10px 12px;border-top:1px solid rgba(238,212,136,.3)}
+#moteur-dialogue input{flex:1;min-width:0;font:inherit;font-size:14.5px;padding:10px;border-radius:8px;border:1px solid #555;background:#111;color:#fff;min-height:44px}
+#moteur-dialogue .dlg-envoyer{font:inherit;font-weight:700;cursor:pointer;padding:10px 14px;border-radius:8px;border:1px solid #c9a86a;background:#c9a86a;color:#1c150c;min-height:44px}
 </style>
 </head>
 <body>
@@ -4955,7 +4974,12 @@ three/build/three.module.js:
     deconnexionAdmin: function () { return deconnexionAdmin(); },
     afficherElementsAdmin: function () { return afficherElementsAdmin(); },
     controlesEtat: function () { return controlesEtat(); },
-    brancherConscienceAPI: function (api) { return brancherConscienceAPI(api); }
+    brancherConscienceAPI: function (api) { return brancherConscienceAPI(api); },
+    personnages: function () { return (this._personnages || []).map(function (p) { return { nom: p.nom, x: +p.x.toFixed(2), z: +p.z.toFixed(2) }; }); },
+    personnageProche: function () { var p = personnageLePlusProche(); return p ? { nom: p.nom, distance: +p.distance.toFixed(2) } : null; },
+    ouvrirDialogue: function (nom) { return ouvrirDialogue(nom); },
+    discuterAvec: function (nom, texte) { return discuterAvec(nom, texte); },
+    dialogueHistorique: function (nom) { return (dialogues[nom] || []).slice(); }
   };
   window.MoteurMondeVirtuel = Moteur;
 
@@ -4975,6 +4999,7 @@ three/build/three.module.js:
   /* ---------- Scène de démonstration : l'étage de bureau antique ---------- */
   function construireSceneBureau(s) {
     obstacles.length = 0; pendules.length = 0;
+    Moteur._personnages = []; /* {nom, x, z} de chaque personnage présent, pour la proximité */
     var boisTex = makeTex(512, 512, function (g, w, h) {
       g.fillStyle = "#6b4423"; g.fillRect(0, 0, w, h);
       for (var p = 0; p < 8; p++) { var y = p * 64;
@@ -5070,6 +5095,7 @@ three/build/three.module.js:
       var chev = new THREE.Mesh(new THREE.SphereGeometry(.145, 14, 12), new THREE.MeshStandardMaterial({ color: 0x3a2410, roughness: 1 }));
       chev.position.set(0, 1.37, -.02); chev.scale.set(1, .82, 1); perso.add(chev);
       obstacles.push({ x: x, z: z, r: 1.05 });
+      Moteur._personnages.push({ nom: nom, x: x, z: z + 0.92 }); /* le personnage est assis à z + 0,92 de son bureau */
       if (i === 7) Moteur._kevin = { x: x, z: z }; /* premier rang, tout à droite */
     });
     /* lampes suspendues qui se balancent doucement */
@@ -5116,6 +5142,7 @@ three/build/three.module.js:
     reconstruireScene();
     brancherControles(racine);
     assurerBoutonPleinEcran(); /* bouton plein écran / fenêtré, en haut à gauche dans la fenêtre */
+    assurerBoutonDiscuter(); /* bouton de proximité, en bas à droite dans la fenêtre */
     onResize();
     Moteur.initialise = true;
     window.dispatchEvent(new CustomEvent("moteur-monde-virtuel:pret", { detail: Moteur.etat() }));
@@ -5232,7 +5259,11 @@ three/build/three.module.js:
       joyEl.addEventListener("pointerup", joyEnd); joyEl.addEventListener("pointercancel", joyEnd);
     }
     window.addEventListener("keydown", function (e) {
-      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      /* Zones d'écriture : quand on écrit dans un champ (discussion,
+         connexion, durée…), les touches servent à ÉCRIRE, jamais à
+         déplacer le personnage. */
+      var tg = e.target;
+      if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT" || tg.isContentEditable)) return;
       if (e.code) touchesCode[e.code] = true; /* position physique, indépendante de la disposition */
       /* Repli de détection : inférer la disposition à la première frappe. */
       if (detectionControles.disposition === "non reconnue" && e.code === "KeyW" && e.key) {
@@ -5358,11 +5389,140 @@ three/build/three.module.js:
       var now = performance.now(), dt = Math.min((now - lastT) / 1000, .05); lastT = now;
       try {
         stepPlayer(dt);
+        verifierProximite();
         if (!reduced) pendules.forEach(function (p, i) { p.rotation.z = Math.sin(now / 1000 * .7 + i * 1.7) * .022; });
         renderer.render(scene, camera);
       } catch (e) { erreur(e.message); }
     })();
   }
+
+  /* ---------- Communication de proximité (Jimmy, 2026-12-02) ----------
+     Quand le joueur s'approche d'un personnage (distance < 2,4 m), un
+     bouton apparaît en BAS À DROITE de l'écran : « Discuter avec X ».
+     Un clic ouvre un panneau avec une ZONE DE TEXTE : on écrit
+     directement au personnage, sur place, dans le monde virtuel — sans
+     passer par l'ordinateur virtuel. Le personnage répond dans le même
+     panneau. Les échanges sont gardés par personnage
+     (MoteurMondeVirtuel.dialogueHistorique(nom)).
+     Écrire dans la zone de texte ne déplace pas le personnage : la
+     garde clavier (voir brancherControles) ignore toutes les touches
+     quand la cible est un champ d'écriture. */
+  var RAYON_PROXIMITE = 2.4;
+  var btnDiscuter = null, panneauDialogue = null, dialogueNom = null;
+  var dialogues = {}; /* nom -> [{de: "moi"|"lui", texte}] */
+  function personnageLePlusProche() {
+    var liste = Moteur._personnages || [];
+    var p = Moteur.joueur, meilleur = null;
+    for (var i = 0; i < liste.length; i++) {
+      var dx = p.x - liste[i].x, dz = p.z - liste[i].z;
+      var d = Math.sqrt(dx * dx + dz * dz);
+      if (!meilleur || d < meilleur.distance) meilleur = { nom: liste[i].nom, x: liste[i].x, z: liste[i].z, distance: d };
+    }
+    return (meilleur && meilleur.distance < RAYON_PROXIMITE) ? meilleur : null;
+  }
+  function verifierProximite() {
+    if (!btnDiscuter) return;
+    var proche = personnageLePlusProche();
+    if (!proche) {
+      if (btnDiscuter.style.display !== "none") btnDiscuter.style.display = "none";
+      btnDiscuter._nom = null;
+      return;
+    }
+    if (btnDiscuter._nom !== proche.nom) {
+      btnDiscuter._nom = proche.nom;
+      btnDiscuter.textContent = "Discuter avec " + proche.nom;
+    }
+    if (btnDiscuter.style.display !== "block") btnDiscuter.style.display = "block";
+  }
+  function assurerBoutonDiscuter() {
+    if (!racine) return;
+    if (!btnDiscuter) {
+      btnDiscuter = document.createElement("button");
+      btnDiscuter.type = "button";
+      btnDiscuter.id = "moteur-btn-discuter";
+      btnDiscuter.setAttribute("aria-label", "Discuter avec le personnage proche");
+      btnDiscuter.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+      btnDiscuter.addEventListener("click", function (e) { e.stopPropagation(); if (btnDiscuter._nom) ouvrirDialogue(btnDiscuter._nom); });
+    }
+    if (btnDiscuter.parentNode !== racine) racine.appendChild(btnDiscuter);
+    assurerPanneauDialogue();
+  }
+  function assurerPanneauDialogue() {
+    if (!racine || panneauDialogue) { if (panneauDialogue && panneauDialogue.parentNode !== racine) racine.appendChild(panneauDialogue); return; }
+    panneauDialogue = document.createElement("div");
+    panneauDialogue.id = "moteur-dialogue";
+    panneauDialogue.setAttribute("role", "dialog");
+    panneauDialogue.setAttribute("aria-label", "Discussion avec un personnage du monde virtuel");
+    panneauDialogue.innerHTML =
+      '<div class="dlg-entete"><span class="dlg-nom"></span>' +
+      '<button type="button" class="dlg-fermer" aria-label="Fermer la discussion">✕</button></div>' +
+      '<div class="dlg-messages" aria-live="polite"></div>' +
+      '<div class="dlg-ligne"><input type="text" class="dlg-texte" placeholder="Écris directement au personnage…" aria-label="Écris directement au personnage" />' +
+      '<button type="button" class="dlg-envoyer">Envoyer</button></div>';
+    panneauDialogue.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    panneauDialogue.querySelector(".dlg-fermer").addEventListener("click", function () { fermerDialogue(); });
+    var inp = panneauDialogue.querySelector(".dlg-texte");
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") envoyerDialogue(); e.stopPropagation(); });
+    panneauDialogue.querySelector(".dlg-envoyer").addEventListener("click", function () { envoyerDialogue(); });
+    racine.appendChild(panneauDialogue);
+  }
+  function rendreMessagesDialogue() {
+    if (!panneauDialogue || !dialogueNom) return;
+    var zone = panneauDialogue.querySelector(".dlg-messages");
+    var hist = dialogues[dialogueNom] || [];
+    zone.innerHTML = "";
+    hist.forEach(function (m) {
+      var d = document.createElement("div");
+      d.className = "dlg-msg " + (m.de === "moi" ? "dlg-moi" : "dlg-lui");
+      d.textContent = (m.de === "moi" ? "Toi : " : dialogueNom + " : ") + m.texte;
+      zone.appendChild(d);
+    });
+    zone.scrollTop = zone.scrollHeight;
+  }
+  function ouvrirDialogue(nom) {
+    assurerPanneauDialogue();
+    if (!panneauDialogue) return false;
+    dialogueNom = nom;
+    panneauDialogue.querySelector(".dlg-nom").textContent = "Discussion — " + nom;
+    if (!dialogues[nom]) dialogues[nom] = [];
+    panneauDialogue.style.display = "flex";
+    rendreMessagesDialogue();
+    var inp = panneauDialogue.querySelector(".dlg-texte");
+    if (inp) inp.focus();
+    return true;
+  }
+  function fermerDialogue() {
+    if (panneauDialogue) panneauDialogue.style.display = "none";
+    dialogueNom = null;
+  }
+  function reponsePersonnage(nom, texte) {
+    var t = String(texte || "").trim();
+    var bas = t.toLowerCase();
+    if (/bonjour|salut|allô|allo\b/.test(bas)) return "Bonjour Jimmy. Je suis " + nom + ", je suis à mon poste. Tu peux me parler directement ici, dans le monde virtuel.";
+    if (t.indexOf("?") >= 0) return "Bonne question. Pour « " + t + " » : de mon poste, je vois ça comme ça — on peut en discuter ici, directement, sans passer par l'ordinateur virtuel.";
+    if (/merci/.test(bas)) return "Ça me fait plaisir, Jimmy.";
+    if (/token/.test(bas) && /kevin/i.test(nom)) return "Je suis Kevin Lambert, intelligence artificielle de token : je surveille les tokens qui transitent dans mon poste, j'en laisse passer une partie, je conserve le reste et je supprime ce qui doit l'être. Demande-moi un résumé quand tu veux.";
+    if (/qui es-tu|ton nom|tu t'appelles/.test(bas)) return "Je suis " + nom + ". Tu me parles en direct, dans le monde virtuel.";
+    return "Bien reçu, Jimmy : « " + t + " ». Je t'écoute — écris-moi ici directement, je te réponds sur place.";
+  }
+  function discuterAvec(nom, texte) {
+    if (!dialogues[nom]) dialogues[nom] = [];
+    dialogues[nom].push({ de: "moi", texte: String(texte || "") });
+    var rep = reponsePersonnage(nom, texte);
+    dialogues[nom].push({ de: "lui", texte: rep });
+    if (dialogueNom === nom) rendreMessagesDialogue();
+    return rep;
+  }
+  function envoyerDialogue() {
+    if (!panneauDialogue || !dialogueNom) return;
+    var inp = panneauDialogue.querySelector(".dlg-texte");
+    var t = inp ? inp.value.trim() : "";
+    if (!t) return;
+    inp.value = "";
+    discuterAvec(dialogueNom, t);
+    if (inp) inp.focus();
+  }
+  Moteur.fermerDialogue = fermerDialogue;
 
   /* ---------- Invitation : boîte noire, concertation, durée, expiration ---------- */
   var TEXTE_INVITATION = "Veuillez obtenir une invitation temporaire pour pouvoir être invité dans la maison.";
@@ -5683,6 +5843,7 @@ three/build/three.module.js:
       if (cont && renderer && renderer.domElement && renderer.domElement.parentNode !== cont) { cont.appendChild(renderer.domElement); onResize(); }
       Moteur.demarrer();
       assurerBoutonPleinEcran(); /* le bouton survit à une boîte noire qui a vidé le conteneur */
+      assurerBoutonDiscuter(); /* idem pour le bouton de proximité */
       return Moteur.etat();
     };
     api.demanderInvitation3D = function (dureeMinutes) { return Moteur.demanderInvitation(dureeMinutes); };
