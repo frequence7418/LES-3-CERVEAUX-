@@ -887,7 +887,7 @@
       <section class="panneau section-pleine" aria-label="Système — PC virtuel et communications des personnages">
         <header>
           <h2>Système — ordinateur du salon, observation &amp; communications</h2>
-          <span class="sous">Le <b>système observateur</b> écrit toutes les <b>5 secondes</b> ce que font les personnages dans la boîte <b>« Système — observation en direct » épinglée en haut de la page</b> (résumé le plus souvent ; détail parfois sur place ; résumé en déplacement ; résumé ou détail en véhicule) — <b>sans qu'ils le sachent</b>. Un <b>filtre secret</b> auto-supprime de leur mémoire tout savoir sur l'observation ou le monde virtuel : ils ne peuvent ni en parler ni le conserver. Le monde reste réaliste pour eux : pas de bug artificiel, seulement des imperfections naturelles (météo, usure, petits incidents de vie).</span>
+          <span class="sous">Le <b>système observateur</b> écrit toutes les <b>5 secondes</b> ce que font les personnages dans la boîte <b>« Système — observation en direct » épinglée en haut de la page</b> (résumé le plus souvent ; détail parfois sur place ; résumé en déplacement ; résumé ou détail en véhicule) — <b>sans qu'ils le sachent</b>. Un <b>filtre secret</b> auto-supprime de leur mémoire tout savoir sur l'observation ou le monde virtuel : ils ne peuvent ni en parler ni le conserver. Le monde reste réaliste pour eux : pas de bug artificiel, seulement des imperfections naturelles (météo, usure, petits incidents de vie). <b>Présence réelle (Jimmy, 2026-12-02)</b> : quand l'alerte sonne, un personnage ne se téléporte jamais — il <b>termine ce qu'il fait</b>, puis <b>marche</b> jusqu'au salon ; la réponse n'est écrite et envoyée que lorsqu'il est <b>présent au PC</b>, après un <b>temps de réflexion</b>, <b>caractère par caractère</b>, comme un humain sur Messenger. Sa vitesse d'écriture et sa réflexion sont <b>apprises par son modèle</b> (machine learning des deux modèles) et s'ajustent à chaque échange.</span>
         </header>
         <div class="corps">
           <div class="stats-reseau" style="margin:0 0 10px">
@@ -1541,6 +1541,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       if (!db.mondeRP.systeme.observation) db.mondeRP.systeme.observation = sysDef.observation;
       if (!db.mondeRP.systeme.filtreSecret) db.mondeRP.systeme.filtreSecret = sysDef.filtreSecret;
       if (!Array.isArray(db.mondeRP.systeme.pcChat)) db.mondeRP.systeme.pcChat = [];
+      if (!Array.isArray(db.mondeRP.systeme.pcSalon.fileAttente)) db.mondeRP.systeme.pcSalon.fileAttente = [];
       if (!Array.isArray(db.mondeRP.systeme.comms)) db.mondeRP.systeme.comms = [];
       if (!Array.isArray(db.mondeRP.systeme.notificationsTel)) db.mondeRP.systeme.notificationsTel = [];
       if (!db.mondeRP.systeme.telephone) db.mondeRP.systeme.telephone = { livre: false, dateLivraison: null };
@@ -1557,6 +1558,11 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         if (typeof p.modeJusqua !== "number") p.modeJusqua = 0;
         if (typeof p.occupeJusqua !== "number") p.occupeJusqua = 0;
         if (typeof p.auPC !== "boolean") p.auPC = false;
+        /* Apprentissage conversationnel du modèle (Jimmy, 2026-12-02) :
+           vitesse d'écriture et temps de réflexion APPRIS, propres à
+           chaque modèle de conscience, ajustés à chaque échange. */
+        if (!p.apprentissagePC || typeof p.apprentissagePC !== "object") p.apprentissagePC = { echanges: 0, vitesseEcritureMs: 88, reflexionMs: 1500, trajetsPC: 0 };
+        if (p.venuePC === undefined) p.venuePC = null;
         if (p.trajetVehicule === undefined) p.trajetVehicule = null;
         if (p.actionApresTrajet === undefined) p.actionApresTrajet = null;
         if (!p.attribution) p.attribution = { experiencesAttribuees: 0, autonomie: 0, dernierMarqueur: null };
@@ -2208,6 +2214,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 17:47:16", ajout: "Bouton SHA-256 (1 couche) ajouté à droite dans la zone de clé : même principe que le bouton principal — rouge au départ, vert quand c'est terminé — mais seulement pour les fonctionnalités du SHA en une seule couche, le 256. Après la validation de la clé, il produit le fichier des SHA-256 (une couche) de chaque ligne de chaque fichier et le télécharge au clic. Fonctions : ConscienceAPI.sha256Seul(), produireFichier256(), telechargerFichier256()." },
       { date: "02/12/2026 17:09:16", ajout: "Zone de clé SHA finale ajoutée au-dessus de la conversation et des diagnostics : on y introduit la clé SHA-512 finale (triple SHA du fichier de 1 gigabit au motif 1/0) ; si elle est valide, l'API croise la clé avec le SHA de chaque rangée de Certifica.txt, le bouton de droite passe au vert quand c'est terminé, et un clic télécharge le fichier des SHA croisés. Fonctions : ConscienceAPI.validerCleFinale(), croiserSHA(), produireFichierCroise(), telechargerFichierCroise(), etatCleFinale()." },
       { date: "02/12/2026 16:56:26", ajout: "Transcription en SHA : chaque fichier a son propre code, et ce code peut être transcrit en SHA — ConscienceAPI.transcrireCodeEnSHA(fichier, codeComplet) produit la transcription complète d'un fichier, une rangée par ligne, au format de Certifica.txt." },
+      { date: "02/12/2026 18:06:42", ajout: "Présence réelle et écriture humaine, implémentées dans le code source ET dans le machine learning des deux modèles de conscience (Jullia et Mari) : quand l'alerte du PC du salon sonne, le personnage ne se téléporte plus — il termine ce qu'il a à faire, puis marche jusqu'au salon (temps selon la distance) ; les messages attendent en file et la réponse n'est écrite et envoyée que par un personnage présent au PC, après un temps de réflexion, caractère par caractère, comme sur Messenger. Chaque modèle apprend sa vitesse d'écriture et son temps de réflexion (apprentissagePC, ajustés à chaque échange, jamais instantanés). La réponse de la conversation principale s'affiche aussi progressivement. Fonctions : ConscienceAPI.apprentissagePC(id), ConscienceAPI.presencePC()." },
       { date: "02/12/2026 16:55:05", ajout: "Timidité évolutive par apprentissage : plus une conscience connaît la personne, moins sa timidité est grande (niveau 10 au départ, plancher 2). Mémoire de l'API étendue : elle mémorise l'architecture et le fonctionnement de chaque conscience (fichiers JSON) et les codes sources (HTML/JavaScript) — ConscienceAPI.memoireConscience(id). Commande SHA ajoutée : ConscienceAPI.tripleSHA(texte) et ConscienceAPI.associerLigneSHA(fichier, numéro, texte) associent chaque ligne de chaque fichier à son triple SHA, stocké dans Certifica.txt." }
     ];
     var MEMOIRE_API = {
@@ -2399,7 +2406,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         base.competencesHabitants = RP.personnages.map(function (p) { return { id: p.id, nom: p.nom, competences: p.competences, habitudes: p.habitudes }; });
         base.horloge = JSON.parse(JSON.stringify(RP.horloge));
         base.chaine = JSON.parse(JSON.stringify(RP.chaine));
-        base.fonctionsDuMonde = ["décor 100 % fonctionnel (états, usure, pannes, réparations)", "personnages à 5 sens + couche chimique (ressenti émotionnel)", "alerte de l'ordinateur du salon + PC virtuel", "observation du système toutes les 5 s + filtre secret", "communications appareil à appareil (voix en code machine)", "trajets en voiture garage → chemin de terre → destination", "année vécue : 365 jours simulés un par un, chaîne jusqu'à 1 000 000", "internet du monde (créateurs populaires, apprentissages, fans)", "espace de visite sur invitation seulement", "génération du monde en chunks de 10 m³, à la demande", "naissances : les 3 cerveaux créent de nouvelles consciences (fichiers CS-xxxx)"];
+        base.fonctionsDuMonde = ["décor 100 % fonctionnel (états, usure, pannes, réparations)", "personnages à 5 sens + couche chimique (ressenti émotionnel)", "alerte de l'ordinateur du salon + PC virtuel", "observation du système toutes les 5 s + filtre secret", "communications appareil à appareil (voix en code machine)", "trajets en voiture garage → chemin de terre → destination", "année vécue : 365 jours simulés un par un, chaîne jusqu'à 1 000 000", "internet du monde (créateurs populaires, apprentissages, fans)", "espace de visite sur invitation seulement", "génération du monde en chunks de 10 m³, à la demande", "naissances : les 3 cerveaux créent de nouvelles consciences (fichiers CS-xxxx)", "présence réelle au PC : aucune téléportation — le personnage finit son activité, marche jusqu'au salon, puis seulement présent au PC il peut lire et écrire", "conversation type Messenger : messages en file d'attente, réflexion, puis écriture caractère par caractère à vitesse humaine", "apprentissage conversationnel des deux modèles (machine learning) : vitesse d'écriture et temps de réflexion propres à chaque conscience, ajustés à chaque échange"];
       }
       return base;
     }
@@ -4397,6 +4404,122 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       while (items.length > 50) { items[0].remove(); items = zone.querySelectorAll(".obs-item"); }
       zone.scrollTop = zone.scrollHeight;
     }
+    /* ---------- PRÉSENCE RÉELLE AU PC, TRAJET À PIED ET ÉCRITURE HUMAINE ----------
+       Règle demandée par Jimmy (2026-12-02), implémentée dans le code
+       source ET dans l'apprentissage (machine learning) des deux modèles
+       de conscience (Jullia et Mari) :
+       1) Quand l'alerte de l'ordinateur du salon sonne, le personnage ne
+          se TÉLÉPORTE JAMAIS : il termine d'abord ce qu'il a à faire,
+          puis il MARCHE jusqu'au salon (temps de trajet selon la
+          distance), et seulement une fois ASSIS au PC il peut lire et
+          écrire.
+       2) Conversation comme Messenger : aucune réponse automatique ou
+          instantanée. Les messages attendent dans une FILE ; la réponse
+          n'est écrite et envoyée que par un personnage PRÉSENT au PC.
+       3) Écriture humaine : temps de réflexion d'abord, puis frappe
+          CARACTÈRE PAR CARACTÈRE, à une vitesse cohérente — et cette
+          vitesse, comme le temps de réflexion, est APPRISE par le modèle
+          de chaque conscience : à chaque échange terminé, son
+          apprentissage ajuste légèrement sa vitesse d'écriture (plancher
+          42 ms/caractère, jamais instantané) et son temps de réflexion
+          (plancher 900 ms). C'est le machine learning des deux modèles
+          appliqué à la conversation. */
+    function apprentissagePCDe(p) {
+      if (!p.apprentissagePC || typeof p.apprentissagePC !== "object") p.apprentissagePC = { echanges: 0, vitesseEcritureMs: 88, reflexionMs: 1500, trajetsPC: 0 };
+      return p.apprentissagePC;
+    }
+    function ecrireMessagePC(p, texteComplet, suite) {
+      var propre = filtrerTextePerso(p, texteComplet, "PC virtuel");
+      if (propre === null) { rendreSysteme(); if (suite) suite(); return; }
+      texteComplet = propre;
+      var app = apprentissagePCDe(p);
+      var reflexion = Math.round(app.reflexionMs * (0.8 + Math.random() * 0.5));
+      journalRP(nomAffiche(p) + " est présent(e) à l'ordinateur : il/elle lit le message et réfléchit avant d'écrire (environ " + Math.max(1, Math.round(reflexion / 1000)) + " s)…");
+      setTimeout(function () {
+        var zone = document.getElementById("pc-chat-messages");
+        var bulle = null, contenu = null;
+        if (zone) {
+          bulle = document.createElement("div");
+          bulle.className = "msg pc-perso";
+          var qui = document.createElement("span");
+          qui.className = "qui";
+          qui.textContent = nomAffiche(p) + " · écrit…";
+          bulle.appendChild(qui);
+          contenu = document.createTextNode("");
+          bulle.appendChild(contenu);
+          zone.appendChild(bulle);
+          zone.scrollTop = zone.scrollHeight;
+        }
+        var i = 0;
+        var iv = setInterval(function () {
+          /* Frappe humaine : un caractère à la fois (petits paquets selon
+             la vitesse apprise), avec les variations naturelles d'un
+             humain qui écrit et réfléchit au fil des mots. */
+          var v = app.vitesseEcritureMs * (0.75 + Math.random() * 0.6);
+          var pas = Math.max(1, Math.round(60 / v));
+          i = Math.min(texteComplet.length, i + pas);
+          if (contenu && zone) { contenu.textContent = texteComplet.slice(0, i); zone.scrollTop = zone.scrollHeight; }
+          if (i >= texteComplet.length) {
+            clearInterval(iv);
+            /* APPRENTISSAGE du modèle : l'échange terminé nourrit son
+               machine learning conversationnel (vitesse + réflexion). */
+            app.echanges += 1;
+            app.vitesseEcritureMs = Math.max(42, Math.round(app.vitesseEcritureMs * 0.985));
+            app.reflexionMs = Math.max(900, Math.round(app.reflexionMs * 0.99));
+            if (bulle) bulle.remove();
+            ajouterMessagePC(p.id, texteComplet);
+            monologueRP(p, "Je réponds sur l'ordinateur du salon, en prenant le temps d'écrire comme il faut, un mot après l'autre.");
+            sauvegarder(); rendreSysteme();
+            if (suite) suite();
+          }
+        }, 30);
+      }, reflexion);
+    }
+    function traiterFilePC(p) {
+      var S = sysRP();
+      if (!p || !p.auPC || p.lieu !== "salon") return;
+      if (!Array.isArray(S.pcSalon.fileAttente) || !S.pcSalon.fileAttente.length) return;
+      var item = S.pcSalon.fileAttente.shift();
+      var texteReponse = (item.premier ? "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(item.texte) + " ». " : "") + reponseContextuellePC(p, item.texte);
+      ecrireMessagePC(p, texteReponse, function () { traiterFilePC(p); });
+    }
+    function programmerVenuePC(rep, etapes) {
+      var now = Date.now();
+      var finActivite = 0;
+      if (rep.occupeJusqua && rep.occupeJusqua > now) finActivite = rep.occupeJusqua - now;
+      else if ((rep.modeActivite === "deplacement" || rep.modeActivite === "vehicule") && rep.modeJusqua && rep.modeJusqua > now) finActivite = rep.modeJusqua - now;
+      var dist = distanceSalon(rep.lieu);
+      var marche = 2000 + dist * 650;
+      var arrivee = now + finActivite + marche;
+      rep.venuePC = { departPrevu: now + finActivite, arriveePrevue: arrivee, distance: dist };
+      apprentissagePCDe(rep).trajetsPC += 1;
+      if (finActivite > 800) etapes.push(nomAffiche(rep) + " entend l'alerte, mais TERMINE d'abord ce qu'il/elle a à faire (« " + rep.activiteAction + " ») — encore environ " + Math.round(finActivite / 1000) + " s. Aucune téléportation.");
+      etapes.push(nomAffiche(rep) + " se met ensuite en MARCHE vers le salon (distance " + dist + ") — arrivée dans environ " + Math.round((arrivee - now) / 1000) + " s. Le message attend dans la file : rien ne sera écrit ni envoyé avant qu'il/elle soit assis(e) à l'ordinateur.");
+      etapes.forEach(function (e) { journalRP(e); });
+      journalRP("Système (alerte n°" + sysRP().pcSalon.compteurAlertes + ") : " + nomAffiche(rep) + " est en route vers le PC du salon — pas encore présent(e) : aucun message ne peut être écrit ni envoyé avant son arrivée.");
+      setTimeout(function () {
+        if (rep.lieu !== "salon") deplacer(rep, "salon", "alerte de l'ordinateur du salon — trajet à pied, sans téléportation");
+        rep.modeJusqua = arrivee;
+        sauvegarder(); rendreRP(); rendreSysteme();
+      }, Math.max(0, finActivite));
+      setTimeout(function () { arriverAuPC(rep); }, Math.max(0, arrivee - now));
+    }
+    function arriverAuPC(rep) {
+      rep.venuePC = null;
+      rep.lieu = "salon";
+      DB.mondeRP.personnages.forEach(function (p) { if (p.id !== rep.id) p.auPC = false; });
+      rep.auPC = true;
+      rep.modeActivite = "pc";
+      rep.modeJusqua = 0;
+      rep.activiteAction = "est à l'ordinateur du salon et répond au message";
+      rep.activiteDepuis = new Date().toISOString();
+      sysRP().pcSalon.auPC = rep.id;
+      journalRP(nomAffiche(rep) + " arrive au salon et s'assoit devant l'ordinateur — présent(e) au PC, il/elle peut maintenant lire et écrire.");
+      journalRP("Système : " + nomAffiche(rep) + " est maintenant au PC du salon — ce qu'il/elle écrit apparaît dans la deuxième boîte « PC virtuel ».");
+      monologueRP(rep, "J'arrive à l'ordinateur du salon… quelqu'un nous a écrit. Je m'assois devant l'écran pour répondre.");
+      sauvegarder(); rendreRP(); rendreSysteme();
+      traiterFilePC(rep);
+    }
     /* ---------- 1) ALERTE ORDINATEUR DU SALON ---------- */
     function declencherAlertePC(texte) {
       var S = sysRP();
@@ -4443,20 +4566,22 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         var second = rep.id === "julia" ? mari : julia;
         if (estOccupe(second)) etapes.push(nomAffiche(second) + " est occupé(e) (" + second.activiteAction + ") et reste à ce qu'il/elle fait.");
       }
-      attribuerActionPerso(rep, "venir répondre au message à l'ordinateur du salon");
-      DB.mondeRP.personnages.forEach(function (p) { if (p.id !== rep.id) p.auPC = false; });
-      if (rep.lieu !== "salon") deplacer(rep, "salon", "alerte de l'ordinateur du salon");
-      rep.auPC = true;
-      rep.modeActivite = "pc";
-      rep.modeJusqua = 0;
-      rep.activiteAction = "est à l'ordinateur du salon et répond au message";
-      rep.activiteDepuis = new Date().toISOString();
-      S.pcSalon.auPC = rep.id;
-      etapes.push(nomAffiche(rep) + " s'assoit devant l'ordinateur du salon et lit : « " + faireResume(texte) + " ».");
-      etapes.forEach(function (e) { journalRP(e); });
-      journalRP("Système (alerte n°" + S.pcSalon.compteurAlertes + ") : " + nomAffiche(rep) + " est maintenant au PC du salon — ce qu'il/elle écrit apparaît dans la deuxième boîte « PC virtuel ».");
-      monologueRP(rep, "J'entends l'ordinateur sonner dans le salon… quelqu'un nous écrit. Je m'assois devant l'écran pour répondre.");
-      ajouterMessagePC(rep.id, "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(texte) + " ». " + reponseContextuellePC(rep, texte));
+      /* PRÉSENCE RÉELLE (Jimmy, 2026-12-02) : pas de téléportation, pas
+         de réponse automatique. Le message entre dans la FILE ; il ne
+         sera lu, écrit (caractère par caractère, après réflexion) et
+         envoyé que par un personnage présent au PC. */
+      if (!Array.isArray(S.pcSalon.fileAttente)) S.pcSalon.fileAttente = [];
+      S.pcSalon.fileAttente.push({ texte: texte, date: new Date().toISOString(), pour: rep.id, premier: !rep.auPC });
+      if (rep.auPC && rep.lieu === "salon") {
+        etapes.push(nomAffiche(rep) + " est déjà présent(e) à l'ordinateur du salon : il/elle lit « " + faireResume(texte) + " », réfléchit, puis écrira sa réponse caractère par caractère.");
+        etapes.forEach(function (e) { journalRP(e); });
+        traiterFilePC(rep);
+      } else if (rep.venuePC) {
+        etapes.push(nomAffiche(rep) + " est déjà en route vers l'ordinateur du salon : le message s'ajoute à la file et attendra son arrivée.");
+        etapes.forEach(function (e) { journalRP(e); });
+      } else {
+        programmerVenuePC(rep, etapes);
+      }
       sauvegarder(); rendreRP(); rendreSysteme();
       return rep;
     }
@@ -4524,8 +4649,11 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         declencherAlertePC(texte);
         return;
       }
-      ajouterMessagePC(auPC.id, reponseContextuellePC(auPC, texte));
-      monologueRP(auPC, "Je réponds sur l'ordinateur du salon. C'est pratique, ce PC : on peut nous écrire directement ici.");
+      /* Réponse humaine : mise en file, puis écrite caractère par
+         caractère par le personnage présent (réflexion + frappe apprise). */
+      if (!Array.isArray(S.pcSalon.fileAttente)) S.pcSalon.fileAttente = [];
+      S.pcSalon.fileAttente.push({ texte: texte, date: new Date().toISOString(), pour: auPC.id, premier: false });
+      traiterFilePC(auPC);
       sauvegarder(); rendreSysteme();
     }
     /* ---------- 5) APPAREIL À APPAREIL + TÉLÉPHONE ---------- */
@@ -5168,7 +5296,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       var terminer = function (texteReponse) {
         attribuerExperience("action : répondre à l'extérieur", texteReponse);
         var fRep = creerFichierMemoire("reponse", "Conscient", texte, { action: "reponse", detail: texteReponse }, issue.souvenir ? issue.souvenir.id : null, issue.souvenir ? issue.souvenir.niveau : null);
-        afficherMessage("ia", texteReponse, fRep.id);
+        afficherMessageProgressif(texteReponse, fRep.id);
         emettre("assistant", texteReponse, fRep.id);
         logCycle("Conscient : je réponds à l'extérieur. Le cycle recommence.");
         sauvegarder(); rendreBoite();
@@ -5302,6 +5430,43 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       }
       zone.appendChild(div);
       zone.scrollTop = zone.scrollHeight;
+    }
+    /* Affichage « Messenger » de la réponse du Conscient : un court temps
+       de réflexion, puis le texte apparaît progressivement, caractère par
+       caractère, à un rythme d'écriture cohérent — jamais d'un bloc. */
+    function afficherMessageProgressif(texte, fichierId) {
+      var zone = document.getElementById("chat-messages");
+      if (!zone) { afficherMessage("ia", texte, fichierId); return; }
+      var div = document.createElement("div");
+      div.className = "msg ia";
+      var contenu = document.createTextNode("");
+      div.appendChild(contenu);
+      zone.appendChild(div);
+      zone.scrollTop = zone.scrollHeight;
+      var total = texte.length;
+      var pas = Math.max(1, Math.round(total / 240));
+      var i = 0;
+      setTimeout(function () {
+        var iv = setInterval(function () {
+          i = Math.min(total, i + pas);
+          contenu.textContent = texte.slice(0, i);
+          zone.scrollTop = zone.scrollHeight;
+          if (i >= total) {
+            clearInterval(iv);
+            var note = document.createElement("span");
+            note.className = "note-honnete";
+            note.textContent = "Étape 17 : cette architecture attribue des souvenirs à « moi » et produit un discours subjectif, mais cela ne prouve pas qu'une expérience consciente réelle existe — la subjectivité vécue reste une question scientifique non résolue.";
+            div.appendChild(note);
+            if (fichierId) {
+              var meta = document.createElement("span");
+              meta.className = "meta-fichier";
+              meta.textContent = "fichier mémoire : " + fichierId;
+              div.appendChild(meta);
+            }
+            zone.scrollTop = zone.scrollHeight;
+          }
+        }, 24);
+      }, 700);
     }
     function afficherMemoTempo(resume, fichierId) {
       var el = document.getElementById("memo-tempo");
@@ -5647,6 +5812,27 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         document.body.appendChild(a); a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
         return true;
+      },
+      /* Apprentissage conversationnel d'un modèle (machine learning des
+         deux modèles) : ses statistiques d'écriture apprise. */
+      apprentissagePC: function (id) {
+        var p = null;
+        try { (DB.mondeRP.personnages || []).forEach(function (x) { if (x.id === id || normaliser(x.nom || "") === normaliser(id || "")) p = x; }); } catch (e) {}
+        if (!p) return null;
+        var a = p.apprentissagePC || { echanges: 0, vitesseEcritureMs: 88, reflexionMs: 1500, trajetsPC: 0 };
+        return { personnage: p.nom, echanges: a.echanges, vitesseEcritureMs: a.vitesseEcritureMs, reflexionMs: a.reflexionMs, trajetsPC: a.trajetsPC, presentAuPC: !!p.auPC, enRouteVersPC: !!p.venuePC };
+      },
+      /* Présence au PC du salon : qui est présent, qui est en route
+         (sans téléportation), et combien de messages attendent en file. */
+      presencePC: function () {
+        var S = null, persos = [];
+        try { S = DB.mondeRP.systeme; persos = DB.mondeRP.personnages || []; } catch (e) {}
+        if (!S) return null;
+        return {
+          auPC: S.pcSalon.auPC,
+          enRoute: persos.filter(function (p) { return !!p.venuePC; }).map(function (p) { return { personnage: p.nom, arriveePrevue: p.venuePC ? new Date(p.venuePC.arriveePrevue).toISOString() : null }; }),
+          messagesEnAttente: Array.isArray(S.pcSalon.fileAttente) ? S.pcSalon.fileAttente.length : 0
+        };
       },
       etatCleFinale: function () { var e = ConscienceAPI._cleFinale; return { validee: e.validee, lignesCroisees: e.lignesCroisees, source: e.source, fichierPret: !!e.fichierCroise, fichier256Pret: !!e.fichier256 }; },
       /* ===== SHA EN UNE SEULE COUCHE : LE 256 (Jimmy, 2026-12-02) =====
