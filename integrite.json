@@ -1,0 +1,29 @@
+{
+  "depot": "LES-3-CERVEAUX-",
+  "fichiers": {
+    "index.html": {
+      "sha256": "85282743d9fc93035397a85aee08dd20a079fc175b24358404c75aa096e012e3",
+      "sha512": "87c4cd35aa7436825b7e57adafb97ccf880f830343da98bb155aa2396372588c8e513892da4a531e40b297a88b7f543eb74160550063c939635ca0a813b29f52",
+      "double_sha512": "c1784c90da22f24001ea00cc8146e73bb755d0e6edce73612fcb0eba3fdf5bddbd814de9014bb089b3b4e6e5280d86b57d42f3e91191ceff7edc3b0dcb828e52",
+      "taille_octets": 492800
+    },
+    "jullia/conscience.json": {
+      "sha256": "cf47f3426fc280c99694bdf8b0a1e009633c4135b0f78d2110cf5ce7a72217e7",
+      "sha512": "b09cd74ae071b8d49c444c2d0061cf92ddcbe31f518b4eb55daf9c1a6e62e786e0f75cc4f2715ef62aa80f1c87e8cc4a71ee108197cc75dd65b5026b6ac4bee9",
+      "double_sha512": "f8e0c6a1e27ab669edcaa400b01931077c5ececa1d176327e4978ff71dd2dd7d3c19d4158acfa8f5ffab38231cd9e32519f90e663499121d0cd03a00baab217f",
+      "taille_octets": 2203
+    },
+    "mari/conscience.json": {
+      "sha256": "a2a619a3670d7dd6ecf5af22a090ea164494208e0afd2f2dc648bcdb8c8e621f",
+      "sha512": "4093f1c0fd28bca62a9ffd833dbd5cfba8642bba0b25227e2448f140ae0efde480a8ad8b58f9d34a6b06e82cbfe18a10d0370e0f882bcb2e54b302ce07ce96f0",
+      "double_sha512": "0ba485c2357080e9a304bf608b282fb047fb94ddd99f74bb4fba556668377efee09f2a15c9c1c1cbd20ea95ef953ba36a5f21a34bbe2fba711400bf2e3cba5b6",
+      "taille_octets": 2269
+    },
+    "chunks/manifeste-chunks.json": {
+      "sha256": "4c991c27eea783795b7fbbeee4580095c716299bd5efe6afdedfab649861c647",
+      "sha512": "d28e2a75185ce85e3e6445d6f23a7d02a1ebec484c22d744643bae02c9f84a5ae707d98bb263d75fe287608700e609ef78e4c0b8b3cd2ba949f9fc9c6754012a",
+      "double_sha512": "631ad9ad46fdc2773db187236bcb29a978c75f82b65e07f83b847d8ebc265756ad8c7f8efe39ce9869def00a3a37f576002718334d1699bc07144e984cb121be",
+      "taille_octets": 1416
+    }
+  }
+}

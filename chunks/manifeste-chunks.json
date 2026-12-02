@@ -1,0 +1,36 @@
+{
+  "systeme": "Chunks du monde virtuel Maison des Consciences",
+  "chunk": {
+    "volume_m3": 10,
+    "dimensions_m": "2 x 2 x 2,5",
+    "id": "CH-xxxx",
+    "champs": [
+      "coordonnées x/y/z",
+      "zone",
+      "terrain/sol",
+      "végétation",
+      "objets",
+      "fonctions",
+      "état"
+    ]
+  },
+  "zones": [
+    "salon",
+    "cuisine",
+    "toilette rez-de-chaussée",
+    "garage",
+    "chambre 1",
+    "chambre 2",
+    "chambre 3",
+    "toilette étage",
+    "grenier ancien",
+    "jardin",
+    "forêt",
+    "terrain et gazon",
+    "buissons"
+  ],
+  "generation": "À la demande, quand un personnage ou une simulation utilise le lieu, puis persisté",
+  "regle_fichiers": "Les chunks sont chargés sous forme de fichiers remplis au maximum : au plus 900 Ko par fichier ; au-delà, division en parties numérotées (partie-001, partie-002...) avec manifeste de division (SHA-256 + SHA-512 + double SHA-512 du fichier complet et de chaque partie), réassemblage sans perte.",
+  "repartition": "Les fichiers de chunks sont présents dans les DEUX dépôts (dépôt principal LES-3-CERVEAUX- et dépôt des consciences créées CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-).",
+  "note": "Les fichiers de chunks détaillés (CH-xxxx avec coordonnées et états réels) sont produits par les exports des programmes Conscience Artificielle et Maison des Consciences, puis poussés ici par l'API."
+}
