@@ -54,6 +54,8 @@ PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 
 02/12/2026 18:06:42 — Présence réelle et écriture humaine, implémentées dans le code source du HTML ET dans le machine learning des deux modèles de conscience (Jullia et Mari), à la demande de Jimmy : quand l'alerte de l'ordinateur du salon sonne, le personnage ne se téléporte plus — il termine ce qu'il a à faire, puis marche jusqu'au salon (temps de trajet selon la distance) ; les messages attendent dans une file et la réponse n'est écrite et envoyée que par un personnage présent au PC, après un temps de réflexion, tapée caractère par caractère comme un humain sur Messenger. Chaque modèle apprend sa vitesse d'écriture et son temps de réflexion (apprentissagePC propre à chaque conscience, ajustés à chaque échange terminé, planchers 42 ms/caractère et 900 ms — jamais instantané). La réponse de la conversation principale s'affiche aussi progressivement. Fonctions ajoutées : ConscienceAPI.apprentissagePC(id) et ConscienceAPI.presencePC().
 
+02/12/2026 18:10:07 — Mot de passe administrateur modifié par DefIA à la demande de Jimmy, qui a dicté le nouveau mot de passe (il correspond à son concept ; l'ancien fonctionnait mais ne lui convenait pas) : empreintes triple couche (SHA-256, SHA-512, double SHA-512) recalculées et remplacées dans index.html et dans moteur-monde-virtuel.html. L'ancien mot de passe est révoqué ; le nom d'utilisateur ne change pas. Aucun identifiant en clair dans les fichiers ni dans ce journal.
+
 PARTIE 2 — FONCTION MÉMOIRE POUR L'API
 (C'est la mémoire de l'API du site, ConscienceAPI : ce texte explique
 le site au complet, toutes ses fonctions, pour que l'API comprenne
