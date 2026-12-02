@@ -667,7 +667,7 @@
             <div class="depot-carte principal">
               <span class="depot-role">Dépôt 1 · Principal — les 3 cerveaux</span>
               <h3>conscience-artificielle-3-cerveaux</h3>
-              <div class="depot-url">github.com/frequence7418/conscience-artificielle-3-cerveaux</div>
+              <div class="depot-url">github.com/frequence7418/conscience-artificielle</div>
               <ul class="depot-contenu">
                 <li><b>Le programme des 3 cerveaux</b> — HTML / CSS / JavaScript<br><span class="mono">index.html · Conscient, Subconscient, Petit cerveau + API du site (ConscienceAPI)</span></li>
                 <li><b>Les 2 modèles déjà entraînés — dedans, pas ailleurs, un dossier par modèle</b><br><span class="mono">modeles/jullia/personnage-julia.json · modeles/mari/personnage-mari.json</span><br><span class="mono">+ modeles/jullia/evolution-001/… · modeles/mari/evolution-001/… (un sous-dossier par évolution du modèle)</span></li>
@@ -685,7 +685,7 @@
             <div class="depot-carte creees">
               <span class="depot-role">Dépôt 2 — les consciences artificielles créées</span>
               <h3>consciences-artificielles-creees</h3>
-              <div class="depot-url">github.com/frequence7418/consciences-artificielles-creees</div>
+              <div class="depot-url">github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-</div>
               <ul class="depot-contenu">
                 <li><b>Les autres modèles : naissances CS-xxxx et tout modèle futur</b> — un dossier par modèle<br><span class="mono">modeles/cs-0001/CS-0001.json · modeles/cs-0002/CS-0002.json · … (JSON + Base64)</span><br><span class="mono">+ modeles/cs-0001/evolution-001/… (un sous-dossier par évolution du modèle)</span></li>
                 <li><b>Créées par les 3 cerveaux du dépôt 1</b> — le Petit cerveau transmet ses règles de base à chaque naissance</li>
@@ -2059,7 +2059,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
        ===================================================================== */
     var DEPOT_1 = {
       id: "depot-1", nom: "conscience-artificielle-3-cerveaux", compte: "frequence7418",
-      url: "github.com/frequence7418/conscience-artificielle-3-cerveaux",
+      url: "github.com/frequence7418/conscience-artificielle",
       role: "Dépôt principal — les 3 cerveaux : programme HTML/CSS/JavaScript des 3 cerveaux, les 2 modèles déjà entraînés (Jullia et son mari) dedans — un dossier par modèle, avec sous-dossiers d'évolution — et les packs de chunks en dossiers.",
       dossierModeles: "modeles/",
       dossiersModeles: { julia: "modeles/jullia/", mari: "modeles/mari/" },
@@ -2067,7 +2067,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
     };
     var DEPOT_2 = {
       id: "depot-2", nom: "consciences-artificielles-creees", compte: "frequence7418",
-      url: "github.com/frequence7418/consciences-artificielles-creees",
+      url: "github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-",
       role: "Deuxième dépôt — les autres modèles : les consciences artificielles créées par les 3 cerveaux (CS-xxxx) et tout autre modèle futur, chacun dans son propre dossier, avec sous-dossiers d'évolution.",
       dossierModeles: "modeles/",
       dossierConsciences: "modeles/"
@@ -5839,6 +5839,43 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
     try { rattrapageMondeAuDemarrage(); } catch (e) {}
     if (DB.mondeRP.chaine.active) { try { executerLotJours(365 - DB.mondeRP.annee.joursSimules, "chaine"); } catch (e) {} }
     setInterval(function () { try { avancerHorlogeMonde(); } catch (e) {} }, 5000);
+    </script>
+  
+    <script>
+    /* ===== Branchement du moteur 3D (fichier moteur-monde-virtuel.html du dépôt) =====
+       Le bouton « Mode 3D — relief » (#rp-mode-3d) charge le vrai moteur de jeu 3D
+       (fichier moteur-monde-virtuel.html, à côté de index.html dans le dépôt) dans
+       un conteneur inséré à côté du canvas 2D, et masque le canvas 2D.
+       Le bouton « Mode 2D — plan » réaffiche le canvas 2D et met le moteur en pause. */
+    (function () {
+      var canvas = document.getElementById("rp-canvas");
+      var b2 = document.getElementById("rp-mode-2d");
+      var b3 = document.getElementById("rp-mode-3d");
+      if (!canvas || !b3) return;
+      var conteneur = document.createElement("div");
+      conteneur.id = "moteur-3d-conteneur";
+      conteneur.style.cssText = "display:none;width:100%;height:520px;background:#000;border-radius:8px;overflow:hidden;";
+      var cadre = document.createElement("iframe");
+      cadre.id = "moteur-3d-frame";
+      cadre.title = "Moteur de jeu 3D — monde virtuel des consciences";
+      cadre.style.cssText = "width:100%;height:100%;border:0;display:block;";
+      cadre.setAttribute("allow", "fullscreen");
+      conteneur.appendChild(cadre);
+      canvas.parentNode.insertBefore(conteneur, canvas.nextSibling);
+      var charge = false;
+      function moteurFrame() { try { return cadre.contentWindow && cadre.contentWindow.MoteurMondeVirtuel; } catch (e) { return null; } }
+      b3.addEventListener("click", function () {
+        conteneur.style.display = "block";
+        canvas.style.display = "none";
+        if (!charge) { cadre.src = "moteur-monde-virtuel.html"; charge = true; }
+        var m = moteurFrame(); if (m && m.demarrer) { try { m.demarrer(); } catch (e) {} }
+      });
+      if (b2) b2.addEventListener("click", function () {
+        conteneur.style.display = "none";
+        canvas.style.display = "";
+        var m = moteurFrame(); if (m && m.arreter) { try { m.arreter(); } catch (e) {} }
+      });
+    })();
     </script>
   </body>
 </html>
