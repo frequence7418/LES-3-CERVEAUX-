@@ -26,6 +26,8 @@ PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 
 02/12/2026 16:40:00 — Dépôt central : création de ce fichier log.txt (journal des ajouts + fonction mémoire pour l'API, ci-dessous) et association au HTML : section « Journal des ajouts » visible dans index.html, avec les fonctions ConscienceAPI.journalAjouts() et ConscienceAPI.memoireAPI().
 
+02/12/2026 16:49:11 — Dépôt central : création de Certifica.txt — le triple SHA (SHA-256 dans SHA-512 dans SHA-512) de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier, une rangée par ligne ; à actualiser et compléter à chaque évolution du projet et des consciences. Fonction : ConscienceAPI.certifica().
+
 --------------------------------------------------------------------
 PARTIE 2 — FONCTION MÉMOIRE POUR L'API
 (C'est la mémoire de l'API du site, ConscienceAPI : ce texte explique
@@ -132,6 +134,8 @@ exporterConscience, exporterDepot.
 Dépôt central et dépôts reliés : depotCentral, depotsRelies.
 Journal et mémoire : journalAjouts (le journal de la partie 1),
 memoireAPI (ce résumé complet, la mémoire de l'API sur le site).
+Certificat : certifica (Certifica.txt — le triple SHA de chaque
+ligne de code de chaque fichier de chaque dépôt).
 
 8. COMMENT L'API S'EN SERT
 - Pour ouvrir le programme : l'URL GitHub de la page (en haut de ce

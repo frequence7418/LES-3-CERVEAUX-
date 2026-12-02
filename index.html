@@ -751,6 +751,7 @@
             <li><span class="mono">02/12/2026 16:38:48</span> — Jimmy-Vautour-viau relié au dépôt central (README).</li>
             <li><span class="mono">02/12/2026 16:39:25</span> — Jimmy-Vautour-Viau-2 : README créé, relié au dépôt central.</li>
             <li><span class="mono">02/12/2026 16:40:00</span> — log.txt créé (journal + fonction mémoire pour l'API) et associé à cette page.</li>
+            <li><span class="mono">02/12/2026 16:49:11</span> — Certifica.txt créé : triple SHA de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier ; à actualiser à chaque évolution.</li>
           </ul>
           <p class="note" style="margin:6px 0 0">Fichier complet : <a href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt" target="_blank" rel="noopener">github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt</a></p>
         </div>
@@ -2145,7 +2146,8 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 16:37:56", ajout: "Dépôt central : tous les dépôts reliés au dépôt principal — registre DEPOT_CENTRAL / DEPOTS_RELIES, section visible des dépôts reliés, ConscienceAPI.depotCentral() et depotsRelies(), README central complet." },
       { date: "02/12/2026 16:38:48", ajout: "Dépôt Jimmy-Vautour-viau : relié au dépôt central — passerelle ajoutée à son README." },
       { date: "02/12/2026 16:39:25", ajout: "Dépôt Jimmy-Vautour-Viau-2 : README créé — dépôt relié au dépôt central LES-3-CERVEAUX-." },
-      { date: "02/12/2026 16:40:00", ajout: "Dépôt central : création de log.txt (journal des ajouts + fonction mémoire pour l'API) et association au HTML — section « Journal des ajouts » visible, ConscienceAPI.journalAjouts() et ConscienceAPI.memoireAPI()." }
+      { date: "02/12/2026 16:40:00", ajout: "Dépôt central : création de log.txt (journal des ajouts + fonction mémoire pour l'API) et association au HTML — section « Journal des ajouts » visible, ConscienceAPI.journalAjouts() et ConscienceAPI.memoireAPI()." },
+      { date: "02/12/2026 16:49:11", ajout: "Dépôt central : création de Certifica.txt — le triple SHA (SHA-256 dans SHA-512 dans SHA-512) de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier, une rangée par ligne ; à actualiser et compléter à chaque évolution du projet et des consciences. Fonction : ConscienceAPI.certifica()." }
     ];
     var MEMOIRE_API = {
       fichierComplet: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt",
@@ -5363,6 +5365,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       depotsRelies: function () { return JSON.parse(JSON.stringify(DEPOTS_RELIES)); },
       journalAjouts: function () { return JSON.parse(JSON.stringify(JOURNAL_AJOUTS)); },
       memoireAPI: function () { return JSON.parse(JSON.stringify(MEMOIRE_API)); },
+      certifica: function () { return { fichier: "Certifica.txt", depot: "LES-3-CERVEAUX- (dépôt principal)", url: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certifica.txt", methode: "Pour chaque ligne de code de chaque fichier de chaque dépôt : SHA-256 de la ligne, puis SHA-512 de cette empreinte, puis SHA-512 de la deuxième empreinte (triple SHA). Une rangée par ligne, classé par fichier.", regle: "À chaque évolution du projet ou des consciences, Certifica.txt doit être actualisé : recalculer les lignes modifiées et ajouter les triples SHA des nouvelles lignes et des nouveaux fichiers." }; },
       onMessage: function (fn) { if (typeof fn === "function") auditeurs.push(fn); },
       brancher: function (fnExterne) { fonctionExterne = (typeof fnExterne === "function") ? fnExterne : null; },
       exporterFichier: function (id) {
