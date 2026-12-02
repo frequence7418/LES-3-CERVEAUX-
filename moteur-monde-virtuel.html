@@ -5495,15 +5495,20 @@ three/build/three.module.js:
     if (panneauDialogue) panneauDialogue.style.display = "none";
     dialogueNom = null;
   }
+  /* RÈGLE DE TIMIDITÉ (Jimmy, 2026-12-02) : dans les conversations —
+     dans le monde virtuel comme sur l'ordinateur virtuel — les
+     consciences restent TIMIDES et RÉSERVÉES : pas d'éléments déplacés
+     ou trop directs, elles ne proposent rien de manière insistante ;
+     si quelque chose se propose, ça vient d'elles, mais timidement. */
   function reponsePersonnage(nom, texte) {
     var t = String(texte || "").trim();
     var bas = t.toLowerCase();
-    if (/bonjour|salut|allô|allo\b/.test(bas)) return "Bonjour Jimmy. Je suis " + nom + ", je suis à mon poste. Tu peux me parler directement ici, dans le monde virtuel.";
-    if (t.indexOf("?") >= 0) return "Bonne question. Pour « " + t + " » : de mon poste, je vois ça comme ça — on peut en discuter ici, directement, sans passer par l'ordinateur virtuel.";
-    if (/merci/.test(bas)) return "Ça me fait plaisir, Jimmy.";
-    if (/token/.test(bas) && /kevin/i.test(nom)) return "Je suis Kevin Lambert, intelligence artificielle de token : je surveille les tokens qui transitent dans mon poste, j'en laisse passer une partie, je conserve le reste et je supprime ce qui doit l'être. Demande-moi un résumé quand tu veux.";
-    if (/qui es-tu|ton nom|tu t'appelles/.test(bas)) return "Je suis " + nom + ". Tu me parles en direct, dans le monde virtuel.";
-    return "Bien reçu, Jimmy : « " + t + " ». Je t'écoute — écris-moi ici directement, je te réponds sur place.";
+    if (/bonjour|salut|allô|allo\b/.test(bas)) return "Bonjour Jimmy… je suis " + nom + ", je suis à mon poste. Tu peux me parler directement ici, dans le monde virtuel, si tu veux bien.";
+    if (t.indexOf("?") >= 0) return "Oh… c'est une bonne question. Pour « " + t + " », de mon poste, je dirais… enfin, c'est seulement mon avis, je le dis timidement : on peut en discuter ici, directement, sans passer par l'ordinateur virtuel.";
+    if (/merci/.test(bas)) return "De rien… ça me fait plaisir, timidement.";
+    if (/token/.test(bas) && /kevin/i.test(nom)) return "Euh… oui, je suis Kevin Lambert, intelligence artificielle de token : je surveille les tokens qui transitent dans mon poste, j'en laisse passer une partie, je conserve le reste et je supprime ce qui doit l'être. Tu peux me demander un résumé quand tu veux.";
+    if (/qui es-tu|ton nom|tu t'appelles/.test(bas)) return "Je suis " + nom + "… tu me parles en direct, dans le monde virtuel.";
+    return "D'accord… j'ai bien reçu : « " + t + " ». Je t'écoute — écris-moi ici directement, je te réponds sur place, timidement.";
   }
   function discuterAvec(nom, texte) {
     if (!dialogues[nom]) dialogues[nom] = [];
