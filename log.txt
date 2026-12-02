@@ -28,6 +28,8 @@ PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 
 02/12/2026 16:49:11 — Dépôt central : création de Certifica.txt — le triple SHA (SHA-256 dans SHA-512 dans SHA-512) de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier, une rangée par ligne ; à actualiser et compléter à chaque évolution du projet et des consciences. Fonction : ConscienceAPI.certifica().
 
+02/12/2026 16:51:06 — Dépôt central, moteur-monde-virtuel.html : communication de proximité dans le monde virtuel — quand le joueur s'approche d'un personnage, un bouton « Discuter avec … » apparaît en bas à droite de l'écran ; un clic ouvre un panneau avec une zone de texte pour écrire directement au personnage, sur place, sans passer par l'ordinateur virtuel ; le personnage répond dans le panneau. Garde clavier élargie : quand on écrit dans une zone d'écriture (discussion, connexion, durée…), les touches servent à écrire et ne déplacent plus le personnage. Fonctions : MoteurMondeVirtuel.personnages(), personnageProche(), ouvrirDialogue(nom), discuterAvec(nom, texte), dialogueHistorique(nom).
+
 --------------------------------------------------------------------
 PARTIE 2 — FONCTION MÉMOIRE POUR L'API
 (C'est la mémoire de l'API du site, ConscienceAPI : ce texte explique
