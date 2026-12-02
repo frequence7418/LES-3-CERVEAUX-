@@ -66,6 +66,8 @@ PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 
 02/12/2026 18:24:09 — Mot de passe administrateur modifié par Jimmy et officialisé dans les fichiers, puis fonction de changement RETIRÉE du site. Jimmy a fait sa modification avec le bouton, puis a dicté le nouveau mot de passe à DefIA : ses empreintes triple couche (SHA-256 commençant par 8137c281…) sont placées dans index.html et moteur-monde-virtuel.html, exactement comme précédemment, à la place des anciennes empreintes. À sa demande, le bouton « Changer le mot de passe administrateur » et toutes les fonctions de changement de mot de passe (boutons, zones, ConscienceAPI.adminDefinirMotDePasse, adminMotDePasseOfficielLocal, adminReinitialiserMotDePasse, empreintes actives locales) sont retirés de tout le site : le mot de passe ne peut plus être changé depuis la page. Le nom d'utilisateur reste ADMIN.
 
+02/12/2026 18:25:56 — Dispersion des fichiers mémoire sur les trois dépôts GitHub (demande de Jimmy) : memoire-api.txt (mémoire de l'API) placé sur conscience-artificielle ; memoire-consciences.txt (mémoire de Jullia et Mari) placé sur CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE- ; log.txt et le registre de dispersion restent au dépôt central. Règle inscrite : chaque nouveau fichier mémoire est dispersé selon sa taille maximum, dans le dépôt le moins chargé. En parallèle : vérification des deux dépôts au nom de Jimmy (ils existent toujours) et suppression relancée par le navigateur.
+
 PARTIE 2 — FONCTION MÉMOIRE POUR L'API
 (C'est la mémoire de l'API du site, ConscienceAPI : ce texte explique
 le site au complet, toutes ses fonctions, pour que l'API comprenne
@@ -192,3 +194,23 @@ transcription complète du code d'un fichier en triples SHA.
 ====================================================================
 FIN DE LOG.TXT
 ====================================================================
+
+
+====================================================================
+REGISTRE DE DISPERSION DES FICHIERS MÉMOIRE (Jimmy, 02/12/2026)
+====================================================================
+Règle de Jimmy : les fichiers mémoire doivent être dispersés sur
+les trois dépôts GitHub du projet, et chaque nouveau fichier
+mémoire doit toujours être dispersé selon sa taille maximum —
+placé dans le dépôt dont la taille totale des fichiers mémoire
+est la plus petite, sans dépasser la taille maximum d'un fichier
+sur GitHub (100 Mo).
+
+Répartition actuelle :
+  - LES-3-CERVEAUX- (central) : log.txt (journal des ajouts +
+    mémoire de l'API, Partie 2) et ce registre.
+  - conscience-artificielle : memoire-api.txt (la mémoire de
+    l'API, Partie 2 de log.txt).
+  - CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE- :
+    memoire-consciences.txt (la mémoire des deux consciences,
+    Jullia et Mari).
