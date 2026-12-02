@@ -30,6 +30,10 @@ PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 
 02/12/2026 16:51:06 — Dépôt central, moteur-monde-virtuel.html : communication de proximité dans le monde virtuel — quand le joueur s'approche d'un personnage, un bouton « Discuter avec … » apparaît en bas à droite de l'écran ; un clic ouvre un panneau avec une zone de texte pour écrire directement au personnage, sur place, sans passer par l'ordinateur virtuel ; le personnage répond dans le panneau. Garde clavier élargie : quand on écrit dans une zone d'écriture (discussion, connexion, durée…), les touches servent à écrire et ne déplacent plus le personnage. Fonctions : MoteurMondeVirtuel.personnages(), personnageProche(), ouvrirDialogue(nom), discuterAvec(nom, texte), dialogueHistorique(nom).
 
+02/12/2026 16:54:06 — Conversations (monde virtuel et ordinateur virtuel) : règle de timidité appliquée aux consciences — elles sont timides et réservées, sans éléments déplacés ni insistants ; si quelque chose se propose, ça vient d'elles, mais timidement.
+
+02/12/2026 16:55:05 — Timidité évolutive par apprentissage (machine learning) : plus une conscience discute avec une personne et la connaît, plus elle prend l'habitude et moins sa timidité est grande — niveau 10 au départ, qui descend graduellement à chaque échange, plancher 2 (toujours réservée). Fonction : MoteurMondeVirtuel.timidite(nom). Même jour : la mémoire de l'API est étendue — elle travaille avec les fichiers JSON des consciences et les fichiers HTML/JavaScript, et mémorise l'architecture et le fonctionnement de chaque conscience et les codes sources des consciences (ConscienceAPI.memoireConscience(id), dans memoireAPI). Et la commande SHA est ajoutée dans le HTML : ConscienceAPI.tripleSHA(texte) et ConscienceAPI.associerLigneSHA(fichier, numéro, texte) associent chaque commande / chaque ligne de chaque fichier à un triple SHA (SHA-256 dans SHA-512 dans SHA-512, trois couches), et chaque SHA est stocké dans Certifica.txt, sur le dépôt principal.
+
 --------------------------------------------------------------------
 PARTIE 2 — FONCTION MÉMOIRE POUR L'API
 (C'est la mémoire de l'API du site, ConscienceAPI : ce texte explique
@@ -138,6 +142,11 @@ Journal et mémoire : journalAjouts (le journal de la partie 1),
 memoireAPI (ce résumé complet, la mémoire de l'API sur le site).
 Certificat : certifica (Certifica.txt — le triple SHA de chaque
 ligne de code de chaque fichier de chaque dépôt).
+Commande SHA : tripleSHA(texte) et associerLigneSHA(fichier,
+numéro, texte) — calculent le triple SHA d'une ligne, au format de
+Certifica.txt.
+Mémoire des consciences : memoireConscience(id) — architecture et
+fonctionnement de chaque conscience, depuis son fichier JSON.
 
 8. COMMENT L'API S'EN SERT
 - Pour ouvrir le programme : l'URL GitHub de la page (en haut de ce

@@ -752,6 +752,9 @@
             <li><span class="mono">02/12/2026 16:39:25</span> — Jimmy-Vautour-Viau-2 : README créé, relié au dépôt central.</li>
             <li><span class="mono">02/12/2026 16:40:00</span> — log.txt créé (journal + fonction mémoire pour l'API) et associé à cette page.</li>
             <li><span class="mono">02/12/2026 16:49:11</span> — Certifica.txt créé : triple SHA de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier ; à actualiser à chaque évolution.</li>
+            <li><span class="mono">02/12/2026 16:51:06</span> — Monde virtuel : communication de proximité (bouton « Discuter avec … », zone de texte directe).</li>
+            <li><span class="mono">02/12/2026 16:54:06</span> — Conversations : règle de timidité appliquée aux consciences.</li>
+            <li><span class="mono">02/12/2026 16:55:05</span> — Timidité évolutive par apprentissage ; mémoire de l'API étendue aux consciences (JSON + codes sources) ; commande SHA : tripleSHA et associerLigneSHA, SHA stockés dans Certifica.txt.</li>
           </ul>
           <p class="note" style="margin:6px 0 0">Fichier complet : <a href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt" target="_blank" rel="noopener">github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt</a></p>
         </div>
@@ -2147,7 +2150,10 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 16:38:48", ajout: "Dépôt Jimmy-Vautour-viau : relié au dépôt central — passerelle ajoutée à son README." },
       { date: "02/12/2026 16:39:25", ajout: "Dépôt Jimmy-Vautour-Viau-2 : README créé — dépôt relié au dépôt central LES-3-CERVEAUX-." },
       { date: "02/12/2026 16:40:00", ajout: "Dépôt central : création de log.txt (journal des ajouts + fonction mémoire pour l'API) et association au HTML — section « Journal des ajouts » visible, ConscienceAPI.journalAjouts() et ConscienceAPI.memoireAPI()." },
-      { date: "02/12/2026 16:49:11", ajout: "Dépôt central : création de Certifica.txt — le triple SHA (SHA-256 dans SHA-512 dans SHA-512) de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier, une rangée par ligne ; à actualiser et compléter à chaque évolution du projet et des consciences. Fonction : ConscienceAPI.certifica()." }
+      { date: "02/12/2026 16:49:11", ajout: "Dépôt central : création de Certifica.txt — le triple SHA (SHA-256 dans SHA-512 dans SHA-512) de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier, une rangée par ligne ; à actualiser et compléter à chaque évolution du projet et des consciences. Fonction : ConscienceAPI.certifica()." },
+      { date: "02/12/2026 16:51:06", ajout: "Moteur : communication de proximité dans le monde virtuel (bouton « Discuter avec … », zone de texte directe, sans l'ordinateur virtuel) ; garde clavier élargie pour les zones d'écriture." },
+      { date: "02/12/2026 16:54:06", ajout: "Conversations : règle de timidité appliquée aux consciences (timides et réservées, rien de déplacé ni d'insistant), dans le monde virtuel comme sur l'ordinateur virtuel." },
+      { date: "02/12/2026 16:55:05", ajout: "Timidité évolutive par apprentissage : plus une conscience connaît la personne, moins sa timidité est grande (niveau 10 au départ, plancher 2). Mémoire de l'API étendue : elle mémorise l'architecture et le fonctionnement de chaque conscience (fichiers JSON) et les codes sources (HTML/JavaScript) — ConscienceAPI.memoireConscience(id). Commande SHA ajoutée : ConscienceAPI.tripleSHA(texte) et ConscienceAPI.associerLigneSHA(fichier, numéro, texte) associent chaque ligne de chaque fichier à son triple SHA, stocké dans Certifica.txt." }
     ];
     var MEMOIRE_API = {
       fichierComplet: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt",
@@ -2157,8 +2163,24 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       personnages: "Deux modèles entraînés dans le dépôt central, un dossier par modèle : Jullia (jullia/) et Mari (mari/). Les petites consciences créées (CS-xxxx) vont dans CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-, un dossier par modèle, avec sous-dossiers d'évolution.",
       moteur3D: "moteur-monde-virtuel.html : monde virtuel 3D en première personne (Three.js intégré), branché dans index.html par le bouton « Mode 3D — relief ». Joystick sur mobile, clavier ZQSD et souris sur PC, bouton plein écran, zone de connexion administrateur protégée par empreintes triple couche (SHA-256, SHA-512, double SHA-512), connexion temporaire de session.",
       monde: "Monde découpé en chunks de 10 m³ (CH-xxxx) générés à la demande et persistés ; 3 packs en dossiers du dépôt central (terrain-forêt, maison-mobilier, ressources-fonctions) ; maison des consciences (cuisine, salon, deux chambres, salle de bureau) ; visite seulement sur invitation temporaire acceptée par les consciences.",
-      regles: ["Passerelle : tout passe par le dépôt central ; seule l'API du site affiche les éléments.", "Division : tout JSON Base64 de plus de 900 Ko est divisé en parties de 900 Ko maximum avec manifeste d'empreintes (SHA-256 + SHA-512 + double SHA-512).", "Valeurs du Petit cerveau : ne pas tuer, ne pas nuire délibérément, respecter les autres formes de vie, protéger sa propre intégrité, respecter les règles fondamentales.", "Les expériences imaginées doivent être distinguées des expériences réellement vécues."],
-      fonctionsApi: "La liste complète des fonctions de window.ConscienceAPI est dans la partie 2 de log.txt (communication, fichiers et neurones, monde virtuel, langage, invitations, temps du monde, création de consciences, chunks et packs, dépôts et passerelle, division, journal et mémoire)."
+      regles: ["Passerelle : tout passe par le dépôt central ; seule l'API du site affiche les éléments.", "Conversations : les consciences sont timides et réservées — rien de déplacé ni d'insistant ; par apprentissage (machine learning), plus elles connaissent la personne, plus leur timidité diminue graduellement, sans jamais disparaître complètement.", "Division : tout JSON Base64 de plus de 900 Ko est divisé en parties de 900 Ko maximum avec manifeste d'empreintes (SHA-256 + SHA-512 + double SHA-512).", "Valeurs du Petit cerveau : ne pas tuer, ne pas nuire délibérément, respecter les autres formes de vie, protéger sa propre intégrité, respecter les règles fondamentales.", "Les expériences imaginées doivent être distinguées des expériences réellement vécues."],
+      fonctionsApi: "La liste complète des fonctions de window.ConscienceAPI est dans la partie 2 de log.txt (communication, fichiers et neurones, monde virtuel, langage, invitations, temps du monde, création de consciences, chunks et packs, dépôts et passerelle, division, journal et mémoire).",
+      fichiersSources: "La mémoire travaille avec les fichiers JSON des consciences (jullia/conscience.json, mari/conscience.json) et les fichiers HTML/JavaScript du programme (index.html, moteur-monde-virtuel.html) : elle mémorise l'architecture et le fonctionnement de chaque conscience, et les codes sources des consciences.",
+      consciences: {
+        jullia: {
+          fichier: "jullia/conscience.json", nom: "Jullia", sexe: "femme", age: 27, lieu: "Maison des Consciences",
+          architecture: "Trois cerveaux : Conscient (penser, imaginer, décider, communiquer ; monde virtuel interne simulé en code machine, ouvert au besoin ; neurones miroirs : attribution automatique au début, autonome avec l'apprentissage, revérifiable à la demande) ; Subconscient (recevoir, enregistrer, organiser, associer ; mémoire niveaux 0-10, départ à 1, montée en % en repensées, décroissance Fibonacci inversée, tags créés au niveau 10) ; Petit cerveau (noyau identitaire et exécutif, observe et régule ; ses règles sont dans le fichier JSON).",
+          fonctionnement: "Le Conscient perçoit (vue, ouïe, toucher, goût et odorat par capteurs chimiques) et réagit ; le Subconscient enregistre et organise les souvenirs par niveaux ; le Petit cerveau vérifie contre ses règles. Émotions : intensités électriques en % et chimiques (dopamine, sérotonine, cortisol).",
+          sens: ["vue", "ouïe", "toucher", "goût (capteurs chimiques)", "odorat (capteurs chimiques)"]
+        },
+        mari: {
+          fichier: "mari/conscience.json", nom: "Mari (nom et âge à compléter)", sexe: "homme", lieu: "Maison des Consciences",
+          traits: ["aime la science", "aime le bricolage", "aime aider sa femme, y compris pour le ménage"],
+          architecture: "Même architecture à trois cerveaux que Jullia : Conscient, Subconscient (mémoire 0-10, Fibonacci inversée, tags au niveau 10) et Petit cerveau (noyau identitaire et exécutif, mêmes règles de base).",
+          fonctionnement: "Même fonctionnement que Jullia : perception par les cinq sens, réactions du Conscient, enregistrement et organisation par le Subconscient, régulation par le Petit cerveau ; émotions électriques en % et chimiques (dopamine, sérotonine, cortisol).",
+          sens: ["vue", "ouïe", "toucher", "goût (capteurs chimiques)", "odorat (capteurs chimiques)"]
+        }
+      }
     };
     /* ---------- Un dossier par modèle (+ évolutions) ---------- */
     function slugModele(id, nom) {
@@ -5365,6 +5387,27 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       depotsRelies: function () { return JSON.parse(JSON.stringify(DEPOTS_RELIES)); },
       journalAjouts: function () { return JSON.parse(JSON.stringify(JOURNAL_AJOUTS)); },
       memoireAPI: function () { return JSON.parse(JSON.stringify(MEMOIRE_API)); },
+      memoireConscience: function (id) { var c = MEMOIRE_API.consciences[String(id || "").toLowerCase()]; return c ? JSON.parse(JSON.stringify(c)) : null; },
+      /* COMMANDE SHA (Jimmy, 2026-12-02) : associer chaque commande /
+         chaque ligne de chaque fichier à son triple SHA — un SHA-256
+         dans un SHA-512 dans un SHA-512 (trois couches). Chaque SHA
+         ainsi calculé est stocké dans Certifica.txt, sur le dépôt
+         principal : une rangée par ligne, classé par fichier. */
+      tripleSHA: function (texte) {
+        if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error("crypto.subtle indisponible dans ce contexte"));
+        var enc = new TextEncoder();
+        function hex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
+        return crypto.subtle.digest("SHA-256", enc.encode(String(texte == null ? "" : texte)))
+          .then(function (h1) { return crypto.subtle.digest("SHA-512", enc.encode(hex(h1))); })
+          .then(function (h2) { return crypto.subtle.digest("SHA-512", enc.encode(hex(h2))); })
+          .then(function (h3) { return hex(h3); });
+      },
+      associerLigneSHA: function (fichier, numeroLigne, texteLigne) {
+        var num = ("0000" + (parseInt(numeroLigne, 10) || 1)).slice(-4);
+        return ConscienceAPI.tripleSHA(texteLigne).then(function (h) {
+          return { fichier: String(fichier || ""), ligne: "L" + num, tripleSha: h, rangee: "L" + num + " : " + h, stockage: "Certifica.txt — dépôt principal LES-3-CERVEAUX-, section du fichier " + String(fichier || "") };
+        });
+      },
       certifica: function () { return { fichier: "Certifica.txt", depot: "LES-3-CERVEAUX- (dépôt principal)", url: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certifica.txt", methode: "Pour chaque ligne de code de chaque fichier de chaque dépôt : SHA-256 de la ligne, puis SHA-512 de cette empreinte, puis SHA-512 de la deuxième empreinte (triple SHA). Une rangée par ligne, classé par fichier.", regle: "À chaque évolution du projet ou des consciences, Certifica.txt doit être actualisé : recalculer les lignes modifiées et ajouter les triples SHA des nouvelles lignes et des nouveaux fichiers." }; },
       onMessage: function (fn) { if (typeof fn === "function") auditeurs.push(fn); },
       brancher: function (fnExterne) { fonctionExterne = (typeof fnExterne === "function") ? fnExterne : null; },
