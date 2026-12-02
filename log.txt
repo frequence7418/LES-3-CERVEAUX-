@@ -64,6 +64,8 @@ PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 
 02/12/2026 18:18:05 — Changement de mot de passe SANS connexion administrateur (demande de Jimmy : ne pas être obligé de se connecter en administrateur pour changer le mot de passe). Le bouton « Changer le mot de passe administrateur » fonctionne maintenant sans session ouverte : un appui transforme la zone du mot de passe en zone de nouveau mot de passe, et l'enregistrement calcule les empreintes triple couche et rend ce mot de passe officiel (priorité dans la vérification de connexion). ConscienceAPI.adminDefinirMotDePasse ne refuse plus les visiteurs non connectés.
 
+02/12/2026 18:24:09 — Mot de passe administrateur modifié par Jimmy et officialisé dans les fichiers, puis fonction de changement RETIRÉE du site. Jimmy a fait sa modification avec le bouton, puis a dicté le nouveau mot de passe à DefIA : ses empreintes triple couche (SHA-256 commençant par 8137c281…) sont placées dans index.html et moteur-monde-virtuel.html, exactement comme précédemment, à la place des anciennes empreintes. À sa demande, le bouton « Changer le mot de passe administrateur » et toutes les fonctions de changement de mot de passe (boutons, zones, ConscienceAPI.adminDefinirMotDePasse, adminMotDePasseOfficielLocal, adminReinitialiserMotDePasse, empreintes actives locales) sont retirés de tout le site : le mot de passe ne peut plus être changé depuis la page. Le nom d'utilisateur reste ADMIN.
+
 PARTIE 2 — FONCTION MÉMOIRE POUR L'API
 (C'est la mémoire de l'API du site, ConscienceAPI : ce texte explique
 le site au complet, toutes ses fonctions, pour que l'API comprenne
