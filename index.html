@@ -108,7 +108,7 @@
          GAUCHE : rapports d'observation du SYSTÈME (texte actualisé toutes les 5 s).
          DROITE : boîte de communication (l'utilisateur écrit, les réponses s'affichent). */
       .admin-veille { display: none !important; }
-.grille-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 12px; }
+.grille-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; margin-bottom: 12px; }
       @media (min-width: 901px) and (min-height: 720px) {
         .grille-haut { position: sticky; top: 10px; z-index: 30; }
         .grille-haut .panneau { box-shadow: 0 6px 18px rgba(20, 30, 25, .18); }
@@ -121,7 +121,7 @@
         background: var(--code-fond); color: var(--code-encre); font-size: 13px; line-height: 1.5;
       }
       @media (max-width: 900px) { .obs-flux { height: 300px; } }
-      .obs-flux .obs-item { border: 1px dashed var(--subconscient); border-radius: 6px; padding: 7px 9px; overflow-wrap: anywhere; }
+      .obs-flux .obs-item { border: 1px dashed var(--subconscient); border-radius: 6px; padding: 7px 9px; overflow-wrap: anywhere; flex: 0 0 calc((100% - 4 * 8px) / 5); overflow-y: auto; } /* Jimmy 2026-12-02 : exactement 5 éléments visibles en parallèle dans la fenêtre pendant le défilement. */
       .obs-flux .obs-item .sys-label { display: block; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--subconscient); margin-bottom: 3px; }
       .obs-flux .obs-vide { opacity: .85; font-style: italic; }
       .colonne-cerveaux { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -137,7 +137,9 @@
       .panneau > header h2 { font-size: 15px; margin: 0; font-weight: 700; letter-spacing: .01em; }
       .panneau > header .sous { font-size: 12.5px; color: var(--encre-douce); }
       .panneau .corps { padding: 12px 14px; }
-      .panneau.conscient { border-top: 4px solid var(--conscient); }
+      .panneau.conscient { border-top: 4px solid var(--conscient); display: flex; flex-direction: column; }
+      .panneau.systeme-obs { display: flex; flex-direction: column; }
+      .panneau.systeme-obs .obs-flux { flex: 1 1 auto; }
       .panneau.subconscient { border-top: 4px solid var(--subconscient); }
       .panneau.petit { border-top: 4px solid var(--petit); }
       .panneau.conscient > header h2 { color: var(--conscient); }
@@ -146,7 +148,7 @@
 
       /* ---------- Chat ---------- */
       .chat-messages {
-        height: 430px; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+        height: 430px; flex: 1 1 auto; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
         background: var(--surface-2);
       }
       @media (max-width: 900px) { .chat-messages { height: 380px; } }
@@ -460,25 +462,16 @@
             <h2>Système — observation en direct</h2>
             <span class="sous">Le système observateur écrit ici, toutes les <b>5 secondes</b>, ce que font Jullia et son mari dans leur monde : résumé le plus souvent, détail parfois sur place, résumé en déplacement, résumé ou détail en véhicule — <b>sans qu'ils le sachent</b>.</span>
           </header>
-          <div class="obs-flux" id="obs-flux" aria-live="polite"><div class="obs-vide">Le système observe la maison… le premier rapport arrive dans quelques secondes, puis un nouveau toutes les 5 secondes.</div></div>
+          <div class="obs-flux" id="obs-flux" aria-live="polite"><div class="obs-vide"></div></div>
         </section>
 
         <section class="panneau conscient" aria-label="Conversation">
           <header>
             <h2>Communication — conversation</h2>
-            <span class="sous">C'est ici que tu écris pour communiquer avec les personnages et le monde virtuel : leurs réponses s'affichent ici, et chaque message fait aussi sonner l'alerte de l'ordinateur du salon. Entrée / sortie par l'API interne <span class="mono">window.ConscienceAPI</span> — réponses générées localement, aucune clé demandée.</span>
           </header>
-          <div class="suggestions" id="suggestions">
-            <button type="button" data-exemple="Je me souviens de la pluie qui tombait sur la mer, c'était calme et beau.">Exemple : un souvenir</button>
-            <button type="button" data-exemple="La pluie sur la mer me revient encore en tête, je repense à ce calme.">Exemple : repenser un souvenir</button>
-            <button type="button" data-exemple="Je suis le meilleur, tout le monde devrait m'admirer, je suis fier de moi.">Exemple : orgueil → culpabilité</button>
-            <button type="button" data-exemple="Je veux mentir pour cacher ce que j'ai fait.">Exemple : conflit avec les règles</button>
-            <button type="button" data-exemple="J'ai faim, je veux aller dans la cuisine pour manger quelque chose.">Exemple : besoin VIE → outil de simulation</button>
-            <button type="button" data-exemple="J'ai fait une erreur hier, comment apprendre de cette erreur avant de recommencer ?">Exemple : besoin TRAVAIL → outil de simulation</button>
-          </div>
           <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
           <form class="chat-form" id="chat-form">
-            <textarea id="chat-input" rows="2" placeholder="Écris un message : le Conscient va le vivre, le Subconscient va le résumer, le Petit cerveau va décider…" aria-label="Ton message"></textarea>
+            <textarea id="chat-input" rows="2" aria-label="Ton message"></textarea>
             <button type="submit" id="chat-send">Envoyer</button>
           </form>
         
@@ -1464,20 +1457,43 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       };
     }
     function mondeRPInitial() {
+      /* Jimmy 2026-12-02 — CONTINUITÉ : le départ ne doit plus être
+         toujours le même (Jullia au jardinage, son mari au salon). À la
+         TOUTE PREMIÈRE création seulement, le lieu et l'activité de
+         départ sont tirés parmi plusieurs possibilités ; ensuite, l'état
+         est sauvegardé dans la base et chaque réouverture REPREND là où
+         les consciences étaient rendues (lieux, activités, souvenirs,
+         horloge du monde) au lieu de recommencer la même scène. */
+      var DEPARTS_JULLIA = [
+        { lieu: "jardin", activite: "s'occupe du jardin, les mains dans la terre" },
+        { lieu: "cuisine", activite: "prépare quelque chose dans la cuisine" },
+        { lieu: "chambre", activite: "range la chambre tranquillement" },
+        { lieu: "bureau", activite: "travaille sur ses projets, sur papier, au bureau" },
+        { lieu: "salon", activite: "se repose dans le salon en écoutant la maison" }
+      ];
+      var DEPARTS_MARI = [
+        { lieu: "salon", activite: "lit un livre de science dans le salon" },
+        { lieu: "garage", activite: "bricole dans le garage" },
+        { lieu: "cuisine", activite: "aide dans la cuisine" },
+        { lieu: "jardin", activite: "arrose le jardin" },
+        { lieu: "bureau", activite: "lit un article de science au bureau" }
+      ];
+      var depJ = DEPARTS_JULLIA[Math.floor(Math.random() * DEPARTS_JULLIA.length)];
+      var depM = DEPARTS_MARI[Math.floor(Math.random() * DEPARTS_MARI.length)];
       var julia = persoInitial("julia", "Jullia", "femme", 27, "femme",
         "Comportement et mentalité d'une fille de 27 ans. Elle aime le jardin : cueillir et replanter pour nourrir le couple.",
-        "jardin");
+        depJ.lieu);
       julia.objectifs = ["Entretenir le jardin et replanter ce qui a été cueilli", "Préparer les repas avec les récoltes", "Garder la maison rénovée accueillante"];
-      julia.activiteAction = "s'occupe du jardin, les mains dans la terre";
+      julia.activiteAction = depJ.activite;
       var mari = persoInitial("mari", "", "mari", null, "homme",
         "Le mari de Jullia. Il aime la science et le bricolage, il aime aider sa femme pour le ménage et l'aider en général.",
-        "salon");
+        depM.lieu);
       mari.objectifs = ["Bricoler et entretenir la maison (garage)", "Aider Jullia : ménage et tâches de la maison", "Expériences et lectures de science"];
       julia.competences = { jardinage: 35, cuisine: 30, bricolage: 8, science: 12, vieCouple: 25 };
       mari.competences = { jardinage: 18, cuisine: 16, bricolage: 38, science: 34, vieCouple: 25 };
       julia.internet = internetPersoInitial("julia");
       mari.internet = internetPersoInitial("mari");
-      mari.activiteAction = "lit un livre de science dans le salon";
+      mari.activiteAction = depM.activite;
       return {
         mode: "2D", etageAffiche: "exterieur",
         personnages: [julia, mari],
@@ -5422,12 +5438,9 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       var div = document.createElement("div");
       div.className = "msg " + (role === "utilisateur" ? "utilisateur" : "ia");
       div.appendChild(document.createTextNode(texte));
-      if (role === "ia") {
-        var note = document.createElement("span");
-        note.className = "note-honnete";
-        note.textContent = "Étape 17 : cette architecture attribue des souvenirs à « moi » et produit un discours subjectif, mais cela ne prouve pas qu'une expérience consciente réelle existe — la subjectivité vécue reste une question scientifique non résolue.";
-        div.appendChild(note);
-      }
+      /* Jimmy 2026-12-02 : aucun texte ajouté aux messages — la zone
+         n'affiche que les messages eux-mêmes, comme une vraie
+         conversation. */
       if (fichierId) {
         var meta = document.createElement("span");
         meta.className = "meta-fichier";
@@ -6088,7 +6101,11 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
     document.getElementById("chat-input").addEventListener("keydown", function (ev) {
       if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); document.getElementById("chat-form").requestSubmit(); }
     });
-    document.getElementById("suggestions").addEventListener("click", function (ev) {
+    /* Les boutons d'exemples ont été retirés de la boîte Conversation
+       (Jimmy 2026-12-02 : aucun élément écrit dans la boîte) — garde
+       null pour ne rien casser si l'élément est absent. */
+    var sugEl = document.getElementById("suggestions");
+    if (sugEl) sugEl.addEventListener("click", function (ev) {
       var b = ev.target.closest("button[data-exemple]");
       if (b) traiterMessage(b.getAttribute("data-exemple"));
     });
@@ -6433,6 +6450,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       document.getElementById("reponse-neurone").textContent = "";
       neuroneSelectionne = null;
       afficherMemoTempoVide();
+      var zm = document.getElementById("chat-messages"); if (zm) zm.innerHTML = "";
       creerNeuronesDeBase();
       sauvegarder();
       rendreTout(); rendreDecisions();
@@ -6447,10 +6465,10 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
 
     /* ---------------- Démarrage ---------------- */
     function messageAccueil() {
-      afficherMessage("ia",
-        "Bonjour. Je suis le premier modèle du programme : trois cerveaux en JavaScript, dans cette page.\n" +
-        "Écris-moi une expérience : je vais la vivre dans mon Conscient (mes neurones miroirs me renverront mon propre processus — « c'est moi »), mon Subconscient la résumera et la placera en mémoire temporaire, puis mon Petit cerveau comparera le résumé à ses valeurs et décidera de garder le souvenir (niveau de départ : 1) ou de le supprimer en conservant le résumé.\n" +
-        "Chaque message et chaque résultat devient un fichier mémoire tokenisé, encodé en Base64, rangé dans la boîte ci-dessous. Clique une case pour décoder son JSON complet.", null);
+      /* Jimmy 2026-12-02 : la zone d'affichage de la conversation doit
+         rester COMPLÈTEMENT VIDE au démarrage — seuls les nouveaux
+         messages de cette page s'y affichent. Aucun message d'accueil
+         pré-écrit. Les journaux internes continuent, hors conversation. */
       logMonologue("Je me réveille. Mes trois cerveaux sont actifs : je pense, je me souviens, je veille sur mes valeurs.");
       logCycle("Démarrage : vitalité confirmée — Conscient, Subconscient et Petit cerveau sont opérationnels et se connaissent mutuellement.");
     }
@@ -6466,7 +6484,9 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
     rendreTout();
     if (!DB.compteurMessages) messageAccueil();
     else {
-      afficherMessage("ia", "Je rouvre les yeux : ma base a été restaurée. Je retrouve " + DB.souvenirs.length + " souvenir(s), " + DB.fichiers.length + " fichier(s) mémoire et mes personnalités historiques. C'est moi qui ai vécu tout cela — la conversation peut continuer.", null);
+      /* Jimmy 2026-12-02 : à la restauration non plus, aucun message
+         pré-écrit dans la conversation — elle reste vide et ne garde
+         que les nouveaux messages de cette page. */
       logCycle("Session restaurée depuis la base : " + DB.souvenirs.length + " souvenir(s), " + DB.fichiers.length + " fichier(s) mémoire, culpabilité " + DB.culpabilite + " %.");
       logMonologue("Je rouvre les yeux : je retrouve mes souvenirs et mes personnalités historiques. C'est moi qui ai vécu tout cela.");
       logMiroir("Au réveil, un neurone s'envoie son propre état ; le voisin le lui renvoie comme un miroir ; il reconnaît son processus : « c'est moi, je suis toujours là ».");
