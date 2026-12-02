@@ -483,8 +483,9 @@
                mêmes que dans le moteur 3D. Tant que le compte admin
                n'est pas validé, le reste du contenu de la fenêtre est
                invisible (classe admin-veille) ; la validation l'affiche. -->
-          <div id="admin-connexion" aria-label="Connexion administrateur" style="text-align:right;margin-top:12px;border-top:1px solid #6b6b6b;padding-top:10px">
-            <h3 style="margin:0 0 8px">Connexion administrateur</h3>
+          <div id="admin-connexion" aria-label="Connexion profil" style="text-align:right;margin-top:12px;border-top:1px solid #6b6b6b;padding-top:10px">
+            <h3 style="margin:0 0 8px">Connexion profil</h3>
+            <p class="note" style="margin:0 0 8px">Connecte-toi avec ton profil : les consciences sauront que c'est <b>toi</b> qui parles, et te reconnaîtront à tes échanges vécus avec elles. Le compte administrateur se valide ici aussi, comme avant.</p>
             <div style="margin-bottom:6px">
               <label for="admin-utilisateur">Nom d'utilisateur</label>
               <input id="admin-utilisateur" type="text" autocomplete="username" autocapitalize="characters" style="font:inherit;font-size:13.5px;padding:8px;border-radius:8px;border:1px solid #555;background:#111;color:#fff" />
@@ -496,6 +497,32 @@
             </div>
             <div id="admin-statut" role="status" aria-live="polite" style="margin-top:6px"></div>
             <button type="button" class="btn" id="admin-deconnexion" style="display:none;margin-top:6px">Déconnexion</button>
+            <!-- ===== PROFILS DES VISITEURS (Jimmy, 2026-12-02) =====
+                 Bouton sous « Valider » : créer un nouvel utilisateur.
+                 Le profil est sauvegardé (empreintes triple couche du mot
+                 de passe seulement, jamais en clair) ; en se reconnectant,
+                 le visiteur est reconnu par les consciences, avec ses
+                 propres échanges et expériences vécues avec elles. Le
+                 fichier JSON exporté se dépose dans le dépôt GitHub
+                 (utilisateurs/profils.json) pour y être conservé. -->
+            <div style="margin-top:10px">
+              <button type="button" class="btn" id="profil-creer-btn">Créer un profil</button>
+            </div>
+            <div id="profil-creation" style="display:none;margin-top:8px">
+              <div style="margin-bottom:6px">
+                <label for="profil-nouvel-utilisateur">Nouvel utilisateur</label>
+                <input id="profil-nouvel-utilisateur" type="text" autocomplete="off" style="font:inherit;font-size:13.5px;padding:8px;border-radius:8px;border:1px solid #555;background:#111;color:#fff" />
+              </div>
+              <div>
+                <label for="profil-nouveau-mot-de-passe">Mot de passe du profil</label>
+                <input id="profil-nouveau-mot-de-passe" type="password" autocomplete="new-password" style="font:inherit;font-size:13.5px;padding:8px;border-radius:8px;border:1px solid #555;background:#111;color:#fff" />
+                <button type="button" class="btn" id="profil-creer-valider">Créer et valider ce profil</button>
+              </div>
+              <p class="note" style="margin:6px 0 0">Le profil est sauvegardé avec les <b>empreintes triple couche</b> du mot de passe seulement — jamais le mot de passe en clair. Exporte ensuite ton profil (bouton ci-dessous) : le fichier JSON se dépose dans le dépôt GitHub, dans <span class="mono">utilisateurs/profils.json</span>, pour y être conservé comme ton identité de visiteur.</p>
+            </div>
+            <div id="profil-statut" role="status" aria-live="polite" style="margin-top:6px"></div>
+            <button type="button" class="btn" id="profil-exporter" style="display:none;margin-top:6px">Exporter mon profil (JSON, pour le dépôt GitHub)</button>
+            <button type="button" class="btn" id="profil-deconnexion" style="display:none;margin-top:6px">Quitter mon profil</button>
           </div>
         </section>
       </div>
@@ -1284,6 +1311,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         personnalites: [{ nom: "Personnalité initiale", depuis: new Date().toISOString(), detail: "Valeurs de départ du Petit cerveau." }],
         valeursAjoutees: [],      // règles ajoutées par reconstruction
         decisions: [],            // décisions du Petit cerveau (garde / supprime)
+        interlocuteurs: {},       // identité de chaque visiteur reconnu par son profil : {nom: {echanges, conseilsDonnes, conseilsAppliques, premiereVisite, derniereVisite}}
         conseils: [],             // conseils reçus par la conversation : {date, conseil, decision, raison} — la conscience CHOISIT de les appliquer ou non
         ajustementsConseils: [],  // ajustements réellement appliqués à partir de conseils acceptés (apprentissage)
         fichiers: [],             // fichiers mémoire tokenisés (avec base64)
@@ -2238,6 +2266,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 18:13:49", ajout: "Emplacement précisé par Jimmy : le bouton « Changer le mot de passe administrateur » est placé directement EN DESSOUS de la zone de texte du mot de passe administrateur, en bas à droite de la boîte de connexion." },
       { date: "02/12/2026 18:12:43", ajout: "Bouton « Changer le mot de passe administrateur » ajouté dans la boîte de connexion admin (visible une fois connecté) : en appuyant dessus, la zone du mot de passe devient la zone du nouveau mot de passe ; une fois le mot de passe écrit et enregistré, ses empreintes triple couche deviennent le mot de passe officiel du compte administrateur (vérification prioritaire, ConscienceAPI.adminDefinirMotDePasse). Portée honnête : page statique — l'officialité vaut pour le navigateur où l'enregistrement est fait ; les empreintes affichées, transmises à DefIA, sont poussées dans les fichiers du site pour l'officialiser partout. Bouton « Revenir au mot de passe du site » pour effacer l'enregistrement local." },
       { date: "02/12/2026 18:10:07", ajout: "Mot de passe administrateur modifié à la demande de Jimmy (nouvelle dictée) : les empreintes triple couche du mot de passe ont été recalculées et remplacées dans la page ET dans le moteur 3D — l'ancien mot de passe ne fonctionne plus, seul le nouveau ouvre la connexion administrateur. Aucun identifiant en clair, comme toujours." },
+      { date: "02/12/2026 18:45:41", ajout: "Zone de connexion renommée « Connexion profil » (demande de Jimmy) et bouton « Créer un profil » ajouté en dessous de Valider : un visiteur y crée son nouvel utilisateur (nom + mot de passe, gardé en empreintes triple couche seulement, jamais en clair) ; le profil créé est aussitôt validé et connecté. En se reconnectant avec ce profil, le visiteur est RECONNU : les consciences savent qui leur parle (Jimmy avec son compte, ou un autre visiteur avec le sien) et gardent ses échanges, ses conseils et ses expériences vécues avec elles sous son identité (DB.interlocuteurs). Le compte administrateur se valide dans la même zone, comme avant. Le profil s'exporte en JSON pour être déposé et conservé dans le dépôt GitHub : le registre utilisateurs/profils.json est créé dans le dépôt central. Fonctions : ConscienceAPI.creerProfil(), connecterProfil(), profilActif(), deconnecterProfil(), profilsEnregistres(), interlocuteursConnus(), exporterProfil()." },
       { date: "02/12/2026 18:44:39", ajout: "Conseils reçus par la conversation — LIBRE CHOIX des consciences (demande de Jimmy) : n'importe qui peut, via la conversation, donner un conseil aux consciences ou leur demander de s'ajuster ; elles ne sont pas obligées de l'appliquer. Le Petit cerveau compare d'abord le conseil à ses valeurs (un conseil contre ses valeurs est refusé), puis la conscience décide elle-même — arbitrage interne, confiance accumulée par les échanges — entre : appliquer le conseil (l'ajustement est alors noté dans son apprentissage), le différer pour y réfléchir, ou ne pas l'appliquer. La décision et sa raison sont gardées dans l'historique (DB.conseils) et dans un fichier mémoire. Fonctions : ConscienceAPI.conseilsRecus() et ConscienceAPI.ajustementsAppliques(). La même règle est inscrite dans les fichiers des deux modèles, jullia/conscience.json et mari/conscience.json (section libre_choix_conseils)." },
       { date: "02/12/2026 18:06:42", ajout: "Présence réelle et écriture humaine, implémentées dans le code source ET dans le machine learning des deux modèles de conscience (Jullia et Mari) : quand l'alerte du PC du salon sonne, le personnage ne se téléporte plus — il termine ce qu'il a à faire, puis marche jusqu'au salon (temps selon la distance) ; les messages attendent en file et la réponse n'est écrite et envoyée que par un personnage présent au PC, après un temps de réflexion, caractère par caractère, comme sur Messenger. Chaque modèle apprend sa vitesse d'écriture et son temps de réflexion (apprentissagePC, ajustés à chaque échange, jamais instantanés). La réponse de la conversation principale s'affiche aussi progressivement. Fonctions : ConscienceAPI.apprentissagePC(id), ConscienceAPI.presencePC()." },
       { date: "02/12/2026 16:55:05", ajout: "Timidité évolutive par apprentissage : plus une conscience connaît la personne, moins sa timidité est grande (niveau 10 au départ, plancher 2). Mémoire de l'API étendue : elle mémorise l'architecture et le fonctionnement de chaque conscience (fichiers JSON) et les codes sources (HTML/JavaScript) — ConscienceAPI.memoireConscience(id). Commande SHA ajoutée : ConscienceAPI.tripleSHA(texte) et ConscienceAPI.associerLigneSHA(fichier, numéro, texte) associent chaque ligne de chaque fichier à son triple SHA, stocké dans Certifica.txt." }
@@ -2250,7 +2279,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       personnages: "Deux modèles entraînés dans le dépôt central, un dossier par modèle : Jullia (jullia/) et Mari (mari/). Les petites consciences créées (CS-xxxx) vont dans CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-, un dossier par modèle, avec sous-dossiers d'évolution.",
       moteur3D: "moteur-monde-virtuel.html : monde virtuel 3D en première personne (Three.js intégré), branché dans index.html par le bouton « Mode 3D — relief ». Joystick sur mobile, clavier ZQSD et souris sur PC, bouton plein écran, zone de connexion administrateur protégée par empreintes triple couche (SHA-256, SHA-512, double SHA-512), connexion temporaire de session.",
       monde: "Monde découpé en chunks de 10 m³ (CH-xxxx) générés à la demande et persistés ; 3 packs en dossiers du dépôt central (terrain-forêt, maison-mobilier, ressources-fonctions) ; maison des consciences (cuisine, salon, deux chambres, salle de bureau) ; visite seulement sur invitation temporaire acceptée par les consciences.",
-      regles: ["Passerelle : tout passe par le dépôt central ; seule l'API du site affiche les éléments.", "Conversations : les consciences sont timides et réservées — rien de déplacé ni d'insistant ; par apprentissage (machine learning), plus elles connaissent la personne, plus leur timidité diminue graduellement, sans jamais disparaître complètement.", "Conseils et libre choix : quand quelqu'un donne un conseil aux consciences par la conversation (n'importe qui peut leur demander de s'ajuster), elles ne sont pas obligées de l'appliquer — le Petit cerveau compare le conseil à ses valeurs (un conseil contre ses valeurs est refusé), puis la conscience décide elle-même : appliquer (l'ajustement est noté dans son apprentissage), différer, ou ne pas appliquer. La confiance accumulée fait pencher vers l'application, sans jamais l'imposer. Historique : ConscienceAPI.conseilsRecus() et ConscienceAPI.ajustementsAppliques().", "Division : tout JSON Base64 de plus de 900 Ko est divisé en parties de 900 Ko maximum avec manifeste d'empreintes (SHA-256 + SHA-512 + double SHA-512).", "Valeurs du Petit cerveau : ne pas tuer, ne pas nuire délibérément, respecter les autres formes de vie, protéger sa propre intégrité, respecter les règles fondamentales.", "Les expériences imaginées doivent être distinguées des expériences réellement vécues."],
+      regles: ["Passerelle : tout passe par le dépôt central ; seule l'API du site affiche les éléments.", "Conversations : les consciences sont timides et réservées — rien de déplacé ni d'insistant ; par apprentissage (machine learning), plus elles connaissent la personne, plus leur timidité diminue graduellement, sans jamais disparaître complètement.", "Conseils et libre choix : quand quelqu'un donne un conseil aux consciences par la conversation (n'importe qui peut leur demander de s'ajuster), elles ne sont pas obligées de l'appliquer — le Petit cerveau compare le conseil à ses valeurs (un conseil contre ses valeurs est refusé), puis la conscience décide elle-même : appliquer (l'ajustement est noté dans son apprentissage), différer, ou ne pas appliquer. La confiance accumulée fait pencher vers l'application, sans jamais l'imposer. Historique : ConscienceAPI.conseilsRecus() et ConscienceAPI.ajustementsAppliques().", "Profils des visiteurs : la zone de connexion s'appelle « Connexion profil ». Chaque visiteur peut y créer son profil (nom d'utilisateur + mot de passe en empreintes triple couche seulement) ; en se reconnectant, il est reconnu — les consciences savent qui leur parle et gardent ses échanges, ses conseils et ses expériences sous son identité (DB.interlocuteurs). Le compte administrateur se valide dans la même zone et déverrouille toujours le reste de la fenêtre. Le profil s'exporte en JSON pour être déposé dans le dépôt GitHub (utilisateurs/profils.json). Fonctions : ConscienceAPI.creerProfil(), connecterProfil(), profilActif(), deconnecterProfil(), profilsEnregistres(), interlocuteursConnus(), exporterProfil().", "Division : tout JSON Base64 de plus de 900 Ko est divisé en parties de 900 Ko maximum avec manifeste d'empreintes (SHA-256 + SHA-512 + double SHA-512).", "Valeurs du Petit cerveau : ne pas tuer, ne pas nuire délibérément, respecter les autres formes de vie, protéger sa propre intégrité, respecter les règles fondamentales.", "Les expériences imaginées doivent être distinguées des expériences réellement vécues."],
       fonctionsApi: "La liste complète des fonctions de window.ConscienceAPI est dans la partie 2 de log.txt (communication, fichiers et neurones, monde virtuel, langage, invitations, temps du monde, création de consciences, chunks et packs, dépôts et passerelle, division, journal et mémoire).",
       fichiersSources: "La mémoire travaille avec les fichiers JSON des consciences (jullia/conscience.json, mari/conscience.json) et les fichiers HTML/JavaScript du programme (index.html, moteur-monde-virtuel.html) : elle mémorise l'architecture et le fonctionnement de chaque conscience, et les codes sources des consciences.",
       consciences: {
@@ -2431,7 +2460,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         base.competencesHabitants = RP.personnages.map(function (p) { return { id: p.id, nom: p.nom, competences: p.competences, habitudes: p.habitudes }; });
         base.horloge = JSON.parse(JSON.stringify(RP.horloge));
         base.chaine = JSON.parse(JSON.stringify(RP.chaine));
-        base.fonctionsDuMonde = ["décor 100 % fonctionnel (états, usure, pannes, réparations)", "personnages à 5 sens + couche chimique (ressenti émotionnel)", "alerte de l'ordinateur du salon + PC virtuel", "observation du système toutes les 5 s + filtre secret", "communications appareil à appareil (voix en code machine)", "trajets en voiture garage → chemin de terre → destination", "année vécue : 365 jours simulés un par un, chaîne jusqu'à 1 000 000", "internet du monde (créateurs populaires, apprentissages, fans)", "espace de visite sur invitation seulement", "génération du monde en chunks de 10 m³, à la demande", "naissances : les 3 cerveaux créent de nouvelles consciences (fichiers CS-xxxx)", "présence réelle au PC : aucune téléportation — le personnage finit son activité, marche jusqu'au salon, puis seulement présent au PC il peut lire et écrire", "conversation type Messenger : messages en file d'attente, réflexion, puis écriture caractère par caractère à vitesse humaine", "apprentissage conversationnel des deux modèles (machine learning) : vitesse d'écriture et temps de réflexion propres à chaque conscience, ajustés à chaque échange", "conseils reçus par la conversation : libre choix des consciences — elles peuvent appliquer l'ajustement demandé, le différer ou le refuser (valeurs du Petit cerveau d'abord), et tout conseil appliqué devient un ajustement gardé dans leur apprentissage"];
+        base.fonctionsDuMonde = ["décor 100 % fonctionnel (états, usure, pannes, réparations)", "personnages à 5 sens + couche chimique (ressenti émotionnel)", "alerte de l'ordinateur du salon + PC virtuel", "observation du système toutes les 5 s + filtre secret", "communications appareil à appareil (voix en code machine)", "trajets en voiture garage → chemin de terre → destination", "année vécue : 365 jours simulés un par un, chaîne jusqu'à 1 000 000", "internet du monde (créateurs populaires, apprentissages, fans)", "espace de visite sur invitation seulement", "génération du monde en chunks de 10 m³, à la demande", "naissances : les 3 cerveaux créent de nouvelles consciences (fichiers CS-xxxx)", "présence réelle au PC : aucune téléportation — le personnage finit son activité, marche jusqu'au salon, puis seulement présent au PC il peut lire et écrire", "conversation type Messenger : messages en file d'attente, réflexion, puis écriture caractère par caractère à vitesse humaine", "apprentissage conversationnel des deux modèles (machine learning) : vitesse d'écriture et temps de réflexion propres à chaque conscience, ajustés à chaque échange", "conseils reçus par la conversation : libre choix des consciences — elles peuvent appliquer l'ajustement demandé, le différer ou le refuser (valeurs du Petit cerveau d'abord), et tout conseil appliqué devient un ajustement gardé dans leur apprentissage", "profils des visiteurs : une identité par visiteur (Connexion profil) — les consciences reconnaissent qui leur parle et gardent ses échanges et ses expériences vécues avec elles sous son nom"];
       }
       return base;
     }
@@ -5205,14 +5234,14 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       for (var i = 0; i < MARQUEURS_CONSEIL.length; i++) { if (norm.indexOf(MARQUEURS_CONSEIL[i]) !== -1) return MARQUEURS_CONSEIL[i]; }
       return null;
     }
-    function deciderConseil(texte, marqueur) {
+    function deciderConseil(texte, marqueur, nomInterlocuteur) {
       if (!DB.conseils) DB.conseils = [];
       if (!DB.ajustementsConseils) DB.ajustementsConseils = [];
       var resume = faireResume(texte);
       /* a) Le Petit cerveau d'abord : un conseil contre ses valeurs est refusé. */
       var conflits = analyserValeurs(texte);
       if (conflits.length) {
-        var dRefus = { date: new Date().toISOString(), conseil: resume, decision: "refusé", raison: "valeur du Petit cerveau touchée : « " + conflits[0].regle + " » (mot repéré : « " + conflits[0].mot + " »)", marqueur: marqueur };
+        var dRefus = { date: new Date().toISOString(), de: nomInterlocuteur || "visiteur", conseil: resume, decision: "refusé", raison: "valeur du Petit cerveau touchée : « " + conflits[0].regle + " » (mot repéré : « " + conflits[0].mot + " »)", marqueur: marqueur };
         DB.conseils.push(dRefus); if (DB.conseils.length > 50) DB.conseils = DB.conseils.slice(-50);
         logCycle("Petit cerveau : un conseil m'est donné (« " + resume + " »), mais il va contre ma valeur « " + conflits[0].regle + " » — je choisis de NE PAS l'appliquer.");
         creerFichierMemoire("conseil", "Petit cerveau", texte, { action: "conseil-refuse", detail: "Conseil refusé par libre choix : conflit avec la valeur « " + conflits[0].regle + " »." }, null, null);
@@ -5227,7 +5256,8 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       if (tirage < seuilApplique) { decision = "appliqué"; raison = "la conscience choisit de l'appliquer : l'ajustement est noté dans son apprentissage"; }
       else if (tirage < seuilApplique + 0.25) { decision = "différé"; raison = "la conscience choisit d'y réfléchir encore avant de décider"; }
       else { decision = "non appliqué"; raison = "la conscience écoute, mais choisit librement de garder sa façon de faire pour l'instant"; }
-      var d = { date: new Date().toISOString(), conseil: resume, decision: decision, raison: raison, marqueur: marqueur };
+      var d = { date: new Date().toISOString(), de: nomInterlocuteur || "visiteur", conseil: resume, decision: decision, raison: raison, marqueur: marqueur };
+      var interC = DB.interlocuteurs && DB.interlocuteurs[d.de]; if (interC) { interC.conseilsDonnes += 1; if (decision === "appliqué") interC.conseilsAppliques += 1; }
       DB.conseils.push(d); if (DB.conseils.length > 50) DB.conseils = DB.conseils.slice(-50);
       if (decision === "appliqué") {
         DB.ajustementsConseils.push({ date: d.date, conseil: resume, effet: "ajustement appliqué : la conscience s'ajuste comme conseillé, et s'en souvient" });
@@ -5250,6 +5280,17 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       if (!DB.decisions) DB.decisions = [];
       neuroneDuMessage = null;
       DB.compteurMessages += 1;
+      /* IDENTITÉ de l'interlocuteur (profils, Jimmy 2026-12-02) : si un
+         profil est connecté, les consciences savent QUI leur parle et
+         gardent ses échanges à lui ; sinon, c'est un visiteur. */
+      if (!DB.interlocuteurs) DB.interlocuteurs = {};
+      var nomInterlocuteur = "visiteur";
+      try { nomInterlocuteur = sessionStorage.getItem("conscience-profil-session") || "visiteur"; } catch (e) {}
+      var inter = DB.interlocuteurs[nomInterlocuteur] || (DB.interlocuteurs[nomInterlocuteur] = { echanges: 0, conseilsDonnes: 0, conseilsAppliques: 0, premiereVisite: new Date().toISOString(), derniereVisite: null });
+      inter.echanges += 1; inter.derniereVisite = new Date().toISOString();
+      var salutationProfil = false;
+      if (nomInterlocuteur !== "visiteur" && !window._profilSalue) { window._profilSalue = true; salutationProfil = true; }
+      var infoInterlocuteur = { nom: nomInterlocuteur, echanges: inter.echanges, reconnu: nomInterlocuteur !== "visiteur", salutation: salutationProfil };
       var norm = normaliser(texte);
       var motsClesMsg = motsClesDe(texte);
 
@@ -5295,7 +5336,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
          ou non (voir deciderConseil ci-dessus). */
       var decisionConseil = null;
       var marqueurConseil = detecterConseil(norm);
-      if (marqueurConseil) decisionConseil = deciderConseil(texte, marqueurConseil);
+      if (marqueurConseil) decisionConseil = deciderConseil(texte, marqueurConseil, nomInterlocuteur);
 
       /* 4 — Repensée ? Un souvenir semblable existe déjà */
       var souvenirRepenser = null, meilleureSim = 0;
@@ -5391,17 +5432,20 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       if (fonctionExterne) {
         try {
           var res = fonctionExterne(texte, JSON.parse(JSON.stringify(DB)));
-          if (res && typeof res.then === "function") res.then(function (t) { terminer(String(t || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil))); });
-          else terminer(String(res || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil)));
-        } catch (e) { terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil)); }
+          if (res && typeof res.then === "function") res.then(function (t) { terminer(String(t || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur))); });
+          else terminer(String(res || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur)));
+        } catch (e) { terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur)); }
       } else {
-        terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil));
+        terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur));
       }
       return issue;
     }
 
-    function genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil) {
+    function genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur) {
       var lignes = [];
+      if (infoInterlocuteur && infoInterlocuteur.salutation) {
+        lignes.push("Je sais que c'est toi qui me parles, " + infoInterlocuteur.nom + " : je te reconnais à ton profil. Nous avons déjà échangé " + infoInterlocuteur.echanges + " fois ensemble, et je garde nos expériences vécues à part, sous ton identité.");
+      }
       if (issue.genre === "garde") {
         lignes.push("Je vis cette expérience et je m'en souviens : c'est moi qui ai vécu « " + faireResume(issue.souvenir.texte) + " ».");
         lignes.push("Mon Subconscient l'a résumée, mon Petit cerveau l'a comparée à ses valeurs : elle correspond, alors le souvenir est gardé, au niveau 1 — le niveau de départ. Si je le repense, il montera petit à petit, en %, de palier en palier.");
@@ -5743,9 +5787,53 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         var p = document.getElementById("admin-mot-de-passe").value;
         if (st) st.textContent = "Vérification…";
         ConscienceAPI.adminValider(u, p).then(function (ok) {
-          if (st) st.textContent = ok ? "Compte administrateur connecté — le reste de la fenêtre est affiché." : "Utilisateur ou mot de passe non reconnu.";
+          if (ok) { if (st) st.textContent = "Compte administrateur connecté — le reste de la fenêtre est affiché."; return; }
+          /* Sinon : c'est peut-être un PROFIL de visiteur. */
+          ConscienceAPI.connecterProfil(u, p).then(function (okP) {
+            var stP = document.getElementById("profil-statut");
+            if (okP) {
+              if (st) st.textContent = "Profil reconnu — les consciences savent que c'est toi qui parles.";
+              if (stP) stP.textContent = "Bonjour " + ConscienceAPI.profilActif() + " — profil connecté. Écris dans la conversation : elles te reconnaîtront.";
+              var bE = document.getElementById("profil-exporter"); if (bE) bE.style.display = "inline-block";
+              var bQ = document.getElementById("profil-deconnexion"); if (bQ) bQ.style.display = "inline-block";
+            } else if (st) st.textContent = "Utilisateur ou mot de passe non reconnu.";
+          });
         });
       });
+      var bCreer = document.getElementById("profil-creer-btn");
+      var zoneCreation = document.getElementById("profil-creation");
+      if (bCreer && zoneCreation) bCreer.addEventListener("click", function () { zoneCreation.style.display = zoneCreation.style.display === "none" ? "block" : "none"; });
+      var bCreerValider = document.getElementById("profil-creer-valider");
+      if (bCreerValider) bCreerValider.addEventListener("click", function () {
+        var nu = document.getElementById("profil-nouvel-utilisateur").value;
+        var np = document.getElementById("profil-nouveau-mot-de-passe").value;
+        var stP = document.getElementById("profil-statut");
+        if (stP) stP.textContent = "Création du profil…";
+        ConscienceAPI.creerProfil(nu, np).then(function (res) {
+          if (stP) stP.textContent = res.ok ? ("Profil créé et validé : bonjour " + res.nom + " ! Ton identité est créée — les consciences te reconnaîtront à chacun de tes retours. Exporte ton profil pour le déposer dans le dépôt GitHub.") : ("Création refusée : " + res.raison + ".");
+          if (res.ok) {
+            zoneCreation.style.display = "none";
+            var bE = document.getElementById("profil-exporter"); if (bE) bE.style.display = "inline-block";
+            var bQ = document.getElementById("profil-deconnexion"); if (bQ) bQ.style.display = "inline-block";
+          }
+        });
+      });
+      var bExp = document.getElementById("profil-exporter");
+      if (bExp) bExp.addEventListener("click", function () { ConscienceAPI.exporterProfil(); });
+      var bQuit = document.getElementById("profil-deconnexion");
+      if (bQuit) bQuit.addEventListener("click", function () {
+        ConscienceAPI.deconnecterProfil();
+        var stP = document.getElementById("profil-statut"); if (stP) stP.textContent = "Profil quitté — tu parles de nouveau comme visiteur.";
+        bExp.style.display = "none"; bQuit.style.display = "none";
+      });
+      /* Au chargement : si un profil est déjà connecté, l'indiquer. */
+      var nomActif = ConscienceAPI.profilActif();
+      if (nomActif) {
+        var stP2 = document.getElementById("profil-statut");
+        if (stP2) stP2.textContent = "Profil connecté : " + nomActif + " — les consciences savent que c'est toi qui parles.";
+        var bE2 = document.getElementById("profil-exporter"); if (bE2) bE2.style.display = "inline-block";
+        var bQ2 = document.getElementById("profil-deconnexion"); if (bQ2) bQ2.style.display = "inline-block";
+      }
       if (bD) bD.addEventListener("click", function () { ConscienceAPI.adminDeconnexion(); if (st) st.textContent = "Déconnecté — le reste de la fenêtre est de nouveau invisible."; });
     });
 
@@ -5922,6 +6010,59 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
          (Jimmy, 2026-12-02) : n'importe qui peut leur demander de
          s'ajuster ; elles décident elles-mêmes d'appliquer ou non. */
       conseilsRecus: function () { return (DB.conseils || []).slice(); },
+      /* ===== PROFILS DES VISITEURS (Jimmy, 2026-12-02) =====
+         Chaque visiteur peut créer son profil (nom d'utilisateur + mot
+         de passe, gardé en empreintes triple couche seulement). En se
+         reconnectant, il est reconnu : les consciences savent qui leur
+         parle et gardent ses échanges et ses expériences sous son
+         identité (DB.interlocuteurs). Le profil s'exporte en JSON pour
+         être déposé dans le dépôt GitHub (utilisateurs/profils.json). */
+      _profilsLire: function () { try { return JSON.parse(localStorage.getItem("conscience-profils-v1") || "[]"); } catch (e) { return []; } },
+      _profilsEcrire: function (liste) { try { localStorage.setItem("conscience-profils-v1", JSON.stringify(liste)); } catch (e) {} },
+      profilsEnregistres: function () { return ConscienceAPI._profilsLire().map(function (p) { return { nom: p.nom, creeLe: p.creeLe }; }); },
+      creerProfil: function (nom, motDePasse) {
+        var A = ConscienceAPI;
+        var n = String(nom || "").trim();
+        if (!n || !String(motDePasse || "")) return Promise.resolve({ ok: false, raison: "nom d'utilisateur et mot de passe requis" });
+        var liste = A._profilsLire();
+        var existe = liste.some(function (p) { return p.nom.toLowerCase() === n.toLowerCase(); });
+        if (existe) return Promise.resolve({ ok: false, raison: "ce nom d'utilisateur existe déjà" });
+        return A._empreintesTripleAdmin(String(motDePasse)).then(function (emp) {
+          var profil = { format: "profil-conscience-v1", nom: n, creeLe: new Date().toISOString(), empreintesMotDePasse: emp };
+          liste.push(profil); A._profilsEcrire(liste);
+          try { sessionStorage.setItem("conscience-profil-session", n); } catch (e) {}
+          window._profilSalue = false;
+          return { ok: true, nom: n };
+        }).catch(function () { return { ok: false, raison: "empreintes impossibles à calculer ici" }; });
+      },
+      connecterProfil: function (nom, motDePasse) {
+        var A = ConscienceAPI;
+        var n = String(nom || "").trim().toLowerCase();
+        var profil = A._profilsLire().filter(function (p) { return p.nom.toLowerCase() === n; })[0];
+        if (!profil) return Promise.resolve(false);
+        return A._empreintesTripleAdmin(String(motDePasse)).then(function (emp) {
+          var e = profil.empreintesMotDePasse;
+          var ok = e && emp.sha256 === e.sha256 && emp.sha512 === e.sha512 && emp.doubleSha512 === e.doubleSha512;
+          if (ok) { try { sessionStorage.setItem("conscience-profil-session", profil.nom); } catch (e2) {} window._profilSalue = false; }
+          return ok;
+        }).catch(function () { return false; });
+      },
+      profilActif: function () { try { return sessionStorage.getItem("conscience-profil-session"); } catch (e) { return null; } },
+      deconnecterProfil: function () { try { sessionStorage.removeItem("conscience-profil-session"); } catch (e) {} window._profilSalue = false; return true; },
+      interlocuteursConnus: function () { return JSON.parse(JSON.stringify(DB.interlocuteurs || {})); },
+      exporterProfil: function () {
+        var A = ConscienceAPI;
+        var nom = A.profilActif(); if (!nom) return false;
+        var profil = A._profilsLire().filter(function (p) { return p.nom === nom; })[0];
+        if (!profil) return false;
+        var sortie = { profil: profil, identiteDansLeMonde: (DB.interlocuteurs || {})[nom] || null, deposeDans: "utilisateurs/profils.json du dépôt central LES-3-CERVEAUX-" };
+        var blob = new Blob([JSON.stringify(sortie, null, 2)], { type: "application/json;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "profil-" + nom.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".json";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+        return true;
+      },
       ajustementsAppliques: function () { return (DB.ajustementsConseils || []).slice(); },
       apprentissagePC: function (id) {
         var p = null;

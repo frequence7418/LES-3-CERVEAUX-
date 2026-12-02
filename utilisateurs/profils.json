@@ -1,0 +1,6 @@
+{
+  "format": "registre-profils-consciences-v1",
+  "depot_central": "LES-3-CERVEAUX-",
+  "explication": "Registre des profils des visiteurs des consciences, déposé dans le dépôt GitHub. Chaque visiteur crée son profil depuis la zone « Connexion profil » de la page (bouton « Créer un profil ») : nom d'utilisateur + mot de passe gardé en empreintes triple couche seulement (SHA-256, SHA-512, double SHA-512) — jamais de mot de passe en clair. Le fichier JSON exporté par la page se dépose ici : en se reconnectant avec son profil, le visiteur est reconnu par les consciences, qui savent qui leur parle et gardent ses échanges, ses conseils et ses expériences vécues avec elles sous son identité.",
+  "profils": []
+}
