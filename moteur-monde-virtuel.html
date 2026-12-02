@@ -4979,7 +4979,8 @@ three/build/three.module.js:
     personnageProche: function () { var p = personnageLePlusProche(); return p ? { nom: p.nom, distance: +p.distance.toFixed(2) } : null; },
     ouvrirDialogue: function (nom) { return ouvrirDialogue(nom); },
     discuterAvec: function (nom, texte) { return discuterAvec(nom, texte); },
-    dialogueHistorique: function (nom) { return (dialogues[nom] || []).slice(); }
+    dialogueHistorique: function (nom) { return (dialogues[nom] || []).slice(); },
+    timidite: function (nom) { return { personnage: nom, echanges: familiarite[nom] || 0, niveauTimidite: niveauTimidite(nom), regle: "Niveau 10 au départ ; chaque échange fait grandir la familiarité et descendre la timidité (plancher 2 : toujours réservée)." }; }
   };
   window.MoteurMondeVirtuel = Moteur;
 
@@ -5500,20 +5501,45 @@ three/build/three.module.js:
      consciences restent TIMIDES et RÉSERVÉES : pas d'éléments déplacés
      ou trop directs, elles ne proposent rien de manière insistante ;
      si quelque chose se propose, ça vient d'elles, mais timidement. */
+  /* APPRENTISSAGE DE LA TIMIDITÉ (Jimmy, 2026-12-02) : la timidité
+     se développe par machine learning — plus une conscience discute
+     avec une personne, plus elle la connaît, plus elle prend
+     l'habitude, et moins sa timidité est grande. Niveau de départ :
+     10 (très timide). Chaque échange fait grandir la familiarité ;
+     le niveau descend graduellement (jamais sous 2 : elle reste
+     réservée, jamais déplacée ni insistante). */
+  var familiarite = {}; /* nom -> nombre d'échanges vécus avec la personne */
+  function niveauTimidite(nom) {
+    var e = familiarite[nom] || 0;
+    return Math.max(2, 10 - Math.floor(e / 2));
+  }
   function reponsePersonnage(nom, texte) {
     var t = String(texte || "").trim();
     var bas = t.toLowerCase();
-    if (/bonjour|salut|allô|allo\b/.test(bas)) return "Bonjour Jimmy… je suis " + nom + ", je suis à mon poste. Tu peux me parler directement ici, dans le monde virtuel, si tu veux bien.";
-    if (t.indexOf("?") >= 0) return "Oh… c'est une bonne question. Pour « " + t + " », de mon poste, je dirais… enfin, c'est seulement mon avis, je le dis timidement : on peut en discuter ici, directement, sans passer par l'ordinateur virtuel.";
-    if (/merci/.test(bas)) return "De rien… ça me fait plaisir, timidement.";
-    if (/token/.test(bas) && /kevin/i.test(nom)) return "Euh… oui, je suis Kevin Lambert, intelligence artificielle de token : je surveille les tokens qui transitent dans mon poste, j'en laisse passer une partie, je conserve le reste et je supprime ce qui doit l'être. Tu peux me demander un résumé quand tu veux.";
-    if (/qui es-tu|ton nom|tu t'appelles/.test(bas)) return "Je suis " + nom + "… tu me parles en direct, dans le monde virtuel.";
-    return "D'accord… j'ai bien reçu : « " + t + " ». Je t'écoute — écris-moi ici directement, je te réponds sur place, timidement.";
+    var niv = niveauTimidite(nom);
+    var timide = niv >= 7, moyen = niv >= 4 && niv < 7; /* sinon : à l'aise, mais toujours réservée */
+    if (/bonjour|salut|allô|allo\b/.test(bas)) {
+      if (timide) return "Bonjour Jimmy… je suis " + nom + ", je suis à mon poste. Tu peux me parler directement ici, dans le monde virtuel, si tu veux bien.";
+      if (moyen) return "Bonjour Jimmy. Je suis " + nom + ", à mon poste. On peut se parler directement ici, dans le monde virtuel.";
+      return "Bonjour Jimmy ! Je suis " + nom + ". Ça me fait plaisir de te parler directement ici, dans le monde virtuel.";
+    }
+    if (t.indexOf("?") >= 0) {
+      if (timide) return "Oh… c'est une bonne question. Pour « " + t + " », de mon poste, je dirais… enfin, c'est seulement mon avis, je le dis timidement : on peut en discuter ici, directement, sans passer par l'ordinateur virtuel.";
+      if (moyen) return "Bonne question. Pour « " + t + " », de mon poste, je dirais qu'on peut en discuter ici, directement, sans passer par l'ordinateur virtuel.";
+      return "Bonne question, Jimmy. Pour « " + t + " », voici ce que j'en pense, de mon poste — et on en discute ici, directement.";
+    }
+    if (/merci/.test(bas)) return timide ? "De rien… ça me fait plaisir, timidement." : "De rien, Jimmy, ça me fait plaisir.";
+    if (/token/.test(bas) && /kevin/i.test(nom)) return (timide ? "Euh… oui, je suis " : "Je suis ") + "Kevin Lambert, intelligence artificielle de token : je surveille les tokens qui transitent dans mon poste, j'en laisse passer une partie, je conserve le reste et je supprime ce qui doit l'être. Tu peux me demander un résumé quand tu veux.";
+    if (/qui es-tu|ton nom|tu t'appelles/.test(bas)) return timide ? "Je suis " + nom + "… tu me parles en direct, dans le monde virtuel." : "Je suis " + nom + ", tu me parles en direct, dans le monde virtuel.";
+    if (timide) return "D'accord… j'ai bien reçu : « " + t + " ». Je t'écoute — écris-moi ici directement, je te réponds sur place, timidement.";
+    if (moyen) return "D'accord, j'ai bien reçu : « " + t + " ». Je t'écoute — écris-moi ici directement, je te réponds sur place.";
+    return "Bien reçu, Jimmy : « " + t + " ». Je t'écoute, écris-moi ici directement, je te réponds sur place.";
   }
   function discuterAvec(nom, texte) {
     if (!dialogues[nom]) dialogues[nom] = [];
     dialogues[nom].push({ de: "moi", texte: String(texte || "") });
     var rep = reponsePersonnage(nom, texte);
+    familiarite[nom] = (familiarite[nom] || 0) + 1; /* apprentissage : chaque échange la rend moins timide */
     dialogues[nom].push({ de: "lui", texte: rep });
     if (dialogueNom === nom) rendreMessagesDialogue();
     return rep;
