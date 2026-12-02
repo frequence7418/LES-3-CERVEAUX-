@@ -107,7 +107,8 @@
       /* ---------- HAUT DE PAGE : les deux boîtes principales, côte à côte, épinglées ----------
          GAUCHE : rapports d'observation du SYSTÈME (texte actualisé toutes les 5 s).
          DROITE : boîte de communication (l'utilisateur écrit, les réponses s'affichent). */
-      .grille-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 12px; }
+      .admin-veille { display: none !important; }
+.grille-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-bottom: 12px; }
       @media (min-width: 901px) and (min-height: 720px) {
         .grille-haut { position: sticky; top: 10px; z-index: 30; }
         .grille-haut .panneau { box-shadow: 0 6px 18px rgba(20, 30, 25, .18); }
@@ -479,6 +480,29 @@
             <textarea id="chat-input" rows="2" placeholder="Écris un message : le Conscient va le vivre, le Subconscient va le résumer, le Petit cerveau va décider…" aria-label="Ton message"></textarea>
             <button type="submit" id="chat-send">Envoyer</button>
           </form>
+        
+          <!-- ===== CONNEXION ADMINISTRATEUR (Jimmy, 2026-12-02) =====
+               En bas à droite de la boîte Conversation : nom d'utilisateur,
+               mot de passe, bouton « Valider » à droite du mot de passe.
+               Aucun identifiant en clair : vérification par empreintes
+               triple couche (SHA-256 / SHA-512 / double SHA-512), les
+               mêmes que dans le moteur 3D. Tant que le compte admin
+               n'est pas validé, le reste du contenu de la fenêtre est
+               invisible (classe admin-veille) ; la validation l'affiche. -->
+          <div id="admin-connexion" aria-label="Connexion administrateur" style="text-align:right;margin-top:12px;border-top:1px solid #6b6b6b;padding-top:10px">
+            <h3 style="margin:0 0 8px">Connexion administrateur</h3>
+            <div style="margin-bottom:6px">
+              <label for="admin-utilisateur">Nom d'utilisateur</label>
+              <input id="admin-utilisateur" type="text" autocomplete="username" autocapitalize="characters" style="font:inherit;font-size:13.5px;padding:8px;border-radius:8px;border:1px solid #555;background:#111;color:#fff" />
+            </div>
+            <div>
+              <label for="admin-mot-de-passe">Mot de passe</label>
+              <input id="admin-mot-de-passe" type="password" autocomplete="current-password" style="font:inherit;font-size:13.5px;padding:8px;border-radius:8px;border:1px solid #555;background:#111;color:#fff" />
+              <button type="button" class="btn" id="admin-valider">Valider</button>
+            </div>
+            <div id="admin-statut" role="status" aria-live="polite" style="margin-top:6px"></div>
+            <button type="button" class="btn" id="admin-deconnexion" style="display:none;margin-top:6px">Déconnexion</button>
+          </div>
         </section>
       </div>
 
@@ -2176,6 +2200,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 16:49:11", ajout: "Dépôt central : création de Certifica.txt — le triple SHA (SHA-256 dans SHA-512 dans SHA-512) de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier, une rangée par ligne ; à actualiser et compléter à chaque évolution du projet et des consciences. Fonction : ConscienceAPI.certifica()." },
       { date: "02/12/2026 16:51:06", ajout: "Moteur : communication de proximité dans le monde virtuel (bouton « Discuter avec … », zone de texte directe, sans l'ordinateur virtuel) ; garde clavier élargie pour les zones d'écriture." },
       { date: "02/12/2026 16:54:06", ajout: "Conversations : règle de timidité appliquée aux consciences (timides et réservées, rien de déplacé ni d'insistant), dans le monde virtuel comme sur l'ordinateur virtuel." },
+      { date: "02/12/2026 17:33:23", ajout: "Connexion administrateur ajoutée en bas à droite de la boîte Conversation (nom d'utilisateur, mot de passe, bouton Valider à droite du mot de passe) — vérification par les mêmes empreintes triple couche que le moteur 3D, aucun identifiant en clair. Tant que le compte admin n'est pas validé, le reste du contenu de la fenêtre est invisible ; la validation l'affiche. Fonctions : ConscienceAPI.adminValider(), adminConnecte(), adminDeconnexion()." },
       { date: "02/12/2026 17:32:18", ajout: "Disposition du haut de page corrigée (Jimmy) : la zone de clé SHA finale est sortie de la grille du haut et placée directement au-dessus, centrée, sur toute la largeur ; la boîte Système — observation en direct (les informations des actions des consciences) est en haut à gauche, et la boîte Conversation / communication est à sa droite." },
       { date: "02/12/2026 17:15:19", ajout: "Nommage précisé par Jimmy : SHA A = les SHA fixes issus des commandes de chaque fichier ; SHA B = le SHA qui modifie les SHA A (la clé finale du fichier de 1 gigabit) ; la valeur voulue et affichée dans Certifica.txt est le résultat de A et B ensemble — un seul SHA combiné pour chaque commande." },
       { date: "02/12/2026 17:14:08", ajout: "Certifica.txt ne montre plus que les clés MODIFIÉES : chaque rangée affiche la clé croisée (le SHA direct de la rangée combiné à la clé finale du fichier de 1 gigabit, en un triple SHA). Les clés directes ne sont plus sur GitHub. Via la page et la bonne clé, ConscienceAPI.reconstruireCertifica() récupère les fichiers originaux, reconstruit le SHA direct de chaque commande de chaque fichier, le recroise et le compare : si tout correspond, le bouton vert télécharge le vrai fichier reconstruit (les clés directes valides)." },
@@ -5434,6 +5459,24 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       bTel.addEventListener("click", function () { ConscienceAPI.telechargerFichierCroise(); });
     });
 
+    /* Au chargement : le reste du contenu de la fenêtre est invisible
+       tant que le compte administrateur n'est pas validé. */
+    document.addEventListener("DOMContentLoaded", function () {
+      ConscienceAPI._appliquerEtatAdmin();
+      var bV = document.getElementById("admin-valider");
+      var bD = document.getElementById("admin-deconnexion");
+      var st = document.getElementById("admin-statut");
+      if (bV) bV.addEventListener("click", function () {
+        var u = document.getElementById("admin-utilisateur").value;
+        var p = document.getElementById("admin-mot-de-passe").value;
+        if (st) st.textContent = "Vérification…";
+        ConscienceAPI.adminValider(u, p).then(function (ok) {
+          if (st) st.textContent = ok ? "Compte administrateur connecté — le reste de la fenêtre est affiché." : "Utilisateur ou mot de passe non reconnu.";
+        });
+      });
+      if (bD) bD.addEventListener("click", function () { ConscienceAPI.adminDeconnexion(); if (st) st.textContent = "Déconnecté — le reste de la fenêtre est de nouveau invisible."; });
+    });
+
     window.ConscienceAPI = {
       envoyer: function (texte) { return traiterMessage(texte); },
       depotCentral: function () { return JSON.parse(JSON.stringify(DEPOT_CENTRAL)); },
@@ -5478,6 +5521,55 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
          SHA du SHA de la rangée combiné à la clé), et le fichier des
          SHA croisés devient téléchargeable (bouton vert). */
       _cleFinale: { empreinte: "1133336067fd2a5672de29e42ff62cab4927e16509d8e306596da3b366c1e3fbb3e4cf518633b8268af8d01943d3d96e043bf839ce132c04cfa9a41ff09eafa9", validee: false, fichierCroise: null, lignesCroisees: 0, source: null },
+      /* ===== CONNEXION ADMINISTRATEUR (Jimmy, 2026-12-02) =====
+         Mêmes empreintes triple couche que le moteur 3D : SHA-256 du
+         texte, SHA-512 du texte, double SHA-512 (SHA-512 de l'empreinte
+         SHA-512 hexadécimale). Aucun identifiant en clair dans la page.
+         Session temporaire (sessionStorage), jamais de localStorage. */
+      _empreintesAdmin: {
+        utilisateur: { sha256: "835d6dc88b708bc646d6db82c853ef4182fabbd4a8de59c213f2b5ab3ae7d9be", sha512: "238b90e6e2382ddafadc35266b2fa9a371fb3962b675ccab1b5538321f469070d0f3762f29b21ac7ad772eb6bd299d09f8e75d38ed8b7067965d5d5f26ebc3f5", doubleSha512: "cbca965891db56195b09a0fe915d4bc8c8fadb6d6348bc128b36a70b130a8f8f53db00dcde2b178684cf76018383b87e95230f111b268bfaf0997f0b1bea262e" },
+        motDePasse: { sha256: "8137c28193956498907528917f2d5e0f137a4ff52b410ced932c6955be838e0f", sha512: "9acf73149ac61f61b408889ff5ac89b4a2c73c740e880b596e59d0af4bd3bc7ffb30ed2052c45e9a512c6037beef14baf44fe39bab61e4c560603fa091e9f815", doubleSha512: "8ad2f8226f3c461dee099be02fef3be2a82d5ca61aee4ae2d2db6acb73862835e8652a296760c5d643f513fc9b331190de7ade54976cf55ed5073db38cff6a42" }
+      },
+      _empreintesTripleAdmin: function (texte) {
+        var enc = new TextEncoder(); var donnees = enc.encode(String(texte));
+        function versHex(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
+        return crypto.subtle.digest("SHA-256", donnees).then(function (h256) {
+          return crypto.subtle.digest("SHA-512", donnees).then(function (h512) {
+            var hex512 = versHex(h512);
+            return crypto.subtle.digest("SHA-512", enc.encode(hex512)).then(function (hD) {
+              return { sha256: versHex(h256), sha512: hex512, doubleSha512: versHex(hD) };
+            });
+          });
+        });
+      },
+      adminConnecte: function () { try { return sessionStorage.getItem("conscience-admin-session") === "1"; } catch (e) { return false; } },
+      adminValider: function (utilisateur, motDePasse) {
+        var A = ConscienceAPI;
+        return Promise.all([A._empreintesTripleAdmin(utilisateur), A._empreintesTripleAdmin(motDePasse)]).then(function (r) {
+          function eg(a, b) { return a.sha256 === b.sha256 && a.sha512 === b.sha512 && a.doubleSha512 === b.doubleSha512; }
+          var ok = eg(r[0], A._empreintesAdmin.utilisateur) && eg(r[1], A._empreintesAdmin.motDePasse);
+          if (ok) { try { sessionStorage.setItem("conscience-admin-session", "1"); } catch (e) {} A._appliquerEtatAdmin(); }
+          return ok;
+        }).catch(function () { return false; });
+      },
+      adminDeconnexion: function () { try { sessionStorage.removeItem("conscience-admin-session"); } catch (e) {} ConscienceAPI._appliquerEtatAdmin(); return ConscienceAPI.adminConnecte(); },
+      _elementsHorsHaut: function () {
+        var gh = document.querySelector(".grille-haut"); if (!gh) return [];
+        var liste = [], node = gh;
+        while (node && node.tagName !== "BODY") {
+          var sib = node.nextElementSibling;
+          while (sib) { liste.push(sib); sib = sib.nextElementSibling; }
+          node = node.parentElement;
+        }
+        return liste;
+      },
+      _appliquerEtatAdmin: function () {
+        var connecte = ConscienceAPI.adminConnecte();
+        ConscienceAPI._elementsHorsHaut().forEach(function (el) { el.classList.toggle("admin-veille", !connecte); });
+        var b = document.getElementById("admin-deconnexion"); if (b) b.style.display = connecte ? "inline-block" : "none";
+        var st = document.getElementById("admin-statut");
+        if (st && connecte) st.textContent = "Compte administrateur connecté — le reste de la fenêtre est affiché.";
+      },
       validerCleFinale: function (cle) {
         var c = String(cle || "").trim().toLowerCase();
         return ConscienceAPI.tripleSHA(c).then(function (h) {
