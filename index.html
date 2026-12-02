@@ -2221,6 +2221,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 17:47:16", ajout: "Bouton SHA-256 (1 couche) ajouté à droite dans la zone de clé : même principe que le bouton principal — rouge au départ, vert quand c'est terminé — mais seulement pour les fonctionnalités du SHA en une seule couche, le 256. Après la validation de la clé, il produit le fichier des SHA-256 (une couche) de chaque ligne de chaque fichier et le télécharge au clic. Fonctions : ConscienceAPI.sha256Seul(), produireFichier256(), telechargerFichier256()." },
       { date: "02/12/2026 17:09:16", ajout: "Zone de clé SHA finale ajoutée au-dessus de la conversation et des diagnostics : on y introduit la clé SHA-512 finale (triple SHA du fichier de 1 gigabit au motif 1/0) ; si elle est valide, l'API croise la clé avec le SHA de chaque rangée de Certifica.txt, le bouton de droite passe au vert quand c'est terminé, et un clic télécharge le fichier des SHA croisés. Fonctions : ConscienceAPI.validerCleFinale(), croiserSHA(), produireFichierCroise(), telechargerFichierCroise(), etatCleFinale()." },
       { date: "02/12/2026 16:56:26", ajout: "Transcription en SHA : chaque fichier a son propre code, et ce code peut être transcrit en SHA — ConscienceAPI.transcrireCodeEnSHA(fichier, codeComplet) produit la transcription complète d'un fichier, une rangée par ligne, au format de Certifica.txt." },
+      { date: "02/12/2026 18:18:05", ajout: "Demande de Jimmy : il ne veut PAS être obligé de se connecter en administrateur pour pouvoir changer le mot de passe. Le bouton fonctionne donc maintenant SANS connexion préalable : un appui transforme la zone du mot de passe en zone de nouveau mot de passe, et l'enregistrement rend ce mot de passe officiel (empreintes triple couche, priorité dans la vérification) — connecté ou non." },
       { date: "02/12/2026 18:16:10", ajout: "Bouton « Changer le mot de passe administrateur » désormais TOUJOURS VISIBLE (Jimmy ne le voyait pas : il était masqué tant que l'admin n'était pas connecté) — il reste sous la zone du mot de passe, en bas à droite ; cliqué sans connexion, il demande de se connecter d'abord, et le changement exige toujours la session administrateur." },
       { date: "02/12/2026 18:13:49", ajout: "Emplacement précisé par Jimmy : le bouton « Changer le mot de passe administrateur » est placé directement EN DESSOUS de la zone de texte du mot de passe administrateur, en bas à droite de la boîte de connexion." },
       { date: "02/12/2026 18:12:43", ajout: "Bouton « Changer le mot de passe administrateur » ajouté dans la boîte de connexion admin (visible une fois connecté) : en appuyant dessus, la zone du mot de passe devient la zone du nouveau mot de passe ; une fois le mot de passe écrit et enregistré, ses empreintes triple couche deviennent le mot de passe officiel du compte administrateur (vérification prioritaire, ConscienceAPI.adminDefinirMotDePasse). Portée honnête : page statique — l'officialité vaut pour le navigateur où l'enregistrement est fait ; les empreintes affichées, transmises à DefIA, sont poussées dans les fichiers du site pour l'officialiser partout. Bouton « Revenir au mot de passe du site » pour effacer l'enregistrement local." },
@@ -5671,7 +5672,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       var taE = document.getElementById("admin-mdp-empreintes");
       function majBoutonReinit() { if (bR) bR.style.display = ConscienceAPI.adminMotDePasseOfficielLocal() ? "inline-block" : "none"; }
       if (bC) bC.addEventListener("click", function () {
-        if (!ConscienceAPI.adminConnecte()) { if (stM) stM.textContent = "Connecte-toi comme administrateur d'abord."; return; }
+        /* Jimmy (2026-12-02) : PAS besoin d'être connecté en administrateur pour changer le mot de passe. */
         if (lab) lab.textContent = "Nouveau mot de passe";
         var inp = document.getElementById("admin-mot-de-passe");
         if (inp) { inp.value = ""; inp.focus(); }
@@ -5796,7 +5797,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       },
       adminDefinirMotDePasse: function (nouveau) {
         var A = ConscienceAPI;
-        if (!A.adminConnecte()) return Promise.resolve({ ok: false, raison: "Il faut être connecté comme administrateur pour changer le mot de passe." });
+        /* Jimmy (2026-12-02) : le changement de mot de passe ne demande PAS de connexion administrateur préalable. */
         var n = String(nouveau || "");
         if (!n) return Promise.resolve({ ok: false, raison: "Le nouveau mot de passe est vide." });
         return A._empreintesTripleAdmin(n).then(function (emp) {
@@ -5822,7 +5823,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         var connecte = ConscienceAPI.adminConnecte();
         ConscienceAPI._elementsHorsHaut().forEach(function (el) { el.classList.toggle("admin-veille", !connecte); });
         var b = document.getElementById("admin-deconnexion"); if (b) b.style.display = connecte ? "inline-block" : "none";
-        var bc = document.getElementById("admin-changer-mdp"); if (bc) bc.style.display = "inline-block"; /* toujours visible (Jimmy, 2026-12-02) : il est sous le bouton Valider, en bas à droite ; le changement exige quand même d'être connecté */
+        var bc = document.getElementById("admin-changer-mdp"); if (bc) bc.style.display = "inline-block"; /* toujours visible (Jimmy, 2026-12-02) : il est sous le bouton Valider, en bas à droite ; le changement ne demande PAS de connexion administrateur */
         if (!connecte) { var be = document.getElementById("admin-enregistrer-mdp"); if (be) be.style.display = "none"; var lb = document.getElementById("admin-mdp-label"); if (lb) lb.textContent = "Mot de passe"; var bv = document.getElementById("admin-valider"); if (bv) bv.style.display = ""; }
         var st = document.getElementById("admin-statut");
         if (st && connecte) st.textContent = "Compte administrateur connecté — le reste de la fenêtre est affiché.";
