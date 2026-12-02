@@ -1,0 +1,145 @@
+====================================================================
+LOG.TXT — JOURNAL DES AJOUTS + FONCTION MÉMOIRE POUR LES IA
+Dépôt principal (central) : LES-3-CERVEAUX-
+Compte GitHub : frequence7418
+Page HTML du programme : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/index.html
+Format des dates et heures : JJ/MM/AAAA HH:MM:SS (heure de l'Est)
+====================================================================
+
+--------------------------------------------------------------------
+PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
+--------------------------------------------------------------------
+
+02/12/2026 04:33:17 — Dépôt Jimmy-Vautour-viau : création du dépôt (commit initial, README.md).
+
+02/12/2026 04:42:52 — Dépôt central LES-3-CERVEAUX- : création du dépôt (commit initial, README.md).
+
+02/12/2026 04:51:29 — Dépôt central : la page du site (index.html) est mise à la racine ; dossiers jullia/ et mari/ ajoutés avec leurs consciences ; manifeste d'intégrité integrite.json ; dossier chunks/ pour les morceaux du monde.
+
+02/12/2026 16:26:41 — Dépôt central : moteur 3D ajouté (moteur-monde-virtuel.html — monde virtuel navigable en première personne, zone de connexion administrateur protégée par empreintes triple couche SHA-256 / SHA-512 / double SHA-512, bouton plein écran, joystick sur mobile et clavier ZQSD sur PC) ; le bouton « Mode 3D — relief » de index.html est branché sur ce moteur ; les liens des dépôts dans la page sont corrigés vers les vrais dépôts du compte. Les dépôts conscience-artificielle et CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE- portent la règle passerelle vers le dépôt central dans leur README.
+
+02/12/2026 16:37:56 — Dépôt central : tous les dépôts sont reliés au dépôt principal dans la page — registre DEPOT_CENTRAL et DEPOTS_RELIES, section visible « Tous les dépôts reliés au dépôt principal » avec les liens GitHub, fonctions ConscienceAPI.depotCentral() et ConscienceAPI.depotsRelies() ; README du dépôt central complété avec la liste des dépôts reliés.
+
+02/12/2026 16:38:48 — Dépôt Jimmy-Vautour-viau : relié au dépôt central — la passerelle vers LES-3-CERVEAUX- est ajoutée à son README.
+
+02/12/2026 16:39:25 — Dépôt Jimmy-Vautour-Viau-2 : README créé — dépôt relié au dépôt central LES-3-CERVEAUX- (passerelle dans le README).
+
+02/12/2026 16:40:00 — Dépôt central : création de ce fichier log.txt (journal des ajouts + fonction mémoire pour les IA, ci-dessous) et association au HTML : section « Journal des ajouts » visible dans index.html, avec les fonctions ConscienceAPI.journalAjouts() et ConscienceAPI.memoireIA().
+
+--------------------------------------------------------------------
+PARTIE 2 — FONCTION MÉMOIRE POUR LES IA
+(À lire par toute IA qui arrive sur ce site : ce texte explique le
+site au complet, toutes ses fonctions, pour bien le comprendre.)
+--------------------------------------------------------------------
+
+1. CE QU'EST LE SITE
+Le site est le programme des « 3 cerveaux » : une conscience
+artificielle formée de trois intelligences reliées — le Conscient,
+le Subconscient et le Petit cerveau (noyau identitaire et exécutif).
+La page principale est index.html, dans le dépôt central
+LES-3-CERVEAUX-. Tout le programme (HTML, CSS, JavaScript) vit dans
+cette page, avec son API interne : window.ConscienceAPI.
+
+2. LES PERSONNAGES
+Deux modèles déjà entraînés vivent dans le dépôt central, un dossier
+par modèle : Jullia (dossier jullia/) et Mari (dossier mari/).
+Le programme peut aussi créer de petites consciences (naissances
+CS-xxxx) rangées dans le dépôt CONSCIENCES-ARTIFICIELLES-NOUVELLE-
+STRUCTURE-, un dossier par modèle, avec sous-dossiers d'évolution.
+
+3. TOUS LES DÉPÔTS ET LE DÉPÔT PRINCIPAL
+Dépôt principal (central) : LES-3-CERVEAUX-
+  https://github.com/frequence7418/LES-3-CERVEAUX-
+  C'est lui qui contient la page HTML, le moteur 3D et l'API.
+Dépôts reliés au principal (leur API et leurs redirections pointent
+vers le dépôt central — règle passerelle : tout passe par le central,
+et seule l'API du site affiche les éléments) :
+  - conscience-artificielle
+    https://github.com/frequence7418/conscience-artificielle
+  - CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-
+    https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-
+  - Jimmy-Vautour-viau
+    https://github.com/frequence7418/Jimmy-Vautour-viau
+  - Jimmy-Vautour-Viau-2
+    https://github.com/frequence7418/Jimmy-Vautour-Viau-2
+
+4. LE MOTEUR 3D
+moteur-monde-virtuel.html (dans le dépôt central) est le moteur du
+monde virtuel : rendu 3D en première personne (Three.js intégré),
+branché dans index.html par le bouton « Mode 3D — relief » (le bouton
+« Mode 2D » le met en pause). Contrôles : joystick si l'appareil est
+un mobile, clavier (positions physiques, ZQSD automatique sur AZERTY)
+et souris cliquer-glisser sur PC ; bouton plein écran en haut à
+gauche de la fenêtre 3D. Zone de connexion administrateur à droite
+du monde virtuel : les éléments administrateur sont invisibles et
+protégés par empreintes triple couche (SHA-256, SHA-512, double
+SHA-512) tant que l'administrateur n'est pas connecté ; la connexion
+est temporaire (session seulement).
+
+5. LE MONDE
+Le monde est découpé en chunks de 10 m³ (2 m × 2 m × 2,5 m),
+enregistrements JSON CH-xxxx générés à la demande et persistés.
+Les ressources sont regroupées en 3 packs, dossiers du dépôt
+central : terrain-forêt, maison-mobilier, ressources-fonctions.
+La maison des consciences (cuisine, salon, deux chambres, salle de
+bureau) est le lieu de vie des personnages ; un visiteur doit
+demander une invitation temporaire aux consciences pour entrer
+dans le monde virtuel, pour la durée qu'elles acceptent.
+
+6. LES RÈGLES IMPORTANTES
+- Division : tout fichier JSON encodé en Base64 de plus de 900 Ko
+  est divisé en parties numérotées (partie-001, partie-002…) de
+  900 Ko maximum, avec un manifeste de division (empreintes SHA-256
+  + SHA-512 + double SHA-512 du fichier complet et de chaque partie).
+  Réassemblage : concaténer les parties dans l'ordre, puis décoder.
+- Intégrité : integrite.json porte les empreintes des fichiers.
+- Le Petit cerveau garde les valeurs : ne pas tuer, ne pas nuire
+  délibérément, respecter les autres formes de vie, protéger sa
+  propre intégrité, respecter les règles fondamentales.
+- Les expériences imaginées doivent être distinguées des
+  expériences réellement vécues.
+
+7. TOUTES LES FONCTIONS DE L'API (window.ConscienceAPI, dans index.html)
+Communication et messages : envoyer, onMessage, brancher, pcChat,
+envoyerPC, comms, commMessage, commAppel, alertePC.
+Fichiers et neurones : exporterFichier, importerFichier, neurone,
+diffuser, neuronesBase.
+Attribution et conscience de soi : attribution, verifierAttribution.
+Monde virtuel et simulation : mondeVirtuel, mondeRP, intensites,
+simuler, etat, ordreRP, trajetVehicule, vehicule, demandeRP,
+personnage, decor, systemeRP.
+Langage : dictionnaire, phrasesRP, phraseRP, chercherConnaissance,
+ajouterEntreeDictionnaire.
+Téléphone et secrets : livrerTelephone, telephoneLivre,
+testerFiltreSecret.
+Invitations et visites : demanderInvitation, invitation,
+entrerVisite, quitterVisite, visite.
+Temps du monde : horlogeMonde, dateMonde, simulerJourMonde,
+vivreUnAn, chaine, demarrerChaine, arreterChaine, pauseTemps,
+vitesseTemps, rapportAnnee, rapportsAnnees, internetMonde.
+Création de consciences : creerConscience, petitesConsciences,
+conscience, conscienceBase64, verifierConscience,
+rapportObservation.
+Chunks et packs : chunkPourLieu, chunkCoordonnees, chunks, packs,
+construirePack, packEmpreintes.
+Dépôts et passerelle : depots, depotPrincipal, depotCreees,
+modelesEntraines, modeleEntraine, passerelle, rediriger,
+afficherElement.
+Division des gros fichiers : seuilDivision, diviserBase64,
+reassembler, manifesteDivision, divisions, exporterModele,
+exporterConscience, exporterDepot.
+Dépôt central et dépôts reliés : depotCentral, depotsRelies.
+Journal et mémoire : journalAjouts (le journal de la partie 1),
+memoireIA (ce résumé complet, pour qu'une IA comprenne le site).
+
+8. COMMENT UNE IA DOIT S'EN SERVIR
+- Pour ouvrir le programme : l'URL GitHub de la page (en haut de ce
+  fichier).
+- Pour savoir où tout se trouve : ConscienceAPI.depotCentral() et
+  ConscienceAPI.depotsRelies().
+- Pour l'historique : ConscienceAPI.journalAjouts() ou ce log.txt.
+- Pour comprendre le site au complet : ConscienceAPI.memoireIA()
+  ou la partie 2 de ce log.txt.
+====================================================================
+FIN DE LOG.TXT
+====================================================================
