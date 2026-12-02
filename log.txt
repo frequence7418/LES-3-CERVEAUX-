@@ -1,5 +1,5 @@
 ====================================================================
-LOG.TXT — JOURNAL DES AJOUTS + FONCTION MÉMOIRE POUR LES IA
+LOG.TXT — JOURNAL DES AJOUTS + FONCTION MÉMOIRE POUR L'API
 Dépôt principal (central) : LES-3-CERVEAUX-
 Compte GitHub : frequence7418
 Page HTML du programme : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/index.html
@@ -24,12 +24,13 @@ PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 
 02/12/2026 16:39:25 — Dépôt Jimmy-Vautour-Viau-2 : README créé — dépôt relié au dépôt central LES-3-CERVEAUX- (passerelle dans le README).
 
-02/12/2026 16:40:00 — Dépôt central : création de ce fichier log.txt (journal des ajouts + fonction mémoire pour les IA, ci-dessous) et association au HTML : section « Journal des ajouts » visible dans index.html, avec les fonctions ConscienceAPI.journalAjouts() et ConscienceAPI.memoireIA().
+02/12/2026 16:40:00 — Dépôt central : création de ce fichier log.txt (journal des ajouts + fonction mémoire pour l'API, ci-dessous) et association au HTML : section « Journal des ajouts » visible dans index.html, avec les fonctions ConscienceAPI.journalAjouts() et ConscienceAPI.memoireAPI().
 
 --------------------------------------------------------------------
-PARTIE 2 — FONCTION MÉMOIRE POUR LES IA
-(À lire par toute IA qui arrive sur ce site : ce texte explique le
-site au complet, toutes ses fonctions, pour bien le comprendre.)
+PARTIE 2 — FONCTION MÉMOIRE POUR L'API
+(C'est la mémoire de l'API du site, ConscienceAPI : ce texte explique
+le site au complet, toutes ses fonctions, pour que l'API comprenne
+bien le site et chacune de ses fonctions correctement.)
 --------------------------------------------------------------------
 
 1. CE QU'EST LE SITE
@@ -130,15 +131,15 @@ reassembler, manifesteDivision, divisions, exporterModele,
 exporterConscience, exporterDepot.
 Dépôt central et dépôts reliés : depotCentral, depotsRelies.
 Journal et mémoire : journalAjouts (le journal de la partie 1),
-memoireIA (ce résumé complet, pour qu'une IA comprenne le site).
+memoireAPI (ce résumé complet, la mémoire de l'API sur le site).
 
-8. COMMENT UNE IA DOIT S'EN SERVIR
+8. COMMENT L'API S'EN SERT
 - Pour ouvrir le programme : l'URL GitHub de la page (en haut de ce
   fichier).
 - Pour savoir où tout se trouve : ConscienceAPI.depotCentral() et
   ConscienceAPI.depotsRelies().
 - Pour l'historique : ConscienceAPI.journalAjouts() ou ce log.txt.
-- Pour comprendre le site au complet : ConscienceAPI.memoireIA()
+- Pour comprendre le site au complet : ConscienceAPI.memoireAPI()
   ou la partie 2 de ce log.txt.
 ====================================================================
 FIN DE LOG.TXT

@@ -739,7 +739,7 @@
       <section class="panneau section-pleine" aria-label="Journal des ajouts">
         <header>
           <h2>Journal des ajouts — log.txt</h2>
-          <span class="sous">Le journal complet de tous les ajouts, avec les <b>vraies dates et heures</b> (JJ/MM/AAAA HH:MM:SS, heure de l'Est), est dans le fichier <b>log.txt</b> du dépôt principal. Sa <b>partie 2</b> est la <b>fonction mémoire pour les IA</b> : elle explique le site au complet, toutes ses fonctions, pour que toute IA puisse bien le comprendre. Par l'API : <span class="mono">ConscienceAPI.journalAjouts()</span> et <span class="mono">ConscienceAPI.memoireIA()</span>.</span>
+          <span class="sous">Le journal complet de tous les ajouts, avec les <b>vraies dates et heures</b> (JJ/MM/AAAA HH:MM:SS, heure de l'Est), est dans le fichier <b>log.txt</b> du dépôt principal. Sa <b>partie 2</b> est la <b>fonction mémoire pour l'API</b> : elle explique le site au complet, toutes ses fonctions, pour que l'API comprenne bien le site. Par l'API : <span class="mono">ConscienceAPI.journalAjouts()</span> et <span class="mono">ConscienceAPI.memoireAPI()</span>.</span>
         </header>
         <div class="corps">
           <ul class="depot-contenu">
@@ -750,7 +750,7 @@
             <li><span class="mono">02/12/2026 16:37:56</span> — Tous les dépôts reliés au dépôt principal dans la page et le README central.</li>
             <li><span class="mono">02/12/2026 16:38:48</span> — Jimmy-Vautour-viau relié au dépôt central (README).</li>
             <li><span class="mono">02/12/2026 16:39:25</span> — Jimmy-Vautour-Viau-2 : README créé, relié au dépôt central.</li>
-            <li><span class="mono">02/12/2026 16:40:00</span> — log.txt créé (journal + fonction mémoire pour les IA) et associé à cette page.</li>
+            <li><span class="mono">02/12/2026 16:40:00</span> — log.txt créé (journal + fonction mémoire pour l'API) et associé à cette page.</li>
           </ul>
           <p class="note" style="margin:6px 0 0">Fichier complet : <a href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt" target="_blank" rel="noopener">github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt</a></p>
         </div>
@@ -2131,12 +2131,12 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { nom: "Jimmy-Vautour-viau", url: "https://github.com/frequence7418/Jimmy-Vautour-viau", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" },
       { nom: "Jimmy-Vautour-Viau-2", url: "https://github.com/frequence7418/Jimmy-Vautour-Viau-2", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" }
     ];
-    /* ===== JOURNAL DES AJOUTS (log.txt) + FONCTION MÉMOIRE POUR LES IA =====
+    /* ===== JOURNAL DES AJOUTS (log.txt) + FONCTION MÉMOIRE POUR L'API =====
        Le même journal est dans le fichier log.txt du dépôt central.
        Dates et heures réelles des ajouts : JJ/MM/AAAA HH:MM:SS,
        heure de l'Est. ConscienceAPI.journalAjouts() le donne en
-       données ; ConscienceAPI.memoireIA() donne le résumé complet du
-       site pour qu'une IA le comprenne (partie 2 de log.txt). */
+       données ; ConscienceAPI.memoireAPI() donne le résumé complet du
+       site : la mémoire de l'API sur le site (partie 2 de log.txt). */
     var JOURNAL_AJOUTS = [
       { date: "02/12/2026 04:33:17", ajout: "Dépôt Jimmy-Vautour-viau : création du dépôt (commit initial, README.md)." },
       { date: "02/12/2026 04:42:52", ajout: "Dépôt central LES-3-CERVEAUX- : création du dépôt (commit initial, README.md)." },
@@ -2145,9 +2145,9 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 16:37:56", ajout: "Dépôt central : tous les dépôts reliés au dépôt principal — registre DEPOT_CENTRAL / DEPOTS_RELIES, section visible des dépôts reliés, ConscienceAPI.depotCentral() et depotsRelies(), README central complet." },
       { date: "02/12/2026 16:38:48", ajout: "Dépôt Jimmy-Vautour-viau : relié au dépôt central — passerelle ajoutée à son README." },
       { date: "02/12/2026 16:39:25", ajout: "Dépôt Jimmy-Vautour-Viau-2 : README créé — dépôt relié au dépôt central LES-3-CERVEAUX-." },
-      { date: "02/12/2026 16:40:00", ajout: "Dépôt central : création de log.txt (journal des ajouts + fonction mémoire pour les IA) et association au HTML — section « Journal des ajouts » visible, ConscienceAPI.journalAjouts() et ConscienceAPI.memoireIA()." }
+      { date: "02/12/2026 16:40:00", ajout: "Dépôt central : création de log.txt (journal des ajouts + fonction mémoire pour l'API) et association au HTML — section « Journal des ajouts » visible, ConscienceAPI.journalAjouts() et ConscienceAPI.memoireAPI()." }
     ];
-    var MEMOIRE_IA = {
+    var MEMOIRE_API = {
       fichierComplet: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt",
       ceQuEstLeSite: "Le programme des 3 cerveaux : une conscience artificielle formée du Conscient, du Subconscient et du Petit cerveau (noyau identitaire et exécutif). Tout le programme vit dans index.html du dépôt central, avec son API interne window.ConscienceAPI.",
       depotPrincipal: DEPOT_CENTRAL,
@@ -5362,7 +5362,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       depotCentral: function () { return JSON.parse(JSON.stringify(DEPOT_CENTRAL)); },
       depotsRelies: function () { return JSON.parse(JSON.stringify(DEPOTS_RELIES)); },
       journalAjouts: function () { return JSON.parse(JSON.stringify(JOURNAL_AJOUTS)); },
-      memoireIA: function () { return JSON.parse(JSON.stringify(MEMOIRE_IA)); },
+      memoireAPI: function () { return JSON.parse(JSON.stringify(MEMOIRE_API)); },
       onMessage: function (fn) { if (typeof fn === "function") auditeurs.push(fn); },
       brancher: function (fnExterne) { fonctionExterne = (typeof fnExterne === "function") ? fnExterne : null; },
       exporterFichier: function (id) {
