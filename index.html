@@ -429,21 +429,20 @@
            d'observation du SYSTÈME sur les personnages du monde RP.
            DROITE : la boîte de communication — l'utilisateur écrit ici pour
            communiquer avec les personnages / le monde, leurs réponses s'y affichent. -->
-      <div class="grille-haut">
-        <!-- ===== ZONE DE CLÉ SHA FINALE (Jimmy, 2026-12-02) =====
+              <!-- ===== ZONE DE CLÉ SHA FINALE (Jimmy, 2026-12-02) =====
              Au-dessus des éléments d'écriture, de la conversation et des
              diagnostics : on y introduit la clé SHA-512 finale (le triple
              SHA du fichier de 1 gigabit au motif 1/0). Si la clé est
              identifiée comme valide, l'API la croise avec les SHA de
              Certifica.txt et produit le fichier des SHA croisés,
              téléchargeable quand le bouton de droite devient vert. -->
-        <section class="panneau section-pleine" aria-label="Zone de clé SHA finale">
+        <section class="panneau section-pleine" aria-label="Zone de clé SHA finale" style="text-align:center">
           <header>
             <h2>Clé SHA finale — validation et croisement</h2>
             <span class="sous">Sur GitHub, <span class="mono">Certifica.txt</span> n'affiche <b>que le résultat combiné</b> : les <b>SHA A</b> sont les SHA fixes issus des commandes de chaque fichier ; le <b>SHA B</b> est le SHA qui les modifie (la clé finale du fichier de 1 gigabit) ; et la valeur affichée pour chaque commande est <b>un seul SHA</b> = le résultat de <b>SHA A et SHA B ensemble</b> (triple SHA de A combiné à B). Les SHA A seuls ne sont <b>pas</b> sur GitHub. Introduis ici la <b>clé SHA-512 finale</b> (le SHA B) : si elle est <b>identifiée comme valide</b>, la page récupère les fichiers originaux, <b>reconstruit le SHA A de chaque commande de chaque fichier</b>, le recombine avec B et le compare aux valeurs combinées de Certifica.txt. Quand tout correspond, le bouton de droite passe au <b>vert</b> : un clic <b>télécharge le vrai fichier reconstruit</b> — les clés directes valides, rangée par rangée.</span>
           </header>
           <div class="corps">
-            <div class="rangee-boutons">
+            <div class="rangee-boutons" style="justify-content:center">
               <input id="cle-finale-texte" type="text" placeholder="Colle ici la clé SHA-512 finale (128 caractères hexadécimaux)" aria-label="Clé SHA-512 finale" style="flex:1;min-width:260px;font:inherit;font-size:13.5px;padding:10px;border-radius:8px;border:1px solid #555;background:#111;color:#fff" />
               <button type="button" class="btn" id="cle-finale-valider">Valider</button>
               <button type="button" class="btn" id="cle-finale-telecharger" disabled style="background:#8a2f27;border-color:#8a2f27;color:#fff" title="Rouge : pas terminé — Vert : terminé, clique pour télécharger">● En attente</button>
@@ -453,6 +452,7 @@
           </div>
         </section>
 
+<div class="grille-haut">
         <section class="panneau systeme-obs" aria-label="Système — observation en direct">
           <header>
             <h2>Système — observation en direct</h2>
@@ -2176,6 +2176,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 16:49:11", ajout: "Dépôt central : création de Certifica.txt — le triple SHA (SHA-256 dans SHA-512 dans SHA-512) de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier, une rangée par ligne ; à actualiser et compléter à chaque évolution du projet et des consciences. Fonction : ConscienceAPI.certifica()." },
       { date: "02/12/2026 16:51:06", ajout: "Moteur : communication de proximité dans le monde virtuel (bouton « Discuter avec … », zone de texte directe, sans l'ordinateur virtuel) ; garde clavier élargie pour les zones d'écriture." },
       { date: "02/12/2026 16:54:06", ajout: "Conversations : règle de timidité appliquée aux consciences (timides et réservées, rien de déplacé ni d'insistant), dans le monde virtuel comme sur l'ordinateur virtuel." },
+      { date: "02/12/2026 17:32:18", ajout: "Disposition du haut de page corrigée (Jimmy) : la zone de clé SHA finale est sortie de la grille du haut et placée directement au-dessus, centrée, sur toute la largeur ; la boîte Système — observation en direct (les informations des actions des consciences) est en haut à gauche, et la boîte Conversation / communication est à sa droite." },
       { date: "02/12/2026 17:15:19", ajout: "Nommage précisé par Jimmy : SHA A = les SHA fixes issus des commandes de chaque fichier ; SHA B = le SHA qui modifie les SHA A (la clé finale du fichier de 1 gigabit) ; la valeur voulue et affichée dans Certifica.txt est le résultat de A et B ensemble — un seul SHA combiné pour chaque commande." },
       { date: "02/12/2026 17:14:08", ajout: "Certifica.txt ne montre plus que les clés MODIFIÉES : chaque rangée affiche la clé croisée (le SHA direct de la rangée combiné à la clé finale du fichier de 1 gigabit, en un triple SHA). Les clés directes ne sont plus sur GitHub. Via la page et la bonne clé, ConscienceAPI.reconstruireCertifica() récupère les fichiers originaux, reconstruit le SHA direct de chaque commande de chaque fichier, le recroise et le compare : si tout correspond, le bouton vert télécharge le vrai fichier reconstruit (les clés directes valides)." },
       { date: "02/12/2026 17:09:16", ajout: "Zone de clé SHA finale ajoutée au-dessus de la conversation et des diagnostics : on y introduit la clé SHA-512 finale (triple SHA du fichier de 1 gigabit au motif 1/0) ; si elle est valide, l'API croise la clé avec le SHA de chaque rangée de Certifica.txt, le bouton de droite passe au vert quand c'est terminé, et un clic télécharge le fichier des SHA croisés. Fonctions : ConscienceAPI.validerCleFinale(), croiserSHA(), produireFichierCroise(), telechargerFichierCroise(), etatCleFinale()." },

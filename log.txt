@@ -10,6 +10,8 @@ Format des dates et heures : JJ/MM/AAAA HH:MM:SS (heure de l'Est)
 PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 --------------------------------------------------------------------
 
+02/12/2026 17:32:18 — Disposition du haut de page corrigée (demande de Jimmy) : la zone de clé SHA finale est sortie de la grille du haut et placée directement au-dessus des boîtes, centrée, sur toute la largeur ; la boîte « Système — observation en direct » (les informations des actions des consciences) est maintenant en haut à gauche, et la boîte « Conversation » (communication) est à sa droite. L'adresse publique GitHub Pages du site a été activée par Jimmy : https://frequence7418.github.io/LES-3-CERVEAUX-/
+
 02/12/2026 04:33:17 — Dépôt Jimmy-Vautour-viau : création du dépôt (commit initial, README.md).
 
 02/12/2026 04:42:52 — Dépôt central LES-3-CERVEAUX- : création du dépôt (commit initial, README.md).
