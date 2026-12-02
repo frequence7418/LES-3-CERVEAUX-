@@ -58,6 +58,8 @@ PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 
 02/12/2026 18:12:43 — Bouton « Changer le mot de passe administrateur » ajouté sur le site (boîte de connexion admin, visible une fois connecté), selon la mécanique demandée par Jimmy : en appuyant sur le bouton, la zone de texte du mot de passe devient la zone du nouveau mot de passe ; une fois un mot de passe écrit et enregistré, ses empreintes triple couche sont enregistrées comme mot de passe officiel du compte administrateur et la vérification (adminValider) les utilise en priorité (ConscienceAPI.adminDefinirMotDePasse, adminMotDePasseOfficielLocal, adminReinitialiserMotDePasse). Portée honnête inscrite dans le code : une page statique ne peut pas réécrire son fichier sur GitHub — l'officialité vaut pour le navigateur où l'enregistrement est fait ; les empreintes affichées peuvent être transmises à DefIA pour être poussées dans index.html et moteur-monde-virtuel.html et devenir officielles dans les fichiers du site. Bouton « Revenir au mot de passe du site » pour effacer l'enregistrement local.
 
+02/12/2026 18:13:49 — Emplacement du bouton de changement de mot de passe précisé par Jimmy : le bouton « Changer le mot de passe administrateur » est déplacé directement en dessous de la zone de texte du mot de passe administrateur, en bas à droite de la boîte de connexion.
+
 PARTIE 2 — FONCTION MÉMOIRE POUR L'API
 (C'est la mémoire de l'API du site, ConscienceAPI : ce texte explique
 le site au complet, toutes ses fonctions, pour que l'API comprenne
