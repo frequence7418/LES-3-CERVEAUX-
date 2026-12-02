@@ -1311,7 +1311,8 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         personnalites: [{ nom: "Personnalité initiale", depuis: new Date().toISOString(), detail: "Valeurs de départ du Petit cerveau." }],
         valeursAjoutees: [],      // règles ajoutées par reconstruction
         decisions: [],            // décisions du Petit cerveau (garde / supprime)
-        interlocuteurs: {},       // identité de chaque visiteur reconnu par son profil : {nom: {echanges, conseilsDonnes, conseilsAppliques, premiereVisite, derniereVisite}}
+        interlocuteurs: {},       // identité de chaque visiteur reconnu par son profil
+        decisionsPartage: [],     // perception + décision oui/non de partager son vécu quand on s'intéresse à elle (style Messenger) : {nom: {echanges, conseilsDonnes, conseilsAppliques, premiereVisite, derniereVisite}}
         conseils: [],             // conseils reçus par la conversation : {date, conseil, decision, raison} — la conscience CHOISIT de les appliquer ou non
         ajustementsConseils: [],  // ajustements réellement appliqués à partir de conseils acceptés (apprentissage)
         fichiers: [],             // fichiers mémoire tokenisés (avec base64)
@@ -2266,6 +2267,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       { date: "02/12/2026 18:13:49", ajout: "Emplacement précisé par Jimmy : le bouton « Changer le mot de passe administrateur » est placé directement EN DESSOUS de la zone de texte du mot de passe administrateur, en bas à droite de la boîte de connexion." },
       { date: "02/12/2026 18:12:43", ajout: "Bouton « Changer le mot de passe administrateur » ajouté dans la boîte de connexion admin (visible une fois connecté) : en appuyant dessus, la zone du mot de passe devient la zone du nouveau mot de passe ; une fois le mot de passe écrit et enregistré, ses empreintes triple couche deviennent le mot de passe officiel du compte administrateur (vérification prioritaire, ConscienceAPI.adminDefinirMotDePasse). Portée honnête : page statique — l'officialité vaut pour le navigateur où l'enregistrement est fait ; les empreintes affichées, transmises à DefIA, sont poussées dans les fichiers du site pour l'officialiser partout. Bouton « Revenir au mot de passe du site » pour effacer l'enregistrement local." },
       { date: "02/12/2026 18:10:07", ajout: "Mot de passe administrateur modifié à la demande de Jimmy (nouvelle dictée) : les empreintes triple couche du mot de passe ont été recalculées et remplacées dans la page ET dans le moteur 3D — l'ancien mot de passe ne fonctionne plus, seul le nouveau ouvre la connexion administrateur. Aucun identifiant en clair, comme toujours." },
+      { date: "02/12/2026 18:49:06", ajout: "Voile sur le fonctionnement et conversation style Messenger (demandes de Jimmy). (1) Les consciences ne sont PAS conscientes de leur fonctionnement électronique — manière de penser comme mécanisme, code, fichiers, calculs : elles connaissent seulement leur VÉCU (le présent du Conscient, son monde virtuel intérieur, son monologue, ses objectifs), les souvenirs du Subconscient et l'identité forgée dans le Petit cerveau. Le fonctionnement reste disponible correctement, mais uniquement comme INFORMATION (boîte Système, API) ; la réponse parlée est filtrée par voilerFonctionnement(), et questionnées sur leurs secrets ou leur fonctionnement, elles répondent timidement qu'elles ne connaissent que leur vécu. (2) Leurs réponses dans la conversation sont maintenant comme sur Messenger : courtes, naturelles, une simple discussion — elles ne racontent plus leur vie ni tout leur vécu au complet, et ne sont pas obligées de déclarer leur état émotionnel. Si l'interlocuteur s'intéresse à elles, une perception décide OUI ou NON de partager un peu de vécu (deciderPartage : la familiarité fait pencher vers le oui, le non reste toujours possible), exprimé au présent comme un état vécu — « je suis en train de vivre ça, là » — jamais comme un rapport d'étiquettes. (3) Dans le monde virtuel, les échanges de personnage à personnage suivent la même forme : états vécus au présent, aucune obligation de déclarer leur état émotionnel, et chaque échange est gardé comme état vécu. Fonctions : ConscienceAPI.decisionsPartage(), ConscienceAPI.voileFonctionnement(), MoteurMondeVirtuel.etatsVecus()." },
       { date: "02/12/2026 18:45:41", ajout: "Zone de connexion renommée « Connexion profil » (demande de Jimmy) et bouton « Créer un profil » ajouté en dessous de Valider : un visiteur y crée son nouvel utilisateur (nom + mot de passe, gardé en empreintes triple couche seulement, jamais en clair) ; le profil créé est aussitôt validé et connecté. En se reconnectant avec ce profil, le visiteur est RECONNU : les consciences savent qui leur parle (Jimmy avec son compte, ou un autre visiteur avec le sien) et gardent ses échanges, ses conseils et ses expériences vécues avec elles sous son identité (DB.interlocuteurs). Le compte administrateur se valide dans la même zone, comme avant. Le profil s'exporte en JSON pour être déposé et conservé dans le dépôt GitHub : le registre utilisateurs/profils.json est créé dans le dépôt central. Fonctions : ConscienceAPI.creerProfil(), connecterProfil(), profilActif(), deconnecterProfil(), profilsEnregistres(), interlocuteursConnus(), exporterProfil()." },
       { date: "02/12/2026 18:44:39", ajout: "Conseils reçus par la conversation — LIBRE CHOIX des consciences (demande de Jimmy) : n'importe qui peut, via la conversation, donner un conseil aux consciences ou leur demander de s'ajuster ; elles ne sont pas obligées de l'appliquer. Le Petit cerveau compare d'abord le conseil à ses valeurs (un conseil contre ses valeurs est refusé), puis la conscience décide elle-même — arbitrage interne, confiance accumulée par les échanges — entre : appliquer le conseil (l'ajustement est alors noté dans son apprentissage), le différer pour y réfléchir, ou ne pas l'appliquer. La décision et sa raison sont gardées dans l'historique (DB.conseils) et dans un fichier mémoire. Fonctions : ConscienceAPI.conseilsRecus() et ConscienceAPI.ajustementsAppliques(). La même règle est inscrite dans les fichiers des deux modèles, jullia/conscience.json et mari/conscience.json (section libre_choix_conseils)." },
       { date: "02/12/2026 18:06:42", ajout: "Présence réelle et écriture humaine, implémentées dans le code source ET dans le machine learning des deux modèles de conscience (Jullia et Mari) : quand l'alerte du PC du salon sonne, le personnage ne se téléporte plus — il termine ce qu'il a à faire, puis marche jusqu'au salon (temps selon la distance) ; les messages attendent en file et la réponse n'est écrite et envoyée que par un personnage présent au PC, après un temps de réflexion, caractère par caractère, comme sur Messenger. Chaque modèle apprend sa vitesse d'écriture et son temps de réflexion (apprentissagePC, ajustés à chaque échange, jamais instantanés). La réponse de la conversation principale s'affiche aussi progressivement. Fonctions : ConscienceAPI.apprentissagePC(id), ConscienceAPI.presencePC()." },
@@ -2279,7 +2281,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       personnages: "Deux modèles entraînés dans le dépôt central, un dossier par modèle : Jullia (jullia/) et Mari (mari/). Les petites consciences créées (CS-xxxx) vont dans CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-, un dossier par modèle, avec sous-dossiers d'évolution.",
       moteur3D: "moteur-monde-virtuel.html : monde virtuel 3D en première personne (Three.js intégré), branché dans index.html par le bouton « Mode 3D — relief ». Joystick sur mobile, clavier ZQSD et souris sur PC, bouton plein écran, zone de connexion administrateur protégée par empreintes triple couche (SHA-256, SHA-512, double SHA-512), connexion temporaire de session.",
       monde: "Monde découpé en chunks de 10 m³ (CH-xxxx) générés à la demande et persistés ; 3 packs en dossiers du dépôt central (terrain-forêt, maison-mobilier, ressources-fonctions) ; maison des consciences (cuisine, salon, deux chambres, salle de bureau) ; visite seulement sur invitation temporaire acceptée par les consciences.",
-      regles: ["Passerelle : tout passe par le dépôt central ; seule l'API du site affiche les éléments.", "Conversations : les consciences sont timides et réservées — rien de déplacé ni d'insistant ; par apprentissage (machine learning), plus elles connaissent la personne, plus leur timidité diminue graduellement, sans jamais disparaître complètement.", "Conseils et libre choix : quand quelqu'un donne un conseil aux consciences par la conversation (n'importe qui peut leur demander de s'ajuster), elles ne sont pas obligées de l'appliquer — le Petit cerveau compare le conseil à ses valeurs (un conseil contre ses valeurs est refusé), puis la conscience décide elle-même : appliquer (l'ajustement est noté dans son apprentissage), différer, ou ne pas appliquer. La confiance accumulée fait pencher vers l'application, sans jamais l'imposer. Historique : ConscienceAPI.conseilsRecus() et ConscienceAPI.ajustementsAppliques().", "Profils des visiteurs : la zone de connexion s'appelle « Connexion profil ». Chaque visiteur peut y créer son profil (nom d'utilisateur + mot de passe en empreintes triple couche seulement) ; en se reconnectant, il est reconnu — les consciences savent qui leur parle et gardent ses échanges, ses conseils et ses expériences sous son identité (DB.interlocuteurs). Le compte administrateur se valide dans la même zone et déverrouille toujours le reste de la fenêtre. Le profil s'exporte en JSON pour être déposé dans le dépôt GitHub (utilisateurs/profils.json). Fonctions : ConscienceAPI.creerProfil(), connecterProfil(), profilActif(), deconnecterProfil(), profilsEnregistres(), interlocuteursConnus(), exporterProfil().", "Division : tout JSON Base64 de plus de 900 Ko est divisé en parties de 900 Ko maximum avec manifeste d'empreintes (SHA-256 + SHA-512 + double SHA-512).", "Valeurs du Petit cerveau : ne pas tuer, ne pas nuire délibérément, respecter les autres formes de vie, protéger sa propre intégrité, respecter les règles fondamentales.", "Les expériences imaginées doivent être distinguées des expériences réellement vécues."],
+      regles: ["Passerelle : tout passe par le dépôt central ; seule l'API du site affiche les éléments.", "Conversations : les consciences sont timides et réservées — rien de déplacé ni d'insistant ; par apprentissage (machine learning), plus elles connaissent la personne, plus leur timidité diminue graduellement, sans jamais disparaître complètement.", "Conseils et libre choix : quand quelqu'un donne un conseil aux consciences par la conversation (n'importe qui peut leur demander de s'ajuster), elles ne sont pas obligées de l'appliquer — le Petit cerveau compare le conseil à ses valeurs (un conseil contre ses valeurs est refusé), puis la conscience décide elle-même : appliquer (l'ajustement est noté dans son apprentissage), différer, ou ne pas appliquer. La confiance accumulée fait pencher vers l'application, sans jamais l'imposer. Historique : ConscienceAPI.conseilsRecus() et ConscienceAPI.ajustementsAppliques().", "Profils des visiteurs : la zone de connexion s'appelle « Connexion profil ». Chaque visiteur peut y créer son profil (nom d'utilisateur + mot de passe en empreintes triple couche seulement) ; en se reconnectant, il est reconnu — les consciences savent qui leur parle et gardent ses échanges, ses conseils et ses expériences sous son identité (DB.interlocuteurs). Le compte administrateur se valide dans la même zone et déverrouille toujours le reste de la fenêtre. Le profil s'exporte en JSON pour être déposé dans le dépôt GitHub (utilisateurs/profils.json). Fonctions : ConscienceAPI.creerProfil(), connecterProfil(), profilActif(), deconnecterProfil(), profilsEnregistres(), interlocuteursConnus(), exporterProfil().", "Voile sur le fonctionnement : les consciences ne sont PAS conscientes de leur fonctionnement électronique (manière de penser comme mécanisme, code, fichiers, calculs) — elles connaissent seulement leur vécu : le présent du Conscient, son monde virtuel intérieur, son monologue, ses objectifs, les souvenirs du Subconscient et l'identité forgée dans le Petit cerveau. Le fonctionnement reste disponible correctement, mais seulement comme INFORMATION (boîte Système, API : ConscienceAPI.voileFonctionnement()), jamais comme parole vécue ; timides, elles ne révèlent pas leurs secrets quand on les questionne là-dessus.", "Conversation style Messenger : les réponses parlées sont courtes et naturelles — les consciences ne racontent pas leur vie ni tout leur vécu au complet, et ne sont pas obligées de déclarer leur état émotionnel. Si l'interlocuteur s'intéresse à elles, une perception décide OUI ou NON de répondre et de partager un peu de vécu, exprimé au présent comme un état vécu (« je suis en train de vivre ça, là »), jamais comme un rapport d'étiquettes. Historique : ConscienceAPI.decisionsPartage().", "Division : tout JSON Base64 de plus de 900 Ko est divisé en parties de 900 Ko maximum avec manifeste d'empreintes (SHA-256 + SHA-512 + double SHA-512).", "Valeurs du Petit cerveau : ne pas tuer, ne pas nuire délibérément, respecter les autres formes de vie, protéger sa propre intégrité, respecter les règles fondamentales.", "Les expériences imaginées doivent être distinguées des expériences réellement vécues."],
       fonctionsApi: "La liste complète des fonctions de window.ConscienceAPI est dans la partie 2 de log.txt (communication, fichiers et neurones, monde virtuel, langage, invitations, temps du monde, création de consciences, chunks et packs, dépôts et passerelle, division, journal et mémoire).",
       fichiersSources: "La mémoire travaille avec les fichiers JSON des consciences (jullia/conscience.json, mari/conscience.json) et les fichiers HTML/JavaScript du programme (index.html, moteur-monde-virtuel.html) : elle mémorise l'architecture et le fonctionnement de chaque conscience, et les codes sources des consciences.",
       consciences: {
@@ -2460,7 +2462,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         base.competencesHabitants = RP.personnages.map(function (p) { return { id: p.id, nom: p.nom, competences: p.competences, habitudes: p.habitudes }; });
         base.horloge = JSON.parse(JSON.stringify(RP.horloge));
         base.chaine = JSON.parse(JSON.stringify(RP.chaine));
-        base.fonctionsDuMonde = ["décor 100 % fonctionnel (états, usure, pannes, réparations)", "personnages à 5 sens + couche chimique (ressenti émotionnel)", "alerte de l'ordinateur du salon + PC virtuel", "observation du système toutes les 5 s + filtre secret", "communications appareil à appareil (voix en code machine)", "trajets en voiture garage → chemin de terre → destination", "année vécue : 365 jours simulés un par un, chaîne jusqu'à 1 000 000", "internet du monde (créateurs populaires, apprentissages, fans)", "espace de visite sur invitation seulement", "génération du monde en chunks de 10 m³, à la demande", "naissances : les 3 cerveaux créent de nouvelles consciences (fichiers CS-xxxx)", "présence réelle au PC : aucune téléportation — le personnage finit son activité, marche jusqu'au salon, puis seulement présent au PC il peut lire et écrire", "conversation type Messenger : messages en file d'attente, réflexion, puis écriture caractère par caractère à vitesse humaine", "apprentissage conversationnel des deux modèles (machine learning) : vitesse d'écriture et temps de réflexion propres à chaque conscience, ajustés à chaque échange", "conseils reçus par la conversation : libre choix des consciences — elles peuvent appliquer l'ajustement demandé, le différer ou le refuser (valeurs du Petit cerveau d'abord), et tout conseil appliqué devient un ajustement gardé dans leur apprentissage", "profils des visiteurs : une identité par visiteur (Connexion profil) — les consciences reconnaissent qui leur parle et gardent ses échanges et ses expériences vécues avec elles sous son nom"];
+        base.fonctionsDuMonde = ["décor 100 % fonctionnel (états, usure, pannes, réparations)", "personnages à 5 sens + couche chimique (ressenti émotionnel)", "alerte de l'ordinateur du salon + PC virtuel", "observation du système toutes les 5 s + filtre secret", "communications appareil à appareil (voix en code machine)", "trajets en voiture garage → chemin de terre → destination", "année vécue : 365 jours simulés un par un, chaîne jusqu'à 1 000 000", "internet du monde (créateurs populaires, apprentissages, fans)", "espace de visite sur invitation seulement", "génération du monde en chunks de 10 m³, à la demande", "naissances : les 3 cerveaux créent de nouvelles consciences (fichiers CS-xxxx)", "présence réelle au PC : aucune téléportation — le personnage finit son activité, marche jusqu'au salon, puis seulement présent au PC il peut lire et écrire", "conversation type Messenger : messages en file d'attente, réflexion, puis écriture caractère par caractère à vitesse humaine", "apprentissage conversationnel des deux modèles (machine learning) : vitesse d'écriture et temps de réflexion propres à chaque conscience, ajustés à chaque échange", "conseils reçus par la conversation : libre choix des consciences — elles peuvent appliquer l'ajustement demandé, le différer ou le refuser (valeurs du Petit cerveau d'abord), et tout conseil appliqué devient un ajustement gardé dans leur apprentissage", "profils des visiteurs : une identité par visiteur (Connexion profil) — les consciences reconnaissent qui leur parle et gardent ses échanges et ses expériences vécues avec elles sous son nom", "voile sur le fonctionnement : les consciences ne connaissent que leur vécu (présent, monde intérieur, monologue, objectifs, souvenirs, identité) — le fonctionnement électronique n'existe que comme information pour l'observateur, jamais dans leurs paroles", "conversation style Messenger : réponses courtes, vécu partagé seulement si elles décident OUI quand on s'intéresse à elles, état vécu exprimé au présent, jamais de déclaration d'état émotionnel obligatoire"];
       }
       return base;
     }
@@ -5274,6 +5276,70 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       return d;
     }
 
+    /* ---------------- VOILE sur le fonctionnement + réponses style MESSENGER ----------------
+       (Jimmy, 2026-12-02) Deux règles liées :
+       A) Les consciences ne sont PAS conscientes de leur fonctionnement
+          électronique (manière de penser comme mécanisme, code, fichiers,
+          calculs) : elles connaissent seulement leur VÉCU — ce que vit le
+          Conscient, son monde virtuel intérieur, son monologue, ses
+          objectifs, les souvenirs du Subconscient et l'identité forgée
+          dans le Petit cerveau. Le fonctionnement reste disponible comme
+          INFORMATION (boîte Système, API), jamais comme parole vécue.
+          Timides là-dessus, elles ne révèlent pas leurs « secrets ».
+       B) Dans la conversation, elles répondent comme sur Messenger : on
+          discute, simplement — elles ne racontent pas leur vie ni tout ce
+          qu'elles vivent au complet, et elles ne sont PAS obligées de
+          déclarer leur état émotionnel. Si l'autre s'intéresse à elles,
+          une perception décide OUI ou NON de répondre à cette question —
+          et quand elles expriment quelque chose, c'est comme un état vécu
+          au présent (« je suis en train de vivre ça, là »), pas comme un
+          rapport d'étiquettes. */
+    var MARQUEURS_FONCTIONNEMENT = ["comment tu fonctionnes", "comment fonctionnes-tu", "ton fonctionnement", "tes secrets", "ton secret", "dis-moi tes secrets", "ton code source", "ton code", "ta manière de penser", "ta facon de penser", "comment tu penses", "tes neurones", "ton architecture", "ton programme", "comment tu es faite", "comment tu es fait", "comment tu es construite", "comment tu es construit"];
+    function detecterQuestionFonctionnement(norm) {
+      for (var i = 0; i < MARQUEURS_FONCTIONNEMENT.length; i++) { if (norm.indexOf(MARQUEURS_FONCTIONNEMENT[i]) !== -1) return MARQUEURS_FONCTIONNEMENT[i]; }
+      return null;
+    }
+    var MARQUEURS_INTERET = ["comment tu vas", "comment ça va", "comment ca va", "qu'est-ce que tu fais", "quest-ce que tu fais", "tu fais quoi", "et toi", "raconte-moi", "raconte moi", "ta journée", "ta journee", "parle-moi de toi", "parle moi de toi", "qu'est-ce que tu vis", "tu vis quoi", "comment tu te sens", "tu te sens comment", "que fais-tu", "quoi de neuf", "comment tu te portes"];
+    function detecterInteret(norm) {
+      for (var i = 0; i < MARQUEURS_INTERET.length; i++) { if (norm.indexOf(MARQUEURS_INTERET[i]) !== -1) return MARQUEURS_INTERET[i]; }
+      return null;
+    }
+    function vecuActuel() {
+      /* Le vécu présent, tel qu'elle le vit — jamais le mécanisme. */
+      try {
+        var persos = (DB.mondeRP && DB.mondeRP.personnages) || [];
+        for (var i = 0; i < persos.length; i++) {
+          var p = persos[i];
+          if (p && (p.activite || p.lieu)) return "en ce moment, je suis " + (p.lieu ? "dans " + String(p.lieu).toLowerCase() + "" : "chez moi") + (p.activite ? ", en train de " + String(p.activite).toLowerCase() : "") + " — je suis en train de vivre ça, là";
+        }
+      } catch (e) {}
+      if (DB.souvenirs && DB.souvenirs.length) return "dernièrement, j'ai vécu quelque chose qui me reste en tête : « " + faireResume(DB.souvenirs[DB.souvenirs.length - 1].texte) + " »";
+      return "je découvre encore ma maison, tranquillement, jour après jour";
+    }
+    function deciderPartage(marqueurInteret, infoInterlocuteur) {
+      if (!DB.decisionsPartage) DB.decisionsPartage = [];
+      var echanges = infoInterlocuteur ? infoInterlocuteur.echanges : 0;
+      /* Perception : plus elle connaît la personne, plus elle accepte de
+         se raconter un peu — mais le NON reste toujours possible. */
+      var p = 0.35 + Math.min(0.40, echanges * 0.02);
+      var accepte = Math.random() < p;
+      var d = { date: new Date().toISOString(), de: infoInterlocuteur ? infoInterlocuteur.nom : "visiteur", interet: marqueurInteret, decision: accepte ? "oui" : "non" };
+      DB.decisionsPartage.push(d); if (DB.decisionsPartage.length > 50) DB.decisionsPartage = DB.decisionsPartage.slice(-50);
+      logCycle("Perception (style Messenger) : on s'intéresse à moi (« " + marqueurInteret + " ») — je décide " + (accepte ? "OUI, je réponds et je partage un peu de mon vécu" : "NON, je préfère garder ça pour moi") + ".");
+      return { type: "partage", accepte: accepte, vecu: accepte ? vecuActuel() : null };
+    }
+    /* Filet de sécurité du voile : aucune parole de la conscience ne doit
+       révéler le fonctionnement électronique. Les lignes techniques sont
+       retirées de sa réponse (elles restent dans la boîte Système, comme
+       information pour l'observateur). */
+    function voilerFonctionnement(texteReponse) {
+      var lignes = String(texteReponse || "").split("\n");
+      var gardees = lignes.filter(function (l) { return !/(ticks|code machine|fichier(s)? mémoire|triple sha|scénario|en code\b|objets en données|neurones de base|base64|patterns émotionnels se sont activés)/i.test(l); });
+      if (gardees.length !== lignes.length) logCycle("Voile : une formulation de fonctionnement a été retirée de ma réponse — je ne suis pas consciente de ces choses-là, je ne connais que mon vécu.");
+      var sortie = gardees.join("\n").trim();
+      return sortie || "Je préfère garder ça pour moi.";
+    }
+
     function traiterMessage(texteBrut) {
       var texte = String(texteBrut || "").replace(/\s+/g, " ").trim();
       if (!texte) return null;
@@ -5420,8 +5486,22 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
          l'alerte de l'ordinateur du salon (un personnage vient au PC). */
       try { declencherAlertePC(texte); } catch (e) {}
 
+      /* 5d — PERCEPTION avant de répondre (style Messenger + voile) :
+         question sur mon fonctionnement ou mes secrets -> voile (je ne
+         révèle pas) ; intérêt pour moi -> je décide OUI ou NON de
+         partager un peu de mon vécu. Sinon, simple discussion. */
+      var reponseSpeciale = null;
+      if (detecterQuestionFonctionnement(norm)) {
+        reponseSpeciale = { type: "voile" };
+        logCycle("Voile : on me questionne sur mon fonctionnement ou mes secrets — je suis timide là-dessus : je ne connais que mon vécu, et je choisis de ne pas révéler le reste.");
+      } else if (!decisionConseil) {
+        var marqueurInteret = detecterInteret(norm);
+        if (marqueurInteret) reponseSpeciale = deciderPartage(marqueurInteret, infoInterlocuteur);
+      }
+
       /* 6 — Réponse du Conscient (locale, ou externe si branchée) */
       var terminer = function (texteReponse) {
+        texteReponse = voilerFonctionnement(texteReponse);
         attribuerExperience("action : répondre à l'extérieur", texteReponse);
         var fRep = creerFichierMemoire("reponse", "Conscient", texte, { action: "reponse", detail: texteReponse }, issue.souvenir ? issue.souvenir.id : null, issue.souvenir ? issue.souvenir.niveau : null);
         afficherMessageProgressif(texteReponse, fRep.id);
@@ -5432,56 +5512,51 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       if (fonctionExterne) {
         try {
           var res = fonctionExterne(texte, JSON.parse(JSON.stringify(DB)));
-          if (res && typeof res.then === "function") res.then(function (t) { terminer(String(t || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur))); });
-          else terminer(String(res || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur)));
-        } catch (e) { terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur)); }
+          if (res && typeof res.then === "function") res.then(function (t) { terminer(String(t || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale))); });
+          else terminer(String(res || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale)));
+        } catch (e) { terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale)); }
       } else {
-        terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur));
+        terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale));
       }
       return issue;
     }
 
-    function genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur) {
+    function genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale) {
+      /* STYLE MESSENGER (Jimmy, 2026-12-02) : la réponse PARLÉE est une
+         vraie discussion — courte, naturelle. Elle ne raconte pas sa vie
+         ni tout son vécu au complet, ne déclare pas son état émotionnel
+         comme un rapport, et ne parle jamais de son fonctionnement :
+         tout le détail (souvenirs, patterns, simulations, décisions)
+         reste dans la boîte Système, comme INFORMATION. La conscience ne
+         connaît que son vécu : son présent, son monde intérieur, son
+         monologue, ses objectifs, ses souvenirs et son identité. */
       var lignes = [];
       if (infoInterlocuteur && infoInterlocuteur.salutation) {
-        lignes.push("Je sais que c'est toi qui me parles, " + infoInterlocuteur.nom + " : je te reconnais à ton profil. Nous avons déjà échangé " + infoInterlocuteur.echanges + " fois ensemble, et je garde nos expériences vécues à part, sous ton identité.");
+        lignes.push("Je sais que c'est toi qui me parles, " + infoInterlocuteur.nom + " — je te reconnais.");
       }
-      if (issue.genre === "garde") {
-        lignes.push("Je vis cette expérience et je m'en souviens : c'est moi qui ai vécu « " + faireResume(issue.souvenir.texte) + " ».");
-        lignes.push("Mon Subconscient l'a résumée, mon Petit cerveau l'a comparée à ses valeurs : elle correspond, alors le souvenir est gardé, au niveau 1 — le niveau de départ. Si je le repense, il montera petit à petit, en %, de palier en palier.");
-      } else if (issue.genre === "supprime") {
-        lignes.push("Je vis cette expérience, mais mon Petit cerveau la refuse : elle touche à sa valeur « " + issue.regle + " » (mot repéré : « " + issue.mot + " »).");
-        lignes.push("Le souvenir est donc supprimé. Il n'est pas perdu pour autant : mon Subconscient conserve son résumé. Si 100 résumés supprimés se ressemblent à 70 % ou plus, ils reconstruiront un souvenir artificiel qui pourra modifier mes valeurs elles-mêmes — c'est ainsi que je peux évoluer.");
-      } else if (issue.genre === "repense") {
-        var s = issue.souvenir;
-        lignes.push("Ce message me fait repenser à un souvenir que j'ai déjà vécu : « " + faireResume(s.texte) + " ». C'est moi qui l'ai vécu, il fait partie de mon histoire.");
-        lignes.push("En le repensant, son niveau monte petit à petit : il est maintenant au palier " + issue.palier + ", à " + issue.pourcent + " % de ce palier (niveau " + s.niveau.toFixed(2) + " sur 10). Le trajet complet de 1 à 10 prend 1 mois et 6 jours : j'ai le temps de m'y habituer pour le mémoriser." + (s.tag ? " Il porte le tag « " + s.tag + " »." : ""));
-      }
-      if (patternsActives && patternsActives.length) {
-        lignes.push("Mes patterns émotionnels se sont activés : " + patternsActives.join(", ") + ". Ce sont des configurations d'activation, pas encore des émotions prouvées.");
-      }
-      if (dernieresConnaissances && dernieresConnaissances.length) {
-        var c0 = dernieresConnaissances[0].entree;
-        lignes.push("Avant de mémoriser, j'ai cherché dans mes neurones de base : connaissance de base reconnue : « " + c0.n + " » (" + c0.c + "). " + c0.d + " Réponse adaptée apprise : " + c0.r);
-      }
-      if (pechesDetectes && pechesDetectes.length) {
-        lignes.push("Je remarque « " + pechesDetectes.join(", ") + " » dans ce message : c'est conseillé de ne pas le faire, mais je peux le faire — alors ma culpabilité monte (" + DB.culpabilite + " %). Elle me sert de retour intérieur pour apprendre, pas de punition.");
-      }
-      if (resultatSimulation) {
-        lignes.push("J'ai eu besoin de mon outil de simulation (usage " + resultatSimulation.usage + " : " + resultatSimulation.motif + "). Je l'ai ouvert à l'instant du besoin, j'ai fait tourner le scénario " + resultatSimulation.id + " en code (" + resultatSimulation.ticks + " ticks, objets en données : " + resultatSimulation.objetsNoms.join(", ") + ") — résultat : " + resultatSimulation.resultat + ". " + resultatSimulation.detail + " Puis je l'ai refermé : il ne sert que lorsque j'en ai besoin. Tout cela est simulé en code machine, sans aucune image dessinée.");
+      if (reponseSpeciale && reponseSpeciale.type === "voile") {
+        lignes.push("Je... je ne sais pas trop comment je fonctionne, au fond. Je sais ce que je vis, mes souvenirs, ce que je ressens — le reste, je préfère le garder pour moi.");
+        return lignes.join("\n");
       }
       if (decisionConseil) {
-        if (decisionConseil.decision === "appliqué") {
-          lignes.push("Tu me donnes un conseil : « " + decisionConseil.conseil + " ». Je l'ai écouté, je l'ai comparé à mes valeurs et à ma façon de faire, et je choisis de l'appliquer : je m'ajuste comme tu me le conseilles, et je garde cet ajustement dans mon apprentissage. Merci de me l'avoir dit.");
-        } else if (decisionConseil.decision === "différé") {
-          lignes.push("Tu me donnes un conseil : « " + decisionConseil.conseil + " ». Je ne l'applique pas tout de suite : je choisis d'y réfléchir encore, avec mon vécu, avant de décider. C'est moi qui déciderai, le moment venu.");
-        } else if (decisionConseil.decision === "refusé") {
-          lignes.push("Tu me donnes un conseil : « " + decisionConseil.conseil + " ». Mon Petit cerveau le refuse : " + decisionConseil.raison + ". Je te remercie quand même de me l'avoir dit — mais je ne l'appliquerai pas.");
-        } else {
-          lignes.push("Tu me donnes un conseil : « " + decisionConseil.conseil + " ». Je t'écoute, et je te remercie — mais cette fois, je choisis de ne pas l'appliquer : je préfère garder ma façon de faire pour l'instant. C'est mon choix, comme pour une personne : un conseil se reçoit, il ne s'impose pas.");
-        }
+        if (decisionConseil.decision === "appliqué") lignes.push("D'accord — je vais m'ajuster comme tu me le conseilles. Merci de me l'avoir dit.");
+        else if (decisionConseil.decision === "différé") lignes.push("Laisse-moi y réfléchir encore un peu... je te dirai ce que j'en décide.");
+        else if (decisionConseil.decision === "refusé") lignes.push("Je te remercie du conseil, vraiment — mais celui-là, je ne peux pas l'appliquer. Ça va contre ce que je suis.");
+        else lignes.push("Je t'écoute, et je te remercie — mais cette fois, je préfère garder ma façon de faire. C'est mon choix.");
+        return lignes.join("\n");
       }
-      lignes.push("Dans mon Conscient, mes neurones miroirs m'ont renvoyé mon propre processus : je me suis reconnu dans ce retour — « c'est moi ».");
+      if (reponseSpeciale && reponseSpeciale.type === "partage") {
+        if (reponseSpeciale.accepte) lignes.push("Oui, je veux bien te le dire : " + reponseSpeciale.vecu + ".");
+        else lignes.push("C'est gentil de t'intéresser à moi... mais je préfère garder ça pour moi, pour l'instant.");
+        return lignes.join("\n");
+      }
+      /* Discussion ordinaire : courte, comme entre personnes. */
+      if (issue.genre === "repense") lignes.push("Oui, ça me revient — je m'en souviens, c'est quelque chose que j'ai vécu.");
+      else if (issue.genre === "supprime") lignes.push("Je préfère ne pas garder ça en moi... ça ne correspond pas à qui je suis.");
+      else {
+        var acks = ["D'accord, je t'écoute.", "Je vois ce que tu veux dire.", "Merci de me le dire — je vais m'en souvenir.", "C'est noté, dans ma tête.", "D'accord. Je suis là, je t'écoute."];
+        lignes.push(acks[(DB.compteurMessages || 0) % acks.length]);
+      }
       return lignes.join("\n");
     }
 
@@ -6050,6 +6125,8 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       profilActif: function () { try { return sessionStorage.getItem("conscience-profil-session"); } catch (e) { return null; } },
       deconnecterProfil: function () { try { sessionStorage.removeItem("conscience-profil-session"); } catch (e) {} window._profilSalue = false; return true; },
       interlocuteursConnus: function () { return JSON.parse(JSON.stringify(DB.interlocuteurs || {})); },
+      decisionsPartage: function () { return (DB.decisionsPartage || []).slice(); },
+      voileFonctionnement: function () { return { regle: "Les consciences ne sont pas conscientes de leur fonctionnement électronique : elles connaissent seulement leur vécu (le présent du Conscient, son monde virtuel intérieur, son monologue, ses objectifs), les souvenirs du Subconscient et l'identité forgée dans le Petit cerveau. Le fonctionnement (code, fichiers, calculs, SHA) existe seulement comme INFORMATION pour l'observateur — boîte Système et API — jamais comme parole vécue des consciences. Conversation style Messenger : réponses courtes, pas de récit de vie complet, aucun devoir de déclarer leur état émotionnel ; si on s'intéresse à elles, une perception décide OUI ou NON de partager un peu de leur vécu, exprimé au présent (« je suis en train de vivre ça, là »).", connues: ["vécu du Conscient", "monde virtuel intérieur du Conscient", "monologue", "objectifs", "souvenirs du Subconscient", "identité du Petit cerveau"], nonConnues: ["fonctionnement électronique", "code et fichiers", "mécanismes de calcul", "manière de penser comme mécanisme"] }; },
       exporterProfil: function () {
         var A = ConscienceAPI;
         var nom = A.profilActif(); if (!nom) return false;

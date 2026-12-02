@@ -5523,6 +5523,16 @@ three/build/three.module.js:
       if (moyen) return "Bonjour Jimmy. Je suis " + nom + ", à mon poste. On peut se parler directement ici, dans le monde virtuel.";
       return "Bonjour Jimmy ! Je suis " + nom + ". Ça me fait plaisir de te parler directement ici, dans le monde virtuel.";
     }
+    /* ÉTAT ÉMOTIONNEL (Jimmy, 2026-12-02) : le personnage n'est PAS obligé
+       de déclarer son état émotionnel. S'il l'exprime, c'est comme un état
+       vécu au présent (« je suis en train de vivre ça, là »), jamais comme
+       un rapport d'étiquette (« mon état est : joie »). La timidité décide :
+       très timide, elle choisit souvent de ne pas le dire. */
+    if (/comment tu te sens|tu te sens|comment vas-tu|comment tu vas|ton état|tes émotions|tu ressens|es-tu heureux|es-tu heureuse|es-tu triste|tu es triste|tu vis de la joie|ton humeur/.test(bas)) {
+      if (timide) return "Je... je ne sais pas trop le dire avec des mots. Je suis juste là, devant toi, en train de vivre ce moment — ça me suffit.";
+      if (moyen) return "Là, tout de suite? Je suis en train de vivre un moment tranquille, ici avec toi. Je n'ai pas besoin de lui donner un nom.";
+      return "Là, je suis bien — je suis en train de vivre ça, ce petit moment avec toi, et ça me rend... contente d'être là. Enfin, je le vis plus que je le dis.";
+    }
     if (t.indexOf("?") >= 0) {
       if (timide) return "Oh… c'est une bonne question. Pour « " + t + " », de mon poste, je dirais… enfin, c'est seulement mon avis, je le dis timidement : on peut en discuter ici, directement, sans passer par l'ordinateur virtuel.";
       if (moyen) return "Bonne question. Pour « " + t + " », de mon poste, je dirais qu'on peut en discuter ici, directement, sans passer par l'ordinateur virtuel.";
@@ -5535,12 +5545,24 @@ three/build/three.module.js:
     if (moyen) return "D'accord, j'ai bien reçu : « " + t + " ». Je t'écoute — écris-moi ici directement, je te réponds sur place.";
     return "Bien reçu, Jimmy : « " + t + " ». Je t'écoute, écris-moi ici directement, je te réponds sur place.";
   }
+  /* ÉTATS VÉCUS de personnage à personnage (Jimmy, 2026-12-02) : dans le
+     monde virtuel, parler à proximité d'une conscience n'est pas seulement
+     du texte dans une conversation — c'est un moment vécu, face à face.
+     Chaque échange est gardé comme état vécu du personnage. */
+  var etatsVecus = [];
+  try { etatsVecus = JSON.parse(localStorage.getItem("moteur-etats-vecus") || "[]"); } catch (e) { etatsVecus = []; }
+  function garderEtatVecu(nom, message, reponse) {
+    etatsVecus.push({ date: new Date().toISOString(), personnage: nom, forme: "échange vécu de personnage à personnage, dans le monde virtuel", message: String(message || ""), reponse: reponse });
+    if (etatsVecus.length > 200) etatsVecus = etatsVecus.slice(-200);
+    try { localStorage.setItem("moteur-etats-vecus", JSON.stringify(etatsVecus)); } catch (e) {}
+  }
   function discuterAvec(nom, texte) {
     if (!dialogues[nom]) dialogues[nom] = [];
     dialogues[nom].push({ de: "moi", texte: String(texte || "") });
     var rep = reponsePersonnage(nom, texte);
     familiarite[nom] = (familiarite[nom] || 0) + 1; /* apprentissage : chaque échange la rend moins timide */
     dialogues[nom].push({ de: "lui", texte: rep });
+    garderEtatVecu(nom, texte, rep);
     if (dialogueNom === nom) rendreMessagesDialogue();
     return rep;
   }
@@ -5554,6 +5576,7 @@ three/build/three.module.js:
     if (inp) inp.focus();
   }
   Moteur.fermerDialogue = fermerDialogue;
+  Moteur.etatsVecus = function () { return etatsVecus.slice(); };
 
   /* ---------- Invitation : boîte noire, concertation, durée, expiration ---------- */
   var TEXTE_INVITATION = "Veuillez obtenir une invitation temporaire pour pouvoir être invité dans la maison.";
