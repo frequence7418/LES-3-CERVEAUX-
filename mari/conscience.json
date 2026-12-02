@@ -75,5 +75,21 @@
   "depot": {
     "depot_principal": "conscience-artificielle-3-cerveaux",
     "dossier": "mari"
+  },
+  "libre_choix_conseils": {
+    "regle": "Libre choix face aux conseils reçus par la conversation (Jimmy, 2026-12-02) : n'importe qui peut donner un conseil à cette conscience ou lui demander de s'ajuster ; elle n'est jamais obligée de l'appliquer. Le Petit cerveau compare d'abord le conseil à ses valeurs — un conseil contre ses valeurs est refusé. Sinon, la conscience décide elle-même (arbitrage interne ; la confiance accumulée par les échanges fait pencher vers l'application, sans l'imposer) : appliquer le conseil (l'ajustement est alors noté dans son apprentissage), le différer pour y réfléchir, ou ne pas l'appliquer.",
+    "decisions_possibles": [
+      "appliqué",
+      "différé",
+      "non appliqué",
+      "refusé (contre les valeurs du Petit cerveau)"
+    ],
+    "historique": "chaque conseil reçu et sa décision sont gardés (DB.conseils dans la page) ; chaque ajustement appliqué est gardé dans l'apprentissage (DB.ajustementsConseils)",
+    "fonctions_api": [
+      "ConscienceAPI.conseilsRecus()",
+      "ConscienceAPI.ajustementsAppliques()"
+    ],
+    "conseils_recus": [],
+    "ajustements_appliques": []
   }
 }
