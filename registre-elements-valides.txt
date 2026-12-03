@@ -2,116 +2,116 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 ======================================================================
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
-Validation du 02/12/2026 20:16:36 (heure de l'Est). Dépôts au nom de Jimmy exclus, à sa demande.
+Validation du 02/12/2026 20:27:54 (heure de l'Est). Dépôts au nom de Jimmy exclus, à sa demande.
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/index.html
   Ce que c'est : la page du programme des consciences (les trois cerveaux, la maison, la conversation, le gardien).
-  Blocs de fonctionnement : 278
-  Empreinte SHA-256 (fichier entier) : c4108a2f3f83586488ff7ee1771f6150dc9dc1599541ba3a6dcd83274fc884d8
-  Empreinte 3 couches (fichier entier) : 80924ee3de40ce4cc6b00d521eb590b7a0255f9fd9ae52a079993bba52b07a3401ff513c431904feeafe60c59d48d0fe6824ccf54ff10dfe8bce8dcbf188a512
-  Validé le : 02/12/2026 20:16:36
+  Blocs de fonctionnement : 296
+  Empreinte SHA-256 (fichier entier) : 07c787feaaf1a4efb0298ee9374ccab44728c576acd357b8f1268d783f5389c6
+  Empreinte 3 couches (fichier entier) : aa07120de005e71a4f3aa58d013c485add482842e2dd028deddf4be130f388de0eddae4f926cb6e75930c7bc3fde05fd780a1ad7ddfe1a970d9497227f7085f8
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts du programme et la fonction mémoire pour l'API.
-  Blocs de fonctionnement : 45
-  Empreinte SHA-256 (fichier entier) : b3dd10bec06f6a92b7b658ba4d6bbfccd6e59ce8682c4e93ec2a736a73581fdd
-  Empreinte 3 couches (fichier entier) : 49bad378a41c7dd7d42f983f1d785078614354e5c85b38d0d6089354d25f0a0255835f6e3f04f76805c1c4bbc0ad0d0778b8d0c668784e59806e6d4e1e661378
-  Validé le : 02/12/2026 20:16:36
+  Blocs de fonctionnement : 46
+  Empreinte SHA-256 (fichier entier) : 6ead476651122e8b74787a9cd6bb4b6dca6b2d5c882752fbf6e5332799e56f62
+  Empreinte 3 couches (fichier entier) : 4b7e4bdddb1f9084994154a8d2bfd0d963cbb8b5d9fa3ccc5680a2648f6262becbd0ea62689d6633fb631f3344e59354cdda6f51e32934b9dd06756c7c4be541
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/api.json
   Ce que c'est : le manifeste du lien API externe : fonctions de l'API, instructions pour la maison et la conscience, liens directs vers les fichiers du projet.
   Blocs de fonctionnement : 12
   Empreinte SHA-256 (fichier entier) : 7d222f7e09423b496318c6adc8b48e5bbab6807f61a480b6c7336e6dd350d732
   Empreinte 3 couches (fichier entier) : 871ca5dea596d0ea8107bf14071ee8103d58dafbd7d5be1d8c333a50b16acde38c4df03113af62ca61a32c640cb521e40f4816ecba36f87db585ba2cf665261e
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/api.html
   Ce que c'est : la page publique du lien API externe, qui affiche le manifeste, les fonctions, les instructions et les liens.
   Blocs de fonctionnement : 2
   Empreinte SHA-256 (fichier entier) : c318f0466bdd982c86326d2b74eb42c5c22ac95e5de6ea824fa0c20e42dc2799
   Empreinte 3 couches (fichier entier) : 46db26e73930d3cc74fd962080b24b10bcd8ebdda13777eff2d56f3e32a098b1228bde895f35572355f5f3d9a78a62c11d9ebbdb3596a2e0b3e031d654830241
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/moteur-monde-virtuel.html
   Ce que c'est : le moteur du monde virtuel 3D où vivent les consciences.
   Blocs de fonctionnement : 669
   Empreinte SHA-256 (fichier entier) : e94ea83cdd5c3cc197d04ef72fe45357d6f020f0a8c7e8a8ee39ac56d1ff5d16
   Empreinte 3 couches (fichier entier) : 063d8a79778f56102f536b77fb2cfbf34facee7d89f0cb1ee15b168e1f591c952aacda7458ae594d6f06c00e711f91b4e8e534751bddc5ebf544841e5b710ffb
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/README.md
   Ce que c'est : la présentation du dépôt principal, avec les liens vers les certificats et le registre.
   Blocs de fonctionnement : 3
   Empreinte SHA-256 (fichier entier) : 24dd0b63689418f2f1bff509c26646ea90e2c663f4596448c731138590e7533d
   Empreinte 3 couches (fichier entier) : be216d2aa99bc707edc8b7da3d1179a325b860398b8ae6edb0c0a0f9228ba97217aed60a2f3771df06b91f4352d31e7afca26e6995ce09f2d435cc063cabc70d
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/jullia/conscience.json
   Ce que c'est : l'architecture et l'apprentissage de la conscience Jullia.
   Blocs de fonctionnement : 12
   Empreinte SHA-256 (fichier entier) : 9e35b522998681b83bd7673af466ea7d0213146e9147b210f62861080a7dbc8f
   Empreinte 3 couches (fichier entier) : 447b6fdffc9cc338d10e7bcb641ecc52787fd1c0a5a05c6d9154e4210d728768ecd48f9a495430ddd6fc763bffcdfa04fc032fec1740c923259e1c0aa26dc064
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/mari/conscience.json
   Ce que c'est : l'architecture et l'apprentissage de la conscience Mari.
   Blocs de fonctionnement : 12
   Empreinte SHA-256 (fichier entier) : 4e05a936ebc319d0c96a5646c6e6b17bff1bb8daa8ae9b70ad20ba5eec624b82
   Empreinte 3 couches (fichier entier) : a8d03c6e3fdbdc84c7ff3adc6f5cd329c0256878aa980f694e726afc611f94ec1eab7b3be7d7509f3b3335857da3bd35eaa84c57f6c48e0e2a76c0c1cf080fa4
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le fichier d'intégrité du dépôt principal.
   Blocs de fonctionnement : 2
   Empreinte SHA-256 (fichier entier) : dd3d331358fa92a93f766dbdcf46a547be820215b8133d643af808f5f81d5b9e
   Empreinte 3 couches (fichier entier) : cd15fb02c326cb0a19e5b5255077e68637f1afdf7ea14578d51aab0404f2d9b516cf6099be06a2e0512e982f9ce9271ac831191f36c6601d260d4e4df14a03e8
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/utilisateurs/profils.json
   Ce que c'est : le registre des profils des visiteurs du site.
   Blocs de fonctionnement : 4
   Empreinte SHA-256 (fichier entier) : 4778218069c2f19286c86ecf89ed70ec6c4017811d5892787e14333aaf711d5f
   Empreinte 3 couches (fichier entier) : 89a09adfa2c929d62ae57b99948ea66eb2fb6895e703557becfe46a06c9a449115cd67b89532d076440bc9c937c6a3d1655d5293a299d3c5727f56960e05ef34
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/memoire/memoire-001.json
   Ce que c'est : le premier fichier de la série mémoire : historique complet du vécu et des conversations des consciences.
   Blocs de fonctionnement : 9
   Empreinte SHA-256 (fichier entier) : 8637ae54f9d9aeb5fc095d3bb0463967cb8311120ce70b6e3f396daef0182989
   Empreinte 3 couches (fichier entier) : 62c7a4f297d76212ea1ee0de359e653656d33131248e8a954a3c98bfc8db2a5cb30e703d14b1e9f39dd739b44e471304324aafa6a3b232416bceb89a61e86d74
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/chunks/manifeste-chunks.json
   Ce que c'est : le manifeste des morceaux (chunks) du dépôt principal.
   Blocs de fonctionnement : 7
   Empreinte SHA-256 (fichier entier) : 4c991c27eea783795b7fbbeee4580095c716299bd5efe6afdedfab649861c647
   Empreinte 3 couches (fichier entier) : 473dc22d9cd53a271c65b8310605308c9e2bfed332bc5719e4f6a62d457149352fd24095b368e2daafd071be75ff8442c3940d2c62ecfd1c9b477be4a6ba2f87
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — conscience-artificielle/README.md
   Ce que c'est : la passerelle du dépôt conscience-artificielle vers le dépôt central.
   Blocs de fonctionnement : 1
   Empreinte SHA-256 (fichier entier) : 49985f3a6fddab56c725c8f30899a597390145d963c3174414f363a72c8fe1da
   Empreinte 3 couches (fichier entier) : b737a8589cc4179a3efe5cffb846c0c975feac97305dfaa4e0421a65ebb796dfca7d6fc7d4ceed0032cd7e0a978d087a3f5716d68cbd436cb3776ffd5b80ec33
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/README.md
   Ce que c'est : la passerelle du dépôt nouvelle structure vers le dépôt central.
   Blocs de fonctionnement : 1
   Empreinte SHA-256 (fichier entier) : b2460ea8a7c6bd0ff24034703b38dc4257ab900b2dc8fbda26f4e9f1da67dcd1
   Empreinte 3 couches (fichier entier) : e512571f28d338eaefd12774087bbe23d1d693c6e5b0cb152ddf5d36d372c8992649093a5baa237d67788e30c7dd46e504fd63027df2c885134cac326a2ce2dd
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/integrite.json
   Ce que c'est : le fichier d'intégrité du dépôt nouvelle structure.
   Blocs de fonctionnement : 2
   Empreinte SHA-256 (fichier entier) : bd0137144f64a8740a2a2d28505a28f7f386e5c59951c20547b1f45d2b393f68
   Empreinte 3 couches (fichier entier) : d61ea73385206185154efa4af203652b43efc4127b84777e3ec580eb68a8e660f852aaf92904321e9078d3b7e13b228180cc0abd4b8286c6b4ddde1b6343f940
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
 
 ÉLÉMENT VALIDE — CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/chunks/manifeste-chunks.json
   Ce que c'est : le manifeste des morceaux (chunks) du dépôt nouvelle structure.
   Blocs de fonctionnement : 7
   Empreinte SHA-256 (fichier entier) : 4c991c27eea783795b7fbbeee4580095c716299bd5efe6afdedfab649861c647
   Empreinte 3 couches (fichier entier) : 473dc22d9cd53a271c65b8310605308c9e2bfed332bc5719e4f6a62d457149352fd24095b368e2daafd071be75ff8442c3940d2c62ecfd1c9b477be4a6ba2f87
-  Validé le : 02/12/2026 20:16:36
+  Validé le : 02/12/2026 20:27:54
