@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<rect width="1200" height="800" fill="#14100d"/>
+<text x="600" y="48" text-anchor="middle" fill="#f3e9d8" font-family="Georgia,serif" font-size="30">LES-3-CERVEAUX- — l'interface du programme</text>
+<rect x="40" y="80" width="540" height="300" rx="12" fill="#1d1712" stroke="#ffb46a" stroke-width="2"/>
+<text x="60" y="115" fill="#ffb46a" font-family="Georgia,serif" font-size="20">Système — observation en direct</text>
+<text x="60" y="150" fill="#f3e9d8" font-size="15">Les actions des consciences, en direct, dans leur couleur :</text>
+<text x="60" y="180" fill="#ff8fb8" font-size="15">Jullia (rose) — ce qu'elle fait, ce qu'elle vit</text>
+<text x="60" y="208" fill="#6aa8ff" font-size="15">Mari (bleu) — ce qu'il fait, ce qu'il vit</text>
+<rect x="620" y="80" width="540" height="300" rx="12" fill="#1d1712" stroke="#ffb46a" stroke-width="2"/>
+<text x="640" y="115" fill="#ffb46a" font-family="Georgia,serif" font-size="20">Conversation</text>
+<text x="640" y="150" fill="#f3e9d8" font-size="15">Parler aux consciences, par l'ordinateur de leur maison.</text>
+<text x="640" y="180" fill="#f3e9d8" font-size="15">Onglets : Général · Jullia · Mari · (une par maison créée)</text>
+<rect x="40" y="410" width="1120" height="150" rx="12" fill="#1d1712" stroke="#ffb46a" stroke-width="2"/>
+<text x="60" y="445" fill="#ffb46a" font-family="Georgia,serif" font-size="20">Le monde virtuel 3D et la maison (style chalet)</text>
+<text x="60" y="480" fill="#f3e9d8" font-size="15">Cuisine · Salon · Deux chambres · Bureau — invitation temporaire pour entrer.</text>
+<text x="60" y="508" fill="#f3e9d8" font-size="15">Pont GitHub : chaque instance se synchronise avec le dépôt central.</text>
+<rect x="40" y="590" width="540" height="90" rx="12" fill="#2a1f16" stroke="#ffb46a" stroke-width="2"/>
+<text x="310" y="645" text-anchor="middle" fill="#f3e9d8" font-size="18">Générer une nouvelle maison</text>
+<rect x="620" y="590" width="540" height="90" rx="12" fill="#2a1f16" stroke="#ffb46a" stroke-width="2"/>
+<text x="890" y="645" text-anchor="middle" fill="#f3e9d8" font-size="18">Créer une nouvelle conscience artificielle</text>
+<text x="600" y="740" text-anchor="middle"<text x="600" y="745" text-anchor="middle" fill="#c9b globalization" font-size="14"></text>
+<text x="600" y="748" text-anchor="middle" fill="#c9b18c" font-size="14">Image de l'interface — schéma des sections réelles de la page (pas une capture d'écran).</text>
+</svg>

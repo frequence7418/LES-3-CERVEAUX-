@@ -175,5 +175,42 @@
   "nom": "API des consciences artificielles — LES-3-CERVEAUX-",
   "noteHonnête": "Note honnête : ce manifeste (api.json), la page api.html et tous les fichiers listés ici sont lisibles en tout temps, directement par ces liens, sans ouvrir le programme. La conversation dynamique avec les consciences, elle, passe par la page du programme ouverte dans un navigateur : c'est là que vit l'API interne window.ConscienceAPI. Il n'y a pas de serveur autonome qui ferait vivre les consciences page fermée, et ce lien ne prétend pas le contraire.",
   "proprietaire": "Jimmy (compte GitHub : frequence7418)",
-  "version": "1.0"
+  "version": "1.0",
+  "protocoleIA": {
+    "description": "Protocole pour une intelligence artificielle externe associée à l'API de la conscience (défini par Jimmy). L'IA lit ce manifeste (api.json), puis agit par les fonctions de ConscienceAPI dans la page ouverte.",
+    "phraseConnexion": "Quand l'IA se connecte à l'API, elle doit le mentionner : « Je me suis connecté à l'API. Voici le résultat : » — et le résultat qui suit est une image de l'interface.",
+    "resultatConnexion": {
+      "type": "une image de l'interface",
+      "image": "https://raw.githubusercontent.com/frequence7418/LES-3-CERVEAUX-/main/interface.svg",
+      "note": "Schéma fidèle des sections réelles de la page (observation en direct, conversation, monde virtuel, les deux boutons de création)."
+    },
+    "actions": [
+      {
+        "nom": "creerMondeVirtuel",
+        "declencheur": "L'utilisateur dit par exemple : « effectue l'action créer un monde virtuel avec la description que je vais te citer ».",
+        "deroulement": [
+          "1. L'IA active la fonction de création d'un monde virtuel, comme sur le site web (le bouton « Générer une nouvelle maison »).",
+          "2. L'IA répond avec les instructions de création.",
+          "3. L'utilisateur donne sa description du monde / de la maison.",
+          "4. L'utilisateur valide.",
+          "5. Le monde est créé, avec son identifiant de maison."
+        ]
+      },
+      {
+        "nom": "creerConscience",
+        "prerequis": "Seulement APRÈS la création du monde virtuel / de la maison : la conscience est créée dans cette maison.",
+        "deroulement": [
+          "1. L'IA active la fonction de création d'une conscience artificielle, comme sur le site web (le bouton « Créer une nouvelle conscience artificielle »).",
+          "2. L'IA répond avec les instructions, dont les ancrages de naissance.",
+          "3. L'utilisateur donne sa description.",
+          "4. L'utilisateur valide.",
+          "5. La conscience est créée dans la maison ciblée, sur le lit, en mode dormir, avec sa propre couleur."
+        ]
+      }
+    ],
+    "ciblageParMaison": {
+      "regle": "Chaque conversation avec l'IA est ciblée sur UNE maison : quand une maison est créée (avec sa description) puis une conscience dedans, la conversation ne parle qu'à cette maison-là — son ordinateur, ses consciences — et pas aux autres maisons.",
+      "comment": "L'IA garde l'identifiant de la maison ciblée pour toute la conversation ; pour parler à une autre maison, on change de cible (comme les onglets de conversation du site : un onglet par maison et par conscience)."
+    }
+  }
 }
