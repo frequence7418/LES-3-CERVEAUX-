@@ -5,9 +5,9 @@ Format : un bloc = un bloc de fonctionnement (une fonction, une section complèt
 MÉLANGE : les caractères du SHA de chaque bloc sont combinés position par position (XOR) avec les caractères de la clé B (la clé SHA finale du fichier de 1 gigabit, fixe). Dès qu'on a la clé B, on reconstruit la clé originale de chaque fonction ; sans elle, non.
 Règle : à chaque ajout d'éléments au dépôt, ces certificats sont actualisés avec les nouveaux hachages.
 Périmètre : LES-3-CERVEAUX-, conscience-artificielle, CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-. Les dépôts Jimmy-Vautour-viau et Jimmy-Vautour-Viau-2 sont EXCLUS, à la demande expresse de Jimmy.
-Généré le 02/12/2026 19:58:42 (heure de l'Est).
+Généré le 02/12/2026 20:06:23 (heure de l'Est).
 
-===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : index.html (257 blocs) =====
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : index.html (278 blocs) =====
 BLOC 001 — en-tête du fichier
   SHA-256 : 6cb7ac512c8c37df8496e0e3ebb2c41bbaa0f5c501fcd0df2589ed5d84a1f0bc
   MÉLANGE AVEC B : a313487b306da9f70b3a33c080c0d1a46f55c383d8fe7f5c8ba6cf5dc20db862
@@ -777,8 +777,71 @@ BLOC 256 — fonction messageAccueil() (lignes 7000–7062)
   SHA-256 : 9c2efa95fbf4d103060ac810e147c0fead5654d77cb4c858f5aa90ff0c3d99df
   MÉLANGE AVEC B : 538a1ebfe7154f2b89a61b338a35d54178a36291a5b667db5b85b2ff4a91d101
 BLOC 257 — fonction moteurFrame() (lignes 7063–7143)
-  SHA-256 : 884d9207ad15df8bb2e4a4127e457af4ef226dc41a1a87dbc67d82777489629b
-  MÉLANGE AVEC B : 47e9762db1f441a33d48773115376f4b3ad75b82c31828586852a07732252a45
+  SHA-256 : 7e2dae0270cb9bf6f500a6b51f37faa10f21cccc35527f0b08df52811cddfe93
+  MÉLANGE AVEC B : b1894a286c2a05de7aac75967445ef1edad4fa8aec50d088a6f070815a71b64d
+BLOC 258 — fonction $() (lignes 7144–7144)
+  SHA-256 : d9e3f9976a915b37f657204b79d26932d1ad663c9b1e7e57c63c9b07f6ebe9bc
+  MÉLANGE AVEC B : 16471dbd7670c51f79fbf36812a07c8d0458507a421cd1d46813b907b047a162
+BLOC 259 — fonction lireLS() (lignes 7145–7145)
+  SHA-256 : 11ab0b2c78f3ce1724a0da9b7fddb152b8f29b7b52ad6e24fab6becca77c6a6c
+  MÉLANGE AVEC B : de0fef066412503fab0c09b814afa4ed6d07ad3d8bafc1a754999ccce1d022b2
+BLOC 260 — fonction ecrireLS() (lignes 7146–7149)
+  SHA-256 : af6f6d9bb104dfafd0466d79c8ab0af1c330ff91769ebac488b275c4066611e5
+  MÉLANGE AVEC B : 60cb89b1ade541875feabe5aa3d91f4e16c5c9d7af9c1547269d57c440ca593b
+BLOC 261 — fonction enPause() (lignes 7150–7158)
+  SHA-256 : 1d2b5db1058479b0fbe3ee8f0c699effad8d4aba1743cfa66e9f26d8a3c07248
+  MÉLANGE AVEC B : d28fb99b1965e798744f3dac671b8b4078787cfcce416025c0b004d8e56c3a96
+BLOC 262 — fonction majPause() (lignes 7159–7176)
+  SHA-256 : d77bb1b1f89be87a4a9566f3a743a95d8204f31c342e9b4f9259718e379420e1
+  MÉLANGE AVEC B : 18df559be47a7652c539b5d0cc31bce257f1c55aed2c34cc3c76538e7138683f
+BLOC 263 — fonction formuleN() (lignes 7177–7185)
+  SHA-256 : 87a1942431491de4d37a1aca4254d40a1bb91e00613c90e95aadaf5a230542d4
+  MÉLANGE AVEC B : 4805700e2da883cc5cd6c9e92926c1b5ce4c2846b83e3f6af4828d5a65a90a0a
+BLOC 264 — fonction chaosProchain() (lignes 7186–7205)
+  SHA-256 : e1387b5a132372bdb833e3fc1a4b6e79c0441e50c174bcf3d72ad88a72eda439
+  MÉLANGE AVEC B : 2e9c9f700fc2ec95379f30df71397bc615b12816187613707905fa8a3441ece7
+BLOC 265 — fonction chaosChoix() (lignes 7206–7210)
+  SHA-256 : 2475ef38100c6574cf35b1ebfbe07ab4ff1bc756e9dc27c2c06c3dbdce983c90
+  MÉLANGE AVEC B : ebd10b120cedfb5c409962c890926f0b2aeef11030de88416e431fbd8834744e
+BLOC 266 — fonction couleurPour() (lignes 7211–7211)
+  SHA-256 : 5478b5216a36e17a3b3e5440168335958cfa597078f7c69bd7d15f86b797c21a
+  MÉLANGE AVEC B : 9bdc510b76d77f52b49287637df1202a590f6f36a1f5691879fe7d86f13b8ac4
+BLOC 267 — fonction colorerBoitePC() (lignes 7212–7259)
+  SHA-256 : 4f70f2cf40f165ea25b45e2b04456ff6f505febf40d30337b720c2af37459da4
+  MÉLANGE AVEC B : 80d416e55c10fbc2aa188d086f377a4920f0c8f999d1acb4190fe0af71e9d57a
+BLOC 268 — fonction maisons() (lignes 7260–7260)
+  SHA-256 : 77e0b77745eec0d978d53422f694902fcc5a9d21ed53e2b85c63b14207c11710
+  MÉLANGE AVEC B : b844535d590f5ef1f779e7019de6859019afab6734514d3bf24c9342416d5fce
+BLOC 269 — fonction sauverMaisons() (lignes 7261–7289)
+  SHA-256 : 2c9e113f680333daec85da3cc72668c4065d6f25453a55f41eea5d0469f2a8a2
+  MÉLANGE AVEC B : e33af51574e2adf26329091fac547d7bd3a859639c38fa77b0c57f042f5ee07c
+BLOC 270 — fonction genererMaison() (lignes 7290–7331)
+  SHA-256 : 364ba6c497d1e892816f178dab540505a4bb8024d773beeeb0cf365d3dab8b15
+  MÉLANGE AVEC B : f9ef42ee8b3076ba0ec3c4aec02610ba714eb6620e71116d1ee0145d7b07c3cb
+BLOC 271 — fonction conversations() (lignes 7332–7332)
+  SHA-256 : 689645cf98d2efa46cfb490a74d390df2fad6a92bac623d9fe7ee2433f5d6f0c
+  MÉLANGE AVEC B : a732a1e58433718ce3579a291fa18560fa585cd463c48c5a5051c04379f127d2
+BLOC 272 — fonction rendreQuartierEtOnglets() (lignes 7333–7352)
+  SHA-256 : 7601e58047c261e16b049196b2c2a5a05aa80b7cf40c61f299635c7de5975cfd
+  MÉLANGE AVEC B : b9a501aa5b23ffc9e4a842b5d9b0b01f8f5d3d3a2d0ece71374c7e7da33b1423
+BLOC 273 — fonction maisonParId() (lignes 7353–7353)
+  SHA-256 : 360c447bb5e5d6eed703fa19500769488246f26f0f6bd7a5a88869c7b6815db2
+  MÉLANGE AVEC B : f9a8a051a90448c658af293a3b757cf757b3c429d669782606a74bc7f02d156c
+BLOC 274 — fonction rendreConversationActive() (lignes 7354–7374)
+  SHA-256 : e024eab579b6fe0fbad852d6ae7bafd3fd1cd633f6d1b7f0c8ce6270dafc9168
+  MÉLANGE AVEC B : 2f800e9f65576027357481f5c509ba6c28e9e0752fd3187366e140709c50d9b6
+BLOC 275 — fonction reponseMaison() (lignes 7375–7383)
+  SHA-256 : 9bd4249144f8b414b24f3f2a2ddcc827330dd6c15f169d656d492b9cff93be1a
+  MÉLANGE AVEC B : 5470c0bb58192a3c3de3ec0946aedd98e6f8e087861432e6c366099cb93ff6c4
+BLOC 276 — fonction taperDansConversation() (lignes 7384–7420)
+  SHA-256 : ad28fffb58d017cfa89aaf796de6509a745089e49d00006baca94303a5fae04b
+  MÉLANGE AVEC B : 628c1bd1443189e727367c5a06944525a1a5bfa24402afe802866103e356a895
+BLOC 277 — fonction instancesConnues() (lignes 7421–7427)
+  SHA-256 : 250ec158e072a33398b7d7e293fe13226de31c4a0a12596c12fec83d834730db
+  MÉLANGE AVEC B : eaaa2572fc933d1b171b04c1f88c069db8162a0cd310f6efbcd1ea3dc5eb7805
+BLOC 278 — fonction tickSommeil() (lignes 7428–7478)
+  SHA-256 : 6ec25d35288d88e5de223ae48d21e18fd8dab36f5fc285faa9c6b31ebae6cdf2
+  MÉLANGE AVEC B : a166b91f346c16cd518ee9c7e653f4300d2f852986c02a7907e9911efc4a852c
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : log.txt (44 blocs) =====
 BLOC 001 — en-tête du fichier
