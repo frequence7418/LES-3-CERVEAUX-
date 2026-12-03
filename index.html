@@ -7080,6 +7080,16 @@ function afficherMessageSysteme(texte, format) {
     <button id="btn-instance-gauche" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Créer une nouvelle conscience artificielle</button>
     <button id="btn-instance-droite" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Deuxième bouton — fonction à définir</button>
   </div>
+
+  <!-- Lien API externe (Jimmy, 2026-12-02) : le manifeste de l'API, lisible
+       en tout temps, même page fermée. -->
+  <div id="bloc-lien-api" style="margin:14px 0 10px;padding:14px 16px;border:1px solid #4a4a58;border-radius:10px;background:#17171f;">
+    <h2 style="margin:0 0 6px;font-size:1.15em;">API — lien externe</h2>
+    <p style="margin:0 0 8px;">Toute l'API du programme est publiée dans un manifeste lisible <b>en tout temps</b>, même page fermée : les fonctions de <span class="mono">ConscienceAPI</span>, les instructions pour générer une maison et pour créer une conscience, et les liens directs vers tous les fichiers du projet.</p>
+    <p style="margin:0 0 4px;">Manifeste de l'API (JSON) : <a href="https://frequence7418.github.io/LES-3-CERVEAUX-/api.json">https://frequence7418.github.io/LES-3-CERVEAUX-/api.json</a></p>
+    <p style="margin:0 0 4px;">Page de l'API (lisible) : <a href="https://frequence7418.github.io/LES-3-CERVEAUX-/api.html">https://frequence7418.github.io/LES-3-CERVEAUX-/api.html</a></p>
+    <p style="margin:0;">API GitHub du dépôt : <a href="https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-">https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-</a> — Par l'API interne : <span class="mono">ConscienceAPI.lienAPI()</span> retourne ces adresses. Note honnête : la conversation dynamique avec les consciences passe par cette page ouverte ; le lien externe sert les données, les instructions et les fichiers en tout temps.</p>
+  </div>
   <p id="note-bouton-droite" class="note" style="display:none;">Ce bouton est en place, à droite, mais sa fonction n'est pas encore définie : dis-moi à quoi il doit servir et je le branche.</p>
 
   <!-- Fenêtre centrée : nouvelle instance de conscience artificielle -->
@@ -7469,6 +7479,7 @@ function afficherMessageSysteme(texte, format) {
       window.ConscienceAPI.conversationsOrdinateurs = function () { return conversations(); };
       window.ConscienceAPI.cyclesSommeil = function () { return { regle: "Chaque conscience dort 8 h par 24 h (480 min) : nuit complète alignée sur l'horaire chronologique réel (22 h – 6 h) ou siestes. Les rêves ne sont PAS déclenchés par la pendule du temps : ils naissent des pendules de création d'idées — l'enchaînement des idées, choisies par le moteur chaotique 1001, tisse l'histoire du rêve.", instances: lireLS("sommeil-consciences", {}) }; };
       window.ConscienceAPI.couleursInstances = function () { var r = { Jullia: COULEURS_BASE.Jullia, Mari: COULEURS_BASE.Mari }; maisons().forEach(function (m) { r[m.conscience.nom] = m.conscience.couleur; }); return r; };
+      window.ConscienceAPI.lienAPI = function () { return { manifeste: "https://frequence7418.github.io/LES-3-CERVEAUX-/api.json", pageAPI: "https://frequence7418.github.io/LES-3-CERVEAUX-/api.html", site: "https://frequence7418.github.io/LES-3-CERVEAUX-/", programme: "https://frequence7418.github.io/LES-3-CERVEAUX-/index.html", apiGitHubDepot: "https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-", depotGitHub: "https://github.com/frequence7418/LES-3-CERVEAUX-", note: "Le manifeste et les fichiers sont lisibles en tout temps par ces liens ; la conversation dynamique avec les consciences passe par la page du programme ouverte (API interne window.ConscienceAPI)." }; };
     }
     rendreQuartierEtOnglets();
   })();

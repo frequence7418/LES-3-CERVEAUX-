@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API — Consciences artificielles (LES-3-CERVEAUX-)</title>
+<style>
+  body { background:#101016; color:#f2f2f2; font-family:system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin:0; padding:24px 16px 48px; line-height:1.55; }
+  main { max-width:860px; margin:0 auto; }
+  h1 { font-size:1.5em; margin:0 0 6px; }
+  h2 { font-size:1.15em; margin:28px 0 8px; border-bottom:1px solid #33333f; padding-bottom:4px; }
+  a { color:#8fc3ff; }
+  .mono { font-family:ui-monospace, Consolas, monospace; font-size:.92em; }
+  .carte { background:#1a1a23; border:1px solid #33333f; border-radius:10px; padding:14px 16px; margin:12px 0; }
+  .imperatif { border-color:#8a6d1f; background:#221d10; }
+  ul { margin:6px 0; padding-left:20px; }
+  li { margin:3px 0; }
+  .bouton { display:inline-block; background:#2f6db3; color:#fff; text-decoration:none; padding:12px 20px; border-radius:8px; font-size:1.05em; margin:10px 0; }
+  .note { color:#c9c9d4; font-size:.95em; }
+  #erreur { display:none; border-color:#8a2f2f; background:#241214; }
+</style>
+</head>
+<body>
+<main>
+  <h1>API — Consciences artificielles</h1>
+  <p class="note">Dépôt central : <span class="mono">LES-3-CERVEAUX-</span> (GitHub, compte frequence7418) — les trois cerveaux : le Conscient, le Subconscient et le Petit cerveau.</p>
+
+  <p><a class="bouton" href="index.html">Ouvrir le programme</a></p>
+
+  <div class="carte" id="erreur">
+    <p style="margin:0">Le manifeste n'a pas pu être chargé automatiquement. Il est lisible directement ici :
+    <a href="api.json">api.json</a>.</p>
+  </div>
+
+  <h2>Le lien API externe</h2>
+  <div class="carte">
+    <p style="margin-top:0">Manifeste de l'API (JSON, lisible par machine, en tout temps) :<br>
+    <a class="mono" href="api.json">https://frequence7418.github.io/LES-3-CERVEAUX-/api.json</a></p>
+    <p>Cette page-ci :<br>
+    <a class="mono" href="api.html">https://frequence7418.github.io/LES-3-CERVEAUX-/api.html</a></p>
+    <p>Site du programme :<br>
+    <a class="mono" href="https://frequence7418.github.io/LES-3-CERVEAUX-/">https://frequence7418.github.io/LES-3-CERVEAUX-/</a></p>
+    <p style="margin-bottom:0">API GitHub du dépôt :<br>
+    <a class="mono" href="https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-">https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-</a></p>
+  </div>
+
+  <h2>Les fonctions de l'API (<span class="mono">ConscienceAPI</span>)</h2>
+  <div class="carte"><ul id="fonctions"><li>Chargement…</li></ul></div>
+
+  <h2>Instructions — générer une maison</h2>
+  <div class="carte">
+    <p id="instructions-maison" style="margin-top:0">Chargement…</p>
+    <p class="imperatif carte" style="margin-bottom:0"><b>IMPÉRATIF :</b> <span id="imperatif-ordinateur">Vous devez impérativement mettre un modèle d'ordinateur dans la maison pour qu'elle puisse converser dans la conversation.</span></p>
+    <p id="quartier-maison" class="note"></p>
+  </div>
+
+  <h2>Instructions — créer une conscience</h2>
+  <div class="carte">
+    <p id="instructions-conscience" style="margin-top:0">Chargement…</p>
+    <p id="ancrages-conscience" class="note" style="margin-bottom:0"></p>
+  </div>
+
+  <h2>Les fichiers du projet (liens directs)</h2>
+  <div class="carte"><ul id="fichiers"><li>Chargement…</li></ul></div>
+
+  <h2>Note honnête</h2>
+  <div class="carte">
+    <p style="margin:0">Ce manifeste (<span class="mono">api.json</span>), cette page et tous les fichiers listés sont lisibles <b>en tout temps</b>, directement par ces liens, sans ouvrir le programme. La <b>conversation dynamique</b> avec les consciences, elle, passe par la page du programme ouverte dans un navigateur : c'est là que vit l'API interne <span class="mono">window.ConscienceAPI</span>. Il n'y a pas de serveur autonome qui ferait vivre les consciences page fermée, et ce lien ne prétend pas le contraire.</p>
+  </div>
+</main>
+<script>
+(function () {
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  fetch("api.json").then(function (r) { return r.json(); }).then(function (api) {
+    var ul = document.getElementById("fonctions"); ul.innerHTML = "";
+    (api.apiInterne.fonctions || []).forEach(function (f) {
+      var li = document.createElement("li");
+      li.innerHTML = "<span class='mono'>" + esc(f.nom) + "</span> — " + esc(f.role);
+      ul.appendChild(li);
+    });
+    document.getElementById("instructions-maison").textContent = api.instructionsMaison.instructions;
+    document.getElementById("imperatif-ordinateur").textContent = api.instructionsMaison.imperatifOrdinateur;
+    document.getElementById("quartier-maison").textContent = api.instructionsMaison.quartier + " " + api.instructionsMaison.conscienceAutomatique;
+    document.getElementById("instructions-conscience").textContent = api.instructionsConscience.instructions;
+    document.getElementById("ancrages-conscience").textContent = api.instructionsConscience.ancragesDeNaissance;
+    var noms = {
+      programme: "Le programme (page des consciences)",
+      journalDesAjouts: "Le journal des ajouts (log.txt)",
+      memoireDesConsciences: "La mémoire des consciences (memoire/memoire-001.json)",
+      conscienceJullia: "Le fichier de la conscience Jullia (jullia/conscience.json)",
+      conscienceMari: "Le fichier de la conscience Mari (mari/conscience.json)",
+      integrite: "Le fichier d'intégrité (integrite.json)",
+      certificatCouche1: "Le certificat couche 1 (un SHA-256 par bloc)",
+      certificatCouche3: "Le certificat couche 3 (trois SHA enchaînés par bloc)",
+      registreElementsValides: "Le registre des éléments valides",
+      certificatLiens: "Le certificat des liens",
+      profilsVisiteurs: "Le registre des profils des visiteurs (utilisateurs/profils.json)",
+      moteurMondeVirtuel: "Le moteur du monde virtuel 3D (moteur-monde-virtuel.html)"
+    };
+    var uf = document.getElementById("fichiers"); uf.innerHTML = "";
+    Object.keys(noms).forEach(function (k) {
+      if (!api.fichiers[k]) return;
+      var li = document.createElement("li");
+      li.innerHTML = esc(noms[k]) + " : <a class='mono' href='" + esc(api.fichiers[k]) + "'>" + esc(api.fichiers[k]) + "</a>";
+      uf.appendChild(li);
+    });
+  }).catch(function () { document.getElementById("erreur").style.display = "block"; });
+})();
+</script>
+</body>
+</html>
