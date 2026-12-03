@@ -3,116 +3,116 @@ CERTIFICAT DES LIENS — retrouver chaque clé de SHA
 Ce fichier explique chaque élément et donne, avec la date et l'heure devant chaque lien, l'adresse publique où retrouver sa clé de SHA.
 Précision honnête : pour le moment, les clés sont publiées sur GitHub, un registre public daté (l'historique des commits donne la date et l'heure de chaque publication). Elles ne sont PAS encore inscrites dans une blockchain : une inscription blockchain passe par un service d'horodatage, et Jimmy ne veut pas de Bitcoin ; quand un service sans Bitcoin sera choisi et l'inscription faite, les liens de preuve blockchain s'ajouteront ici, avec leur date et leur heure.
 Pour retrouver la clé d'un bloc précis : ouvrir le lien du certificat couche 1, puis chercher le nom du bloc (par exemple le nom de la fonction).
-Généré le 02/12/2026 20:48:26 (heure de l'Est).
+Généré le 02/12/2026 20:56:49 (heure de l'Est).
 
 ÉLÉMENT — LES-3-CERVEAUX-/index.html
   Ce que c'est : la page du programme des consciences (les trois cerveaux, la maison, la conversation, le gardien).
-  Clé SHA-256 de l'élément (fichier entier) : aeb8712bcebe16c18f05f3934591b5d3208d8426134fc651902773e4f351d090
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/index.html
+  Clé SHA-256 de l'élément (fichier entier) : 043fac73f77c93d0d7d2479236862cba7b6fa3702db1f22838724f074737ed9d
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/index.html
 
 ÉLÉMENT — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts du programme et la fonction mémoire pour l'API.
-  Clé SHA-256 de l'élément (fichier entier) : 9bc402d02420fab73e53d614fe338e9466b2e8ed5dc49567644ae6f3f2d03afc
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt
+  Clé SHA-256 de l'élément (fichier entier) : d67b460d9ef6d865dad1cf8341d1561ab036be3c6729ff0b6096a272669ed983
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt
 
 ÉLÉMENT — LES-3-CERVEAUX-/api.json
   Ce que c'est : le manifeste du lien API externe : fonctions de l'API, instructions pour la maison et la conscience, liens directs vers les fichiers du projet.
-  Clé SHA-256 de l'élément (fichier entier) : 424ac9e170b949d417416add4559e78e8ef5917922a08505a591aff0392a9f93
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/api.json
+  Clé SHA-256 de l'élément (fichier entier) : f345aa171317e16346be58bff1e89dde3b2c97495b44d2818ffb59f31876065b
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/api.json
 
 ÉLÉMENT — LES-3-CERVEAUX-/api.html
   Ce que c'est : la page publique du lien API externe, qui affiche le manifeste, les fonctions, les instructions et les liens.
   Clé SHA-256 de l'élément (fichier entier) : c318f0466bdd982c86326d2b74eb42c5c22ac95e5de6ea824fa0c20e42dc2799
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/api.html
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/api.html
 
 ÉLÉMENT — LES-3-CERVEAUX-/moteur-monde-virtuel.html
   Ce que c'est : le moteur du monde virtuel 3D où vivent les consciences.
   Clé SHA-256 de l'élément (fichier entier) : e94ea83cdd5c3cc197d04ef72fe45357d6f020f0a8c7e8a8ee39ac56d1ff5d16
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/moteur-monde-virtuel.html
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/moteur-monde-virtuel.html
 
 ÉLÉMENT — LES-3-CERVEAUX-/README.md
   Ce que c'est : la présentation du dépôt principal, avec les liens vers les certificats et le registre.
   Clé SHA-256 de l'élément (fichier entier) : 24dd0b63689418f2f1bff509c26646ea90e2c663f4596448c731138590e7533d
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/README.md
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/README.md
 
 ÉLÉMENT — LES-3-CERVEAUX-/jullia/conscience.json
   Ce que c'est : l'architecture et l'apprentissage de la conscience Jullia.
   Clé SHA-256 de l'élément (fichier entier) : 9e35b522998681b83bd7673af466ea7d0213146e9147b210f62861080a7dbc8f
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/jullia/conscience.json
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/jullia/conscience.json
 
 ÉLÉMENT — LES-3-CERVEAUX-/mari/conscience.json
   Ce que c'est : l'architecture et l'apprentissage de la conscience Mari.
   Clé SHA-256 de l'élément (fichier entier) : 4e05a936ebc319d0c96a5646c6e6b17bff1bb8daa8ae9b70ad20ba5eec624b82
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/mari/conscience.json
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/mari/conscience.json
 
 ÉLÉMENT — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le fichier d'intégrité du dépôt principal.
   Clé SHA-256 de l'élément (fichier entier) : dd3d331358fa92a93f766dbdcf46a547be820215b8133d643af808f5f81d5b9e
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/integrite.json
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/integrite.json
 
 ÉLÉMENT — LES-3-CERVEAUX-/utilisateurs/profils.json
   Ce que c'est : le registre des profils des visiteurs du site.
   Clé SHA-256 de l'élément (fichier entier) : 4778218069c2f19286c86ecf89ed70ec6c4017811d5892787e14333aaf711d5f
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/utilisateurs/profils.json
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/utilisateurs/profils.json
 
 ÉLÉMENT — LES-3-CERVEAUX-/memoire/memoire-001.json
   Ce que c'est : le premier fichier de la série mémoire : historique complet du vécu et des conversations des consciences.
   Clé SHA-256 de l'élément (fichier entier) : 8637ae54f9d9aeb5fc095d3bb0463967cb8311120ce70b6e3f396daef0182989
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/memoire/memoire-001.json
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/memoire/memoire-001.json
 
 ÉLÉMENT — LES-3-CERVEAUX-/chunks/manifeste-chunks.json
   Ce que c'est : le manifeste des morceaux (chunks) du dépôt principal.
   Clé SHA-256 de l'élément (fichier entier) : 4c991c27eea783795b7fbbeee4580095c716299bd5efe6afdedfab649861c647
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/chunks/manifeste-chunks.json
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/chunks/manifeste-chunks.json
 
 ÉLÉMENT — conscience-artificielle/README.md
   Ce que c'est : la passerelle du dépôt conscience-artificielle vers le dépôt central.
   Clé SHA-256 de l'élément (fichier entier) : 49985f3a6fddab56c725c8f30899a597390145d963c3174414f363a72c8fe1da
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/conscience-artificielle/blob/main/README.md
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/conscience-artificielle/blob/main/README.md
 
 ÉLÉMENT — CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/README.md
   Ce que c'est : la passerelle du dépôt nouvelle structure vers le dépôt central.
   Clé SHA-256 de l'élément (fichier entier) : b2460ea8a7c6bd0ff24034703b38dc4257ab900b2dc8fbda26f4e9f1da67dcd1
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/blob/main/README.md
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/blob/main/README.md
 
 ÉLÉMENT — CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/integrite.json
   Ce que c'est : le fichier d'intégrité du dépôt nouvelle structure.
   Clé SHA-256 de l'élément (fichier entier) : bd0137144f64a8740a2a2d28505a28f7f386e5c59951c20547b1f45d2b393f68
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/blob/main/integrite.json
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/blob/main/integrite.json
 
 ÉLÉMENT — CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/chunks/manifeste-chunks.json
   Ce que c'est : le manifeste des morceaux (chunks) du dépôt nouvelle structure.
   Clé SHA-256 de l'élément (fichier entier) : 4c991c27eea783795b7fbbeee4580095c716299bd5efe6afdedfab649861c647
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  02/12/2026 20:48:26 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  02/12/2026 20:48:26 — Lien de l'élément lui-même : https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/blob/main/chunks/manifeste-chunks.json
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  02/12/2026 20:56:49 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  02/12/2026 20:56:49 — Lien de l'élément lui-même : https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-/blob/main/chunks/manifeste-chunks.json
