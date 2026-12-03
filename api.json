@@ -232,5 +232,12 @@
       "regle": "Si une IA externe (par exemple ChatGPT, ou une autre IA) utilise l'API, c'est ELLE qui génère les chargements des ressources pour l'API et pour le serveur distribué (le pont GitHub). Notre IA interne ne génère plus ces chargements dans ce cas-là : sa fonction de génération de la connexion et des chargements est retirée pour cette utilisation.",
       "portee": "La délégation couvre : la connexion avec internet pour l'API, les chargements des ressources de l'API, et les chargements du serveur distribué. Le reste du programme (les trois cerveaux, la maison, les certificats) ne change pas."
     }
+  },
+  "automatisationSHA": {
+    "description": "Automatisation demandée par Jimmy, via le HTML, les dépôts GitHub et l'API : les éléments ciblés sont les SHA. Pour TOUTES les fonctions de CHAQUE fichier des dépôts du projet, la fonction est convertie en SHA, et chaque clé devient un token (un jeton d'identification).",
+    "cible": "Les SHA de chaque fonction, dans chaque fichier des trois dépôts du projet.",
+    "regle": "Les SHA doivent rester PROPRES : à jour, recalculés dès qu'un fichier change, un SHA par fonction (couche 1 : SHA-256 ; couche 3 : triple SHA), chacun mélangé avec la clé finale B.",
+    "tokenParFonction": "Le SHA mélangé de chaque fonction est son TOKEN : un jeton d'identification unique qui la représente partout dans le programme et l'API. Chaque clé devient un token.",
+    "fonctionnement": "Le générateur de certificats recalcule les SHA et les tokens à chaque modification des dépôts ; la page et l'API les relisent par le pont GitHub (synchronisation au démarrage, puis toutes les deux minutes). Fonction de l'API : ConscienceAPI.automatisationSHA()."
   }
 }
