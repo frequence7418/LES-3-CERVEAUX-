@@ -19,3 +19,11 @@ Tous les autres dépôts du compte sont connectés à ce dépôt-ci : leur API e
 - [Jimmy-Vautour-Viau-2](https://github.com/frequence7418/Jimmy-Vautour-Viau-2)
 
 Par l'API, dans la page : `ConscienceAPI.depotCentral()` donne le dépôt principal et l'URL GitHub de la page HTML ; `ConscienceAPI.depotsRelies()` donne la liste complète des dépôts reliés.
+
+## Preuve de travail — certificats (empreinte officielle datée)
+
+Les SHA de ce dépôt servent uniquement d'**empreinte officielle avec date et heure** : la preuve de travail de Jimmy sur son travail. À chaque ajout d'éléments au dépôt, les certificats sont actualisés avec les nouveaux hachages.
+
+- [Certificat couche 1](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt) — un seul SHA-256 par bloc de fonctionnement.
+- [Certificat couche 3](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt) — trois SHA enchaînés par bloc (SHA-256, puis SHA-512, puis SHA-512).
+- [Registre des éléments valides](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt) — la liste des éléments valides du dépôt, avec l'empreinte de chaque fichier et la date de validation.
