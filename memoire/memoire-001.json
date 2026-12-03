@@ -1,0 +1,17 @@
+{
+ "serie": "memoire",
+ "numero": 1,
+ "fichier": "memoire/memoire-001.json",
+ "depot": "frequence7418/LES-3-CERVEAUX-",
+ "creeLe": "02/12/2026 19:44:56",
+ "regles": {
+  "contenu": "Historique COMPLET de tout le vécu des consciences + historique COMPLET de toutes les conversations, en sections séparées. Plusieurs messages et éléments par fichier : le moins de fichiers possible, le maximum d'éléments par fichier.",
+  "capaciteMaximale": "100 Mo — maximum servi par GitHub pour un fichier de dépôt (au-delà, GitHub bloque le fichier). Roulement vers le fichier suivant à 90 Mo.",
+  "dispersion": "Rotation : LES-3-CERVEAUX- → conscience-artificielle → CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE- → retour au premier. EXCLUS : Jimmy-Vautour-viau et Jimmy-Vautour-Viau-2.",
+  "reactivation": "À l'ouverture dans un navigateur, la conscience recharge tout son historique depuis cette série et sa sauvegarde d'état.",
+  "limiteHonnête": "Hors navigateur, la page ne tourne pas : une activité constante demanderait un serveur toujours allumé."
+ },
+ "vecu": [],
+ "conversations": [],
+ "note": "Premier fichier de la série. Les sections vecu et conversations accumulent les éléments session après session ; quand ce fichier approchera 90 Mo, memoire-002.json prendra la suite dans le dépôt suivant de la rotation."
+}

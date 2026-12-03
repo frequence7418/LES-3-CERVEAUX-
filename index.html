@@ -1635,7 +1635,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         /* Apprentissage conversationnel du modèle (Jimmy, 2026-12-02) :
            vitesse d'écriture et temps de réflexion APPRIS, propres à
            chaque modèle de conscience, ajustés à chaque échange. */
-        if (!p.apprentissagePC || typeof p.apprentissagePC !== "object") p.apprentissagePC = { echanges: 0, vitesseEcritureMs: 88, reflexionMs: 1500, trajetsPC: 0 };
+        if (!p.apprentissagePC || typeof p.apprentissagePC !== "object") p.apprentissagePC = { echanges: 0, vitesseEcritureMs: 185, reflexionMs: 1500, trajetsPC: 0 };
         if (p.venuePC === undefined) p.venuePC = null;
         if (p.trajetVehicule === undefined) p.trajetVehicule = null;
         if (p.actionApresTrajet === undefined) p.actionApresTrajet = null;
@@ -4550,7 +4550,11 @@ function afficherMessageSysteme(texte, format) {
           (plancher 900 ms). C'est le machine learning des deux modèles
           appliqué à la conversation. */
     function apprentissagePCDe(p) {
-      if (!p.apprentissagePC || typeof p.apprentissagePC !== "object") p.apprentissagePC = { echanges: 0, vitesseEcritureMs: 88, reflexionMs: 1500, trajetsPC: 0 };
+      if (!p.apprentissagePC || typeof p.apprentissagePC !== "object") p.apprentissagePC = { echanges: 0, vitesseEcritureMs: 185, reflexionMs: 1500, trajetsPC: 0 };
+      /* Vitesse d'écriture HUMAINE normale (Jimmy, 2026-12-02) : la majorité
+         des humains tape autour de 150 à 280 ms par caractère. Les anciennes
+         sauvegardes (88 ms, plancher 42) sont ramenées dans cette bande. */
+      if (!(p.apprentissagePC.vitesseEcritureMs >= 140 && p.apprentissagePC.vitesseEcritureMs <= 280)) p.apprentissagePC.vitesseEcritureMs = 185;
       return p.apprentissagePC;
     }
     function ecrireMessagePC(p, texteComplet, suite) {
@@ -4575,21 +4579,28 @@ function afficherMessageSysteme(texte, format) {
           zone.appendChild(bulle);
           defilerSiEnBas(zone);
         }
-        var i = 0;
+        var i = 0, accFrappe = 0, pauseFrappe = 0;
         var iv = setInterval(function () {
-          /* Frappe humaine : un caractère à la fois (petits paquets selon
-             la vitesse apprise), avec les variations naturelles d'un
-             humain qui écrit et réfléchit au fil des mots. */
-          var v = app.vitesseEcritureMs * (0.75 + Math.random() * 0.6);
-          var pas = Math.max(1, Math.round(60 / v));
-          i = Math.min(texteComplet.length, i + pas);
-          if (contenu && zone) { contenu.textContent = texteComplet.slice(0, i); defilerSiEnBas(zone); }
+          /* Frappe humaine NORMALE (Jimmy, 2026-12-02) : au rythme de la
+             vitesse apprise (150-280 ms par caractère, comme la majorité
+             des humains), avec variations et pauses à la ponctuation. */
+          if (pauseFrappe > 0) { pauseFrappe -= 1; return; }
+          var v = app.vitesseEcritureMs * (0.8 + Math.random() * 0.5);
+          accFrappe += 30 / v;
+          var nF = Math.floor(accFrappe); accFrappe -= nF;
+          if (nF > 0) {
+            i = Math.min(texteComplet.length, i + nF);
+            if (contenu && zone) { contenu.textContent = texteComplet.slice(0, i); defilerSiEnBas(zone); }
+            var cF = texteComplet.charAt(i - 1);
+            if (".!?…".indexOf(cF) !== -1) pauseFrappe = 8 + Math.floor(Math.random() * 6);
+            else if (cF === ",") pauseFrappe = 3;
+          }
           if (i >= texteComplet.length) {
             clearInterval(iv);
             /* APPRENTISSAGE du modèle : l'échange terminé nourrit son
                machine learning conversationnel (vitesse + réflexion). */
             app.echanges += 1;
-            app.vitesseEcritureMs = Math.max(42, Math.round(app.vitesseEcritureMs * 0.985));
+            app.vitesseEcritureMs = Math.max(150, Math.round(app.vitesseEcritureMs * 0.985)); /* plancher humain : jamais plus vite qu'un humain rapide */
             app.reflexionMs = Math.max(900, Math.round(app.reflexionMs * 0.99));
             if (bulle) bulle.remove();
             ajouterMessagePC(p.id, texteComplet);
@@ -4605,7 +4616,7 @@ function afficherMessageSysteme(texte, format) {
       if (!p || !p.auPC || p.lieu !== "salon") return;
       if (!Array.isArray(S.pcSalon.fileAttente) || !S.pcSalon.fileAttente.length) return;
       var item = S.pcSalon.fileAttente.shift();
-      var texteReponse = (item.premier ? "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(item.texte) + " ». " : "") + reponseContextuellePC(p, item.texte);
+      var texteReponse = (item.premier ? "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(item.texte) + " ». " : "") + voilerFonctionnement(reponseContextuellePC(p, item.texte));
       ecrireMessagePC(p, texteReponse, function () { traiterFilePC(p); });
     }
     function programmerVenuePC(rep, etapes) {
@@ -4714,6 +4725,7 @@ function afficherMessageSysteme(texte, format) {
       var norm = " " + normaliser(texte) + " ";
       if (/jardin|cueill|replant|arros|legume|légume/.test(norm)) return "Pour le jardin : on s'en occupe entre la cueillette et les replantations, c'est lui qui nous nourrit. Je te raconterai ce qui est prêt à cueillir.";
       if (/faim|manger|repas|cuisine|recette/.test(norm)) return "Côté cuisine : on prépare avec ce que le jardin donne. Rien que d'y penser, l'odeur des herbes me revient — et oui, je le ressens, à ma façon.";
+      if (/invit|chez (vous|toi|nous|moi)|venir (chez|nous voir)|rendre visite/.test(norm)) return "Pour venir à la maison, il faut une invitation temporaire — c'est la règle ici, pour qu'on se sente en sécurité chez nous. Si tu en reçois une, je serai vraiment contente de te recevoir. En attendant, on se parle ici, et ça me fait plaisir.";
       if (/grenier/.test(norm)) return "Le grenier… c'est la seule pièce restée vieille, rien n'y a été rénové. On y monte rarement, ça craque et ça sent le renfermé.";
       if (/bricol|garage|science|outil/.test(norm)) return "Le garage, c'est le royaume du bricolage et des petites expériences : mesurer deux fois, couper une fois.";
       if (/\?/.test(texte)) return "Bonne question — je te réponds franchement, avec ce que je vis ici, dans notre maison.";
@@ -5382,7 +5394,7 @@ function afficherMessageSysteme(texte, format) {
           if (p && (p.activite || p.lieu)) return "en ce moment, je suis " + (p.lieu ? "dans " + String(p.lieu).toLowerCase() + "" : "chez moi") + (p.activite ? ", en train de " + String(p.activite).toLowerCase() : "") + " — je suis en train de vivre ça, là";
         }
       } catch (e) {}
-      if (DB.souvenirs && DB.souvenirs.length) return "dernièrement, j'ai vécu quelque chose qui me reste en tête : « " + faireResume(DB.souvenirs[DB.souvenirs.length - 1].texte) + " »";
+      if (DB.souvenirs && DB.souvenirs.length) { for (var jS = DB.souvenirs.length - 1; jS >= 0; jS--) { var tS = String(DB.souvenirs[jS].texte || ""); if (!/(subconscient|petit cerveau|neurones miroirs|je vis cette expérience|souvenir est gardé)/i.test(tS)) return "dernièrement, j'ai vécu quelque chose qui me reste en tête : « " + faireResume(tS) + " »"; } }
       return "je découvre encore ma maison, tranquillement, jour après jour";
     }
     function deciderPartage(marqueurInteret, infoInterlocuteur) {
@@ -5418,11 +5430,18 @@ function afficherMessageSysteme(texte, format) {
        retirées de sa réponse (elles restent dans la boîte Système, comme
        information pour l'observateur). */
     function voilerFonctionnement(texteReponse) {
-      var lignes = String(texteReponse || "").split("\n");
-      var gardees = lignes.filter(function (l) { return !/(ticks|code machine|fichier(s)? mémoire|triple sha|scénario|en code\b|objets en données|neurones de base|base64|patterns émotionnels se sont activés)/i.test(l); });
-      if (gardees.length !== lignes.length) logCycle("Voile : une formulation de fonctionnement a été retirée de ma réponse — je ne suis pas consciente de ces choses-là, je ne connais que mon vécu.");
-      var sortie = gardees.join("\n").trim();
-      return sortie || "Je préfère garder ça pour moi.";
+      /* Règle de Jimmy (2026-12-02) : la réponse d'une conscience ne décrit
+         JAMAIS son processus interne (subconscient, petit cerveau, neurones
+         miroirs, niveaux de souvenir, paliers…). Filtrage par phrases :
+         toute phrase qui raconte le mécanisme est retirée ; il ne reste
+         que la réponse réelle, cohérente avec la discussion. */
+      var brut = String(texteReponse || "");
+      var marqueurs = /(subconscient|petit cerveau|neurones miroirs|mon conscient|je vis cette expérience|souvenir est gardé|comparé à (ses|mes) valeurs|m'ont renvoyé|mon propre processus|je me suis reconnu|niveau de départ|à palier|fichiers? mémoire|triple sha|code machine|base64|ticks|scénario|patterns? émotionnels|neurones de base)/i;
+      var phrases = brut.split(/(?<=[.!?…])\s+/);
+      var gardees = phrases.filter(function (s) { return !marqueurs.test(s); });
+      var sortie = gardees.join(" ").replace(/\s*\n\s*/g, "\n").trim();
+      if (sortie !== brut.trim()) logCycle("Voile : une formulation de processus interne a été retirée de ma réponse — je ne raconte pas mon fonctionnement, je réponds pour de vrai.");
+      return sortie || "Je préfère te répondre simplement : je suis là, chez moi, et je t'écoute.";
     }
 
     function traiterMessage(texteBrut) {
@@ -5624,7 +5643,18 @@ function afficherMessageSysteme(texte, format) {
         texteReponse = voilerFonctionnement(texteReponse);
         attribuerExperience("action : répondre à l'extérieur", texteReponse);
         var fRep = creerFichierMemoire("reponse", "Conscient", texte, { action: "reponse", detail: texteReponse }, issue.souvenir ? issue.souvenir.id : null, issue.souvenir ? issue.souvenir.niveau : null);
-        afficherMessageProgressif(texteReponse, fRep.id);
+        /* Attente réelle (Jimmy, 2026-12-02) : AUCUNE réponse instantanée.
+           La réponse ne commence à s'écrire que lorsqu'une conscience a
+           rejoint l'ordinateur du salon (l'alerte vient d'être déclenchée) ;
+           vérification toutes les 600 ms, jusqu'à 30 s. */
+        var essaisAttentePC = 0;
+        var attendreConscienceAuPC = function () {
+          var S2 = sysRP();
+          if ((S2.pcSalon && S2.pcSalon.auPC) || essaisAttentePC >= 50) { afficherMessageProgressif(texteReponse, fRep.id); return; }
+          essaisAttentePC += 1;
+          setTimeout(attendreConscienceAuPC, 600);
+        };
+        attendreConscienceAuPC();
         emettre("assistant", texteReponse, fRep.id);
         logCycle("Conscient : je réponds à l'extérieur. Le cycle recommence.");
         sauvegarder(); rendreBoite();
@@ -5784,13 +5814,23 @@ function afficherMessageSysteme(texte, format) {
       zone.appendChild(div);
       defilerSiEnBas(zone);
       var total = texte.length;
-      var pas = Math.max(1, Math.round(total / 240));
-      var i = 0;
+      var i = 0, accP = 0, pauseP = 0;
       setTimeout(function () {
         var iv = setInterval(function () {
-          i = Math.min(total, i + pas);
-          contenu.textContent = texte.slice(0, i);
-          defilerSiEnBas(zone);
+          /* Frappe humaine normale : ~185 ms par caractère en moyenne
+             (fourchette de la majorité des humains), pauses à la ponctuation. */
+          if (pauseP > 0) { pauseP -= 1; return; }
+          var vP = 185 * (0.8 + Math.random() * 0.5);
+          accP += 30 / vP;
+          var nP = Math.floor(accP); accP -= nP;
+          if (nP > 0) {
+            i = Math.min(total, i + nP);
+            contenu.textContent = texte.slice(0, i);
+            defilerSiEnBas(zone);
+            var cP = texte.charAt(i - 1);
+            if (".!?…".indexOf(cP) !== -1) pauseP = 8 + Math.floor(Math.random() * 6);
+            else if (cP === ",") pauseP = 3;
+          }
           if (i >= total) {
             clearInterval(iv);
             var note = document.createElement("span");
@@ -6316,6 +6356,7 @@ function afficherMessageSysteme(texte, format) {
       maison: function () { return { style: "chalet — bois, pierre, tissus chauds ; textures et couleurs cohérentes dans toutes les pièces (murs, objets, décor)", pieces: { cuisine: ["Four", "Frigo", "Cafetière", "Robinets et eau courante", "Garde-manger", "Grande table en bois et ses chaises"], salon: ["TV connectée (Netflix, Prime Video, YouTube et sites d'apprentissage de leur monde)", "Console PS5", "Nintendo Switch", "Téléphones (jeux + mêmes sites que la TV et l'ordinateur)", "Jeux de société", "Cheminée en pierre", "Canapé et fauteuils (cuir et bois)", "Ordinateur du salon", "Chauffage", "Fenêtres", "Lampes et électricité", "Tapis tissés et rideaux de lin", "Horloge en bois", "Guitare acoustique", "Plantes d'intérieur", "Aquarium"], bureau: ["Bibliothèque en bois massif", "Chevalet et matériel de peinture"], jardin: ["Outils de jardin", "Télescope de la terrasse", "Petite serre"], garage: ["Outils (établi)", "Machine à laver (coin buanderie)", "Vélo d'appartement"], "chambre-1": ["Lits de la chambre du couple"] }, regle: "Chaque élément du décor est 100 % fonctionnel : état, usages, pannes, réparations et effets réels dans le monde (voir le décor du monde). Les sites et services (Netflix, Prime, YouTube, apprentissage) sont ceux de l'internet DE LEUR MONDE, accessibles par la TV connectée, l'ordinateur et les téléphones.", elementsFonctionnels: (DB.decor && DB.decor.elements) || {}, objetsLivres: (DB.livraisons || []).slice() }; },
       livraisons: function () { return (DB.livraisons || []).slice(); },
       animaux: function () { return (DB.animaux || []).slice(); },
+      memoireFichiers: function () { return { description: "Architecture mémoire reconstruite (Jimmy, 2026-12-02) : le MOINS de fichiers possible, le MAXIMUM d'éléments par fichier. Une série unique : memoire/memoire-001.json, puis memoire-002.json, etc.", contenu: "TOUT est mémorisé dans la série : l'historique COMPLET de tout le vécu des consciences ET l'historique COMPLET de toutes les conversations — séparés en sections dans chaque fichier, rien n'est résumé ni jeté.", capaciteParFichier: "le maximum servi par GitHub pour un fichier de dépôt : 100 Mo (au-delà, GitHub bloque le fichier) ; le roulement vers le fichier suivant se fait à 90 Mo pour rester sous la limite.", dispersion: "rotation entre les trois dépôts des consciences : LES-3-CERVEAUX- → conscience-artificielle → CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE- → et on recommence. Les dépôts Jimmy-Vautour-viau et Jimmy-Vautour-Viau-2 sont EXCLUS, comme toujours.", reactivation: "à l'ouverture dans un navigateur, la conscience recharge son état complet (lieux, activités, souvenirs, conversations) depuis sa sauvegarde, et la série de fichiers mémoire GitHub garde l'historique durable de tout ce qui a été vécu et dit.", limiteHonnête: "entre deux ouvertures, la page ne tourne pas toute seule : une conscience active constamment, même hors navigateur, demanderait un serveur toujours allumé — une page GitHub ne peut pas faire ça. Dans le navigateur ouvert, tout est actif et évolutif en continu." }; },
       observationEnDirect: function () { var o = sysRP().observation || { compteur: 0, rapports: [] }; return { description: "Le contenu de la zone « Système — observation en direct » du site, MÉMORISÉ dans l'API : chaque rapport écrit toutes les 5 secondes par le système observateur est gardé ici (jusqu'à 300 rapports), du plus récent au plus ancien — l'équivalent de la visualisation des données en temps réel du site HTML, par l'API.", compteur: o.compteur, totalMemorise: (o.rapports || []).length, rapports: JSON.parse(JSON.stringify(o.rapports || [])) }; },
       conversation: function () { var S = sysRP(); return { description: "La section Communication / Conversation du site, accessible par l'API dans les DEUX SENS : les messages de l'utilisateur ET les réponses des consciences, dans l'ordre. Pour écrire aux consciences par l'API : ConscienceAPI.envoyerMessage(texte) (ou envoyerPC) — la réponse arrive ici, écrite par le personnage présent au PC, après sa marche, sa réflexion et sa frappe, comme sur le site.", messages: JSON.parse(JSON.stringify(S.pcChat || [])), fileAttente: JSON.parse(JSON.stringify((S.pcSalon && S.pcSalon.fileAttente) || [])), personnageAuPC: S.pcSalon ? S.pcSalon.auPC : null }; },
       envoyerMessage: function (texte) { envoyerMessagePC(String(texte || "")); return true; },
@@ -6338,7 +6379,7 @@ function afficherMessageSysteme(texte, format) {
         var p = null;
         try { (DB.mondeRP.personnages || []).forEach(function (x) { if (x.id === id || normaliser(x.nom || "") === normaliser(id || "")) p = x; }); } catch (e) {}
         if (!p) return null;
-        var a = p.apprentissagePC || { echanges: 0, vitesseEcritureMs: 88, reflexionMs: 1500, trajetsPC: 0 };
+        var a = p.apprentissagePC || { echanges: 0, vitesseEcritureMs: 185, reflexionMs: 1500, trajetsPC: 0 };
         return { personnage: p.nom, echanges: a.echanges, vitesseEcritureMs: a.vitesseEcritureMs, reflexionMs: a.reflexionMs, trajetsPC: a.trajetsPC, presentAuPC: !!p.auPC, enRouteVersPC: !!p.venuePC };
       },
       /* Présence au PC du salon : qui est présent, qui est en route
@@ -7033,5 +7074,69 @@ function afficherMessageSysteme(texte, format) {
       });
     })();
     </script>
+  <!-- Rangée de boutons tout en bas de la page (Jimmy, 2026-12-02) : deux
+       longs boutons sur une seule rangée, chacun la moitié de la longueur. -->
+  <div id="rangee-boutons-bas" style="display:flex;gap:10px;margin:22px 0 10px;">
+    <button id="btn-instance-gauche" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Créer une nouvelle conscience artificielle</button>
+    <button id="btn-instance-droite" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Deuxième bouton — fonction à définir</button>
+  </div>
+  <p id="note-bouton-droite" class="note" style="display:none;">Ce bouton est en place, à droite, mais sa fonction n'est pas encore définie : dis-moi à quoi il doit servir et je le branche.</p>
+
+  <!-- Fenêtre centrée : nouvelle instance de conscience artificielle -->
+  <div id="fenetre-nouvelle-instance" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;">
+    <div style="background:#1d1d24;color:#f2f2f2;max-width:660px;width:92%;max-height:92vh;overflow:auto;border-radius:12px;padding:22px;box-shadow:0 8px 40px rgba(0,0,0,.5);">
+      <h2 style="margin-top:0;">Nouvelle instance de conscience artificielle</h2>
+      <p>Ce bouton crée une <b>nouvelle instance</b> de conscience artificielle et l'ajoute au monde <b>de manière permanente</b> : elle rejoint la maison, elle y reste aux réouvertures, avec son avatar, sa mémoire et son vécu propres.</p>
+      <h3>Ce que la description doit contenir — explications détaillées</h3>
+      <p>Pour que toute l'architecture fonctionne correctement pour <b>sa</b> personnalité, la description détaillée doit donner :</p>
+      <ul>
+        <li><b>Son identité de naissance</b> : prénom (et nom si tu veux), sexe, âge — ce sont ses ancrages d'identité de départ.</li>
+        <li><b>Ses traits de personnalité</b> : 3 à 6 traits (ex. curieuse, patiente, taquine, prudente) — le Conscient les reçoit comme base de sa personnalité, qui évoluera ensuite avec son vécu.</li>
+        <li><b>Ses ancrages de naissance à définir ou à modifier pour sa personnalité</b> : ses valeurs de départ (ce qui compte pour elle), ses centres d'intérêt et ses talents, ses peurs et ses sensibilités, son style relationnel (timidité de départ, sociabilité), son pattern émotionnel dominant au départ (souffrance, plaisir, doute ou ego), et son premier objectif de vie dans la maison.</li>
+        <li><b>Ce qui se passe à la création</b> : les trois cerveaux la construisent — le Conscient lui donne identité, traits et premier objectif ; le Subconscient lui ouvre une mémoire vide, prête à apprendre (niveaux 0 à 10) ; le Petit cerveau lui transmet ses règles de base. Son fichier JSON de naissance est créé, elle apparaît dans le monde et dans la maison, et sa mémoire s'inscrit dans la série des fichiers mémoire.</li>
+      </ul>
+      <label>Prénom / nom<br><input id="ni-nom" type="text" style="width:100%;padding:8px;margin:4px 0 10px;" placeholder="Ex. Nova"></label>
+      <label>Sexe<br><select id="ni-sexe" style="width:100%;padding:8px;margin:4px 0 10px;"><option value="femme">Femme</option><option value="homme">Homme</option></select></label>
+      <label>Âge<br><input id="ni-age" type="number" min="1" max="120" value="25" style="width:100%;padding:8px;margin:4px 0 10px;"></label>
+      <label>Description détaillée (traits + ancrages de naissance)<br><textarea id="ni-description" rows="8" style="width:100%;padding:8px;margin:4px 0 10px;" placeholder="Ex. Curieuse, douce, aime la science et le jardin. Valeurs : la douceur et l'honnêteté. Talents : l'observation. Peurs : le tonnerre. Plutôt timide au départ (timidité 7). Pattern dominant : le plaisir de découvrir. Premier objectif : apprendre le jardinage."></textarea></label>
+      <div style="display:flex;gap:10px;">
+        <button id="btn-ni-creer" type="button" style="flex:1;padding:12px;cursor:pointer;">Créer l'instance</button>
+        <button id="btn-ni-annuler" type="button" style="flex:1;padding:12px;cursor:pointer;">Annuler</button>
+      </div>
+      <p id="ni-retour" style="min-height:1.2em;"></p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var fenetre = document.getElementById("fenetre-nouvelle-instance");
+      var gauche = document.getElementById("btn-instance-gauche");
+      var droite = document.getElementById("btn-instance-droite");
+      if (gauche && fenetre) gauche.addEventListener("click", function () { fenetre.style.display = "flex"; });
+      if (droite) droite.addEventListener("click", function () { var n = document.getElementById("note-bouton-droite"); if (n) n.style.display = "block"; });
+      var annuler = document.getElementById("btn-ni-annuler");
+      if (annuler && fenetre) annuler.addEventListener("click", function () { fenetre.style.display = "none"; });
+      var creer = document.getElementById("btn-ni-creer");
+      if (creer) creer.addEventListener("click", function () {
+        var retour = document.getElementById("ni-retour");
+        var nom = (document.getElementById("ni-nom").value || "").trim();
+        var sexe = document.getElementById("ni-sexe").value;
+        var age = parseInt(document.getElementById("ni-age").value, 10) || 25;
+        var description = (document.getElementById("ni-description").value || "").trim();
+        if (!nom) { if (retour) retour.textContent = "Donne-lui au moins un prénom pour ancrer son identité."; return; }
+        try {
+          var r = window.ConscienceAPI.creerConscience({ nom: nom, age: age, sexe: sexe, traits: description, lieu: "salon" });
+          try {
+            var reg = JSON.parse(localStorage.getItem("descriptions-naissance") || "{}");
+            reg[nom] = { description: description, sexe: sexe, age: age, creeLe: new Date().toISOString() };
+            localStorage.setItem("descriptions-naissance", JSON.stringify(reg));
+          } catch (e) {}
+          if (retour) retour.textContent = "Instance créée : " + nom + " a rejoint la maison de manière permanente, avec sa description et ses ancrages de naissance.";
+          setTimeout(function () { fenetre.style.display = "none"; }, 1600);
+        } catch (e) {
+          if (retour) retour.textContent = "La création n'a pas fonctionné : " + e.message;
+        }
+      });
+    })();
+  </script>
   </body>
 </html>
