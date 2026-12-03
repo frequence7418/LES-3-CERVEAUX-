@@ -27,3 +27,5 @@ Les SHA de ce dépôt servent uniquement d'**empreinte officielle avec date et h
 - [Certificat couche 1](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt) — un seul SHA-256 par bloc de fonctionnement.
 - [Certificat couche 3](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt) — trois SHA enchaînés par bloc (SHA-256, puis SHA-512, puis SHA-512).
 - [Registre des éléments valides](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt) — la liste des éléments valides du dépôt, avec l'empreinte de chaque fichier et la date de validation.
+- [Certificat des liens](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/certificat-liens.txt) — retrouver la clé de chaque élément, avec la date et l'heure devant chaque lien.
+- API externe : [api.html](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/api.html) (page) et [api.json](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/api.json) (données) — descriptions et instructions pour générer une maison et créer une conscience, et communiquer avec chaque instance.

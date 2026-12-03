@@ -892,6 +892,28 @@
       </section>
 
       <!-- ===== CHUNKS DU MONDE (10 m³) + PACKS EN DOSSIERS DU DÉPÔT 1 ===== -->
+      <!-- ===== CERTIFICATS ET PREUVES (élément manquant ajouté le 02/12/2026) =====
+           Les liens vers les certificats couche 1 et couche 3, le registre
+           des éléments valides, le certificat des liens et l'API externe :
+           demandés par Jimmy, ils n'étaient pas encore dans la page. -->
+      <section class="panneau section-pleine" aria-label="Certificats et preuves">
+        <header>
+          <h2>Certificats et preuves — éléments valides</h2>
+          <span class="sous">L'empreinte officielle datée du travail de Jimmy : un SHA par bloc de fonctionnement (couche 1) et trois SHA enchaînés par bloc (couche 3), le registre de tous les éléments valides du dépôt, le certificat qui donne le lien de chaque clé, et l'API externe du programme. À chaque ajout d'éléments au dépôt, ces certificats sont actualisés avec les nouveaux hachages.</span>
+        </header>
+        <div class="corps">
+          <div class="rangee-boutons">
+            <a class="btn" href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt" target="_blank" rel="noopener">Certificat couche 1 (SHA-256)</a>
+            <a class="btn" href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt" target="_blank" rel="noopener">Certificat couche 3 (256→512→512)</a>
+            <a class="btn" href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt" target="_blank" rel="noopener">Registre des éléments valides</a>
+            <a class="btn" href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/certificat-liens.txt" target="_blank" rel="noopener">Certificat des liens (retrouver chaque clé)</a>
+            <a class="btn" href="api.html">API externe — page</a>
+            <a class="btn" href="api.json">API externe — données (JSON)</a>
+          </div>
+          <p class="note" style="margin-top:8px">Par l'API : <span class="mono">ConscienceAPI.certificats()</span> donne ces mêmes liens. Honnêtement : pour le moment, les clés sont publiées sur GitHub, un registre public daté par l'historique des ajouts ; elles ne sont pas encore inscrites dans une blockchain (Jimmy ne veut pas de Bitcoin — le service d'horodatage sans Bitcoin reste à choisir).</p>
+        </div>
+      </section>
+
       <section class="panneau section-pleine" aria-label="Chunks et ressources du monde">
         <header>
           <h2>Chunks et ressources du monde — génération en chunks de 10 m³</h2>
@@ -2333,6 +2355,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
        données ; ConscienceAPI.memoireAPI() donne le résumé complet du
        site : la mémoire de l'API sur le site (partie 2 de log.txt). */
     var JOURNAL_AJOUTS = [
+      { date: "02/12/2026 21:09:09", ajout: "Élément manquant ajouté : la section « Certificats et preuves — éléments valides » dans la page, avec les liens vers le certificat couche 1, le certificat couche 3, le registre des éléments valides, le certificat des liens et l'API externe (page et JSON) ; fonction ConscienceAPI.certificats(). Le README du dépôt reçoit aussi les liens du certificat des liens et de l'API externe. Certificats recalculés sur l'état courant." },
       { date: "02/12/2026 21:04:39", ajout: "Boîtes d'action de la section « Système — observation en direct » (demandes de Jimmy) : (1) chaque boîte prend maintenant la couleur de sa correspondance sur TOUTE la boîte — fond teinté et bordure complète aux couleurs de l'instance (Jullia rose, Mari bleu ; les deux couleurs en dégradé si le rapport concerne les deux) — et non plus seulement le nom ou le trait de gauche ; (2) le titre au-dessus de chaque boîte (« SYSTÈME — observation (détail sur place / résumé sur place) · invisible pour les personnages ») est RETIRÉ : il ne reste que la date et l'heure réelles ; (3) défilement : quand le lecteur est à la fin du défilement, les éléments ajoutés restent toujours visibles comme dernier élément (la boîte suit jusqu'en bas) ; quand il est au milieu, son emplacement ne bouge pas à l'ajout d'un élément." },
       { date: "02/12/2026 04:33:17", ajout: "Dépôt Jimmy-Vautour-viau : création du dépôt (commit initial, README.md)." },
       { date: "02/12/2026 04:42:52", ajout: "Dépôt central LES-3-CERVEAUX- : création du dépôt (commit initial, README.md)." },
@@ -6658,6 +6681,7 @@ function afficherMessageSysteme(texte, format) {
       envoyer: function (texte) { return traiterMessage(texte); },
       depotCentral: function () { return JSON.parse(JSON.stringify(DEPOT_CENTRAL)); },
       depotsRelies: function () { return JSON.parse(JSON.stringify(DEPOTS_RELIES)); },
+      certificats: function () { return { couche1: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt", couche3: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt", registreElementsValides: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt", certificatLiens: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/certificat-liens.txt", apiPage: "api.html", apiDonnees: "api.json" }; },
       journalAjouts: function () { return JSON.parse(JSON.stringify(JOURNAL_AJOUTS)); },
       memoireAPI: function () { return JSON.parse(JSON.stringify(MEMOIRE_API)); },
       gardienVerifierTransition: function (destination) { return GARDIEN.verifierTransition(destination); },
