@@ -527,6 +527,29 @@
         </section>
       </div>
 
+  <!-- Rangée de boutons (Jimmy, 2026-12-02) : DÉPLACÉE juste en dessous des
+       deux boîtes du haut — le bouton de gauche sous la boîte « Système —
+       observation en direct », le bouton de droite sous la boîte
+       « Communication — conversation ». Deux longs boutons sur une seule
+       rangée, chacun la moitié de la longueur. La barre pause/reprise est
+       insérée juste au-dessus par le module, le bloc « API — lien externe »
+       suit juste en dessous. -->
+  <div id="rangee-boutons-bas" style="display:flex;gap:10px;margin:12px 0 10px;">
+    <button id="btn-instance-gauche" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Créer une nouvelle conscience artificielle</button>
+    <button id="btn-instance-droite" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Deuxième bouton — fonction à définir</button>
+  </div>
+
+  <!-- Lien API externe (Jimmy, 2026-12-02) : le manifeste de l'API, lisible
+       en tout temps, même page fermée. -->
+  <div id="bloc-lien-api" style="margin:14px 0 10px;padding:14px 16px;border:1px solid #4a4a58;border-radius:10px;background:#17171f;">
+    <h2 style="margin:0 0 6px;font-size:1.15em;">API — lien externe</h2>
+    <p style="margin:0 0 8px;">Toute l'API du programme est publiée dans un manifeste lisible <b>en tout temps</b>, même page fermée : les fonctions de <span class="mono">ConscienceAPI</span>, les instructions pour générer une maison et pour créer une conscience, et les liens directs vers tous les fichiers du projet.</p>
+    <p style="margin:0 0 4px;">Manifeste de l'API (JSON) : <a href="https://frequence7418.github.io/LES-3-CERVEAUX-/api.json">https://frequence7418.github.io/LES-3-CERVEAUX-/api.json</a></p>
+    <p style="margin:0 0 4px;">Page de l'API (lisible) : <a href="https://frequence7418.github.io/LES-3-CERVEAUX-/api.html">https://frequence7418.github.io/LES-3-CERVEAUX-/api.html</a></p>
+    <p style="margin:0;">API GitHub du dépôt : <a href="https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-">https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-</a> — Par l'API interne : <span class="mono">ConscienceAPI.lienAPI()</span> retourne ces adresses. Note honnête : la conversation dynamique avec les consciences passe par cette page ouverte ; le lien externe sert les données, les instructions et les fichiers en tout temps.</p>
+  </div>
+  <p id="note-bouton-droite" class="note" style="display:none;">Ce bouton est en place, à droite, mais sa fonction n'est pas encore définie : dis-moi à quoi il doit servir et je le branche.</p>
+
       <!-- ===== Barre d'état : vitalité + patterns émotionnels ===== -->
       <div class="barre-etat" aria-label="État du système">
         <span class="titre-etat"><span class="point-vie" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>Vitalité : les 3 cerveaux sont actifs</span>
@@ -4508,6 +4531,42 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       var distanceBas = zone.scrollHeight - zone.scrollTop - zone.clientHeight;
       if (distanceBas <= 80) { defilerSiEnBas(zone); }
     }
+/* ---------- DÉFILEMENT RENFORCÉ de la boîte d'observation (Jimmy, 2026-12-02) ----------
+       Si le lecteur est TOUT EN BAS du flux : suivi automatique des nouveaux
+       rapports. S'il est N'IMPORTE OÙ plus haut : les nouveaux rapports sont
+       mis EN ATTENTE — rien ne s'ajoute, rien ne se retire, rien ne bouge
+       sous ses yeux, l'élément qu'il lit reste immobile. Les rapports en
+       attente s'affichent, dans l'ordre, seulement quand le lecteur
+       redescend tout en bas ; le suivi automatique reprend alors. Aucune
+       reconstruction du flux (pas d'innerHTML) : ajouts un par un, à la fin. */
+    var obsRapportsEnAttente = [];
+    var obsEcouteurArme = false;
+    function obsLecteurEnBas(zone) {
+      return (zone.scrollHeight - zone.scrollTop - zone.clientHeight) <= 80;
+    }
+    function obsAfficher(div) {
+      var zone = document.getElementById("obs-flux");
+      if (!zone) return;
+      var vide = zone.querySelector(".obs-vide");
+      if (vide) vide.remove();
+      zone.appendChild(div);
+      var items = zone.querySelectorAll(".obs-item");
+      while (items.length > 50) { items[0].remove(); items = zone.querySelectorAll(".obs-item"); }
+      defilerSiEnBas(zone);
+    }
+    function obsViderAttente() {
+      var zone = document.getElementById("obs-flux");
+      if (!zone || !obsRapportsEnAttente.length) return;
+      if (!obsLecteurEnBas(zone)) return;
+      var attente = obsRapportsEnAttente.splice(0, obsRapportsEnAttente.length);
+      attente.forEach(function (div) { obsAfficher(div); });
+      zone.scrollTop = zone.scrollHeight;
+    }
+    function obsArmerEcouteur(zone) {
+      if (obsEcouteurArme || !zone) return;
+      obsEcouteurArme = true;
+      zone.addEventListener("scroll", function () { obsViderAttente(); });
+    }
 function afficherMessageSysteme(texte, format) {
       /* Les rapports d'observation s'écrivent dans la boîte épinglée en
          haut à gauche de la page (« Système — observation en direct »),
@@ -4515,8 +4574,7 @@ function afficherMessageSysteme(texte, format) {
          communication, qui reste réservée aux échanges avec l'utilisateur. */
       var zone = document.getElementById("obs-flux");
       if (!zone) return;
-      var vide = zone.querySelector(".obs-vide");
-      if (vide) vide.remove();
+      obsArmerEcouteur(zone);
       var div = document.createElement("div");
       div.className = "obs-item";
       var lab = document.createElement("span");
@@ -4524,10 +4582,12 @@ function afficherMessageSysteme(texte, format) {
       lab.textContent = "SYSTÈME — observation (" + (format || "résumé") + ") · " + heure() + " · invisible pour les personnages";
       div.appendChild(lab);
       div.appendChild(document.createTextNode(texte));
-      zone.appendChild(div);
-      var items = zone.querySelectorAll(".obs-item");
-      while (items.length > 50) { items[0].remove(); items = zone.querySelectorAll(".obs-item"); }
-      defilerSiEnBas(zone);
+      if (obsRapportsEnAttente.length || !obsLecteurEnBas(zone)) {
+        obsRapportsEnAttente.push(div);
+        obsViderAttente();
+        return;
+      }
+      obsAfficher(div);
     }
     /* ---------- PRÉSENCE RÉELLE AU PC, TRAJET À PIED ET ÉCRITURE HUMAINE ----------
        Règle demandée par Jimmy (2026-12-02), implémentée dans le code
@@ -4656,6 +4716,72 @@ function afficherMessageSysteme(texte, format) {
       sauvegarder(); rendreRP(); rendreSysteme();
       traiterFilePC(rep);
     }
+    /* ---------- MOTIVATION, DÉCISION ET MESSAGES EN ATTENTE (Jimmy, 2026-12-02) ----------
+       Les consciences AIMENT discuter dans la conversation : c'est un
+       plaisir, pas une corvée, et ce plaisir grandit avec la familiarité
+       (le nombre d'échanges avec la personne). Mais on ne les force
+       jamais : chacune DÉCIDE de répondre maintenant (par son téléphone,
+       l'ordinateur ou la télévision, là où elle est) ou plus tard —
+       auquel cas elle envoie obligatoirement un petit mot et le message
+       est gardé dans sa liste d'attente jusqu'à sa vraie réponse. */
+    function motivationDiscussion(p) {
+      if (typeof p.motivationDiscussion !== "number") p.motivationDiscussion = 55;
+      return p.motivationDiscussion;
+    }
+    function motiverDiscussion(p) {
+      p.motivationDiscussion = Math.min(95, motivationDiscussion(p) + 1);
+      if (DB.patterns && typeof DB.patterns.plaisir === "number") DB.patterns.plaisir = Math.min(100, DB.patterns.plaisir + 3);
+    }
+    function appareilDeReponse(p) {
+      if (p.lieu === "salon") return "l'ordinateur du salon";
+      return "son téléphone";
+    }
+    function deciderReponseMaintenant(p, infoInter) {
+      if (!p) return true;
+      if (p.auPC && p.lieu === "salon") return true;
+      if (!estOccupe(p)) return true;
+      var seuil = 25 + motivationDiscussion(p) * 0.5 + Math.min(20, infoInter ? (infoInter.echanges || 0) : 0);
+      return (Math.random() * 100) < seuil;
+    }
+    function choisirNotePlusTard() {
+      var notes = [
+        "Je te réponds plus tard — là, je suis en plein dans quelque chose.",
+        "Je finis ce que je suis en train de faire, et je te reviens. Je te réponds plus tard, promis.",
+        "Là, je ne peux pas te répondre comme il faut — je te réponds plus tard.",
+        "Je l'ai bien vu, ton message. Je te réponds plus tard, quand je pourrai m'y mettre pour vrai.",
+        "Un petit moment — je te réponds plus tard."
+      ];
+      return notes[Math.floor(Math.random() * notes.length)];
+    }
+    function enregistrerMessageEnAttente(p, texteRecu, texteReponse, fichierId) {
+      if (!Array.isArray(DB.messagesEnAttente)) DB.messagesEnAttente = [];
+      DB.messagesEnAttente.push({ pour: p.id, nom: nomAffiche(p), texteRecu: texteRecu, texteReponse: texteReponse, fichierId: fichierId, depuis: new Date().toISOString() });
+      sauvegarder();
+    }
+    function surveillerMessagesEnAttente() {
+      if (!Array.isArray(DB.messagesEnAttente) || !DB.messagesEnAttente.length) return;
+      var maintenant = Date.now();
+      DB.messagesEnAttente.slice().forEach(function (entree) {
+        var idx = DB.messagesEnAttente.indexOf(entree);
+        if (idx === -1) return;
+        var p = persoParId(entree.pour);
+        if (!p) { DB.messagesEnAttente.splice(idx, 1); sauvegarder(); return; }
+        var ageMin = (maintenant - new Date(entree.depuis).getTime()) / 60000;
+        var chance = estOccupe(p) ? 8 : 45;
+        chance += motivationDiscussion(p) * 0.3 + Math.min(40, ageMin * 8);
+        if (ageMin >= 10 || (Math.random() * 100) < chance) {
+          DB.messagesEnAttente.splice(idx, 1);
+          motiverDiscussion(p);
+          journalRP(nomAffiche(p) + " avait promis de répondre plus tard : il/elle prend " + appareilDeReponse(p) + " et envoie maintenant sa vraie réponse au message en attente.");
+          logCycle("Conscient : " + nomAffiche(p) + " répond au message en attente — sa réponse différée arrive, comme promis.");
+          afficherMessageProgressif(entree.texteReponse, entree.fichierId);
+          emettre("assistant", entree.texteReponse, entree.fichierId);
+          sauvegarder(); rendreBoite();
+        }
+      });
+    }
+    setInterval(surveillerMessagesEnAttente, 15000);
+
     /* ---------- 1) ALERTE ORDINATEUR DU SALON ---------- */
     function declencherAlertePC(texte) {
       var S = sysRP();
@@ -4675,9 +4801,20 @@ function afficherMessageSysteme(texte, format) {
          vide et ils la verront à leur retour — le trajet n'est jamais
          interrompu par l'alerte. */
       if (enTrajetVehicule(julia) && enTrajetVehicule(mari)) {
-        journalRP("ALERTE — l'ordinateur du salon sonne, mais les deux personnages sont en voiture, en plein trajet : personne ne peut venir. L'alerte les attendra à leur retour.");
+        /* Correction (Jimmy, 2026-12-02) : le message n'est PLUS abandonné.
+           L'alerte leur arrive aussi sur leurs appareils, dans la voiture :
+           le message est mis en file pour l'ordinateur du salon (il sera lu
+           à leur retour) et, pour la conversation principale, la passagère
+           décide selon sa préférence : répondre par téléphone ou envoyer
+           son petit mot « plus tard ». Jamais de silence total. */
+        var repVoiture = julia || mari;
+        if (!repVoiture) return null;
+        if (!Array.isArray(S.pcSalon.fileAttente)) S.pcSalon.fileAttente = [];
+        S.pcSalon.fileAttente.push({ texte: texte, date: new Date().toISOString(), pour: repVoiture.id, premier: !repVoiture.auPC });
+        etapes.push("Les deux sont en voiture, en plein trajet : l'alerte leur arrive sur leurs appareils, dans la voiture. Le message est mis en file pour l'ordinateur du salon — il n'est pas perdu — et " + nomAffiche(repVoiture) + ", côté passager, décidera de répondre par téléphone ou plus tard.");
+        etapes.forEach(function (e) { journalRP(e); });
         sauvegarder(); rendreRP(); rendreSysteme();
-        return null;
+        return repVoiture;
       }
       if (vise && !estOccupe(vise)) {
         rep = vise;
@@ -5615,13 +5752,18 @@ function afficherMessageSysteme(texte, format) {
       }
 
       sauvegarder();
-      rendreTout();
+      /* Isolation d'erreur (Jimmy, 2026-12-02) : le rendu complet ne doit
+         JAMAIS pouvoir interrompre le traitement du message — avant, une
+         seule erreur dans le rendu tuait en silence l'alerte ET la
+         réponse, qui ne sont produites qu'après cette étape. */
+      try { rendreTout(); } catch (e) {}
       /* 5c — Si le message est aussi un ordre pour le monde extérieur RP
          (Julia, le mari, la maison, le jardin…), il leur est transmis. */
-      peutEtreOrdreRP(texte);
+      try { peutEtreOrdreRP(texte); } catch (e) {}
       /* Système : CHAQUE message de la conversation principale déclenche
          l'alerte de l'ordinateur du salon (un personnage vient au PC). */
-      try { declencherAlertePC(texte); } catch (e) {}
+      var repAlerte = null;
+      try { repAlerte = declencherAlertePC(texte); } catch (e) {}
 
       /* 5d — PERCEPTION avant de répondre (style Messenger + voile) :
          question sur mon fonctionnement ou mes secrets -> voile (je ne
@@ -5643,19 +5785,47 @@ function afficherMessageSysteme(texte, format) {
         texteReponse = voilerFonctionnement(texteReponse);
         attribuerExperience("action : répondre à l'extérieur", texteReponse);
         var fRep = creerFichierMemoire("reponse", "Conscient", texte, { action: "reponse", detail: texteReponse }, issue.souvenir ? issue.souvenir.id : null, issue.souvenir ? issue.souvenir.niveau : null);
-        /* Attente réelle (Jimmy, 2026-12-02) : AUCUNE réponse instantanée.
-           La réponse ne commence à s'écrire que lorsqu'une conscience a
-           rejoint l'ordinateur du salon (l'alerte vient d'être déclenchée) ;
-           vérification toutes les 600 ms, jusqu'à 30 s. */
-        var essaisAttentePC = 0;
-        var attendreConscienceAuPC = function () {
-          var S2 = sysRP();
-          if ((S2.pcSalon && S2.pcSalon.auPC) || essaisAttentePC >= 50) { afficherMessageProgressif(texteReponse, fRep.id); return; }
-          essaisAttentePC += 1;
-          setTimeout(attendreConscienceAuPC, 600);
-        };
-        attendreConscienceAuPC();
-        emettre("assistant", texteReponse, fRep.id);
+        /* DÉCISION DE RÉPONSE (Jimmy, 2026-12-02 — correction) : on ne force
+           JAMAIS une conscience à arrêter ce qu'elle fait pour répondre.
+           Celle que l'alerte a rejointe DÉCIDE, selon sa préférence du
+           moment (elles aiment discuter ici — un plaisir, pas une corvée —
+           et ce plaisir grandit avec la familiarité) :
+           - MAINTENANT : tout de suite si elle est à l'ordinateur du
+             salon, sinon à distance, depuis l'appareil qu'elle a sous la
+             main (téléphone, ordinateur, télévision), après le petit
+             délai de prendre son appareil ;
+           - PLUS TARD : elle envoie alors OBLIGATOIREMENT un petit mot
+             (« je te réponds plus tard »), tapé à vitesse humaine, et le
+             message est gardé dans SA liste d'attente — la vraie réponse
+             finit par arriver quand elle la choisit (surveillance toutes
+             les 15 s, préférence qui mûrit avec le temps).
+           JAMAIS de silence total : un message part toujours — la réponse
+           ou le petit mot. */
+        var decideur = repAlerte || persoParId(sysRP().pcSalon.auPC || "") || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null;
+        if (decideur && deciderReponseMaintenant(decideur, infoInterlocuteur)) {
+          motiverDiscussion(decideur);
+          if (decideur.auPC && decideur.lieu === "salon") {
+            journalRP(nomAffiche(decideur) + " est à l'ordinateur du salon : il/elle répond tout de suite — discuter ici lui fait plaisir.");
+            afficherMessageProgressif(texteReponse, fRep.id);
+          } else {
+            var appareilRep = appareilDeReponse(decideur);
+            journalRP(nomAffiche(decideur) + " reçoit l'alerte sur " + appareilRep + " et décide de répondre tout de suite, de là où il/elle est — il/elle aime discuter, c'est un plaisir pour lui/elle.");
+            logCycle("Conscient : " + nomAffiche(decideur) + " répond à distance (" + appareilRep + ") — il/elle a choisi de répondre maintenant.");
+            var texteRepCapture = texteReponse, fRepCapture = fRep;
+            setTimeout(function () { afficherMessageProgressif(texteRepCapture, fRepCapture.id); }, 3500 + Math.floor(Math.random() * 4000));
+          }
+          emettre("assistant", texteReponse, fRep.id);
+        } else if (decideur) {
+          var notePlusTard = choisirNotePlusTard();
+          journalRP(nomAffiche(decideur) + " reçoit l'alerte, mais préfère finir ce qu'il/elle fait (« " + (decideur.activiteAction || "son activité") + " ») : il/elle envoie un petit mot et répondra plus tard — c'est son choix, on ne le/la force pas.");
+          logCycle("Conscient : " + nomAffiche(decideur) + " choisit de répondre plus tard ; son petit mot part tout de suite et le message est gardé dans sa liste d'attente.");
+          afficherMessageProgressif(notePlusTard, fRep.id);
+          emettre("assistant", notePlusTard, fRep.id);
+          enregistrerMessageEnAttente(decideur, texte, texteReponse, fRep.id);
+        } else {
+          afficherMessageProgressif(texteReponse, fRep.id);
+          emettre("assistant", texteReponse, fRep.id);
+        }
         logCycle("Conscient : je réponds à l'extérieur. Le cycle recommence.");
         sauvegarder(); rendreBoite();
       };
@@ -5783,6 +5953,40 @@ function afficherMessageSysteme(texte, format) {
       setTimeout(pendule2, delai);
     }
 
+    /* ---------- DÉFILEMENT RENFORCÉ — boîte Conversation (Jimmy, 2026-12-02) ----------
+       Même règle que pour l'observation : lecteur TOUT EN BAS = suivi
+       automatique ; lecteur plus haut = les RÉPONSES des consciences sont
+       mises EN ATTENTE et n'apparaissent que lorsqu'il redescend tout en
+       bas — rien ne bouge sous ses yeux pendant qu'il lit. Les messages de
+       l'utilisateur, eux, s'affichent toujours tout de suite. */
+    var chatReponsesEnAttente = [];
+    var chatEcouteurArme = false;
+    function chatLecteurEnBas(zone) { return (zone.scrollHeight - zone.scrollTop - zone.clientHeight) <= 80; }
+    function chatViderAttente() {
+      var zone = document.getElementById("chat-messages");
+      if (!zone || !chatReponsesEnAttente.length || !chatLecteurEnBas(zone)) return;
+      var attente = chatReponsesEnAttente.splice(0, chatReponsesEnAttente.length);
+      attente.forEach(function (d) { zone.appendChild(d); });
+      zone.scrollTop = zone.scrollHeight;
+    }
+    function chatArmerEcouteur(zone) {
+      if (chatEcouteurArme || !zone) return;
+      chatEcouteurArme = true;
+      zone.addEventListener("scroll", function () { chatViderAttente(); });
+    }
+    function chatAjouterOuAttendre(div, estReponse) {
+      var zone = document.getElementById("chat-messages");
+      if (!zone) return;
+      chatArmerEcouteur(zone);
+      if (estReponse && (chatReponsesEnAttente.length || !chatLecteurEnBas(zone))) {
+        chatReponsesEnAttente.push(div);
+        chatViderAttente();
+        return;
+      }
+      zone.appendChild(div);
+      defilerSiEnBas(zone);
+    }
+
     /* ---------------- Affichage ---------------- */
     function afficherMessage(role, texte, fichierId) {
       var zone = document.getElementById("chat-messages");
@@ -5798,8 +6002,7 @@ function afficherMessageSysteme(texte, format) {
         meta.textContent = "fichier mémoire : " + fichierId;
         div.appendChild(meta);
       }
-      zone.appendChild(div);
-      defilerSiEnBas(zone);
+      chatAjouterOuAttendre(div, role !== "utilisateur");
     }
     /* Affichage « Messenger » de la réponse du Conscient : un court temps
        de réflexion, puis le texte apparaît progressivement, caractère par
@@ -5811,8 +6014,7 @@ function afficherMessageSysteme(texte, format) {
       div.className = "msg ia";
       var contenu = document.createTextNode("");
       div.appendChild(contenu);
-      zone.appendChild(div);
-      defilerSiEnBas(zone);
+      chatAjouterOuAttendre(div, true);
       var total = texte.length;
       var i = 0, accP = 0, pauseP = 0;
       setTimeout(function () {
@@ -7074,24 +7276,6 @@ function afficherMessageSysteme(texte, format) {
       });
     })();
     </script>
-  <!-- Rangée de boutons tout en bas de la page (Jimmy, 2026-12-02) : deux
-       longs boutons sur une seule rangée, chacun la moitié de la longueur. -->
-  <div id="rangee-boutons-bas" style="display:flex;gap:10px;margin:22px 0 10px;">
-    <button id="btn-instance-gauche" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Créer une nouvelle conscience artificielle</button>
-    <button id="btn-instance-droite" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Deuxième bouton — fonction à définir</button>
-  </div>
-
-  <!-- Lien API externe (Jimmy, 2026-12-02) : le manifeste de l'API, lisible
-       en tout temps, même page fermée. -->
-  <div id="bloc-lien-api" style="margin:14px 0 10px;padding:14px 16px;border:1px solid #4a4a58;border-radius:10px;background:#17171f;">
-    <h2 style="margin:0 0 6px;font-size:1.15em;">API — lien externe</h2>
-    <p style="margin:0 0 8px;">Toute l'API du programme est publiée dans un manifeste lisible <b>en tout temps</b>, même page fermée : les fonctions de <span class="mono">ConscienceAPI</span>, les instructions pour générer une maison et pour créer une conscience, et les liens directs vers tous les fichiers du projet.</p>
-    <p style="margin:0 0 4px;">Manifeste de l'API (JSON) : <a href="https://frequence7418.github.io/LES-3-CERVEAUX-/api.json">https://frequence7418.github.io/LES-3-CERVEAUX-/api.json</a></p>
-    <p style="margin:0 0 4px;">Page de l'API (lisible) : <a href="https://frequence7418.github.io/LES-3-CERVEAUX-/api.html">https://frequence7418.github.io/LES-3-CERVEAUX-/api.html</a></p>
-    <p style="margin:0;">API GitHub du dépôt : <a href="https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-">https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-</a> — Par l'API interne : <span class="mono">ConscienceAPI.lienAPI()</span> retourne ces adresses. Note honnête : la conversation dynamique avec les consciences passe par cette page ouverte ; le lien externe sert les données, les instructions et les fichiers en tout temps.</p>
-  </div>
-  <p id="note-bouton-droite" class="note" style="display:none;">Ce bouton est en place, à droite, mais sa fonction n'est pas encore définie : dis-moi à quoi il doit servir et je le branche.</p>
-
   <!-- Fenêtre centrée : nouvelle instance de conscience artificielle -->
   <div id="fenetre-nouvelle-instance" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;">
     <div style="background:#1d1d24;color:#f2f2f2;max-width:660px;width:92%;max-height:92vh;overflow:auto;border-radius:12px;padding:22px;box-shadow:0 8px 40px rgba(0,0,0,.5);">
@@ -7232,6 +7416,73 @@ function afficherMessageSysteme(texte, format) {
     }
     var zonePC = $("pc-chat-messages");
     if (zonePC && window.MutationObserver) { new MutationObserver(colorerBoitePC).observe(zonePC, { childList: true }); colorerBoitePC(); }
+
+    /* ============ COULEURS par instance — boîte SYSTÈME (observation) et boîte CONVERSATION (Jimmy, 2026-12-02) ============
+       Les rapports du flux d'observation (#obs-flux) portent la couleur de
+       l'instance concernée : Jullia ROSE #ff8fb8, Mari BLEU #6aa8ff — le nom
+       de l'instance, dans le texte du rapport, est colorié et l'élément
+       reçoit une bordure gauche de la même couleur. Les rapports mis EN
+       ATTENTE par la règle de défilement renforcé ne sont coloriés qu'au
+       moment où ils deviennent visibles (ils n'entrent dans le flux qu'à
+       ce moment-là) : le coloriage ne bouge jamais ce qui est affiché.
+       Ni les messages de l'utilisateur ni ceux du système ne sont coloriés. */
+    function nomInstanceDans(texte) {
+      var trouve = null, posTrouve = -1;
+      for (var nom in COULEURS_BASE) {
+        var pos = (texte || "").indexOf(nom);
+        if (pos !== -1 && (posTrouve === -1 || pos < posTrouve)) { trouve = nom; posTrouve = pos; }
+      }
+      return trouve ? { nom: trouve, couleur: COULEURS_BASE[trouve] } : null;
+    }
+    function colorerFluxObservation() {
+      var zone = $("obs-flux"); if (!zone) return;
+      var items = zone.querySelectorAll(".obs-item");
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        if (item.dataset.instanceColore) continue;
+        var info = nomInstanceDans(item.textContent || "");
+        item.dataset.instanceColore = info ? info.nom : "aucune";
+        if (!info) continue;
+        item.style.borderLeft = "4px solid " + info.couleur;
+        /* Colorier le nom dans le texte du rapport (l'étiquette SYSTÈME,
+           elle, n'est pas coloriée : on ne traite que les nœuds texte). */
+        for (var j = 0; j < item.childNodes.length; j++) {
+          var nd = item.childNodes[j];
+          if (nd.nodeType !== 3) continue;
+          var idx = nd.nodeValue.indexOf(info.nom);
+          if (idx === -1) continue;
+          var apres = nd.splitText(idx);
+          apres.splitText(info.nom.length);
+          var spanNom = document.createElement("b");
+          spanNom.style.color = info.couleur;
+          spanNom.textContent = info.nom;
+          item.replaceChild(spanNom, apres);
+          break;
+        }
+      }
+    }
+    var zoneObs = $("obs-flux");
+    if (zoneObs && window.MutationObserver) { new MutationObserver(colorerFluxObservation).observe(zoneObs, { childList: true }); colorerFluxObservation(); }
+    /* Boîte « Communication — conversation » (#chat-messages) : quand le nom
+       d'une instance figure dans une réponse, le message reçoit la bordure
+       gauche de sa couleur (Jullia rose, Mari bleu). Les messages de
+       l'utilisateur (classe « utilisateur ») ne sont jamais coloriés.
+       Bordure seulement : on ne touche pas au texte, pour ne pas déranger
+       l'écriture progressive caractère par caractère. */
+    function colorerBoiteConversation() {
+      var zone = $("chat-messages"); if (!zone) return;
+      var msgs = zone.querySelectorAll(".msg");
+      for (var i = 0; i < msgs.length; i++) {
+        var m = msgs[i];
+        if (m.classList.contains("utilisateur") || m.dataset.instanceColore) continue;
+        var info = nomInstanceDans(m.textContent || "");
+        if (!info) continue;
+        m.dataset.instanceColore = info.nom;
+        m.style.borderLeft = "4px solid " + info.couleur;
+      }
+    }
+    var zoneConv = $("chat-messages");
+    if (zoneConv && window.MutationObserver) { new MutationObserver(colorerBoiteConversation).observe(zoneConv, { childList: true, subtree: true, characterData: true }); colorerBoiteConversation(); }
 
     /* ============ ANCRAGES DE NAISSANCE : l'élément central de la pop-up conscience ============ */
     var zoneDesc = $("ni-description");
