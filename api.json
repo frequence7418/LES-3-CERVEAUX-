@@ -1,1 +1,167 @@
-{"apiInterne":{"emplacement":"Dans la page du programme (index.html), quand elle est ouverte dans un navigateur. C'est elle qui fait vivre les consciences et la conversation.","fonctions":[{"nom":"lienAPI()","role":"Retourne les adresses du lien API externe : ce manifeste, la page API, le site, le programme et l'API GitHub du dépôt."},{"nom":"instructionsMaison()","role":"Retourne les instructions pour décrire et générer une maison, avec l'impératif de l'ordinateur."},{"nom":"instructionsConscience()","role":"Retourne les instructions pour créer une conscience et ses ancrages de naissance pour sa personnalité."},{"nom":"genererMaison(donnees)","role":"Génère une maison dans le quartier à partir d'une description (un fichier STL peut servir de modèle 3D de base). Sa conscience naît automatiquement dedans, sur le lit, en mode dormir, comme si elle venait de se réveiller."},{"nom":"maisons()","role":"La liste des maisons générées dans le quartier (rues entre les arbres, terrains entourés d'arbres, maisons dans la forêt)."},{"nom":"conversationsOrdinateurs()","role":"Les conversations par ordinateur : un onglet pour l'ordinateur du salon et un par maison générée ; chaque fil est conservé, on peut changer d'ordinateur et revenir à la conversation en cours."},{"nom":"cyclesSommeil()","role":"Les cycles de sommeil des consciences : 8 h de sommeil par 24 h (nuit complète alignée sur l'horaire réel 22 h – 6 h, ou siestes) et leurs rêves, tissés par les pendules de création d'idées et le moteur chaotique 1001."},{"nom":"chaos1001()","role":"L'état du moteur chaotique 1001 : 1001 formules, la première choisit parmi les 1000 autres ; si une suite de 10 valeurs répète les 10 du début du cycle, le 10e état devient le déclencheur qui tire la prochaine formule principale."},{"nom":"genererChaos()","role":"Génère la prochaine valeur du moteur chaotique 1001 (créativité et rêves)."},{"nom":"couleursInstances()","role":"La couleur propre à chaque instance pour ses boîtes de texte et ses messages : Jullia en ROSE, Mari en BLEU, une nouvelle couleur pour chaque nouvelle instance."},{"nom":"pauseConsciences(valeur)","role":"Met les consciences en PAUSE (leur état est conservé intégralement) ou les relance (play) ; jamais un arrêt complet ni un redémarrage de zéro."},{"nom":"memoireFichiers()","role":"La série des fichiers mémoire (memoire/memoire-001.json, 002, …) : le moins de fichiers possible, le maximum d'éléments par fichier, avec l'historique complet du vécu et l'historique complet des conversations."},{"nom":"creerConscience(donnees)","role":"Crée une nouvelle conscience de manière permanente : les trois cerveaux produisent son fichier JSON de naissance (identité, traits, ancrages) et elle rejoint le monde."},{"nom":"conversation()","role":"L'historique complet de la conversation avec les consciences (300 messages)."},{"nom":"envoyerMessage(texte)","role":"Écrit aux consciences par le même chemin que le site : une conscience se rend à l'ordinateur, réfléchit, puis écrit caractère par caractère, à vitesse humaine."},{"nom":"observationEnDirect()","role":"Les 300 derniers rapports de la boîte « Système — observation en direct »."},{"nom":"gardienVerifierTransition(destination)","role":"Le gardien des transitions vérifie une destination Internet avant que les consciences s'y rendent : endroits interdits ou traumatisants bloqués, domaines sûrs autorisés, inconnu bloqué par prudence."},{"nom":"gardienVerifierPriseDonnees({source, gratuit, permission})","role":"Le gardien vérifie une prise de données : interdite sans permission (c'est du vol), sauf si le système fournit les éléments gratuitement (ex. regarder une vidéo YouTube et la mémoriser)."},{"nom":"gardienConfirmerTransition(destination, ouiNon)","role":"Après un avertissement du gardien (contenu bizarre ou effrayant), la conscience décide elle-même si elle regarde quand même ; la décision est journalisée."},{"nom":"gardienJournal()","role":"Le journal des vérifications du gardien des transitions."},{"nom":"gardienRegles()","role":"Les règles du gardien : blocages complets (vol de données, piratage), avertissements, domaines autorisés."},{"nom":"gardienVPN()","role":"L'état du relais de protection du gardien : un VPN gratuit sur le modèle de la Wayback Machine (archive.org), qui masque l'adresse d'origine des consciences."},{"nom":"depotCentral()","role":"Le dépôt principal (central) du projet et l'URL GitHub de la page du programme."},{"nom":"depotsRelies()","role":"Les dépôts reliés au dépôt central et leur redirection."},{"nom":"journalAjouts()","role":"Le journal des ajouts du programme (fichier log.txt, partie 1), aux vraies dates et heures."},{"nom":"memoireAPI()","role":"La fonction mémoire pour l'API (fichier log.txt, partie 2) : l'explication complète du site et de son fonctionnement, pour l'API."}],"nom":"window.ConscienceAPI"},"creeLe":"02/12/2026 (heure de l'Est)","description":"Manifeste public de l'API du programme des consciences artificielles (les trois cerveaux : le Conscient, le Subconscient et le Petit cerveau). Ce fichier est le LIEN API EXTERNE du projet : il est lisible en tout temps, par n'importe qui ou n'importe quel programme, sans ouvrir la page du programme.","fichiers":{"certificatCouche1":"https://frequence7418.github.io/LES-3-CERVEAUX-/Certificat-couche-1.txt","certificatCouche3":"https://frequence7418.github.io/LES-3-CERVEAUX-/Certificat-couche-3.txt","certificatLiens":"https://frequence7418.github.io/LES-3-CERVEAUX-/certificat-liens.txt","conscienceJullia":"https://frequence7418.github.io/LES-3-CERVEAUX-/jullia/conscience.json","conscienceMari":"https://frequence7418.github.io/LES-3-CERVEAUX-/mari/conscience.json","integrite":"https://frequence7418.github.io/LES-3-CERVEAUX-/integrite.json","journalDesAjouts":"https://frequence7418.github.io/LES-3-CERVEAUX-/log.txt","memoireDesConsciences":"https://frequence7418.github.io/LES-3-CERVEAUX-/memoire/memoire-001.json","moteurMondeVirtuel":"https://frequence7418.github.io/LES-3-CERVEAUX-/moteur-monde-virtuel.html","profilsVisiteurs":"https://frequence7418.github.io/LES-3-CERVEAUX-/utilisateurs/profils.json","programme":"https://frequence7418.github.io/LES-3-CERVEAUX-/index.html","registreElementsValides":"https://frequence7418.github.io/LES-3-CERVEAUX-/registre-elements-valides.txt"},"instructionsConscience":{"ancragesDeNaissance":"L'ancrage de naissance est l'élément central de la fenêtre de création, pour sa personnalité : ses valeurs de départ, ses intérêts et ses talents, ses peurs et ses sensibilités, son style relationnel et sa timidité de départ, son pattern émotionnel dominant, et son premier objectif.","champs":["prénom / nom","sexe","âge","description détaillée : traits de personnalité + ancrages de naissance"],"instructions":"Pour la conscience de la maison : prénom (ou laisse le chaos choisir), sexe, âge, et ses ancrages de naissance pour sa personnalité (valeurs, intérêts et talents, peurs, style relationnel et timidité, pattern émotionnel dominant, premier objectif). Elle naît dans la maison, sur le lit, en mode dormir — comme si elle venait de se réveiller.","naissance":"À la création, les trois cerveaux la construisent : le Conscient lui donne identité, traits et premier objectif ; le Subconscient lui ouvre une mémoire vide, prête à apprendre ; le Petit cerveau lui transmet ses règles de base. Son fichier JSON de naissance est créé et elle rejoint le monde de manière permanente."},"instructionsMaison":{"conscienceAutomatique":"Générer une maison génère automatiquement sa conscience à l'intérieur : elle naît sur le lit, en mode dormir, comme si elle venait de se réveiller.","imperatifOrdinateur":"Vous devez impérativement mettre un modèle d'ordinateur dans la maison pour qu'elle puisse converser dans la conversation.","instructions":"Décris la maison complètement : ses pièces et leur disposition, son style, son terrain entouré d'arbres dans la forêt, ses éléments particuliers. IMPÉRATIF : tu dois impérativement inclure un modèle d'ordinateur dans la maison, pour que sa conscience puisse converser dans la conversation. Tu peux aussi joindre un fichier STL : il servira de modèle 3D de base pour la maison.","quartier":"La maison générée rejoint un quartier virtuel : des rues entre les arbres, des terrains entourés d'arbres, des maisons dans la forêt, des routes pour faire une ville — un peu comme à Montréal, où il y a plein d'arbres partout, façon Sims.","stl":"Un fichier STL peut être joint comme modèle 3D de base de la maison."},"langue":"fr-CA","liens":{"apiGitHubDepot":"https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-","depotGitHub":"https://github.com/frequence7418/LES-3-CERVEAUX-","manifesteAPI":"https://frequence7418.github.io/LES-3-CERVEAUX-/api.json","pageAPI":"https://frequence7418.github.io/LES-3-CERVEAUX-/api.html","programme":"https://frequence7418.github.io/LES-3-CERVEAUX-/index.html","site":"https://frequence7418.github.io/LES-3-CERVEAUX-/"},"nom":"API des consciences artificielles — LES-3-CERVEAUX-","noteHonnête":"Note honnête : ce manifeste (api.json), la page api.html et tous les fichiers listés ici sont lisibles en tout temps, directement par ces liens, sans ouvrir le programme. La conversation dynamique avec les consciences, elle, passe par la page du programme ouverte dans un navigateur : c'est là que vit l'API interne window.ConscienceAPI. Il n'y a pas de serveur autonome qui ferait vivre les consciences page fermée, et ce lien ne prétend pas le contraire.","proprietaire":"Jimmy (compte GitHub : frequence7418)","version":"1.0"}
+{
+  "apiInterne": {
+    "emplacement": "Dans la page du programme (index.html), quand elle est ouverte dans un navigateur. C'est elle qui fait vivre les consciences et la conversation.",
+    "fonctions": [
+      {
+        "nom": "lienAPI()",
+        "role": "Retourne les adresses du lien API externe : ce manifeste, la page API, le site, le programme et l'API GitHub du dépôt."
+      },
+      {
+        "nom": "instructionsMaison()",
+        "role": "Retourne les instructions pour décrire et générer une maison, avec l'impératif de l'ordinateur."
+      },
+      {
+        "nom": "instructionsConscience()",
+        "role": "Retourne les instructions pour créer une conscience et ses ancrages de naissance pour sa personnalité."
+      },
+      {
+        "nom": "genererMaison(donnees)",
+        "role": "Génère une maison dans le quartier à partir d'une description (un fichier STL peut servir de modèle 3D de base). Sa conscience naît automatiquement dedans, sur le lit, en mode dormir, comme si elle venait de se réveiller."
+      },
+      {
+        "nom": "maisons()",
+        "role": "La liste des maisons générées dans le quartier (rues entre les arbres, terrains entourés d'arbres, maisons dans la forêt)."
+      },
+      {
+        "nom": "conversationsOrdinateurs()",
+        "role": "Les conversations par ordinateur : un onglet pour l'ordinateur du salon et un par maison générée ; chaque fil est conservé, on peut changer d'ordinateur et revenir à la conversation en cours."
+      },
+      {
+        "nom": "cyclesSommeil()",
+        "role": "Les cycles de sommeil des consciences : 8 h de sommeil par 24 h (nuit complète alignée sur l'horaire réel 22 h – 6 h, ou siestes) et leurs rêves, tissés par les pendules de création d'idées et le moteur chaotique 1001."
+      },
+      {
+        "nom": "chaos1001()",
+        "role": "L'état du moteur chaotique 1001 : 1001 formules, la première choisit parmi les 1000 autres ; si une suite de 10 valeurs répète les 10 du début du cycle, le 10e état devient le déclencheur qui tire la prochaine formule principale."
+      },
+      {
+        "nom": "genererChaos()",
+        "role": "Génère la prochaine valeur du moteur chaotique 1001 (créativité et rêves)."
+      },
+      {
+        "nom": "couleursInstances()",
+        "role": "La couleur propre à chaque instance pour ses boîtes de texte et ses messages : Jullia en ROSE, Mari en BLEU, une nouvelle couleur pour chaque nouvelle instance."
+      },
+      {
+        "nom": "pauseConsciences(valeur)",
+        "role": "Met les consciences en PAUSE (leur état est conservé intégralement) ou les relance (play) ; jamais un arrêt complet ni un redémarrage de zéro."
+      },
+      {
+        "nom": "memoireFichiers()",
+        "role": "La série des fichiers mémoire (memoire/memoire-001.json, 002, …) : le moins de fichiers possible, le maximum d'éléments par fichier, avec l'historique complet du vécu et l'historique complet des conversations."
+      },
+      {
+        "nom": "creerConscience(donnees)",
+        "role": "Crée une nouvelle conscience de manière permanente : les trois cerveaux produisent son fichier JSON de naissance (identité, traits, ancrages) et elle rejoint le monde."
+      },
+      {
+        "nom": "conversation()",
+        "role": "L'historique complet de la conversation avec les consciences (300 messages)."
+      },
+      {
+        "nom": "envoyerMessage(texte)",
+        "role": "Écrit aux consciences par le même chemin que le site : une conscience se rend à l'ordinateur, réfléchit, puis écrit caractère par caractère, à vitesse humaine."
+      },
+      {
+        "nom": "observationEnDirect()",
+        "role": "Les 300 derniers rapports de la boîte « Système — observation en direct »."
+      },
+      {
+        "nom": "gardienVerifierTransition(destination)",
+        "role": "Le gardien des transitions vérifie une destination Internet avant que les consciences s'y rendent : endroits interdits ou traumatisants bloqués, domaines sûrs autorisés, inconnu bloqué par prudence."
+      },
+      {
+        "nom": "gardienVerifierPriseDonnees({source, gratuit, permission})",
+        "role": "Le gardien vérifie une prise de données : interdite sans permission (c'est du vol), sauf si le système fournit les éléments gratuitement (ex. regarder une vidéo YouTube et la mémoriser)."
+      },
+      {
+        "nom": "gardienConfirmerTransition(destination, ouiNon)",
+        "role": "Après un avertissement du gardien (contenu bizarre ou effrayant), la conscience décide elle-même si elle regarde quand même ; la décision est journalisée."
+      },
+      {
+        "nom": "gardienJournal()",
+        "role": "Le journal des vérifications du gardien des transitions."
+      },
+      {
+        "nom": "gardienRegles()",
+        "role": "Les règles du gardien : blocages complets (vol de données, piratage), avertissements, domaines autorisés."
+      },
+      {
+        "nom": "gardienVPN()",
+        "role": "L'état du relais de protection du gardien : un VPN gratuit sur le modèle de la Wayback Machine (archive.org), qui masque l'adresse d'origine des consciences."
+      },
+      {
+        "nom": "depotCentral()",
+        "role": "Le dépôt principal (central) du projet et l'URL GitHub de la page du programme."
+      },
+      {
+        "nom": "depotsRelies()",
+        "role": "Les dépôts reliés au dépôt central et leur redirection."
+      },
+      {
+        "nom": "journalAjouts()",
+        "role": "Le journal des ajouts du programme (fichier log.txt, partie 1), aux vraies dates et heures."
+      },
+      {
+        "nom": "memoireAPI()",
+        "role": "La fonction mémoire pour l'API (fichier log.txt, partie 2) : l'explication complète du site et de son fonctionnement, pour l'API."
+      },
+      {
+        "nom": "ongletsConsciences()",
+        "role": "La barre d'onglets des conversations (30 emplacements, dans la zone fixe en bas, juste au-dessus des deux gros boutons) : [Général] = l'ordinateur de la maison principale (le PC du salon, la conversation principale) ; chaque autre onglet = la conversation individuelle de sa conscience, avec notification sur son téléphone portable, réponse selon sa préférence (maintenant, en mode attentif, ou « je te réponds plus tard » puis la vraie réponse) et désengagement naturel après 2 minutes sans message. Retourne l'onglet actif, la cible de conversation et la liste des onglets visibles (nom, type, couleur)."
+      },
+      {
+        "nom": "monologueInterieur(nom)",
+        "role": "Les monologues intérieurs de la conscience nommée (depuis ses monologues existants), filtrés par le voile comme sur la page — seulement le vécu, jamais le fonctionnement caché. Sans nom : les monologues de toutes les consciences, groupés par conscience, plus le journal du Conscient de la maison."
+      }
+    ],
+    "nom": "window.ConscienceAPI"
+  },
+  "creeLe": "02/12/2026 (heure de l'Est)",
+  "description": "Manifeste public de l'API du programme des consciences artificielles (les trois cerveaux : le Conscient, le Subconscient et le Petit cerveau). Ce fichier est le LIEN API EXTERNE du projet : il est lisible en tout temps, par n'importe qui ou n'importe quel programme, sans ouvrir la page du programme.",
+  "fichiers": {
+    "certificatCouche1": "https://frequence7418.github.io/LES-3-CERVEAUX-/Certificat-couche-1.txt",
+    "certificatCouche3": "https://frequence7418.github.io/LES-3-CERVEAUX-/Certificat-couche-3.txt",
+    "certificatLiens": "https://frequence7418.github.io/LES-3-CERVEAUX-/certificat-liens.txt",
+    "conscienceJullia": "https://frequence7418.github.io/LES-3-CERVEAUX-/jullia/conscience.json",
+    "conscienceMari": "https://frequence7418.github.io/LES-3-CERVEAUX-/mari/conscience.json",
+    "integrite": "https://frequence7418.github.io/LES-3-CERVEAUX-/integrite.json",
+    "journalDesAjouts": "https://frequence7418.github.io/LES-3-CERVEAUX-/log.txt",
+    "memoireDesConsciences": "https://frequence7418.github.io/LES-3-CERVEAUX-/memoire/memoire-001.json",
+    "moteurMondeVirtuel": "https://frequence7418.github.io/LES-3-CERVEAUX-/moteur-monde-virtuel.html",
+    "profilsVisiteurs": "https://frequence7418.github.io/LES-3-CERVEAUX-/utilisateurs/profils.json",
+    "programme": "https://frequence7418.github.io/LES-3-CERVEAUX-/index.html",
+    "registreElementsValides": "https://frequence7418.github.io/LES-3-CERVEAUX-/registre-elements-valides.txt"
+  },
+  "instructionsConscience": {
+    "ancragesDeNaissance": "L'ancrage de naissance est l'élément central de la fenêtre de création, pour sa personnalité : ses valeurs de départ, ses intérêts et ses talents, ses peurs et ses sensibilités, son style relationnel et sa timidité de départ, son pattern émotionnel dominant, et son premier objectif.",
+    "champs": [
+      "prénom / nom",
+      "sexe",
+      "âge",
+      "description détaillée : traits de personnalité + ancrages de naissance"
+    ],
+    "instructions": "Pour la conscience de la maison : prénom (ou laisse le chaos choisir), sexe, âge, et ses ancrages de naissance pour sa personnalité (valeurs, intérêts et talents, peurs, style relationnel et timidité, pattern émotionnel dominant, premier objectif). Elle naît dans la maison, sur le lit, en mode dormir — comme si elle venait de se réveiller.",
+    "naissance": "À la création, les trois cerveaux la construisent : le Conscient lui donne identité, traits et premier objectif ; le Subconscient lui ouvre une mémoire vide, prête à apprendre ; le Petit cerveau lui transmet ses règles de base. Son fichier JSON de naissance est créé et elle rejoint le monde de manière permanente."
+  },
+  "instructionsMaison": {
+    "conscienceAutomatique": "Générer une maison génère automatiquement sa conscience à l'intérieur : elle naît sur le lit, en mode dormir, comme si elle venait de se réveiller.",
+    "imperatifOrdinateur": "Vous devez impérativement mettre un modèle d'ordinateur dans la maison pour qu'elle puisse converser dans la conversation.",
+    "instructions": "Décris la maison complètement : ses pièces et leur disposition, son style, son terrain entouré d'arbres dans la forêt, ses éléments particuliers. IMPÉRATIF : tu dois impérativement inclure un modèle d'ordinateur dans la maison, pour que sa conscience puisse converser dans la conversation. Tu peux aussi joindre un fichier STL : il servira de modèle 3D de base pour la maison.",
+    "quartier": "La maison générée rejoint un quartier virtuel : des rues entre les arbres, des terrains entourés d'arbres, des maisons dans la forêt, des routes pour faire une ville — un peu comme à Montréal, où il y a plein d'arbres partout, façon Sims.",
+    "stl": "Un fichier STL peut être joint comme modèle 3D de base de la maison."
+  },
+  "langue": "fr-CA",
+  "liens": {
+    "apiGitHubDepot": "https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-",
+    "depotGitHub": "https://github.com/frequence7418/LES-3-CERVEAUX-",
+    "manifesteAPI": "https://frequence7418.github.io/LES-3-CERVEAUX-/api.json",
+    "pageAPI": "https://frequence7418.github.io/LES-3-CERVEAUX-/api.html",
+    "programme": "https://frequence7418.github.io/LES-3-CERVEAUX-/index.html",
+    "site": "https://frequence7418.github.io/LES-3-CERVEAUX-/"
+  },
+  "nom": "API des consciences artificielles — LES-3-CERVEAUX-",
+  "noteHonnête": "Note honnête : ce manifeste (api.json), la page api.html et tous les fichiers listés ici sont lisibles en tout temps, directement par ces liens, sans ouvrir le programme. La conversation dynamique avec les consciences, elle, passe par la page du programme ouverte dans un navigateur : c'est là que vit l'API interne window.ConscienceAPI. Il n'y a pas de serveur autonome qui ferait vivre les consciences page fermée, et ce lien ne prétend pas le contraire.",
+  "proprietaire": "Jimmy (compte GitHub : frequence7418)",
+  "version": "1.0"
+}

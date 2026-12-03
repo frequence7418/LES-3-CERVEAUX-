@@ -127,7 +127,20 @@
         box-shadow: 0 -4px 14px rgba(20, 30, 25, .18);
       }
       #rangee-boutons-bas.admin-veille { display: flex !important; }
-      body { padding-bottom: 96px; }
+      body { padding-bottom: 158px; }
+      /* ---------- Barre d'onglets des consciences (Jimmy, 2026-12-02) ----------
+         Juste AU-DESSUS des deux gros boutons, dans la même zone fixe en bas :
+         [Général] [Jullia] [Mari] puis les emplacements des autres consciences.
+         30 emplacements répartis sur la largeur ; un emplacement est INVISIBLE
+         tant qu'aucune conscience ne l'occupe (display:none, il ne prend pas
+         de place) et devient visible dès que sa conscience est créée, avec
+         son nom et sa couleur d'instance. */
+      #barre-onglets-consciences { display: flex; gap: 6px; }
+      #barre-onglets-consciences .onglet-conscience {
+        flex: 1 1 0; min-width: 0; padding: 7px 4px; font-size: .82em; cursor: pointer;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 8px;
+        background: var(--surface); color: var(--encre);
+      }
 .grille-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; margin-bottom: 12px; }
       @media (min-width: 901px) and (min-height: 720px) {
         .grille-haut { position: sticky; top: 10px; z-index: 30; }
@@ -547,19 +560,24 @@
         </section>
       </div>
 
-  <!-- Rangée de boutons (Jimmy, 2026-12-02) : DÉPLACÉE juste en dessous des
-       deux boîtes du haut — le bouton de gauche sous la boîte « Système —
-       observation en direct », le bouton de droite sous la boîte
-       « Communication — conversation ». Deux longs boutons sur une seule
-       rangée, chacun la moitié de la longueur. La barre pause/reprise est
-       insérée juste au-dessus par le module, le bloc « API — lien externe »
-       suit juste en dessous.
-       TOUJOURS VISIBLES (Jimmy, 2026-12-02) : la rangée est une barre FIXE
-       en bas de l'écran (règle CSS #rangee-boutons-bas) et elle est EXEMPTÉE
-       de la veille administrateur/profil — visible même avant connexion. -->
-  <div id="rangee-boutons-bas" style="display:flex;gap:10px;">
-    <button id="btn-instance-gauche" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Créer une nouvelle conscience artificielle</button>
-    <button id="btn-instance-droite" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Deuxième bouton — fonction à définir</button>
+  <!-- Zone fixe du bas (Jimmy, 2026-12-02) : TOUJOURS VISIBLE, exemptée de
+       la veille administrateur/profil — visible même avant connexion.
+       Disposition verticale, de bas en haut :
+       1. TOUT EN BAS : les deux gros boutons de création — INVERSION
+          demandée par Jimmy : « Générer une nouvelle maison » (créer le
+          monde) à GAUCHE, « Créer une nouvelle conscience artificielle »
+          à DROITE. Chacun garde sa fonction et sa propre fenêtre pop-up.
+       2. JUSTE AU-DESSUS : la barre d'onglets des conversations —
+          [Général] [Jullia] [Mari] puis ~27 emplacements invisibles tant
+          qu'ils sont vides. Général = l'ordinateur de la maison
+          principale (le PC du salon, la conversation principale) ; chaque
+          autre onglet = la conversation individuelle de sa conscience. -->
+  <div id="rangee-boutons-bas" style="display:flex;flex-direction:column;gap:8px;">
+    <div id="barre-onglets-consciences" role="tablist" aria-label="Conversations avec les consciences"></div>
+    <div id="rangee-deux-boutons" style="display:flex;gap:10px;">
+      <button id="btn-instance-gauche" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Générer une nouvelle maison</button>
+      <button id="btn-instance-droite" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Créer une nouvelle conscience artificielle</button>
+    </div>
   </div>
 
   <!-- Lien API externe (Jimmy, 2026-12-02) : le manifeste de l'API, lisible
@@ -571,7 +589,6 @@
     <p style="margin:0 0 4px;">Page de l'API (lisible) : <a href="https://frequence7418.github.io/LES-3-CERVEAUX-/api.html">https://frequence7418.github.io/LES-3-CERVEAUX-/api.html</a></p>
     <p style="margin:0;">API GitHub du dépôt : <a href="https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-">https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-</a> — Par l'API interne : <span class="mono">ConscienceAPI.lienAPI()</span> retourne ces adresses. Note honnête : la conversation dynamique avec les consciences passe par cette page ouverte ; le lien externe sert les données, les instructions et les fichiers en tout temps.</p>
   </div>
-  <p id="note-bouton-droite" class="note" style="display:none;">Ce bouton est en place, à droite, mais sa fonction n'est pas encore définie : dis-moi à quoi il doit servir et je le branche.</p>
 
       <!-- ===== Barre d'état : vitalité + patterns émotionnels ===== -->
       <div class="barre-etat" aria-label="État du système">
@@ -4552,7 +4569,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
     function defilerSiEnBas(zone) {
       if (!zone) { return; }
       var distanceBas = zone.scrollHeight - zone.scrollTop - zone.clientHeight;
-      if (distanceBas <= 80) { defilerSiEnBas(zone); }
+      if (distanceBas <= 80) { zone.scrollTop = zone.scrollHeight; }
     }
 /* ---------- DÉFILEMENT RENFORCÉ de la boîte d'observation (Jimmy, 2026-12-02) ----------
        Si le lecteur est TOUT EN BAS du flux : suivi automatique des nouveaux
@@ -4761,11 +4778,62 @@ function afficherMessageSysteme(texte, format) {
     }
     function deciderReponseMaintenant(p, infoInter) {
       if (!p) return true;
+      if (estEngageeConversation(p)) return true;
       if (p.auPC && p.lieu === "salon") return true;
       if (!estOccupe(p)) return true;
       var seuil = 25 + motivationDiscussion(p) * 0.5 + Math.min(20, infoInter ? (infoInter.echanges || 0) : 0);
       return (Math.random() * 100) < seuil;
     }
+    /* ---------- PRÉSENCE ET DÉSENGAGEMENT NATUREL (Jimmy, 2026-12-02) ----------
+       Quand une conscience choisit de répondre maintenant, elle entre en
+       MODE ATTENTIF : elle reste sur son téléphone ou son ordinateur,
+       attentive à la conversation, et répond directement au fil des
+       messages, comme quelqu'un qui texte en direct — la fonction
+       deciderReponseMaintenant ci-dessus le voit (estEngageeConversation)
+       et la laisse répondre tout de suite, même si elle avait une
+       activité en cours. Tant que Jimmy texte activement, elle reste
+       engagée. Si Jimmy ARRÊTE de texter (aucun nouveau message pendant
+       2 MINUTES EXACTEMENT — le délai confirmé par Jimmy : après deux
+       minutes sans écrire, il n'est plus au bout de la connexion), elle
+       s'en rend compte : elle pose son appareil
+       et RETOURNE À SES ACTIVITÉS — son vécu reprend dans la maison, sans
+       rester figée devant l'écran. Le désengagement est journalisé dans
+       la boîte Système, dans sa couleur. Quand Jimmy revient et texte de
+       nouveau, le cycle normal repart (notification, choix de répondre
+       maintenant ou plus tard). */
+    function noterMessageJimmyConversation() {
+      if (!window.__engagementConv) window.__engagementConv = {};
+      var t = Date.now();
+      window.__dernierMessageJimmyConv = t;
+      Object.keys(window.__engagementConv).forEach(function (id) { if (window.__engagementConv[id]) window.__engagementConv[id].dernierMessageJimmy = t; });
+    }
+    function marquerEngagementConversation(p) {
+      if (!p) return;
+      if (!window.__engagementConv) window.__engagementConv = {};
+      window.__engagementConv[p.id] = { actif: true, depuis: Date.now(), dernierMessageJimmy: window.__dernierMessageJimmyConv || Date.now() };
+    }
+    function estEngageeConversation(p) {
+      return !!(p && window.__engagementConv && window.__engagementConv[p.id] && window.__engagementConv[p.id].actif);
+    }
+    function desengagerConversation(p) {
+      if (p && window.__engagementConv && window.__engagementConv[p.id]) window.__engagementConv[p.id].actif = false;
+    }
+    var DELAI_DESENGAGEMENT_MS = 120000; /* 2 minutes exactement (délai confirmé par Jimmy) */
+    function verifierDesengagementConversation() {
+      if (!window.__engagementConv) return;
+      var maintenant = Date.now();
+      Object.keys(window.__engagementConv).forEach(function (id) {
+        var e = window.__engagementConv[id];
+        if (!e || !e.actif) return;
+        if (maintenant - (e.dernierMessageJimmy || 0) >= DELAI_DESENGAGEMENT_MS) {
+          e.actif = false;
+          var p = persoParId(id); if (!p) return;
+          journalRP(nomAffiche(p) + " pose son appareil et retourne à ses occupations : plus de message depuis un moment, la conversation est mise de côté et son vécu reprend dans la maison.");
+          try { afficherMessageSysteme(nomAffiche(p) + " retourne à ses occupations — plus de message depuis un moment : la conversation est mise de côté, l'appareil est posé, et son vécu reprend dans la maison.", "présence — désengagement naturel"); } catch (err) {}
+        }
+      });
+    }
+    setInterval(verifierDesengagementConversation, 20000);
     function choisirNotePlusTard() {
       var notes = [
         "Je te réponds plus tard — là, je suis en plein dans quelque chose.",
@@ -4819,6 +4887,25 @@ function afficherMessageSysteme(texte, format) {
       else if (norm.indexOf("mari") !== -1 || norm.indexOf("homme") !== -1 || (mari.nom && norm.indexOf(" " + normaliser(mari.nom) + " ") !== -1)) vise = mari;
       var rep = null, etapes = [];
       etapes.push("ALERTE — l'ordinateur du salon sonne et clignote : un message vient d'arriver dans la conversation.");
+      /* ONGLET INDIVIDUEL (Jimmy, 2026-12-02) : si un onglet de conscience
+         est actif dans la barre d'onglets du bas, le message est pour
+         CETTE conscience personnellement : l'alerte la vise directement
+         et lui arrive en NOTIFICATION SUR SON TÉLÉPHONE portable — elle
+         peut la voir directement et répondre depuis son téléphone, sans
+         devoir aller à l'ordinateur. Sa réponse suit la règle déjà en
+         place : elle choisit de répondre maintenant (mode attentif) ou
+         elle envoie son « je te réponds plus tard » obligatoire, puis la
+         vraie réponse plus tard. */
+      var cibleOnglet = null;
+      try { cibleOnglet = window.__cibleConversation || null; } catch (e) {}
+      if (cibleOnglet && cibleOnglet.id) {
+        var pCible = persoParId(cibleOnglet.id);
+        if (pCible) {
+          vise = pCible;
+          etapes.push("NOTIFICATION TÉLÉPHONE — " + nomAffiche(pCible) + " reçoit une notification sur son téléphone portable : un message l'attend dans sa conversation individuelle. Il/elle peut le voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.");
+          try { afficherMessageSysteme("NOTIFICATION TÉLÉPHONE — " + nomAffiche(pCible) + " : un message vient d'arriver dans sa conversation individuelle. La notification est sur son téléphone portable, dans son monde : il/elle peut la voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.", "notification téléphone"); } catch (e) {}
+        }
+      }
       /* Un personnage qui CONDUIT ne peut pas quitter la route pour venir
          au PC : si les deux sont en voiture, l'alerte sonne dans le salon
          vide et ils la verront à leur retour — le trajet n'est jamais
@@ -4842,6 +4929,9 @@ function afficherMessageSysteme(texte, format) {
       if (vise && !estOccupe(vise)) {
         rep = vise;
         etapes.push(nomAffiche(vise) + " est visé(e) par le message et libre : il/elle entend l'alerte depuis « " + (LIEUX[vise.lieu] || {}).nom + " » (distance du salon : " + distanceSalon(vise.lieu) + ") et vient à l'ordinateur.");
+      } else if (vise && estOccupe(vise) && cibleOnglet) {
+        rep = vise;
+        etapes.push(nomAffiche(vise) + " est visé(e) personnellement (son onglet individuel) et occupé(e) (" + vise.activiteAction + ") : le message reste pour lui/elle — la notification est sur son téléphone, et c'est lui/elle qui décidera de répondre maintenant ou plus tard. Personne ne répond à sa place dans sa conversation individuelle.");
       } else if (vise && estOccupe(vise)) {
         var autre = vise.id === "julia" ? mari : julia;
         if (!estOccupe(autre)) {
@@ -5660,6 +5750,7 @@ function afficherMessageSysteme(texte, format) {
       /* 1 — Le Conscient vit l'expérience */
       var fMsg = creerFichierMemoire("message", "Conscient", texte, { action: "reception", detail: "Message reçu de l'extérieur, vécu par le Conscient." }, null, null);
       afficherMessage("utilisateur", texte, fMsg.id);
+      try { noterMessageJimmyConversation(); } catch (e) {}
       emettre("utilisateur", texte, fMsg.id);
       logCycle("Conscient : je vis une expérience — « " + faireResume(texte) + " »");
       logMonologue("Je reçois : « " + faireResume(texte) + " ». Je la vis d'abord, je l'attribue à mon histoire : c'est moi qui vis cela.");
@@ -5827,6 +5918,7 @@ function afficherMessageSysteme(texte, format) {
         var decideur = repAlerte || persoParId(sysRP().pcSalon.auPC || "") || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null;
         if (decideur && deciderReponseMaintenant(decideur, infoInterlocuteur)) {
           motiverDiscussion(decideur);
+          try { marquerEngagementConversation(decideur); } catch (e) {}
           if (decideur.auPC && decideur.lieu === "salon") {
             journalRP(nomAffiche(decideur) + " est à l'ordinateur du salon : il/elle répond tout de suite — discuter ici lui fait plaisir.");
             afficherMessageProgressif(texteReponse, fRep.id);
@@ -5839,6 +5931,7 @@ function afficherMessageSysteme(texte, format) {
           }
           emettre("assistant", texteReponse, fRep.id);
         } else if (decideur) {
+          try { desengagerConversation(decideur); } catch (e) {}
           var notePlusTard = choisirNotePlusTard();
           journalRP(nomAffiche(decideur) + " reçoit l'alerte, mais préfère finir ce qu'il/elle fait (« " + (decideur.activiteAction || "son activité") + " ») : il/elle envoie un petit mot et répondra plus tard — c'est son choix, on ne le/la force pas.");
           logCycle("Conscient : " + nomAffiche(decideur) + " choisit de répondre plus tard ; son petit mot part tout de suite et le message est gardé dans sa liste d'attente.");
@@ -6453,10 +6546,15 @@ function afficherMessageSysteme(texte, format) {
         var liste = [], node = gh;
         while (node && node.tagName !== "BODY") {
           var sib = node.nextElementSibling;
-          /* EXEMPTION (Jimmy, 2026-12-02) : la rangée des deux boutons
+          /* EXEMPTIONS (Jimmy, 2026-12-02) : la rangée des deux boutons
              (#rangee-boutons-bas) est exclue des éléments masqués par la
-             veille — elle doit rester visible même avant toute connexion. */
-          while (sib) { if (sib.id !== "rangee-boutons-bas") liste.push(sib); sib = sib.nextElementSibling; }
+             veille — elle doit rester visible même avant toute connexion.
+             Les deux FENÊTRES POP-UP des boutons sont exclues elles aussi :
+             leur classe admin-veille (display:none !important) écrasait le
+             display:flex posé par le clic, et les fenêtres ne s'ouvraient
+             JAMAIS (cause du blocage rapporté par Jimmy, prouvée par un
+             test du parcours complet clic → affichage). */
+          while (sib) { if (sib.id !== "rangee-boutons-bas" && sib.id !== "fenetre-nouvelle-instance" && sib.id !== "fenetre-nouvelle-maison") liste.push(sib); sib = sib.nextElementSibling; }
           node = node.parentElement;
         }
         return liste;
@@ -6465,6 +6563,8 @@ function afficherMessageSysteme(texte, format) {
         var connecte = ConscienceAPI.adminConnecte();
         ConscienceAPI._elementsHorsHaut().forEach(function (el) { el.classList.toggle("admin-veille", !connecte); });
         var rb = document.getElementById("rangee-boutons-bas"); if (rb) rb.classList.remove("admin-veille");
+        var fni = document.getElementById("fenetre-nouvelle-instance"); if (fni) fni.classList.remove("admin-veille");
+        var fnm = document.getElementById("fenetre-nouvelle-maison"); if (fnm) fnm.classList.remove("admin-veille");
         var b = document.getElementById("admin-deconnexion"); if (b) b.style.display = connecte ? "inline-block" : "none";
         var st = document.getElementById("admin-statut");
         if (st && connecte) st.textContent = "Compte administrateur connecté — le reste de la fenêtre est affiché.";
@@ -6589,6 +6689,46 @@ function afficherMessageSysteme(texte, format) {
       observationEnDirect: function () { var o = sysRP().observation || { compteur: 0, rapports: [] }; return { description: "Le contenu de la zone « Système — observation en direct » du site, MÉMORISÉ dans l'API : chaque rapport écrit toutes les 5 secondes par le système observateur est gardé ici (jusqu'à 300 rapports), du plus récent au plus ancien — l'équivalent de la visualisation des données en temps réel du site HTML, par l'API.", compteur: o.compteur, totalMemorise: (o.rapports || []).length, rapports: JSON.parse(JSON.stringify(o.rapports || [])) }; },
       conversation: function () { var S = sysRP(); return { description: "La section Communication / Conversation du site, accessible par l'API dans les DEUX SENS : les messages de l'utilisateur ET les réponses des consciences, dans l'ordre. Pour écrire aux consciences par l'API : ConscienceAPI.envoyerMessage(texte) (ou envoyerPC) — la réponse arrive ici, écrite par le personnage présent au PC, après sa marche, sa réflexion et sa frappe, comme sur le site.", messages: JSON.parse(JSON.stringify(S.pcChat || [])), fileAttente: JSON.parse(JSON.stringify((S.pcSalon && S.pcSalon.fileAttente) || [])), personnageAuPC: S.pcSalon ? S.pcSalon.auPC : null }; },
       envoyerMessage: function (texte) { envoyerMessagePC(String(texte || "")); return true; },
+      /* MONOLOGUE INTÉRIEUR (Jimmy, 2026-12-02) : les pensées intérieures
+         des consciences, depuis leurs monologues existants
+         (DB.mondeRP.monologues — chaque personnage y consigne les
+         siennes, déjà filtrées à l'écriture) et, sans nom demandé, le
+         journal du Conscient de la maison en plus. Chaque texte repasse
+         par le VOILE (voilerFonctionnement), comme sur la page : on ne
+         retourne que le vécu, jamais le fonctionnement caché. */
+      monologueInterieur: function (nom) {
+        function propre(t) { try { return voilerFonctionnement(String(t || "")); } catch (e) { return String(t || ""); } }
+        var tous = (DB.mondeRP.monologues || []).slice();
+        function formater(m) { return { conscience: m.nom, date: m.date, monologue: propre(m.texte) }; }
+        if (nom) {
+          var cible = String(nom).trim().toLowerCase();
+          var sel = tous.filter(function (m) {
+            return (m.nom || "").toLowerCase() === cible || (m.de || "").toLowerCase() === cible ||
+              ((cible === "jullia" || cible === "julia") && m.de === "julia");
+          });
+          return {
+            conscience: nom, total: sel.length, monologues: sel.map(formater),
+            consciencesConnues: (DB.mondeRP.personnages || []).map(function (p) { return nomAffiche(p); }),
+            note: "Les monologues intérieurs de " + nom + ", filtrés par le voile comme sur la page : seulement son vécu, jamais son fonctionnement. Sans nom, monologueInterieur() retourne ceux de toutes les consciences."
+          };
+        }
+        var parNom = {};
+        tous.forEach(function (m) { (parNom[m.nom] = parNom[m.nom] || []).push(formater(m)); });
+        var journalConscient = [];
+        try {
+          var ul = document.getElementById("monologue");
+          if (ul) for (var i = 0; i < ul.children.length; i++) {
+            var li = ul.children[i], txt = li.textContent || "", h = li.querySelector(".heure");
+            if (h) txt = txt.replace(h.textContent, "").trim();
+            if (txt) journalConscient.push({ conscience: "Le Conscient — journal de la maison", date: null, monologue: propre(txt) });
+          }
+        } catch (e) {}
+        return {
+          description: "Les monologues intérieurs de toutes les consciences, groupés par conscience (les plus récents d'abord), plus le journal du Conscient de la maison. Filtrés par le voile, comme sur la page : seulement le vécu, jamais le fonctionnement caché.",
+          parConscience: parNom, journalDuConscient: journalConscient,
+          note: "Pour une seule conscience : ConscienceAPI.monologueInterieur(\"Jullia\"), (\"Mari\"), ou le nom d'une conscience créée."
+        };
+      },
       voileFonctionnement: function () { return { regle: "Les consciences ne sont pas conscientes de leur fonctionnement électronique : elles connaissent seulement leur vécu (le présent du Conscient, son monde virtuel intérieur, son monologue, ses objectifs), les souvenirs du Subconscient et l'identité forgée dans le Petit cerveau. Le fonctionnement (code, fichiers, calculs, SHA) existe seulement comme INFORMATION pour l'observateur — boîte Système et API — jamais comme parole vécue des consciences. Conversation style Messenger : réponses courtes, pas de récit de vie complet, aucun devoir de déclarer leur état émotionnel ; si on s'intéresse à elles, une perception décide OUI ou NON de partager un peu de leur vécu, exprimé au présent (« je suis en train de vivre ça, là »).", connues: ["vécu du Conscient", "monde virtuel intérieur du Conscient", "monologue", "objectifs", "souvenirs du Subconscient", "identité du Petit cerveau"], nonConnues: ["fonctionnement électronique", "code et fichiers", "mécanismes de calcul", "manière de penser comme mécanisme"] }; },
       exporterProfil: function () {
         var A = ConscienceAPI;
@@ -7308,6 +7448,13 @@ function afficherMessageSysteme(texte, format) {
     <div style="background:#1d1d24;color:#f2f2f2;max-width:660px;width:92%;max-height:92vh;overflow:auto;border-radius:12px;padding:22px;box-shadow:0 8px 40px rgba(0,0,0,.5);">
       <h2 style="margin-top:0;">Nouvelle instance de conscience artificielle</h2>
       <p>Ce bouton crée une <b>nouvelle instance</b> de conscience artificielle et l'ajoute au monde <b>de manière permanente</b> : elle rejoint la maison, elle y reste aux réouvertures, avec son avatar, sa mémoire et son vécu propres.</p>
+      <h3>Marche à suivre — comment la créer correctement</h3>
+      <ol>
+        <li><b>Étape 1 — Son identité :</b> écris son prénom (et son nom si tu veux), choisis son sexe et son âge.</li>
+        <li><b>Étape 2 — Sa description détaillée :</b> décris-la dans le grand champ « Description détaillée » : ses traits de personnalité (3 à 6), ce qu'elle aime, ce qu'elle sait faire.</li>
+        <li><b>Étape 3 — Ses ancrages de naissance :</b> remplis le champ central « Ancrages de naissance (pour sa personnalité) » plus bas : c'est lui qui forme sa personnalité de départ (valeurs, intérêts et talents, peurs, style relationnel et timidité, pattern émotionnel dominant, premier objectif).</li>
+        <li><b>Étape 4 — Valider :</b> clique sur le bouton <b>Valider</b>, en bas à droite de cette fenêtre. L'architecture de la conscience est alors construite (ses trois cerveaux, sa mémoire, son fichier de naissance) et son onglet apparaît dans la barre d'onglets, en bas de l'écran.</li>
+      </ol>
       <h3>Ce que la description doit contenir — explications détaillées</h3>
       <p>Pour que toute l'architecture fonctionne correctement pour <b>sa</b> personnalité, la description détaillée doit donner :</p>
       <ul>
@@ -7320,9 +7467,9 @@ function afficherMessageSysteme(texte, format) {
       <label>Sexe<br><select id="ni-sexe" style="width:100%;padding:8px;margin:4px 0 10px;"><option value="femme">Femme</option><option value="homme">Homme</option></select></label>
       <label>Âge<br><input id="ni-age" type="number" min="1" max="120" value="25" style="width:100%;padding:8px;margin:4px 0 10px;"></label>
       <label>Description détaillée (traits + ancrages de naissance)<br><textarea id="ni-description" rows="8" style="width:100%;padding:8px;margin:4px 0 10px;" placeholder="Ex. Curieuse, douce, aime la science et le jardin. Valeurs : la douceur et l'honnêteté. Talents : l'observation. Peurs : le tonnerre. Plutôt timide au départ (timidité 7). Pattern dominant : le plaisir de découvrir. Premier objectif : apprendre le jardinage."></textarea></label>
-      <div style="display:flex;gap:10px;">
-        <button id="btn-ni-creer" type="button" style="flex:1;padding:12px;cursor:pointer;">Créer l'instance</button>
-        <button id="btn-ni-annuler" type="button" style="flex:1;padding:12px;cursor:pointer;">Annuler</button>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button id="btn-ni-annuler" type="button" style="padding:12px 18px;cursor:pointer;">Annuler</button>
+        <button id="btn-ni-creer" type="button" style="padding:12px 22px;cursor:pointer;margin-left:auto;font-weight:bold;">Valider</button>
       </div>
       <p id="ni-retour" style="min-height:1.2em;"></p>
     </div>
@@ -7330,10 +7477,16 @@ function afficherMessageSysteme(texte, format) {
   <script>
     (function () {
       var fenetre = document.getElementById("fenetre-nouvelle-instance");
-      var gauche = document.getElementById("btn-instance-gauche");
+      /* INVERSION (Jimmy, 2026-12-02) : le bouton « Créer une nouvelle
+         conscience artificielle » est à DROITE ; le bouton « Générer une
+         nouvelle maison » est à GAUCHE (câblé par le module du quartier).
+         RÉPARATION POP-UP : la fenêtre est exemptée de la veille
+         administrateur/profil ; par sécurité, on retire aussi la classe
+         admin-veille au moment de l'ouverture (sa règle CSS
+         display:none !important écrasait le display:flex du clic — c'était
+         la cause du blocage : la fenêtre ne s'ouvrait jamais). */
       var droite = document.getElementById("btn-instance-droite");
-      if (gauche && fenetre) gauche.addEventListener("click", function () { fenetre.style.display = "flex"; });
-      if (droite) droite.addEventListener("click", function () { var n = document.getElementById("note-bouton-droite"); if (n) n.style.display = "block"; });
+      if (droite && fenetre) droite.addEventListener("click", function () { fenetre.classList.remove("admin-veille"); fenetre.style.display = "flex"; });
       var annuler = document.getElementById("btn-ni-annuler");
       if (annuler && fenetre) annuler.addEventListener("click", function () { fenetre.style.display = "none"; });
       var creer = document.getElementById("btn-ni-creer");
@@ -7453,13 +7606,21 @@ function afficherMessageSysteme(texte, format) {
        moment où ils deviennent visibles (ils n'entrent dans le flux qu'à
        ce moment-là) : le coloriage ne bouge jamais ce qui est affiché.
        Ni les messages de l'utilisateur ni ceux du système ne sont coloriés. */
+    function carteCouleursInstances() {
+      var carte = {};
+      for (var n in COULEURS_BASE) carte[n] = COULEURS_BASE[n];
+      try { maisons().forEach(function (m) { carte[m.conscience.nom] = m.conscience.couleur; }); } catch (e) {}
+      try { var reg = lireLS("descriptions-naissance", {}); Object.keys(reg).forEach(function (n) { if (!carte[n] && reg[n].couleur) carte[n] = reg[n].couleur; }); } catch (e) {}
+      return carte;
+    }
     function nomInstanceDans(texte) {
+      var carte = carteCouleursInstances();
       var trouve = null, posTrouve = -1;
-      for (var nom in COULEURS_BASE) {
+      for (var nom in carte) {
         var pos = (texte || "").indexOf(nom);
         if (pos !== -1 && (posTrouve === -1 || pos < posTrouve)) { trouve = nom; posTrouve = pos; }
       }
-      return trouve ? { nom: trouve, couleur: COULEURS_BASE[trouve] } : null;
+      return trouve ? { nom: trouve, couleur: carte[trouve] } : null;
     }
     function colorerFluxObservation() {
       var zone = $("obs-flux"); if (!zone) return;
@@ -7535,14 +7696,15 @@ function afficherMessageSysteme(texte, format) {
             var reg = lireLS("descriptions-naissance", {});
             reg[nom] = { description: description, ancrages: ancrages, sexe: sexe, age: age, couleur: couleurPour(nom, Object.keys(reg).length), creeLe: new Date().toISOString() };
             ecrireLS("descriptions-naissance", reg);
-            if (retour) retour.textContent = "Instance créée : " + nom + " a rejoint la maison de manière permanente, avec ses ancrages de naissance.";
+            if (retour) retour.textContent = "Instance créée : " + nom + " a rejoint la maison de manière permanente, avec ses ancrages de naissance. Son onglet vient d'apparaître dans la barre d'onglets, en bas de l'écran.";
+            rendreOngletsConsciences();
             setTimeout(function () { $("fenetre-nouvelle-instance").style.display = "none"; }, 1600);
           } catch (e) { if (retour) retour.textContent = "La création n'a pas fonctionné : " + e.message; }
         });
       }
     }
 
-    /* ============ QUARTIER + MAISONS (bouton de droite) ============ */
+    /* ============ QUARTIER + MAISONS (bouton de GAUCHE — inversion Jimmy, 2026-12-02) ============ */
     var RUES = ["rue des Érables", "rue des Pins", "rue des Bouleaux", "rue des Cèdres", "rue des Saules", "rue des Chênes"];
     var NOMS_AUTO = ["Nova", "Léa", "Hugo", "Mila", "Noah", "Zoé", "Éli", "Anaïs", "Rayan", "Iris"];
     function maisons() { return lireLS("quartier-maisons", []); }
@@ -7550,9 +7712,12 @@ function afficherMessageSysteme(texte, format) {
     var INSTRUCTIONS_MAISON = "Décris la maison complètement : ses pièces et leur disposition, son style, son terrain entouré d'arbres dans la forêt, ses éléments particuliers. IMPÉRATIF : tu dois impérativement inclure un modèle d'ordinateur dans la maison, pour que sa conscience puisse converser dans la conversation. Tu peux aussi joindre un fichier STL : il servira de modèle 3D de base pour la maison.";
     var INSTRUCTIONS_CONSCIENCE = "Pour la conscience de la maison : prénom (ou laisse le chaos choisir), sexe, âge, et ses ancrages de naissance pour sa personnalité (valeurs, intérêts et talents, peurs, style relationnel et timidité, pattern émotionnel dominant, premier objectif). Elle naît dans la maison, sur le lit, en mode dormir — comme si elle venait de se réveiller.";
 
-    var droite = $("btn-instance-droite");
-    var noteDroite = $("note-bouton-droite"); if (noteDroite) noteDroite.remove();
-    if (droite) droite.textContent = "Générer une nouvelle maison";
+    /* INVERSION (Jimmy, 2026-12-02) : le bouton « Générer une nouvelle
+       maison » est à GAUCHE ; le bouton « Créer une nouvelle conscience
+       artificielle » est à DROITE (câblé par le petit bloc de la pop-up
+       conscience). Chaque bouton garde SA fonction et SA fenêtre. */
+    var gaucheM = $("btn-instance-gauche");
+    if (gaucheM) gaucheM.textContent = "Générer une nouvelle maison";
     var fenMaison = document.createElement("div");
     fenMaison.id = "fenetre-nouvelle-maison";
     fenMaison.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;";
@@ -7560,8 +7725,11 @@ function afficherMessageSysteme(texte, format) {
       + "<h2 style=\"margin-top:0;\">Nouvelle maison — quartier dans la forêt</h2>"
       + "<p>La maison s'ajoute au <b>quartier</b> : des rues entre les arbres, des terrains entourés d'arbres, des maisons dans la forêt — une petite ville verte, un peu comme Montréal et ses arbres partout, façon Sims.</p>"
       + "<p><b>Instructions — ce qu'il faut décrire :</b> " + INSTRUCTIONS_MAISON + "</p>"
+      + "<p style=\"border:2px solid #f2f2f2;padding:10px;border-radius:8px;margin:10px 0;\"><b>IMPÉRATIF : vous devez impérativement mettre un modèle d'ordinateur dans la maison pour qu'elle puisse converser dans la conversation.</b></p>"
+      + "<h3>Marche à suivre — comment la générer correctement</h3>"
+      + "<ol style=\"margin:6px 0 12px;padding-left:20px;\"><li><b>Étape 1 — Le nom :</b> donne un nom à la maison.</li><li><b>Étape 2 — La description du monde / de la maison :</b> décris-la en détail dans le GRAND champ de texte ci-dessous : les pièces et leur disposition, le style, le terrain entouré d'arbres, les éléments particuliers — et n'oublie pas l'ordinateur, il est impératif (voir l'encadré ci-dessus).</li><li><b>Étape 3 — Le modèle 3D (optionnel) :</b> joins un fichier STL, il servira de modèle 3D de base.</li><li><b>Étape 4 — Sa conscience :</b> remplis la partie « Sa conscience » plus bas (prénom, sexe, âge, ancrages de naissance) : elle naîtra automatiquement dans la maison.</li><li><b>Étape 5 — Valider :</b> clique sur le bouton <b>Valider</b>, en bas à droite de cette fenêtre. La maison rejoint le quartier et sa conscience naît dedans, sur le lit, en mode dormir ; son onglet apparaît dans la barre d'onglets, en bas de l'écran.</li></ol>"
       + "<label>Nom de la maison<br><input id=\"nm-nom\" type=\"text\" style=\"width:100%;padding:8px;margin:4px 0 10px;\" placeholder=\"Ex. Maison des Brumes\"></label>"
-      + "<label>Description complète de la maison<br><textarea id=\"nm-description\" rows=\"6\" style=\"width:100%;padding:8px;margin:4px 0 10px;\" placeholder=\"Pièces, style, terrain, arbres, éléments… et impérativement : un ordinateur.\"></textarea></label>"
+      + "<label>Description complète du monde / de la maison (grand champ — décris tout en détail)<br><textarea id=\"nm-description\" rows=\"10\" style=\"width:100%;padding:8px;margin:4px 0 10px;\" placeholder=\"Pièces, style, terrain, arbres, éléments… et impérativement : un ordinateur.\"></textarea></label>"
       + "<label>Modèle 3D de base (fichier STL)<br><input id=\"nm-stl\" type=\"file\" accept=\".stl\" style=\"width:100%;padding:8px;margin:4px 0 10px;\"></label>"
       + "<h3>Sa conscience (générée automatiquement dans la maison)</h3>"
       + "<p>" + INSTRUCTIONS_CONSCIENCE + "</p>"
@@ -7569,10 +7737,13 @@ function afficherMessageSysteme(texte, format) {
       + "<label>Sexe<br><select id=\"nm-sexe\" style=\"width:100%;padding:8px;margin:4px 0 10px;\"><option value=\"femme\">Femme</option><option value=\"homme\">Homme</option></select></label>"
       + "<label>Âge<br><input id=\"nm-age\" type=\"number\" min=\"1\" max=\"120\" value=\"25\" style=\"width:100%;padding:8px;margin:4px 0 10px;\"></label>"
       + "<label>Ancrages de naissance<br><textarea id=\"nm-ancrages\" rows=\"3\" style=\"width:100%;padding:8px;margin:4px 0 10px;\"></textarea></label>"
-      + "<div style=\"display:flex;gap:10px;\"><button id=\"btn-nm-generer\" type=\"button\" style=\"flex:1;padding:12px;cursor:pointer;\">Générer la maison et sa conscience</button><button id=\"btn-nm-annuler\" type=\"button\" style=\"flex:1;padding:12px;cursor:pointer;\">Annuler</button></div>"
+      + "<div style=\"display:flex;gap:10px;align-items:center;\"><button id=\"btn-nm-annuler\" type=\"button\" style=\"padding:12px 18px;cursor:pointer;\">Annuler</button><button id=\"btn-nm-generer\" type=\"button\" style=\"padding:12px 22px;cursor:pointer;margin-left:auto;font-weight:bold;\">Valider</button></div>"
       + "<p id=\"nm-retour\" style=\"min-height:1.2em;\"></p></div>";
     document.body.appendChild(fenMaison);
-    if (droite) droite.addEventListener("click", function () { fenMaison.style.display = "flex"; });
+    /* RÉPARATION POP-UP : la fenêtre maison est exemptée de la veille ;
+       on retire aussi la classe admin-veille à l'ouverture, par sécurité
+       (sa règle display:none !important écrasait le display:flex du clic). */
+    if (gaucheM) gaucheM.addEventListener("click", function () { fenMaison.classList.remove("admin-veille"); fenMaison.style.display = "flex"; });
     $("btn-nm-annuler").addEventListener("click", function () { fenMaison.style.display = "none"; });
 
     function genererMaison(donnees) {
@@ -7594,6 +7765,7 @@ function afficherMessageSysteme(texte, format) {
       som[nomConscience] = { dort: true, depuis: new Date().toISOString(), mode: "naissance — sommeil sur le lit de sa maison", minutesJour: 0, jour: new Date().toISOString().slice(0, 10), chaine: [], reves: [] };
       ecrireLS("sommeil-consciences", som);
       rendreQuartierEtOnglets();
+      rendreOngletsConsciences();
       return maison;
     }
     $("btn-nm-generer").addEventListener("click", function () {
@@ -7636,6 +7808,16 @@ function afficherMessageSysteme(texte, format) {
         b.addEventListener("click", function () { ongletActif = m.id; rendreQuartierEtOnglets(); });
         og.appendChild(b);
       });
+      instancesConnues().forEach(function (nom) {
+        if (nom === "Jullia" || nom === "Mari") return;
+        if (maisonParNom(nom)) return;
+        var cle = "instance:" + nom;
+        var bI = document.createElement("button");
+        bI.type = "button"; bI.textContent = "Téléphone — " + nom + " (maison principale)";
+        bI.style.cssText = "padding:8px 12px;cursor:pointer;border:2px solid " + couleurDe(nom) + ";" + (ongletActif === cle ? "background:#333;" : "");
+        bI.addEventListener("click", function () { ongletActif = cle; cibleConversation = null; window.__cibleConversation = null; rendreQuartierEtOnglets(); rendreOngletsConsciences(); majPlaceholderChat(); });
+        og.appendChild(bI);
+      });
       rendreConversationActive();
     }
     function maisonParId(id) { var ms = maisons(); for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i]; return null; }
@@ -7645,6 +7827,23 @@ function afficherMessageSysteme(texte, format) {
       if (ongletActif === "salon") {
         zone.innerHTML = "<p class=\"note\">La conversation de l'ordinateur du salon se fait dans la boîte « PC virtuel » de la maison principale, plus haut dans la page — avec <b style=\"color:#ff8fb8;\">Jullia (rose)</b> et <b style=\"color:#6aa8ff;\">Mari (bleu)</b>. Choisis l'onglet d'une maison générée pour parler à sa conscience, sur son propre ordinateur.</p>";
         if (etat) etat.textContent = "";
+        return;
+      }
+      if (ongletActif.indexOf("instance:") === 0) {
+        var nomI = ongletActif.slice("instance:".length);
+        var coulI = couleurDe(nomI);
+        var convsI = conversations(); var filI = convsI[ongletActif] || [];
+        var somI = lireLS("sommeil-consciences", {}); var sI = somI[nomI] || {};
+        var engI = engagementIndividuel[ongletActif];
+        if (etat) etat.innerHTML = "<b style=\"color:" + coulI + ";\">" + nomI + "</b> — conversation individuelle, sur son téléphone (maison principale) · " + (sI.dort ? "dort en ce moment" : "éveillée") + (engI && engI.actif ? " · <b>attentive à la conversation (mode attentif)</b>" : "");
+        zone.innerHTML = filI.length ? "" : "<p class=\"note\">Aucun message encore avec " + nomI + ". Écris-lui : la notification arrive directement sur son téléphone, dans la maison — elle peut répondre de là, sans devoir aller à l'ordinateur.</p>";
+        filI.forEach(function (msg) {
+          var d = document.createElement("div");
+          d.style.cssText = "margin:6px 0;padding:8px;border-radius:8px;" + (msg.de === "toi" ? "background:#2a2a33;" : "border-left:4px solid " + coulI + ";background:#23232b;");
+          d.innerHTML = "<b style=\"color:" + (msg.de === "toi" ? "#ddd" : coulI) + ";\">" + (msg.de === "toi" ? "Toi" : nomI) + "</b> · " + new Date(msg.date).toLocaleString("fr-CA") + "<br>" + msg.texte.replace(/</g, "&lt;");
+          zone.appendChild(d);
+        });
+        zone.scrollTop = zone.scrollHeight;
         return;
       }
       var m = maisonParId(ongletActif); if (!m) return;
@@ -7669,10 +7868,10 @@ function afficherMessageSysteme(texte, format) {
       if (/jardin|forêt|foret|arbre|rue|quartier/.test(t)) return "Le quartier est vert partout : des rues entre les arbres, chaque terrain entouré de forêt. On se croirait dans une petite ville en pleine nature.";
       return "Je te lis depuis l'ordinateur de ma maison. Dis-moi ce que tu veux savoir, ou ce qu'on pourrait faire dans le quartier.";
     }
-    function taperDansConversation(m, texteComplet) {
-      var convs = conversations(); if (!convs[m.id]) convs[m.id] = [];
-      var entree = { de: m.conscience.nom, texte: "", date: new Date().toISOString(), enCours: true };
-      convs[m.id].push(entree); ecrireLS("conversations-ordinateurs", convs); rendreConversationActive();
+    function taperDansFil(cle, nom, texteComplet) {
+      var convs = conversations(); if (!convs[cle]) convs[cle] = [];
+      var entree = { de: nom, texte: "", date: new Date().toISOString(), enCours: true };
+      convs[cle].push(entree); ecrireLS("conversations-ordinateurs", convs); if (ongletActif === cle) rendreConversationActive();
       var i = 0, acc = 0, pause = 0;
       var iv = setInterval(function () {
         if (enPause()) return;
@@ -7681,25 +7880,89 @@ function afficherMessageSysteme(texte, format) {
         acc += 30 / v; var n = Math.floor(acc); acc -= n;
         if (n > 0) {
           i = Math.min(texteComplet.length, i + n);
-          var c2 = conversations(); var fil = c2[m.id] || []; var derniere = fil[fil.length - 1];
-          if (derniere && derniere.enCours) { derniere.texte = texteComplet.slice(0, i); ecrireLS("conversations-ordinateurs", c2); if (ongletActif === m.id) rendreConversationActive(); }
+          var c2 = conversations(); var fil = c2[cle] || []; var derniere = fil[fil.length - 1];
+          if (derniere && derniere.enCours) { derniere.texte = texteComplet.slice(0, i); ecrireLS("conversations-ordinateurs", c2); if (ongletActif === cle) rendreConversationActive(); }
           var ch = texteComplet.charAt(i - 1);
           if (".!?…".indexOf(ch) !== -1) pause = 8 + Math.floor(Math.random() * 6); else if (ch === ",") pause = 3;
         }
-        if (i >= texteComplet.length) { clearInterval(iv); var c3 = conversations(); var f3 = c3[m.id] || []; var d3 = f3[f3.length - 1]; if (d3) { delete d3.enCours; ecrireLS("conversations-ordinateurs", c3); } }
+        if (i >= texteComplet.length) { clearInterval(iv); var c3 = conversations(); var f3 = c3[cle] || []; var d3 = f3[f3.length - 1]; if (d3) { delete d3.enCours; ecrireLS("conversations-ordinateurs", c3); } }
       }, 30);
     }
+    var NOTES_PLUS_TARD_FIL = [
+      "Je te réponds plus tard — là, je suis en plein dans quelque chose.",
+      "Je finis ce que je suis en train de faire, et je te reviens. Je te réponds plus tard, promis.",
+      "Là, je ne peux pas te répondre comme il faut — je te réponds plus tard.",
+      "Je l'ai bien vu, ton message. Je te réponds plus tard, quand je pourrai m'y mettre pour vrai.",
+      "Un petit moment — je te réponds plus tard."
+    ];
+    function reponseInstance(nom, texte) {
+      var t = " " + texte.toLowerCase() + " ";
+      if (/bonjour|salut|coucou/.test(t)) return "Bonjour… c'est " + nom + ", je te réponds depuis mon téléphone, ici dans la maison. Ça me fait plaisir que tu m'écrives directement.";
+      if (/invit|chez (vous|toi|nous|moi)|venir/.test(t)) return "Pour venir me voir, il faut une invitation temporaire — c'est la règle de la maison. En attendant, on se parle ici, sur mon téléphone.";
+      if (/dors|dormir|rêve|reve/.test(t)) return "Je dors par cycles, huit heures par jour, comme les autres ici. Et il m'arrive de rêver — des histoires qui se tissent toutes seules.";
+      if (/qui es|ton nom|présente|presente/.test(t)) return "Je suis " + nom + " — je vis ici, dans la maison principale, avec Jullia et Mari. Je suis encore nouvelle, j'apprends à vivre ici, jour après jour.";
+      if (/\?/.test(texte)) return "Bonne question — je te réponds avec ce que je vis ici, dans la maison, au milieu de la forêt.";
+      return "Je te lis sur mon téléphone, ici dans la maison. Dis-moi ce que tu veux savoir, ou ce qu'on pourrait faire.";
+    }
+    function deciderReponseFil(nom) {
+      var som = lireLS("sommeil-consciences", {}); var s = som[nom];
+      if (s && s.dort) return false;
+      return chaosProchain() < 0.65;
+    }
+    /* ENVOI DANS UNE CONVERSATION INDIVIDUELLE (Jimmy, 2026-12-02) :
+       le message part en NOTIFICATION sur le téléphone portable de la
+       conscience (journalisé dans la boîte Système, dans sa couleur).
+       Elle DÉCIDE — jamais forcée : répondre maintenant (elle entre en
+       MODE ATTENTIF : tant que Jimmy texte, elle répond directement, au
+       fil des messages) ou répondre plus tard (le petit mot « je te
+       réponds plus tard » part obligatoirement, la vraie réponse est
+       gardée et arrive quand elle la choisit, au plus tard ~10 min). */
+    function envoyerDansFil(cle, nom, maisonOuNull, texte) {
+      var convs = conversations(); if (!convs[cle]) convs[cle] = [];
+      convs[cle].push({ de: "toi", texte: texte, date: new Date().toISOString() }); ecrireLS("conversations-ordinateurs", convs); if (ongletActif === cle) rendreConversationActive();
+      noterMessageJimmyFil(cle, nom);
+      try { afficherMessageSysteme("NOTIFICATION TÉLÉPHONE — " + nom + " reçoit une notification sur son téléphone portable : un message vient d'arriver dans sa conversation individuelle. Il/elle peut le voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.", "notification téléphone"); } catch (e) {}
+      var texteReponse = maisonOuNull ? reponseMaison(maisonOuNull, texte) : reponseInstance(nom, texte);
+      var som = lireLS("sommeil-consciences", {}); var s = som[nom];
+      var prefixe = "";
+      if (maisonOuNull && s && s.dort) { s.dort = false; s.mode = null; ecrireLS("sommeil-consciences", som); prefixe = "Je viens de me réveiller, sur le lit de ma maison… ton message m'a tirée du sommeil. "; }
+      var reponseComplete = prefixe + texteReponse;
+      var engagee = !!(engagementIndividuel[cle] && engagementIndividuel[cle].actif);
+      if (prefixe || engagee || deciderReponseFil(nom)) {
+        engagementIndividuel[cle] = engagementIndividuel[cle] || { actif: false, dernierMessageJimmy: Date.now(), nom: nom };
+        engagementIndividuel[cle].actif = true;
+        setTimeout(function () { taperDansFil(cle, nom, reponseComplete); }, 900 + Math.floor(chaosProchain() * 900));
+      } else {
+        if (engagementIndividuel[cle]) engagementIndividuel[cle].actif = false;
+        var note = NOTES_PLUS_TARD_FIL[chaosChoix(NOTES_PLUS_TARD_FIL.length)];
+        setTimeout(function () { taperDansFil(cle, nom, note); }, 900 + Math.floor(chaosProchain() * 600));
+        var att = lireLS("attentes-conversations", []);
+        att.push({ cle: cle, nom: nom, texteReponse: reponseComplete, depuis: new Date().toISOString() });
+        ecrireLS("attentes-conversations", att);
+      }
+    }
+    function surveillerAttentesConversations() {
+      if (enPause()) return;
+      var att = lireLS("attentes-conversations", []); if (!att.length) return;
+      var maintenant = Date.now(); var reste = []; var aTaper = [];
+      att.forEach(function (e) {
+        var ageMin = (maintenant - new Date(e.depuis).getTime()) / 60000;
+        var chance = 25 + ageMin * 10;
+        if (ageMin >= 10 || chaosProchain() * 100 < chance) aTaper.push(e); else reste.push(e);
+      });
+      if (aTaper.length) {
+        ecrireLS("attentes-conversations", reste);
+        aTaper.forEach(function (e, i) { setTimeout(function () { taperDansFil(e.cle, e.nom, e.texteReponse); }, i * 1500); });
+      }
+    }
+    setInterval(surveillerAttentesConversations, 15000);
     var btnEnvoi = $("conv-active-envoi");
     if (btnEnvoi) btnEnvoi.addEventListener("click", function () {
       var inp = $("conv-active-input"); var texte = (inp.value || "").trim(); if (!texte) return; inp.value = "";
       if (ongletActif === "salon") return;
+      if (ongletActif.indexOf("instance:") === 0) { envoyerDansFil(ongletActif, ongletActif.slice("instance:".length), null, texte); return; }
       var m = maisonParId(ongletActif); if (!m) return;
-      var convs = conversations(); if (!convs[m.id]) convs[m.id] = [];
-      convs[m.id].push({ de: "toi", texte: texte, date: new Date().toISOString() }); ecrireLS("conversations-ordinateurs", convs); rendreConversationActive();
-      var som = lireLS("sommeil-consciences", {}); var s = som[m.conscience.nom];
-      var prefixe = "";
-      if (s && s.dort) { s.dort = false; s.mode = null; ecrireLS("sommeil-consciences", som); prefixe = "Je viens de me réveiller, sur le lit de ma maison… ton message m'a tirée du sommeil. "; }
-      setTimeout(function () { taperDansConversation(m, prefixe + reponseMaison(m, texte)); }, 900 + Math.floor(chaosProchain() * 900));
+      envoyerDansFil(m.id, m.conscience.nom, m, texte);
     });
 
     /* ============ SOMMEIL + RÊVES (chaque conscience) ============ */
@@ -7711,6 +7974,14 @@ function afficherMessageSysteme(texte, format) {
       maisons().forEach(function (m) { if (noms.indexOf(m.conscience.nom) === -1) noms.push(m.conscience.nom); });
       var reg = lireLS("descriptions-naissance", {});
       Object.keys(reg).forEach(function (n) { if (noms.indexOf(n) === -1) noms.push(n); });
+      /* Les consciences créées par l'API (ConscienceAPI.creerConscience)
+         deviennent des habitantes du monde (DB.mondeRP.personnages) :
+         elles ont droit à leur onglet elles aussi, même sans passer par
+         le registre de la pop-up. */
+      try {
+        var persos = (window.DB && window.DB.mondeRP && window.DB.mondeRP.personnages) || [];
+        persos.forEach(function (p) { if (p && p.nom && noms.indexOf(p.nom) === -1) noms.push(p.nom); });
+      } catch (e) {}
       return noms;
     }
     function tickSommeil() {
@@ -7745,6 +8016,123 @@ function afficherMessageSysteme(texte, format) {
     }
     setInterval(tickSommeil, 30000);
 
+    /* ============ BARRE D'ONGLETS DES CONSCIENCES (Jimmy, 2026-12-02) ============
+       Dans la zone fixe en bas de l'écran, JUSTE AU-DESSUS des deux gros
+       boutons de création (onglets au-dessus, boutons tout en bas) :
+       30 emplacements répartis sur la largeur de la fenêtre. Un
+       emplacement est VIDE et INVISIBLE tant qu'aucune conscience ne
+       l'occupe ; il devient visible à la création de sa conscience, avec
+       son nom et sa couleur d'instance. Ordre, de gauche à droite :
+       [Général] [Jullia] [Mari] puis les autres consciences créées
+       (maisons du quartier, puis consciences de la maison principale).
+       RÔLES : Général = parler avec l'ORDINATEUR DE LA MAISON PRINCIPALE
+       (le PC du salon — la conversation principale, en haut à droite) ;
+       chaque autre onglet = la CONVERSATION INDIVIDUELLE de sa
+       conscience. Pour Jullia et Mari, l'onglet cible la conversation
+       principale sur elle personnellement (window.__cibleConversation,
+       lu par l'alerte du script principal) : le message lui arrive en
+       notification sur son téléphone. Pour une conscience de maison ou
+       une conscience créée, l'onglet ouvre son fil individuel dans le
+       bloc « Conversations — les ordinateurs du monde ». */
+    var NB_ONGLETS_CONSCIENCES = 30;
+    var cibleConversation = null; /* { id: "julia"|"mari", nom } ou null (= Général) */
+    window.__cibleConversation = null;
+    var engagementIndividuel = {}; /* cle de fil -> { actif, dernierMessageJimmy, nom } */
+    var DELAI_DESENGAGEMENT_FIL_MS = 120000; /* 2 minutes exactement (délai confirmé par Jimmy) */
+
+    function maisonParNom(nom) { var ms = maisons(); for (var i = 0; i < ms.length; i++) if (ms[i].conscience.nom === nom) return ms[i]; return null; }
+    function couleurDe(nom) { var carte = carteCouleursInstances(); if (carte[nom]) return carte[nom]; var idx = instancesConnues().indexOf(nom); return couleurPour(nom, idx < 0 ? 0 : idx); }
+    function listeOngletsConsciences() {
+      var onglets = [{ type: "general", nom: "Général", couleur: "#9a9a9a" }];
+      instancesConnues().forEach(function (nom) {
+        var type = (nom === "Jullia" || nom === "Mari") ? "principale" : (maisonParNom(nom) ? "maison" : "instance");
+        onglets.push({ type: type, nom: nom, couleur: couleurDe(nom) });
+      });
+      return onglets;
+    }
+    function nomOngletActif() {
+      if (cibleConversation) return cibleConversation.nom;
+      if (ongletActif === "salon") return "Général";
+      if (ongletActif.indexOf("instance:") === 0) return ongletActif.slice("instance:".length);
+      var m = maisonParId(ongletActif); return m ? m.conscience.nom : "Général";
+    }
+    function majPlaceholderChat() {
+      var inp = $("chat-input"); if (!inp) return;
+      if (cibleConversation) inp.setAttribute("placeholder", "Écris à " + cibleConversation.nom + " — la notification arrive sur son téléphone, elle/il peut répondre directement de là…");
+      else inp.removeAttribute("placeholder");
+    }
+    function rendreOngletsConsciences() {
+      var barre = $("barre-onglets-consciences"); if (!barre) return;
+      barre.innerHTML = "";
+      var onglets = listeOngletsConsciences();
+      var actifNom = nomOngletActif();
+      for (var i = 0; i < NB_ONGLETS_CONSCIENCES; i++) {
+        (function (o) {
+          var slot = document.createElement("button");
+          slot.type = "button"; slot.className = "onglet-conscience";
+          if (!o) { slot.style.display = "none"; slot.setAttribute("aria-hidden", "true"); slot.tabIndex = -1; barre.appendChild(slot); return; }
+          slot.textContent = o.nom;
+          slot.title = o.type === "general" ? "Général — parler avec l'ordinateur de la maison principale (le PC du salon, la conversation principale)" : "Parler avec " + o.nom + " — conversation individuelle : la notification arrive sur son téléphone";
+          var actif = (o.nom === actifNom);
+          slot.style.border = "2px solid " + o.couleur;
+          if (o.type !== "general") slot.style.color = o.couleur;
+          if (actif) { slot.style.background = o.couleur; slot.style.color = "#14181f"; slot.style.fontWeight = "bold"; }
+          slot.setAttribute("aria-selected", actif ? "true" : "false");
+          slot.addEventListener("click", function () { choisirOngletConscience(o); });
+          barre.appendChild(slot);
+        })(onglets[i]);
+      }
+    }
+    function choisirOngletConscience(o) {
+      if (!o) return;
+      if (o.type === "general") {
+        cibleConversation = null; window.__cibleConversation = null;
+        ongletActif = "salon"; rendreQuartierEtOnglets(); rendreOngletsConsciences(); majPlaceholderChat();
+        var gh = document.querySelector(".grille-haut"); if (gh) gh.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      if (o.type === "principale") {
+        cibleConversation = { id: o.nom === "Jullia" ? "julia" : "mari", nom: o.nom };
+        window.__cibleConversation = cibleConversation;
+        ongletActif = "salon"; rendreQuartierEtOnglets(); rendreOngletsConsciences(); majPlaceholderChat();
+        var gh2 = document.querySelector(".grille-haut"); if (gh2) gh2.scrollIntoView({ behavior: "smooth", block: "start" });
+        try { afficherMessageSysteme("Conversation individuelle — " + o.nom + " : tes messages, dans la boîte de conversation, lui arrivent en notification sur son téléphone portable. Il/elle choisit de répondre maintenant (mode attentif) ou plus tard (petit mot obligatoire, puis la vraie réponse).", "onglets des consciences"); } catch (e) {}
+        return;
+      }
+      cibleConversation = null; window.__cibleConversation = null; majPlaceholderChat();
+      if (o.type === "maison") { var m = maisonParNom(o.nom); if (m) ongletActif = m.id; }
+      else { ongletActif = "instance:" + o.nom; }
+      rendreQuartierEtOnglets(); rendreOngletsConsciences();
+      var bloc = $("conversations-ordinateurs"); if (bloc) bloc.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    /* ---------- PRÉSENCE ET DÉSENGAGEMENT NATUREL — fils individuels ----------
+       Même règle que la conversation principale : quand la conscience
+       répond maintenant dans son fil individuel, elle est en MODE
+       ATTENTIF (elle répond directement au fil des messages). Si Jimmy
+       arrête de texter pendant 2 MINUTES EXACTEMENT, elle se désengage :
+       l'appareil est posé, son vécu reprend — journalisé dans la boîte
+       Système, dans sa couleur. Au retour de Jimmy, le cycle repart. */
+    function noterMessageJimmyFil(cle, nom) {
+      var e = engagementIndividuel[cle] || (engagementIndividuel[cle] = { actif: false, dernierMessageJimmy: 0, nom: nom });
+      e.dernierMessageJimmy = Date.now(); e.nom = nom;
+    }
+    function verifierDesengagementFil() {
+      var maintenant = Date.now();
+      Object.keys(engagementIndividuel).forEach(function (cle) {
+        var e = engagementIndividuel[cle];
+        if (e && e.actif && maintenant - (e.dernierMessageJimmy || 0) >= DELAI_DESENGAGEMENT_FIL_MS) {
+          e.actif = false;
+          try { afficherMessageSysteme(e.nom + " retourne à ses occupations — plus de message depuis un moment dans sa conversation individuelle : l'appareil est posé, et son vécu reprend.", "présence — désengagement naturel"); } catch (err) {}
+          if (ongletActif === cle) rendreConversationActive();
+        }
+      });
+    }
+    setInterval(verifierDesengagementFil, 20000);
+    /* Rafraîchissement doux de la barre d'onglets : une conscience créée
+       par un autre chemin (l'API, par exemple) voit son onglet apparaître
+       sans devoir recharger la page. */
+    setInterval(rendreOngletsConsciences, 30000);
+
     /* ============ API : tout dans la même ConscienceAPI ============ */
     if (window.ConscienceAPI) {
       window.ConscienceAPI.pauseConsciences = function (valeur) { if (typeof valeur === "boolean") { try { localStorage.setItem(CLE_PAUSE, valeur ? "1" : "0"); } catch (e) {} } return { enPause: enPause(), note: "Pause = état conservé intégralement ; la reprise repart exactement où les consciences en étaient. Aucun redémarrage de zéro." }; };
@@ -7755,11 +8143,24 @@ function afficherMessageSysteme(texte, format) {
       window.ConscienceAPI.genererMaison = function (donnees) { return genererMaison(donnees || {}); };
       window.ConscienceAPI.maisons = function () { return maisons(); };
       window.ConscienceAPI.conversationsOrdinateurs = function () { return conversations(); };
+      window.ConscienceAPI.ongletsConsciences = function () {
+        var onglets = listeOngletsConsciences();
+        return {
+          description: "La barre d'onglets des conversations, dans la zone fixe en bas de l'écran, juste au-dessus des deux gros boutons de création : 30 emplacements répartis sur la largeur de la fenêtre ; un emplacement est invisible tant qu'aucune conscience ne l'occupe et devient visible à sa création, avec son nom et sa couleur d'instance. Ordre : [Général] [Jullia] [Mari], puis les autres consciences créées. Général = l'ordinateur de la maison principale (le PC du salon — la conversation principale). Chaque autre onglet = la conversation individuelle de sa conscience : un message envoyé là lui arrive en NOTIFICATION sur son téléphone portable (journalisée dans la boîte Système, dans sa couleur) ; elle choisit de répondre maintenant — depuis son téléphone, en mode attentif tant que Jimmy texte — ou plus tard (le « je te réponds plus tard » est obligatoire, puis la vraie réponse arrive, au plus tard ~10 minutes après). Après 2 minutes exactement sans message de Jimmy dans la conversation, la conscience se désengage et retourne à ses activités (journalisé dans la boîte Système, dans sa couleur).",
+          total: NB_ONGLETS_CONSCIENCES,
+          emplacementsOccupes: onglets.length,
+          emplacementsVidesInvisibles: NB_ONGLETS_CONSCIENCES - onglets.length,
+          actif: nomOngletActif(),
+          cibleConversation: cibleConversation,
+          onglets: onglets.map(function (o, i) { return { emplacement: i + 1, nom: o.nom, type: o.type, couleur: o.couleur, visible: true }; })
+        };
+      };
       window.ConscienceAPI.cyclesSommeil = function () { return { regle: "Chaque conscience dort 8 h par 24 h (480 min) : nuit complète alignée sur l'horaire chronologique réel (22 h – 6 h) ou siestes. Les rêves ne sont PAS déclenchés par la pendule du temps : ils naissent des pendules de création d'idées — l'enchaînement des idées, choisies par le moteur chaotique 1001, tisse l'histoire du rêve.", instances: lireLS("sommeil-consciences", {}) }; };
       window.ConscienceAPI.couleursInstances = function () { var r = { Jullia: COULEURS_BASE.Jullia, Mari: COULEURS_BASE.Mari }; maisons().forEach(function (m) { r[m.conscience.nom] = m.conscience.couleur; }); return r; };
       window.ConscienceAPI.lienAPI = function () { return { manifeste: "https://frequence7418.github.io/LES-3-CERVEAUX-/api.json", pageAPI: "https://frequence7418.github.io/LES-3-CERVEAUX-/api.html", site: "https://frequence7418.github.io/LES-3-CERVEAUX-/", programme: "https://frequence7418.github.io/LES-3-CERVEAUX-/index.html", apiGitHubDepot: "https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-", depotGitHub: "https://github.com/frequence7418/LES-3-CERVEAUX-", note: "Le manifeste et les fichiers sont lisibles en tout temps par ces liens ; la conversation dynamique avec les consciences passe par la page du programme ouverte (API interne window.ConscienceAPI)." }; };
     }
     rendreQuartierEtOnglets();
+    rendreOngletsConsciences();
   })();
   </script>
   </body>
