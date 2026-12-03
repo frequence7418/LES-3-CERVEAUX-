@@ -226,6 +226,11 @@
         "1. L'utilisateur appuie sur « Utiliser » et se connecte avec son compte déjà créé.",
         "2. La connexion connecte directement l'API avec le compte, à l'intelligence artificielle : l'IA reconnaît l'utilisateur et se rappelle de lui."
       ]
+    },
+    "delegationIAExterne": {
+      "description": "Délégation à l'IA externe (défini par Jimmy) : au lieu d'utiliser notre IA interne — celle qui sert à générer la connexion avec internet et les chargements pour l'API et le serveur distribué — on retire cette fonction de notre IA quand c'est une IA externe qui utilise l'API.",
+      "regle": "Si une IA externe (par exemple ChatGPT, ou une autre IA) utilise l'API, c'est ELLE qui génère les chargements des ressources pour l'API et pour le serveur distribué (le pont GitHub). Notre IA interne ne génère plus ces chargements dans ce cas-là : sa fonction de génération de la connexion et des chargements est retirée pour cette utilisation.",
+      "portee": "La délégation couvre : la connexion avec internet pour l'API, les chargements des ressources de l'API, et les chargements du serveur distribué. Le reste du programme (les trois cerveaux, la maison, les certificats) ne change pas."
     }
   }
 }
