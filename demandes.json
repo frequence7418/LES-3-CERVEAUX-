@@ -1,0 +1,5 @@
+{
+  "description": "File des demandes de modification du serveur décentralisé (pont GitHub) : le dépôt central publie les demandes ; chaque copie ouverte du programme les lit et les applique sur l'appareil de l'utilisateur par les JSON du programme ; les modifications d'état repartent vers le GitHub source par le canal autorisé et se propagent à toutes les copies.",
+  "cree": "02/12/2026 21:29:50",
+  "demandes": []
+}

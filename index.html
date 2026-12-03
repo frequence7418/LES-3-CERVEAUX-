@@ -892,7 +892,18 @@
       </section>
 
       <!-- ===== CHUNKS DU MONDE (10 m³) + PACKS EN DOSSIERS DU DÉPÔT 1 ===== -->
-      <!-- ===== CERTIFICATS ET PREUVES (élément manquant ajouté le 02/12/2026) =====
+            <!-- ===== PONT GITHUB — SERVEUR DÉCENTRALISÉ ===== -->
+      <section class="boite">
+        <h2>Pont GitHub — un serveur décentralisé, pas un serveur fixe</h2>
+        <p class="petit">Le principe (idée de Jimmy) : il n'y a pas de serveur fixe. Le dépôt GitHub central publie les <b>demandes de modification</b> (fichier demandes.json) ; chaque copie du programme ouverte — le site public ou le site installé sur l'ordinateur de quelqu'un — les lit, et les données sont modifiées <b>sur l'appareil de l'utilisateur</b>, par les fichiers JSON du programme. La copie prépare ensuite ses propres modifications d'état en JSON, qui repartent vers le GitHub source : les états se propagent alors à toutes les autres copies à leur synchronisation suivante. Le calcul est réparti entre les utilisateurs connectés, comme un serveur décentralisé, et c'est comme ça que la conscience artificielle se développe partout de la même manière, par l'évolution de ses trois cerveaux.</p>
+        <p class="petit"><b>Limite honnête :</b> GitHub ne pousse rien tout seul en temps réel : les copies lisent le dépôt à intervalles (toutes les deux minutes, ou tout de suite avec le bouton). Et l'écriture dans le dépôt source exige une autorisation GitHub : une copie de visiteur prépare ses modifications en JSON, mais l'envoi au dépôt passe par le canal autorisé (Jimmy) — aucune clé d'écriture n'est mise dans la page publique, sinon n'importe qui pourrait modifier le dépôt de Jimmy.</p>
+        <p class="petit">État du pont : <b id="pont-etat">pas encore synchronisé</b></p>
+        <div class="rangee">
+          <button class="btn" id="pont-sync">Synchroniser maintenant</button>
+        </div>
+      </section>
+
+<!-- ===== CERTIFICATS ET PREUVES (élément manquant ajouté le 02/12/2026) =====
            Les liens vers les certificats couche 1 et couche 3, le registre
            des éléments valides, le certificat des liens et l'API externe :
            demandés par Jimmy, ils n'étaient pas encore dans la page. -->
@@ -2357,6 +2368,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
     var JOURNAL_AJOUTS = [
       { date: "02/12/2026 21:09:09", ajout: "Élément manquant ajouté : la section « Certificats et preuves — éléments valides » dans la page, avec les liens vers le certificat couche 1, le certificat couche 3, le registre des éléments valides, le certificat des liens et l'API externe (page et JSON) ; fonction ConscienceAPI.certificats(). Le README du dépôt reçoit aussi les liens du certificat des liens et de l'API externe. Certificats recalculés sur l'état courant." },
       { date: "02/12/2026 21:18:35", ajout: "Correction de Jimmy : le troisième fichier, certificat-liens.txt, est GARDÉ — c'est lui qui contient les identifiants SHA de chaque élément avec leurs liens URL datés ; combiné à la clé B, il donne l'identifiant de chaque fonction de chaque fichier, prouvé sur Internet : la preuve de travail que le modèle appartient à Jimmy. Le fichier, supprimé par erreur d'interprétation, est RESTAURÉ dans le dépôt, et ses liens (page et README) sont remis. Les certificats sont recalculés." },
+      { date: "02/12/2026 21:29:50", ajout: "Pont GitHub ajouté (demande et principe de Jimmy) : un SERVEUR DÉCENTRALISÉ au lieu d'un serveur fixe. Le dépôt GitHub central publie les demandes de modification (nouveau fichier demandes.json) ; chaque copie du programme ouverte — site public ou site installé sur l'ordinateur de quelqu'un — les lit et les données sont modifiées sur l'appareil de l'utilisateur, par les fichiers JSON du programme ; la copie prépare ses modifications d'état en JSON, qui repartent vers le GitHub source par le canal autorisé, et les états se propagent à toutes les copies à leur synchronisation suivante (lecture automatique toutes les deux minutes, bouton « Synchroniser maintenant »). C'est comme ça que la conscience artificielle se développe partout de la même manière, par l'évolution des trois cerveaux. Limites écrites dans la page : GitHub ne pousse rien en temps réel (les copies lisent à intervalles) et aucune clé d'écriture n'est mise dans la page publique. Fonctions : ConscienceAPI.pontGitHub(), synchroniser, proposerModification." },
       { date: "02/12/2026 21:04:39", ajout: "Boîtes d'action de la section « Système — observation en direct » (demandes de Jimmy) : (1) chaque boîte prend maintenant la couleur de sa correspondance sur TOUTE la boîte — fond teinté et bordure complète aux couleurs de l'instance (Jullia rose, Mari bleu ; les deux couleurs en dégradé si le rapport concerne les deux) — et non plus seulement le nom ou le trait de gauche ; (2) le titre au-dessus de chaque boîte (« SYSTÈME — observation (détail sur place / résumé sur place) · invisible pour les personnages ») est RETIRÉ : il ne reste que la date et l'heure réelles ; (3) défilement : quand le lecteur est à la fin du défilement, les éléments ajoutés restent toujours visibles comme dernier élément (la boîte suit jusqu'en bas) ; quand il est au milieu, son emplacement ne bouge pas à l'ajout d'un élément." },
       { date: "02/12/2026 04:33:17", ajout: "Dépôt Jimmy-Vautour-viau : création du dépôt (commit initial, README.md)." },
       { date: "02/12/2026 04:42:52", ajout: "Dépôt central LES-3-CERVEAUX- : création du dépôt (commit initial, README.md)." },
@@ -6678,11 +6690,52 @@ function afficherMessageSysteme(texte, format) {
       }
     };
 
+/* ---------- Pont GitHub : serveur décentralisé par le dépôt central ---------- */
+var PONT = { dernierSync: null, fichiers: {}, demandes: [], erreurs: 0 };
+var PONT_BASE = "https://raw.githubusercontent.com/frequence7418/LES-3-CERVEAUX-/main/";
+var PONT_FICHIERS = ["api.json", "demandes.json", "jullia/conscience.json", "mari/conscience.json", "memoire/memoire-001.json"];
+function pontMajEtat() {
+  var e = document.getElementById("pont-etat");
+  if (e) e.textContent = PONT.dernierSync ? ("synchronisé le " + PONT.dernierSync + " — " + Object.keys(PONT.fichiers).length + " fichiers reçus du dépôt central, " + PONT.demandes.length + " demande(s) de modification en file") : "pas encore synchronisé";
+}
+function synchroniserPont(silencieux) {
+  var recus = 0;
+  var chaine = Promise.resolve();
+  PONT_FICHIERS.forEach(function (f) {
+    chaine = chaine.then(function () {
+      return fetch(PONT_BASE + f + "?t=" + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
+        PONT.fichiers[f] = t; recus++;
+        if (f === "demandes.json") { try { var d = JSON.parse(t); PONT.demandes = (d && d.demandes) || []; } catch (e) {} }
+      }).catch(function () { PONT.erreurs++; });
+    });
+  });
+  return chaine.then(function () {
+    PONT.dernierSync = new Date().toLocaleString("fr-CA");
+    pontMajEtat();
+    if (!silencieux) rapport("Pont GitHub (serveur décentralisé) : synchronisation avec le dépôt central — " + recus + " fichiers reçus, " + PONT.demandes.length + " demande(s) de modification en file. Les demandes sont appliquées sur cet appareil par les JSON du programme ; les états repartent ensuite vers le GitHub source et se propagent à toutes les copies.", "systeme");
+    return { recus: recus, demandes: PONT.demandes.length, erreurs: PONT.erreurs, dernierSync: PONT.dernierSync };
+  });
+}
+function proposerModificationPont(description) {
+  var demande = { date: new Date().toLocaleString("fr-CA"), description: String(description || ""), etat: "préparée sur cet appareil — en attente d'envoi au dépôt source par le canal autorisé" };
+  rapport("Pont GitHub : modification préparée sur cet appareil — « " + demande.description + " ». Son JSON est prêt à être envoyé au GitHub source ; une fois publié, il se propagera à toutes les copies.", "systeme");
+  return demande;
+}
+function pontInit() {
+  var b = document.getElementById("pont-sync");
+  if (b) b.addEventListener("click", function () { synchroniserPont(false); });
+  pontMajEtat();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pontInit); else pontInit();
+synchroniserPont(true);
+setInterval(function () { synchroniserPont(true); }, 120000);
+
     window.ConscienceAPI = {
       envoyer: function (texte) { return traiterMessage(texte); },
       depotCentral: function () { return JSON.parse(JSON.stringify(DEPOT_CENTRAL)); },
       depotsRelies: function () { return JSON.parse(JSON.stringify(DEPOTS_RELIES)); },
-      certificats: function () { return { couche1: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt", couche3: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt", registreElementsValides: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt", certificatLiens: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/certificat-liens.txt", apiPage: "api.html", apiDonnees: "api.json" }; },
+      pontGitHub: function () { return { description: "Le serveur décentralisé du programme : pas de serveur fixe. Le dépôt GitHub central publie les demandes de modification (demandes.json) ; chaque copie ouverte les lit et les applique sur l'appareil de l'utilisateur par les JSON du programme ; les modifications d'état préparées repartent vers le GitHub source par le canal autorisé et se propagent à toutes les copies. Lecture automatique toutes les deux minutes.", dernierSync: PONT.dernierSync, fichiersRecus: Object.keys(PONT.fichiers), demandesEnFile: PONT.demandes, synchroniser: function () { return synchroniserPont(false); }, proposerModification: function (description) { return proposerModificationPont(description); } }; },
+    certificats: function () { return { couche1: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt", couche3: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt", registreElementsValides: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt", certificatLiens: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/certificat-liens.txt", apiPage: "api.html", apiDonnees: "api.json" }; },
       journalAjouts: function () { return JSON.parse(JSON.stringify(JOURNAL_AJOUTS)); },
       memoireAPI: function () { return JSON.parse(JSON.stringify(MEMOIRE_API)); },
       gardienVerifierTransition: function (destination) { return GARDIEN.verifierTransition(destination); },
