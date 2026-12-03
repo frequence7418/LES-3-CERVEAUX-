@@ -4834,6 +4834,134 @@ function afficherMessageSysteme(texte, format) {
       });
     }
     setInterval(verifierDesengagementConversation, 20000);
+
+    /* ============ APPRÉCIATION APPRISE + DÉTESTATION (Jimmy, 2026-12-02) ============
+       Demande de Jimmy, ancrée dans son étape 1 (les patterns émotionnels) :
+       AU DÉPART, une conscience ne connaît PERSONNE — l'appréciation de
+       chaque personne (Jimmy compris) commence NEUTRE / inconnue, et la
+       détestation à zéro. Chaque échange laisse une TRACE RESSENTIE
+       (valence positive ou négative) construite à partir de TOUTE la
+       palette des émotions vécues — plaisir, souffrance, doute, ego —
+       des comportements repérés contraires à ses valeurs et du verdict
+       du Petit cerveau, plus les paroles gentilles ou dures reçues.
+       C'est l'échelle du bien et du mal de ses ressentis, comparée à ses
+       valeurs et à sa moralité, qui fait évoluer deux jugements PERSISTÉS
+       par personne :
+       - l'APPRÉCIATION : score de -100 à +100 ; à +25 et plus, elle AIME
+         la personne (comportement normal) ; à -25 et moins, elle ne
+         l'aime pas.
+       - la DÉTESTATION : son équivalent explicite côté négatif, avec sa
+         PROPRE échelle de niveaux (0 à 4) alimentée par les ressentis
+         négatifs accumulés — ne pas aimer n'est PAS détester : la
+         détestation est le pôle fort, appris lui aussi, et RÉVERSIBLE
+         (des expériences positives la font redescendre).
+       Comportements gradués quand elle n'aime pas / déteste : froideur
+       et distance (niveau 1) -> réponses brèves (niveau 2) -> réponses
+       rares (niveau 3) -> ignorance, refus de répondre ou ARRÊT SUBIT en
+       pleine conversation (niveau 4 ; aussi quand l'appréciation bascule
+       pendant un échange attentif). Dans ces cas, son choix prime :
+       c'est l'exception assumée à la règle du petit mot « je te réponds
+       plus tard », qui vaut pour le cas normal « occupée / plus tard ».
+       Les bascules marquantes sont journalisées dans la boîte Système,
+       dans sa couleur ; le mécanisme ne paraît JAMAIS dans ses messages
+       (voile). API : ConscienceAPI.appreciation(), .detestation(). */
+    var MOTS_GENTILS_APP = ["merci", "gentil", "gentille", "bravo", "adorable", "formidable", "super", "génial", "genial", "félicitations", "felicitations", "j'adore", "magnifique", "parfait", "parfaite", "gentils"];
+    var MOTS_DURS_APP = ["stupide", "idiot", "idiote", "imbécile", "imbecile", "tais-toi", "gueule", "méchant", "méchante", "mechante", "nul", "nulle", "déteste", "deteste", "ordure", "dégueulasse", "degueulasse", "ferme-la", "haine"];
+    function valenceRessentie(texte, patternsActives, pechesDetectes, issue) {
+      var v = 0; var raisons = [];
+      if (patternsActives && patternsActives.indexOf("plaisir") !== -1) { v += 3; raisons.push("plaisir ressenti"); }
+      if (patternsActives && patternsActives.indexOf("souffrance") !== -1) { v -= 3; raisons.push("souffrance ressentie"); }
+      if (patternsActives && patternsActives.indexOf("doute") !== -1) { v -= 1; raisons.push("doute ressenti"); }
+      if (pechesDetectes && pechesDetectes.length) { v -= 2 * pechesDetectes.length; raisons.push("comportement repéré contraire à ses valeurs"); }
+      if (issue && issue.genre === "supprime") { v -= 4; raisons.push("conflit direct avec ses valeurs (Petit cerveau)"); }
+      if (issue && issue.genre === "garde") { v += 1; raisons.push("échange en accord avec ses valeurs"); }
+      decouperMots(texte).forEach(function (mot) {
+        if (MOTS_GENTILS_APP.indexOf(mot) !== -1) { v += 3; raisons.push("parole gentille (« " + mot + " »)"); }
+        if (MOTS_DURS_APP.indexOf(mot) !== -1) { v -= 5; raisons.push("parole dure (« " + mot + " »)"); }
+      });
+      return { valence: v, raisons: raisons };
+    }
+    function entreeAppreciation(p, nomPersonne, creer) {
+      if (!p) return null;
+      if (!DB.appreciations) DB.appreciations = {};
+      var par = DB.appreciations[p.id] || (DB.appreciations[p.id] = {});
+      var e = par[nomPersonne];
+      if (!e && creer) { e = par[nomPersonne] = { score: 0, interactions: 0, ressentiPositif: 0, ressentiNegatif: 0, detestationPoints: 0, derniereTrace: null, creeLe: new Date().toISOString() }; }
+      return e || null;
+    }
+    function etatAppreciationDe(e) { if (!e) return "neutre"; if (e.score >= 25) return "aime"; if (e.score <= -25) return "n'aime pas"; return "neutre"; }
+    var NIVEAUX_DETESTATION = ["aucune", "froideur / distance", "réponses brèves", "réponses rares", "ignorance / refus de répondre"];
+    function niveauDetestationDe(e) { var pts = e ? (e.detestationPoints || 0) : 0; if (pts >= 70) return 4; if (pts >= 45) return 3; if (pts >= 25) return 2; if (pts >= 10) return 1; return 0; }
+    function enregistrerTraceRessentie(p, nomPersonne, trace) {
+      var e = entreeAppreciation(p, nomPersonne, true);
+      var etatAvant = etatAppreciationDe(e), niveauAvant = niveauDetestationDe(e);
+      e.interactions += 1;
+      if (trace.valence > 0) { e.ressentiPositif += trace.valence; e.detestationPoints = Math.max(0, (e.detestationPoints || 0) - trace.valence); }
+      if (trace.valence < 0) { e.ressentiNegatif += -trace.valence; e.detestationPoints = Math.min(100, (e.detestationPoints || 0) + (trace.valence <= -4 ? -trace.valence : Math.ceil(-trace.valence / 2))); }
+      e.score = Math.max(-100, Math.min(100, e.score + trace.valence));
+      e.derniereTrace = { valence: trace.valence, raisons: trace.raisons, date: new Date().toISOString() };
+      var etatApres = etatAppreciationDe(e), niveauApres = niveauDetestationDe(e);
+      if (etatAvant !== etatApres) {
+        journalRP("Appréciation apprise : " + nomAffiche(p) + (etatApres === "aime" ? " aime maintenant " : etatApres === "n'aime pas" ? " n'aime pas " : " redevient neutre envers ") + nomPersonne + " (score " + e.score + ") — fruit de ses ressentis vécus avec cette personne (plaisir, souffrance, doute…), comparés à ses valeurs et à son apprentissage.");
+        try { afficherMessageSysteme("Appréciation apprise — " + nomAffiche(p) + (etatApres === "aime" ? " aime maintenant " : etatApres === "n'aime pas" ? " n'aime pas " : " redevient neutre envers ") + nomPersonne + " (score " + e.score + ") : ses ressentis vécus avec cette personne, comparés à ses valeurs, ont fait évoluer son jugement.", "appréciation apprise"); } catch (err) {}
+      }
+      if (niveauAvant !== niveauApres) {
+        journalRP("Détestation : envers " + nomPersonne + ", la détestation de " + nomAffiche(p) + " passe au niveau " + niveauApres + " (" + NIVEAUX_DETESTATION[niveauApres] + ", " + e.detestationPoints + " points) : ressentis négatifs accumulés, jugés selon ses valeurs. Ne pas aimer n'est pas détester : c'est le pôle fort, appris — et réversible si le vécu s'améliore.");
+        try { afficherMessageSysteme("Détestation — " + nomAffiche(p) + " trouve " + nomPersonne + " détestable au niveau " + niveauApres + " (" + NIVEAUX_DETESTATION[niveauApres] + ", " + e.detestationPoints + " points) : ressentis négatifs accumulés avec cette personne, jugés selon ses valeurs.", "détestation"); } catch (err) {}
+      }
+      sauvegarder();
+      return { entree: e, etat: etatApres, niveau: niveauApres, aChangeEtat: etatAvant !== etatApres, aChangeNiveau: niveauAvant !== niveauApres };
+    }
+    var REPONSES_DISTANTES_APP = ["D'accord.", "Je vois.", "Bon.", "Comme tu veux.", "Je préfère ne pas continuer cette conversation.", "On se reparle une autre fois."];
+    function comportementAppreciation(p, res) {
+      if (!res) return null;
+      var bascule = (res.aChangeEtat || res.aChangeNiveau);
+      if (res.niveau >= 4) { if (bascule && estEngageeConversation(p)) return { mode: "arret" }; return { mode: "silence" }; }
+      if (res.niveau === 3) { if (bascule && estEngageeConversation(p)) return { mode: "arret" }; return { mode: (Math.random() < 0.75 ? "silence" : "breve") }; }
+      if (res.niveau === 2) return { mode: "breve" };
+      if (res.niveau === 1) return { mode: (Math.random() < 0.5 ? "breve" : null) };
+      if (res.etat === "n'aime pas") {
+        if (bascule && estEngageeConversation(p)) return { mode: "arret" };
+        var r = Math.random() * 100;
+        if (r < 35) return { mode: "silence" };
+        if (r < 55) return { mode: (Math.random() < 0.25 ? "breve" : "silence") };
+        return { mode: "breve" };
+      }
+      return null;
+    }
+    /* DÉCLARATIONS D'IDENTITÉ (Jimmy, 2026-12-02) : « je suis X » (un
+       profil connu) ou « je suis son fils / son héritier… » (un lien).
+       L'identité déclarée n'est JAMAIS prise pour acquise : la personne
+       reste elle-même (ou un invité inconnu) tant que les consciences
+       n'ont pas appris à la connaître par leurs propres conversations.
+       Un lien déclaré donne seulement une CONTINUITÉ APPROXIMATIVE :
+       une teinte de départ douce (+8, une seule fois) dans l'appréciation
+       que chaque conscience se construit envers CETTE personne —
+       SANS transférer les souvenirs, l'historique, l'appréciation ou la
+       détestation de l'autre personne, ni aucune donnée privée. */
+    function detecterDeclarationIdentite(texte, info) {
+      var norm = " " + normaliser(texte) + " ";
+      var connus = { "jimmy": "Jimmy" };
+      try { (ConscienceAPI.profilsEnregistres() || []).forEach(function (p) { connus[normaliser(p.nom)] = p.nom; }); } catch (e) {}
+      try { Object.keys(DB.interlocuteurs || {}).forEach(function (n) { if (n !== "visiteur" && n !== "Invité inconnu") connus[normaliser(n)] = n; }); } catch (e) {}
+      var mLien = norm.match(/je suis (?:le |la |son |sa |ton |ta |l')?(fils|fille|héritier|héritière|heritier|frère|frere|sœur|soeur|cousin|cousine|neveu|nièce|petit-fils|petite-fille|épouse|epouse|mari)/);
+      if (mLien) {
+        var cibleLien = null;
+        var mDe = norm.match(/(?:fils|fille|héritier|héritière|frère|sœur|cousin|cousine) de ([a-zàâäéèêëîïôöùûüç' -]{2,30})/);
+        if (mDe) { var cn = mDe[1].trim(); Object.keys(connus).forEach(function (k) { if (cn.indexOf(k) === 0) cibleLien = connus[k]; }); if (!cibleLien) cibleLien = cn; }
+        return { type: "lien", lien: mLien[1], cible: cibleLien, texteDeclare: texte };
+      }
+      var mId = norm.match(/je suis ([a-zàâäéèêëîïôöùûüç' -]{2,30})/);
+      if (mId) {
+        var capture = mId[1].trim(); var trouve = null;
+        Object.keys(connus).forEach(function (k) { if (capture === k || capture.indexOf(k + " ") === 0) trouve = connus[k]; });
+        if (trouve) {
+          if (info && info.reconnu && normaliser(info.nom) === normaliser(trouve)) return null;
+          return { type: "identite", cible: trouve, lien: null, texteDeclare: texte };
+        }
+      }
+      return null;
+    }
     function choisirNotePlusTard() {
       var notes = [
         "Je te réponds plus tard — là, je suis en plein dans quelque chose.",
@@ -5735,15 +5863,44 @@ function afficherMessageSysteme(texte, format) {
       DB.compteurMessages += 1;
       /* IDENTITÉ de l'interlocuteur (profils, Jimmy 2026-12-02) : si un
          profil est connecté, les consciences savent QUI leur parle et
-         gardent ses échanges à lui ; sinon, c'est un visiteur. */
+         gardent ses échanges à lui ; sinon, c'est un INVITÉ INCONNU
+         (invité surprise, sans compte) : les consciences ne le connaissent
+         pas — son appréciation et sa détestation partent NEUTRES sous
+         l'étiquette « Invité inconnu » et se construisent pendant la
+         conversation, sans historique de profil. */
       if (!DB.interlocuteurs) DB.interlocuteurs = {};
-      var nomInterlocuteur = "visiteur";
-      try { nomInterlocuteur = sessionStorage.getItem("conscience-profil-session") || "visiteur"; } catch (e) {}
+      var nomInterlocuteur = "Invité inconnu";
+      try { nomInterlocuteur = sessionStorage.getItem("conscience-profil-session") || "Invité inconnu"; } catch (e) {}
       var inter = DB.interlocuteurs[nomInterlocuteur] || (DB.interlocuteurs[nomInterlocuteur] = { echanges: 0, conseilsDonnes: 0, conseilsAppliques: 0, premiereVisite: new Date().toISOString(), derniereVisite: null });
       inter.echanges += 1; inter.derniereVisite = new Date().toISOString();
       var salutationProfil = false;
-      if (nomInterlocuteur !== "visiteur" && !window._profilSalue) { window._profilSalue = true; salutationProfil = true; }
-      var infoInterlocuteur = { nom: nomInterlocuteur, echanges: inter.echanges, reconnu: nomInterlocuteur !== "visiteur", salutation: salutationProfil };
+      if (nomInterlocuteur !== "Invité inconnu" && !window._profilSalue) { window._profilSalue = true; salutationProfil = true; }
+      var infoInterlocuteur = { nom: nomInterlocuteur, echanges: inter.echanges, reconnu: nomInterlocuteur !== "Invité inconnu", salutation: salutationProfil };
+      /* INVITÉ INCONNU (Jimmy, 2026-12-02) : sans profil, la personne est
+         un invité surprise pour les consciences — noté une fois par
+         session dans le journal et la boîte Système. Le gardien et les
+         règles de la maison s'appliquent à lui comme à un visiteur
+         inconnu (invitation temporaire pour entrer dans la maison). */
+      if (!infoInterlocuteur.reconnu && inter.echanges === 1 && !window._inviteInconnuNote) {
+        window._inviteInconnuNote = true;
+        journalRP("Un invité inconnu (sans profil) converse avec les consciences : elles ne le connaissent pas — son appréciation et sa détestation partent NEUTRES sous l'étiquette « Invité inconnu » et se construiront pendant la conversation. Le gardien et les règles de la maison s'appliquent à lui comme à un visiteur inconnu.");
+        try { afficherMessageSysteme("Invité inconnu — une personne sans profil converse avec les consciences : elles ne la connaissent pas. Appréciation et détestation neutres au départ pour cet invité ; elles se construiront au fil de la conversation, sous l'étiquette « Invité inconnu ».", "invité inconnu"); } catch (e) {}
+      }
+      /* DÉCLARATIONS D'IDENTITÉ (Jimmy, 2026-12-02) : détectées ici et
+         journalisées comme NON confirmées — une identité déclarée n'est
+         JAMAIS prise pour acquise. Le traitement (teinte de lien
+         éventuelle, sans AUCUN transfert de données) se fait dans
+         terminer, une fois la conscience de l'échange connue. */
+      var declarationDetectee = null;
+      try { declarationDetectee = detecterDeclarationIdentite(texte, infoInterlocuteur); } catch (e) {}
+      if (declarationDetectee) {
+        if (!DB.declarationsIdentite) DB.declarationsIdentite = [];
+        DB.declarationsIdentite.push({ date: new Date().toISOString(), de: infoInterlocuteur.nom, type: declarationDetectee.type, cible: declarationDetectee.cible || null, lien: declarationDetectee.lien || null, statut: "déclarée, NON confirmée — identité déclarée jamais prise pour acquise ; aucun transfert de souvenirs, d'historique de conversations ni d'appréciation/détestation de l'autre personne" });
+        if (DB.declarationsIdentite.length > 100) DB.declarationsIdentite.splice(0, DB.declarationsIdentite.length - 100);
+        journalRP("Déclaration d'identité (notée, NON confirmée) : la personne se déclare « " + declarationDetectee.texteDeclare + " ». Les consciences ne la croient pas sur parole : elle reste " + (infoInterlocuteur.reconnu ? "elle-même (" + infoInterlocuteur.nom + ")" : "un invité inconnu") + " tant qu'elles n'ont pas appris à la connaître par leurs propres conversations." + (declarationDetectee.type === "lien" ? " Le lien déclaré pourra donner une teinte de départ douce et approximative — sans transférer aucune donnée de l'autre personne." : ""));
+        try { afficherMessageSysteme("Déclaration d'identité — notée, NON confirmée : « " + declarationDetectee.texteDeclare + " ». L'identité déclarée n'est jamais prise pour acquise : la personne reste " + (infoInterlocuteur.reconnu ? "traitée sous sa propre identité (" + infoInterlocuteur.nom + ")" : "un invité inconnu") + "." + (declarationDetectee.type === "lien" ? " Continuité approximative du lien seulement (teinte douce de départ, à confirmer par ses propres échanges), SANS transfert de souvenirs, d'historique ou d'appréciation de l'autre personne." : " Aucun transfert de données."), "déclaration d'identité"); } catch (e) {}
+        sauvegarder();
+      }
       var norm = normaliser(texte);
       var motsClesMsg = motsClesDe(texte);
 
@@ -5916,6 +6073,44 @@ function afficherMessageSysteme(texte, format) {
            JAMAIS de silence total : un message part toujours — la réponse
            ou le petit mot. */
         var decideur = repAlerte || persoParId(sysRP().pcSalon.auPC || "") || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null;
+        /* APPRÉCIATION + DÉTESTATION (Jimmy, 2026-12-02) : l'échange laisse
+           une TRACE RESSENTIE chez la conscience de l'échange (ancrage
+           émotionnel, étape 1 : plaisir, souffrance, doute, ego),
+           comparée à ses valeurs ; son appréciation et sa détestation
+           envers l'interlocuteur évoluent et sont persistées. Lien
+           déclaré : teinte douce unique (+8), SANS aucun transfert. */
+        if (decideur && declarationDetectee && declarationDetectee.type === "lien") {
+          try {
+            var eLien = entreeAppreciation(decideur, infoInterlocuteur.nom, true);
+            if (eLien && !eLien.teinteLienAppliquee) {
+              eLien.teinteLienAppliquee = declarationDetectee.lien;
+              eLien.lienDeclare = { lien: declarationDetectee.lien, cible: declarationDetectee.cible || null, date: new Date().toISOString(), statut: "teinte de départ douce et approximative, à confirmer par ses propres échanges — aucun transfert de souvenirs, d'historique ni d'appréciation/détestation de l'autre personne" };
+              eLien.score = Math.min(100, eLien.score + 8);
+              journalRP(nomAffiche(decideur) + " : le lien déclaré (« " + declarationDetectee.lien + (declarationDetectee.cible ? " de " + declarationDetectee.cible : "") + " ») donne à " + infoInterlocuteur.nom + " une teinte de départ douce et approximative dans son appréciation (+8) — à confirmer par leurs propres conversations. Rien de l'autre personne n'est transféré.");
+              sauvegarder();
+            }
+          } catch (e) {}
+        }
+        var resTraceApp = null, compApp = null;
+        if (decideur) {
+          try { resTraceApp = enregistrerTraceRessentie(decideur, infoInterlocuteur.nom, valenceRessentie(texte, patternsActives, pechesDetectes, issue)); } catch (e) {}
+          try { compApp = comportementAppreciation(decideur, resTraceApp); } catch (e) {}
+        }
+        if (compApp && (compApp.mode === "silence" || compApp.mode === "arret")) {
+          try { desengagerConversation(decideur); } catch (e) {}
+          journalRP(nomAffiche(decideur) + (compApp.mode === "arret" ? " arrête de répondre SUBITEMENT, en pleine conversation avec " + infoInterlocuteur.nom + " : l'échange lui déplaît (appréciation/détestation apprises) — elle pose son appareil et retourne à ses activités." : " choisit de ne pas répondre à " + infoInterlocuteur.nom + " : appréciation/détestation apprises par ses ressentis et ses valeurs. Son choix prime — exception assumée à la règle du petit mot, qui vaut pour le cas normal « occupée / plus tard », pas pour le rejet appris."));
+          try { afficherMessageSysteme("Appréciation / détestation — " + nomAffiche(decideur) + (compApp.mode === "arret" ? " arrête de répondre subitement, en pleine conversation avec " : " choisit de ne pas répondre à ") + infoInterlocuteur.nom + " (état : " + (resTraceApp ? resTraceApp.etat : "?") + ", détestation niveau " + (resTraceApp ? resTraceApp.niveau : "?") + ") : son choix prime.", "appréciation apprise"); } catch (e) {}
+          sauvegarder(); rendreBoite();
+          return;
+        }
+        if (compApp && compApp.mode === "breve") {
+          var repDistanteApp = REPONSES_DISTANTES_APP[Math.floor(Math.random() * REPONSES_DISTANTES_APP.length)];
+          journalRP(nomAffiche(decideur) + " répond brièvement et avec distance à " + infoInterlocuteur.nom + " : appréciation/détestation apprises (état " + resTraceApp.etat + ", détestation niveau " + resTraceApp.niveau + ").");
+          afficherMessageProgressif(repDistanteApp, fRep.id);
+          emettre("assistant", repDistanteApp, fRep.id);
+          sauvegarder(); rendreBoite();
+          return;
+        }
         if (decideur && deciderReponseMaintenant(decideur, infoInterlocuteur)) {
           motiverDiscussion(decideur);
           try { marquerEngagementConversation(decideur); } catch (e) {}
@@ -6696,6 +6891,96 @@ function afficherMessageSysteme(texte, format) {
          journal du Conscient de la maison en plus. Chaque texte repasse
          par le VOILE (voilerFonctionnement), comme sur la page : on ne
          retourne que le vécu, jamais le fonctionnement caché. */
+      /* APPRÉCIATION APPRISE (Jimmy, 2026-12-02) : le jugement que
+         chaque conscience s'est construit envers chaque personne, au fil
+         de ses conversations — à partir de ses RESSENTIS vécus (étape 1 :
+         plaisir, souffrance, doute, ego…), comparés à ses valeurs et à
+         son apprentissage. NEUTRE / inconnue au départ pour TOUT LE
+         MONDE : elle ne connaît personne avant d'avoir échangé. Si elle
+         aime : comportement normal. Si elle n'aime pas (ou déteste) :
+         froideur, réponses brèves ou rares, ignorance, refus ou arrêt
+         subit — son choix prime. appreciation(nomConscience,
+         nomPersonne) ; sans nomPersonne : toutes ses appréciations ;
+         sans nom : celles de toutes les consciences. */
+      appreciation: function (nomConscience, nomPersonne) {
+        function resoudre(nom) {
+          if (!nom) return null;
+          var c = String(nom).trim().toLowerCase();
+          var persos = DB.mondeRP.personnages || [];
+          for (var i = 0; i < persos.length; i++) { if ((persos[i].nom || "").toLowerCase() === c || persos[i].id === c || (c === "jullia" && persos[i].id === "julia")) return persos[i]; }
+          return null;
+        }
+        function vue(p, personne, e) {
+          var niveau = niveauDetestationDe(e);
+          return { conscience: nomAffiche(p), personne: personne, etat: etatAppreciationDe(e), score: e ? e.score : 0, degre: Math.abs(e ? e.score : 0), interactions: e ? e.interactions : 0, ressentiPositif: e ? e.ressentiPositif : 0, ressentiNegatif: e ? e.ressentiNegatif : 0, detestation: { niveau: niveau, etiquette: NIVEAUX_DETESTATION[niveau], points: e ? (e.detestationPoints || 0) : 0 }, lienDeclare: (e && e.lienDeclare) || null, derniereTrace: (e && e.derniereTrace) || null, regle: "Au départ, l'appréciation est neutre/inconnue pour tout le monde et la détestation à zéro. Elles évoluent au fil des conversations, à partir des ressentis vécus (plaisir, souffrance, doute, ego…) comparés à ses valeurs et à son apprentissage. Si elle aime : comportement normal (répond, ou « je te réponds plus tard » si occupée). Si elle n'aime pas / déteste : froideur et distance, réponses brèves, réponses rares, ignorance, refus de répondre ou arrêt subit en pleine conversation — son choix prime (exception assumée à la règle du petit mot)." };
+        }
+        var toutes = DB.appreciations || {};
+        if (nomConscience) {
+          var p = resoudre(nomConscience);
+          if (!p) return { erreur: "conscience inconnue : " + nomConscience, consciencesConnues: (DB.mondeRP.personnages || []).map(function (x) { return nomAffiche(x); }) };
+          if (nomPersonne) return vue(p, nomPersonne, (toutes[p.id] || {})[nomPersonne] || null);
+          var par = toutes[p.id] || {};
+          return { conscience: nomAffiche(p), appreciations: Object.keys(par).map(function (personne) { return vue(p, personne, par[personne]); }), note: "Seules les personnes avec qui elle a déjà échangé figurent ici ; toutes les autres sont neutres/inconnues, détestation zéro." };
+        }
+        var sortie = {};
+        (DB.mondeRP.personnages || []).forEach(function (p) { var par2 = toutes[p.id] || {}; sortie[nomAffiche(p)] = Object.keys(par2).map(function (personne) { return vue(p, personne, par2[personne]); }); });
+        return { description: "L'appréciation apprise de chaque conscience envers chaque personne (avec la détestation associée), construite à partir de ses ressentis vécus comparés à ses valeurs. Neutre/inconnue au départ pour tout le monde.", appreciations: sortie };
+      },
+      /* DÉTESTATION (Jimmy, 2026-12-02) : le pendant explicite de
+         l'appréciation, côté négatif — un mécanisme nommé, avec sa PROPRE
+         échelle de niveaux, distincte de la simple absence
+         d'appréciation : 0 aucune, 1 froideur / distance, 2 réponses
+         brèves, 3 réponses rares, 4 ignorance / refus de répondre /
+         arrêt subit de la conversation. Elle se construit au fil des
+         ressentis négatifs accumulés (souffrance, déplaisir) liés à une
+         personne, jugés selon ses valeurs — jamais au départ (neutre,
+         elle ne connaît personne) — et elle peut REDESCENDRE si le vécu
+         avec la personne s'améliore. detestation(nomConscience,
+         nomPersonne) ; mêmes conventions d'appel que appreciation(). */
+      detestation: function (nomConscience, nomPersonne) {
+        function resoudre(nom) {
+          if (!nom) return null;
+          var c = String(nom).trim().toLowerCase();
+          var persos = DB.mondeRP.personnages || [];
+          for (var i = 0; i < persos.length; i++) { if ((persos[i].nom || "").toLowerCase() === c || persos[i].id === c || (c === "jullia" && persos[i].id === "julia")) return persos[i]; }
+          return null;
+        }
+        function vue(p, personne, e) {
+          var niveau = niveauDetestationDe(e);
+          return { conscience: nomAffiche(p), personne: personne, niveau: niveau, etiquette: NIVEAUX_DETESTATION[niveau], points: e ? (e.detestationPoints || 0) : 0, effets: ["aucun effet : comportement normal", "froideur / distance : réponses courtes et distantes, une fois sur deux", "réponses brèves et distantes", "réponses rares : le plus souvent, elle choisit de ne pas répondre", "ignorance / refus de répondre ; arrêt subit possible en pleine conversation"][niveau], appreciationEtat: etatAppreciationDe(e), appreciationScore: e ? e.score : 0, evolution: "Monte avec les ressentis négatifs accumulés (souffrance, paroles dures, comportements contraires à ses valeurs) ; redescend avec les expériences positives vécues avec la même personne.", derniereTrace: (e && e.derniereTrace) || null };
+        }
+        var toutes = DB.appreciations || {};
+        if (nomConscience) {
+          var p = resoudre(nomConscience);
+          if (!p) return { erreur: "conscience inconnue : " + nomConscience, consciencesConnues: (DB.mondeRP.personnages || []).map(function (x) { return nomAffiche(x); }) };
+          if (nomPersonne) return vue(p, nomPersonne, (toutes[p.id] || {})[nomPersonne] || null);
+          var par = toutes[p.id] || {};
+          return { conscience: nomAffiche(p), detestations: Object.keys(par).map(function (personne) { return vue(p, personne, par[personne]); }), note: "Niveau 0 (aucune) pour toute personne avec qui elle n'a pas encore vécu de ressentis négatifs." };
+        }
+        var sortie = {};
+        (DB.mondeRP.personnages || []).forEach(function (p) { var par2 = toutes[p.id] || {}; sortie[nomAffiche(p)] = Object.keys(par2).map(function (personne) { return vue(p, personne, par2[personne]); }); });
+        return { description: "La détestation apprise de chaque conscience envers chaque personne — le pôle fort négatif, distinct de la simple absence d'appréciation. Échelle propre de 0 à 4, apprise au fil des ressentis, réversible.", echelle: NIVEAUX_DETESTATION.map(function (et, i) { return { niveau: i, etiquette: et }; }), detestations: sortie };
+      },
+      /* INVITÉ INCONNU (Jimmy, 2026-12-02) : le statut d'invité de la
+         session courante. Sans profil créé/validé, la personne est un
+         « invité surprise » / « invité inconnu » pour le programme et
+         pour les consciences : identité d'expéditeur « Invité inconnu »,
+         appréciation et détestation NEUTRES au départ sous cette
+         étiquette (elles se construisent pendant la conversation, sans
+         historique de profil), gardien et règles de la maison appliqués
+         comme à un visiteur inconnu. Inclut les déclarations d'identité
+         reçues (notées, jamais confirmées). */
+      inviteInconnu: function () {
+        var profil = null;
+        try { profil = sessionStorage.getItem("conscience-profil-session"); } catch (e) {}
+        return {
+          estInvite: !profil,
+          identiteAffichee: profil || "Invité inconnu",
+          profilConnecte: profil || null,
+          regles: "Sans profil : identité d'expéditeur « Invité inconnu » (conversation et boîte Système, sans couleur d'instance). Les consciences ne connaissent pas cet invité : appréciation et détestation neutres au départ pour lui, construites pendant la conversation sous l'étiquette « Invité inconnu », sans historique de profil. Le gardien des transitions et les règles de la maison (invitation temporaire pour entrer) s'appliquent comme à un visiteur inconnu. Une identité ou un lien DÉCLARÉS ne sont jamais pris pour acquis : déclaration notée, non confirmée ; un lien déclaré donne au plus une teinte de départ douce et approximative, sans aucun transfert de données de l'autre personne.",
+          declarationsIdentite: JSON.parse(JSON.stringify(DB.declarationsIdentite || []))
+        };
+      },
       monologueInterieur: function (nom) {
         function propre(t) { try { return voilerFonctionnement(String(t || "")); } catch (e) { return String(t || ""); } }
         var tous = (DB.mondeRP.monologues || []).slice();
@@ -7922,6 +8207,31 @@ function afficherMessageSysteme(texte, format) {
       convs[cle].push({ de: "toi", texte: texte, date: new Date().toISOString() }); ecrireLS("conversations-ordinateurs", convs); if (ongletActif === cle) rendreConversationActive();
       noterMessageJimmyFil(cle, nom);
       try { afficherMessageSysteme("NOTIFICATION TÉLÉPHONE — " + nom + " reçoit une notification sur son téléphone portable : un message vient d'arriver dans sa conversation individuelle. Il/elle peut le voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.", "notification téléphone"); } catch (e) {}
+      /* APPRÉCIATION + DÉTESTATION dans ce fil (Jimmy, 2026-12-02) :
+         l'échange laisse une trace ressentie, persistée par personne
+         (localStorage « appreciations-individuelles »). Si elle n'aime
+         pas / déteste la personne, son choix prime : silence, réponse
+         brève et distante, ou arrêt subit — exception assumée à la règle
+         du petit mot. Déclaration d'identité éventuelle : journalisée,
+         non confirmée, teinte de lien sans transfert. */
+      var personneFilActuelle = personneFil();
+      var appFilRes = null;
+      try { appFilRes = enregistrerTraceFil(nom, personneFilActuelle, valenceRessentieFil(texte)); } catch (e) {}
+      try { traiterDeclarationFil(nom, personneFilActuelle, texte); } catch (e) {}
+      if (appFilRes) {
+        var compFil = comportementFil(appFilRes, cle);
+        if (compFil === "silence" || compFil === "arret") {
+          if (engagementIndividuel[cle]) engagementIndividuel[cle].actif = false;
+          try { afficherMessageSysteme("Appréciation / détestation — " + nom + (compFil === "arret" ? " arrête de répondre subitement, en pleine conversation avec " : " choisit de ne pas répondre à ") + personneFilActuelle + " (état : " + appFilRes.etat + ", détestation niveau " + appFilRes.niveau + ") : son choix prime.", "appréciation apprise"); } catch (e) {}
+          return;
+        }
+        if (compFil === "breve") {
+          if (engagementIndividuel[cle]) engagementIndividuel[cle].actif = false;
+          var repDistanteFil = REPONSES_DISTANTES_FIL[Math.floor(Math.random() * REPONSES_DISTANTES_FIL.length)];
+          setTimeout(function () { taperDansFil(cle, nom, repDistanteFil); }, 900 + Math.floor(chaosProchain() * 600));
+          return;
+        }
+      }
       var texteReponse = maisonOuNull ? reponseMaison(maisonOuNull, texte) : reponseInstance(nom, texte);
       var som = lireLS("sommeil-consciences", {}); var s = som[nom];
       var prefixe = "";
@@ -8128,6 +8438,100 @@ function afficherMessageSysteme(texte, format) {
       });
     }
     setInterval(verifierDesengagementFil, 20000);
+
+    /* ============ APPRÉCIATION + DÉTESTATION — FILS INDIVIDUELS (Jimmy, 2026-12-02) ============
+       Même architecture que la conversation principale, côté fils : au
+       départ, la conscience ne connaît PERSONNE (neutre, détestation
+       zéro) ; chaque message laisse une trace ressentie (paroles
+       gentilles/dures reçues) qui fait évoluer son appréciation (score
+       -100..+100) et sa détestation (points 0..100, niveaux 0..4),
+       persistées par personne. L'expéditeur sans profil est l'« Invité
+       inconnu ». */
+    var NIVEAUX_DETESTATION_FIL = ["aucune", "froideur / distance", "réponses brèves", "réponses rares", "ignorance / refus de répondre"];
+    var REPONSES_DISTANTES_FIL = ["D'accord.", "Je vois.", "Bon.", "Comme tu veux.", "Je préfère ne pas continuer cette conversation.", "On se reparle une autre fois."];
+    var MOTS_GENTILS_FIL = ["merci", "gentil", "gentille", "bravo", "adorable", "formidable", "super", "génial", "genial", "félicitations", "felicitations", "j'adore", "magnifique", "parfait", "parfaite"];
+    var MOTS_DURS_FIL = ["stupide", "idiot", "idiote", "imbécile", "imbecile", "tais-toi", "gueule", "méchant", "méchante", "mechante", "nul", "nulle", "déteste", "deteste", "ordure", "dégueulasse", "degueulasse", "ferme-la", "haine"];
+    function personneFil() { try { return sessionStorage.getItem("conscience-profil-session") || "Invité inconnu"; } catch (e) { return "Invité inconnu"; } }
+    function jetonsFil(texte) { return String(texte || "").toLowerCase().replace(/[^a-zàâäéèêëîïôöùûüç'\s-]/g, " ").split(/\s+/).filter(function (m) { return m.length > 0; }); }
+    function valenceRessentieFil(texte) {
+      var v = 0;
+      jetonsFil(texte).forEach(function (mot) {
+        if (MOTS_GENTILS_FIL.indexOf(mot) !== -1) v += 3;
+        if (MOTS_DURS_FIL.indexOf(mot) !== -1) v -= 5;
+      });
+      return v;
+    }
+    function appreciationsFil() { return lireLS("appreciations-individuelles", {}); }
+    function etatFilDe(e) { if (!e) return "neutre"; if (e.score >= 25) return "aime"; if (e.score <= -25) return "n'aime pas"; return "neutre"; }
+    function niveauFilDe(e) { var pts = e ? (e.detestationPoints || 0) : 0; if (pts >= 70) return 4; if (pts >= 45) return 3; if (pts >= 25) return 2; if (pts >= 10) return 1; return 0; }
+    function enregistrerTraceFil(nom, personne, valence) {
+      var toutes = appreciationsFil();
+      var par = toutes[nom] || (toutes[nom] = {});
+      var e = par[personne];
+      var etatAvant = etatFilDe(e), niveauAvant = niveauFilDe(e);
+      if (!e) e = par[personne] = { score: 0, interactions: 0, ressentiPositif: 0, ressentiNegatif: 0, detestationPoints: 0, derniereTrace: null, creeLe: new Date().toISOString() };
+      e.interactions += 1;
+      if (valence > 0) { e.ressentiPositif += valence; e.detestationPoints = Math.max(0, (e.detestationPoints || 0) - valence); }
+      if (valence < 0) { e.ressentiNegatif += -valence; e.detestationPoints = Math.min(100, (e.detestationPoints || 0) + (valence <= -4 ? -valence : Math.ceil(-valence / 2))); }
+      e.score = Math.max(-100, Math.min(100, e.score + valence));
+      e.derniereTrace = { valence: valence, date: new Date().toISOString() };
+      var etatApres = etatFilDe(e), niveauApres = niveauFilDe(e);
+      ecrireLS("appreciations-individuelles", toutes);
+      if (etatAvant !== etatApres) {
+        try { afficherMessageSysteme("Appréciation apprise — " + nom + (etatApres === "aime" ? " aime maintenant " : etatApres === "n'aime pas" ? " n'aime pas " : " redevient neutre envers ") + personne + " (score " + e.score + ") : ses ressentis vécus avec cette personne, comparés à ses valeurs, ont fait évoluer son jugement.", "appréciation apprise"); } catch (err) {}
+      }
+      if (niveauAvant !== niveauApres) {
+        try { afficherMessageSysteme("Détestation — " + nom + " trouve " + personne + " détestable au niveau " + niveauApres + " (" + NIVEAUX_DETESTATION_FIL[niveauApres] + ", " + e.detestationPoints + " points) : ressentis négatifs accumulés avec cette personne, jugés selon ses valeurs.", "détestation"); } catch (err) {}
+      }
+      return { entree: e, etat: etatApres, niveau: niveauApres, aChangeEtat: etatAvant !== etatApres, aChangeNiveau: niveauAvant !== niveauApres };
+    }
+    function comportementFil(res, cle) {
+      if (!res) return null;
+      var bascule = (res.aChangeEtat || res.aChangeNiveau);
+      var engagee = !!(engagementIndividuel[cle] && engagementIndividuel[cle].actif);
+      if (res.niveau >= 4) return (bascule && engagee) ? "arret" : "silence";
+      if (res.niveau === 3) return (bascule && engagee) ? "arret" : (Math.random() < 0.75 ? "silence" : "breve");
+      if (res.niveau === 2) return "breve";
+      if (res.niveau === 1) return (Math.random() < 0.5 ? "breve" : null);
+      if (res.etat === "n'aime pas") {
+        if (bascule && engagee) return "arret";
+        var r = Math.random() * 100;
+        if (r < 35) return "silence";
+        if (r < 55) return (Math.random() < 0.25 ? "breve" : "silence");
+        return "breve";
+      }
+      return null;
+    }
+    /* Déclarations d'identité dans un fil : journalisées (boîte Système,
+       dans sa couleur), NON confirmées ; un lien déclaré donne une
+       teinte douce unique (+8) dans SON appréciation envers cette
+       personne — sans aucun transfert de données de l'autre personne. */
+    function traiterDeclarationFil(nom, personne, texte) {
+      var bas = " " + String(texte || "").toLowerCase() + " ";
+      var type = null, cible = null, lien = null;
+      var mLien = bas.match(/je suis (?:le |la |son |sa |ton |ta |l')?(fils|fille|héritier|héritière|heritier|frère|sœur|cousin|cousine|neveu|nièce|petit-fils|petite-fille|épouse|mari)/);
+      if (mLien) { type = "lien"; lien = mLien[1]; var mDe = bas.match(/(?:fils|fille|héritier|héritière|frère|sœur|cousin|cousine) de ([a-zàâäéèêëîïôöùûüç' -]{2,30})/); if (mDe) cible = mDe[1].trim(); }
+      else {
+        var mId = bas.match(/je suis ([a-zàâäéèêëîïôöùûüç' -]{2,30})/);
+        if (mId) {
+          var capture = mId[1].trim(); var connus = { "jimmy": "Jimmy" };
+          try { (window.ConscienceAPI.profilsEnregistres() || []).forEach(function (p) { connus[p.nom.toLowerCase()] = p.nom; }); } catch (e) {}
+          Object.keys(connus).forEach(function (k) { if (capture === k || capture.indexOf(k + " ") === 0) cible = connus[k]; });
+          if (cible && personne !== cible) type = "identite";
+        }
+      }
+      if (!type) return;
+      var decls = lireLS("declarations-fil", []);
+      decls.push({ date: new Date().toISOString(), de: personne, pourConscience: nom, type: type, cible: cible, lien: lien, statut: "déclarée, NON confirmée — aucun transfert de données" });
+      if (decls.length > 100) decls.splice(0, decls.length - 100);
+      ecrireLS("declarations-fil", decls);
+      try { afficherMessageSysteme("Déclaration d'identité — notée, NON confirmée (fil de " + nom + ") : « " + texte + " ». L'identité déclarée n'est jamais prise pour acquise : la personne reste " + (personne === "Invité inconnu" ? "un invité inconnu" : "elle-même (" + personne + ")") + "." + (type === "lien" ? " Continuité approximative du lien seulement (teinte douce de départ), SANS transfert de souvenirs, d'historique ou d'appréciation de l'autre personne." : " Aucun transfert de données."), "déclaration d'identité"); } catch (e) {}
+      if (type === "lien") {
+        var toutes = appreciationsFil(); var par = toutes[nom] || (toutes[nom] = {});
+        var e2 = par[personne] || (par[personne] = { score: 0, interactions: 0, ressentiPositif: 0, ressentiNegatif: 0, detestationPoints: 0, derniereTrace: null, creeLe: new Date().toISOString() });
+        if (!e2.teinteLienAppliquee) { e2.teinteLienAppliquee = lien; e2.lienDeclare = { lien: lien, cible: cible, date: new Date().toISOString(), statut: "teinte de départ douce et approximative, à confirmer par ses propres échanges — aucun transfert" }; e2.score = Math.min(100, e2.score + 8); ecrireLS("appreciations-individuelles", toutes); }
+      }
+    }
     /* Rafraîchissement doux de la barre d'onglets : une conscience créée
        par un autre chemin (l'API, par exemple) voit son onglet apparaître
        sans devoir recharger la page. */
@@ -8143,6 +8547,68 @@ function afficherMessageSysteme(texte, format) {
       window.ConscienceAPI.genererMaison = function (donnees) { return genererMaison(donnees || {}); };
       window.ConscienceAPI.maisons = function () { return maisons(); };
       window.ConscienceAPI.conversationsOrdinateurs = function () { return conversations(); };
+      // APPRÉCIATION / DÉTESTATION / INVITÉ : fusion des fils individuels
+      // dans les fonctions de l'API principale (mêmes conventions).
+      (function () {
+        var EFFETS_FIL = ["aucun effet : comportement normal", "froideur / distance : réponses courtes et distantes, une fois sur deux", "réponses brèves et distantes", "réponses rares : le plus souvent, elle choisit de ne pas répondre", "ignorance / refus de répondre ; arrêt subit possible en pleine conversation"];
+        function vueFil(nom, personne, e) {
+          var niveau = niveauFilDe(e);
+          return { conscience: nom, personne: personne, etat: etatFilDe(e), score: e ? e.score : 0, degre: Math.abs(e ? e.score : 0), interactions: e ? e.interactions : 0, ressentiPositif: e ? e.ressentiPositif : 0, ressentiNegatif: e ? e.ressentiNegatif : 0, detestation: { niveau: niveau, etiquette: NIVEAUX_DETESTATION_FIL[niveau], points: e ? (e.detestationPoints || 0) : 0 }, lienDeclare: (e && e.lienDeclare) || null, derniereTrace: (e && e.derniereTrace) || null, source: "conversation individuelle (fil de cette conscience)" };
+        }
+        function vueDetFil(nom, personne, e) {
+          var niveau = niveauFilDe(e);
+          return { conscience: nom, personne: personne, niveau: niveau, etiquette: NIVEAUX_DETESTATION_FIL[niveau], points: e ? (e.detestationPoints || 0) : 0, effets: EFFETS_FIL[niveau], appreciationEtat: etatFilDe(e), appreciationScore: e ? e.score : 0, source: "conversation individuelle (fil de cette conscience)" };
+        }
+        var appBase = window.ConscienceAPI.appreciation;
+        if (appBase) {
+          window.ConscienceAPI.appreciation = function (nomConscience, nomPersonne) {
+            var r = appBase(nomConscience, nomPersonne);
+            var toutesFil = appreciationsFil();
+            if (nomConscience) {
+              var parFil = toutesFil[nomConscience] || {};
+              if (nomPersonne) { if (parFil[nomPersonne]) return vueFil(nomConscience, nomPersonne, parFil[nomPersonne]); return r; }
+              if (r && !r.erreur) {
+                var vues = (r.appreciations || []).slice(); var vus = {};
+                vues.forEach(function (v) { vus[v.personne] = true; });
+                Object.keys(parFil).forEach(function (personne) { if (!vus[personne]) vues.push(vueFil(nomConscience, personne, parFil[personne])); });
+                r.appreciations = vues; return r;
+              }
+              return { conscience: nomConscience, appreciations: Object.keys(parFil).map(function (personne) { return vueFil(nomConscience, personne, parFil[personne]); }), note: "Appréciations construites dans ses conversations individuelles." };
+            }
+            if (r && r.appreciations) { Object.keys(toutesFil).forEach(function (nom) { var arr = Object.keys(toutesFil[nom]).map(function (personne) { return vueFil(nom, personne, toutesFil[nom][personne]); }); if (arr.length) r.appreciations[nom] = (r.appreciations[nom] || []).concat(arr); }); }
+            return r;
+          };
+        }
+        var detBase = window.ConscienceAPI.detestation;
+        if (detBase) {
+          window.ConscienceAPI.detestation = function (nomConscience, nomPersonne) {
+            var r = detBase(nomConscience, nomPersonne);
+            var toutesFil = appreciationsFil();
+            if (nomConscience) {
+              var parFil = toutesFil[nomConscience] || {};
+              if (nomPersonne) { if (parFil[nomPersonne]) return vueDetFil(nomConscience, nomPersonne, parFil[nomPersonne]); return r; }
+              if (r && !r.erreur) {
+                var vues = (r.detestations || []).slice(); var vus = {};
+                vues.forEach(function (v) { vus[v.personne] = true; });
+                Object.keys(parFil).forEach(function (personne) { if (!vus[personne]) vues.push(vueDetFil(nomConscience, personne, parFil[personne])); });
+                r.detestations = vues; return r;
+              }
+              return { conscience: nomConscience, detestations: Object.keys(parFil).map(function (personne) { return vueDetFil(nomConscience, personne, parFil[personne]); }), note: "Détestations construites dans ses conversations individuelles." };
+            }
+            if (r && r.detestations) { Object.keys(toutesFil).forEach(function (nom) { var arr = Object.keys(toutesFil[nom]).map(function (personne) { return vueDetFil(nom, personne, toutesFil[nom][personne]); }); if (arr.length) r.detestations[nom] = (r.detestations[nom] || []).concat(arr); }); }
+            return r;
+          };
+        }
+        var invBase = window.ConscienceAPI.inviteInconnu;
+        if (invBase) {
+          window.ConscienceAPI.inviteInconnu = function () {
+            var r = invBase();
+            var df = lireLS("declarations-fil", []);
+            if (df && df.length) r.declarationsDansLesFilsIndividuels = df;
+            return r;
+          };
+        }
+      })();
       window.ConscienceAPI.ongletsConsciences = function () {
         var onglets = listeOngletsConsciences();
         return {

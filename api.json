@@ -113,6 +113,18 @@
       {
         "nom": "monologueInterieur(nom)",
         "role": "Les monologues intérieurs de la conscience nommée (depuis ses monologues existants), filtrés par le voile comme sur la page — seulement le vécu, jamais le fonctionnement caché. Sans nom : les monologues de toutes les consciences, groupés par conscience, plus le journal du Conscient de la maison."
+      },
+      {
+        "nom": "appreciation(nomConscience, nomPersonne)",
+        "role": "L'appréciation APPRISE de chaque conscience envers chaque personne : NEUTRE/inconnue au départ pour tout le monde (elle ne connaît personne), elle se construit au fil des conversations à partir de ses ressentis vécus (étape 1 : plaisir, souffrance, doute, ego…) comparés à ses valeurs et à son apprentissage. Score -100..+100 : aime (>= +25, comportement normal) ou n'aime pas (<= -25 : distance, réponses brèves/rares, ignorance, refus ou arrêt subit — son choix prime). Inclut la détestation associée et le lien déclaré éventuel (teinte douce, sans transfert). Sans argument : toutes les consciences."
+      },
+      {
+        "nom": "detestation(nomConscience, nomPersonne)",
+        "role": "La DÉTESTATION : le pendant explicite de l'appréciation, côté négatif — mécanisme nommé, avec sa PROPRE échelle de niveaux (0 aucune, 1 froideur/distance, 2 réponses brèves, 3 réponses rares, 4 ignorance/refus de répondre/arrêt subit), distincte de la simple absence d'appréciation. Apprise au fil des ressentis négatifs accumulés (souffrance, déplaisir) jugés selon ses valeurs ; jamais au départ ; réversible si le vécu s'améliore. Mêmes conventions d'appel que appreciation()."
+      },
+      {
+        "nom": "inviteInconnu()",
+        "role": "Le statut d'invité de la session courante : sans profil créé/validé, la personne est un « invité surprise » / « invité inconnu » — identité d'expéditeur « Invité inconnu » (conversation et boîte Système), appréciation et détestation neutres au départ sous cette étiquette (construites pendant la conversation, sans historique de profil), gardien et règles de la maison appliqués comme à un visiteur inconnu. Inclut les déclarations d'identité reçues (notées, jamais confirmées : une identité déclarée n'est pas prise pour acquise ; un lien déclaré donne au plus une teinte douce approximative, sans aucun transfert de données)."
       }
     ],
     "nom": "window.ConscienceAPI"
