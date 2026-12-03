@@ -2333,6 +2333,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
        données ; ConscienceAPI.memoireAPI() donne le résumé complet du
        site : la mémoire de l'API sur le site (partie 2 de log.txt). */
     var JOURNAL_AJOUTS = [
+      { date: "02/12/2026 21:04:39", ajout: "Boîtes d'action de la section « Système — observation en direct » (demandes de Jimmy) : (1) chaque boîte prend maintenant la couleur de sa correspondance sur TOUTE la boîte — fond teinté et bordure complète aux couleurs de l'instance (Jullia rose, Mari bleu ; les deux couleurs en dégradé si le rapport concerne les deux) — et non plus seulement le nom ou le trait de gauche ; (2) le titre au-dessus de chaque boîte (« SYSTÈME — observation (détail sur place / résumé sur place) · invisible pour les personnages ») est RETIRÉ : il ne reste que la date et l'heure réelles ; (3) défilement : quand le lecteur est à la fin du défilement, les éléments ajoutés restent toujours visibles comme dernier élément (la boîte suit jusqu'en bas) ; quand il est au milieu, son emplacement ne bouge pas à l'ajout d'un élément." },
       { date: "02/12/2026 04:33:17", ajout: "Dépôt Jimmy-Vautour-viau : création du dépôt (commit initial, README.md)." },
       { date: "02/12/2026 04:42:52", ajout: "Dépôt central LES-3-CERVEAUX- : création du dépôt (commit initial, README.md)." },
       { date: "02/12/2026 04:51:29", ajout: "Dépôt central : page du site (index.html) à la racine ; dossiers jullia/ et mari/ avec leurs consciences ; manifeste d'intégrité integrite.json ; dossier chunks/." },
@@ -4587,12 +4588,18 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
     function obsAfficher(div) {
       var zone = document.getElementById("obs-flux");
       if (!zone) return;
+      /* Jimmy (2026-12-02) : on note si le lecteur est à la FIN du
+         défilement AVANT d'ajouter l'élément. S'il y est, après l'ajout on
+         redescend tout en bas : le nouvel élément reste toujours visible
+         comme dernier élément de la liste. S'il est au milieu, on ne
+         touche à rien : son emplacement de défilement ne bouge pas. */
+      var etaitEnBas = obsLecteurEnBas(zone);
       var vide = zone.querySelector(".obs-vide");
       if (vide) vide.remove();
       zone.appendChild(div);
       var items = zone.querySelectorAll(".obs-item");
       while (items.length > 50) { items[0].remove(); items = zone.querySelectorAll(".obs-item"); }
-      defilerSiEnBas(zone);
+      if (etaitEnBas) zone.scrollTop = zone.scrollHeight;
     }
     function obsViderAttente() {
       var zone = document.getElementById("obs-flux");
@@ -4619,7 +4626,11 @@ function afficherMessageSysteme(texte, format) {
       div.className = "obs-item";
       var lab = document.createElement("span");
       lab.className = "sys-label";
-      lab.textContent = "SYSTÈME — observation (" + (format || "résumé") + ") · " + heure() + " · invisible pour les personnages";
+      /* Jimmy (2026-12-02) : au-dessus de chaque boîte d'action, on garde
+         SEULEMENT la date et l'heure réelles — le titre « SYSTÈME —
+         observation (détail sur place / résumé sur place) · invisible pour
+         les personnages » est retiré. */
+      lab.textContent = new Date().toLocaleDateString("fr-FR") + " " + heure();
       div.appendChild(lab);
       div.appendChild(document.createTextNode(texte));
       if (obsRapportsEnAttente.length || !obsLecteurEnBas(zone)) {
@@ -7909,26 +7920,42 @@ function afficherMessageSysteme(texte, format) {
     }
     function colorerFluxObservation() {
       var zone = $("obs-flux"); if (!zone) return;
+      var carte = carteCouleursInstances();
       var items = zone.querySelectorAll(".obs-item");
       for (var i = 0; i < items.length; i++) {
         var item = items[i];
-        if (item.dataset.instanceColore) continue;
-        var info = nomInstanceDans(item.textContent || "");
-        item.dataset.instanceColore = info ? info.nom : "aucune";
-        if (!info) continue;
-        item.style.borderLeft = "4px solid " + info.couleur;
-        /* Colorier le nom dans le texte du rapport (l'étiquette SYSTÈME,
-           elle, n'est pas coloriée : on ne traite que les nœuds texte). */
+        if (item.dataset.boiteColoree) continue;
+        var texteItem = item.textContent || "";
+        var trouvees = [];
+        for (var nom in carte) { if (texteItem.indexOf(nom) !== -1) trouvees.push({ nom: nom, couleur: carte[nom] }); }
+        item.dataset.boiteColoree = trouvees.length ? trouvees.map(function (t) { return t.nom; }).join("+") : "aucune";
+        if (!trouvees.length) continue;
+        /* Jimmy (2026-12-02) : la BOÎTE D'ACTION ENTIÈRE prend la couleur de
+           la correspondance (fond teinté + bordure complète + date/heure en
+           couleur) — pas seulement le nom ni le trait de gauche. Si le
+           rapport concerne les deux instances, la boîte porte les deux
+           couleurs en dégradé. */
+        if (trouvees.length === 1) {
+          item.style.background = trouvees[0].couleur + "2b";
+          item.style.border = "1px solid " + trouvees[0].couleur;
+        } else {
+          item.style.background = "linear-gradient(90deg, " + trouvees[0].couleur + "33, " + trouvees[1].couleur + "33)";
+          item.style.border = "1px solid " + trouvees[0].couleur;
+          item.style.borderRightColor = trouvees[1].couleur;
+        }
+        var lab = item.querySelector(".sys-label");
+        if (lab) lab.style.color = trouvees[0].couleur;
+        /* Le nom de l'instance reste aussi en couleur dans le texte. */
         for (var j = 0; j < item.childNodes.length; j++) {
           var nd = item.childNodes[j];
           if (nd.nodeType !== 3) continue;
-          var idx = nd.nodeValue.indexOf(info.nom);
+          var idx = nd.nodeValue.indexOf(trouvees[0].nom);
           if (idx === -1) continue;
           var apres = nd.splitText(idx);
-          apres.splitText(info.nom.length);
+          apres.splitText(trouvees[0].nom.length);
           var spanNom = document.createElement("b");
-          spanNom.style.color = info.couleur;
-          spanNom.textContent = info.nom;
+          spanNom.style.color = trouvees[0].couleur;
+          spanNom.textContent = trouvees[0].nom;
           item.replaceChild(spanNom, apres);
           break;
         }

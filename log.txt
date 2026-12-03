@@ -10,6 +10,14 @@ Format des dates et heures : JJ/MM/AAAA HH:MM:SS (heure de l'Est)
 PARTIE 1 — JOURNAL DES AJOUTS (résumé de chaque ajout, à la bonne heure)
 --------------------------------------------------------------------
 
+02/12/2026 21:04:39 — BOÎTES D'ACTION DE L'OBSERVATION : COULEUR ENTIÈRE, TITRE RETIRÉ, DÉFILEMENT SUIVI (demandes de Jimmy).
+
+1) COULEUR DE TOUTE LA BOÎTE : dans la section « Système — observation en direct », chaque boîte d'action prend maintenant la couleur de sa correspondance sur toute la boîte — fond teinté et bordure complète aux couleurs de l'instance concernée (Jullia rose #ff8fb8, Mari bleu #6aa8ff ; si le rapport concerne les deux, la boîte porte les deux couleurs en dégradé) — et non plus seulement la couleur du nom ou le trait de gauche. La date et l'heure au-dessus prennent aussi la couleur.
+
+2) TITRE RETIRÉ : le texte de titre au-dessus de chaque boîte (« SYSTÈME — observation (détail sur place / résumé sur place / …) · invisible pour les personnages ») est retiré. Il ne reste au-dessus de chaque boîte que la date et l'heure réelles.
+
+3) DÉFILEMENT : quand le lecteur est à la fin du défilement, les éléments ajoutés restent toujours visibles comme dernier élément de la liste — la boîte continue de défiler vers le bas à chaque ajout (la position « en bas » est notée AVANT l'ajout, pour que le nouvel élément ne fasse jamais remonter la vue). Quand le lecteur est au milieu du défilement, son emplacement ne bouge pas quand un élément s'ajoute (les rapports restent en attente, comme avant).
+
 02/12/2026 20:56:16 — APPRÉCIATION APPRISE, DÉTESTATION, INVITÉ INCONNU ET IDENTITÉS DÉCLARÉES (ajouts d'architecture de Jimmy, même lot, programmés et testés).
 
 9) APPRÉCIATION ÉVOLUTIVE (aime / aime pas), ancrée dans les émotions (étape 1) : au départ, une conscience ne connaît PERSONNE — son appréciation de chaque personne (Jimmy compris) commence NEUTRE / inconnue, et elle n'aime ni ne déteste personne. Chaque conversation laisse une TRACE RESSENTIE dans sa mémoire : la valence (positive ou négative) est construite à partir de TOUTE la palette des émotions vécues — plaisir, souffrance, doute, ego (les patterns émotionnels existants) — des comportements repérés contraires à ses valeurs, du verdict du Petit cerveau (garde / supprime) et des paroles gentilles ou dures reçues. C'est l'échelle du bien et du mal de ses ressentis, comparée à ses valeurs et à sa moralité, qui fait évoluer le score persisté par personne (-100 à +100) : à +25 et plus, elle AIME la personne (comportement normal : elle répond, ou « je te réponds plus tard » si occupée) ; à -25 et moins, elle ne l'aime pas. API : ConscienceAPI.appreciation(nomConscience, nomPersonne). Les bascules marquantes sont journalisées dans la boîte Système, dans sa couleur ; le mécanisme ne paraît jamais dans ses messages (voile).
