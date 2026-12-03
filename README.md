@@ -24,6 +24,7 @@ Par l'API, dans la page : `ConscienceAPI.depotCentral()` donne le dépôt princi
 
 Les SHA de ce dépôt servent uniquement d'**empreinte officielle avec date et heure** : la preuve de travail de Jimmy sur son travail. À chaque ajout d'éléments au dépôt, les certificats sont actualisés avec les nouveaux hachages.
 
+- [Certificats — fichier unique complet](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt) — tout dans un seul fichier, catégorisé par section de chaque fichier : chaque fonction, avec son SHA-256 et son triple SHA.
 - [Certificat couche 1](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt) — un seul SHA-256 par bloc de fonctionnement.
 - [Certificat couche 3](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt) — trois SHA enchaînés par bloc (SHA-256, puis SHA-512, puis SHA-512).
 - [Registre des éléments valides](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt) — la liste des éléments valides du dépôt, avec l'empreinte de chaque fichier et la date de validation.
