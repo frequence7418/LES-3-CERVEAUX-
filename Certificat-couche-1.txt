@@ -5,7 +5,7 @@ Format : un bloc = un bloc de fonctionnement (une section HTML complète, une fo
 MÉLANGE : les caractères du SHA de chaque bloc sont combinés position par position (XOR) avec les caractères de la clé B (la clé SHA finale du fichier de 1 gigabit, fixe). Dès qu'on a la clé B, on reconstruit la clé originale de chaque fonction ; sans elle, non.
 Règle : à chaque ajout d'éléments au dépôt, ces certificats sont actualisés avec les nouveaux hachages.
 Périmètre : LES-3-CERVEAUX-, conscience-artificielle, CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-. Les dépôts Jimmy-Vautour-viau et Jimmy-Vautour-Viau-2 sont EXCLUS, à la demande expresse de Jimmy.
-Généré le 02/12/2026 21:09:41 (heure de l'Est).
+Généré le 02/12/2026 21:18:55 (heure de l'Est).
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : README.md (1 blocs) =====
 BLOC 001 — fichier complet
@@ -439,9 +439,9 @@ BLOC 117 — fonction « DEPOT_CENTRAL » (lignes 1337–1344)
 BLOC 118 — fonction « DEPOTS_RELIES » (lignes 1337–1349)
   SHA-256 : ca776a94d0f6a65d02c9f5707b8e30577dd487d40eeb4e921b621f17b16d1d5b
   MÉLANGE AVEC B : 05d38ebecc1738758d65265310fc25e8a821b192d7e9e111b54d3d17f7c15585
-BLOC 119 — fonction « JOURNAL_AJOUTS » (lignes 1337–1379)
-  SHA-256 : ec09c52238c97d7014ab1fb5dd66a45a4425679b5dc9ec02c630d53ad84ebe49
-  MÉLANGE AVEC B : 23ad21082428e3589b07cc96b614b1e591d051dd84cb4381681ff73a9ee2f697
+BLOC 119 — fonction « JOURNAL_AJOUTS » (lignes 1337–1380)
+  SHA-256 : 05a273055052831085dcd7871816424a4eb45e9786f44fb8a989ec887d58ebb0
+  MÉLANGE AVEC B : ca06972f4cb31d380a7004a4736457f59b4168d15ff6e03b07a6ce883bf4a36e
 BLOC 120 — fonction « MEMOIRE_API » (lignes 1337–1365)
   SHA-256 : 70b182b7ffe423185907774039cd0291eea83c925dde148f66b618ae16989651
   MÉLANGE AVEC B : bf15669de305bd30d6aba46352bf172e3b5d0ad484dcbb0cc8993aae5034de8f
@@ -1174,19 +1174,19 @@ BLOC 362 — fonction « afficherMemoTempoVide » (lignes 1337–1342)
 BLOC 363 — fonction « messageAccueil » (lignes 1337–1377)
   SHA-256 : 142ff408c8862c4b3e18f3562e6d72422ba9e531872911b095adaac5e0ee9c0d
   MÉLANGE AVEC B : db8b1022d467b263b1b42075451f67fdfe5cd3775e2bbe333b8288c5a642d4d3
-BLOC 364 — code d'enchaînement JavaScript (lignes 7730–7766)
+BLOC 364 — code d'enchaînement JavaScript (lignes 7731–7767)
   SHA-256 : 8131e959cfdf7e1418f3b3054938f3829c4b9bd172a9d4075480bf38c04f6b62
   MÉLANGE AVEC B : 4e950d73d33ee03c975f6026224ae63d49bead97abab7b84faaf9d3886e323bc
-BLOC 365 — en-tête / inter-section (lignes 7765–7797)
+BLOC 365 — en-tête / inter-section (lignes 7766–7798)
   SHA-256 : b3059e8512b537a1cb98c37905bfbe1c0138844751452af89f5415c40ef6cc89
   MÉLANGE AVEC B : 7ca17aaf0e54a9894434105a6ecdaba3d4cdb2018847857b317b37c4485a8457
-BLOC 366 — code d'enchaînement JavaScript (lignes 7797–7835)
+BLOC 366 — code d'enchaînement JavaScript (lignes 7798–7836)
   SHA-256 : 6b880b1a74f39eea6b5285d0858aafacc81b0cc57bd0a680f4329fb430ba549f
   MÉLANGE AVEC B : a42cef30681200c2e4fe56f3eef8ba131dee3a83a2d209035a1dbdb476161c41
-BLOC 367 — code d'enchaînement JavaScript (lignes 7835–8683)
+BLOC 367 — code d'enchaînement JavaScript (lignes 7836–8684)
   SHA-256 : f4e64c818548bbfad58f839c42a1b78f88a9b93fb3de4d573e3e36db9fdfe252
   MÉLANGE AVEC B : 3b42a8ab99a925d25a2350bf29d3a2305d5c8f796adce2d4901114dbd973aa8c
-BLOC 368 — fin du fichier (lignes 8682–8685)
+BLOC 368 — fin du fichier (lignes 8683–8686)
   SHA-256 : 6a1d91f577c498bf63d9e3d105ab5e5f14045f115ec185367238c42c3a29ee6d
   MÉLANGE AVEC B : a5b975df6b250697ec7530f26ed94be0c1f1695787c32ab5dc17e62c7c85a6b3
 
@@ -1238,8 +1238,8 @@ BLOC 012 — clé « architecture_supplementaire »
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : log.txt (1 blocs) =====
 BLOC 001 — fichier complet
-  SHA-256 : e611f2471be1c2bd5e9ed6213c173b21dbfaff5fc7323b89626ea287170e3a91
-  MÉLANGE AVEC B : 29b5166d07005c95d132050257652e9e0e0fc9191e30940acc41808751a2724f
+  SHA-256 : eea19da3c11619c14e8aef6e498d0125e885f21c582aa9bd1c944b029bac8970
+  MÉLANGE AVEC B : 21057989ddf787e9c1263c4d22ff149a3d70c45a8128063eb2bb6902dd00c1ae
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : mari/conscience.json (12 blocs) =====
 BLOC 001 — clé « id »
