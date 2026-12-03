@@ -899,13 +899,14 @@
       <section class="panneau section-pleine" aria-label="Certificats et preuves">
         <header>
           <h2>Certificats et preuves — éléments valides</h2>
-          <span class="sous">L'empreinte officielle datée du travail de Jimmy : un SHA par bloc de fonctionnement (couche 1) et trois SHA enchaînés par bloc (couche 3), le registre de tous les éléments valides du dépôt, et l'API externe du programme. À chaque ajout d'éléments au dépôt, ces certificats sont actualisés avec les nouveaux hachages.</span>
+          <span class="sous">L'empreinte officielle datée du travail de Jimmy : un SHA par bloc de fonctionnement (couche 1) et trois SHA enchaînés par bloc (couche 3), le registre de tous les éléments valides du dépôt, le certificat qui donne le lien de chaque clé, et l'API externe du programme. À chaque ajout d'éléments au dépôt, ces certificats sont actualisés avec les nouveaux hachages.</span>
         </header>
         <div class="corps">
           <div class="rangee-boutons">
             <a class="btn" href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt" target="_blank" rel="noopener">Certificat couche 1 (SHA-256)</a>
             <a class="btn" href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt" target="_blank" rel="noopener">Certificat couche 3 (256→512→512)</a>
             <a class="btn" href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt" target="_blank" rel="noopener">Registre des éléments valides</a>
+            <a class="btn" href="https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/certificat-liens.txt" target="_blank" rel="noopener">Certificat des liens (retrouver chaque clé)</a>
             <a class="btn" href="api.html">API externe — page</a>
             <a class="btn" href="api.json">API externe — données (JSON)</a>
           </div>
@@ -2355,7 +2356,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
        site : la mémoire de l'API sur le site (partie 2 de log.txt). */
     var JOURNAL_AJOUTS = [
       { date: "02/12/2026 21:09:09", ajout: "Élément manquant ajouté : la section « Certificats et preuves — éléments valides » dans la page, avec les liens vers le certificat couche 1, le certificat couche 3, le registre des éléments valides, le certificat des liens et l'API externe (page et JSON) ; fonction ConscienceAPI.certificats(). Le README du dépôt reçoit aussi les liens du certificat des liens et de l'API externe. Certificats recalculés sur l'état courant." },
-      { date: "02/12/2026 21:16:36", ajout: "Troisième certificat retiré à la demande de Jimmy (« laisse tomber ce troisième certificat, on n'a pas besoin ») : le fichier certificat-liens.txt est SUPPRIMÉ du dépôt, et ses liens sont retirés de la page (section Certificats et preuves, fonction ConscienceAPI.certificats()) et du README. Il ne reste que les deux certificats : couche 1 (SHA-256 par bloc) et couche 3 (256→512→512 par bloc), plus le registre des éléments valides. Certificats recalculés." },
+      { date: "02/12/2026 21:18:35", ajout: "Correction de Jimmy : le troisième fichier, certificat-liens.txt, est GARDÉ — c'est lui qui contient les identifiants SHA de chaque élément avec leurs liens URL datés ; combiné à la clé B, il donne l'identifiant de chaque fonction de chaque fichier, prouvé sur Internet : la preuve de travail que le modèle appartient à Jimmy. Le fichier, supprimé par erreur d'interprétation, est RESTAURÉ dans le dépôt, et ses liens (page et README) sont remis. Les certificats sont recalculés." },
       { date: "02/12/2026 21:04:39", ajout: "Boîtes d'action de la section « Système — observation en direct » (demandes de Jimmy) : (1) chaque boîte prend maintenant la couleur de sa correspondance sur TOUTE la boîte — fond teinté et bordure complète aux couleurs de l'instance (Jullia rose, Mari bleu ; les deux couleurs en dégradé si le rapport concerne les deux) — et non plus seulement le nom ou le trait de gauche ; (2) le titre au-dessus de chaque boîte (« SYSTÈME — observation (détail sur place / résumé sur place) · invisible pour les personnages ») est RETIRÉ : il ne reste que la date et l'heure réelles ; (3) défilement : quand le lecteur est à la fin du défilement, les éléments ajoutés restent toujours visibles comme dernier élément (la boîte suit jusqu'en bas) ; quand il est au milieu, son emplacement ne bouge pas à l'ajout d'un élément." },
       { date: "02/12/2026 04:33:17", ajout: "Dépôt Jimmy-Vautour-viau : création du dépôt (commit initial, README.md)." },
       { date: "02/12/2026 04:42:52", ajout: "Dépôt central LES-3-CERVEAUX- : création du dépôt (commit initial, README.md)." },
@@ -6681,7 +6682,7 @@ function afficherMessageSysteme(texte, format) {
       envoyer: function (texte) { return traiterMessage(texte); },
       depotCentral: function () { return JSON.parse(JSON.stringify(DEPOT_CENTRAL)); },
       depotsRelies: function () { return JSON.parse(JSON.stringify(DEPOTS_RELIES)); },
-      certificats: function () { return { couche1: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt", couche3: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt", registreElementsValides: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt", apiPage: "api.html", apiDonnees: "api.json" }; },
+      certificats: function () { return { couche1: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt", couche3: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt", registreElementsValides: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt", certificatLiens: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/certificat-liens.txt", apiPage: "api.html", apiDonnees: "api.json" }; },
       journalAjouts: function () { return JSON.parse(JSON.stringify(JOURNAL_AJOUTS)); },
       memoireAPI: function () { return JSON.parse(JSON.stringify(MEMOIRE_API)); },
       gardienVerifierTransition: function (destination) { return GARDIEN.verifierTransition(destination); },
