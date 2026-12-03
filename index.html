@@ -108,6 +108,26 @@
          GAUCHE : rapports d'observation du SYSTÈME (texte actualisé toutes les 5 s).
          DROITE : boîte de communication (l'utilisateur écrit, les réponses s'affichent). */
       .admin-veille { display: none !important; }
+
+      /* ---------- Les deux boutons TOUJOURS VISIBLES (Jimmy, 2026-12-02) ----------
+         La rangée des deux boutons devient une barre FIXE en bas de l'écran :
+         elle reste visible et cliquable en permanence, peu importe où on est
+         rendu dans le défilement de la page. Fond opaque cohérent avec le
+         thème (var(--surface), clair ou sombre selon le système). z-index 900 :
+         au-dessus du contenu et de la grille épinglée (30), mais SOUS les
+         fenêtres pop-up des deux boutons (9999), qui s'ouvrent par-dessus.
+         EXEMPTION DE VEILLE : même si la classe admin-veille lui était
+         appliquée, la rangée resterait affichée (voir aussi l'exclusion dans
+         ConscienceAPI._elementsHorsHaut). Le padding-bottom du body empêche
+         la barre fixe de recouvrir le contenu du bas de page. */
+      #rangee-boutons-bas {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+        margin: 0; padding: 10px 12px;
+        background: var(--surface); border-top: 1px solid var(--ligne);
+        box-shadow: 0 -4px 14px rgba(20, 30, 25, .18);
+      }
+      #rangee-boutons-bas.admin-veille { display: flex !important; }
+      body { padding-bottom: 96px; }
 .grille-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; margin-bottom: 12px; }
       @media (min-width: 901px) and (min-height: 720px) {
         .grille-haut { position: sticky; top: 10px; z-index: 30; }
@@ -533,8 +553,11 @@
        « Communication — conversation ». Deux longs boutons sur une seule
        rangée, chacun la moitié de la longueur. La barre pause/reprise est
        insérée juste au-dessus par le module, le bloc « API — lien externe »
-       suit juste en dessous. -->
-  <div id="rangee-boutons-bas" style="display:flex;gap:10px;margin:12px 0 10px;">
+       suit juste en dessous.
+       TOUJOURS VISIBLES (Jimmy, 2026-12-02) : la rangée est une barre FIXE
+       en bas de l'écran (règle CSS #rangee-boutons-bas) et elle est EXEMPTÉE
+       de la veille administrateur/profil — visible même avant connexion. -->
+  <div id="rangee-boutons-bas" style="display:flex;gap:10px;">
     <button id="btn-instance-gauche" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Créer une nouvelle conscience artificielle</button>
     <button id="btn-instance-droite" type="button" style="flex:1;padding:16px 10px;font-size:1.05em;cursor:pointer;">Deuxième bouton — fonction à définir</button>
   </div>
@@ -6430,7 +6453,10 @@ function afficherMessageSysteme(texte, format) {
         var liste = [], node = gh;
         while (node && node.tagName !== "BODY") {
           var sib = node.nextElementSibling;
-          while (sib) { liste.push(sib); sib = sib.nextElementSibling; }
+          /* EXEMPTION (Jimmy, 2026-12-02) : la rangée des deux boutons
+             (#rangee-boutons-bas) est exclue des éléments masqués par la
+             veille — elle doit rester visible même avant toute connexion. */
+          while (sib) { if (sib.id !== "rangee-boutons-bas") liste.push(sib); sib = sib.nextElementSibling; }
           node = node.parentElement;
         }
         return liste;
@@ -6438,6 +6464,7 @@ function afficherMessageSysteme(texte, format) {
       _appliquerEtatAdmin: function () {
         var connecte = ConscienceAPI.adminConnecte();
         ConscienceAPI._elementsHorsHaut().forEach(function (el) { el.classList.toggle("admin-veille", !connecte); });
+        var rb = document.getElementById("rangee-boutons-bas"); if (rb) rb.classList.remove("admin-veille");
         var b = document.getElementById("admin-deconnexion"); if (b) b.style.display = connecte ? "inline-block" : "none";
         var st = document.getElementById("admin-statut");
         if (st && connecte) st.textContent = "Compte administrateur connecté — le reste de la fenêtre est affiché.";
