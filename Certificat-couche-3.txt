@@ -6,7 +6,7 @@ MÉLANGE : les caractères du SHA de chaque bloc sont combinés position par pos
 Règle : à chaque ajout d'éléments au dépôt, ces certificats sont actualisés avec les nouveaux hachages.
 Règle de taille (demande de Jimmy) : chaque fichier certificat est rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo). Quand il est plein, les éléments suivants vont dans un nouveau fichier numéroté entre parenthèses — par exemple « Certificat-couche-1 (2).txt » — et ainsi de suite : une architecture ordonnée, numérotée.
 Périmètre : LES-3-CERVEAUX-, conscience-artificielle, CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-. Les dépôts Jimmy-Vautour-viau et Jimmy-Vautour-Viau-2 sont EXCLUS, à la demande expresse de Jimmy.
-Généré le 02/12/2026 21:53:30 (heure de l'Est).
+Généré le 02/12/2026 21:55:03 (heure de l'Est).
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : README.md (1 blocs) =====
 BLOC 001 — fichier complet
@@ -458,9 +458,9 @@ BLOC 121 — fonction « DEPOT_CENTRAL » (lignes 1356–1363)
 BLOC 122 — fonction « DEPOTS_RELIES » (lignes 1356–1368)
   SHA 3 COUCHES (256→512→512) : f3eb25c228840d0f022994567026e640bc7fe367c7f2605d868bbd44e3f7060b2465ad4e15fc8cdc1a469ed98f08e28d6779dd76e58a55cdc71906629b3334be
   MÉLANGE AVEC B : 3c4fc1e8346593278d8547751b54f3ff698ad5211ef0cfde28a49f44a55b4ed592c5cc7541cd2aa58771b36fe44e097df0d175a6fabab86765e3bf80f8407124
-BLOC 123 — fonction « JOURNAL_AJOUTS » (lignes 1356–1407)
-  SHA 3 COUCHES (256→512→512) : 8ea8040ec128eb7382a06af9ccf5edd0cb88ba8517779574c74f00fd405fb78c365e1afa34c7c8ea962249a287c37f79383f3de4e0a7020fc59a73ade6557560
-  MÉLANGE AVEC B : 410ce024ddc9755b0d0cb9daa787f86f1e7d8cc3ce753af7696022fd06f3ff5280fe7bc160f66e930b156414ec859489af979534ff97efa56760ca4f852630fa
+BLOC 123 — fonction « JOURNAL_AJOUTS » (lignes 1356–1408)
+  SHA 3 COUCHES (256→512→512) : 384510c7c698a991b15320babd9ac04e147267219aa612524a3676899a4933fd0295ba7e7a3bef4b28f1cba580c484d261e3dbc0562747870b2a950b6e9f2b0d
+  MÉLANGE AVEC B : f7e1f4edda7937b93efff399d6e8d5f1c187516743a4bdd1e4195489dce57b23b435db452e0a4932b5c6e613eb826f22f64b73104917aa2da9d02ce90dec6e97
 BLOC 124 — fonction « MEMOIRE_API » (lignes 1356–1384)
   SHA 3 COUCHES (256→512→512) : c936d26ca1eafe89d652d5f61ae764daecea54fd1f7db67013087568172ac86b986bd7b55dba1faf722f1472a2758542a22d0e279c81f9c79a6f3f54bbf6e971
   MÉLANGE AVEC B : 06923646bd0b60a159fe06d571957165391f62bbc67f19f3bd275768518680b52ecbb68e098bb9d6ef1839c4c9336eb23585a6f783b1146d389586b6d885aceb
@@ -1214,19 +1214,19 @@ BLOC 373 — fonction « afficherMemoTempoVide » (lignes 1356–1361)
 BLOC 374 — fonction « messageAccueil » (lignes 1356–1396)
   SHA 3 COUCHES (256→512→512) : 53f394e84fa359f6826e76521a66ce34f322fbe309b0786548b55b8405917c8d55497202612e5e5f91455aeb2659fe40e6603483f1c00a55d45964a4bc0da358
   MÉLANGE AVEC B : 9c5770c25342c7de0dc2a5717114db8b26d7cda5d0b2d7e6e69a7984433d3453e3e91339351ff8260c72775d4d1f15b071c89c53eef0e7ff76a3dd46df7ee6c2
-BLOC 375 — code d'enchaînement JavaScript (lignes 7801–7837)
+BLOC 375 — code d'enchaînement JavaScript (lignes 7802–7838)
   SHA 3 COUCHES (256→512→512) : c489460af21f224f2147bb07ff5c28ee911183a5dea2e38c5545b163d3ebe95fdb26fb119994ff00218af08b11a6c8544ff7d12e6393c0376e304ac2f930c03e
   MÉLANGE AVEC B : 0b2da220eefebc67aeeb6824942e3d5144e4b5e307a04c0ffb6a93639547a1816d869a2acda55979bcbddd3d7ae023a4d85f79fe7ca32d9dcccaf3209a4385a4
-BLOC 376 — en-tête / inter-section (lignes 7836–7868)
+BLOC 376 — en-tête / inter-section (lignes 7837–7869)
   SHA 3 COUCHES (256→512→512) : 64932c71af42aad6f4452a06202331ae2e9d91dcaba832ff5aa51008ff97fcd831f7a47065c77e22eb199dfa069af2dc0c0fedc51089d5a08c8d1cfe287c0621
   MÉLANGE AVEC B : ab37c85bb3a334fe7be9f9254b512411fb68a79a72aa9d7cf48a3208b93bb4068757c54b31f6d85b762eb04c6ddc192c9ba745150fb9380a2e77a51c4b0f43bb
-BLOC 377 — code d'enchaînement JavaScript (lignes 7868–7906)
+BLOC 377 — code d'enchaînement JavaScript (lignes 7869–7907)
   SHA 3 COUCHES (256→512→512) : 82e90f2464d2490c75a7d1331c4046c40823ba42f0090315a09f497e11eb2ce51dcf06280465d45eadaf2938464fdfad4805a121a009c8086993b8d4578975e9
   MÉLANGE AVEC B : 4d4deb0e7833d724fa0b02107732537bddd68c04290bac960eb06b7e5747643bab6f6713505472273098048e2d09345ddfad09f1bf3925a2cb69013634fa3073
-BLOC 378 — code d'enchaînement JavaScript (lignes 7906–8754)
+BLOC 378 — code d'enchaînement JavaScript (lignes 7907–8755)
   SHA 3 COUCHES (256→512→512) : 15433101515c8228eb3ee0a81d462087a6553721ee1d889d482c465988f3fa3dd191495e3efb1b4dce9c4eeee9344094211bf8ea61915ca68777677a84596db0
   MÉLANGE AVEC B : dae7d52b4dbd1c006492338b7634353873a00167371f271ee6036459ce5fb2e3673128656acabd3453ab63588272ab64b6b3503a7ea1b10c258dde98e72a282a
-BLOC 379 — fin du fichier (lignes 8753–8756)
+BLOC 379 — fin du fichier (lignes 8754–8757)
   SHA 3 COUCHES (256→512→512) : a8e86ce7eaa101f9b62938c905a25c48b0fef69fc6b9dccc9c79d48322b78fc95abd81b41162958975b9ead0e1d7549784ca475e7c8a65f713ab843f15dfe2c9
   MÉLANGE AVEC B : 674c88cdf6409fd13985ebea6ed049f7650bc0d91fbb734f3256f683641bc717ec1de08f455333f0e88ec7668a91bf671362ef8e63ba885db1513ddd76aca753
 

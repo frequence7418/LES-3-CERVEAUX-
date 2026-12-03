@@ -55,6 +55,10 @@ Jimmy demande un élément d'automatisation, via le HTML et les dépôts GitHub 
 
 Jimmy précise : pas un seul jeton généré d'un bord — plein de jetons, pour toutes les fonctions et toutes les SHA. Une clé par fonction : une clé SHA-256 par fonction de chaque fichier. Sa définition d'une fonction : tout le code en rapport avec une seule fonction — toutes les commandes, tous les éléments de code du fichier en rapport avec la même fonction — regroupé dans un seul code (un seul bloc). Et chaque clé SHA-256 doit être toute automatisée : un token par SHA, généré automatiquement, et tous les tokens préservés dans le troisième fichier texte — Certificats.txt — qui n'est pas les deux certificats de couche. Fait : le générateur ajoute maintenant, pour chacun des 462 blocs, une ligne TOKEN (le mélange du SHA-256 de la fonction avec la clé B) dans Certificats.txt, et tout est régénéré automatiquement à chaque modification.
 
+02/12/2026 21:55:14 — TOUTES LES SHA IMPLÉMENTÉES DANS certificat-liens.txt (précision de Jimmy).
+
+Jimmy précise : quand il dit « toutes » les clés SHA-256, il veut dire toutes les SHA — y compris les nouveaux SHA qui sont ajoutés au fur et à mesure — et il veut les implémenter dans le fichier certificat-liens.txt. Fait : le générateur inscrit maintenant dans certificat-liens.txt, sous chaque élément, chacune des 462 clés SHA-256 de fonction avec son token et le lien daté vers Certificats.txt ; à chaque régénération, tout nouveau SHA y est implémenté automatiquement.
+
 02/12/2026 21:04:39 — BOÎTES D'ACTION DE L'OBSERVATION : COULEUR ENTIÈRE, TITRE RETIRÉ, DÉFILEMENT SUIVI (demandes de Jimmy).
 
 1) COULEUR DE TOUTE LA BOÎTE : dans la section « Système — observation en direct », chaque boîte d'action prend maintenant la couleur de sa correspondance sur toute la boîte — fond teinté et bordure complète aux couleurs de l'instance concernée (Jullia rose #ff8fb8, Mari bleu #6aa8ff ; si le rapport concerne les deux, la boîte porte les deux couleurs en dégradé) — et non plus seulement la couleur du nom ou le trait de gauche. La date et l'heure au-dessus prennent aussi la couleur.
