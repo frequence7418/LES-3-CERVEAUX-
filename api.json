@@ -211,6 +211,21 @@
     "ciblageParMaison": {
       "regle": "Chaque conversation avec l'IA est ciblée sur UNE maison : quand une maison est créée (avec sa description) puis une conscience dedans, la conversation ne parle qu'à cette maison-là — son ordinateur, ses consciences — et pas aux autres maisons.",
       "comment": "L'IA garde l'identifiant de la maison ciblée pour toute la conversation ; pour parler à une autre maison, on change de cible (comme les onglets de conversation du site : un onglet par maison et par conscience)."
+    },
+    "compteUtilisateur": {
+      "description": "Après la connexion à l'API et le résultat (l'image de l'interface), dans le même message, l'IA propose un utilisateur pour qu'elle se rappelle de la personne (défini par Jimmy). La conversation reste ciblée sur le monde virtuel et la conscience créés.",
+      "questionProposee": "Est-ce que vous voulez mettre un utilisateur pour que l'IA se rappelle de vous ?",
+      "choix": "L'IA propose ensuite un champ d'utilisateur, à créer ou à utiliser : un bouton « Créer », un bouton « Utiliser ».",
+      "fluxCreation": [
+        "1. L'utilisateur appuie sur « Créer ».",
+        "2. Une phrase apparaît automatiquement : « Veuillez introduire votre nom d'utilisateur » — un nom d'utilisateur, pas un courriel.",
+        "3. Après validation du nom, on passe au mot de passe.",
+        "4. Après validation du mot de passe, le compte est enregistré et sauvegardé avec l'API (dans les profils du programme, utilisateurs/profils.json ; le mot de passe n'est jamais gardé en clair, seulement ses empreintes)."
+      ],
+      "fluxUtilisation": [
+        "1. L'utilisateur appuie sur « Utiliser » et se connecte avec son compte déjà créé.",
+        "2. La connexion connecte directement l'API avec le compte, à l'intelligence artificielle : l'IA reconnaît l'utilisateur et se rappelle de lui."
+      ]
     }
   }
 }
