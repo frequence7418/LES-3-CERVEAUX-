@@ -1985,7 +1985,7 @@ Généré le 02/12/2026 21:55:03 (heure de l'Est).
 VALIDATION AUTOMATIQUE DES SHA-256 — PREUVES BLOCKCHAIN
 ======================================================================
 Section générée automatiquement par le script valider-sha.py
-(dernière génération : 2026-12-05 19:19:45 UTC).
+(dernière génération : 2026-12-05 22:38:25 UTC).
 Pour CHAQUE fichier du dépôt, cette section donne son empreinte
 SHA-256, son lien public GitHub et le lien vers sa preuve
 d'horodatage OpenTimestamps (preuves publiées avec ce dépôt,
@@ -2013,7 +2013,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certifi
 Empreinte SHA-256 : faf9c3ac5f896d45f3cc4d4cf0cf0bcc7d975e9291954b766607a280b8dcd6b8
 Preuve OpenTimestamps : preuves/Certifica.txt.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : finney.calendar.eternitywall.com ; bob.btc.calendar.opentimestamps.org ; alice.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:04:58 UTC (2026-12-05 14:04:58, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2022,7 +2022,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certifi
 Empreinte SHA-256 : c624d936089bc658f2c5ac3bcb5dc28d13b3f47e1e7dbbf259e59ea86a7fbb5f
 Preuve OpenTimestamps : preuves/Certificat-couche-1.txt.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; finney.calendar.eternitywall.com
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:05:05 UTC (2026-12-05 14:05:05, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2031,7 +2031,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certifi
 Empreinte SHA-256 : b607e027cff9f00499f1cebde0c1290c894a22eafd989515a5b9350fc25fce92
 Preuve OpenTimestamps : preuves/Certificat-couche-3.txt.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : bob.btc.calendar.opentimestamps.org ; alice.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; finney.calendar.eternitywall.com
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:05:11 UTC (2026-12-05 14:05:11, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2040,7 +2040,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certifi
 Empreinte SHA-256 : 8c5de7666a83642db374dda99a1bcf54cee46c97533b1b58e049c575a13a78a8
 Preuve OpenTimestamps : preuves/Certificats.txt.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:05:18 UTC (2026-12-05 14:05:18, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2049,7 +2049,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/README.
 Empreinte SHA-256 : d277a15893d9fe66f60ee41bb865f74e366dcad6e24010b2416c1db43a7900eb
 Preuve OpenTimestamps : preuves/README.md.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:05:23 UTC (2026-12-05 14:05:23, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2058,7 +2058,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/api.htm
 Empreinte SHA-256 : c318f0466bdd982c86326d2b74eb42c5c22ac95e5de6ea824fa0c20e42dc2799
 Preuve OpenTimestamps : preuves/api.html.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : finney.calendar.eternitywall.com ; bob.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:05:29 UTC (2026-12-05 14:05:29, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2067,17 +2067,17 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/api.jso
 Empreinte SHA-256 : e41465c778cf1525d3765d6cd83508e2a160e93eef632ea679380346b391d4c1
 Preuve OpenTimestamps : preuves/api.json.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com ; alice.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:05:35 UTC (2026-12-05 14:05:35, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
 Fichier : certificat-liens.txt
 Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/certificat-liens.txt
-Empreinte SHA-256 : 0fee2c91b86e98659ede15df601681412d5d30aaf503ca52ce1e90bc562d98ff
+Empreinte SHA-256 : 022460d35e394a2048f2ca34f6402f1567850a8ba1eaf1c6ebcace7db25a5c94
 Preuve OpenTimestamps : preuves/certificat-liens.txt.ots.base64.txt (Base64 de la preuve .ots)
-Calendriers ayant attesté : finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com
+Calendriers ayant attesté : bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org
 État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
-Date et heure de l'ancrage : 2026-12-05 19:05:41 UTC (2026-12-05 14:05:41, heure de l'Est — America/Toronto)
+Date et heure de l'ancrage : 2026-12-05 22:36:09 UTC (2026-12-05 17:36:09, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
 Fichier : chunks/manifeste-chunks.json
@@ -2085,7 +2085,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/chunks/
 Empreinte SHA-256 : 4c991c27eea783795b7fbbeee4580095c716299bd5efe6afdedfab649861c647
 Preuve OpenTimestamps : preuves/chunks/manifeste-chunks.json.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : btc.calendar.catallaxy.com ; finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:05:46 UTC (2026-12-05 14:05:46, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2094,7 +2094,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/demande
 Empreinte SHA-256 : fb1692d2a688b7dc69a29eecf8136e4e006857e24f46737c07823bf9dae1f60c
 Preuve OpenTimestamps : preuves/demandes.json.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : btc.calendar.catallaxy.com ; alice.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; bob.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978921.
 Date et heure de l'ancrage : 2026-12-05 19:05:52 UTC (2026-12-05 14:05:52, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2103,26 +2103,26 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/demarra
 Empreinte SHA-256 : 07fccdee6c6ec8744fc45f4a582f3ac9360fcee7a31e5f2d309a927d865ed079
 Preuve OpenTimestamps : preuves/demarrage.html.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : bob.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com ; alice.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:08:04 UTC (2026-12-05 14:08:04, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
 Fichier : index.html
 Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/index.html
-Empreinte SHA-256 : ac7495af22eef7ba37e1834360561a8525c826df8075662b8943ad915df87644
+Empreinte SHA-256 : ca93f1abd6a490836fdd8d039a03fe521de4af03ff744d4dd6686a1a432b08ad
 Preuve OpenTimestamps : preuves/index.html.ots.base64.txt (Base64 de la preuve .ots)
-Calendriers ayant attesté : finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org ; alice.btc.calendar.opentimestamps.org
+Calendriers ayant attesté : finney.calendar.eternitywall.com ; bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; alice.btc.calendar.opentimestamps.org
 État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
-Date et heure de l'ancrage : 2026-12-05 19:06:00 UTC (2026-12-05 14:06:00, heure de l'Est — America/Toronto)
+Date et heure de l'ancrage : 2026-12-05 22:36:24 UTC (2026-12-05 17:36:24, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
 Fichier : integrite.json
 Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/integrite.json
-Empreinte SHA-256 : 0b54c642bcc1feef0a86bb0b044adbabe4bce93187f45e575e0412820b73668a
+Empreinte SHA-256 : aba6550b4c7dfa2f8e27e4852ef4549233e4a38bc16f130c18571243bcf99d98
 Preuve OpenTimestamps : preuves/integrite.json.ots.base64.txt (Base64 de la preuve .ots)
-Calendriers ayant attesté : finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com
+Calendriers ayant attesté : alice.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; finney.calendar.eternitywall.com ; bob.btc.calendar.opentimestamps.org
 État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
-Date et heure de l'ancrage : 2026-12-05 19:06:07 UTC (2026-12-05 14:06:07, heure de l'Est — America/Toronto)
+Date et heure de l'ancrage : 2026-12-05 22:36:29 UTC (2026-12-05 17:36:29, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
 Fichier : interface.svg
@@ -2130,7 +2130,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/interfa
 Empreinte SHA-256 : 99667118c19b25aba6c5d545880665e857037edc52e3e4d443d573a829d7e43e
 Preuve OpenTimestamps : preuves/interface.svg.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; finney.calendar.eternitywall.com
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978921.
 Date et heure de l'ancrage : 2026-12-05 19:06:15 UTC (2026-12-05 14:06:15, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2140,7 +2140,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/jullia/
 Empreinte SHA-256 : 9e35b522998681b83bd7673af466ea7d0213146e9147b210f62861080a7dbc8f
 Preuve OpenTimestamps : preuves/jullia/conscience.json.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : bob.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:06:22 UTC (2026-12-05 14:06:22, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2149,7 +2149,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/log.txt
 Empreinte SHA-256 : d08492248b6a68ba67050216cb5bbd03178458bf1d2b8cb6477ce3ae58652583
 Preuve OpenTimestamps : preuves/log.txt.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978921.
 Date et heure de l'ancrage : 2026-12-05 19:06:29 UTC (2026-12-05 14:06:29, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2159,7 +2159,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/mari/co
 Empreinte SHA-256 : 4e05a936ebc319d0c96a5646c6e6b17bff1bb8daa8ae9b70ad20ba5eec624b82
 Preuve OpenTimestamps : preuves/mari/conscience.json.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : alice.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978921.
 Date et heure de l'ancrage : 2026-12-05 19:06:36 UTC (2026-12-05 14:06:36, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2169,7 +2169,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/memoire
 Empreinte SHA-256 : 91c55aeab89ca177e729f56e6ad560385c58df59f07e6e7e1e6303c9d26dfacd
 Preuve OpenTimestamps : preuves/memoire/etat-hebergement.json.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : alice.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978924.
 Date et heure de l'ancrage : 2026-12-05 19:18:38 UTC (2026-12-05 14:18:38, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2179,7 +2179,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/memoire
 Empreinte SHA-256 : 8637ae54f9d9aeb5fc095d3bb0463967cb8311120ce70b6e3f396daef0182989
 Preuve OpenTimestamps : preuves/memoire/memoire-001.json.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:06:43 UTC (2026-12-05 14:06:43, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2188,8 +2188,210 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/moteur-
 Empreinte SHA-256 : e94ea83cdd5c3cc197d04ef72fe45357d6f020f0a8c7e8a8ee39ac56d1ff5d16
 Preuve OpenTimestamps : preuves/moteur-monde-virtuel.html.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:06:51 UTC (2026-12-05 14:06:51, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/Certifica.txt.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/Certifica.txt.ots.base64.txt
+Empreinte SHA-256 : b646a9587abfa4814505d35ce3992beb06681fdbacc60d915c4d997a7362b544
+Preuve OpenTimestamps : preuves/preuves/Certifica.txt.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:36:45 UTC (2026-12-05 17:36:45, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/Certificat-couche-1.txt.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/Certificat-couche-1.txt.ots.base64.txt
+Empreinte SHA-256 : 46fbec5706038f3a5299b070271dc444780b51168057721c16315221622fd64b
+Preuve OpenTimestamps : preuves/preuves/Certificat-couche-1.txt.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : btc.calendar.catallaxy.com ; finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:36:50 UTC (2026-12-05 17:36:50, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/Certificat-couche-3.txt.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/Certificat-couche-3.txt.ots.base64.txt
+Empreinte SHA-256 : a5326011ca22634f5ca335268744e246247b0cc662dbd84f4d33677170ef9d62
+Preuve OpenTimestamps : preuves/preuves/Certificat-couche-3.txt.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; alice.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:36:56 UTC (2026-12-05 17:36:56, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/Certificats.txt.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/Certificats.txt.ots.base64.txt
+Empreinte SHA-256 : 6afbee349cac936c35f5222aebbc27687f2e31a5fa807edf103bc58726a427d8
+Preuve OpenTimestamps : preuves/preuves/Certificats.txt.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:01 UTC (2026-12-05 17:37:01, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/README.md.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/README.md.ots.base64.txt
+Empreinte SHA-256 : ff494a2b9e9c973b773a5ee87833fe06485e05d3a19d90689436957fda38e6b7
+Preuve OpenTimestamps : preuves/preuves/README.md.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : finney.calendar.eternitywall.com ; bob.btc.calendar.opentimestamps.org ; alice.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:06 UTC (2026-12-05 17:37:06, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/api.html.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/api.html.ots.base64.txt
+Empreinte SHA-256 : 30447f30b4f03d8ea13a88f8465c066bb2c24c49113d55b51692fc88180b0e5a
+Preuve OpenTimestamps : preuves/preuves/api.html.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:11 UTC (2026-12-05 17:37:11, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/api.json.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/api.json.ots.base64.txt
+Empreinte SHA-256 : 291c71059273950113a7d8c79a457eb2fa46c1d454503436601437721ebaf61f
+Preuve OpenTimestamps : preuves/preuves/api.json.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org ; alice.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:16 UTC (2026-12-05 17:37:16, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/certificat-liens.txt.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/certificat-liens.txt.ots.base64.txt
+Empreinte SHA-256 : fc337472c095d09fb5c643e728c81d1e35ddd80c5bb506c38d66ec7fd5761e19
+Preuve OpenTimestamps : preuves/preuves/certificat-liens.txt.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org ; alice.btc.calendar.opentimestamps.org
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:21 UTC (2026-12-05 17:37:21, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/chunks/manifeste-chunks.json.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/chunks/manifeste-chunks.json.ots.base64.txt
+Empreinte SHA-256 : 4a28ee8a4b504e885dd2e9f2b62e5f09b00e82386702ef482a322919d7987534
+Preuve OpenTimestamps : preuves/preuves/chunks/manifeste-chunks.json.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : btc.calendar.catallaxy.com ; finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:26 UTC (2026-12-05 17:37:26, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/demandes.json.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/demandes.json.ots.base64.txt
+Empreinte SHA-256 : adfb67f0e576bc8b345cf205c10e22ff47254933178593827b8e95b291d44139
+Preuve OpenTimestamps : preuves/preuves/demandes.json.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:31 UTC (2026-12-05 17:37:31, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/demarrage.html.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/demarrage.html.ots.base64.txt
+Empreinte SHA-256 : f160e1665853fcd5bd921ad1e5d24bd9e0e7787072270735cebafd173784d0d4
+Preuve OpenTimestamps : preuves/preuves/demarrage.html.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : bob.btc.calendar.opentimestamps.org ; alice.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:36 UTC (2026-12-05 17:37:36, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/index.html.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/index.html.ots.base64.txt
+Empreinte SHA-256 : 76a11fb4c4f41811738d9ac98e1330caf6a12a121aeb2be87d719f7b031ef8aa
+Preuve OpenTimestamps : preuves/preuves/index.html.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org ; alice.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:41 UTC (2026-12-05 17:37:41, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/integrite.json.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/integrite.json.ots.base64.txt
+Empreinte SHA-256 : 05864fd6492136c9f8bc5257d574033653238579e9abc4d014df09bdef4887fe
+Preuve OpenTimestamps : preuves/preuves/integrite.json.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : finney.calendar.eternitywall.com ; bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; alice.btc.calendar.opentimestamps.org
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:48 UTC (2026-12-05 17:37:48, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/interface.svg.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/interface.svg.ots.base64.txt
+Empreinte SHA-256 : cd73f29236adbd70ebbed229575431957571c5634ca774dfce8cca0831a5d4c3
+Preuve OpenTimestamps : preuves/preuves/interface.svg.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; finney.calendar.eternitywall.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:53 UTC (2026-12-05 17:37:53, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/jullia/conscience.json.ots.base64.txt
+Type : fichier d'apprentissage d'une conscience artificielle (mémoire / état en évolution)
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/jullia/conscience.json.ots.base64.txt
+Empreinte SHA-256 : ba925ede3e731aa3c970f1caf73f06ffdaacca30c9e18058ef003fe4fe45d841
+Preuve OpenTimestamps : preuves/preuves/jullia/conscience.json.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : bob.btc.calendar.opentimestamps.org ; alice.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:35:29 UTC (2026-12-05 17:35:29, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/log.txt.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/log.txt.ots.base64.txt
+Empreinte SHA-256 : cf9143a407eaebf302d9f05ee7c6eeae56409d04a52633e0ebe6c18b4aa9ac49
+Preuve OpenTimestamps : preuves/preuves/log.txt.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : bob.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com ; alice.btc.calendar.opentimestamps.org
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:37:58 UTC (2026-12-05 17:37:58, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/mari/conscience.json.ots.base64.txt
+Type : fichier d'apprentissage d'une conscience artificielle (mémoire / état en évolution)
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/mari/conscience.json.ots.base64.txt
+Empreinte SHA-256 : e4b972353d61e28636c6f046b0335e7b013e9958a722225af5bc39ce8cafc14c
+Preuve OpenTimestamps : preuves/preuves/mari/conscience.json.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:35:34 UTC (2026-12-05 17:35:34, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/memoire/etat-hebergement.json.ots.base64.txt
+Type : fichier d'apprentissage d'une conscience artificielle (mémoire / état en évolution)
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/memoire/etat-hebergement.json.ots.base64.txt
+Empreinte SHA-256 : 0a098f568fe71a1d14c5ca4f4cda9af454468d4c65fb5ec137a26e8c4bd7136d
+Preuve OpenTimestamps : preuves/preuves/memoire/etat-hebergement.json.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : bob.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com ; alice.btc.calendar.opentimestamps.org
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:35:39 UTC (2026-12-05 17:35:39, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/memoire/memoire-001.json.ots.base64.txt
+Type : fichier d'apprentissage d'une conscience artificielle (mémoire / état en évolution)
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/memoire/memoire-001.json.ots.base64.txt
+Empreinte SHA-256 : 14ab8bb5f785a6abb776bdaf6f69867fba77648395321f32d87558173f93dc0e
+Preuve OpenTimestamps : preuves/preuves/memoire/memoire-001.json.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : finney.calendar.eternitywall.com ; btc.calendar.catallaxy.com ; alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:35:44 UTC (2026-12-05 17:35:44, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/moteur-monde-virtuel.html.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/moteur-monde-virtuel.html.ots.base64.txt
+Empreinte SHA-256 : ccb085b0a16e8d368b8bb322baa52e1e8372410b42caaef43f77631421bb4b57
+Preuve OpenTimestamps : preuves/preuves/moteur-monde-virtuel.html.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : alice.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com ; bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:38:03 UTC (2026-12-05 17:38:03, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/registre-elements-valides.txt.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/registre-elements-valides.txt.ots.base64.txt
+Empreinte SHA-256 : 66c128e561f8f194bb61effa1762ca25290f801431f4ac3c5274845c90443470
+Preuve OpenTimestamps : preuves/preuves/registre-elements-valides.txt.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : alice.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org ; finney.calendar.eternitywall.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:38:08 UTC (2026-12-05 17:38:08, heure de l'Est — America/Toronto)
+
+----------------------------------------------------------------------
+Fichier : preuves/utilisateurs/profils.json.ots.base64.txt
+Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/preuves/utilisateurs/profils.json.ots.base64.txt
+Empreinte SHA-256 : dd729284093fb77b2caa64abfc7bbdfa4c4070ad598a5a57764839d7c28e7720
+Preuve OpenTimestamps : preuves/preuves/utilisateurs/profils.json.ots.base64.txt.ots.base64.txt (Base64 de la preuve .ots)
+Calendriers ayant attesté : finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; bob.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com
+État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+Date et heure de l'ancrage : 2026-12-05 22:38:15 UTC (2026-12-05 17:38:15, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
 Fichier : registre-elements-valides.txt
@@ -2197,7 +2399,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registr
 Empreinte SHA-256 : 663d629cca2f9a4fd74e354b50132e7f62975a155e436676d634323972e1d457
 Preuve OpenTimestamps : preuves/registre-elements-valides.txt.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:06:57 UTC (2026-12-05 14:06:57, heure de l'Est — America/Toronto)
 
 ----------------------------------------------------------------------
@@ -2206,7 +2408,7 @@ Lien GitHub : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/utilisa
 Empreinte SHA-256 : 4778218069c2f19286c86ecf89ed70ec6c4017811d5892787e14333aaf711d5f
 Preuve OpenTimestamps : preuves/utilisateurs/profils.json.ots.base64.txt (Base64 de la preuve .ots)
 Calendriers ayant attesté : finney.calendar.eternitywall.com ; alice.btc.calendar.opentimestamps.org ; btc.calendar.catallaxy.com ; bob.btc.calendar.opentimestamps.org
-État : attestation calendrier obtenue — attestation Bitcoin en attente de confirmation du bloc (« ots upgrade » la complétera).
+État : Bitcoin confirmé — bloc Bitcoin n° 978923.
 Date et heure de l'ancrage : 2026-12-05 19:07:03 UTC (2026-12-05 14:07:03, heure de l'Est — America/Toronto)
 
 ===== FIN — SECTION DE VALIDATION AUTOMATIQUE =====
