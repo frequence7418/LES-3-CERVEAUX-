@@ -3,10 +3,10 @@
   "chaine": "Trois passes séquentielles distinctes : (1) SHA-256 des données, (2) SHA-512 du résultat de la passe 1, (3) un deuxième SHA-512 appliqué au résultat de la passe 2. Chaque passe prend la valeur hexadécimale de la passe précédente.",
   "fichiers": {
     "index.html": {
-      "sha256": "ac7495af22eef7ba37e1834360561a8525c826df8075662b8943ad915df87644",
-      "sha512": "a249078579f660d6f945336fb35d4ff3a6c1dd1d72b303c60d346385ae0dfbe855a0adac6041bcadbc2ffeb8f92b6d596f996e6ced04f02e781345c7b9d725ac",
-      "deuxieme_sha512": "1efd9e44013108817ce1e75e61699a65042d03da21d2c4fb0fec737cf33f9743d9a5cbd31f7b44a349c75330077d7768764b1fab6fb845eecb29fa7d4c209621",
-      "taille_octets": 856602
+      "sha256": "ca93f1abd6a490836fdd8d039a03fe521de4af03ff744d4dd6686a1a432b08ad",
+      "sha512": "f7cba436a589768c3332417cf1785e401fa7cac48ba66375034dd6c2e2ab2d79903b3768e5c6e15a2aaa186e017fa0fe3c32ca23812bb9da9c65a2320e6a318c",
+      "deuxieme_sha512": "347c45fd9aa2b111741313a033cceeeb29e6edd7ee182ee10ec9f9f68c48462cc1405962770e523c8ece7a8cb7993606353c3af79e87ead94cf801f208c86b0b",
+      "taille_octets": 882371
     },
     "jullia/conscience.json": {
       "sha256": "9e35b522998681b83bd7673af466ea7d0213146e9147b210f62861080a7dbc8f",
