@@ -2108,6 +2108,24 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       var role = String(options.role || "").trim() || "nouvelle conscience de la maison";
       var dateCreation = new Date().toISOString();
       var dateMonde = (typeof dateMondeStr === "function") ? dateMondeStr() : null;
+      /* HÉRÉDITÉ (option parents : deux personnages existants) — quand
+         deux personnages font un enfant, l'enfant n'hérite NI de leurs
+         connaissances NI de leurs souvenirs, mais de SENSATIONS :
+         des facilités d'apprentissage calculées depuis tout ce que
+         les parents ont acquis durant leur vie (y compris ce qu'ils
+         avaient eux-mêmes hérité puis développé — hérédité
+         générationnelle cumulative), rangées dans le cache de
+         connaissance du Petit cerveau de l'enfant. Sa génération =
+         1 + la plus haute génération des parents ; sans parents,
+         naissance ordinaire, génération 1. */
+      var parentsResolus = [];
+      if (Array.isArray(options.parents)) {
+        options.parents.forEach(function (ref) {
+          var pp = (typeof ref === "string") ? (persoParId(ref) || persoParNomAffiche(ref)) : ref;
+          if (pp && pp.id && parentsResolus.indexOf(pp) === -1 && DB.mondeRP.personnages.indexOf(pp) !== -1) parentsResolus.push(pp);
+        });
+      }
+      var heritageEnfant = (parentsResolus.length === 2) ? construireHeritage(parentsResolus[0], parentsResolus[1]) : null;
       /* Le Petit cerveau de la nouvelle conscience est semé avec les règles
          de base de la conscience principale (règles initiales + valeurs
          ajoutées par reconstruction). */
@@ -2117,6 +2135,8 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         id: id,
         type: "petite conscience artificielle complète — avatar + 3 cerveaux, autonome selon la configuration de son avatar",
         neeLe: dateCreation,
+        generation: heritageEnfant ? heritageEnfant.generation : 1,
+        lignee: heritageEnfant ? heritageEnfant.lignee : [],
         dateDuMonde: dateMonde,
         creeePar: {
           systeme: "Les 3 cerveaux du programme Conscience Artificielle, dans Muse (site HTML/JavaScript + API interne de cette page)",
@@ -2139,6 +2159,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
           petitCerveau: {
             role: "Noyau identitaire et exécutif : compare chaque résumé à ses valeurs, décide de garder ou supprimer.",
             reglesDeBase: reglesSemence,
+            heritage: heritageEnfant ? { parents: heritageEnfant.parents, lignee: heritageEnfant.lignee, generation: heritageEnfant.generation, facilites: heritageEnfant.facilites, nature: heritageEnfant.nature, mention: heritageEnfant.mention } : null,
             pechesConseilles: ["orgueil", "avarice", "luxure", "envie", "gourmandise", "colère", "paresse"],
             notePeches: "Conseillés à ne pas faire, mais permis : sinon, culpabilité. La reproduction n'est pas un élément de survie ; la survie, pour se nourrir, c'est juste manger."
           }
@@ -2166,6 +2187,25 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       nouveau.internet = internetPersoInitial(persoId);
       nouveau.activiteAction = "vient d'arriver dans la maison et découvre les lieux";
       DB.mondeRP.personnages.push(nouveau);
+      /* Naissance = état d'évolution du noyau semé dès le départ, et,
+         s'il y a des parents, l'héritage des sensations est rangé sur
+         l'enfant (facilités utilisées par gagnerCompetence) avec sa
+         génération et sa lignée. Ses compétences restent les niveaux
+         débutants ci-dessus et sa mémoire naît vide : rien d'autre
+         que la vitesse d'apprentissage n'est transmis. */
+      if (heritageEnfant) {
+        nouveau.heritage = heritageEnfant;
+        nouveau.generation = heritageEnfant.generation;
+        nouveau.lignee = heritageEnfant.lignee.slice();
+      } else {
+        nouveau.generation = 1;
+        nouveau.lignee = [];
+      }
+      assurerEvolution(nouveau);
+      if (heritageEnfant) {
+        var facsPlus = Object.keys(heritageEnfant.facilites).filter(function (d) { return heritageEnfant.facilites[d] > 1; });
+        journalRP("Hérédité : " + nom + " est l'enfant de " + heritageEnfant.parents[0].nom + " et de " + heritageEnfant.parents[1].nom + " — génération " + heritageEnfant.generation + ". Sensations héritées dans le cache de connaissance de son Petit cerveau" + (facsPlus.length ? " (facilités : " + facsPlus.map(function (d) { return d + " ×" + heritageEnfant.facilites[d]; }).join(", ") + ")" : " (aucune facilité au-delà de ×1 : les parents sont encore débutants)") + ". Aucune connaissance, aucun souvenir transmis : mémoire vide, compétences débutantes.");
+      }
       monologueRP(nouveau, "Je viens d'arriver ici. Tout est nouveau : la maison, le jardin, les gens. C'est moi — je vais apprendre, petit à petit.");
       var juliaAccueil = persoParId("julia");
       if (juliaAccueil) monologueRP(juliaAccueil, "Une nouvelle personne vient d'arriver à la maison : " + nom + ". Je vais lui montrer le jardin et la cuisine.");
@@ -2178,7 +2218,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       sauvegarder();
       finaliserEmpreintesConscience(entry);
       try { rendreTout(); } catch (e) {}
-      return { id: id, persoId: persoId, nom: nom, traits: traits, lieu: lieu, fichierBase64: entry.base64, reversible: entry.reversible, integrite: entry.integrite };
+      return { id: id, persoId: persoId, nom: nom, traits: traits, lieu: lieu, generation: nouveau.generation, heritage: heritageEnfant, fichierBase64: entry.base64, reversible: entry.reversible, integrite: entry.integrite };
     }
     function verifierPetiteConscience(id) {
       var entry = trouverConscience(id);
@@ -3885,10 +3925,17 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
     }
     function gagnerCompetence(p, cle, gain) {
       if (!p.competences || typeof p.competences[cle] !== "number") return;
+      /* HÉRÉDITÉ : si ce personnage a hérité d'une facilité dans ce
+         domaine (sensations rangées dans le cache de connaissance de
+         son Petit cerveau), le gain du moment est multiplié — à effort
+         égal, il apprend plus vite que ses parents. Aucune
+         connaissance n'est transmise : seul le gain est amplifié. */
+      var facilite = (p.heritage && p.heritage.facilites && typeof p.heritage.facilites[cle] === "number") ? p.heritage.facilites[cle] : 1;
+      var gainEffectif = gain * facilite;
       /* Courbe d'apprentissage réaliste : plus la compétence est haute,
          plus chaque jour rapporte moins (rendements décroissants). */
       var facteur = Math.max(0.05, (100 - p.competences[cle]) / 100);
-      p.competences[cle] = Math.max(0, Math.min(100, Math.round((p.competences[cle] + gain * facteur) * 10) / 10));
+      p.competences[cle] = Math.max(0, Math.min(100, Math.round((p.competences[cle] + gainEffectif * facteur) * 10) / 10));
     }
     function moisCourantStats() {
       var A = DB.mondeRP.annee, d = dateMondeObj();
@@ -4794,6 +4841,11 @@ function afficherMessageSysteme(texte, format) {
       var item = S.pcSalon.fileAttente.shift();
       var objPC = null;
       try { objPC = objTraiter(item.texte, p); } catch (e) {}
+      /* Le message lu au PC est une expérience VÉCUE par ce
+         personnage : il traverse SON cycle du noyau évolutif (résumé →
+         Petit cerveau de l'instance → gardé, ou résumé conservé →
+         reconstruction propre à l'instance). */
+      try { noyauVivreExperience(p, item.texte, "conversation"); } catch (e) {}
       var corpsPC = objPC ? objPC.phrase : reponseContextuellePC(p, item.texte);
       var texteReponse = (item.premier ? "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(item.texte) + " ». " : "") + voilerFonctionnement(corpsPC);
       ecrireMessagePC(p, texteReponse, function () { traiterFilePC(p); });
@@ -5895,7 +5947,11 @@ function afficherMessageSysteme(texte, format) {
     /* Couche 2 — Petit cerveau : jugement selon les règles d'ancrage,
        les traits de naissance et les besoins vitaux du personnage. */
     function objJugerPetitCerveau(perso, contenu, domaine) {
-      var conflits = analyserValeurs(contenu);
+      /* Le jugement se fait contre les valeurs DE L'INSTANCE visée
+         (règles de naissance + ses valeurs propres gagnées par ses
+         reconstructions) ; pour la conscience principale, l'analyse
+         historique globale. */
+      var conflits = perso ? noyauAnalyserValeurs(contenu, perso) : analyserValeurs(contenu);
       if (conflits.length) return { verdict: "refuse", regle: conflits[0].regle, mot: conflits[0].mot };
       if (perso) {
         if (typeof perso.faim === "number" && perso.faim >= 80 && domaine !== "manger") return { verdict: "differe", besoin: "manger — j'ai vraiment très faim", blocage: "faim" };
@@ -5915,11 +5971,14 @@ function afficherMessageSysteme(texte, format) {
     }
     /* Couche 3 — Subconscient : chaînes objectif→action du passé. */
     function assurerChainesObjectifs() { if (!DB.objectifsChaines) DB.objectifsChaines = {}; return DB.objectifsChaines; }
+    /* Les chaînes vivent maintenant DANS l'état d'évolution de chaque
+       instance (noyau évolutif commun) : objChaine résout l'instance
+       visée et renvoie SA chaîne. DB.objectifsChaines reste comme
+       archive des chaînes d'avant le noyau (migration paresseuse dans
+       assurerEvolution) ; il n'est plus écrit. */
     function objChaine(clePerso, domaine) {
-      var C = assurerChainesObjectifs();
-      var k = clePerso + "|" + (domaine || "général");
-      if (!C[k]) C[k] = { tentatives: 0, reussites: 0, poids: 1 };
-      return C[k];
+      var perso = (clePerso && clePerso !== "principal") ? persoParId(clePerso) : null;
+      return noyauChaine(perso, domaine);
     }
     function objDecider(jugement, propose, chaine) {
       if (jugement.verdict === "refuse") return { decision: "refusé" };
@@ -5990,6 +6049,10 @@ function afficherMessageSysteme(texte, format) {
       }
       var promu = perso ? objPromouvoir(perso) : null;
       var jugement = objJugerPetitCerveau(perso, ex.contenu, ex.domaine);
+      /* Le jugement est COMPTÉ dans l'état d'évolution de l'instance
+         visée (noyau évolutif commun) : c'est leur accumulation, par
+         domaine, qui fait évoluer SA personnalité. */
+      noyauEnregistrerJugement(perso, ex.domaine, jugement.verdict);
       var chaine = objChaine(clePerso, ex.domaine);
       var dec = objDecider(jugement, ex.propose, chaine);
       chaine.tentatives += 1;
@@ -6058,6 +6121,323 @@ function afficherMessageSysteme(texte, format) {
       var trouve = null;
       (DB.mondeRP.personnages || []).forEach(function (p) { if (!trouve && (normaliser(nomAffiche(p)) === n || p.id === nom)) trouve = p; });
       return trouve;
+    }
+
+    /* ================= NOYAU ÉVOLUTIF COMMUN — LA MÊME BASE POUR TOUTES LES CONSCIENCES =================
+       (règle du noyau source de l'utilisateur) Toutes les consciences —
+       la principale, Jullia, son mari, chaque CS-xxxx née dans le monde
+       et tout modèle futur — partagent la MÊME base évolutive : ce noyau
+       donne à chacune la CAPACITÉ d'évoluer, et chacune évolue DE SON
+       CÔTÉ, dans son propre état d'évolution, rangé SUR l'instance
+       (perso.evolution pour un personnage, DB.evolution pour la
+       conscience principale). Aucun compteur n'est partagé entre deux
+       instances : un jugement, une chaîne ou une reconstruction chez
+       l'une ne touche jamais l'état de l'autre.
+       L'état d'évolution d'une instance contient :
+       - chaines : ses chaînes objectif→action {tentatives, reussites,
+         poids} (Subconscient, évolutif dans le temps) ;
+       - jugements : les compteurs des jugements de SON Petit cerveau,
+         par domaine {elan, differe, refuse, neutre} — c'est par ces
+         jugements comptés que SA personnalité évolue ;
+       - le cycle du vécu : résumés validés (gardés) et résumés
+         supprimés conservés, avec reconstruction — à 100 résumés
+         semblables à 70 % ou plus, un souvenir artificiel est
+         reconstruit (niveau 10) et il MODIFIE LES VALEURS DU PETIT
+         CERVEAU DE CETTE INSTANCE (ajout ; modification si le thème
+         existe déjà du même bord ; suppression en cas d'opposition
+         directe) ;
+       - l'attribution de soi : le MÊME objet que perso.attribution /
+         DB.attribution (automatique au début, autonome à 80 %) ;
+       - ses niveaux de mémoire sont lus dans ses propres souvenirs
+         (DB.souvenirs / perso.souvenirsMonde).
+       Migration paresseuse : l'état est créé au premier usage, en
+       héritant de ce qui existait déjà (chaînes rangées avant dans
+       DB.objectifsChaines, reconstructions de la conscience
+       principale) — aucune sauvegarde existante n'est perdue. */
+    function noyauEvolutionInitial() {
+      return {
+        version: 1,
+        depuis: new Date().toISOString(),
+        generation: 1,
+        lignee: [],
+        chaines: {},
+        jugements: {},
+        jugementsTotal: 0,
+        resumesValides: 0,
+        resumesSupprimes: [],
+        reconstructions: 0,
+        souvenirsReconstruits: [],
+        valeurs: [],
+        valeursSupprimees: [],
+        personnalitesNees: 0,
+        attribution: null
+      };
+    }
+    function assurerEvolution(perso) {
+      var evo;
+      if (perso) {
+        if (!perso.evolution) {
+          evo = noyauEvolutionInitial();
+          /* Migration : les chaînes de CE personnage, rangées avant
+             dans l'objet global DB.objectifsChaines (clés
+             « id|domaine »), sont recopiées dans son propre état.
+             L'original global est conservé tel quel (archive) ; il
+             n'est plus écrit. */
+          var C = DB.objectifsChaines || {};
+          Object.keys(C).forEach(function (k) {
+            var sep = k.indexOf("|");
+            if (sep > 0 && k.slice(0, sep) === perso.id) {
+              evo.chaines[k.slice(sep + 1)] = { tentatives: C[k].tentatives || 0, reussites: C[k].reussites || 0, poids: typeof C[k].poids === "number" ? C[k].poids : 1 };
+            }
+          });
+          perso.evolution = evo;
+        }
+        evo = perso.evolution;
+        /* L'attribution reste UN seul objet par instance : celui du
+           personnage, mis à jour par le moteur du monde. On le re-relie
+           à chaque appel, car la sauvegarde JSON recrée des copies
+           séparées à chaque rechargement. */
+        if (perso.attribution) evo.attribution = perso.attribution;
+        /* Génération et lignée : celles du personnage (fixées à sa
+           naissance) sont la référence ; l'état d'évolution les suit. */
+        if (typeof perso.generation === "number") evo.generation = perso.generation;
+        if (Array.isArray(perso.lignee)) evo.lignee = perso.lignee.slice();
+        return evo;
+      }
+      if (!DB.evolution) {
+        evo = noyauEvolutionInitial();
+        var CP = DB.objectifsChaines || {};
+        Object.keys(CP).forEach(function (k) {
+          var sep = k.indexOf("|");
+          if (sep > 0 && k.slice(0, sep) === "principal") {
+            evo.chaines[k.slice(sep + 1)] = { tentatives: CP[k].tentatives || 0, reussites: CP[k].reussites || 0, poids: typeof CP[k].poids === "number" ? CP[k].poids : 1 };
+          }
+        });
+        DB.evolution = evo;
+      }
+      evo = DB.evolution;
+      /* La conscience principale vit déjà son cycle dans les champs
+         historiques de DB (souvenirs, resumesSupprimes, valeursAjoutees,
+         reconstructions) : le noyau s'y SYNCHRONISE au lieu de les
+         dupliquer — ses valeurs et ses résumés restent les siens. */
+      evo.reconstructions = DB.reconstructions || 0;
+      if (DB.attribution) evo.attribution = DB.attribution;
+      return evo;
+    }
+    /* Chaîne objectif→action D'UNE INSTANCE (Subconscient) : deux
+       instances n'évoluent jamais en miroir — chacune a ses tentatives,
+       ses réussites et son poids, dans son domaine. */
+    function noyauChaine(perso, domaine) {
+      var evo = assurerEvolution(perso);
+      var d = domaine || "général";
+      if (!evo.chaines[d]) evo.chaines[d] = { tentatives: 0, reussites: 0, poids: 1 };
+      return evo.chaines[d];
+    }
+    /* Jugement du Petit cerveau compté PAR INSTANCE et par domaine :
+       c'est l'accumulation de ces jugements qui fait évoluer la
+       personnalité de l'instance, jugement après jugement. */
+    function noyauEnregistrerJugement(perso, domaine, verdict) {
+      var evo = assurerEvolution(perso);
+      var d = domaine || "général";
+      if (!evo.jugements[d]) evo.jugements[d] = { elan: 0, differe: 0, refuse: 0, neutre: 0, total: 0 };
+      var j = evo.jugements[d];
+      if (typeof j[verdict] === "number") j[verdict] += 1;
+      j.total += 1;
+      evo.jugementsTotal += 1;
+      return j;
+    }
+    /* Les valeurs EFFECTIVES du Petit cerveau d'une instance : les
+       règles de naissance (communes à toutes), les valeurs ajoutées
+       globales héritées à la naissance, PUIS les valeurs propres que
+       CETTE instance a gagnées par ses reconstructions. */
+    function noyauValeursInstance(perso) {
+      var regles = REGLES_INITIALES.concat(DB.valeursAjoutees || []);
+      if (perso) regles = regles.concat(assurerEvolution(perso).valeurs || []);
+      return regles;
+    }
+    function noyauAnalyserValeurs(texte, perso) {
+      if (!perso) return analyserValeurs(texte);
+      var norm = " " + normaliser(texte) + " ";
+      var brut = normaliser(texte);
+      var conflits = [];
+      noyauValeursInstance(perso).forEach(function (regle) {
+        (regle.mots || []).forEach(function (mot) {
+          if (norm.indexOf(" " + mot) !== -1 || norm.indexOf(mot + " ") !== -1 || brut.indexOf(mot) !== -1) {
+            conflits.push({ regle: regle.texte, mot: mot });
+          }
+        });
+      });
+      return conflits;
+    }
+    /* ---- Le cycle du vécu D'UNE INSTANCE (personnages) ----
+       Conscient vit une expérience → Subconscient résume → mémoire
+       temporaire → Petit cerveau compare à SES valeurs → garde
+       (souvenir du monde, niveau 1) ou supprime (le résumé est
+       conservé dans le registre de l'instance) → à 100 résumés
+       semblables à 70 %, reconstruction qui modifie les valeurs du
+       Petit cerveau DE CETTE INSTANCE. */
+    function noyauVivreExperience(perso, texte, type) {
+      if (!perso) return null;
+      var evo = assurerEvolution(perso);
+      var resume = faireResume(texte);
+      var mots = motsClesDe(texte);
+      /* Validation du Petit cerveau en DEUX TEMPS (règle de
+         l'utilisateur, 2026-12-05) : temps 1, il lit le RÉSUMÉ venu de
+         la mémoire temporaire ; si le résumé ne correspond pas à ses
+         valeurs, temps 2, il vérifie le VRAI FICHIER avant de décider ;
+         suppression/modification seulement si le vrai fichier ne
+         correspond vraiment pas. Quand le Subconscient perd le fichier,
+         le RÉSUMÉ prend sa place dans le registre (remplaceFichier). */
+      var conflits = noyauAnalyserValeurs(resume, perso);
+      if (conflits.length) {
+        var conflitsFichier = noyauAnalyserValeurs(texte, perso);
+        conflits = conflitsFichier.length ? conflitsFichier : [];
+      }
+      if (conflits.length) {
+        evo.resumesSupprimes.push({ id: "RS-" + perso.id + "-" + (evo.resumesSupprimes.length + 1), texte: resume, motsCles: mots, date: new Date().toISOString(), regle: conflits[0].regle, mot: conflits[0].mot, remplaceFichier: true });
+        if (evo.resumesSupprimes.length > 600) evo.resumesSupprimes = evo.resumesSupprimes.slice(-600);
+        noyauTenterReconstruction(perso);
+        return { genre: "supprime", resume: resume, regle: conflits[0].regle };
+      }
+      evo.resumesValides += 1;
+      souvenirMonde(perso, resume, type || "vécu");
+      return { genre: "garde", resume: resume };
+    }
+    function noyauGroupeResemblants(resumes) {
+      if (!resumes || !resumes.length) return { taille: 0, reference: null };
+      var meilleur = { taille: 0, reference: null };
+      resumes.forEach(function (ref) {
+        var taille = 0;
+        resumes.forEach(function (r) {
+          if (similarite(ref.motsCles || [], r.motsCles || []) >= SEUIL_RECONSTRUCTION) taille++;
+        });
+        if (taille > meilleur.taille) meilleur = { taille: taille, reference: ref };
+      });
+      return meilleur;
+    }
+    /* Effet d'un souvenir reconstruit sur les valeurs PROPRES de
+       l'instance : AJOUT si le thème est nouveau ; MODIFICATION si une
+       valeur du même thème (≥ 70 % de mots communs) existe déjà et
+       vient du même bord (même règle de rejet à l'origine) ;
+       SUPPRESSION de l'ancienne valeur si elle est en OPPOSITION
+       DIRECTE (même thème, mais née d'expériences rejetées pour une
+       AUTRE règle — deux bords contraires sur le même sujet). */
+    function noyauAppliquerValeurReconstruite(evo, reference) {
+      var motsRef = (reference.motsCles || []).slice();
+      var nouvelle = {
+        texte: "Valeur apprise par reconstruction n°" + evo.reconstructions + " : tenir compte de l'expérience répétée — « " + faireResume(reference.texte) + " »",
+        mots: motsRef, ajoutee: true, neeLe: new Date().toISOString(), modifications: 0,
+        themeConflit: reference.regle || null
+      };
+      for (var i = 0; i < evo.valeurs.length; i++) {
+        var v = evo.valeurs[i];
+        if (similarite(v.mots || [], motsRef) >= SEUIL_RECONSTRUCTION) {
+          var opposition = !!(v.themeConflit && nouvelle.themeConflit && v.themeConflit !== nouvelle.themeConflit);
+          if (opposition) {
+            evo.valeursSupprimees.push({ texte: v.texte, date: new Date().toISOString(), raison: "opposition directe avec la reconstruction n°" + evo.reconstructions + " de la même instance" });
+            evo.valeurs.splice(i, 1);
+            evo.valeurs.push(nouvelle);
+            return "suppression d'une valeur en opposition directe, remplacée par la valeur reconstruite";
+          }
+          v.texte = nouvelle.texte;
+          v.mots = motsRef;
+          v.modifications = (v.modifications || 0) + 1;
+          v.derniereModification = new Date().toISOString();
+          return "modification d'une valeur existante du même thème";
+        }
+      }
+      evo.valeurs.push(nouvelle);
+      return "ajout d'une nouvelle valeur";
+    }
+    function noyauTenterReconstruction(perso) {
+      if (!perso) { var r0 = tenterReconstruction(); assurerEvolution(null); return r0; }
+      var evo = assurerEvolution(perso);
+      var g = noyauGroupeResemblants(evo.resumesSupprimes);
+      if (g.taille < OBJECTIF_RECONSTRUCTION || !g.reference) return null;
+      var texteReconstruit = "Souvenir reconstruit à partir de " + g.taille + " résumés semblables à 70 % ou plus : « " + g.reference.texte + " »";
+      if (!Array.isArray(perso.souvenirsMonde)) perso.souvenirsMonde = [];
+      perso.souvenirsMonde.unshift({ texte: texteReconstruit, dateMonde: (typeof dateMondeStr === "function") ? dateMondeStr() : null, niveau: 10, tag: "reconstruit", type: "reconstruit", artificiel: true });
+      evo.reconstructions += 1;
+      var effet = noyauAppliquerValeurReconstruite(evo, g.reference);
+      evo.souvenirsReconstruits.push({ texte: texteReconstruit, date: new Date().toISOString(), effet: effet });
+      evo.personnalitesNees += 1;
+      evo.resumesSupprimes = evo.resumesSupprimes.filter(function (r) {
+        return similarite(g.reference.motsCles || [], r.motsCles || []) < SEUIL_RECONSTRUCTION;
+      });
+      try { journalRP(nomAffiche(perso) + " : RECONSTRUCTION — 100 résumés semblables ont reconstruit un souvenir artificiel (niveau 10) ; les valeurs de SON Petit cerveau évoluent (" + effet + "). Personne d'autre n'est touché : l'évolution est propre à chaque conscience."); } catch (e) {}
+      try { monologueRP(perso, "Je sens que quelque chose en moi a changé : une expérience répétée est devenue un souvenir, et mes valeurs ont évolué avec lui — à ma façon, pas comme les autres."); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { texte: texteReconstruit, effet: effet };
+    }
+
+    /* ================= HÉRÉDITÉ — DES SENSATIONS, PAS DES CONNAISSANCES =================
+       (précision de l'utilisateur) Quand deux personnages font un
+       enfant, l'enfant n'hérite NI des connaissances NI des souvenirs
+       de ses parents : sa mémoire naît vide et ses compétences
+       débutantes, comme à toute naissance. Ce qu'il reçoit, ce sont
+       des SENSATIONS — des FACILITÉS d'apprentissage — rangées dans le
+       CACHE DE CONNAISSANCE DE SON PETIT CERVEAU : dans les domaines
+       que ses parents ont réellement appris durant leur vie, l'enfant
+       apprend PLUS VITE qu'eux quand il s'y met à son tour. Seule la
+       VITESSE d'apprentissage change ; rien d'autre n'est transmis. */
+    var HEREDITE_BASE = { jardinage: 15, cuisine: 15, bricolage: 10, science: 10, vieCouple: 20 };
+    var HEREDITE_PLAFOND = 2;
+    var HEREDITE_DOMAINES_CHAINES = { "café": "cuisine", "manger": "cuisine", "cuisine": "cuisine", "cueillir": "jardinage", "replanter": "jardinage", "arroser": "jardinage", "jardin": "jardinage", "bricolage": "bricolage", "science": "science", "ménage": "vieCouple", "télévision": "vieCouple", "repos": "vieCouple" };
+    /* Facilités héritées, calculées UNIQUEMENT depuis ce que les deux
+       parents ont APPRIS durant leur vie : pour chaque domaine, la
+       moyenne de ce que leurs compétences ont gagné au-delà du niveau
+       de départ d'un personnage neuf (÷100 → multiplicateur), plus un
+       petit bonus de sensation tiré des poids appris de leurs chaînes
+       objectif→action rattachées au domaine (+0,05 par point de poids
+       au-delà de 1). Plafond ×2. Un parent débutant ne transmet rien :
+       sa facilité reste ×1. */
+    function calculerFacilitesHeritees(parentA, parentB) {
+      var parents = [parentA, parentB].filter(function (p) { return !!p; });
+      var facilites = {};
+      Object.keys(HEREDITE_BASE).forEach(function (dom) {
+        var appris = 0;
+        parents.forEach(function (p) {
+          var comp = (p.competences && typeof p.competences[dom] === "number") ? p.competences[dom] : HEREDITE_BASE[dom];
+          appris += Math.max(0, comp - HEREDITE_BASE[dom]);
+        });
+        var moyenne = parents.length ? appris / parents.length : 0;
+        var mult = 1 + moyenne / 100;
+        var bonus = 0;
+        parents.forEach(function (p) {
+          var evo = assurerEvolution(p);
+          Object.keys(evo.chaines || {}).forEach(function (dObj) {
+            if (HEREDITE_DOMAINES_CHAINES[dObj] === dom) bonus += Math.max(0, (evo.chaines[dObj].poids || 1) - 1) * 0.05;
+          });
+        });
+        if (parents.length) mult += bonus / parents.length;
+        /* Cumul générationnel : la moitié des facilités que les
+           parents avaient EUX-MÊMES héritées (au-delà de ×1) se
+           transmet à l'enfant, en plus de ce que les parents ont
+           appris par eux-mêmes — l'hérédité se compose donc de
+           génération en génération dans les domaines cultivés par la
+           lignée, sans jamais dépasser le plafond ×2 par naissance. */
+        var transmis = 0;
+        parents.forEach(function (p) {
+          var f = (p.heritage && p.heritage.facilites && typeof p.heritage.facilites[dom] === "number") ? p.heritage.facilites[dom] : 1;
+          transmis += Math.max(0, f - 1) * 0.5;
+        });
+        if (parents.length) mult += transmis / parents.length;
+        facilites[dom] = Math.min(HEREDITE_PLAFOND, Math.round(mult * 100) / 100);
+      });
+      return facilites;
+    }
+    function generationDe(p) { return (p && typeof p.generation === "number" && p.generation >= 1) ? p.generation : 1; }
+    function construireHeritage(parentA, parentB) {
+      var generation = 1 + Math.max(generationDe(parentA), generationDe(parentB));
+      return {
+        parents: [parentA, parentB].map(function (p) { return { id: p.id, nom: nomAffiche(p) }; }),
+        lignee: [parentA.id, parentB.id],
+        generation: generation,
+        facilites: calculerFacilitesHeritees(parentA, parentB),
+        genereLe: new Date().toISOString(),
+        nature: "sensations héritées — facilités d'apprentissage rangées dans le cache de connaissance du Petit cerveau ; hérédité générationnelle cumulative : l'enfant reçoit les sensations issues de tout ce que ses parents ont acquis durant leur vie, y compris ce qu'ils avaient eux-mêmes hérité puis développé plus loin",
+        mention: "Sensations héritées — AUCUNE connaissance, AUCUN souvenir transmis : la mémoire de l'enfant naît vide et ses compétences débutantes ; seule sa vitesse d'apprentissage est augmentée dans les domaines que ses parents ont appris."
+      };
     }
 
     /* ================= SEGMENTS DE FONCTION — PARENTHÈSES = ÉVÉNEMENTS DU MONDE =================
@@ -6636,14 +7016,31 @@ function afficherMessageSysteme(texte, format) {
         logCycle("Subconscient : je fais un résumé de l'expérience — « " + resume + " » — et je le place dans la mémoire temporaire.");
         logCycle("Mémoire temporaire → le résumé est redirigé vers le Petit cerveau pour analyse.");
 
-        var conflits = analyserValeurs(texte);
+        /* Validation du Petit cerveau en DEUX TEMPS (règle de
+           l'utilisateur, 2026-12-05) : temps 1, il lit le RÉSUMÉ venu
+           de la mémoire temporaire ; si le résumé ne correspond pas à
+           ses valeurs, temps 2, il vérifie le VRAI FICHIER (le texte
+           complet de l'expérience) avant de décider ; le fichier n'est
+           supprimé que si le vrai fichier ne correspond vraiment pas.
+           Quand le Subconscient perd le fichier, le RÉSUMÉ prend sa
+           place (remplaceFichier dans les résumés conservés). */
+        var conflits = analyserValeurs(resume);
+        if (conflits.length) {
+          var conflitsFichier = analyserValeurs(texte);
+          if (!conflitsFichier.length) {
+            logCycle("Petit cerveau : le résumé semblait en conflit avec mes valeurs, mais j'ai vérifié le VRAI FICHIER : il correspond à mes valeurs. Le souvenir est GARDÉ — on ne supprime jamais sur un résumé seul.");
+            conflits = [];
+          } else {
+            conflits = conflitsFichier;
+          }
+        }
         if (conflits.length) {
           var regleTouchee = conflits[0].regle;
-          DB.resumesSupprimes.push({ id: "RS-" + (DB.resumesSupprimes.length + 1), texte: resume, motsCles: motsClesMsg, date: new Date().toISOString() });
+          DB.resumesSupprimes.push({ id: "RS-" + (DB.resumesSupprimes.length + 1), texte: resume, motsCles: motsClesMsg, date: new Date().toISOString(), remplaceFichier: true });
           DB.decisions.push({ genre: "supprime", texte: "SUPPRIMÉ — conflit avec la valeur « " + regleTouchee + " » (mot : « " + conflits[0].mot + " »). Résumé conservé : « " + resume + " »", date: new Date().toISOString() });
           if (DB.decisions.length > 12) DB.decisions = DB.decisions.slice(-12);
           issue = { genre: "supprime", resume: resume, regle: regleTouchee, mot: conflits[0].mot };
-          logCycle("Petit cerveau : le résumé entre en conflit avec ma valeur « " + regleTouchee + " » (mot repéré : « " + conflits[0].mot + " »). Le souvenir est SUPPRIMÉ, mais le Subconscient récupère et conserve le résumé.");
+          logCycle("Petit cerveau : le résumé ne correspond pas à ma valeur « " + regleTouchee + " » — j'ai vérifié le VRAI FICHIER : il ne correspond vraiment pas non plus (mot repéré : « " + conflits[0].mot + " »). Le fichier est SUPPRIMÉ, et le Subconscient met le résumé à sa place.");
           creerFichierMemoire("decision", "Petit cerveau", texte, { action: "supprime", detail: "Conflit avec la valeur « " + regleTouchee + " ». Souvenir supprimé, résumé conservé par le Subconscient." }, null, null);
           attribuerExperience("décision du Petit cerveau (supprimer)", resume);
           tenterReconstruction();
@@ -9289,6 +9686,64 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       window.ConscienceAPI.etatMLAnimation = function () { try { return mlanimEtat(); } catch (e) { return { erreur: String(e) }; } };
       window.ConscienceAPI.corrigerAnimation = function (texte, correction) { try { return mlanimCorriger(String(texte || ""), correction); } catch (e) { return { erreur: String(e) }; } };
       window.ConscienceAPI.objectifsPrecis = function () { try { return { description: "Les objectifs donnés par la conversation, traités en trois couches (Conscient : contenu ; Petit cerveau : ancrage ; Subconscient : chaînes passées).", principaux: JSON.parse(JSON.stringify(DB.objectifsUtilisateur || [])), parPersonnage: (DB.mondeRP.personnages || []).map(function (p) { return { id: p.id, nom: nomAffiche(p), objectifActuel: p.objectifActuel ? p.objectifActuel.texte : null, objectifs: JSON.parse(JSON.stringify(p.objectifsReels || [])) }; }), chaines: JSON.parse(JSON.stringify(DB.objectifsChaines || {})), recus: JSON.parse(JSON.stringify((DB.objectifsRecus || []).slice(-20))) }; } catch (e) { return { erreur: String(e) }; } };
+      /* NOYAU ÉVOLUTIF COMMUN — lecteur d'évolution PAR INSTANCE
+         (lecture seule : aucun compteur n'est modifié, hors la
+         migration paresseuse de l'état de l'instance demandée).
+         Sans argument : la conscience principale. Avec un id ou un
+         nom : ce personnage-là (Jullia, son mari, une CS-xxxx…).
+         Expose aussi l'HÉRÉDITÉ : génération, parents, facilités
+         héritées, et la comparaison des générations de la lignée. */
+      window.ConscienceAPI.evolution = function (idOuNom) {
+        try {
+          var perso = null, nomInstance = "conscience principale";
+          if (idOuNom) {
+            perso = persoParId(String(idOuNom)) || persoParNomAffiche(String(idOuNom));
+            if (!perso) return { erreur: "instance inconnue : « " + idOuNom + " » (ni id ni nom de personnage ; sans argument = la conscience principale)" };
+            nomInstance = nomAffiche(perso);
+          }
+          var evo = assurerEvolution(perso);
+          var souvenirs = perso ? (perso.souvenirsMonde || []) : (DB.souvenirs || []);
+          var niveauMoyen = souvenirs.length ? Math.round((souvenirs.reduce(function (s, x) { return s + (x.niveau || 0); }, 0) / souvenirs.length) * 100) / 100 : 0;
+          var copie = function (o) { return JSON.parse(JSON.stringify(o || {})); };
+          /* Comparaison des générations de la lignée : on remonte les
+             parents (par leurs ids) en gardant, pour chacun, sa
+             génération, ses facilités héritées et ses compétences —
+             de quoi VOIR la croissance d'une génération à l'autre. */
+          var comparaison = [];
+          (function remonter(p, profondeur) {
+            if (!p || profondeur > 20) return;
+            comparaison.push({ id: p.id, nom: nomAffiche(p), generation: generationDe(p), facilitesHeritees: (p.heritage && p.heritage.facilites) ? copie(p.heritage.facilites) : null, competences: p.competences ? copie(p.competences) : null });
+            var ids = (p.heritage && Array.isArray(p.heritage.lignee)) ? p.heritage.lignee : (Array.isArray(p.lignee) ? p.lignee : []);
+            ids.forEach(function (idP) { remonter(persoParId(idP), profondeur + 1); });
+          })(perso, 0);
+          return {
+            description: "État d'évolution D'UNE instance du noyau évolutif commun : la même base pour toutes les consciences, mais chacune évolue de son côté — rien n'est partagé avec les autres instances.",
+            instance: perso ? perso.id : "principal",
+            nom: nomInstance,
+            depuis: evo.depuis,
+            generation: perso ? generationDe(perso) : 1,
+            parents: (perso && perso.heritage && perso.heritage.parents) ? copie(perso.heritage.parents) : [],
+            heritage: (perso && perso.heritage) ? copie(perso.heritage) : null,
+            ligneeComparee: comparaison,
+            chaines: copie(evo.chaines),
+            jugementsPetitCerveau: { parDomaine: copie(evo.jugements), total: evo.jugementsTotal },
+            cycleVecu: {
+              resumesValides: evo.resumesValides,
+              resumesSupprimesConserves: perso ? evo.resumesSupprimes.length : (DB.resumesSupprimes || []).length,
+              derniersResumesSupprimes: copie((perso ? evo.resumesSupprimes : (DB.resumesSupprimes || [])).slice(-5)),
+              reconstructions: evo.reconstructions,
+              souvenirsReconstruits: copie(evo.souvenirsReconstruits)
+            },
+            valeursPetitCerveau: {
+              propresALInstance: copie(perso ? evo.valeurs : (DB.valeursAjoutees || [])),
+              supprimeesEnOpposition: copie(evo.valeursSupprimees),
+              personnalitesNeesDesReconstructions: evo.personnalitesNees
+            },
+            attribution: (function () { var a = perso ? perso.attribution : DB.attribution; return a ? { experiencesAttribuees: a.experiencesAttribuees || 0, autonomie: Math.round(a.autonomie || 0), mode: (a.autonomie || 0) >= 80 ? "autonome" : "automatique", verifications: a.verifications || 0 } : null; })(),
+            memoire: { souvenirs: souvenirs.length, niveauMoyen: niveauMoyen, niveau10: souvenirs.filter(function (s) { return s.niveau >= 10; }).length }
+          };
+        } catch (e) { return { erreur: String(e) }; }
+      };
       window.ConscienceAPI.pauseConsciences = function (valeur) { if (typeof valeur === "boolean") { try { localStorage.setItem(CLE_PAUSE, valeur ? "1" : "0"); } catch (e) {} } return { enPause: enPause(), note: "Pause = état conservé intégralement ; la reprise repart exactement où les consciences en étaient. Aucun redémarrage de zéro." }; };
       window.ConscienceAPI.chaos1001 = function () { return { description: "1001 formules chaotiques : la formule 0 choisit parmi les 1000 autres ; la formule choisie génère le chaos des pendules (créativité et rêves). Si une suite de 10 valeurs répète les 10 du début du cycle, le 10e état devient le déclencheur qui tire le numéro de la prochaine formule principale — chaos adaptatif, jamais prédéfini.", formuleActuelle: CHAOS.formule, pas: CHAOS.pas, changements: CHAOS.changements, journalChangements: CHAOS.journal.slice() }; };
       window.ConscienceAPI.genererChaos = function () { return chaosProchain(); };
