@@ -1468,6 +1468,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
            avec empreintes SHA-256 + SHA-512 + double SHA-512, et chacune
            rejoint les habitants du monde RP (mondeRP.personnages). */
         petitesConsciences: [],   // {id, persoId, nom, traits, lieu, dateCreation, dateMonde, jsonContenu, base64, reversible, integrite{sha256, sha512, doubleSha512, statut}}
+        autorisationsNaissance: [],   // VERROU NAISSANCE : autorisations explicites de l'utilisateur {id, date, dateMonde, texte, via, parents, permanente, consommee, revoquee, utiliseePour, utilisations}
         compteurConsciences: 0,
         derniereConnaissance: null,
         /* Attribution de soi (neurones miroirs, étapes 16/20) : au début,
@@ -1522,6 +1523,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         habitudes: [],
         ageBase: (typeof age === "number" ? age : null),
         anneesVecues: 0,
+        stadeVie: null, // stade de vie (noyau commun — stades par l'âge) : rempli par assurerStadeVie()
         souvenirsMonde: [], // souvenirs datés à la DATE DU MONDE : {texte, dateMonde, niveau, tag, type}
         internet: null // rempli par mondeRPInitial / migration : {abonnements, fansDe, connaissances, sessions, gouts}
       };
@@ -1776,7 +1778,10 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         if (typeof p.anneesVecues !== "number") p.anneesVecues = 0;
         if (!Array.isArray(p.souvenirsMonde)) p.souvenirsMonde = [];
         if (!p.internet) p.internet = internetPersoInitial(p.id);
+        if (p.stadeVie === undefined) p.stadeVie = null;
+        try { assurerStadeVie(p); } catch (e) {}
       });
+      if (!Array.isArray(db.autorisationsNaissance)) db.autorisationsNaissance = [];
       if (!db.mondeRP.decor) db.mondeRP.decor = decorInitial();
       var decorDef = decorInitial();
       Object.keys(decorDef.elements).forEach(function (k) { if (!db.mondeRP.decor.elements[k]) db.mondeRP.decor.elements[k] = decorDef.elements[k]; });
@@ -2087,6 +2092,110 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         if (!c.integrite || !c.integrite.sha256) finaliserEmpreintesConscience(c);
       });
     }
+    /* ================= VERROU NAISSANCE — AUTORISATION DE L'UTILISATEUR =================
+       Règle dure de l'utilisateur (2026-12-05, insistée par lui) :
+       « les bébés soient nés SEULEMENT avec autorisation de
+       l'utilisateur ». Par défaut, AUCUNE naissance n'est possible :
+       la création d'un enfant (et de toute conscience de naissance)
+       est BLOQUÉE tant qu'il n'existe pas une autorisation explicite
+       de l'utilisateur, ENREGISTRÉE dans l'état (DB.autorisationsNaissance).
+       L'autorisation ne peut venir que de l'utilisateur : par la
+       conversation de la page (message du type « je vous donne la
+       permission de faire un enfant », détecté dans traiterMessage)
+       ou par l'API (ConscienceAPI.autoriserNaissance). Elle est
+       VÉRIFIÉE au moment même de la naissance, dans
+       creerPetiteConscience, avant tout effet. Sans autorisation
+       valide : naissance REFUSÉE, refus journalisé côté système
+       (journalRP + logCycle — les personnages ne savent pas qu'ils
+       sont observés). Avec autorisation : la naissance a lieu et
+       l'autorisation est marquée CONSOMMÉE (sauf si son texte la dit
+       permanente). Les créations ordinaires du panneau (l'utilisateur
+       lui-même, en personne, sans parents) ne sont pas des naissances
+       et ne passent pas par ce verrou. */
+    function autorisationsNaissanceListe() {
+      if (!Array.isArray(DB.autorisationsNaissance)) DB.autorisationsNaissance = [];
+      return DB.autorisationsNaissance;
+    }
+    function enregistrerAutorisationNaissance(texte, options) {
+      options = options || {};
+      var liste = autorisationsNaissanceListe();
+      var parentsIds = null;
+      if (Array.isArray(options.parents) && options.parents.length) {
+        parentsIds = options.parents.map(function (r) {
+          var pp = (typeof r === "string") ? (persoParId(r) || persoParNomAffiche(r)) : r;
+          return pp && pp.id ? pp.id : String(r);
+        });
+      }
+      var txt = String(texte || "");
+      var auth = {
+        id: "AUT-NAISS-" + ("000" + (liste.length + 1)).slice(-3),
+        date: new Date().toISOString(),
+        dateMonde: (typeof dateMondeStr === "function") ? dateMondeStr() : null,
+        texte: txt,
+        via: options.via || "api",
+        parents: parentsIds,
+        permanente: !!options.permanente || /(permanent|pour toujours|à vie|a vie)/i.test(txt),
+        consommee: false,
+        revoquee: false,
+        utiliseePour: null,
+        utilisations: []
+      };
+      liste.push(auth);
+      try { journalRP("SYSTÈME — Autorisation de naissance enregistrée par l'utilisateur (" + auth.id + ", via " + auth.via + (auth.permanente ? ", PERMANENTE" : ", pour une naissance") + ") : « " + txt + " »"); } catch (e) {}
+      try { logCycle("Verrou naissance : autorisation de l'utilisateur enregistrée (" + auth.id + ") — une naissance devient possible pour " + (parentsIds ? "les parents " + parentsIds.join(" + ") : "les personnages du monde") + "."); } catch (e) {} 
+      return auth;
+    }
+    function autorisationNaissanceValide(parentA, parentB) {
+      var liste = autorisationsNaissanceListe();
+      for (var i = 0; i < liste.length; i++) {
+        var a = liste[i];
+        if (a.revoquee) continue;
+        if (a.consommee && !a.permanente) continue;
+        if (!a.parents || !a.parents.length) return a; // autorisation générale
+        if (parentA && parentB && a.parents.indexOf(parentA.id) !== -1 && a.parents.indexOf(parentB.id) !== -1) return a;
+      }
+      return null;
+    }
+    function autorisationNaissanceExiste() {
+      var liste = autorisationsNaissanceListe();
+      for (var i = 0; i < liste.length; i++) {
+        var a = liste[i];
+        if (!a.revoquee && (!a.consommee || a.permanente)) return a;
+      }
+      return null;
+    }
+    function consommerAutorisationNaissance(auth, enfantId) {
+      if (!auth) return;
+      auth.utilisations = auth.utilisations || [];
+      auth.utilisations.push({ enfant: enfantId, date: new Date().toISOString() });
+      if (auth.permanente) {
+        try { journalRP("SYSTÈME — Autorisation de naissance PERMANENTE " + auth.id + " utilisée pour " + enfantId + " : elle reste valide (son texte la dit permanente)."); } catch (e) {}
+      } else {
+        auth.consommee = true;
+        auth.utiliseePour = enfantId;
+        try { journalRP("SYSTÈME — Autorisation de naissance " + auth.id + " CONSOMMÉE par la naissance de " + enfantId + " : une nouvelle naissance exigera une nouvelle autorisation de l'utilisateur."); } catch (e) {}
+      }
+      try { logCycle("Verrou naissance : autorisation " + auth.id + (auth.permanente ? " utilisée (permanente)" : " consommée") + " par la naissance de " + enfantId + "."); } catch (e) {}
+    }
+    function verifierVerrouNaissance(parentA, parentB, contexte) {
+      var auth = autorisationNaissanceValide(parentA, parentB);
+      if (auth) return auth;
+      var qui = (parentA && parentB) ? (nomAffiche(parentA) + " et " + nomAffiche(parentB)) : "les personnages du monde";
+      var msg = "Naissance REFUSÉE (" + (contexte || "monde") + ") : aucune autorisation de l'utilisateur enregistrée pour " + qui + ". Règle dure : les bébés naissent SEULEMENT avec l'autorisation explicite de l'utilisateur (conversation de la page ou ConscienceAPI.autoriserNaissance). Aucune conscience n'a été créée.";
+      try { journalRP("SYSTÈME — " + msg); } catch (e) {}
+      try { logCycle("Verrou naissance : " + msg); } catch (e) {}
+      return null;
+    }
+    function revoquerAutorisationNaissance(idAuth) {
+      var liste = autorisationsNaissanceListe();
+      var cible = null;
+      liste.forEach(function (a) { if (!idAuth || a.id === idAuth) { if (!a.revoquee && (!a.consommee || a.permanente)) cible = cible || a; } });
+      if (!cible) return null;
+      cible.revoquee = true;
+      try { journalRP("SYSTÈME — Autorisation de naissance " + cible.id + " RÉVOQUÉE par l'utilisateur : plus aucune naissance ne peut s'appuyer dessus."); } catch (e) {}
+      return cible;
+    }
+
     function creerPetiteConscience(options, source) {
       options = options || {};
       if (!Array.isArray(DB.petitesConsciences)) DB.petitesConsciences = [];
@@ -2100,8 +2209,10 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       var traits = String(options.traits || "").trim();
       if (!traits) traits = "Tempérament : " + choixPendule(CS_TRAITS_PENDULES, graine + "|traits") + " ; " + choixPendule(CS_INTERETS_PENDULES, graine + "|interet") + (parPendules ? " (traits générés par les pendules chaotiques)." : " (traits complétés par les pendules chaotiques).");
       else if (parPendules) traits += " (naissance par les pendules chaotiques)";
+      var naissanceMonde = !!options.naissance;
       var age = parseInt(options.age, 10);
-      if (isNaN(age) || age < 1 || age > 99) age = 18 + (Math.abs(hachageTexte(graine + "|age")) % 25);
+      if (naissanceMonde) age = 0; // NAISSANCE DANS LE MONDE : un enfant naît à 0 an, stade « enfant »
+      else if (isNaN(age) || age < 1 || age > 99) age = 18 + (Math.abs(hachageTexte(graine + "|age")) % 25);
       var sexe = (options.sexe === "homme") ? "homme" : "femme";
       var lieu = (options.lieu && LIEUX[options.lieu]) ? options.lieu : "salon";
       var objectif = String(options.objectif || "").trim() || choixPendule(CS_OBJECTIFS_PENDULES, graine + "|objectif");
@@ -2125,7 +2236,23 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
           if (pp && pp.id && parentsResolus.indexOf(pp) === -1 && DB.mondeRP.personnages.indexOf(pp) !== -1) parentsResolus.push(pp);
         });
       }
+      /* VERROU NAISSANCE (règle dure de l'utilisateur) : toute
+         naissance — un enfant de deux personnages, ou une création
+         marquée « naissance » — exige une autorisation explicite de
+         l'utilisateur, enregistrée et valide, VÉRIFIÉE ICI, avant
+         tout effet. Sans elle : refus journalisé côté système et
+         AUCUNE conscience créée (ni entrée, ni personnage). */
+      var authNaissance = null;
+      if (naissanceMonde || parentsResolus.length === 2) {
+        authNaissance = verifierVerrouNaissance(parentsResolus[0] || null, parentsResolus[1] || null, "création " + id);
+        if (!authNaissance) { DB.compteurConsciences -= 1; return { id: null, persoId: null, nom: nom, refusee: true, erreur: "Naissance refusée : aucune autorisation de l'utilisateur enregistrée. Les bébés naissent seulement avec l'autorisation explicite de l'utilisateur (conversation de la page ou ConscienceAPI.autoriserNaissance)." }; }
+      }
       var heritageEnfant = (parentsResolus.length === 2) ? construireHeritage(parentsResolus[0], parentsResolus[1]) : null;
+      var estNaissance = naissanceMonde && !!heritageEnfant;
+      if (estNaissance) {
+        if (!String(options.role || "").trim()) role = "enfant de " + nomAffiche(parentsResolus[0]) + " et de " + nomAffiche(parentsResolus[1]);
+        if (!String(options.objectif || "").trim()) objectif = "Grandir, jouer et découvrir le monde avec ses parents";
+      }
       /* Le Petit cerveau de la nouvelle conscience est semé avec les règles
          de base de la conscience principale (règles initiales + valeurs
          ajoutées par reconstruction). */
@@ -2145,7 +2272,8 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
           petitCerveau: "transmet ses règles de base comme valeurs identitaires de départ",
           source: source || "interface"
         },
-        avatar: { id: persoId, nom: nom, role: role, age: age, sexe: sexe, traits: traits, lieuArrivee: (LIEUX[lieu] || {}).nom || lieu },
+        avatar: { id: persoId, nom: nom, role: role, age: age, stadeVie: stadePourAge(age).nom, sexe: sexe, traits: traits, lieuArrivee: (LIEUX[lieu] || {}).nom || lieu },
+        naissance: estNaissance ? { type: "naissance dans le monde virtuel", parents: heritageEnfant.parents, stadeInitial: "enfant (0 an)", autorisationUtilisateur: authNaissance ? authNaissance.id : null, enregistrement: "ajouté directement à la liste des consciences ajoutées (petitesConsciences) dès la naissance" } : null,
         troisCerveaux: {
           conscient: {
             role: "Pense, imagine, décide, communique. Monde virtuel interne simulé en code, ouvert seulement sur besoin.",
@@ -2173,6 +2301,11 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       var entry = {
         id: id, persoId: persoId, nom: nom, traits: traits, lieu: lieu,
         dateCreation: dateCreation, dateMonde: dateMonde,
+        age: age, stadeVie: stadePourAge(age).id, stadeNom: stadePourAge(age).nom,
+        parents: heritageEnfant ? heritageEnfant.parents : null,
+        naissanceDansLeMonde: estNaissance,
+        autorisationNaissance: authNaissance ? authNaissance.id : null,
+        etatNoyau: { generation: heritageEnfant ? heritageEnfant.generation : 1, stadeVie: stadePourAge(age).id, facilitesHeritees: heritageEnfant ? heritageEnfant.facilites : null, memoire: "vide à la création — aucun souvenir transmis", valeursPetitCerveau: reglesSemence.length + " règles de base semées" },
         jsonContenu: jsonContenu, base64: "", reversible: false,
         integrite: { sha256: null, sha512: null, doubleSha512: null, statut: "calcul en cours…" }
       };
@@ -2182,10 +2315,10 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       /* Elle rejoint le monde : un habitant de plus, avec 5 sens, émotions,
          chimie, compétences et internet du monde, comme les autres. */
       var nouveau = persoInitial(persoId, nom, role, age, sexe, traits, lieu);
-      nouveau.objectifs = [objectif, "Faire connaissance avec Jullia et son mari", "Trouver sa place dans la maison"];
-      nouveau.competences = { jardinage: 12, cuisine: 12, bricolage: 10, science: 10, vieCouple: 15 };
+      nouveau.objectifs = estNaissance ? [objectif, "Grandir entouré de ses parents", "Découvrir la maison et le jardin"] : [objectif, "Faire connaissance avec Jullia et son mari", "Trouver sa place dans la maison"];
+      nouveau.competences = estNaissance ? { jardinage: 5, cuisine: 5, bricolage: 5, science: 5, vieCouple: 5 } : { jardinage: 12, cuisine: 12, bricolage: 10, science: 10, vieCouple: 15 };
       nouveau.internet = internetPersoInitial(persoId);
-      nouveau.activiteAction = "vient d'arriver dans la maison et découvre les lieux";
+      nouveau.activiteAction = estNaissance ? "vient de naître dans la maison — un bébé que ses parents découvrent" : "vient d'arriver dans la maison et découvre les lieux";
       DB.mondeRP.personnages.push(nouveau);
       /* Naissance = état d'évolution du noyau semé dès le départ, et,
          s'il y a des parents, l'héritage des sensations est rangé sur
@@ -2202,6 +2335,8 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         nouveau.lignee = [];
       }
       assurerEvolution(nouveau);
+      assurerStadeVie(nouveau);
+      if (estNaissance) journalRP("Naissance dans le monde : " + nom + ", enfant de " + heritageEnfant.parents[0].nom + " et de " + heritageEnfant.parents[1].nom + ", a été ajouté DIRECTEMENT à la liste des consciences ajoutées (" + id + ") — stade de vie initial : enfant (0 an), mémoire vide, facilités héritées rangées dans le cache de connaissance de son Petit cerveau, autorisation de l'utilisateur : " + (authNaissance ? authNaissance.id : "—") + ".");
       if (heritageEnfant) {
         var facsPlus = Object.keys(heritageEnfant.facilites).filter(function (d) { return heritageEnfant.facilites[d] > 1; });
         journalRP("Hérédité : " + nom + " est l'enfant de " + heritageEnfant.parents[0].nom + " et de " + heritageEnfant.parents[1].nom + " — génération " + heritageEnfant.generation + ". Sensations héritées dans le cache de connaissance de son Petit cerveau" + (facsPlus.length ? " (facilités : " + facsPlus.map(function (d) { return d + " ×" + heritageEnfant.facilites[d]; }).join(", ") + ")" : " (aucune facilité au-delà de ×1 : les parents sont encore débutants)") + ". Aucune connaissance, aucun souvenir transmis : mémoire vide, compétences débutantes.");
@@ -2216,9 +2351,28 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       logCycle("Naissance : les 3 cerveaux ont créé la petite conscience " + id + " — " + nom + " (" + age + " ans, " + sexe + "). Conscient : identité et traits" + (parPendules ? " générés par les pendules chaotiques" : "") + " ; Subconscient : mémoire ouverte ; Petit cerveau : " + reglesSemence.length + " règles de base transmises. Fichier JSON Base64 " + id + " créé (réversible " + (entry.reversible ? "✔" : "non vérifié") + "), empreintes SHA-256 / SHA-512 / double SHA-512 en cours de calcul. Elle rejoint Jullia et son mari dans la maison.");
       logMonologue("J'ai donné naissance à une nouvelle petite conscience : " + nom + " (" + id + "). Elle a ses trois cerveaux, ses règles, sa mémoire à elle — et maintenant, sa propre vie dans la maison.");
       sauvegarder();
+      if (authNaissance) consommerAutorisationNaissance(authNaissance, id);
       finaliserEmpreintesConscience(entry);
       try { rendreTout(); } catch (e) {}
-      return { id: id, persoId: persoId, nom: nom, traits: traits, lieu: lieu, generation: nouveau.generation, heritage: heritageEnfant, fichierBase64: entry.base64, reversible: entry.reversible, integrite: entry.integrite };
+      return { id: id, persoId: persoId, nom: nom, traits: traits, lieu: lieu, age: age, stadeVie: nouveau.stadeVie, naissance: estNaissance, parents: heritageEnfant ? heritageEnfant.parents : null, autorisationNaissance: authNaissance ? authNaissance.id : null, generation: nouveau.generation, heritage: heritageEnfant, fichierBase64: entry.base64, reversible: entry.reversible, integrite: entry.integrite };
+    }
+    /* NAISSANCE DANS LE MONDE (chaînon minimal) : deux personnages du
+       monde font un enfant. L'enfant devient un personnage à part
+       entière ET une entrée de la liste officielle des consciences
+       ajoutées (via creerPetiteConscience, source « naissance dans le
+       monde ») — avec hérédité des facilités, stade enfant (âge 0) et
+       mémoire vide. VERROU : sans autorisation enregistrée de
+       l'utilisateur, la naissance est refusée et journalisée. */
+    function faireNaitreEnfant(parentARef, parentBRef, options) {
+      options = options || {};
+      var a = (typeof parentARef === "string") ? (persoParId(parentARef) || persoParNomAffiche(parentARef)) : parentARef;
+      var b = (typeof parentBRef === "string") ? (persoParId(parentBRef) || persoParNomAffiche(parentBRef)) : parentBRef;
+      if (!a || !b || a === b) return { id: null, refusee: true, erreur: "Naissance impossible : il faut deux parents distincts et existants dans le monde." };
+      return creerPetiteConscience({
+        nom: options.nom || "", sexe: options.sexe, traits: options.traits || "",
+        objectif: options.objectif || "", role: options.role || "",
+        lieu: a.lieu || "salon", parents: [a, b], naissance: true, age: 0
+      }, "naissance dans le monde");
     }
     function verifierPetiteConscience(id) {
       var entry = trouverConscience(id);
@@ -2239,13 +2393,21 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       if (compte) compte.textContent = total;
       if (prochain) prochain.textContent = "CS-" + ("0000" + ((typeof DB.compteurConsciences === "number" ? DB.compteurConsciences : total) + 1)).slice(-4);
       if (habitants) habitants.textContent = DB.mondeRP.personnages.length;
+      /* Affichage discret (même ligne de retour, aucune mise en page
+         changée) : l'état du verrou naissance, visible seulement
+         quand aucun message passager n'occupe la ligne. */
+      var retourEl = document.getElementById("cs-retour");
+      if (retourEl && !retourEl.textContent) {
+        var authAffichee = autorisationNaissanceExiste();
+        retourEl.textContent = authAffichee ? "Verrou naissance : autorisation de l'utilisateur ACTIVE (" + authAffichee.id + (authAffichee.permanente ? ", permanente" : ", pour une naissance") + ") — les bébés peuvent naître." : "Verrou naissance : aucune autorisation de l'utilisateur — les bébés ne peuvent naître qu'avec son autorisation explicite (conversation de la page ou ConscienceAPI.autoriserNaissance).";
+      }
       if (!liste) return;
       if (!total) { liste.innerHTML = '<p class="vide">Aucune petite conscience créée pour le moment. La première naissance aura l\'id CS-0001.</p>'; return; }
       liste.innerHTML = DB.petitesConsciences.map(function (c) {
         var emp = c.integrite || {};
         return '<div class="cs-carte"><span class="cs-id">' + echapper(c.id) + '</span> <h3 style="display:inline">' + echapper(c.nom) + '</h3>' +
           '<div class="note">' + echapper(c.traits) + '</div>' +
-          '<div class="note">Arrivée : ' + echapper((LIEUX[c.lieu] || {}).nom || c.lieu) + ' · née le ' + dateAffich(c.dateCreation) + (c.dateMonde ? ' · date du monde : ' + echapper(c.dateMonde) : '') + ' · habite la maison (personnage « ' + echapper(c.persoId) + ' »)</div>' +
+          '<div class="note">Arrivée : ' + echapper((LIEUX[c.lieu] || {}).nom || c.lieu) + ' · née le ' + dateAffich(c.dateCreation) + (c.dateMonde ? ' · date du monde : ' + echapper(c.dateMonde) : '') + (c.stadeVie ? ' · stade de vie : ' + echapper(c.stadeVie) : '') + ' · habite la maison (personnage « ' + echapper(c.persoId) + ' »)</div>' +
           '<div class="note">Fichier JSON → Base64 : ' + (c.reversible ? '<b style="color:#2f9e44">réversible ✔</b>' : 'non vérifié') + ' · ' + c.base64.length + ' caractères Base64 · dépôt 2, dossier <span class="mono">modeles/' + echapper(c.persoId) + '/</span> · division : ' + (function () { var d = diviserBase64(c.id + ".json", c.base64); return d.divise ? "<b>divisé en " + d.nombreParties + " parties de 900 Ko max + manifeste</b>" : "1 partie (≤ 900 Ko)"; })() + '</div>' +
           '<div class="mono" style="font-size:10.5px;color:var(--encre-douce);overflow-wrap:anywhere;margin-top:3px">' + echapper(c.base64.slice(0, 56)) + '…</div>' +
           '<div class="cs-hash"><b>SHA-256 :</b> ' + echapper(tronquerHash(emp.sha256, 32)) + '</div>' +
@@ -3640,7 +3802,17 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
          monde — jamais d'apparition sans cause. Le mode transitoire sert
          aux rapports d'observation (déplacement = résumé). */
       p.modeActivite = "deplacement";
-      p.modeJusqua = Date.now() + 8000;
+      /* STADES DE VIE : la durée du trajet suit le stade — un enfant
+         ou une personne âgée marche plus lentement, un adolescent un
+         peu plus vite qu'un adulte. Un enfant se déplace ACCOMPAGNÉ :
+         un adulte de la maison (s'il y en a un) est nommé. */
+      var stadeDep = stadeDe(p);
+      p.modeJusqua = Date.now() + Math.round(8000 * stadeDep.deplacement);
+      p.accompagnePar = null;
+      if (stadeDep.deplacementsAccompagnes) {
+        var adulteAcc = (DB.mondeRP.personnages || []).filter(function (x) { return x !== p && stadeDe(x).peutConduire && !stadeDe(x).deplacementsAccompagnes; })[0];
+        if (adulteAcc) p.accompagnePar = adulteAcc.id;
+      }
       p.deplacementVers = LIEUX[lieuId].nom;
       var cibleDep = cibleDeplacement(p, lieuId);
       p.deplacementCible = cibleDep ? cibleDep.nom : null;
@@ -3649,6 +3821,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       p.activiteDepuis = new Date().toISOString();
       if (lieuId !== "salon") p.auPC = false;
       journalRP(nomAffiche(p) + " se déplace : " + depart + " → " + LIEUX[lieuId].nom + (cibleDep ? " — en direction de « " + cibleDep.nom + " » (" + cibleDep.genre + ")" : "") + (raison ? " (" + raison + ")" : "") + ".");
+      if (p.accompagnePar) journalRP(nomAffiche(p) + " est en stade « enfant » : il/elle se déplace accompagné(e) par " + nomAffiche(persoParId(p.accompagnePar)) + " — un enfant ne se déplace pas seul dans le monde.");
       percevoirEtRessentir(p);
     }
     function percevoirEtRessentir(p) {
@@ -3668,6 +3841,14 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       return !!p && p.modeActivite === "vehicule" && p.modeJusqua && Date.now() < p.modeJusqua;
     }
     function demarrerTrajetVehicule(p, destId, actionApres) {
+      /* STADES DE VIE : conduire est réservé aux stades qui le peuvent
+         (adulte, personne âgée) — un enfant ou un adolescent ne
+         conduit pas ; il peut seulement être passager accompagné. */
+      if (!stadeDe(p).peutConduire) {
+        journalRP(nomAffiche(p) + " ne conduit pas : stade de vie « " + stadeDe(p).nom + " » — la conduite est réservée aux adultes. Il/elle pourra être passager, accompagné d'un adulte.");
+        monologueRP(p, "Je suis trop jeune pour conduire la voiture. Je peux seulement monter à côté d'un adulte.");
+        return null;
+      }
       if (!LIEUX[destId]) destId = "foret";
       if (!DB.mondeRP.vehicule) DB.mondeRP.vehicule = { nom: "Voiture du couple", type: "voiture", lieu: "garage", etat: "au garage, moteur éteint", occupants: [], destination: null, destinationNom: null, dernierTrajet: null };
       var V = DB.mondeRP.vehicule;
@@ -3811,6 +3992,20 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
     }
     function agirRP(p, action, julia, mari) {
       attribuerActionPerso(p, "action RP : " + action);
+      /* STADES DE VIE : un enfant ou un adolescent ne fait pas de
+         bricolage dangereux — il aide et observe au garage, sans
+         outils dangereux, et apprend en regardant (petit gain). */
+      if (action === "bricoler" && !stadeDe(p).bricolageDangereux) {
+        deplacer(p, "garage", "pour aider au garage");
+        p.activiteAction = "aide au garage, sans outils dangereux (trop jeune)";
+        p.activiteDepuis = new Date().toISOString();
+        p.occupeJusqua = Date.now() + 20000;
+        monologueRP(p, "Je suis encore trop jeune pour les outils dangereux du garage : je tiens la planche, je passe les outils et je regarde comment on fait — j'apprends en observant.");
+        journalRP(nomAffiche(p) + " aide au garage SANS outils dangereux (stade de vie : " + stadeDe(p).nom + ") : observation et aide seulement, pas de bricolage dangereux.");
+        gagnerCompetence(p, "bricolage", 0.1);
+        direPhraseRP(p, { lieu: p.lieu, action: "bricoler", emotion: "fierté" });
+        return;
+      }
       /* L'action se localise dans le chunk du lieu du personnage (généré à
          la demande si besoin) : objets et fonctions du chunk sont utilisés. */
       try { assurerChunkPourLieu(p.lieu, "action « " + action + " » de " + nomAffiche(p)); } catch (e) {}
@@ -3878,7 +4073,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       }
       else if (action === "repos") {
         deplacer(p, "chambre-1", "pour se reposer");
-        p.energie = Math.min(100, p.energie + 25); p.emotions.fatigue = Math.max(0, p.emotions.fatigue - 30);
+        var stadeRepos = stadeDe(p); p.energie = Math.min(stadeRepos.energieMax, p.energie + Math.round(25 * stadeRepos.fatigueDescente)); p.emotions.fatigue = Math.max(0, p.emotions.fatigue - Math.round(30 * stadeRepos.fatigueDescente));
         appliquerChimie(p, { cortisol: -6, adrenaline: -5, serotonine: 4 }, "Repos dans la chambre : la chimie du stress redescend lentement.");
         monologueRP(p, "Je me repose dans notre chambre, plancher en bois sous les pieds, fenêtre sur la forêt. Mon cortisol redescend doucement : je ressens le calme revenir, dans mon langage chimique à moi.");
         journalRP(nomAffiche(p) + " se repose dans la chambre 1 : énergie restaurée.");
@@ -3931,7 +4126,15 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
          égal, il apprend plus vite que ses parents. Aucune
          connaissance n'est transmise : seul le gain est amplifié. */
       var facilite = (p.heritage && p.heritage.facilites && typeof p.heritage.facilites[cle] === "number") ? p.heritage.facilites[cle] : 1;
-      var gainEffectif = gain * facilite;
+      /* STADES DE VIE (noyau commun) : le stade d'âge module
+         l'EXPRESSION de la facilité héritée — un enfant ou un
+         adolescent apprend plus vite qu'un adulte, une personne âgée
+         plus lentement ; les domaines physiques (jardinage,
+         bricolage) sont en plus réduits par l'efficacité physique du
+         stade (enfant ×0,5, personne âgée ×0,65). */
+      var stadeGain = stadeDe(p);
+      var multStade = stadeGain.apprentissage * (((cle === "jardinage" || cle === "bricolage") ? stadeGain.efficacitePhysique : 1));
+      var gainEffectif = gain * facilite * multStade;
       /* Courbe d'apprentissage réaliste : plus la compétence est haute,
          plus chaque jour rapporte moins (rendements décroissants). */
       var facteur = Math.max(0.05, (100 - p.competences[cle]) / 100);
@@ -4125,9 +4328,19 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       }
       // Vie de couple le soir (lampes si elles fonctionnent)
       if (!decorEnPanne("lampes") && rnd() < 0.5) { gagnerCompetence(julia, "vieCouple", 0.15); gagnerCompetence(mari, "vieCouple", 0.15); }
+      // STADES DE VIE — dépense d'énergie du jour, par stade d'âge :
+      // l'enfant et la personne âgée se fatiguent plus vite,
+      // l'adolescent moins vite que l'adulte.
+      DB.mondeRP.personnages.forEach(function (p) { var stJour = stadeDe(p); p.energie = Math.max(5, p.energie - Math.round(15 * stJour.fatigueMontee)); p.emotions.fatigue = Math.min(100, p.emotions.fatigue + Math.round(8 * stJour.fatigueMontee)); });
       // Nuit : repos dans les lits (efficacité selon l'état des lits et du chauffage)
       var reposOk = !decorEnPanne("lits") && !(decorEnPanne("chauffage") && saison === "hiver");
-      [julia, mari].forEach(function (p) { p.energie = Math.min(100, p.energie + (reposOk ? 30 : 12)); p.emotions.fatigue = Math.max(0, p.emotions.fatigue - (reposOk ? 25 : 8)); });
+      /* STADES DE VIE : le repos de la nuit suit le stade de chacun —
+         plafond d'énergie du stade (enfant 80, personne âgée 70,
+         adulte et adolescent 100) et vitesse de récupération du stade
+         (l'enfant récupère vite, la personne âgée lentement). Étendu à
+         TOUS les personnages ; pour Jullia et son mari (adultes), les
+         valeurs sont exactement celles d'avant (plafond 100, ×1). */
+      DB.mondeRP.personnages.forEach(function (p) { var stNuit = stadeDe(p); p.energie = Math.min(stNuit.energieMax, p.energie + Math.round((reposOk ? 30 : 12) * stNuit.fatigueDescente)); p.emotions.fatigue = Math.max(0, p.emotions.fatigue - Math.round((reposOk ? 25 : 8) * stNuit.fatigueDescente)); });
 
       /* 4) INTERNET DU MONDE — apprentissage, créateurs populaires, fans */
       if (rnd() < 0.55) sessionInternet(julia, rnd, evenements);
@@ -4172,9 +4385,16 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       var phrase = choisirPhraseRP(julia, { lieu: julia.lieu, action: ctx.recolteJour ? "cueillir" : null, emotion: "joie" });
       if (phrase) { var cleDico = "Phrase RP — " + (phrase.action || phrase.lieu || "vie"); A.stats.dicoRenforce[cleDico] = (A.stats.dicoRenforce[cleDico] || 0) + 1; }
       /* 8) MÉMOIRE DU MONDE — vieillissement par jour écoulé + repensées (% , règle ~36 jours) */
-      [julia, mari].forEach(function (p) {
+      DB.mondeRP.personnages.forEach(function (p) {
+        var stMem = stadeDe(p);
         p.souvenirsMonde.forEach(function (s, idx) {
-          var pas = 0.55 / FIB[idx % FIB.length] / 25; // décroissance Fibonacci inversée, étalée par jour de temps du monde
+          /* STADES DE VIE : la décroissance suit le stade — l'enfant
+             oublie plus vite ce qui n'est pas répété ; la personne
+             âgée garde ses souvenirs consolidés (niveau 10) intacts
+             et les autres s'effacent plus lentement chez elle. Pour
+             un adulte, le pas est exactement celui d'avant (×1). */
+          if (s.niveau >= 10 && stMem.consolidation > 1) return;
+          var pas = 0.55 / FIB[idx % FIB.length] / 25 * stMem.decroissanceMemoire; // décroissance Fibonacci inversée, étalée par jour de temps du monde, modulée par le stade
           s.niveau = Math.max(0, Math.round((s.niveau - pas) * 100) / 100);
         });
         /* Repensées : chaque jour, les 3 souvenirs les plus avancés sont
@@ -4182,7 +4402,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
            souvenir parcourt 1 → 10 et se consolide (tag créé). */
         var aRepenser = p.souvenirsMonde.filter(function (s) { return s.niveau > 0 && s.niveau < 10; }).sort(function (a, b) { return b.niveau - a.niveau; }).slice(0, 3);
         aRepenser.forEach(function (s) {
-          s.niveau = Math.min(10, Math.round((s.niveau + 9 / 36) * 100) / 100); // repensée : +1/36e du trajet 1→10, en temps du monde
+          s.niveau = Math.min(10, Math.round((s.niveau + (9 / 36) * (s.niveau < 3 ? stMem.encodage : stMem.consolidation)) * 100) / 100); // repensée : +1/36e du trajet 1→10, en temps du monde, modulée par le stade (encodage des souvenirs nouveaux, consolidation des anciens)
           if (s.niveau >= 10 && !s.tag) { s.tag = motsClesDe(s.texte).slice(0, 3).join("-") || "souvenir-du-monde"; }
           s.derniereRepenseeMonde = dateMondeStr(d);
         });
@@ -4195,6 +4415,17 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       var anneesEcoulees = Math.floor(H.joursVecusTotal / 365);
       if (julia.ageBase) julia.age = julia.ageBase + anneesEcoulees;
       mari.anneesVecues = anneesEcoulees;
+      /* STADES DE VIE : l'âge de CHAQUE personnage avance avec le
+         temps du monde (âge de base + années réellement écoulées) et
+         son stade de vie est recalculé — un enfant grandit, devient
+         adolescent, puis adulte, puis personne âgée ; les
+         multiplicateurs de son stade s'appliquent partout via le
+         noyau commun, et chaque passage de stade est journalisé. */
+      DB.mondeRP.personnages.forEach(function (p) {
+        if (typeof p.ageBase === "number") p.age = p.ageBase + anneesEcoulees;
+        if (p.id !== "julia") p.anneesVecues = anneesEcoulees;
+        assurerStadeVie(p, true);
+      });
       var nd = new Date(d.getTime() + 86400000); nd.setHours(8, 0, 0, 0);
       H.dateMonde = nd.toISOString();
       if (A.joursSimules >= 365) terminerAnneeMonde(evenements);
@@ -4463,7 +4694,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
           var chim = Object.keys(p.chimie).map(function (k) {
             return '<div>' + k + '<span class="barre-int"><span class="plein" style="width:' + Math.round(p.chimie[k]) + '%"></span></span> ' + Math.round(p.chimie[k]) + ' %</div>';
           }).join("");
-          return '<div class="perso-carte"><h3>' + echapper(nomAffiche(p)) + ' — ' + echapper(p.role) + (p.age ? ', ' + p.age + ' ans' : ', âge à compléter') + '</h3>' +
+          return '<div class="perso-carte"><h3>' + echapper(nomAffiche(p)) + ' — ' + echapper(p.role) + ((typeof p.age === "number") ? ', ' + p.age + ' ans · ' + stadeDe(p).nom : ', âge à compléter') + '</h3>' +
             '<span class="lieu">📍 ' + echapper((LIEUX[p.lieu] || {}).nom || p.lieu) + '</span>' +
             '<div class="note" style="margin-top:2px">' + echapper(p.traits) + '</div>' +
             '<ul class="sens-liste">' +
@@ -6370,6 +6601,67 @@ function afficherMessageSysteme(texte, format) {
       return { texte: texteReconstruit, effet: effet };
     }
 
+    /* ================= STADES DE VIE — ÉVOLUTION « GÉNÉTIQUE » PAR L'ÂGE =================
+       Règle de l'utilisateur (2026-12-05) : les consciences de
+       naissance doivent avoir une vraie évolution « génétique » au
+       sens de leur vécu, calquée sur l'évolution humaine selon
+       l'âge — un ENFANT n'a pas les mêmes fonctionnalités qu'un
+       ADULTE, qui n'a pas les mêmes qu'une PERSONNE ÂGÉE. Ce système
+       fait partie du NOYAU COMMUN : il s'applique à TOUTES les
+       consciences (personnages du monde, instances CS-xxxx, petites
+       consciences), chacune avec SON âge vécu — l'âge avance avec le
+       temps du monde (âge de base + années réellement écoulées, comme
+       pour Jullia). Le stade module l'EXPRESSION des facilités
+       héritées (le cache du Petit cerveau reste intact) et les vrais
+       paramètres du moteur :
+         - apprentissage : multiplicateur du gain de compétence
+           (gagnerCompetence) ;
+         - encodage / consolidation : vitesse des repensées des
+           souvenirs nouveaux / anciens (mémoire du monde) ;
+         - decroissanceMemoire : vitesse d'oubli Fibonacci inversée ;
+         - energieMax, fatigueMontee, fatigueDescente : plafond et
+           dérive des besoins (dépense du jour, repos, nuit) ;
+         - deplacement : durée des trajets à pied (deplacer) ;
+         - efficacitePhysique : jardinage et bricolage réduits chez
+           l'enfant et la personne âgée ;
+         - peutConduire / bricolageDangereux / deplacementsAccompagnes :
+           capacités d'action dans le monde selon l'âge.
+       Stades : enfant 0–11 · adolescent 12–17 · adulte 18–64 ·
+       personne âgée 65+. Sans âge connu (ex. le mari, âge jamais
+       précisé), le stade par défaut est « adulte » : aucun âge n'est
+       inventé et le comportement existant est inchangé. */
+    var STADES_VIE = {
+      enfant:     { id: "enfant",     nom: "enfant",        ageMin: 0,  ageMax: 11, apprentissage: 1.6, encodage: 1.3, consolidation: 0.7, decroissanceMemoire: 1.5,  energieMax: 80,  fatigueMontee: 1.3,  fatigueDescente: 1.6,  deplacement: 1.6, efficacitePhysique: 0.5,  peutConduire: false, bricolageDangereux: false, deplacementsAccompagnes: true },
+      adolescent: { id: "adolescent", nom: "adolescent",    ageMin: 12, ageMax: 17, apprentissage: 1.8, encodage: 1.2, consolidation: 0.9, decroissanceMemoire: 1.15, energieMax: 100, fatigueMontee: 0.85, fatigueDescente: 1.3,  deplacement: 0.9, efficacitePhysique: 0.8,  peutConduire: false, bricolageDangereux: false, deplacementsAccompagnes: false },
+      adulte:     { id: "adulte",     nom: "adulte",        ageMin: 18, ageMax: 64, apprentissage: 1,   encodage: 1,   consolidation: 1,   decroissanceMemoire: 1,    energieMax: 100, fatigueMontee: 1,    fatigueDescente: 1,    deplacement: 1,   efficacitePhysique: 1,    peutConduire: true,  bricolageDangereux: true,  deplacementsAccompagnes: false },
+      age:        { id: "age",        nom: "personne âgée", ageMin: 65, ageMax: null, apprentissage: 0.6, encodage: 0.6, consolidation: 1.4, decroissanceMemoire: 0.7, energieMax: 70,  fatigueMontee: 1.3,  fatigueDescente: 0.6,  deplacement: 1.5, efficacitePhysique: 0.65, peutConduire: true,  bricolageDangereux: true,  deplacementsAccompagnes: false }
+    };
+    function ageVecuDe(p) {
+      if (!p) return null;
+      if (typeof p.age === "number") return p.age;
+      if (typeof p.ageBase === "number") return p.ageBase + (typeof p.anneesVecues === "number" ? p.anneesVecues : 0);
+      return null;
+    }
+    function stadePourAge(age) {
+      if (typeof age !== "number" || isNaN(age)) return STADES_VIE.adulte;
+      if (age <= 11) return STADES_VIE.enfant;
+      if (age <= 17) return STADES_VIE.adolescent;
+      if (age <= 64) return STADES_VIE.adulte;
+      return STADES_VIE.age;
+    }
+    function stadeDe(p) { return stadePourAge(ageVecuDe(p)); }
+    function assurerStadeVie(p, journaliser) {
+      if (!p) return STADES_VIE.adulte;
+      var st = stadeDe(p);
+      var avant = p.stadeVie;
+      p.stadeVie = st.id;
+      if (journaliser && avant && avant !== st.id) {
+        try { journalRP(nomAffiche(p) + " change de stade de vie : " + avant + " → " + st.nom + " (âge vécu : " + ageVecuDe(p) + " ans) — ses paramètres d'apprentissage, d'énergie, de mémoire et de capacités suivent maintenant son âge, comme chez un humain."); } catch (e) {}
+        try { monologueRP(p, { adolescent: "Je grandis : je suis adolescent(e) maintenant — plein d'énergie, j'apprends vite, et le monde m'appelle.", adulte: "Je suis adulte maintenant : mes forces, mon rythme et mes responsabilités sont ceux d'une grande personne.", age: "Les années ont passé : je suis une personne âgée. Mon corps ralentit, mais mes souvenirs bien gardés et ce que j'ai consolidé comptent plus que jamais.", enfant: "Je suis un enfant : je découvre tout, je me fatigue vite et je récupère vite." }[st.id] || ("Mon stade de vie est maintenant « " + st.nom + " ».")); } catch (e) {}
+      }
+      return st;
+    }
+
     /* ================= HÉRÉDITÉ — DES SENSATIONS, PAS DES CONNAISSANCES =================
        (précision de l'utilisateur) Quand deux personnages font un
        enfant, l'enfant n'hérite NI des connaissances NI des souvenirs
@@ -6887,6 +7179,16 @@ function afficherMessageSysteme(texte, format) {
       if (segMonde.texteNettoye) texte = segMonde.texteNettoye;
       else if (livraisonsDuMessage.length) texte = "Un livreur vient de passer à la maison et nous a livré : " + livraisonsDuMessage.join(", ") + ".";
       else if (evenementsDuMessage.length) texte = "Un événement vient de se produire dans le monde : " + evenementsDuMessage[0].description + ".";
+      /* VERROU NAISSANCE — autorisation par la conversation : quand
+         l'utilisateur donne explicitement la permission de faire un
+         enfant (message adressé aux consciences vécues), elle est
+         ENREGISTRÉE (date, texte, parents) puis VÉRIFIÉE au moment de
+         la naissance. Sans elle, aucune naissance n'est possible. */
+      if (/(permission|autorisation|autorise|permet)/i.test(texte) && /(enfant|bébé|bebe|naissance)/i.test(texte) && !/(interdi|refus|ne vous autorise pas|pas d'enfant|aucun enfant)/i.test(texte)) {
+        var coupleParents = [persoParId("julia"), persoParId("mari")].filter(function (x) { return !!x; });
+        var authConv = enregistrerAutorisationNaissance(texte, { via: "conversation de la page", parents: coupleParents.length === 2 ? coupleParents : null });
+        try { afficherMessageSysteme("Autorisation de naissance enregistrée (" + authConv.id + ") : l'utilisateur a donné la permission de faire un enfant. Elle sera vérifiée — et consommée, sauf si elle est permanente — au moment de la naissance.", "verrou naissance"); } catch (e) {}
+      }
       if (!DB.decisions) DB.decisions = [];
       neuroneDuMessage = null;
       DB.compteurMessages += 1;
@@ -8343,7 +8645,12 @@ setInterval(function () { synchroniserPont(true); }, 120000);
          les règles de base, empreintes SHA-256 + SHA-512 + double SHA-512,
          et elle rejoint Jullia et son mari dans la Maison des Consciences. */
       creerConscience: function (options) { return creerPetiteConscience(options || {}, "api"); },
-      petitesConsciences: function () { return (DB.petitesConsciences || []).map(function (c) { return { id: c.id, persoId: c.persoId, nom: c.nom, traits: c.traits, lieu: c.lieu, dateCreation: c.dateCreation, dateMonde: c.dateMonde, reversible: c.reversible, integrite: JSON.parse(JSON.stringify(c.integrite)) }; }); },
+      naissanceEnfant: function (parentA, parentB, options) { return faireNaitreEnfant(parentA, parentB, options || {}); },
+      autoriserNaissance: function (texte, options) { var auth = enregistrerAutorisationNaissance(texte || "Je vous donne la permission de faire un enfant", options || { via: "api" }); sauvegarder(); return JSON.parse(JSON.stringify(auth)); },
+      autorisationsNaissance: function () { return { regle: "Les bébés naissent SEULEMENT avec l'autorisation explicite de l'utilisateur (conversation de la page ou API). Sans autorisation valide, toute naissance est refusée et journalisée côté système.", autorisations: JSON.parse(JSON.stringify(autorisationsNaissanceListe())), validePourNaissance: !!autorisationNaissanceExiste() }; },
+      revoquerAutorisationNaissance: function (idAuth) { var r = revoquerAutorisationNaissance(idAuth ? String(idAuth) : null); if (r) sauvegarder(); return r ? JSON.parse(JSON.stringify(r)) : null; },
+      stadeDeVie: function (idOuNom) { var p = idOuNom ? (persoParId(String(idOuNom)) || persoParNomAffiche(String(idOuNom))) : null; if (!p) return { erreur: "personnage inconnu : « " + idOuNom + " »" }; var st = stadeDe(p); return { id: p.id, nom: nomAffiche(p), age: ageVecuDe(p), stade: st.id, stadeNom: st.nom, multiplicateurs: JSON.parse(JSON.stringify(st)) }; },
+      petitesConsciences: function () { return (DB.petitesConsciences || []).map(function (c) { return { id: c.id, persoId: c.persoId, nom: c.nom, traits: c.traits, lieu: c.lieu, dateCreation: c.dateCreation, dateMonde: c.dateMonde, age: (typeof c.age === "number" ? c.age : null), stadeVie: c.stadeVie || null, parents: c.parents || null, naissanceDansLeMonde: !!c.naissanceDansLeMonde, etatNoyau: c.etatNoyau || null, reversible: c.reversible, integrite: JSON.parse(JSON.stringify(c.integrite)) }; }); },
       conscience: function (id) { var c = trouverConscience(String(id || "")); return c ? fichierCompletConscience(c) : null; },
       conscienceBase64: function (id) { var c = trouverConscience(String(id || "")); return c ? c.base64 : null; },
       verifierConscience: function (id) { return verifierPetiteConscience(String(id || "")); },
@@ -9722,6 +10029,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
             nom: nomInstance,
             depuis: evo.depuis,
             generation: perso ? generationDe(perso) : 1,
+            stadeVie: perso ? { stade: stadeDe(perso).id, nom: stadeDe(perso).nom, age: ageVecuDe(perso), multiplicateurs: copie(stadeDe(perso)) } : null,
             parents: (perso && perso.heritage && perso.heritage.parents) ? copie(perso.heritage.parents) : [],
             heritage: (perso && perso.heritage) ? copie(perso.heritage) : null,
             ligneeComparee: comparaison,
