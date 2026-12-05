@@ -954,6 +954,17 @@
           <p class="etiquette-section">Les 3 packs de ressources — dossiers du dépôt 1 (les 3 cerveaux)</p>
           <div class="pack-grille" id="packs-liste"></div>
           <div class="visionneuse" id="pack-visionneuse" aria-label="JSON complet du pack sélectionné"></div>
+          <div id="mlanim-panneau" style="margin-top:14px">
+            <p class="etiquette-section">Système ML d'animation — patterns du monde (arrière-plan, séparé des 3 cerveaux)</p>
+            <p class="note" style="margin:0 0 8px">Une infrastructure du <b>monde</b>, pas un organe des consciences : elle apprend à reconnaître les <b>patterns d'animation</b> dans les textes (dont les actions écrites entre parenthèses dans la conversation) et crée les <b>modèles 3D et les animations</b> correspondants dans le monde — les consciences perçoivent seulement ses événements. Associations texte → modèle 3D + animation, avec poids appris, patterns nouveaux appris des textes inconnus, et corrections qui ajustent les poids. Par l'API : <span class="mono">ConscienceAPI.animer(texte)</span>, <span class="mono">ConscienceAPI.etatMLAnimation()</span>, <span class="mono">ConscienceAPI.corrigerAnimation(texte, correction)</span>.</p>
+            <div class="stats-reseau" id="mlanim-stats" style="margin:0 0 8px"></div>
+            <div class="rangee-boutons" style="margin-top:0">
+              <input id="mlanim-test-texte" type="text" placeholder="Texte à animer — ex. un arbre qui tombe dans le jardin" style="flex:1;min-width:220px;padding:8px" aria-label="Texte à animer" />
+              <button type="button" class="btn" id="mlanim-test-btn">Animer ce texte</button>
+              <button type="button" class="btn secondaire" id="mlanim-corriger-btn">Ce n'était pas ça (corriger)</button>
+            </div>
+            <p class="note" id="mlanim-dernier" style="margin:6px 0 0">Aucun événement produit pour le moment.</p>
+          </div>
           <p class="note" style="margin-top:8px">Organisation refaite : le programme (cette page) reste dans Muse ; les 3 packs vivent <b>dans le dépôt 1</b> — <b>Pack 1</b> → dossier <span class="mono">packs/terrain-foret/</span>, <b>Pack 2</b> → dossier <span class="mono">packs/maison-mobilier/</span>, <b>Pack 3</b> → dossier <span class="mono">packs/ressources-fonctions/</span>, tous dans <span class="mono">conscience-artificielle-3-cerveaux</span>, à côté des 2 modèles entraînés. Chaque pack reste exportable en JSON/Base64, vérifiable par ses trois empreintes, et le programme peut réimporter un pack pour vérifier qu'il n'a pas été modifié.</p>
 
           <p class="etiquette-section">Passerelle — l'API du dépôt 2 redirige vers le dépôt 1, seule l'API du site affiche</p>
@@ -2299,6 +2310,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       return { total: total, volumeM3: total * CHUNK_DIM.volumeM3, parZone: parZone };
     }
     function rendreChunks() {
+      try { brancherPanneauMLAnim(); } catch (e) {}
       var st = statsChunks();
       var tot = document.getElementById("chunk-total");
       var vol = document.getElementById("chunk-volume");
@@ -4780,7 +4792,10 @@ function afficherMessageSysteme(texte, format) {
       if (!p || !p.auPC || p.lieu !== "salon") return;
       if (!Array.isArray(S.pcSalon.fileAttente) || !S.pcSalon.fileAttente.length) return;
       var item = S.pcSalon.fileAttente.shift();
-      var texteReponse = (item.premier ? "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(item.texte) + " ». " : "") + voilerFonctionnement(reponseContextuellePC(p, item.texte));
+      var objPC = null;
+      try { objPC = objTraiter(item.texte, p); } catch (e) {}
+      var corpsPC = objPC ? objPC.phrase : reponseContextuellePC(p, item.texte);
+      var texteReponse = (item.premier ? "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(item.texte) + " ». " : "") + voilerFonctionnement(corpsPC);
       ecrireMessagePC(p, texteReponse, function () { traiterFilePC(p); });
     }
     function programmerVenuePC(rep, etapes) {
@@ -5214,6 +5229,20 @@ function afficherMessageSysteme(texte, format) {
       texte = String(texte || "").trim();
       if (!texte) return;
       var S = sysRP();
+      /* Segments de fonction (parenthèses / *étoiles*) : événements du
+         monde, exactement comme dans la conversation principale. */
+      var segPC = null;
+      try { segPC = appliquerSegmentsMonde(texte); } catch (e) {}
+      if (segPC && segPC.evenementsTotal) {
+        if (segPC.texteNettoye) {
+          texte = segPC.texteNettoye;
+        } else {
+          ajouterMessagePC("utilisateur", texte);
+          journalRP("PC virtuel : le message ne contenait qu'un événement du monde entre parenthèses — il s'est produit dans le monde ; rien à répondre au clavier.");
+          sauvegarder(); rendreSysteme();
+          return;
+        }
+      }
       ajouterMessagePC("utilisateur", texte);
       if (contientSecret(texte)) {
         var cible = S.pcSalon.auPC ? persoParId(S.pcSalon.auPC) : persoParId("julia");
@@ -5732,6 +5761,581 @@ function afficherMessageSysteme(texte, format) {
       return souv;
     }
 
+    /* ================= OBJECTIFS PRÉCIS — TROIS COUCHES D'APPRENTISSAGE =================
+       (demande de l'utilisateur, 2026-12-05) Avant ce module, la réponse
+       parlée à un message de contenu tombait dans des gabarits
+       d'acquiescement (« D'accord, je t'écoute », rotation selon le
+       compteur de messages) et un objectif donné en conversation ne
+       devenait JAMAIS un objectif. Ici, le message est lu en trois
+       couches, comme le modèle d'apprentissage de l'utilisateur :
+       1) CONSCIENT (moment présent) : le CONTENU réel est analysé —
+          l'objectif est cité mot pour mot, son action concrète en est
+          tirée, il est inscrit dans les objectifs réels du personnage
+          visé (ou de la conscience principale) et accompli dans le
+          monde. Une annonce d'objectif SANS contenu (« je te donne un
+          objectif à faire… j'écris l'objectif ») reçoit une demande du
+          texte exact — jamais un faux « je comprends ».
+       2) PETIT CERVEAU (personnalité + ancrage de naissance) : il juge
+          l'objectif contre les règles d'ancrage (analyserValeurs) et
+          les traits de naissance du personnage — élan si ça touche son
+          ancrage, différé si un besoin vital est urgent, refus net avec
+          la règle nommée si conflit de valeur.
+       3) SUBCONSCIENT (évolutif dans le temps) : l'historique des
+          chaînes objectif→action (tentatives, réussites, poids) pèse
+          dans la décision, surtout quand l'objectif est proposé
+          (« si tu veux ») : accepté, mis en file, ou décliné avec la
+          raison. */
+
+    var OBJ_DOMAINES = [
+      { domaine: "café", mots: ["café", "cafe", "thé", "tisane", "boisson chaude"], action: "cuisiner", lieu: "cuisine", geste: "préparer la boisson chaude en cuisine" },
+      { domaine: "cueillir", mots: ["cueillir", "cueillette", "récolter", "recolter", "ramasser", "tomates", "salades", "carottes", "courgettes", "fraises", "légumes", "legumes"], action: "cueillir", lieu: "jardin", geste: "aller cueillir au jardin" },
+      { domaine: "replanter", mots: ["replanter", "planter", "semer", "graines"], action: "replanter", lieu: "jardin", geste: "aller replanter au jardin" },
+      { domaine: "arroser", mots: ["arroser", "arrosage"], action: "arroser", lieu: "jardin", geste: "aller arroser le jardin" },
+      { domaine: "manger", mots: ["manger", "déjeuner", "dejeuner", "dîner", "diner", "goûter", "gouter"], action: "manger", lieu: "cuisine", geste: "aller manger en cuisine" },
+      { domaine: "cuisine", mots: ["cuisiner", "recette", "repas", "préparer le repas", "preparer le repas"], action: "cuisiner", lieu: "cuisine", geste: "cuisiner en cuisine" },
+      { domaine: "bricolage", mots: ["bricoler", "bricolage", "réparer", "reparer", "réparation", "etagere", "étagère", "garage", "outil"], action: "bricoler", lieu: "garage", geste: "aller bricoler au garage" },
+      { domaine: "ménage", mots: ["ménage", "menage", "nettoyer", "ranger", "vaisselle", "lessive", "balayer"], action: "menage", lieu: "salon", geste: "faire le ménage" },
+      { domaine: "télévision", mots: ["télévision", "television", "télé", "tele", "film", "série", "serie", "émission", "emission"], action: null, lieu: "salon", geste: "regarder la télévision au salon" },
+      { domaine: "repos", mots: ["dormir", "reposer", "sieste", "coucher"], action: "repos", lieu: "chambre-1", geste: "aller se reposer" },
+      { domaine: "science", mots: ["science", "expérience", "experience", "étudier", "etudier", "laboratoire"], action: null, lieu: "chambre-2", geste: "aller lire et étudier au bureau" },
+      { domaine: "jardin", mots: ["jardin", "potager", "plantes", "fleurs"], action: "cueillir", lieu: "jardin", geste: "s'occuper du jardin" }
+    ];
+    var OBJ_LIEUX_MOTS = [["grenier", "grenier"], ["garage", "garage"], ["cuisine", "cuisine"], ["salon", "salon"], ["jardin", "jardin"], ["forêt", "foret"], ["foret", "foret"], ["terrain", "terrain"], ["bureau", "chambre-2"], ["chambre", "chambre-1"]];
+    var OBJ_AFFINITES = {
+      "café": ["cuisine", "café", "cafe"], "cueillir": ["jardin", "jardinage", "cueillir"], "replanter": ["jardin", "jardinage", "planter"],
+      "arroser": ["jardin", "jardinage", "arroser"], "jardin": ["jardin", "jardinage"], "manger": ["cuisine", "manger"],
+      "cuisine": ["cuisine", "cuisiner"], "bricolage": ["bricolage", "garage", "réparer", "science"], "science": ["science", "étudier"],
+      "ménage": ["ménage", "menage", "aider", "aide"], "télévision": ["télévision", "film"], "repos": []
+    };
+    var OBJ_META = {};
+    ("objectif objectifs faire exemple écris ecris écrire ecrire dis donne dites veux veut peux peut dire chose truc quelque moment instant suite après apres fois tour main présent present annonce annoncer préparerais").split(" ").forEach(function (m) { OBJ_META[m] = true; });
+    var OBJ_VERBES = ["fais", "prépare", "prepare", "va", "vas", "aller", "regarde", "écoute", "ecoute", "lis", "aide", "apporte", "ouvre", "ferme", "allume", "éteins", "eteins", "joue", "chante", "danse", "promène", "promene", "apprends", "apprendre", "cueille", "cueillir", "arrose", "arroser", "répare", "repare", "cuisine", "cuisiner", "nettoie", "nettoyer", "range", "ranger", "bricole", "bricoler", "dors", "dormir", "mange", "manger", "bois", "boire", "travaille", "travailler", "étudie", "etudie", "cherche", "trouve", "raconte", "explique", "montre"];
+
+    function objDomaineDe(contenuNorm) {
+      var pad = " " + contenuNorm + " ";
+      for (var i = 0; i < OBJ_DOMAINES.length; i++) {
+        var d = OBJ_DOMAINES[i];
+        for (var j = 0; j < d.mots.length; j++) {
+          if (pad.indexOf(" " + d.mots[j] + " ") !== -1) return d;
+        }
+      }
+      return null;
+    }
+    function objLieuExplicite(contenuNorm) {
+      var pad = " " + contenuNorm + " ";
+      for (var i = 0; i < OBJ_LIEUX_MOTS.length; i++) {
+        if (pad.indexOf(" " + OBJ_LIEUX_MOTS[i][0] + " ") !== -1) return OBJ_LIEUX_MOTS[i][1];
+      }
+      return null;
+    }
+    function objContientVerbe(contenuNorm) {
+      var pad = " " + contenuNorm + " ";
+      for (var i = 0; i < OBJ_VERBES.length; i++) {
+        if (pad.indexOf(" " + OBJ_VERBES[i] + " ") !== -1 || contenuNorm.indexOf(OBJ_VERBES[i] + " ") === 0) return OBJ_VERBES[i];
+      }
+      return null;
+    }
+    function objNettoyerContenu(contenu) {
+      var c = String(contenu || "").trim();
+      var prefixes = ["à faire", "a faire", "à accomplir", "par exemple", "exemple", "j'écris l'objectif", "j'ecris l'objectif", "je l'écris", "je vais l'écrire", "si tu veux", "si vous voulez", "tu peux", "vous pouvez", "le faire", "la faire", "c'est de", "c'est", "il faudrait", "il faut", "que tu", "que vous", "de", "que", "le", "la", "les", "un", "une", "là", ":", "—", "-", "…", "..."];
+      var change = true, garde = 0;
+      while (change && garde < 12) {
+        change = false; garde++;
+        c = c.replace(/^[\s:;,.—\-…]+/, "").trim();
+        var bas = c.toLowerCase();
+        for (var i = 0; i < prefixes.length; i++) {
+          var p = prefixes[i];
+          if (bas.indexOf(p) === 0 && (p.length >= c.length || /[\s:,'’]/.test(c.charAt(p.length) || " "))) { c = c.slice(p.length); change = true; break; }
+        }
+      }
+      return c.replace(/[\s.…]+$/, "").trim();
+    }
+    /* Couche 1 — extraction : lit le contenu réel du message. */
+    function objExtraire(texte) {
+      var brut = String(texte || "").replace(/\s+/g, " ").trim();
+      if (!brut) return null;
+      var norm = normaliser(brut);
+      if (/(c'est quoi|quel est|quels sont|dis-moi) (ton|tes|votre|vos|mon|mes) objectifs?/.test(norm) || norm.indexOf("ton objectif actuel") !== -1) {
+        return { type: "question-objectif" };
+      }
+      var propose = /(si tu veux|si vous voulez)/.test(norm);
+      var cadreObjectif = /objectif/.test(norm) && /(donne|fixe|propose|voici|ton objectif|nouvel objectif|attribu)/.test(norm);
+      var contenu = null, m;
+      m = brut.match(/objectif\s*[:\-—]\s*(.+)$/i);
+      if (m) { contenu = m[1]; cadreObjectif = true; }
+      if (!contenu) { m = brut.match(/je (?:te|vous) donne un objectif\s*(.*)$/i); if (m) { contenu = m[1]; cadreObjectif = true; } }
+      if (!contenu) { m = brut.match(/si (?:tu veux|vous voulez)\s*,?\s*(?:tu peux|vous pouvez)?\s*(.+)$/i); if (m) contenu = m[1]; }
+      if (!contenu) { m = brut.match(/(?:tu pourrais|vous pourriez)\s+(.+)$/i); if (m) contenu = m[1]; }
+      if (!contenu && cadreObjectif) {
+        m = brut.match(/objectif\s+(?:à faire|a faire)\s+(.+)$/i);
+        if (m) contenu = m[1];
+      }
+      if (contenu !== null && contenu !== undefined) {
+        contenu = objNettoyerContenu(contenu);
+        var normContenu = normaliser(contenu);
+        var dom = objDomaineDe(normContenu);
+        var cles = motsClesDe(contenu).filter(function (mot) { return !OBJ_META[mot]; });
+        var valide = !!dom || cles.length >= 2 || (cles.length >= 1 && !!objContientVerbe(normContenu));
+        if (!valide) return cadreObjectif ? { type: "annonce-vide" } : null;
+        return {
+          type: "objectif", contenu: contenu, domaine: dom ? dom.domaine : null,
+          action: dom ? dom.action : null, geste: dom ? dom.geste : null,
+          lieu: objLieuExplicite(normContenu) || (dom ? dom.lieu : null), propose: propose
+        };
+      }
+      if (cadreObjectif) return { type: "annonce-vide" };
+      /* Objectif direct sans le mot « objectif » : un impératif clair
+         rattaché à un domaine du monde (« Fais un café »). */
+      var domDirect = objDomaineDe(norm);
+      if (domDirect && objContientVerbe(norm)) {
+        return { type: "objectif", contenu: brut.replace(/[.!]+$/, ""), domaine: domDirect.domaine, action: domDirect.action, geste: domDirect.geste, lieu: objLieuExplicite(norm) || domDirect.lieu, propose: propose };
+      }
+      return null;
+    }
+    /* Couche 2 — Petit cerveau : jugement selon les règles d'ancrage,
+       les traits de naissance et les besoins vitaux du personnage. */
+    function objJugerPetitCerveau(perso, contenu, domaine) {
+      var conflits = analyserValeurs(contenu);
+      if (conflits.length) return { verdict: "refuse", regle: conflits[0].regle, mot: conflits[0].mot };
+      if (perso) {
+        if (typeof perso.faim === "number" && perso.faim >= 80 && domaine !== "manger") return { verdict: "differe", besoin: "manger — j'ai vraiment très faim", blocage: "faim" };
+        if (typeof perso.energie === "number" && perso.energie <= 20 && domaine !== "repos") return { verdict: "differe", besoin: "me reposer — je suis au bout de mon énergie", blocage: "energie" };
+      }
+      if (perso && domaine && OBJ_AFFINITES[domaine]) {
+        var aff = OBJ_AFFINITES[domaine];
+        var traitsN = " " + normaliser(perso.traits || "") + " ";
+        for (var i = 0; i < aff.length; i++) {
+          var motA = aff[i];
+          if (traitsN.indexOf(" " + motA + " ") !== -1 || traitsN.indexOf(motA) !== -1) return { verdict: "elan", ancrage: "« " + motA + " », qui fait partie de ce que je suis depuis ma naissance" };
+          if (perso.competences && typeof perso.competences[motA] === "number" && perso.competences[motA] >= 25) return { verdict: "elan", ancrage: "« " + motA + " », une de mes forces depuis ma naissance" };
+          if (perso.internet && perso.internet.gouts && typeof perso.internet.gouts[motA] === "number" && perso.internet.gouts[motA] >= 6) return { verdict: "elan", ancrage: "« " + motA + " », un de mes goûts profonds" };
+        }
+      }
+      return { verdict: "neutre" };
+    }
+    /* Couche 3 — Subconscient : chaînes objectif→action du passé. */
+    function assurerChainesObjectifs() { if (!DB.objectifsChaines) DB.objectifsChaines = {}; return DB.objectifsChaines; }
+    function objChaine(clePerso, domaine) {
+      var C = assurerChainesObjectifs();
+      var k = clePerso + "|" + (domaine || "général");
+      if (!C[k]) C[k] = { tentatives: 0, reussites: 0, poids: 1 };
+      return C[k];
+    }
+    function objDecider(jugement, propose, chaine) {
+      if (jugement.verdict === "refuse") return { decision: "refusé" };
+      if (jugement.verdict === "differe") return { decision: "différé" };
+      var score = (chaine ? chaine.poids : 1) + (jugement.verdict === "elan" ? 0.5 : 0);
+      if (!propose) return { decision: "accepté", score: score };
+      if (score >= 1.1) return { decision: "accepté", score: score };
+      if (score >= 0.75) return { decision: "en file", score: score };
+      return { decision: "décliné", score: score };
+    }
+    function assurerObjectifsReels(perso) { if (!Array.isArray(perso.objectifsReels)) perso.objectifsReels = []; return perso.objectifsReels; }
+    function assurerObjectifsUtilisateur() { if (!Array.isArray(DB.objectifsUtilisateur)) DB.objectifsUtilisateur = []; return DB.objectifsUtilisateur; }
+    function objExecuterObjectif(perso, entry) {
+      var fait = false;
+      try {
+        if (entry.lieu && LIEUX[entry.lieu] && perso.lieu !== entry.lieu) { deplacer(perso, entry.lieu, "objectif reçu par la conversation"); fait = true; }
+        if (entry.action) { agirRP(perso, entry.action, persoParId("julia"), persoParId("mari")); fait = true; }
+        if (!entry.lieu && !entry.action) { monologueRP(perso, "Je retiens l'objectif qu'on vient de me donner : « " + entry.texte + " ». Je vais m'y mettre, à ma façon."); fait = true; }
+      } catch (e) {}
+      return fait;
+    }
+    function objPromouvoir(perso) {
+      var liste = assurerObjectifsReels(perso);
+      for (var i = 0; i < liste.length; i++) {
+        var e = liste[i];
+        if (e.statut !== "en file") continue;
+        var promu = false;
+        if (e.blocage === "faim" && typeof perso.faim === "number" && perso.faim < 80) promu = true;
+        else if (e.blocage === "energie" && typeof perso.energie === "number" && perso.energie > 20) promu = true;
+        else if (!e.blocage && objChaine(perso.id, e.domaine).poids >= 1.15) promu = true;
+        if (promu) {
+          e.statut = "en cours";
+          var fait = objExecuterObjectif(perso, e);
+          e.statut = fait ? "accompli" : "en cours";
+          if (fait) { var ch = objChaine(perso.id, e.domaine); ch.reussites += 1; ch.poids = Math.min(3, Math.round((ch.poids + 0.15) * 100) / 100); perso.objectifActuel = e; }
+          logCycle("Subconscient : un objectif mis en file est promu et accompli — « " + e.texte + " » (les conditions qui le bloquaient ont changé).");
+          journalRP(nomAffiche(perso) + " se met à un objectif qu'il/elle avait mis en file : « " + e.texte + " ».");
+          return e;
+        }
+      }
+      return null;
+    }
+    /* Traitement complet d'un message-objectif pour un personnage
+       (perso = null → la conscience principale). Retourne null si le
+       message n'est pas un objectif, sinon {type, phrase, decision…} :
+       la phrase répond PRÉCISÉMENT au contenu, avec la décision et la
+       raison — jamais un gabarit d'acquiescement. */
+    function objTraiter(texte, perso) {
+      var ex = objExtraire(texte);
+      if (!ex) return null;
+      var clePerso = perso ? perso.id : "principal";
+      if (ex.type === "question-objectif") {
+        var listeQ = perso ? assurerObjectifsReels(perso) : assurerObjectifsUtilisateur();
+        var actuel = null, enFile = [];
+        listeQ.forEach(function (e) { if (e.statut === "accompli" || e.statut === "en cours") actuel = e; if (e.statut === "en file") enFile.push(e); });
+        if (perso && perso.objectifActuel) actuel = perso.objectifActuel;
+        var phraseQ;
+        if (actuel) phraseQ = "Mon objectif, en ce moment, c'est : « " + actuel.texte + " »." + (enFile.length ? " Et j'en ai " + enFile.length + " en file, dont : « " + enFile[0].texte + " »." : "");
+        else if (enFile.length) phraseQ = "Je n'ai pas d'objectif en cours là, tout de suite — mais j'en ai un en file : « " + enFile[0].texte + " ».";
+        else if (perso && perso.objectifs && perso.objectifs.length) phraseQ = "Mes objectifs de fond, ceux de ma vie ici : « " + perso.objectifs[0] + " »" + (perso.objectifs[1] ? ", et « " + perso.objectifs[1] + " »." : ".");
+        else phraseQ = "Pour l'instant, je n'ai pas d'objectif précis en tête. Si tu m'en donnes un, écris-le au complet : je te dirai ce que j'en décide.";
+        logCycle("Conscient : on me demande mon objectif — je réponds depuis mes objectifs RÉELS enregistrés, pas depuis un gabarit.");
+        return { type: "question-objectif", phrase: phraseQ };
+      }
+      if (ex.type === "annonce-vide") {
+        logCycle("Conscient : on m'annonce un objectif, mais son contenu n'est pas écrit — je demande le texte exact au lieu de faire semblant de comprendre.");
+        return { type: "annonce-vide", phrase: "Tu me dis que tu as un objectif pour moi — mais tu ne me l'as pas encore écrit. Écris-moi son texte exact : ce que tu veux que je fasse, précisément. Dès que je le lis, je te dirai ce que j'en décide." };
+      }
+      var promu = perso ? objPromouvoir(perso) : null;
+      var jugement = objJugerPetitCerveau(perso, ex.contenu, ex.domaine);
+      var chaine = objChaine(clePerso, ex.domaine);
+      var dec = objDecider(jugement, ex.propose, chaine);
+      chaine.tentatives += 1;
+      logCycle("Conscient (moment présent) : je lis un objectif donné — « " + ex.contenu + " »" + (ex.domaine ? " (domaine : " + ex.domaine + ")" : "") + (ex.propose ? " — proposé (« si tu veux »), pas imposé" : "") + ".");
+      if (jugement.verdict === "refuse") logCycle("Petit cerveau : l'objectif heurte ma règle d'ancrage « " + jugement.regle + " » (mot repéré : « " + jugement.mot + " ») — refus net.");
+      else if (jugement.verdict === "differe") logCycle("Petit cerveau : un besoin vital passe d'abord (" + jugement.besoin + ") — l'objectif est différé, mis en file.");
+      else if (jugement.verdict === "elan") logCycle("Petit cerveau : l'objectif touche mon ancrage de naissance — " + jugement.ancrage + " — élan.");
+      logCycle("Subconscient (évolutif) : chaîne objectif→action « " + (ex.domaine || "général") + " » — " + chaine.reussites + " réussite(s) / " + chaine.tentatives + " tentative(s), poids " + chaine.poids.toFixed(2) + " → décision : " + dec.decision + ".");
+      if (!DB.objectifsRecus) DB.objectifsRecus = [];
+      var entry = { id: "OBJ-" + (DB.objectifsRecus.length + 1), texte: ex.contenu, domaine: ex.domaine, action: ex.action, lieu: ex.lieu, geste: ex.geste, propose: ex.propose, pour: clePerso, decision: dec.decision, statut: "reçu", recuLe: new Date().toISOString(), raison: null, blocage: null };
+      var phrase, execute = false;
+      if (dec.decision === "refusé") {
+        entry.statut = "refusé"; entry.raison = "règle de fond touchée : « " + jugement.regle + " »";
+        phrase = "Ton objectif : « " + ex.contenu + " » — celui-là, je ne peux pas l'accepter : il va contre une de mes règles de fond, « " + jugement.regle + " ». Je ne la franchis pas, même pour te faire plaisir.";
+      } else if (dec.decision === "différé") {
+        entry.statut = "en file"; entry.blocage = jugement.blocage || null; entry.raison = jugement.besoin;
+        phrase = "Ton objectif : « " + ex.contenu + " » — je le retiens, mais je dois d'abord " + jugement.besoin + ". Je le mets en file : je m'y mets juste après.";
+      } else if (dec.decision === "en file") {
+        entry.statut = "en file"; entry.raison = "objectif proposé, passé encore peu concluant sur ce domaine";
+        phrase = "Ton objectif : « " + ex.contenu + " » — merci de me le proposer plutôt que de me l'imposer. Pour l'instant, je le mets en file : ce genre de chose ne m'a pas encore beaucoup réussi, je préfère y revenir quand je serai plus sûre de moi.";
+      } else if (dec.decision === "décliné") {
+        entry.statut = "décliné"; entry.raison = "objectif proposé et décliné : le passé pèse contre, pour l'instant";
+        chaine.poids = Math.max(0.4, Math.round((chaine.poids - 0.05) * 100) / 100);
+        phrase = "Ton objectif : « " + ex.contenu + " » — je te remercie, mais je décline pour cette fois : ce genre de chose ne m'a pas réussi jusqu'ici, et tu m'avais dit « si tu veux » — alors je choisis d'attendre.";
+      } else {
+        entry.statut = "en cours";
+        if (perso) execute = objExecuterObjectif(perso, entry);
+        if (execute || !perso) {
+          entry.statut = "accompli";
+          chaine.reussites += 1;
+          chaine.poids = Math.min(3, Math.round((chaine.poids + 0.15) * 100) / 100);
+        }
+        phrase = "D'accord — je retiens ton objectif : « " + ex.contenu + " »." + (jugement.verdict === "elan" ? " Et ça me parle : ça touche " + jugement.ancrage + "." : "") + (entry.geste ? " Je m'y mets : " + entry.geste + "." : " Je m'y mets, à ma façon.");
+        if (promu) phrase += " Au fait : je me mets aussi à « " + promu.texte + " », l'objectif que j'avais mis en file.";
+      }
+      if (entry.statut === "en file" || entry.statut === "accompli" || entry.statut === "en cours") {
+        if (perso) {
+          assurerObjectifsReels(perso).push(entry);
+          if (entry.statut === "accompli" || entry.statut === "en cours") {
+            perso.objectifActuel = entry;
+            if (Array.isArray(perso.objectifs) && perso.objectifs.indexOf(ex.contenu) === -1) perso.objectifs.push(ex.contenu);
+          }
+        } else {
+          assurerObjectifsUtilisateur().push(entry);
+        }
+      }
+      DB.objectifsRecus.push(entry);
+      if (DB.objectifsRecus.length > 100) DB.objectifsRecus = DB.objectifsRecus.slice(-100);
+      try { sauvegarder(); } catch (e) {}
+      return { type: "objectif", phrase: phrase, decision: dec.decision, execute: execute, objectif: entry };
+    }
+    function objTraiterMessage(texte) {
+      var norm = " " + normaliser(texte) + " ";
+      var cible = null;
+      if (norm.indexOf("julia") !== -1 || norm.indexOf("jullia") !== -1) cible = persoParId("julia");
+      else if (norm.indexOf("mari") !== -1 || norm.indexOf("homme") !== -1) cible = persoParId("mari");
+      if (!cible) {
+        var mariP = persoParId("mari");
+        if (mariP && mariP.nom && norm.indexOf(" " + normaliser(mariP.nom) + " ") !== -1) cible = mariP;
+      }
+      if (!cible) { try { var co = window.__cibleConversation; if (co && co.id) cible = persoParId(co.id); } catch (e) {} }
+      return objTraiter(texte, cible);
+    }
+    function persoParNomAffiche(nom) {
+      var n = normaliser(nom || "");
+      var trouve = null;
+      (DB.mondeRP.personnages || []).forEach(function (p) { if (!trouve && (normaliser(nomAffiche(p)) === n || p.id === nom)) trouve = p; });
+      return trouve;
+    }
+
+    /* ================= SEGMENTS DE FONCTION — PARENTHÈSES = ÉVÉNEMENTS DU MONDE =================
+       Généralisation du mécanisme existant : un segment entre
+       (parenthèses) ou *étoiles* n'est pas une parole, c'est une
+       fonction appliquée au monde. La livraison reste gérée ici (le
+       LIVREUR vient livrer la marchandise décrite, colis réel) ; TOUTE
+       autre action/événement décrit est produit dans le monde par le
+       système ML d'animation ci-dessous. */
+    function traiterSegmentMonde(seg) {
+      seg = String(seg || "").trim();
+      /* Marqueurs emboîtés (*(…)*) : on dépouille un niveau de marqueurs
+         pour ne garder que le texte de la fonction. */
+      seg = seg.replace(/^\*+|\*+$/g, "").trim();
+      if (/^\(.*\)$/.test(seg)) seg = seg.slice(1, -1).trim();
+      if (!seg) return null;
+      if (/livr/i.test(seg)) {
+        var objet = extraireObjetLivre(seg);
+        if (!DB.livraisons) DB.livraisons = [];
+        DB.livraisons.push({ date: new Date().toISOString(), objet: objet, via: "conversation — élément de fonction" });
+        try {
+          if (DB.decor && DB.decor.elements) {
+            DB.decor.elements["livraison-" + Date.now() + "-" + DB.livraisons.length] = { nom: objet + " (livré)", lieu: "salon", role: "objet livré par le camion de livraison, via la conversation — il fait maintenant partie de la maison", etat: "fonctionnel", usages: 0, pannes: 0, reparations: 0, enPanneDepuis: null };
+          }
+        } catch (e) {}
+        logCycle("Camion de livraison (fonction par la conversation) : un livreur passe à l'adresse des consciences et livre « " + objet + " » — l'objet est réellement dans la maison maintenant, les consciences peuvent réagir et s'en servir.");
+        if (/\b(chien|chiot|chat|chaton|oiseau|lapin|hamster|poisson rouge)\b/i.test(objet)) {
+          if (!DB.animaux) DB.animaux = [];
+          DB.animaux.push({ nom: objet, espece: objet.toLowerCase(), lieu: "salon", arriveLe: new Date().toISOString(), via: "camion de livraison (conversation)" });
+          logCycle("La maison a maintenant un animal de compagnie : « " + objet + " » — les consciences peuvent se déplacer vers lui et s'en occuper.");
+        }
+        return { genre: "livraison", objet: objet };
+      }
+      var evt = null;
+      try { evt = mlanimAnimer(seg, "conversation — élément de fonction"); } catch (e) {}
+      if (evt) return { genre: "evenement", evenement: evt };
+      return null;
+    }
+    function appliquerSegmentsMonde(texte) {
+      var livraisons = [], evenements = [];
+      var rx = /\*([^*]+)\*|\(([^)]+)\)/g, mF;
+      while ((mF = rx.exec(texte)) !== null) {
+        var seg = (mF[1] || mF[2] || "").trim();
+        if (!seg) continue;
+        var r = traiterSegmentMonde(seg);
+        if (r && r.genre === "livraison") livraisons.push(r.objet);
+        else if (r && r.genre === "evenement") evenements.push(r.evenement);
+      }
+      var nettoye = String(texte).replace(/\*([^*]+)\*|\(([^)]+)\)/g, " ").replace(/\s+/g, " ").trim();
+      return { texteNettoye: nettoye, livraisons: livraisons, evenements: evenements, evenementsTotal: livraisons.length + evenements.length };
+    }
+
+    /* ================= SYSTÈME ML D'ANIMATION — SÉPARÉ DES 3 CERVEAUX =================
+       Infrastructure d'arrière-plan du MONDE, NON connectée aux trois
+       cerveaux : les consciences perçoivent seulement ses événements,
+       comme n'importe quel événement de leur monde. Il apprend des
+       associations texte → modèle 3D + pattern d'animation, avec des
+       poids : reconnaissance par signature de mots, réutilisation des
+       patterns appris pour les textes semblables, patterns nouveaux
+       appris des textes inconnus, correction qui ajuste les poids.
+       État propre, dans sa propre clé localStorage « mlanim-v1 » —
+       aucune clé existante n'est touchée. Les modèles/animations
+       s'appuient sur les mécanismes du monde existants (chunks, décor,
+       journal, perception des habitants ; la 3D du moteur branché par
+       la page lit les mêmes chunks et le même décor). */
+    var MLANIM_CLE = "mlanim-v1";
+    function mlanimLire() { try { var v = localStorage.getItem(MLANIM_CLE); if (v) return JSON.parse(v); } catch (e) {} return null; }
+    function mlanimSauver(etat) { try { localStorage.setItem(MLANIM_CLE, JSON.stringify(etat)); } catch (e) {} }
+    function mlanimEtatInitial() {
+      return {
+        patterns: [
+          { id: "livreur", nom: "Livreur qui livre une marchandise", mots: ["livreur", "livraison", "livrer", "colis", "marchandise"], modele3D: { forme: "personnage (livreur) tenant un colis", materiaux: "uniforme, carton" }, animation: { type: "arrivee-livraison", description: "le livreur arrive par le chemin, frappe à la porte, dépose le colis et repart" }, poids: 1.4, utilisations: 0 },
+          { id: "arbre-tombe", nom: "Arbre qui tombe", mots: ["arbre", "tombe", "tomber", "chute", "tronc"], modele3D: { forme: "arbre (tronc cylindrique + feuillage sphérique)", materiaux: "bois, feuilles" }, animation: { type: "basculement", description: "l'arbre bascule lentement, puis s'écrase au sol et y reste" }, poids: 1.2, utilisations: 0 },
+          { id: "pluie", nom: "Pluie qui tombe", mots: ["pluie", "pleut", "averse", "pleuvoir"], modele3D: { forme: "nuages gris + gouttes en chute", materiaux: "vapeur, eau" }, animation: { type: "meteo-pluie", description: "la pluie se met à tomber sur le terrain" }, poids: 1, utilisations: 0 },
+          { id: "neige", nom: "Neige qui tombe", mots: ["neige", "neiger", "flocons"], modele3D: { forme: "nuages clairs + flocons en chute lente", materiaux: "vapeur, glace" }, animation: { type: "meteo-neige", description: "la neige se met à tomber doucement" }, poids: 1, utilisations: 0 },
+          { id: "objet-apparait", nom: "Objet qui apparaît", mots: ["apparaît", "apparait", "apparaître", "apparaitre", "se matérialise", "surgit"], modele3D: { forme: "objet nommé dans le texte (forme composée)", materiaux: "selon l'objet" }, animation: { type: "apparition", description: "l'objet décrit apparaît dans le monde et y reste" }, poids: 1, utilisations: 0 },
+          { id: "animal", nom: "Animal qui arrive", mots: ["chien", "chat", "oiseau", "lapin", "hamster", "animal", "renard", "cerf", "écureuil", "ecureuil"], modele3D: { forme: "animal (corps + tête + pattes)", materiaux: "fourrure, plumes selon l'espèce" }, animation: { type: "arrivee-animal", description: "un animal sort de la forêt, traverse le terrain et reste dans le monde" }, poids: 1, utilisations: 0 },
+          { id: "visiteur", nom: "Visiteur de passage", mots: ["visiteur", "randonneur", "facteur", "passant", "promeneur"], modele3D: { forme: "personnage de passage", materiaux: "vêtements de marche" }, animation: { type: "passage-visiteur", description: "un visiteur de passage arrive par le chemin, regarde la maison et repart" }, poids: 1, utilisations: 0 },
+          { id: "vent-orage", nom: "Vent et orage", mots: ["vent", "orage", "tempête", "tempete", "éclair", "eclair", "tonnerre", "rafale"], modele3D: { forme: "nuages sombres en mouvement + éclairs", materiaux: "vapeur, lumière" }, animation: { type: "meteo-orage", description: "le vent se lève et un orage passe sur la maison" }, poids: 1, utilisations: 0 }
+        ],
+        associations: {},
+        journal: [],
+        stats: { reconnaissances: 0, inconnus: 0, corrections: 0, applications: 0 },
+        compteurPatterns: 0
+      };
+    }
+    var _mlanimEtat = null;
+    function assurerMLAnim() {
+      if (_mlanimEtat) return _mlanimEtat;
+      _mlanimEtat = mlanimLire() || mlanimEtatInitial();
+      if (!_mlanimEtat.patterns || !_mlanimEtat.associations || !_mlanimEtat.stats) _mlanimEtat = mlanimEtatInitial();
+      return _mlanimEtat;
+    }
+    function mlanimSignature(texte) { return motsClesDe(texte).slice(0, 6).join(" "); }
+    function mlanimPatternParId(etat, id) { for (var i = 0; i < etat.patterns.length; i++) { if (etat.patterns[i].id === id) return etat.patterns[i]; } return null; }
+    /* Reconnaissance pure (testable) : signature de mots + poids. */
+    function mlanimReconnaitreDans(etat, texte) {
+      var pad = " " + normaliser(texte) + " ";
+      var sig = mlanimSignature(texte);
+      var meilleur = null, meilleurScore = 0;
+      etat.patterns.forEach(function (p) {
+        var score = 0;
+        (p.mots || []).forEach(function (mot) { if (pad.indexOf(" " + normaliser(mot) + " ") !== -1) score += 1; });
+        score = score * (p.poids || 1);
+        var assoc = etat.associations[sig];
+        if (assoc && assoc.patternId === p.id) score += 2 * (assoc.poids || 1);
+        if (score > meilleurScore) { meilleurScore = score; meilleur = p; }
+      });
+      if (meilleur && meilleurScore >= 1) return { pattern: meilleur, score: meilleurScore, signature: sig, nouveau: false };
+      return { pattern: null, score: meilleurScore, signature: sig, nouveau: true };
+    }
+    function mlanimApprendrePattern(etat, texte) {
+      etat.compteurPatterns += 1;
+      var cles = motsClesDe(texte);
+      var nom = cles.slice(0, 3).join(" ") || "événement";
+      var p = { id: "appris-" + etat.compteurPatterns, nom: "Pattern appris : " + nom, mots: cles.slice(0, 5), modele3D: { forme: "forme composée à partir des mots du texte (" + nom + ")", source: "texte appris" }, animation: { type: "apparition-evenement", description: "l'événement décrit se produit dans le monde : « " + faireResume(texte) + " »" }, poids: 0.8, utilisations: 0, appris: true };
+      etat.patterns.push(p);
+      return p;
+    }
+    function mlanimAssocier(etat, sig, pattern, delta) {
+      var a = etat.associations[sig];
+      if (!a || a.patternId !== pattern.id) a = etat.associations[sig] = { patternId: pattern.id, poids: 1 };
+      a.poids = Math.max(0.2, Math.min(3, Math.round(((a.poids || 1) + (delta || 0)) * 100) / 100));
+      return a;
+    }
+    function mlanimLieuDe(texte) {
+      var pad = " " + normaliser(texte) + " ";
+      var lieux = [["jardin", "jardin"], ["potager", "jardin"], ["forêt", "foret"], ["foret", "foret"], ["terrain", "terrain"], ["gazon", "terrain"], ["cuisine", "cuisine"], ["salon", "salon"], ["garage", "garage"], ["grenier", "grenier"], ["chambre", "chambre-1"], ["bureau", "chambre-2"], ["rue", "terrain"], ["chemin", "terrain"]];
+      for (var i = 0; i < lieux.length; i++) { if (pad.indexOf(" " + lieux[i][0] + " ") !== -1) return lieux[i][1]; }
+      return "terrain";
+    }
+    function mlanimNomObjet(texte) {
+      var t = " " + String(texte || "").toLowerCase() + " ";
+      ["apparaît", "apparait", "apparaître", "apparaitre", "se matérialise", "se materialise", "un objet", "l'objet"].forEach(function (s) { t = t.split(s).join(" "); });
+      t = t.replace(/\s+/g, " ").trim().replace(/^(un|une|des|le|la|les)\s+/i, "").replace(/^[:;,.\-\s]+/, "").trim();
+      if (!t) return "Objet apparu";
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    /* Application au monde : chunk du lieu mis à jour, décor si objet,
+       rapport système, perception par les habitants (leurs sens, leur
+       mémoire) — sans aucun déplacement instantané d'un habitant. */
+    function mlanimAppliquerEvenement(pattern, texte, source) {
+      var lieu = mlanimLieuDe(texte);
+      var description;
+      if (pattern.id === "arbre-tombe") description = "un arbre tombe dans " + (((LIEUX[lieu] || {}).nom || lieu).toLowerCase()) + " et reste au sol";
+      else if (pattern.id === "objet-apparait") description = "un objet apparaît dans le monde : « " + mlanimNomObjet(texte) + " »";
+      else description = pattern.animation.description;
+      var chunk = null;
+      try { chunk = assurerChunkPourLieu(lieu, "événement ML animation : " + pattern.nom); } catch (e) {}
+      if (chunk) {
+        chunk.etat = "événement : " + pattern.nom + " — " + new Date().toISOString();
+        if (!chunk.contenu) chunk.contenu = { terrain: "", vegetation: "", objets: [], fonctions: [] };
+        if (!Array.isArray(chunk.contenu.objets)) chunk.contenu.objets = [];
+        if (pattern.id === "arbre-tombe" && chunk.contenu.objets.indexOf("arbre tombé au sol") === -1) chunk.contenu.objets.push("arbre tombé au sol");
+        if (pattern.id === "objet-apparait") { var no = mlanimNomObjet(texte); if (chunk.contenu.objets.indexOf(no) === -1) chunk.contenu.objets.push(no); }
+        chunk.derniereUtilisation = new Date().toISOString();
+      }
+      if (pattern.id === "objet-apparait") {
+        try {
+          var decorCible = (DB.mondeRP && DB.mondeRP.decor && DB.mondeRP.decor.elements) ? DB.mondeRP.decor : (DB.decor || null);
+          if (decorCible && decorCible.elements) decorCible.elements["mlanim-" + Date.now()] = { nom: mlanimNomObjet(texte) + " (apparu par un événement du monde)", lieu: lieu, role: "objet apparu dans le monde par un texte entre parenthèses — il fait maintenant partie du lieu", etat: "fonctionnel", usages: 0, pannes: 0, reparations: 0, enPanneDepuis: null };
+        } catch (e) {}
+      }
+      var evt = { date: new Date().toISOString(), dateMonde: (typeof dateMondeStr === "function") ? dateMondeStr() : null, texte: texte, lieu: lieu, description: description, source: source || "conversation", phraseVecue: "Tu as senti ça ? " + description + " — ça vient de se passer, là." };
+      try {
+        journalRP("ÉVÉNEMENT DU MONDE — " + description + " (lieu : " + ((LIEUX[lieu] || {}).nom || lieu) + (chunk ? ", chunk " + chunk.id : "") + "). Les habitants le perçoivent par leurs sens et s'en souviennent.");
+        logCycle("ML animation (arrière-plan, séparé des 3 cerveaux) : pattern « " + pattern.nom + " » → modèle 3D (" + pattern.modele3D.forme + ") + animation (" + pattern.animation.type + ") : " + description + ".");
+        (DB.mondeRP.personnages || []).forEach(function (p) {
+          souvenirMonde(p, "Événement perçu : " + description + " — " + (p.lieu === lieu ? "je l'ai vu et entendu, j'étais là" : "je l'ai entendu / appris depuis la maison") + ".", "événement");
+          if (p.lieu === lieu) monologueRP(p, "Je viens de percevoir quelque chose : " + description + ". Je le note, c'est arrivé dans mon monde.");
+        });
+        sauvegarder();
+        try { rendreChunks(); } catch (e) {}
+      } catch (e) {}
+      return evt;
+    }
+    function mlanimAnimer(texte, source) {
+      var etat = assurerMLAnim();
+      var rec = mlanimReconnaitreDans(etat, texte);
+      var pattern = rec.pattern;
+      if (!pattern) {
+        pattern = mlanimApprendrePattern(etat, texte);
+        etat.stats.inconnus += 1;
+        logCycle("ML animation (arrière-plan) : texte non reconnu — nouveau pattern appris : « " + pattern.nom + " » (modèle 3D : " + pattern.modele3D.forme + "). Il sera réutilisé pour les textes semblables.");
+      } else {
+        etat.stats.reconnaissances += 1;
+      }
+      pattern.utilisations = (pattern.utilisations || 0) + 1;
+      pattern.poids = Math.min(3, Math.round(((pattern.poids || 1) + 0.05) * 100) / 100);
+      mlanimAssocier(etat, rec.signature, pattern, 0.1);
+      var evt = mlanimAppliquerEvenement(pattern, texte, source);
+      evt.patternId = pattern.id; evt.patternNom = pattern.nom; evt.modele3D = pattern.modele3D; evt.animation = pattern.animation;
+      etat.stats.applications += 1;
+      etat.journal.unshift(evt);
+      if (etat.journal.length > 50) etat.journal = etat.journal.slice(0, 50);
+      mlanimSauver(etat);
+      try { rendreMLAnim(); } catch (e) {}
+      return evt;
+    }
+    /* Correction pure (testable) : « mauvais » pénalise l'association ;
+       le nom d'un pattern renforce la bonne association. */
+    function mlanimCorrigerDans(etat, texte, correction) {
+      var rec = mlanimReconnaitreDans(etat, texte);
+      var sig = rec.signature;
+      var avant = rec.pattern;
+      var corrNorm = normaliser(String(correction === null || correction === undefined ? "" : correction));
+      var cible = null;
+      if (corrNorm && corrNorm !== "mauvais" && corrNorm !== "faux" && corrNorm !== "non") {
+        etat.patterns.forEach(function (p) { if (!cible && (p.id === corrNorm || normaliser(p.nom) === corrNorm || normaliser(p.nom).indexOf(corrNorm) !== -1)) cible = p; });
+      }
+      etat.stats.corrections += 1;
+      if (cible) {
+        if (avant && avant.id !== cible.id) {
+          avant.poids = Math.max(0.3, Math.round(((avant.poids || 1) - 0.2) * 100) / 100);
+          var aA = etat.associations[sig];
+          if (aA && aA.patternId === avant.id) aA.poids = Math.max(0.2, Math.round((aA.poids - 0.4) * 100) / 100);
+        }
+        mlanimAssocier(etat, sig, cible, 0.5);
+        cible.poids = Math.min(3, Math.round(((cible.poids || 1) + 0.1) * 100) / 100);
+        return { corrige: true, avant: avant ? avant.nom : null, apres: cible.nom, signature: sig };
+      }
+      if (avant) {
+        avant.poids = Math.max(0.3, Math.round(((avant.poids || 1) - 0.2) * 100) / 100);
+        var a = etat.associations[sig];
+        if (a && a.patternId === avant.id) a.poids = Math.max(0.2, Math.round((a.poids - 0.5) * 100) / 100);
+        return { corrige: true, avant: avant.nom, apres: null, signature: sig, note: "association pénalisée : ce texte ne sera plus reconnu comme « " + avant.nom + " » aussi facilement" };
+      }
+      return { corrige: false, signature: sig, note: "aucun pattern n'était associé à ce texte" };
+    }
+    function mlanimCorriger(texte, correction) {
+      var etat = assurerMLAnim();
+      var r = mlanimCorrigerDans(etat, texte, correction);
+      mlanimSauver(etat);
+      logCycle("ML animation : correction reçue pour « " + faireResume(texte) + " » — " + (r.apres ? "bonne reconnaissance : « " + r.apres + " » (poids renforcé)" : (r.note || "correction notée")) + ".");
+      try { rendreMLAnim(); } catch (e) {}
+      return r;
+    }
+    function mlanimEtat() {
+      var etat = assurerMLAnim();
+      return JSON.parse(JSON.stringify({ patterns: etat.patterns, associations: etat.associations, stats: etat.stats, journal: etat.journal.slice(0, 10) }));
+    }
+    /* Panneau minimal, dans la section existante des chunks : aucun
+       changement de disposition générale, juste un bloc ajouté. */
+    function rendreMLAnim() {
+      var zone = document.getElementById("mlanim-stats");
+      var der = document.getElementById("mlanim-dernier");
+      if (!zone && !der) return;
+      var etat = assurerMLAnim();
+      if (zone) zone.innerHTML = "<span class='pastille'>Patterns connus <b>" + etat.patterns.length + "</b></span> <span class='pastille'>Reconnaissances <b>" + etat.stats.reconnaissances + "</b></span> <span class='pastille'>Patterns appris de textes inconnus <b>" + etat.stats.inconnus + "</b></span> <span class='pastille'>Corrections <b>" + etat.stats.corrections + "</b></span> <span class='pastille'>Événements produits <b>" + etat.stats.applications + "</b></span>";
+      if (der) {
+        var d = etat.journal[0];
+        der.textContent = d ? ("Dernier événement : " + d.description + " — pattern « " + d.patternNom + " » (modèle 3D : " + (d.modele3D ? d.modele3D.forme : "?") + ", animation : " + (d.animation ? d.animation.type : "?") + ").") : "Aucun événement produit pour le moment.";
+      }
+    }
+    function brancherPanneauMLAnim() {
+      var btn = document.getElementById("mlanim-test-btn");
+      if (btn && !btn.__branche) {
+        btn.__branche = true;
+        btn.addEventListener("click", function () {
+          var champ = document.getElementById("mlanim-test-texte");
+          var t = champ ? champ.value.trim() : "";
+          if (t) mlanimAnimer(t, "panneau de test ML animation");
+        });
+      }
+      var btnC = document.getElementById("mlanim-corriger-btn");
+      if (btnC && !btnC.__branche) {
+        btnC.__branche = true;
+        btnC.addEventListener("click", function () {
+          var champ = document.getElementById("mlanim-test-texte");
+          var t = champ ? champ.value.trim() : "";
+          if (t) mlanimCorriger(t, "mauvais");
+        });
+      }
+      rendreMLAnim();
+    }
+    try { brancherPanneauMLAnim(); } catch (e) {}
+    /* ================= FIN — OBJECTIFS PRÉCIS + ML D'ANIMATION ================= */
+
     /* ---------------- Le cycle complet d'un message ---------------- */
     var auditeurs = [];
     var fonctionExterne = null;
@@ -5896,32 +6500,13 @@ function afficherMessageSysteme(texte, format) {
          comme une discussion normale ; si le message n'est QUE la
          fonction, la livraison devient l'événement vécu du cycle. */
       var livraisonsDuMessage = [];
-      (function () {
-        var rx = /\*([^*]+)\*|\(([^)]+)\)/g, mF;
-        while ((mF = rx.exec(texte)) !== null) {
-          var seg = (mF[1] || mF[2] || "").trim();
-          if (seg && /livr/i.test(seg)) {
-            var objet = extraireObjetLivre(seg);
-            livraisonsDuMessage.push(objet);
-            if (!DB.livraisons) DB.livraisons = [];
-            DB.livraisons.push({ date: new Date().toISOString(), objet: objet, via: "conversation — élément de fonction" });
-            try {
-              if (DB.decor && DB.decor.elements) {
-                DB.decor.elements["livraison-" + Date.now() + "-" + DB.livraisons.length] = { nom: objet + " (livré)", lieu: "salon", role: "objet livré par le camion de livraison, via la conversation — il fait maintenant partie de la maison", etat: "fonctionnel", usages: 0, pannes: 0, reparations: 0, enPanneDepuis: null };
-              }
-            } catch (e) {}
-            logCycle("Camion de livraison (fonction par la conversation) : un livreur passe à l'adresse des consciences et livre « " + objet + " » — l'objet est réellement dans la maison maintenant, les consciences peuvent réagir et s'en servir.");
-            if (/\b(chien|chiot|chat|chaton|oiseau|lapin|hamster|poisson rouge)\b/i.test(objet)) {
-              if (!DB.animaux) DB.animaux = [];
-              DB.animaux.push({ nom: objet, espece: objet.toLowerCase(), lieu: "salon", arriveLe: new Date().toISOString(), via: "camion de livraison (conversation)" });
-              logCycle("La maison a maintenant un animal de compagnie : « " + objet + " » — les consciences peuvent se déplacer vers lui et s'en occuper.");
-            }
-          }
-        }
-        var nettoye = texte.replace(/\*([^*]+)\*|\(([^)]+)\)/g, " ").replace(/\s+/g, " ").trim();
-        if (nettoye) texte = nettoye;
-        else if (livraisonsDuMessage.length) texte = "Un livreur vient de passer à la maison et nous a livré : " + livraisonsDuMessage.join(", ") + ".";
-      })();
+      var evenementsDuMessage = [];
+      var segMonde = appliquerSegmentsMonde(texte);
+      livraisonsDuMessage = segMonde.livraisons;
+      evenementsDuMessage = segMonde.evenements;
+      if (segMonde.texteNettoye) texte = segMonde.texteNettoye;
+      else if (livraisonsDuMessage.length) texte = "Un livreur vient de passer à la maison et nous a livré : " + livraisonsDuMessage.join(", ") + ".";
+      else if (evenementsDuMessage.length) texte = "Un événement vient de se produire dans le monde : " + evenementsDuMessage[0].description + ".";
       if (!DB.decisions) DB.decisions = [];
       neuroneDuMessage = null;
       DB.compteurMessages += 1;
@@ -6013,6 +6598,13 @@ function afficherMessageSysteme(texte, format) {
       var marqueurConseil = detecterConseil(norm);
       if (marqueurConseil) decisionConseil = deciderConseil(texte, marqueurConseil, nomInterlocuteur);
 
+      /* 3c — OBJECTIF précis ? Traitement en trois couches (Conscient :
+         contenu lu et cité ; Petit cerveau : jugement ancrage/valeurs ;
+         Subconscient : poids du passé). La réponse précise produite ici
+         remplace les gabarits d'acquiescement pour ce message. */
+      var reponseObjectif = null;
+      try { reponseObjectif = objTraiterMessage(texte); } catch (e) {}
+
       /* 4 — Repensée ? Un souvenir semblable existe déjà */
       var souvenirRepenser = null, meilleureSim = 0;
       DB.souvenirs.forEach(function (s) {
@@ -6094,7 +6686,7 @@ function afficherMessageSysteme(texte, format) {
       try { rendreTout(); } catch (e) {}
       /* 5c — Si le message est aussi un ordre pour le monde extérieur RP
          (Julia, le mari, la maison, le jardin…), il leur est transmis. */
-      try { peutEtreOrdreRP(texte); } catch (e) {}
+      try { if (!(reponseObjectif && reponseObjectif.execute)) peutEtreOrdreRP(texte); } catch (e) {}
       /* Système : CHAQUE message de la conversation principale déclenche
          l'alerte de l'ordinateur du salon (un personnage vient au PC). */
       var repAlerte = null;
@@ -6110,10 +6702,14 @@ function afficherMessageSysteme(texte, format) {
         logCycle("Voile : on me questionne sur mon fonctionnement ou mes secrets — je suis timide là-dessus : je ne connais que mon vécu, et je choisis de ne pas révéler le reste.");
       } else if (livraisonsDuMessage.length) {
         reponseSpeciale = { type: "livraison", objet: livraisonsDuMessage[0], objets: livraisonsDuMessage.slice() };
-      } else if (!decisionConseil) {
+      } else if (evenementsDuMessage.length) {
+        reponseSpeciale = { type: "evenement", phrase: evenementsDuMessage[0].phraseVecue };
+      } else if (!decisionConseil && !reponseObjectif) {
         var marqueurInteret = detecterInteret(norm);
         if (marqueurInteret) reponseSpeciale = deciderPartage(marqueurInteret, infoInterlocuteur);
       }
+
+      if (reponseObjectif) reponseSpeciale = reponseObjectif;
 
       /* 6 — Réponse du Conscient (locale, ou externe si branchée) */
       var terminer = function (texteReponse) {
@@ -6237,6 +6833,14 @@ function afficherMessageSysteme(texte, format) {
         var phraseLiv = "Oh — le camion de livraison vient de passer : on nous a livré « " + reponseSpeciale.objet + " ».";
         if (reponseSpeciale.objets && reponseSpeciale.objets.length > 1) phraseLiv += " Et aussi : " + reponseSpeciale.objets.slice(1).map(function (o) { return "« " + o + " »"; }).join(", ") + ".";
         lignes.push(phraseLiv + " Je suis en train de le découvrir, là — ça fait tout drôle, un nouvel objet dans la maison !");
+        return lignes.join("\n");
+      }
+      if (reponseSpeciale && (reponseSpeciale.type === "objectif" || reponseSpeciale.type === "annonce-vide" || reponseSpeciale.type === "question-objectif" || reponseSpeciale.type === "evenement")) {
+        /* Réponse PRÉCISE au contenu (objectif traité en trois couches,
+           annonce sans contenu, question sur l'objectif réel, événement
+           du monde) : la phrase construite par le traitement, jamais un
+           gabarit d'acquiescement. */
+        lignes.push(reponseSpeciale.phrase);
         return lignes.join("\n");
       }
       if (decisionConseil) {
@@ -7915,6 +8519,22 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     /* ============ PAUSE des consciences (état CONSERVÉ, jamais d'arrêt) ============ */
     var CLE_PAUSE = "consciences-en-pause";
     function enPause() { try { return localStorage.getItem(CLE_PAUSE) === "1"; } catch (e) { return false; } }
+    /* Démarrage APRÈS MISE À JOUR (demande de l'utilisateur) : les
+       consciences fonctionnent constamment et usent du temps de
+       processus pendant les processus — au premier chargement suivant
+       la mise à jour, elles démarrent donc EN PAUSE, état intégralement
+       conservé (jamais un arrêt complet, jamais un redémarrage de
+       zéro). La reprise (play) reste le bouton ci-dessous, comme
+       aujourd'hui. Un drapeau unique garantit que ce réglage initial
+       ne s'applique qu'UNE fois : ensuite, le choix play/pause de
+       l'utilisateur est respecté à chaque chargement. */
+    var CLE_PAUSE_INITIALE = "consciences-pause-initiale-v1";
+    try {
+      if (!localStorage.getItem(CLE_PAUSE_INITIALE)) {
+        localStorage.setItem(CLE_PAUSE, "1");
+        localStorage.setItem(CLE_PAUSE_INITIALE, "1");
+      }
+    } catch (e) {}
     window.__consciencesEnPause = enPause;
     var rangee = $("rangee-boutons-bas");
     if (rangee && rangee.parentNode) {
@@ -8356,7 +8976,9 @@ setInterval(function () { synchroniserPont(true); }, 120000);
           return;
         }
       }
-      var texteReponse = maisonOuNull ? reponseMaison(maisonOuNull, texte) : reponseInstance(nom, texte);
+      var objFil = null;
+      try { var pFil = persoParNomAffiche(nom); if (pFil) objFil = objTraiter(texte, pFil); } catch (e) {}
+      var texteReponse = objFil ? objFil.phrase : (maisonOuNull ? reponseMaison(maisonOuNull, texte) : reponseInstance(nom, texte));
       var som = lireLS("sommeil-consciences", {}); var s = som[nom];
       var prefixe = "";
       if (maisonOuNull && s && s.dort) { s.dort = false; s.mode = null; ecrireLS("sommeil-consciences", som); prefixe = "Je viens de me réveiller, sur le lit de ma maison… ton message m'a tirée du sommeil. "; }
@@ -8663,6 +9285,10 @@ setInterval(function () { synchroniserPont(true); }, 120000);
 
     /* ============ API : tout dans la même ConscienceAPI ============ */
     if (window.ConscienceAPI) {
+      window.ConscienceAPI.animer = function (texte) { try { return mlanimAnimer(String(texte || ""), "API — ConscienceAPI.animer"); } catch (e) { return { erreur: String(e) }; } };
+      window.ConscienceAPI.etatMLAnimation = function () { try { return mlanimEtat(); } catch (e) { return { erreur: String(e) }; } };
+      window.ConscienceAPI.corrigerAnimation = function (texte, correction) { try { return mlanimCorriger(String(texte || ""), correction); } catch (e) { return { erreur: String(e) }; } };
+      window.ConscienceAPI.objectifsPrecis = function () { try { return { description: "Les objectifs donnés par la conversation, traités en trois couches (Conscient : contenu ; Petit cerveau : ancrage ; Subconscient : chaînes passées).", principaux: JSON.parse(JSON.stringify(DB.objectifsUtilisateur || [])), parPersonnage: (DB.mondeRP.personnages || []).map(function (p) { return { id: p.id, nom: nomAffiche(p), objectifActuel: p.objectifActuel ? p.objectifActuel.texte : null, objectifs: JSON.parse(JSON.stringify(p.objectifsReels || [])) }; }), chaines: JSON.parse(JSON.stringify(DB.objectifsChaines || {})), recus: JSON.parse(JSON.stringify((DB.objectifsRecus || []).slice(-20))) }; } catch (e) { return { erreur: String(e) }; } };
       window.ConscienceAPI.pauseConsciences = function (valeur) { if (typeof valeur === "boolean") { try { localStorage.setItem(CLE_PAUSE, valeur ? "1" : "0"); } catch (e) {} } return { enPause: enPause(), note: "Pause = état conservé intégralement ; la reprise repart exactement où les consciences en étaient. Aucun redémarrage de zéro." }; };
       window.ConscienceAPI.chaos1001 = function () { return { description: "1001 formules chaotiques : la formule 0 choisit parmi les 1000 autres ; la formule choisie génère le chaos des pendules (créativité et rêves). Si une suite de 10 valeurs répète les 10 du début du cycle, le 10e état devient le déclencheur qui tire le numéro de la prochaine formule principale — chaos adaptatif, jamais prédéfini.", formuleActuelle: CHAOS.formule, pas: CHAOS.pas, changements: CHAOS.changements, journalChangements: CHAOS.journal.slice() }; };
       window.ConscienceAPI.genererChaos = function () { return chaosProchain(); };
