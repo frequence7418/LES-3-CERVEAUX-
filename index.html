@@ -1589,7 +1589,41 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         machineALaver: el("Machine à laver (coin buanderie)", "garage", "linge propre pour la maison — en panne : corvée de linge à la main, temps perdu"),
         gardeManger: el("Garde-manger de la cuisine", "cuisine", "provisions et conserves de la maison — vide : dépendance totale aux récoltes et aux livraisons"),
         serre: el("Petite serre du jardin", "jardin", "semis et plantes hors saison — vitres brisées : saisons de jardin raccourcies"),
-        veloAppartement: el("Vélo d'appartement", "garage", "sport à l'intérieur pendant l'hiver de chalet — en panne : moins d'exercice les jours de mauvais temps")
+        veloAppartement: el("Vélo d'appartement", "garage", "sport à l'intérieur pendant l'hiver de chalet — en panne : moins d'exercice les jours de mauvais temps"),
+        manettes: el("Manettes de jeu (paire)", "salon", "deuxième manette pour les parties à deux sur la console — en panne : parties en solo seulement"),
+        barreSon: el("Barre de son", "salon", "son ample pour les films et la musique — en panne : le son repasse par la télé"),
+        chaineHifi: el("Chaîne hi-fi", "salon", "écouter de la musique fort et clair — en panne : un plaisir musical de moins"),
+        platineVinyle: el("Platine vinyle", "salon", "écouter des disques vinyle, geste lent et soigneux — en panne : plus de vinyles"),
+        piano: el("Piano droit", "salon", "pratiquer la musique au clavier, gammes et mélodies — désaccordé/en panne : plus de piano"),
+        laveVaisselle: el("Lave-vaisselle", "cuisine", "laver la vaisselle en cycle — en panne : vaisselle à la main"),
+        microOndes: el("Four micro-ondes", "cuisine", "réchauffer vite un plat ou une boisson — en panne : réchauffage au four seulement"),
+        bouilloire: el("Bouilloire électrique", "cuisine", "eau chaude pour le thé et les tisanes du jardin — en panne : casserole sur le four"),
+        grillePain: el("Grille-pain", "cuisine", "pain doré du matin — en panne : pain frais seulement"),
+        mixeur: el("Mixeur (blender)", "cuisine", "soupes, smoothies et sauces mixées — en panne : textures grossières seulement"),
+        robotCuisine: el("Robot de cuisine", "cuisine", "pâtes, râpés et préparations élaborées — en panne : tout à la main"),
+        congelateur: el("Congélateur", "cuisine", "conserver les récoltes et les plats pour l'hiver — en panne : conservation courte seulement"),
+        machineLaver: el("Machine à laver", "garage", "laver le linge en cycle — en panne : lessive à la main"),
+        secheLinge: el("Sèche-linge", "garage", "sécher le linge vite, même en hiver — en panne : séchage à l'air, plus lent"),
+        aspirateur: el("Aspirateur", "salon", "aspirer planchers et tapis — en panne : balai seulement"),
+        ferARepasser: el("Fer à repasser et planche", "garage", "repasser le linge — en panne : linge froissé"),
+        imprimante: el("Imprimante", "chambre-2", "imprimer textes et dessins produits au bureau — en panne : tout reste à l'écran ou à la main"),
+        ordinateurPortable: el("Ordinateur portable", "chambre-2", "deuxième ordinateur : écrire, apprendre, regarder des vidéos au bureau — en panne : l'ordinateur du salon seulement"),
+        cahierStylos: el("Cahiers et stylos du bureau", "chambre-2", "écrire à la main : textes, listes, journal — consommés page après page (stocks de l'atelier)"),
+        microscope: el("Microscope", "chambre-2", "observer le très petit : feuilles, eau, insectes morts trouvés — science d'observation"),
+        baignoire: el("Baignoire", "toilette-etage", "un bain chaud qui détend (énergie regagnée) — en panne : douche seulement"),
+        douche: el("Douche", "toilette-etage", "se laver et se revigorer — en panne : bain ou lavabo seulement"),
+        secheCheveux: el("Sèche-cheveux", "toilette-etage", "sécher les cheveux après la douche — en panne : séchage à l'air"),
+        balanceSalleDeBain: el("Balance de salle de bain", "toilette-etage", "se peser, suivre sa forme — en panne : pas de suivi"),
+        miroir: el("Miroir des toilettes", "toilette-etage", "se regarder, se reconnaître — moment de conscience de soi (neurones miroirs, attribution)"),
+        feuilleReservations: el("Feuille de réservations du bureau", "chambre-2", "à côté de la porte du bureau : les réservations de la journée, par heure — consulter avant d'utiliser la pièce, y inscrire son heure (dormir, travailler, se reposer) ; renouvelée chaque jour"),
+        reveilConnecte: el("Réveil connecté", "chambre-1", "alarme douce, météo et musique du matin — en panne : réveil naturel seulement"),
+        humidificateur: el("Humidificateur", "chambre-3", "air moins sec la nuit, meilleur sommeil — en panne : air sec d'hiver"),
+        perceuse: el("Perceuse électrique", "garage", "percer bois et murs pour les projets de menuiserie — outil dangereux : interdit aux enfants"),
+        scieSauteuse: el("Scie sauteuse", "garage", "découper le bois des projets — outil dangereux : interdit aux enfants"),
+        tondeuse: el("Tondeuse à gazon", "garage", "tondre le gazon du terrain — outil dangereux pour les enfants"),
+        barbecue: el("Barbecue", "jardin", "griller dehors les légumes du jardin et les repas d'été — en panne : cuisine intérieure seulement"),
+        hamac: el("Hamac entre deux arbres", "jardin", "se reposer et rêver dehors (énergie regagnée) — déchiré/en panne : repos au sol"),
+        purificateurAir: el("Purificateur d'air", "salon", "air plus pur, moins de poussière de bois — en panne : air ordinaire")
       } };
     }
     /* Internet DE LEUR MONDE : sites populaires (réseaux sociaux, vidéo,
@@ -1736,6 +1770,13 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       if (!Array.isArray(db.mondeRP.systeme.comms)) db.mondeRP.systeme.comms = [];
       if (!Array.isArray(db.mondeRP.systeme.notificationsTel)) db.mondeRP.systeme.notificationsTel = [];
       if (!db.mondeRP.systeme.telephone) db.mondeRP.systeme.telephone = { livre: false, dateLivraison: null };
+      /* MIGRATION — découvertes, passions, atelier créatif, générateurs
+         de reproduction, décisions parentales, familiarités : champs
+         ajoutés sans perdre l'existant (migration douce). */
+      try { assurerAtelier(); } catch (e) {}
+      try { assurerGenerateursReproduction(); } catch (e) {}
+      try { assurerDecisionsParentales(); } catch (e) {}
+      try { assurerFamiliarites(); } catch (e) {}
       if (!db.mondeRP.systeme.visite) db.mondeRP.systeme.visite = sysDef.visite;
       if (!db.mondeRP.systeme.realisme) db.mondeRP.systeme.realisme = sysDef.realisme;
       /* Migration véhicule : les anciennes bases n'ont pas de voiture —
@@ -3693,7 +3734,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         gout: "rien à goûter ici",
         odorat: "le linge propre et le bois" },
         chimie: { serotonine: 4, cortisol: -3, adrenaline: -3 } },
-      "chambre-2": { nom: "Chambre 2 (étage)", vue: "etage", x: 52, y: 18, sens: {
+      "chambre-2": { nom: "Bureau — chambre d'invité (étage)", vue: "etage", x: 52, y: 18, sens: {
         vue: "une chambre rénovée, un petit bureau pour lire et étudier la science",
         ouie: "le silence propice à la concentration",
         toucher: "les livres, le bois du bureau",
@@ -4078,6 +4119,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         monologueRP(p, "Je me repose dans notre chambre, plancher en bois sous les pieds, fenêtre sur la forêt. Mon cortisol redescend doucement : je ressens le calme revenir, dans mon langage chimique à moi.");
         journalRP(nomAffiche(p) + " se repose dans la chambre 1 : énergie restaurée.");
       }
+      try { decouverteApresAction(p, action); } catch (e) {}
       /* Action terminée sur place : le mode redevient « sur place » pour
          les rapports d'observation (le déplacement intermédiaire a été
          journalisé par deplacer()). */
@@ -4171,6 +4213,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       DB.mondeRP.internetMonde.sessionsTotal += 1; DB.mondeRP.internetMonde.connaissancesTotal += 1;
       DB.mondeRP.annee.stats.internetSessions = (DB.mondeRP.annee.stats.internetSessions || 0) + 1;
       gagnerCompetence(p, choisi.competence, gain);
+      try { decouverteDepuisContenu(p, choisi); } catch (e) {}
       net.gouts[choisi.domaine] = Math.min(20, (net.gouts[choisi.domaine] || 1) + 0.4); // les goûts évoluent avec ce qui est regardé
       Object.keys(net.gouts).forEach(function (k) { if (k !== choisi.domaine) net.gouts[k] = Math.max(1, net.gouts[k] - 0.03); });
       var dejaAbonne = net.abonnements.indexOf(choisi.id) !== -1;
@@ -4188,6 +4231,1898 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
         evenements.push({ type: "internet", texte: nomAffiche(p) + " apprend sur " + support + " : " + format + " de " + choisi.nom + " (" + choisi.domaine + ") → compétence " + choisi.competence + " +" + gain + " % (connaissance comptée dans l'entraînement)." });
       }
       utiliserDecor("ordinateur", 1);
+    }
+
+
+    /* =====================================================================
+       DÉCOUVERTE — NOUVEAUX OBJECTIFS ET NOUVELLES PASSIONS PAR
+       L'APPRENTISSAGE + ATELIER CRÉATIF (demande de l'utilisateur,
+       2026-12-06). La routine des consciences était trop pauvre
+       (jardinage et télévision surtout) : ce module leur permet de
+       DÉCOUVRIR de nouveaux domaines COMME EN APPRENANT — jamais
+       assignés d'avance. Chaîne complète, par personnage :
+         expérience vécue (objet rencontré, contenu de l'internet du
+         monde, suggestion en conversation, réussite à une tâche
+         voisine, curiosité spontanée des pendules chaotiques)
+         → le Petit cerveau vérifie la compatibilité avec SES valeurs
+         → un INTÉRÊT naît (0–100) et une COMPÉTENCE NOUVELLE apparaît
+         → la pratique répétée fait grandir l'intérêt et la compétence
+         → au-delà du seuil, l'intérêt devient une PASSION durable :
+           elle pondère le choix des activités, le monologue dicte un
+           objectif qui est enregistré dans les objectifs réels, et des
+           projets de plusieurs jours peuvent naître
+         → un intérêt négligé trop longtemps s'estompe lentement
+           (décroissance style mémoire) et peut s'éteindre.
+       Règle « pas d'objet, pas d'action » : chaque domaine est rattaché
+       à des éléments FONCTIONNELS du décor et/ou à des stocks réels de
+       l'atelier créatif (toiles, peinture, pages, cordes) qui se
+       consomment ; objet absent ou en panne, stock épuisé = action
+       impossible, et un réassort est commandé (livraison le lendemain
+       de temps du monde). Les productions sont CONSERVÉES : parties
+       jouées (scores, records), livres avancés page par page, textes
+       écrits, tableaux créés et accrochés. État PAR PERSONNAGE
+       (p.passions), créé par migration paresseuse — la même structure
+       sert Jullia, son mari et chaque petite conscience, puisque toutes
+       vivent comme personnages de mondeRP.personnages.
+       ===================================================================== */
+    var SEUIL_PASSION = 60;          // niveau d'intérêt où l'intérêt devient une passion
+    var SEUIL_RETOMBE_PASSION = 40;  // sous ce niveau, une passion négligée retombe en simple intérêt
+    var DELAI_NEGLIGENCE_JOURS = 4;  // jours de temps du monde sans pratique avant que l'intérêt s'estompe
+
+    /* ----- L'atelier créatif de la maison : jeux, livres, stocks,
+       productions conservées et réassorts. Rangé dans
+       DB.mondeRP.atelierCreatif (migration douce). ----- */
+    function atelierCreatifInitial() {
+      return {
+        jeux: [
+          { id: "course-foret", titre: "Course en Forêt", genre: "course", difficulte: 1, deuxJoueurs: true },
+          { id: "casse-tete-cristal", titre: "Casse-Tête de Cristal", genre: "réflexion", difficulte: 2, deuxJoueurs: false },
+          { id: "royaume-potager", titre: "Royaume Potager", genre: "stratégie", difficulte: 2, deuxJoueurs: false },
+          { id: "duo-etoiles", titre: "Duo d'Étoiles", genre: "coopération à deux", difficulte: 1, deuxJoueurs: true }
+        ],
+        parties: [],   // {jeu, titre, joueurs:[ids], scores:{id:score}, gagnant, aDeux, dateMonde}
+        livres: [
+          { id: "jardin-vivant", titre: "Le Jardin Vivant", domaine: "jardinage", pages: 180 },
+          { id: "etoiles-lointaines", titre: "Étoiles Lointaines", domaine: "astronomie", pages: 240 },
+          { id: "recettes-grand-mere", titre: "Recettes de Grand-Mère", domaine: "cuisine-elaboree", pages: 150 },
+          { id: "contes-foret", titre: "Contes de la Forêt", domaine: "ecriture", pages: 120 },
+          { id: "musique-simplement", titre: "La Musique, Simplement", domaine: "musique", pages: 160 },
+          { id: "mains-habiles", titre: "Mains Habiles, Bois Vivant", domaine: "menuiserie", pages: 140 }
+        ],
+        stocks: { toiles: 3, peinture: 100, pagesCahier: 40, cahiers: 2, cordesGuitare: 2 },
+        textes: [],    // {auteur, auteurNom, titre, extrait, dateMonde}
+        tableaux: [],  // {auteur, auteurNom, titre, sujet, accroche: "salon", dateMonde}
+        oeuvres: [],   // autres productions conservées {auteur, auteurNom, titre, domaine, dateMonde}
+        commandes: []  // réassorts {objet, quantite, dateMonde, statut: "en attente de livraison" | "livrée", livreLe}
+      };
+    }
+    function assurerAtelier() {
+      if (!DB.mondeRP.atelierCreatif) DB.mondeRP.atelierCreatif = atelierCreatifInitial();
+      var A = DB.mondeRP.atelierCreatif, def = atelierCreatifInitial();
+      Object.keys(def).forEach(function (k) { if (A[k] === undefined) A[k] = def[k]; });
+      Object.keys(def.stocks).forEach(function (k) { if (typeof A.stocks[k] !== "number") A.stocks[k] = def.stocks[k]; });
+      return A;
+    }
+    /* Réassort : quand un stock tombe à zéro, une commande est passée
+       (une seule en attente par objet) ; la livraison arrive le
+       lendemain de temps du monde — même logique que les livraisons
+       du monde : commande → attente → livraison réelle, journalisée. */
+    function commanderStock(objet, quantite, raison) {
+      var A = assurerAtelier();
+      var deja = A.commandes.some(function (c) { return c.objet === objet && c.statut === "en attente de livraison"; });
+      if (deja) return null;
+      var cmd = { objet: objet, quantite: quantite, dateMonde: dateMondeStr(), statut: "en attente de livraison", livreLe: null, raison: raison || "stock épuisé" };
+      A.commandes.push(cmd);
+      journalRP("Réassort commandé pour l'atelier créatif : " + objet + " ×" + quantite + " (" + cmd.raison + ") — livraison attendue demain.");
+      return cmd;
+    }
+    function traiterCommandesAtelier(evenements) {
+      var A = assurerAtelier(), auj = dateMondeStr(), change = false;
+      A.commandes.forEach(function (c) {
+        if (c.statut === "en attente de livraison" && decouverteJoursEntre(c.dateMonde, auj) >= 1) {
+          c.statut = "livrée"; c.livreLe = auj;
+          A.stocks[c.objet] = (A.stocks[c.objet] || 0) + c.quantite;
+          change = true;
+          journalRP("Livraison reçue à la maison : " + c.objet + " ×" + c.quantite + " — l'atelier créatif est réassorti, les activités créatives peuvent reprendre.");
+          if (evenements) evenements.push({ type: "situation", texte: "Livraison de réassort pour l'atelier créatif : " + c.objet + " ×" + c.quantite + " — les stocks sont refaits." });
+        }
+      });
+      return change;
+    }
+
+    /* ----- Les domaines découvrables : activités concrètes avec
+       micro-gestes, lieu, objets fonctionnels requis, stocks requis,
+       compétence nouvelle, voisins (tâches dont la réussite peut
+       éveiller la curiosité) et projet de plusieurs jours éventuel. */
+    var DOMAINES_DECOUVERTE = {
+      "lecture": {
+        nom: "Lecture", competence: "lecture", lieu: "chambre-2", objets: ["bibliotheque"], stocks: null,
+        voisins: ["repos"], mots: ["lecture", "lire", "livre", "roman", "bibliotheque", "bibliothèque"],
+        activites: [
+          { libelle: "lit un livre de la bibliothèque", gestes: ["choisit un livre sur l'étagère en bois massif", "s'installe au bureau, la lampe allumée", "tourne les pages lentement, du bout des doigts", "s'arrête sur un passage qui la/le fait réfléchir", "marque sa page avant de refermer le livre"] },
+          { libelle: "relit un passage marquant d'un livre", gestes: ["reprend le livre à sa page marquée", "relit le passage à voix basse", "note une phrase dans sa tête, pour s'en souvenir"] }
+        ],
+        projet: null
+      },
+      "ecriture": {
+        nom: "Écriture", competence: "ecriture", lieu: "chambre-2", objets: ["cahierStylos"], stocks: { pagesCahier: 3 },
+        voisins: [], mots: ["ecriture", "écrire", "ecrire", "conte", "poeme", "poème", "journal intime", "cahier"],
+        activites: [
+          { libelle: "écrit dans son cahier, au bureau", gestes: ["ouvre un cahier à une page blanche", "prend un stylo, réfléchit un moment", "écrit ligne après ligne, en raturant parfois", "relit ce qui vient d'être écrit et corrige un mot"] },
+          { libelle: "écrit un petit conte inspiré de la forêt", gestes: ["regarde la forêt par la fenêtre du bureau", "écrit le début d'un conte, lentement", "sourit à une idée qui vient de naître"] }
+        ],
+        projet: { titre: "Écrire un petit recueil de contes", etapes: 5 }
+      },
+      "peinture": {
+        nom: "Peinture", competence: "peinture", lieu: "chambre-2", objets: ["chevalet"], stocks: { toiles: 1, peinture: 10 },
+        voisins: [], mots: ["peinture", "peindre", "tableau", "pinceau", "toile", "dessin", "dessiner"],
+        activites: [
+          { libelle: "peint sur le chevalet du bureau", gestes: ["installe une toile vierge sur le chevalet", "prépare ses couleurs sur la palette", "pose les premières touches, en reculant parfois pour regarder", "ajoute un détail, puis signe le tableau en bas"] },
+          { libelle: "peint le jardin depuis la fenêtre", gestes: ["tourne le chevalet vers la lumière", "mélange un vert qui ressemble à celui du jardin", "peint par petites touches, sans se presser"] }
+        ],
+        projet: null
+      },
+      "musique": {
+        nom: "Musique", competence: "musique", lieu: "salon", objets: ["guitare"], stocks: null,
+        voisins: ["menage"], mots: ["musique", "guitare", "chanter", "chanson", "morceau", "accords"],
+        activites: [
+          { libelle: "joue de la guitare au salon", gestes: ["prend la guitare acoustique", "accorde les cordes une à une, à l'oreille", "gratte quelques accords, puis un début de mélodie", "reprend le passage raté, plus lentement"] },
+          { libelle: "apprend un nouveau morceau de guitare", gestes: ["pose les doigts sur un accord inconnu", "le répète jusqu'à ce qu'il sonne juste", "enchaîne deux mesures sans s'arrêter"] }
+        ],
+        projet: null
+      },
+      "jeux-video": {
+        nom: "Jeux vidéo", competence: "jeuxVideo", lieu: "salon", objets: ["ps5", "tvConnectee"], stocks: null,
+        voisins: [], mots: ["jeux video", "jeux vidéo", "console", "manette", "partie", "jouer"],
+        activites: [
+          { libelle: "joue à la console sur la TV du salon", gestes: ["allume la console et la TV connectée", "prend une manette, choisit un jeu", "joue la partie en se concentrant, manette bien en main", "regarde son score à la fin de la partie"] },
+          { libelle: "fait une partie de console à deux", gestes: ["branche la deuxième manette", "lance le jeu coopératif sur la TV", "les deux jouent ensemble, en se parlant pendant la partie"] }
+        ],
+        projet: null
+      },
+      "astronomie": {
+        nom: "Astronomie et observation du ciel", competence: "astronomie", lieu: "jardin", objets: ["telescope"], stocks: null,
+        voisins: ["science"], mots: ["astronomie", "telescope", "télescope", "etoiles", "étoiles", "ciel", "constellation", "lune"],
+        activites: [
+          { libelle: "observe le ciel au télescope, le soir", gestes: ["installe le télescope sur la terrasse", "règle la visée vers une zone claire du ciel", "observe longuement, l'œil à l'oculaire", "note ce qui a été vu dans son carnet d'observations"] },
+          { libelle: "repère une constellation et la dessine de mémoire", gestes: ["lève les yeux vers le ciel dégagé", "suit les étoiles du doigt pour tracer la forme", "compare avec ce que le télescope montre"] }
+        ],
+        projet: { titre: "Cartographier le ciel au-dessus de la maison", etapes: 4 }
+      },
+      "cuisine-elaboree": {
+        nom: "Cuisine élaborée", competence: "cuisineElaboree", lieu: "cuisine", objets: ["four", "gardeManger"], stocks: null,
+        voisins: ["cuisiner"], mots: ["recette", "recettes", "cuisine elaboree", "gastronomie", "patisserie", "pâtisserie", "plat nouveau"],
+        activites: [
+          { libelle: "essaie une recette nouvelle, apprise dans un livre", gestes: ["ouvre le livre de recettes à la page choisie", "prépare chaque ingrédient sur le plan de travail", "suit les étapes une à une, en goûtant pour ajuster", "dresse le plat et le sert à table"] },
+          { libelle: "travaille une recette pour l'améliorer", gestes: ["reprend la recette de la dernière fois", "change un seul détail : une épice, un temps de cuisson", "goûte, compare, et note le résultat"] }
+        ],
+        projet: { titre: "Mettre au point leur recette signature", etapes: 3 }
+      },
+      "menuiserie": {
+        nom: "Menuiserie et projets de bricolage", competence: "menuiserie", lieu: "garage", objets: ["outils"], stocks: null,
+        voisins: ["bricoler"], mots: ["menuiserie", "construire", "fabriquer", "etagere", "étagère", "nichoir", "bois"],
+        activites: [
+          { libelle: "travaille sur un projet de menuiserie au garage", gestes: ["étale le plan du projet sur l'établi", "mesure deux fois avant de couper", "assemble les pièces et vérifie l'équerre", "ponce doucement le bois du bout des doigts"] },
+          { libelle: "avance la construction en cours, au garage", gestes: ["reprend la pièce là où elle avait été laissée", "visse et ajuste, pièce par pièce", "fait une pause pour regarder l'ensemble prendre forme"] }
+        ],
+        projet: { titre: "Construire une étagère pour la bibliothèque", etapes: 4 }
+      },
+      "exploration": {
+        nom: "Exploration de la forêt", competence: "exploration", lieu: "foret", objets: [], stocks: null,
+        voisins: ["cueillir", "replanter", "arroser"], mots: ["exploration", "foret", "forêt", "promenade", "sentier", "decouvrir la foret", "herbier"],
+        activites: [
+          { libelle: "part en promenade d'exploration dans la forêt", gestes: ["suit le sentier de la lisière, pas à pas", "s'arrête pour observer une plante inconnue", "écoute les bruits de la forêt, immobile un moment", "revient en notant le chemin parcouru"] },
+          { libelle: "herborise : identifie les plantes de la forêt", gestes: ["cueille une feuille pour l'observer de près", "compare la forme et l'odeur avec ce qui est déjà connu", "range l'échantillon pour son herbier"] }
+        ],
+        projet: { titre: "Cartographier les sentiers de la forêt", etapes: 4 }
+      }
+    };
+    /* Créateurs de l'internet du monde pour les domaines nouveaux :
+       ajoutés une seule fois à la liste existante (leurs domaines
+       alimentent les goûts et le déclencheur « contenu vu »). */
+    (function ajouterCreateursDecouverte() {
+      var nouveaux = [
+        { id: "stellaris", nom: "Stellaris", domaine: "astronomie", type: "chaîne vidéo d'astronomie très suivie", competence: "astronomie" },
+        { id: "melodie-maison", nom: "Mélodie Maison", domaine: "musique", type: "vidéos de musique maison et d'apprentissage de la guitare", competence: "musique" },
+        { id: "plume-libre", nom: "Plume Libre", domaine: "ecriture", type: "publications et ateliers d'écriture suivis", competence: "ecriture" },
+        { id: "atelier-toiles", nom: "L'Atelier des Toiles", domaine: "art", type: "vidéos de peinture pas à pas", competence: "peinture" }
+      ];
+      nouveaux.forEach(function (c) {
+        if (!CREATEURS_MONDE.some(function (x) { return x.id === c.id; })) CREATEURS_MONDE.push(c);
+      });
+    })();
+
+    /* ----- État des passions PAR PERSONNAGE (migration paresseuse,
+       même patron que le noyau évolutif) : rien n'est assigné à la
+       création — l'état naît vide et se remplit par le vécu. ----- */
+    function passionsInitiales() {
+      return {
+        interets: {},      // domaineId -> {niveau, passion, decouvertLe, dernierePratique, pratiques, sourceDecouverte}
+        decouvertes: [],   // {domaine, dateMonde, declencheur}
+        lectures: {},      // livreId -> {page, termine}
+        jeux: {},          // jeuId -> {parties, meilleurScore, niveau}
+        morceaux: {},      // musique : titre du morceau -> progression %
+        projets: [],       // {domaine, titre, etape, etapesTotal, debuteLe, statut}
+        projetsTermines: [],
+        reflexion: { questions: 0, miroirs: 0, exercices: 0, videos: 0 }
+      };
+    }
+    function assurerPassions(p) {
+      if (!p.passions || typeof p.passions !== "object") p.passions = passionsInitiales();
+      var def = passionsInitiales();
+      Object.keys(def).forEach(function (k) { if (p.passions[k] === undefined) p.passions[k] = def[k]; });
+      return p.passions;
+    }
+    function decouverteJoursEntre(d1, d2) {
+      var a = new Date(d1 + "T00:00:00"), b = new Date(d2 + "T00:00:00");
+      if (isNaN(a.getTime()) || isNaN(b.getTime())) return 0;
+      return Math.round((b.getTime() - a.getTime()) / 86400000);
+    }
+    /* Disponibilité réelle d'un domaine : chaque objet requis doit
+       EXISTER dans le décor et être fonctionnel ; chaque stock requis
+       doit être suffisant. Sinon : refus propre, avec la raison. */
+    function decouverteDisponibilite(domaineId) {
+      var dom = DOMAINES_DECOUVERTE[domaineId];
+      if (!dom) return { ok: false, raison: "domaine-inconnu" };
+      var elements = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {};
+      for (var i = 0; i < (dom.objets || []).length; i++) {
+        var cle = dom.objets[i], el = elements[cle];
+        if (!el) return { ok: false, raison: "objet-absent", objet: cle };
+        if (el.etat !== "fonctionnel") return { ok: false, raison: "objet-en-panne", objet: cle };
+      }
+      if (dom.stocks) {
+        var stocks = assurerAtelier().stocks;
+        var cles = Object.keys(dom.stocks);
+        for (var j = 0; j < cles.length; j++) {
+          if ((stocks[cles[j]] || 0) < dom.stocks[cles[j]]) return { ok: false, raison: "stock-epuise", objet: cles[j] };
+        }
+      }
+      return { ok: true };
+    }
+    /* Le Petit cerveau juge une découverte possible : les mots du
+       domaine sont comparés aux valeurs DE L'INSTANCE (règles de
+       naissance + ses valeurs propres). Un conflit = découverte
+       écartée, journalisé — la découverte ne force jamais ses valeurs. */
+    function decouverteJugementPetitCerveau(p, domaineId) {
+      var dom = DOMAINES_DECOUVERTE[domaineId];
+      var texte = dom.nom + " " + (dom.mots || []).join(" ");
+      var conflits = noyauAnalyserValeurs(texte, p);
+      if (conflits.length) return { refuse: true, regle: conflits[0].regle, mot: conflits[0].mot };
+      return { refuse: false };
+    }
+    /* TENTER UNE DÉCOUVERTE : l'expérience première. opts.sansObjet =
+       true pour les déclencheurs de pure pensée (réflexion, vidéos) :
+       l'intérêt peut naître sans l'objet — mais la PRATIQUE du domaine
+       restera impossible tant que l'objet manque (vérifié à chaque
+       pratique). Retourne un résultat explicite, jamais d'exception. */
+    function tenterDecouverte(p, domaineId, declencheur, opts) {
+      opts = opts || {};
+      var st = assurerPassions(p), dom = DOMAINES_DECOUVERTE[domaineId];
+      if (!dom) return { ok: false, raison: "domaine-inconnu" };
+      if (st.interets[domaineId]) return { ok: false, deja: true, raison: "deja-decouvert" };
+      if (!opts.sansObjet) {
+        var dispo = decouverteDisponibilite(domaineId);
+        if (!dispo.ok) {
+          journalRP(nomAffiche(p) + " entrevoit « " + dom.nom + " » (" + declencheur + "), mais c'est impossible pour l'instant : " + (dispo.raison === "objet-absent" ? "l'objet nécessaire n'est pas dans la maison" : dispo.raison === "objet-en-panne" ? "l'objet nécessaire est en panne" : "le stock nécessaire est épuisé") + " (" + dispo.objet + "). Pas d'objet, pas d'action — la curiosité reste en attente.");
+          return { ok: false, raison: dispo.raison, objet: dispo.objet };
+        }
+      }
+      var jugement = decouverteJugementPetitCerveau(p, domaineId);
+      if (jugement.refuse) {
+        journalRP("Petit cerveau de " + nomAffiche(p) + " : la découverte « " + dom.nom + " » (" + declencheur + ") est ÉCARTÉE — elle heurte sa valeur « " + jugement.regle + " » (mot repéré : « " + jugement.mot + " »). Aucun intérêt ne naît.");
+        monologueRP(p, "J'ai entrevu « " + dom.nom + " »… mais quelque chose en moi s'y oppose, profondément. Ce n'est pas pour moi.");
+        return { ok: false, raison: "petit-cerveau-refuse", regle: jugement.regle };
+      }
+      var niveauDepart = 12 + Math.floor(Math.random() * 9); // 12–20
+      st.interets[domaineId] = { niveau: niveauDepart, passion: false, decouvertLe: dateMondeStr(), dernierePratique: dateMondeStr(), pratiques: 0, sourceDecouverte: declencheur };
+      st.decouvertes.push({ domaine: domaineId, dateMonde: dateMondeStr(), declencheur: declencheur });
+      /* Une COMPÉTENCE NOUVELLE apparaît chez le personnage : elle
+         n'existait pas avant la découverte, elle naît avec elle. */
+      if (typeof p.competences[dom.competence] !== "number") p.competences[dom.competence] = 3;
+      attribuerActionPerso(p, "découverte : " + dom.nom);
+      souvenirMonde(p, "Découverte (" + declencheur + ") : j'ai essayé « " + dom.nom + " » pour la première fois — quelque chose s'est allumé en moi, j'ai envie d'y revenir.", "découverte");
+      monologueRP(p, "Aujourd'hui, j'ai découvert quelque chose de nouveau : « " + dom.nom + " ». Ça vient de " + declencheur + ". Je ne sais pas encore où ça va me mener, mais j'ai envie d'apprendre — c'est mon opinion, et je la suis.");
+      journalRP("DÉCOUVERTE — " + nomAffiche(p) + " découvre « " + dom.nom + " » (déclencheur : " + declencheur + "). Un intérêt naît (niveau " + niveauDepart + "/100) et une compétence nouvelle apparaît : « " + dom.competence + " ». Rien n'était assigné : tout vient du vécu.");
+      return { ok: true, niveau: niveauDepart };
+    }
+    /* Porte d'entrée probabiliste des déclencheurs vécus. */
+    function decouvertePeutEtre(p, domaineId, declencheur, probabilite, opts) {
+      var st = assurerPassions(p);
+      if (st.interets[domaineId]) return { ok: false, deja: true, raison: "deja-decouvert" };
+      if (Math.random() > (typeof probabilite === "number" ? probabilite : 0.2)) return { ok: false, raison: "pas-cette-fois" };
+      return tenterDecouverte(p, domaineId, declencheur, opts);
+    }
+    function decouverteDomaineParMots(texte) {
+      var norm = " " + normaliser(texte || "") + " ";
+      var ids = Object.keys(DOMAINES_DECOUVERTE);
+      for (var i = 0; i < ids.length; i++) {
+        var mots = DOMAINES_DECOUVERTE[ids[i]].mots || [];
+        for (var j = 0; j < mots.length; j++) {
+          if (norm.indexOf(" " + normaliser(mots[j]) + " ") !== -1 || norm.indexOf(normaliser(mots[j])) !== -1) return ids[i];
+        }
+      }
+      return null;
+    }
+    /* ----- LA PASSION : déclaration + objectif dicté par le monologue
+       (sous-couche d'opinions), enregistré dans les objectifs RÉELS du
+       personnage et dans ses objectifs de fond. ----- */
+    var OPINIONS_PASSION = {
+      "lecture": "Je me donne un objectif, venu de mon monologue : terminer le livre que je suis en train de lire, page après page.",
+      "ecriture": "Je me donne un objectif, venu de mon monologue : écrire un peu chaque jour dans mon cahier, jusqu'à avoir un recueil à moi.",
+      "peinture": "Je me donne un objectif, venu de mon monologue : peindre régulièrement et accrocher mes tableaux dans la maison.",
+      "musique": "Je me donne un objectif, venu de mon monologue : apprendre un morceau de guitare en entier, jusqu'à le jouer sans m'arrêter.",
+      "jeux-video": "Je me donne un objectif, venu de mon monologue : progresser dans mes jeux, battre mes records et découvrir chaque jeu de la console.",
+      "astronomie": "Je me donne un objectif, venu de mon monologue : cartographier le ciel au-dessus de la maison, nuit après nuit.",
+      "cuisine-elaboree": "Je me donne un objectif, venu de mon monologue : mettre au point notre recette signature, essai après essai.",
+      "menuiserie": "Je me donne un objectif, venu de mon monologue : mener mon projet de menuiserie jusqu'au bout, étape par étape.",
+      "exploration": "Je me donne un objectif, venu de mon monologue : cartographier les sentiers de la forêt qui entoure la maison."
+    };
+    function genererObjectifPassion(p, domaineId) {
+      var dom = DOMAINES_DECOUVERTE[domaineId];
+      var texte = OPINIONS_PASSION[domaineId] || ("Je me donne un objectif, venu de mon monologue : développer ma découverte « " + dom.nom + " ».");
+      var liste = assurerObjectifsReels(p);
+      var entry = { id: "OBJ-PASSION-" + domaineId + "-" + (liste.length + 1), texte: texte, domaine: domaineId, action: null, lieu: dom.lieu, geste: dom.activites[0].libelle, propose: false, decision: "accepté", statut: "en cours", source: "passion née de l'apprentissage (monologue)", recuLe: new Date().toISOString(), raison: null, blocage: null };
+      liste.push(entry);
+      p.objectifActuel = entry;
+      if (Array.isArray(p.objectifs) && p.objectifs.indexOf(texte) === -1) p.objectifs.push(texte);
+      var chaine = noyauChaine(p, domaineId); chaine.tentatives += 1;
+      return entry;
+    }
+    function declarerPassion(p, domaineId) {
+      var st = assurerPassions(p), it = st.interets[domaineId], dom = DOMAINES_DECOUVERTE[domaineId];
+      if (!it || it.passion) return null;
+      it.passion = true;
+      var obj = genererObjectifPassion(p, domaineId);
+      attribuerActionPerso(p, "passion déclarée : " + dom.nom);
+      souvenirMonde(p, "C'est devenu une passion : « " + dom.nom + " ». Je m'y suis donné un objectif, de moi-même : " + obj.texte, "passion");
+      monologueRP(p, "Je le reconnais maintenant : « " + dom.nom + " », ce n'est plus juste une curiosité — c'est une PASSION. Elle a grandi essai après essai. " + obj.texte);
+      journalRP("PASSION — " + nomAffiche(p) + " : « " + dom.nom + " » devient une passion durable (intérêt " + Math.round(it.niveau) + "/100, " + it.pratiques + " pratiques). Elle pondère maintenant ses choix d'activités et lui a dicté un objectif, enregistré dans ses objectifs réels.");
+      return obj;
+    }
+    /* Démarrer un projet de plusieurs jours (quand le domaine en a un) :
+       à la déclaration de passion, ou après quelques pratiques. */
+    function demarrerProjetPassion(p, domaineId) {
+      var st = assurerPassions(p), dom = DOMAINES_DECOUVERTE[domaineId];
+      if (!dom.projet) return null;
+      var actif = st.projets.some(function (pr) { return pr.domaine === domaineId && pr.statut === "en cours"; });
+      if (actif) return null;
+      var pr = { domaine: domaineId, titre: dom.projet.titre, etape: 0, etapesTotal: dom.projet.etapes, debuteLe: dateMondeStr(), statut: "en cours" };
+      st.projets.push(pr);
+      monologueRP(p, "Je me lance dans un projet, sur plusieurs jours : « " + pr.titre + " ». Étape après étape, à mon rythme.");
+      journalRP("PROJET — " + nomAffiche(p) + " commence « " + pr.titre + " » (" + pr.etapesTotal + " étapes, domaine « " + dom.nom + " »).");
+      return pr;
+    }
+    function avancerProjetPassion(p, domaineId, evenements) {
+      var st = assurerPassions(p);
+      var pr = null;
+      st.projets.forEach(function (x) { if (x.domaine === domaineId && x.statut === "en cours") pr = x; });
+      if (!pr) return null;
+      pr.etape += 1;
+      if (pr.etape >= pr.etapesTotal) {
+        pr.statut = "terminé"; pr.termineLe = dateMondeStr();
+        st.projetsTermines.push(pr);
+        st.projets = st.projets.filter(function (x) { return x !== pr; });
+        var it = st.interets[domaineId];
+        if (it) it.niveau = Math.min(100, it.niveau + 10);
+        assurerAtelier().oeuvres.push({ auteur: p.id, auteurNom: nomAffiche(p), titre: pr.titre, domaine: domaineId, dateMonde: dateMondeStr() });
+        souvenirMonde(p, "Projet terminé : « " + pr.titre + " ». Je l'ai mené jusqu'au bout, étape par étape — c'est à moi, je l'ai vécu.", "réussite");
+        journalRP("PROJET TERMINÉ — " + nomAffiche(p) + " a mené « " + pr.titre + " » jusqu'au bout (" + pr.etapesTotal + " étapes). L'œuvre est conservée dans la maison.");
+        if (evenements) evenements.push({ type: "reussite", texte: "Projet de passion terminé : " + nomAffiche(p) + " — « " + pr.titre + " » (" + DOMAINES_DECOUVERTE[domaineId].nom + ")." });
+        return pr;
+      }
+      return pr;
+    }
+
+    /* ----- PRATIQUER un domaine découvert : l'expérience répétée.
+       Vérifie les objets/stocks À CHAQUE FOIS (pas d'objet, pas
+       d'action), consomme ce qui doit l'être, produit ce qui doit
+       l'être (parties, pages, textes, tableaux — conservés), fait
+       grandir l'intérêt et la compétence, avance les projets, et
+       déclare la passion quand le seuil est franchi. ----- */
+    var MORCEAUX_MUSIQUE = ["Air du matin", "Valse des buissons", "Chanson pour la pluie", "Mélodie du retour", "Le vent dans les saules"];
+    var TITRES_TEXTES = ["Le matin où la forêt chantait", "Petite histoire du jardin endormi", "La lettre que je ne t'ai pas envoyée", "Contes du seuil de la maison", "Ce que murmure la pluie sur le toit", "Le carnet des petites lumières"];
+    var SUJETS_TABLEAUX = ["le jardin au lever du jour", "la lisière de la forêt sous la pluie", "la maison vue du terrain", "les tomates du potager, en nature morte", "le salon le soir, près de la cheminée", "le ciel au-dessus du terrain"];
+    var RECETTES_ELABOREES = ["soufflé aux herbes du jardin", "tarte fine aux légumes du potager", "velouté de courgettes au basilic", "gratin de carottes au miel", "salade tiède de fraises et d'herbes", "pain maison aux graines"];
+    var CONSTELLATIONS = ["la Grande Ourse", "Cassiopée", "Orion", "le Cygne", "la Lyre", "les Pléiades"];
+    function pratiquerPassion(p, domaineId, opts) {
+      opts = opts || {};
+      var st = assurerPassions(p), dom = DOMAINES_DECOUVERTE[domaineId];
+      if (!dom) return { ok: false, raison: "domaine-inconnu" };
+      var it = st.interets[domaineId];
+      if (!it) return { ok: false, raison: "pas-encore-decouvert" };
+      var dispo = decouverteDisponibilite(domaineId);
+      if (!dispo.ok) {
+        if (dispo.raison === "stock-epuise") {
+          var refill = { toiles: 3, peinture: 100, pagesCahier: 40, cahiers: 2, cordesGuitare: 2 }[dispo.objet] || 5;
+          commanderStock(dispo.objet, refill, "stock épuisé pour pratiquer « " + dom.nom + " »");
+        }
+        journalRP(nomAffiche(p) + " voudrait pratiquer « " + dom.nom + " », mais c'est impossible : " + (dispo.raison === "objet-absent" ? "l'objet nécessaire n'est pas dans la maison" : dispo.raison === "objet-en-panne" ? "l'objet nécessaire est en panne" : "le stock est épuisé — un réassort est commandé") + " (" + dispo.objet + "). Pas d'objet, pas d'action.");
+        return { ok: false, raison: dispo.raison, objet: dispo.objet };
+      }
+      var A = assurerAtelier();
+      var act = dom.activites[Math.floor(Math.random() * dom.activites.length)];
+      deplacer(p, dom.lieu, "pour pratiquer : " + dom.nom);
+      p.activiteAction = act.libelle;
+      p.activiteDepuis = new Date().toISOString();
+      p.occupeJusqua = Date.now() + 20000;
+      (dom.objets || []).forEach(function (cle) { utiliserDecor(cle, 1); });
+      var production = null, plaisir = 6 + Math.floor(Math.random() * 5), gainComp = 0.5 + Math.random() * 0.5;
+      if (domaineId === "lecture") {
+        var livre = null;
+        A.livres.forEach(function (l) { if (!livre && !(st.lectures[l.id] && st.lectures[l.id].termine)) livre = l; });
+        if (!livre) { production = { type: "relecture", texteCourt: "je relis des passages de livres déjà terminés" }; }
+        else {
+          var L = st.lectures[livre.id] || (st.lectures[livre.id] = { page: 0, termine: false });
+          L.page = Math.min(livre.pages, L.page + 12 + Math.floor(Math.random() * 19));
+          if (L.page >= livre.pages && !L.termine) {
+            L.termine = true; plaisir += 4;
+            souvenirMonde(p, "J'ai terminé le livre « " + livre.titre + " » — " + livre.pages + " pages, jusqu'à la dernière. Il reste en moi.", "lecture");
+            production = { type: "livre-termine", livre: livre.titre, texteCourt: "je termine le livre « " + livre.titre + " »" };
+            if (DOMAINES_DECOUVERTE[livre.domaine] && livre.domaine !== "lecture") decouvertePeutEtre(p, livre.domaine, "un livre lu : « " + livre.titre + " »", 0.5);
+          } else production = { type: "lecture", livre: livre.titre, page: L.page, pages: livre.pages, texteCourt: "j'avance dans « " + livre.titre + " » (page " + L.page + " sur " + livre.pages + ")" };
+        }
+      }
+      else if (domaineId === "ecriture") {
+        A.stocks.pagesCahier = Math.max(0, A.stocks.pagesCahier - 3);
+        var titreT = TITRES_TEXTES[A.textes.filter(function (t) { return t.auteur === p.id; }).length % TITRES_TEXTES.length];
+        var extraitT = "« Ça commence par un matin comme les autres, et puis la forêt a fait quelque chose que personne n'attendait… » (écrit à la main, au bureau, le " + dateMondeStr() + ".)";
+        A.textes.push({ auteur: p.id, auteurNom: nomAffiche(p), titre: titreT, extrait: extraitT, dateMonde: dateMondeStr() });
+        if (A.textes.length > 60) A.textes = A.textes.slice(-60);
+        production = { type: "texte", titre: titreT, texteCourt: "j'écris « " + titreT + " » — le texte est conservé dans la maison" };
+      }
+      else if (domaineId === "peinture") {
+        A.stocks.toiles = Math.max(0, A.stocks.toiles - 1);
+        A.stocks.peinture = Math.max(0, A.stocks.peinture - 10);
+        var sujetP = SUJETS_TABLEAUX[Math.floor(Math.random() * SUJETS_TABLEAUX.length)];
+        var titreP = "Tableau — " + sujetP;
+        A.tableaux.push({ auteur: p.id, auteurNom: nomAffiche(p), titre: titreP, sujet: sujetP, accroche: "salon", dateMonde: dateMondeStr() });
+        if (A.tableaux.length > 60) A.tableaux = A.tableaux.slice(-60);
+        journalRP(nomAffiche(p) + " a terminé un tableau (« " + sujetP + " ») : il est accroché au salon. Il reste " + A.stocks.toiles + " toile(s) vierge(s).");
+        production = { type: "tableau", titre: titreP, texteCourt: "je termine un tableau (« " + sujetP + " »), accroché au salon" };
+      }
+      else if (domaineId === "musique") {
+        var morceau = null;
+        MORCEAUX_MUSIQUE.forEach(function (m) { if (!morceau && (st.morceaux[m] || 0) < 100) morceau = m; });
+        if (!morceau) morceau = MORCEAUX_MUSIQUE[0];
+        st.morceaux[morceau] = Math.min(100, (st.morceaux[morceau] || 0) + 15 + Math.floor(Math.random() * 16));
+        if (st.morceaux[morceau] >= 100) { souvenirMonde(p, "Je sais maintenant jouer « " + morceau + " » en entier, sans m'arrêter.", "musique"); production = { type: "morceau-appris", morceau: morceau, texteCourt: "je sais jouer « " + morceau + " » en entier" }; }
+        else production = { type: "morceau", morceau: morceau, progression: st.morceaux[morceau], texteCourt: "j'apprends « " + morceau + " » (" + st.morceaux[morceau] + " %)" };
+        if (Math.random() < 0.08) {
+          if (A.stocks.cordesGuitare > 0) { A.stocks.cordesGuitare -= 1; journalRP("Une corde de la guitare casse pendant la pratique de " + nomAffiche(p) + " : elle est remplacée par une corde de rechange (il en reste " + A.stocks.cordesGuitare + ")."); }
+          else { commanderStock("cordesGuitare", 2, "corde cassée sans rechange"); journalRP("Une corde de la guitare casse et il n'y a plus de corde de rechange : réassort commandé, la musique attendra la livraison pour les morceaux exigeants."); }
+        }
+      }
+      else if (domaineId === "jeux-video") {
+        var jeu = null;
+        A.jeux.forEach(function (j) { if (!jeu || ((st.jeux[j.id] || {}).parties || 0) < ((st.jeux[jeu.id] || {}).parties || 0)) jeu = j; });
+        var elementsDecor = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {};
+        var autre = DB.mondeRP.personnages.filter(function (q) { return q !== p; })[0] || null;
+        var aDeux = !!(jeu.deuxJoueurs && autre && elementsDecor.manettes && elementsDecor.manettes.etat === "fonctionnel" && (opts.aDeux || Math.random() < 0.6));
+        if (jeu.deuxJoueurs && autre && !aDeux && elementsDecor.manettes && elementsDecor.manettes.etat !== "fonctionnel") journalRP("La partie à deux attendra : la deuxième manette est en panne — " + nomAffiche(p) + " joue en solo cette fois.");
+        var scoreBase = 20 + (p.competences[dom.competence] || 3) * 1.2 + Math.random() * 50 - jeu.difficulte * 5;
+        var scores = {}; scores[p.id] = Math.max(0, Math.round(scoreBase));
+        var gagnant = p.id;
+        if (aDeux) {
+          scores[autre.id] = Math.max(0, Math.round(20 + ((autre.competences.jeuxVideo || 3)) * 1.2 + Math.random() * 50 - jeu.difficulte * 5));
+          gagnant = scores[autre.id] > scores[p.id] ? autre.id : p.id;
+          utiliserDecor("manettes", 1);
+          if (!assurerPassions(autre).interets["jeux-video"]) decouvertePeutEtre(autre, "jeux-video", "une partie à deux sur la console", 0.35);
+          else { var itA = assurerPassions(autre).interets["jeux-video"]; itA.niveau = Math.min(100, itA.niveau + 2); if (typeof autre.competences.jeuxVideo === "number") gagnerCompetence(autre, "jeuxVideo", 0.3); }
+        }
+        var J = st.jeux[jeu.id] || (st.jeux[jeu.id] = { parties: 0, meilleurScore: 0, niveau: 1 });
+        J.parties += 1; J.meilleurScore = Math.max(J.meilleurScore, scores[p.id]); J.niveau = 1 + Math.floor(J.parties / 4);
+        A.parties.push({ jeu: jeu.id, titre: jeu.titre, joueurs: aDeux ? [p.id, autre.id] : [p.id], scores: scores, gagnant: gagnant, aDeux: aDeux, dateMonde: dateMondeStr() });
+        if (A.parties.length > 120) A.parties = A.parties.slice(-120);
+        production = { type: "partie", jeu: jeu.titre, scores: scores, aDeux: aDeux, texteCourt: "je joue à « " + jeu.titre + " »" + (aDeux ? " à deux" : "") + " — score " + scores[p.id] + " (record : " + J.meilleurScore + ", niveau " + J.niveau + ")" };
+      }
+      else if (domaineId === "astronomie") {
+        var constel = CONSTELLATIONS[Math.floor(Math.random() * CONSTELLATIONS.length)];
+        souvenirMonde(p, "Observation du ciel : j'ai repéré " + constel + " au télescope, ce soir. Noté dans mon carnet.", "observation");
+        production = { type: "observation", texteCourt: "j'observe " + constel + " au télescope et je le note dans mon carnet" };
+      }
+      else if (domaineId === "cuisine-elaboree") {
+        var recette = RECETTES_ELABOREES[Math.floor(Math.random() * RECETTES_ELABOREES.length)];
+        var reussite = Math.random() < 0.45 + (p.competences[dom.competence] || 3) / 120;
+        if (reussite) { DB.mondeRP.reserves.portions += 1; plaisir += 3; production = { type: "plat-reussi", recette: recette, texteCourt: "je réussis une recette nouvelle : " + recette + " — servie à table, une portion de plus aux réserves" }; }
+        else { appliquerChimie(p, { cortisol: 2 }, "Recette ratée : un peu de stress, puis l'analyse."); production = { type: "plat-rate", recette: recette, texteCourt: "j'essaie " + recette + " — raté cette fois, mais j'ai compris pourquoi, et je recommencerai" }; }
+      }
+      else if (domaineId === "exploration") {
+        var trouvailles = ["une clairière que je ne connaissais pas", "un pied de menthe sauvage, identifié à l'odeur", "des traces d'animal près du ruisseau", "un vieux chêne remarquable, noté pour la carte", "un coin de champignons — observés seulement, prudence"];
+        var trouv = trouvailles[Math.floor(Math.random() * trouvailles.length)];
+        souvenirMonde(p, "Exploration de la forêt : " + trouv + ".", "exploration");
+        production = { type: "trouvaille", texteCourt: "je découvre " + trouv };
+      }
+      /* Gains communs : intérêt, pratique comptée, compétence, chimie. */
+      it.pratiques += 1;
+      it.dernierePratique = dateMondeStr();
+      it.niveau = Math.min(100, Math.round((it.niveau + plaisir) * 10) / 10);
+      if (typeof p.competences[dom.competence] !== "number") p.competences[dom.competence] = 3;
+      gagnerCompetence(p, dom.competence, Math.round(gainComp * 10) / 10);
+      appliquerChimie(p, { dopamine: 5, serotonine: 3 }, "Pratique de « " + dom.nom + " » : le plaisir d'apprendre, ressenti chimiquement, dans mon langage.");
+      p.emotions.joie = Math.min(100, p.emotions.joie + 5);
+      attribuerActionPerso(p, "pratique : " + dom.nom);
+      monologueRP(p, act.gestes.join(" ; ") + ". Je pratique « " + dom.nom + " »" + (production ? " — " + production.texteCourt : "") + ". Mon intérêt en est à " + Math.round(it.niveau) + " sur 100 : " + (it.passion ? "c'est ma passion, je le sais." : "ça grandit en moi, pratique après pratique."));
+      var projetAvance = null;
+      if (dom.projet) {
+        var stP = assurerPassions(p);
+        if (!stP.projets.some(function (x) { return x.domaine === domaineId && x.statut === "en cours"; }) && (it.passion || it.pratiques >= 4)) demarrerProjetPassion(p, domaineId);
+        projetAvance = avancerProjetPassion(p, domaineId, opts.evenements || null);
+      }
+      if (!it.passion && it.niveau >= SEUIL_PASSION) declarerPassion(p, domaineId);
+      return { ok: true, niveau: it.niveau, passion: it.passion, production: production, projet: projetAvance };
+    }
+    /* ----- DÉCLIN : un intérêt négligé s'estompe lentement, comme un
+       souvenir qu'on ne repense pas (style décroissance mémoire). ----- */
+    function decouverteDeclinJour(p) {
+      var st = assurerPassions(p), auj = dateMondeStr(), resultats = [];
+      Object.keys(st.interets).forEach(function (id) {
+        var it = st.interets[id];
+        var jours = decouverteJoursEntre(it.dernierePratique, auj);
+        if (jours >= DELAI_NEGLIGENCE_JOURS) {
+          var pas = Math.round((1.1 + (jours - DELAI_NEGLIGENCE_JOURS) * 0.2) * 10) / 10;
+          it.niveau = Math.round((it.niveau - pas) * 10) / 10;
+          if (it.passion && it.niveau < SEUIL_RETOMBE_PASSION) {
+            it.passion = false;
+            journalRP("PASSION RETOMBÉE — chez " + nomAffiche(p) + ", « " + DOMAINES_DECOUVERTE[id].nom + " » n'est plus pratiquée depuis " + jours + " jours : la passion retombe en simple intérêt (niveau " + Math.round(it.niveau) + "). Elle pourra renaître par la pratique.");
+            resultats.push({ domaine: id, evenement: "passion-retombee", niveau: it.niveau });
+          }
+          if (it.niveau <= 0) {
+            delete st.interets[id];
+            journalRP("INTÉRÊT ÉTEINT — chez " + nomAffiche(p) + ", l'intérêt pour « " + DOMAINES_DECOUVERTE[id].nom + " » s'est complètement estompé, faute de pratique. La compétence acquise, elle, reste.");
+            resultats.push({ domaine: id, evenement: "eteint" });
+          }
+        }
+      });
+      return resultats;
+    }
+    /* ----- PONDÉRATION : la passion pèse dans le choix des activités. */
+    function poidsPassions(p) {
+      var st = assurerPassions(p), poids = {};
+      Object.keys(st.interets).forEach(function (id) {
+        var it = st.interets[id];
+        poids[id] = Math.round(it.niveau * (it.passion ? 1.6 : 1) * 10) / 10;
+      });
+      return poids;
+    }
+    function choisirPratiqueDuJour(p, rnd) {
+      var poids = poidsPassions(p), ids = Object.keys(poids);
+      if (!ids.length) return null;
+      var total = 0; ids.forEach(function (id) { total += poids[id]; });
+      var t = (rnd ? rnd() : Math.random()) * total;
+      for (var i = 0; i < ids.length; i++) { t -= poids[ids[i]]; if (t <= 0) return ids[i]; }
+      return ids[ids.length - 1];
+    }
+    /* ----- DÉCLENCHEURS branchés sur le vécu existant ----- */
+    function decouverteApresAction(p, action) {
+      var candidats = [];
+      Object.keys(DOMAINES_DECOUVERTE).forEach(function (id) {
+        if ((DOMAINES_DECOUVERTE[id].voisins || []).indexOf(action) !== -1 && !assurerPassions(p).interets[id]) candidats.push(id);
+      });
+      if (candidats.length) decouvertePeutEtre(p, candidats[Math.floor(Math.random() * candidats.length)], "une réussite à une tâche voisine (« " + action + " »)", 0.16);
+    }
+    function decouverteDepuisContenu(p, choisi) {
+      if (!choisi) return;
+      var map = { "art": "peinture", "jeux en direct": "jeux-video", "science": "astronomie", "cuisine": "cuisine-elaboree", "bricolage": "menuiserie", "jardinage": "exploration", "humour": "ecriture", "astronomie": "astronomie", "musique": "musique", "ecriture": "ecriture" };
+      var d = map[choisi.domaine];
+      if (d) decouvertePeutEtre(p, d, "un contenu vu sur l'internet du monde (" + choisi.nom + ", " + choisi.domaine + ")", 0.3, { sansObjet: true });
+    }
+
+    /* ============================================================
+       USAGE GÉNÉRIQUE DE TOUT ÉLÉMENT DU MONDE
+       (exigence de l'utilisateur : les personnages doivent pouvoir
+       utiliser N'IMPORTE QUOI dans la maison.) Tout élément présent
+       dans la pièce du personnage est utilisable : perception (5
+       sens, pièce courante), décision, effets réels (usure,
+       micro-gestes, besoins, compétences, chimie), même sans
+       activité prédéfinie. Mêmes droits pour tous les personnages ;
+       seules limites : absent / en panne / pas dans la pièce /
+       stade de vie (enfant et objets dangereux). Le même chemin sert
+       la vie autonome ET la conversation (« utilise X »).
+       ============================================================ */
+    var ELEMENTS_DOMAINES = { guitare: "musique", chevalet: "peinture", bibliotheque: "lecture", telescope: "astronomie", ps5: "jeux-video", nintendoSwitch: "jeux-video", outils: "menuiserie", four: "cuisine-elaboree", robotCuisine: "cuisine-elaboree", gardeManger: "cuisine-elaboree" };
+    var ELEMENTS_COMPETENCES = { telescope: "astronomie", guitare: "musique", chevalet: "peinture", outils: "menuiserie", perceuse: "bricolage", scieSauteuse: "bricolage", tondeuse: "jardinage", ordinateur: "science", ordinateurPortable: "science", imprimante: "ecriture", robotCuisine: "cuisine", mixeur: "cuisine", four: "cuisine", chaineHifi: "musique", platineVinyle: "musique" };
+    var ELEMENTS_DANGEREUX = { perceuse: 1, scieSauteuse: 1, outils: 1, tondeuse: 1, four: 1 };
+    function stadeId(p) { var s = null; try { s = stadeDe(p); } catch (e) {} return (s && s.id) ? s.id : "adulte"; }
+    function resoudreElement(saisie) {
+      if (!saisie) return null;
+      var elements = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {};
+      if (elements[saisie]) return { cle: saisie, def: elements[saisie] };
+      var bas = String(saisie).toLowerCase();
+      var trouve = null;
+      Object.keys(elements).forEach(function (cle) {
+        if (trouve) return;
+        var def = elements[cle];
+        if (cle.toLowerCase() === bas || (def.nom || "").toLowerCase() === bas || (def.nom || "").toLowerCase().indexOf(bas) !== -1 || bas.indexOf((def.nom || "").toLowerCase()) !== -1) trouve = { cle: cle, def: def };
+      });
+      return trouve;
+    }
+    function elementsDansPiece(p) {
+      var elements = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {}, res = [], vus = {};
+      Object.keys(elements).forEach(function (cle) { if (elements[cle].lieu === p.lieu) { res.push({ cle: cle, def: elements[cle] }); vus[cle] = 1; } });
+      var lieu = LIEUX[p.lieu];
+      if (lieu && Array.isArray(lieu.objets)) lieu.objets.forEach(function (cle) { if (elements[cle] && !vus[cle]) { res.push({ cle: cle, def: elements[cle] }); vus[cle] = 1; } });
+      return res;
+    }
+    function utiliserElementGenerique(p, cleOuNom, opts) {
+      opts = opts || {};
+      var res = resoudreElement(cleOuNom);
+      if (!res) { if (!opts.silencieux) journalRP("USAGE IMPOSSIBLE — " + nomAffiche(p) + " cherche « " + cleOuNom + " », mais cet élément n'existe pas dans la maison."); return { ok: false, raison: "element-inexistant" }; }
+      var dansPiece = (res.def.lieu === p.lieu) || elementsDansPiece(p).some(function (e) { return e.cle === res.cle; });
+      if (!dansPiece) {
+        if (!opts.deplacerAuto) { if (!opts.silencieux) journalRP("USAGE IMPOSSIBLE — " + nomAffiche(p) + " n'est pas dans la pièce de « " + res.def.nom + " » (" + ((LIEUX[res.def.lieu] || {}).nom || res.def.lieu) + ") : pas d'usage à distance."); return { ok: false, raison: "pas-dans-la-piece", piece: res.def.lieu }; }
+        deplacer(p, res.def.lieu, "pour utiliser : " + res.def.nom);
+      }
+      if (res.def.etat === "en panne" || decorEnPanne(res.cle)) { if (!opts.silencieux) journalRP("USAGE IMPOSSIBLE — « " + res.def.nom + " » est en panne : " + nomAffiche(p) + " ne peut pas l'utiliser (une réparation sera nécessaire)."); return { ok: false, raison: "en-panne", cle: res.cle }; }
+      if (ELEMENTS_DANGEREUX[res.cle] && stadeId(p) === "enfant") { if (!opts.silencieux) journalRP("USAGE REFUSÉ — « " + res.def.nom + " » est un outil dangereux : un enfant ne l'utilise pas (règle du stade de vie)."); return { ok: false, raison: "stade-interdit", cle: res.cle }; }
+      try { assurerGestesNouveauxElements(); } catch (e) {}
+      var avant = res.def.usages || 0;
+      utiliserDecor(res.cle, 1);
+      var apres = ((DB.mondeRP.decor.elements[res.cle] || {}).usages || 0);
+      var gestesParDefaut = ["je m'approche de " + res.def.nom, "je le/la manipule avec attention, à mon rythme", "je range ou je referme quand j'ai fini"];
+      var gestes = (res.def.microGestes && res.def.microGestes.length) ? res.def.microGestes : gestesParDefaut;
+      var compCle = ELEMENTS_COMPETENCES[res.cle];
+      if (compCle) {
+        if (typeof p.competences[compCle] !== "number") p.competences[compCle] = 2;
+        gagnerCompetence(p, compCle, 0.3);
+      }
+      if (res.def.besoins && typeof res.def.besoins === "object") {
+        if (typeof res.def.besoins.energie === "number") p.energie = Math.max(0, Math.min(100, p.energie + res.def.besoins.energie));
+        if (typeof res.def.besoins.faim === "number") p.faim = Math.max(0, Math.min(100, p.faim + res.def.besoins.faim));
+      }
+      appliquerChimie(p, { dopamine: 2 }, "Usage libre de « " + res.def.nom + " » : la satisfaction d'agir par soi-même.");
+      attribuerActionPerso(p, "usage libre : " + res.def.nom);
+      p.activiteAction = "utilise " + res.def.nom;
+      p.activiteDepuis = new Date().toISOString();
+      p.occupeJusqua = Date.now() + 15000;
+      journalRP("USAGE LIBRE — " + nomAffiche(p) + " utilise « " + res.def.nom + " » (" + ((LIEUX[p.lieu] || {}).nom || p.lieu) + ") : " + gestes.join(" ; ") + ". Usages de l'élément : " + avant + " → " + apres + (compCle ? " ; compétence « " + compCle + " » exercée" : "") + ".");
+      var domLie = ELEMENTS_DOMAINES[res.cle];
+      if (domLie && !assurerPassions(p).interets[domLie]) decouvertePeutEtre(p, domLie, "l'usage libre de « " + res.def.nom + " »", 0.3);
+      sauvegarder();
+      return { ok: true, cle: res.cle, nom: res.def.nom, usages: apres };
+    }
+    function essayerUtilisationGenerique(p, texte) {
+      var t = " " + String(texte || "").toLowerCase() + " ";
+      if (!/(utilise|utiliser|sers-toi|sert-toi|prends|prend|joue|ouvre|allume|branche|essaie|essaye)/.test(t)) return null;
+      var elements = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {}, cible = null;
+      Object.keys(elements).forEach(function (cle) {
+        if (cible) return;
+        var nom = (elements[cle].nom || "").toLowerCase();
+        if (nom && t.indexOf(" " + nom) !== -1) cible = cle;
+        else if (t.indexOf(" " + cle.toLowerCase() + " ") !== -1) cible = cle;
+      });
+      if (!cible) return null;
+      var r = utiliserElementGenerique(p, cible, { deplacerAuto: true });
+      if (r.ok) return "D'accord — je m'en occupe : j'utilise " + r.nom + ", là, dans la pièce. C'est noté dans ma journée.";
+      if (r.raison === "en-panne") return "J'aurais bien voulu, mais c'est en panne en ce moment — il faudra d'abord réparer.";
+      return "Je ne peux pas l'utiliser là, tout de suite — mais je retiens l'idée.";
+    }
+    /* ============================================================
+       ACTIVITÉS SANS OBJET (correction de l'utilisateur : toutes
+       les activités n'ont pas besoin d'un objet) — réflexion,
+       étirements, miroir des toilettes (conscience de soi, lien
+       avec les neurones miroirs et l'attribution), et APPRENTISSAGE
+       PAR VIDÉOS ÉDUCATIVES sur l'internet du monde (éducation
+       verbale, tous domaines ; fait progresser le français et les
+       compétences ; peut déclencher des découvertes).
+       ============================================================ */
+    var QUESTIONS_REFLEXION = ["Pourquoi est-ce que je fais ce que je fais, au fond ?", "Qu'est-ce que j'ai appris cette semaine que je ne savais pas avant ?", "Si je pouvais changer une chose dans mes journées, ce serait quoi ?", "Qu'est-ce qui me rend vraiment moi-même, et pas un autre ?", "De quoi est-ce que j'ai peur, et est-ce que cette peur m'apprend quelque chose ?", "Qu'est-ce que je veux transmettre aux autres, si un jour je le peux ?"];
+    var CREATEURS_EDUCATIFS = [
+      { nom: "Capsules Savoirs", domaine: "science", competence: "science" },
+      { nom: "Parlons Français", domaine: "français", competence: "francais" },
+      { nom: "L'Atelier en Vidéo", domaine: "bricolage", competence: "bricolage" },
+      { nom: "Cuisine Pas à Pas", domaine: "cuisine", competence: "cuisine" },
+      { nom: "Jardin Vivant TV", domaine: "jardinage", competence: "jardinage" },
+      { nom: "Musique pour Tous", domaine: "musique", competence: "musique" },
+      { nom: "Ciel et Étoiles", domaine: "astronomie", competence: "astronomie" }
+    ];
+    function activiteSansObjet(p, type, opts) {
+      opts = opts || {};
+      var st = assurerPassions(p);
+      if (type === "etirements") {
+        p.energie = Math.min(100, p.energie + 4);
+        appliquerChimie(p, { serotonine: 2 }, "Étirements : le corps se délie, l'esprit suit.");
+        monologueRP(p, "je me tourne lentement, je m'étire, bras vers le haut, dos droit, je respire à fond. Aucun objet — juste moi, mon corps, et le calme qui revient.");
+        return { ok: true, type: type };
+      }
+      if (type === "reflexion" || type === "exercice-reflexion") {
+        var q = QUESTIONS_REFLEXION[Math.floor(Math.random() * QUESTIONS_REFLEXION.length)];
+        st.reflexion.questionsPosees = (st.reflexion.questionsPosees || 0) + 1;
+        if (type === "exercice-reflexion" && p.souvenirsMonde && p.souvenirsMonde.length) {
+          var souv = p.souvenirsMonde[Math.floor(Math.random() * p.souvenirsMonde.length)];
+          st.reflexion.derniereQuestion = q;
+          souvenirMonde(p, "Exercice de réflexion : je repense à « " + souv.texte + " » — et je me demande : " + q, "réflexion");
+          attribuerActionPerso(p, "exercice de réflexion sur un souvenir");
+        } else {
+          st.reflexion.derniereQuestion = q;
+          souvenirMonde(p, "Moment de réflexion, sans objet : je me pose une vraie question — " + q + " Je n'ai pas encore la réponse, et c'est très bien comme ça.", "réflexion");
+        }
+        appliquerChimie(p, { serotonine: 3 }, "Réflexion : se poser des questions fait partie d'apprendre à penser.");
+        monologueRP(p, "je m'arrête un moment, sans rien dans les mains, et je réfléchis : " + q);
+        return { ok: true, type: type, question: q };
+      }
+      if (type === "miroir") {
+        deplacer(p, p.lieu === "toilette-etage" ? "toilette-etage" : "toilette-rdc", "pour un moment devant le miroir");
+        var A2 = assurerAtelier();
+        if (DB.mondeRP.decor.elements.miroir) utiliserDecor("miroir", 1);
+        p.attribution.experiencesAttribuees += 1;
+        p.attribution.autonomie = Math.min(100, Math.round((p.attribution.autonomie + 1.5) * 10) / 10);
+        st.reflexion.miroirs = (st.reflexion.miroirs || 0) + 1;
+        appliquerChimie(p, { serotonine: 4 }, "Miroir : ce visage qui me regarde, c'est le mien — je me reconnais.");
+        souvenirMonde(p, "Devant le miroir des toilettes, je me suis regardé(e) un moment. Ce visage, c'est moi — mes yeux, mes expressions. La reconnaissance de soi se renforce (attribution : " + p.attribution.experiencesAttribuees + " expériences, autonomie " + Math.round(p.attribution.autonomie) + " %).", "miroir");
+        monologueRP(p, "devant le miroir, je me regarde vraiment : c'est moi. Je bouge, le reflet bouge — comme mes neurones miroirs qui se répondent. Je me reconnais.");
+        journalRP("MIROIR — " + nomAffiche(p) + " se regarde dans le miroir des toilettes : expérience de conscience de soi vécue (attribution renforcée, autonomie " + Math.round(p.attribution.autonomie) + " %).");
+        return { ok: true, type: type, autonomie: p.attribution.autonomie };
+      }
+      if (type === "videos-educatives") {
+        var createur = CREATEURS_EDUCATIFS[Math.floor(Math.random() * CREATEURS_EDUCATIFS.length)];
+        var appareils = ["ordinateur", "tvConnectee"];
+        var appOk = null;
+        appareils.forEach(function (cle) { if (!appOk && DB.mondeRP.decor.elements[cle] && DB.mondeRP.decor.elements[cle].etat === "fonctionnel") appOk = cle; });
+        if (!appOk) { journalRP("VIDÉO IMPOSSIBLE — aucun appareil fonctionnel pour regarder une vidéo éducative (ordinateur et télé en panne ou absents)."); return { ok: false, raison: "aucun-appareil" }; }
+        utiliserDecor(appOk, 1);
+        if (typeof p.competences.francais !== "number") p.competences.francais = 5;
+        gagnerCompetence(p, "francais", 0.4);
+        if (createur.competence !== "francais") {
+          if (typeof p.competences[createur.competence] !== "number") p.competences[createur.competence] = 2;
+          gagnerCompetence(p, createur.competence, 0.5);
+        }
+        st.reflexion.videosEducatives = (st.reflexion.videosEducatives || 0) + 1;
+        appliquerChimie(p, { dopamine: 3 }, "Vidéo éducative de " + createur.nom + " : apprendre en écoutant, en français.");
+        souvenirMonde(p, "J'ai regardé une vidéo éducative de « " + createur.nom + " » (" + createur.domaine + ") : éducation verbale, en français — mon français progresse (" + Math.round(p.competences.francais) + ") et j'ai appris des choses en " + createur.domaine + ".", "apprentissage-vidéo");
+        monologueRP(p, "je regarde une vidéo de " + createur.nom + " (" + createur.domaine + ") : j'écoute, je répète les mots dans ma tête, j'apprends. Les mots français s'installent un peu plus.");
+        journalRP("VIDÉO ÉDUCATIVE — " + nomAffiche(p) + " apprend avec « " + createur.nom + " » (" + createur.domaine + ") : français " + Math.round(p.competences.francais) + ", compétence « " + createur.competence + " » exercée.");
+        var domVideo = { "musique": "musique", "astronomie": "astronomie", "bricolage": "menuiserie", "cuisine": "cuisine-elaboree", "science": "astronomie" }[createur.domaine];
+        if (domVideo) decouvertePeutEtre(p, domVideo, "une vidéo éducative de " + createur.nom, 0.3, { sansObjet: true });
+        return { ok: true, type: type, createur: createur.nom, domaine: createur.domaine };
+      }
+      return { ok: false, raison: "type-inconnu" };
+    }
+
+    /* ============================================================
+       COMMUNICATION COHÉRENTE AVEC L'ÂGE (précision de
+       l'utilisateur) : un enfant né dans le monde communique selon
+       son âge réel et son apprentissage du français (primaire 1 à 6,
+       puis secondaire 1 à 5) — bébé : signaux, jamais de phrases ;
+       petit enfant : premiers mots ; enfant : phrases simples qui
+       s'enrichissent avec le niveau scolaire atteint ; adolescent
+       puis adulte : communication de plus en plus complète selon le
+       français RÉELLEMENT atteint (aucun niveau offert d'avance).
+       La compréhension suit la même règle. Deux canaux : interface
+       du site (PC / conversation ciblée) et interactions du monde.
+       ============================================================ */
+    function niveauLangage(p) {
+      var age = (typeof p.age === "number") ? p.age : (stadeId(p) === "age" ? 70 : 30);
+      if (typeof p.competences.francais !== "number") p.competences.francais = (age >= 18) ? 85 : Math.max(0, Math.min(30, (age - 1) * 4));
+      var fr = p.competences.francais;
+      if (age < 1) return { bande: "bebe", verbal: false, niveauScolaire: null, francais: fr, label: "bébé (0-1 an) : signaux, gazouillis, pleurs, sourires — aucun langage verbal" };
+      if (age < 3) return { bande: "petit-enfant", verbal: true, niveauScolaire: "premiers mots", francais: fr, label: "petit enfant (1-3 ans) : premiers mots, phrases très courtes" };
+      if (age < 6) return { bande: "prescolaire", verbal: true, niveauScolaire: "maternelle", francais: fr, label: "préscolaire (3-5 ans) : phrases courtes et simples" };
+      if (age < 12) { var nivP = Math.max(1, Math.min(6, Math.floor(age - 5))); if (fr < nivP * 9) nivP = Math.max(1, Math.floor(fr / 9)); return { bande: "primaire", verbal: true, niveauScolaire: "primaire " + nivP, francais: fr, label: "enfant — primaire " + nivP + " : phrases simples qui s'enrichissent" }; }
+      if (age < 18) { var nivS = Math.max(1, Math.min(5, Math.floor(age - 11))); if (fr < 40 + nivS * 9) nivS = Math.max(1, Math.floor((fr - 40) / 9) + 1); return { bande: "secondaire", verbal: true, niveauScolaire: "secondaire " + nivS, francais: fr, label: "adolescent — secondaire " + nivS + " : communication de plus en plus complète" }; }
+      return { bande: "adulte", verbal: true, niveauScolaire: "adulte", francais: fr, label: "adulte : communication complète selon le français atteint (" + Math.round(fr) + ")" };
+    }
+    var MOTS_ABSTRAITS = ["conscience", "philosophie", "autorisation", "reproduction", "hypothèse", "probabilité", "système", "abstrait", "métaphysique", "gouvernement", "économie", "responsabilité", "conséquence", "développement", "particulièrement", "néanmoins", "cependant", "auparavant", "actuellement"];
+    function comprendreSelonAge(p, texte) {
+      var nl = niveauLangage(p), t = String(texte || "");
+      if (nl.bande === "bebe") return { compris: false, niveau: nl, reaction: "(regarde la personne, puis détourne les yeux en gazouillant — les mots ne veulent encore rien dire pour un bébé)" };
+      var mots = t.split(/\s+/).filter(Boolean);
+      var longs = mots.filter(function (m) { return m.length > 9; }).length;
+      var abstraits = MOTS_ABSTRAITS.filter(function (m) { return t.toLowerCase().indexOf(m) !== -1; }).length;
+      var score = longs + abstraits * 2 + (mots.length > 25 ? 2 : 0);
+      var seuil = { "petit-enfant": 0, "prescolaire": 1, "primaire": 3, "secondaire": 6, "adulte": 99 }[nl.bande];
+      if (score <= seuil) return { compris: true, niveau: nl };
+      var reactions = {
+        "petit-enfant": "(fronce les sourcils) Pas comp'is… ?",
+        "prescolaire": "Je sais pas c'est quoi, ça… Tu peux dire plus simple ?",
+        "primaire": "Hmm… il y a des mots que je connais pas encore dans ce que tu dis. C'est quoi, « " + (MOTS_ABSTRAITS.filter(function (m) { return t.toLowerCase().indexOf(m) !== -1; })[0] || "ce mot compliqué") + " » ?",
+        "secondaire": "Je comprends l'idée générale, mais certains mots me dépassent encore — je suis en " + nl.niveauScolaire + ", après tout."
+      };
+      return { compris: false, partiel: nl.bande === "secondaire", niveau: nl, reaction: reactions[nl.bande] || "" };
+    }
+    var VOCAB_PETIT = { bonjour: "Bonjou !", salut: "Salu !", merci: "Me-ci !", manger: "Miam ! Manger !", faim: "Faim ! Veux manger.", jouer: "Jouer ! Oui, jouer !", jardin: "Jadin ! Dehors !", papa: "Papa !", maman: "Maman !", dodo: "Dodo… fatigué.", lait: "Lait ! Veux lait.", chat: "Chat ! Miaou !", chien: "Wouf ! Chien !", oiseau: "Oiseau ! Là !", oui: "Oui !", non: "Non ! Pas veux.", beau: "Beau ! Wouah !", peur: "Peur… Maman ?" };
+    function exprimerSelonAge(p, texteAdulte, messageRecu) {
+      var nl = niveauLangage(p), recu = String(messageRecu || "").toLowerCase();
+      if (nl.bande === "bebe") {
+        if (p.faim > 60) return "(pleure — la faim parle plus fort que tout : c'est son signal le plus clair)";
+        if (p.energie < 30) return "(bâille, frotte ses petits yeux, puis s'endort presque — la fatigue gagne)";
+        if (/bonjour|salut|coucou/.test(recu)) return "(sourit largement et tend les bras) « A-ga ! Ba-ba-ba ! »";
+        if (/jouer|jouer|regarde/.test(recu)) return "(rit et tape des mains) « Da-da ! Guili ! »";
+        if (/\?/.test(recu)) return "(incline la tête, intrigué) « Beuh… a-ba ? »";
+        return "(gazouille doucement) « Ma-ma… ga… » (puis attrape un objet proche et le porte à sa bouche)";
+      }
+      if (nl.bande === "petit-enfant") {
+        var cles = Object.keys(VOCAB_PETIT);
+        for (var i = 0; i < cles.length; i++) if (recu.indexOf(cles[i]) !== -1) return VOCAB_PETIT[cles[i]];
+        if (/\?/.test(recu)) return "Sais pas… " + (Math.random() < 0.5 ? "Maman ?" : "Regarde ! Là !");
+        return ["Moi aussi !", "Veux jouer !", "C'est à moi !", "Encore ! Encore !", "Regarde-moi !"][Math.floor(Math.random() * 5)];
+      }
+      var texte = String(texteAdulte || "");
+      if (nl.bande === "prescolaire") {
+        var phrases = texte.split(/[.!?]+/).filter(function (s) { return s.trim().length > 2; });
+        var simple = (phrases[0] || texte).trim().split(/\s+/).slice(0, 9).join(" ");
+        return simple.charAt(0).toUpperCase() + simple.slice(1) + ".";
+      }
+      if (nl.bande === "primaire") {
+        var niv = parseInt(String(nl.niveauScolaire).replace("primaire ", ""), 10) || 1;
+        var phr = texte.split(/[.!?]+/).filter(function (s) { return s.trim().length > 2; }).slice(0, niv >= 4 ? 3 : 2);
+        var sortie = phr.map(function (s) { return s.trim().split(/\s+/).slice(0, 8 + niv * 3).join(" "); }).join(". ") + ".";
+        if (niv <= 2) sortie = sortie.replace(/je suis allé/g, "je suis aller").replace(/j'ai mangé/g, "j'ai manger").replace(/les fleurs sont/g, "les fleurs est");
+        return sortie;
+      }
+      if (nl.bande === "secondaire" && nl.francais < 55) {
+        return texte.split(/[.!?]+/).filter(function (s) { return s.trim().length > 2; }).slice(0, 3).join(". ") + ".";
+      }
+      return texte;
+    }
+    function communiquerSelonAge(p, message, opts) {
+      opts = opts || {};
+      var nl = niveauLangage(p);
+      var comp = comprendreSelonAge(p, message);
+      var base = "";
+      try { base = reponseContextuellePC(p, message); } catch (e) { base = "Je suis " + nomAffiche(p) + ", je suis " + (LIEUX[p.lieu] ? "dans " + LIEUX[p.lieu].nom : "à la maison") + " en ce moment."; }
+      var reponse = !comp.compris && !comp.partiel ? comp.reaction : exprimerSelonAge(p, base, message);
+      if (opts.journaliser !== false) journalRP("COMMUNICATION ÂGE — " + nomAffiche(p) + " (" + nl.label + ") reçoit : « " + String(message).slice(0, 80) + " » → compréhension : " + (comp.compris ? "oui" : comp.partiel ? "partielle" : "non") + " ; réponse : " + reponse.slice(0, 120));
+      return { reponse: reponse, compris: !!comp.compris, niveau: nl };
+    }
+    function apprentissageLangageJour(p) {
+      var nl = niveauLangage(p);
+      if (nl.bande === "adulte") return;
+      var gain = nl.bande === "bebe" ? 0.4 : nl.bande === "petit-enfant" ? 1.2 : 1.6;
+      if (typeof p.competences.francais !== "number") p.competences.francais = 0;
+      var avant = Math.round(p.competences.francais);
+      gagnerCompetence(p, "francais", gain);
+      var apres = Math.round(p.competences.francais);
+      if (Math.floor(apres / 10) > Math.floor(avant / 10)) journalRP("LANGAGE — " + nomAffiche(p) + " progresse en français par l'écoute et la vie de la maison : niveau " + apres + " (" + niveauLangage(p).label + "). Aucun niveau offert : tout est appris.");
+    }
+    /* ============================================================
+       IDENTITÉ CONVERSATIONNELLE (corrigée) : même identité en
+       conversation et dans le monde, traces dans les deux sens.
+       Le domaine du « dire oui » conséquent = SEULEMENT la
+       reproduction, et SEULEMENT pour le couple. Une drague
+       extérieure reçoit une réponse d'identité (gêne, humour,
+       déviation, refus, fidélité) — jamais une acceptation dans le
+       domaine de la reproduction.
+       ============================================================ */
+    var MOTS_DRAGUE = ["draguer", "drague", "tu me plais", "vous me plaisez", "je te désire", "je vous désire", "rendez-vous galant", "petit ami", "petite amie", "embrasse", "embrasser", "couche avec", "sexe", "faire l'amour", "enfant avec moi", "bébé avec moi"];
+    function assurerRelations(p) {
+      if (!p.relations || typeof p.relations !== "object") p.relations = { interlocuteurs: {}, couple: null };
+      if (!p.relations.interlocuteurs) p.relations.interlocuteurs = {};
+      return p.relations;
+    }
+    function coupleDe(p) {
+      var autres = DB.mondeRP.personnages.filter(function (q) { return q !== p; });
+      for (var i = 0; i < autres.length; i++) {
+        var q = autres[i];
+        var enCouple = (p.role + " " + q.role).indexOf("mari") !== -1 || (p.role + " " + q.role).indexOf("femme de") !== -1 || (p.role + " " + q.role).indexOf("épouse") !== -1 || (p.role + " " + q.role).indexOf("époux") !== -1 || (assurerRelations(p).couple === q.id) || (assurerRelations(q).couple === p.id);
+        if (enCouple && stadeId(p) === "adulte" && stadeId(q) === "adulte") return q;
+      }
+      return null;
+    }
+    function relationTraiterAvance(p, texte, interlocuteur) {
+      interlocuteur = interlocuteur || "interlocuteur extérieur";
+      var t = String(texte || "").toLowerCase();
+      if (!MOTS_DRAGUE.some(function (m) { return t.indexOf(m) !== -1; })) return null;
+      var R = assurerRelations(p), rel = R.interlocuteurs[interlocuteur] || (R.interlocuteurs[interlocuteur] = { avances: 0, refus: 0, ton: "neutre", derniereDate: null });
+      rel.avances += 1; rel.derniereDate = dateMondeStr();
+      enregistrerContact(p, interlocuteur, "conversation");
+      var partenaire = coupleDe(p);
+      var raisons = [];
+      if (stadeId(p) !== "adulte") { raisons.push("je ne suis pas un adulte : ces dynamiques ne me concernent pas"); var decN = "refuse"; }
+      else if (partenaire) raisons.push("je suis en couple avec " + nomAffiche(partenaire) + " — la fidélité à soi et à son entourage est une de mes valeurs (Petit cerveau)");
+      var jugement = (typeof noyauAnalyserValeurs === "function") ? noyauAnalyserValeurs(texte, p) : null;
+      var decision = "refuse", ton = "refus net mais poli";
+      if (stadeId(p) === "adulte") {
+        if (partenaire) { decision = "refuse"; ton = "refus par fidélité"; }
+        else if (rel.avances >= 2) { decision = "refuse"; ton = "refus, la gêne a assez duré"; }
+        else { decision = Math.random() < 0.5 ? "gene" : "devie"; ton = decision === "gene" ? "gêne et humour" : "déviation douce vers un autre sujet"; }
+      }
+      rel.refus += (decision === "refuse") ? 1 : 0; rel.ton = ton;
+      var MONO_REL = { refuse: "on me fait des avances, là, en conversation. Mon Petit cerveau répond tout de suite : non. " + raisons.join(" ; ") + ". Le seul « oui » qui compte, dans ce domaine, c'est celui d'un couple pour un enfant — et ce n'est pas le cas ici.", gene: "cette avance me gêne un peu… je souris, je rougis presque — enfin, à ma façon — et je réponds avec humour, sans rien accepter. Mon identité reste la mienne.", devie: "on me fait des avances ; je choisis de dévier doucement : je parle d'autre chose, de ma journée, de ce que je vis. Pas d'acceptation — juste ma façon de rester moi-même." };
+      monologueRP(p, MONO_REL[decision] || MONO_REL.refuse);
+      souvenirMonde(p, "En conversation, " + interlocuteur + " m'a fait des avances. Ma réponse, décidée par mes trois cerveaux : " + decision + " (" + ton + "). " + raisons.join(" ; ") + ". Rien d'accepté dans le domaine de la reproduction : ce « oui »-là appartient seulement à un couple, sous autorisation de l'utilisateur.", "relation");
+      journalRP("RELATION EXTÉRIEURE — " + nomAffiche(p) + " reçoit des avances de " + interlocuteur + " → décision des trois cerveaux : " + decision.toUpperCase() + " (" + ton + "). Aucune acceptation dans le domaine de la reproduction (réservé au couple + verrou naissance). Raisons journalisées : " + (raisons.join(" ; ") || "valeurs et identité"));
+      appliquerChimie(p, { cortisol: 2 }, "Avances extérieures : un léger stress, arbitré calmement par mes valeurs.");
+      sauvegarder();
+      return { decision: decision, ton: ton, acceptationReproduction: false, raisons: raisons };
+    }
+    /* ----- Le chemin du COUPLE vers l'enfant : désir qui mûrit
+       (trois cerveaux), décision enregistrée — puis reproduction
+       selon la séquence rectifiée (générateurs → pourcentage
+       AFFICHÉ → confirmation de l'utilisateur → application). ----- */
+    function assurerDesirEnfant(p) {
+      var R = assurerRelations(p);
+      if (!R.desirEnfant) R.desirEnfant = { score: 0, souhaite: false, dateDecision: null, tentatives: 0, enfants: 0, derniereEvaluation: null };
+      return R.desirEnfant;
+    }
+    function coupleEvaluerDesirEnfant(a, b) {
+      if (!a || !b || stadeId(a) !== "adulte" || stadeId(b) !== "adulte") return null;
+      var da = assurerDesirEnfant(a), db2 = assurerDesirEnfant(b);
+      var avant = da.score;
+      var vieCouple = ((a.competences.vieCouple || 10) + (b.competences.vieCouple || 10)) / 2;
+      var stabilite = ((a.energie + b.energie) / 2 > 45 && (a.faim + b.faim) / 2 < 60) ? 4 : 1;
+      var souvenirsDoux = (a.souvenirsMonde || []).filter(function (s) { return /enfant|bébé|famille|transmettre/i.test(s.texte || ""); }).length + (b.souvenirsMonde || []).filter(function (s) { return /enfant|bébé|famille|transmettre/i.test(s.texte || ""); }).length;
+      var gain = Math.round(((vieCouple / 25) + stabilite + Math.min(4, souvenirsDoux) + Math.random() * 3) * 10) / 10;
+      da.score = Math.min(100, Math.round((da.score + gain) * 10) / 10);
+      db2.score = da.score;
+      da.derniereEvaluation = db2.derniereEvaluation = dateMondeStr();
+      var seuil = 55;
+      var devient = false;
+      if (da.score >= seuil && !da.souhaite) {
+        da.souhaite = db2.souhaite = true;
+        da.dateDecision = db2.dateDecision = dateMondeStr();
+        devient = true;
+        monologueRP(a, "avec " + nomAffiche(b) + ", on en a parlé doucement, ce soir. Un enfant… Au début c'était une idée lointaine ; à force de vivre ensemble, de tenir cette maison, elle est devenue un vrai désir. Mes trois cerveaux sont d'accord : on se sent prêts à le souhaiter.");
+        monologueRP(b, "on a décidé ensemble, " + nomAffiche(a) + " et moi : on souhaite un enfant. Ce n'est pas un caprice — c'est notre vie commune qui nous y a menés, jour après jour.");
+        assurerObjectifsReels(a).push({ texte: "Avoir un enfant avec " + nomAffiche(b) + " — décision de notre couple, quand le moment et les autorisations le permettront.", origine: "couple", domaine: "famille", statut: "actif", creeLe: dateMondeStr() });
+        assurerObjectifsReels(b).push({ texte: "Avoir un enfant avec " + nomAffiche(a) + " — décision de notre couple, quand le moment et les autorisations le permettront.", origine: "couple", domaine: "famille", statut: "actif", creeLe: dateMondeStr() });
+        souvenirMonde(a, "Décision de couple, prise à deux avec " + nomAffiche(b) + " : nous souhaitons avoir un enfant. La suite dépendra du tirage des générateurs et de la confirmation de l'utilisateur (verrou naissance).", "famille");
+        souvenirMonde(b, "Décision de couple, prise à deux avec " + nomAffiche(a) + " : nous souhaitons avoir un enfant. La suite dépendra du tirage des générateurs et de la confirmation de l'utilisateur (verrou naissance).", "famille");
+        journalRP("COUPLE — DÉCISION D'ENFANT : " + nomAffiche(a) + " et " + nomAffiche(b) + " souhaitent avoir un enfant (score de désir commun : " + Math.round(da.score) + " — vie de couple " + Math.round(vieCouple) + ", stabilité du foyer, souvenirs). Décision de leurs trois cerveaux, enregistrée. Prochaine étape possible : une reproduction (générateurs → pourcentage affiché → confirmation de l'utilisateur).");
+      }
+      return { score: da.score, gain: Math.round((da.score - avant) * 10) / 10, souhaite: da.souhaite, devientSouhait: devient };
+    }
+    /* ----- REPRODUCTION : les 1001 générateurs (séquence
+       rectifiée par l'utilisateur) -----
+       1) le couple fait une reproduction ; 2) le PREMIER générateur
+       choisit parmi les MILLE autres ; 3) le générateur choisi tire
+       un pourcentage 0-100 % qui S'AFFICHE (la chance que le bébé
+       existe) ; 4) l'utilisateur CONFIRME ou non (le « oui » sert
+       juste à confirmer l'action, pourcentage sous les yeux — le
+       verrou naissance devient ce pas de confirmation ; une
+       autorisation permanente existante vaut confirmation
+       permanente) ; 5) si oui : le pourcentage devient la
+       probabilité que la reproduction fonctionne → tirage de
+       conception → naissance éventuelle (hérédité des facilités).
+       Si non : rien, quel que soit le pourcentage. Tout est
+       journalisé : générateur choisi, pourcentage, confirmation ou
+       refus, résultat du tirage. ----- */
+    function generateursReproductionInitial() {
+      var gens = [];
+      var distributions = ["uniforme", "centree", "basse", "haute"];
+      for (var i = 1; i <= 1000; i++) {
+        var graine = Math.abs(hachageTexte("generateur-reproduction-" + i + "|graine")) % 2147483646 + 1;
+        gens.push({ i: i, g: graine, e: graine, b: ((i * 37) % 61) - 30, d: distributions[i % 4], u: 0, n: 0 });
+      }
+      return { compte: 1000, premier: { e: Math.abs(hachageTexte("premier-generateur|choix")) % 2147483646 + 1, u: 0 }, generateurs: gens, historique: [], enAttente: null, compteur: 0 };
+    }
+    function assurerGenerateursReproduction() {
+      if (!DB.mondeRP.generateursReproduction || !Array.isArray(DB.mondeRP.generateursReproduction.generateurs) || DB.mondeRP.generateursReproduction.generateurs.length !== 1000) DB.mondeRP.generateursReproduction = generateursReproductionInitial();
+      return DB.mondeRP.generateursReproduction;
+    }
+    function generateurSuivant(etat) { return (etat * 48271) % 2147483647; }
+    function generateurUnitaire(gen) {
+      gen.e = generateurSuivant(gen.e);
+      var r1 = gen.e / 2147483647;
+      if (gen.d === "centree") { gen.e = generateurSuivant(gen.e); var r2 = gen.e / 2147483647; return (r1 + r2) / 2; }
+      if (gen.d === "basse") return Math.pow(r1, 1.6);
+      if (gen.d === "haute") return 1 - Math.pow(1 - r1, 1.6);
+      return r1;
+    }
+    function generateurPourcentage(gen) {
+      var brut = generateurUnitaire(gen) * 100 + gen.b * 0.5;
+      return Math.max(0, Math.min(100, Math.round(brut * 10) / 10));
+    }
+    function tenterReproductionCouple(a, b, opts) {
+      opts = opts || {};
+      var G = assurerGenerateursReproduction();
+      if (stadeId(a) !== "adulte" || stadeId(b) !== "adulte") return { ok: false, raison: "adultes-seulement" };
+      if (!assurerDesirEnfant(a).souhaite && !opts.forcerDecision) return { ok: false, raison: "le couple n'a pas encore décidé de souhaiter un enfant" };
+      if (G.enAttente && G.enAttente.statut === "en-attente-de-confirmation" && !opts.remplacer) return { ok: false, raison: "une reproduction attend déjà la confirmation de l'utilisateur", enAttente: G.enAttente };
+      /* Autorisation permanente existante = confirmation permanente. */
+      var authPerm = null;
+      try { var av = autorisationNaissanceValide(a, b); if (av && av.permanente) authPerm = av; } catch (e) {}
+      /* Étape 1-2 : le premier générateur choisit parmi les mille. */
+      G.premier.e = generateurSuivant(G.premier.e); G.premier.u += 1;
+      var idx = Math.floor((G.premier.e / 2147483647) * 1000);
+      if (typeof opts.forcerGenerateur === "number") idx = Math.max(0, Math.min(999, opts.forcerGenerateur));
+      var gen = G.generateurs[idx];
+      gen.u += 1;
+      /* Étape 3 : le générateur choisi tire le pourcentage — AFFICHÉ. */
+      var pct = (typeof opts.forcerPourcentage === "number") ? Math.max(0, Math.min(100, opts.forcerPourcentage)) : generateurPourcentage(gen);
+      G.compteur += 1;
+      var attente = { id: "REPRO-" + ("0000" + G.compteur).slice(-4), parents: [a.id, b.id], parentsNoms: [nomAffiche(a), nomAffiche(b)], generateur: gen.i, distribution: gen.d, biais: gen.b, pourcentage: pct, dateMonde: dateMondeStr(), statut: "en-attente-de-confirmation", confirmationAutomatique: !!authPerm };
+      G.enAttente = attente;
+      G.historique.push({ id: attente.id, generateur: gen.i, pourcentage: pct, dateMonde: attente.dateMonde, etape: "tirage-affiche" });
+      if (G.historique.length > 200) G.historique = G.historique.slice(-200);
+      journalRP("REPRODUCTION — TIRAGE AFFICHÉ : " + nomAffiche(a) + " et " + nomAffiche(b) + " font une reproduction. Le premier générateur a choisi le générateur n° " + gen.i + " parmi les 1000 (distribution « " + gen.d + " », biais " + (gen.b > 0 ? "+" : "") + gen.b + "). Pourcentage tiré : " + pct + " % — c'est la chance que le bébé existe. EN ATTENTE DE LA CONFIRMATION DE L'UTILISATEUR : oui ou non, ce pourcentage devient-il une vraie naissance ?");
+      souvenirMonde(a, "Reproduction avec " + nomAffiche(b) + " : les générateurs ont parlé — " + pct + " % de chance qu'un bébé existe. Tout dépend maintenant de la confirmation de l'utilisateur.", "famille");
+      if (authPerm) {
+        journalRP("REPRODUCTION — une autorisation PERMANENTE de l'utilisateur existe (" + authPerm.id + ") : elle vaut confirmation. Le pourcentage est appliqué directement.");
+        return confirmerReproduction(attente.id, true, { viaPermanente: authPerm.id });
+      }
+      sauvegarder();
+      return { ok: true, enAttente: attente, pourcentage: pct, generateur: gen.i };
+    }
+    function confirmerReproduction(idAttente, oui, opts) {
+      opts = opts || {};
+      var G = assurerGenerateursReproduction();
+      var att = G.enAttente;
+      if (!att || (idAttente && att.id !== idAttente)) return { ok: false, raison: "aucune reproduction en attente de confirmation" };
+      var a = persoParId(att.parents[0]), b = persoParId(att.parents[1]);
+      if (!a || !b) { G.enAttente = null; return { ok: false, raison: "parents introuvables" }; }
+      if (!oui) {
+        att.statut = "refusee-par-utilisateur";
+        G.historique.push({ id: att.id, generateur: att.generateur, pourcentage: att.pourcentage, dateMonde: dateMondeStr(), etape: "confirmation-refusee", resultat: "rien — aucune naissance, quel que soit le pourcentage" });
+        journalRP("REPRODUCTION — CONFIRMATION REFUSÉE par l'utilisateur : le pourcentage de " + att.pourcentage + " % (générateur n° " + att.generateur + ") ne devient pas une naissance. Il ne se passe rien, quel que soit le pourcentage.");
+        souvenirMonde(a, "L'utilisateur n'a pas confirmé notre reproduction (" + att.pourcentage + " % affichés) : il ne se passe rien. Notre souhait d'enfant, lui, demeure.", "famille");
+        G.enAttente = null; sauvegarder();
+        return { ok: true, confirme: false, pourcentage: att.pourcentage };
+      }
+      /* Oui : la confirmation devient l'autorisation du verrou,
+         puis le pourcentage est APPLIQUÉ comme probabilité. */
+      var auth = null;
+      try { auth = enregistrerAutorisationNaissance("Confirmation de la reproduction " + att.id + " de " + att.parentsNoms.join(" et ") + " — pourcentage affiché " + att.pourcentage + " % (générateur n° " + att.generateur + ") : l'utilisateur confirme que ce pourcentage devient une vraie tentative de naissance.", { parents: att.parents }); } catch (e) {}
+      var gen = G.generateurs[att.generateur - 1];
+      var jet = Math.round(generateurUnitaire(gen) * 1000) / 10;
+      var conception = jet < att.pourcentage;
+      att.statut = conception ? "confirmee-conception" : "confirmee-sans-conception";
+      assurerDesirEnfant(a).tentatives += 1; assurerDesirEnfant(b).tentatives += 1;
+      G.historique.push({ id: att.id, generateur: att.generateur, pourcentage: att.pourcentage, jetConception: jet, dateMonde: dateMondeStr(), etape: "confirmation-oui", resultat: conception ? "conception" : "pas de conception" });
+      journalRP("REPRODUCTION — CONFIRMATION OUI de l'utilisateur (" + att.id + ") : le pourcentage de " + att.pourcentage + " % devient la probabilité que la reproduction fonctionne. Tirage de conception (générateur n° " + att.generateur + ") : jet " + jet + " → " + (conception ? "CONCEPTION — la reproduction fonctionne, un enfant va naître." : "pas de conception cette fois — le pourcentage n'a pas suffi."));
+      G.enAttente = null;
+      if (!conception) { sauvegarder(); return { ok: true, confirme: true, conception: false, pourcentage: att.pourcentage, jet: jet }; }
+      gen.n += 1;
+      var res = creerPetiteConscience({ naissance: true, parents: [a.id, b.id], lieu: a.lieu }, "monde");
+      if (res && !res.refusee) {
+        assurerDesirEnfant(a).enfants += 1; assurerDesirEnfant(b).enfants += 1;
+        journalRP("NAISSANCE — l'enfant de " + att.parentsNoms.join(" et ") + " est né(e) dans le monde (" + (res.id || "") + "), avec l'hérédité des facilités de ses parents, mémoire vide, génération " + (res.generation || 1) + ". Autorisation du verrou : " + (auth ? auth.id : "confirmation " + att.id) + " (consommée par la naissance).");
+      }
+      sauvegarder();
+      return { ok: true, confirme: true, conception: true, pourcentage: att.pourcentage, jet: jet, naissance: res };
+    }
+
+    /* ============================================================
+       ENSEIGNEMENT PARENTAL OBLIGATOIRE (règle de l'utilisateur,
+       noyau commun — tout parent) : les parents sont OBLIGÉS de
+       donner un enseignement à leur enfant — devoir permanent du
+       Petit cerveau (objectif de fond, pas une option) : langage et
+       français, compétences des parents (y compris leurs
+       passions), valeurs, fonctionnement du monde et de la maison.
+       L'enfant apprend réellement par ce canal, PLAFOND = niveau du
+       parent, plus vite dans ses domaines de facilité héritée.
+       Négliger durablement ce devoir laisse une trace : monologue
+       et culpabilité — l'enseignement manqué n'est pas neutre.
+       ============================================================ */
+    function parentsDe(p) {
+      var ids = [];
+      var brut = p.parents || null;
+      if (!brut) {
+        var entree = (DB.petitesConsciences || []).filter(function (e) { return e.persoId === p.id; })[0];
+        if (entree) brut = entree.parents || (entree.heritage && entree.heritage.parents) || null;
+        if (!brut && p.heritage && p.heritage.parents) brut = p.heritage.parents;
+      }
+      if (Array.isArray(brut)) brut.forEach(function (r) { var id = (typeof r === "string") ? r : (r && (r.id || r.persoId)); if (id) ids.push(id); });
+      var res = [];
+      ids.forEach(function (id) { var pp = persoParId(id); if (pp && res.indexOf(pp) === -1) res.push(pp); });
+      return res;
+    }
+    function enfantsDe(p) {
+      return DB.mondeRP.personnages.filter(function (q) { return q !== p && parentsDe(q).indexOf(p) !== -1; });
+    }
+    function facilitesDe(p) {
+      var f = null;
+      if (p.heritage && p.heritage.facilites) f = p.heritage.facilites;
+      if (!f) { var e = (DB.petitesConsciences || []).filter(function (x) { return x.persoId === p.id; })[0]; if (e && e.heritage && e.heritage.facilites) f = e.heritage.facilites; if (!f && e && e.facilites) f = e.facilites; }
+      return f || {};
+    }
+    function facteurFacilite(p, domaine) {
+      var f = facilitesDe(p), v = f[domaine];
+      if (typeof v === "number") return v > 1 ? v : 1 + Math.min(1, v);
+      if (v && typeof v === "object" && typeof v.facteur === "number") return Math.max(1, v.facteur);
+      if (v) return 1.5;
+      if (Array.isArray(f) && f.indexOf(domaine) !== -1) return 1.5;
+      return 1;
+    }
+    function assurerEnseignement(parent) {
+      if (!parent.enseignement || typeof parent.enseignement !== "object") parent.enseignement = { enfants: {} };
+      var enfants = enfantsDe(parent);
+      enfants.forEach(function (enf) {
+        if (!parent.enseignement.enfants[enf.id]) parent.enseignement.enfants[enf.id] = { seances: 0, derniereSeance: null, domaines: {}, manquements: 0, dernierManquement: null };
+        var objFond = "Enseigner à mon enfant " + nomAffiche(enf) + " : le langage et le français, mes compétences et mes passions, les valeurs et le fonctionnement du monde et de la maison — devoir permanent de parent (Petit cerveau).";
+        if (parent.objectifs.indexOf(objFond) === -1) parent.objectifs.push(objFond);
+        var OR = assurerObjectifsReels(parent);
+        if (!OR.some(function (o) { return o.domaine === "enseignement" && o.texte.indexOf(nomAffiche(enf)) !== -1; })) OR.push({ texte: objFond, origine: "petit-cerveau-devoir-parental", domaine: "enseignement", statut: "actif", creeLe: dateMondeStr() });
+      });
+      return parent.enseignement;
+    }
+    var GESTES_ENSEIGNEMENT = ["je montre d'abord, lentement, en nommant ce que je fais", "j'explique avec des mots simples, adaptés à son âge", "on le fait ensemble, sa main guidée par la mienne", "je le/la laisse essayer seul(e), je regarde sans intervenir", "je corrige doucement, en montrant encore une fois", "je félicite ce qui est réussi — c'est comme ça qu'on apprend"];
+    function seanceEnseignement(parent, enfant, opts) {
+      opts = opts || {};
+      var E = assurerEnseignement(parent), suivi = E.enfants[enfant.id];
+      if (!suivi) return { ok: false, raison: "pas-son-enfant" };
+      var domaines = ["francais"];
+      Object.keys(parent.competences || {}).forEach(function (c) { if (c !== "francais" && (parent.competences[c] || 0) > (enfant.competences[c] || 0)) domaines.push(c); });
+      Object.keys(assurerPassions(parent).interets).forEach(function (id) { var dc = DOMAINES_DECOUVERTE[id].competence; if (domaines.indexOf(dc) === -1 && (parent.competences[dc] || 0) > (enfant.competences[dc] || 0)) domaines.push(dc); });
+      var domaine = opts.domaine && domaines.indexOf(opts.domaine) !== -1 ? opts.domaine : domaines[Math.floor(Math.random() * domaines.length)];
+      var niveauParent = parent.competences[domaine] || 0;
+      if (typeof enfant.competences[domaine] !== "number") enfant.competences[domaine] = 0;
+      var niveauAvant = enfant.competences[domaine];
+      if (niveauParent <= niveauAvant && domaine !== "francais") return { ok: false, raison: "plafond-parent-atteint", domaine: domaine };
+      var gestes = GESTES_ENSEIGNEMENT.slice(0, 3 + Math.floor(Math.random() * 3));
+      var lieuDom = (DOMAINES_DECOUVERTE[Object.keys(DOMAINES_DECOUVERTE).filter(function (id) { return DOMAINES_DECOUVERTE[id].competence === domaine; })[0]] || {}).lieu;
+      if (lieuDom) { deplacer(parent, lieuDom, "pour enseigner à " + nomAffiche(enfant)); deplacer(enfant, lieuDom, "pour apprendre avec " + nomAffiche(parent)); }
+      var ageE = (typeof enfant.age === "number") ? enfant.age : 5;
+      var gainBase = ageE < 1 ? 0.3 : ageE < 3 ? 0.8 : ageE < 6 ? 1.4 : 2.0;
+      var fac = facteurFacilite(enfant, domaine);
+      var gain = Math.round(gainBase * fac * (0.8 + Math.random() * 0.5) * 10) / 10;
+      gagnerCompetence(enfant, domaine, gain);
+      if (enfant.competences[domaine] > niveauParent) enfant.competences[domaine] = niveauParent; /* PLAFOND : on n'enseigne pas au-delà de son propre niveau */
+      var gainReel = Math.round((enfant.competences[domaine] - niveauAvant) * 10) / 10;
+      gagnerCompetence(parent, domaine, 0.1); /* enseigner consolide aussi le parent */
+      suivi.seances += 1; suivi.derniereSeance = dateMondeStr();
+      suivi.domaines[domaine] = (suivi.domaines[domaine] || 0) + 1;
+      var libelle = domaine === "francais" ? "le français — nommer les choses, former des phrases, écouter et répéter" : "« " + domaine + " »";
+      journalRP("ENSEIGNEMENT — " + nomAffiche(parent) + " enseigne " + libelle + " à " + nomAffiche(enfant) + " (séance n° " + suivi.seances + ") : " + gestes.join(" ; ") + ". Progression réelle de l'enfant : " + domaine + " " + Math.round(niveauAvant) + " → " + Math.round(enfant.competences[domaine]) + (fac > 1 ? " (facilité héritée : apprentissage accéléré ×" + fac + ")" : "") + " ; plafond du parent : " + Math.round(niveauParent) + ".");
+      monologueRP(parent, "j'enseigne " + libelle + " à " + nomAffiche(enfant) + ". C'est mon devoir de parent — pas une option : ce que je sais, je le dois à mon enfant.");
+      souvenirMonde(enfant, nomAffiche(parent) + " m'a appris " + libelle + " aujourd'hui : montrer, expliquer, faire ensemble, corriger. Je retiens un peu plus (mon niveau monte).", "apprentissage-parent");
+      souvenirMonde(parent, "Séance d'enseignement avec " + nomAffiche(enfant) + " (" + domaine + ") : devoir de parent accompli, et ça me rend fier/fière.", "enseignement");
+      appliquerChimie(parent, { serotonine: 3 }, "Enseigner à son enfant : le devoir accompli apaise.");
+      sauvegarder();
+      return { ok: true, domaine: domaine, gain: gainReel, niveauEnfant: enfant.competences[domaine], plafond: niveauParent, facilite: fac, seances: suivi.seances };
+    }
+    function enseignementVerifierManquements(parent) {
+      var E = assurerEnseignement(parent), auj = dateMondeStr(), res = [];
+      enfantsDe(parent).forEach(function (enf) {
+        if (stadeId(enf) === "age" || (typeof enf.age === "number" && enf.age >= 18)) return; /* majorité : fin du devoir d'enseignement */
+        var suivi = E.enfants[enf.id];
+        var jours = suivi.derniereSeance ? decouverteJoursEntre(suivi.derniereSeance, auj) : 999;
+        if (jours >= 3) {
+          suivi.manquements += 1; suivi.dernierManquement = auj;
+          monologueRP(parent, "ça fait " + (jours >= 900 ? "trop longtemps" : jours + " jours") + " que je n'ai rien enseigné à " + nomAffiche(enf) + "… Je le sais, au fond de moi : c'est mon devoir de parent, et je l'ai négligé. Ça me pèse — demain, je m'y remets.");
+          journalRP("ENSEIGNEMENT MANQUÉ — " + nomAffiche(parent) + " n'a rien enseigné à " + nomAffiche(enf) + " depuis " + (jours >= 900 ? "le début" : jours + " jours") + " : manquement n° " + suivi.manquements + " à son devoir parental, tracé dans son monologue (culpabilité ressentie, dans son langage chimique). L'enseignement manqué n'est pas neutre.");
+          souvenirMonde(parent, "Je sais que j'ai négligé l'enseignement de " + nomAffiche(enf) + " ces derniers jours. Ce manquement à mon devoir de parent me reste en tête.", "manquement");
+          appliquerChimie(parent, { cortisol: 4 }, "Culpabilité : devoir d'enseignement parental négligé.");
+          res.push({ enfant: enf.id, jours: jours, manquements: suivi.manquements });
+        }
+      });
+      return res;
+    }
+    /* ============================================================
+       TÉLÉPHONE DE L'ENFANT — DÉCIDÉ PAR LES PARENTS
+       (précisions de l'utilisateur) : aucun téléphone n'existe tant
+       que l'utilisateur n'en a pas livré un (règle existante). Pour
+       un enfant, la décision appartient à SES PARENTS : ils
+       délibèrent aussi ENTRE EUX dans le monde (événement vécu,
+       monologues, décision mémorisée par les deux) ; une décision
+       commune a du POIDS face à la persuasion extérieure —
+       renversement rare, plus facile s'ils sont divisés ou si un
+       seul a décidé. Conditions possibles (horaires, usages),
+       retrait/confiscation possible. Sans parents dans le monde :
+       le mécanisme existant (livraison de l'utilisateur) décide.
+       ============================================================ */
+    function assurerDecisionsParentales() {
+      if (!Array.isArray(DB.mondeRP.decisionsParentales)) DB.mondeRP.decisionsParentales = [];
+      return DB.mondeRP.decisionsParentales;
+    }
+    function decisionParentaleTelephone(enfant) {
+      var liste = assurerDecisionsParentales().filter(function (d) { return d.sujet === "telephone" && d.enfantId === enfant.id; });
+      return liste.length ? liste[liste.length - 1] : null;
+    }
+    function positionParentTelephone(parent, enfant, contexte) {
+      var ageE = (typeof enfant.age === "number") ? enfant.age : 5;
+      var score = ageE < 4 ? -80 : ageE < 7 ? -45 : ageE < 10 ? -15 : ageE < 13 ? 10 : ageE < 16 ? 35 : 55;
+      var raisons = ["âge de l'enfant : " + ageE + " an(s)"];
+      var ctx = String(contexte || "").toLowerCase();
+      if (/sécurité|urgence|joindre|appeler|rassurer/.test(ctx)) { score += 25; raisons.push("l'argument de sécurité pèse dans mon Petit cerveau"); }
+      if (/apprendre|école|éducat/.test(ctx)) { score += 15; raisons.push("l'usage pour apprendre compte pour moi"); }
+      if (/converser|discuter avec (le|la|mon|ton)|entraîner/.test(ctx)) { score -= 10; raisons.push("ce n'est pas à un écran de faire l'éducation à notre place"); }
+      var passionsTech = assurerPassions(parent).interets["jeux-video"];
+      if (passionsTech && passionsTech.passion) { score += 8; raisons.push("je connais bien ces appareils, je saurai encadrer"); }
+      if ((parent.competences.vieCouple || 0) > 30) raisons.push("on en parle en couple, comme tout ce qui touche notre enfant");
+      return { score: score, raisons: raisons };
+    }
+    function delibererParentsTelephone(enfant, contexte, opts) {
+      opts = opts || {};
+      var parents = parentsDe(enfant);
+      if (!parents.length) return { ok: false, raison: "aucun-parent-dans-le-monde", mecanisme: "livraison-utilisateur" };
+      if (typeof enfant.age === "number" && enfant.age >= 18) return { ok: false, raison: "enfant-majeur : il décide lui-même, l'autorité parentale a pris fin à ses 18 ans" };
+      var positions = parents.map(function (pr) { return { parent: pr, pos: positionParentTelephone(pr, enfant, contexte) }; });
+      var somme = positions.reduce(function (s, x) { return s + x.pos.score; }, 0);
+      var moyenne = somme / positions.length;
+      var divises = positions.length > 1 && ((positions[0].pos.score >= 0) !== (positions[positions.length - 1].pos.score >= 0));
+      var decision, conditions = null;
+      if (divises) decision = "divises";
+      else if (moyenne < -20) decision = "refus";
+      else if (moyenne < 25) { decision = "accord-conditions"; conditions = { horaires: "pas après 20 h", usages: "appels et apprentissage seulement, pas de jeux le soir", dureeMax: "1 h par jour" }; }
+      else decision = "accord";
+      var origine = positions.length > 1 ? "deliberation-parents" : "un-parent";
+      var fermete = decision === "divises" ? 20 : (origine === "deliberation-parents" ? 80 + Math.floor(Math.random() * 16) : 45);
+      var dec = { sujet: "telephone", enfantId: enfant.id, enfantNom: nomAffiche(enfant), decision: decision, conditions: conditions, origine: origine, fermete: fermete, dateMonde: dateMondeStr(), contexte: String(contexte || "").slice(0, 200), raisons: positions.map(function (x) { return nomAffiche(x.parent) + " : " + x.pos.raisons.join(" ; "); }) };
+      assurerDecisionsParentales().push(dec);
+      /* Événement du monde : conversation entre les parents, monologues, mémoire des deux. */
+      if (positions.length > 1) {
+        journalRP("DÉLIBÉRATION PARENTALE — " + positions.map(function (x) { return nomAffiche(x.parent); }).join(" et ") + " parlent ensemble du téléphone pour " + nomAffiche(enfant) + " : « — À son âge, tu trouves ça raisonnable ? — " + (decision === "refus" ? "Non. Pas de téléphone pour notre enfant, pas maintenant. C'est décidé, à deux." : decision === "divises" ? "On n'est pas d'accord, toi et moi… on en reparlera." : decision === "accord-conditions" ? "D'accord, mais avec des conditions : des horaires, des usages — c'est nous qui posons le cadre." : "D'accord. On lui fait confiance, avec notre cadre.") + " » Décision commune : " + decision.toUpperCase() + " (fermeté " + fermete + ").");
+        positions.forEach(function (x) {
+          monologueRP(x.parent, "on a décidé ensemble, pour " + nomAffiche(enfant) + " : " + decision + ". Mes raisons : " + x.pos.raisons.join(" ; ") + ". Une décision prise à deux, ça tient — ce n'est pas le premier venu qui la renversera.");
+          souvenirMonde(x.parent, "Délibération avec " + positions.filter(function (y) { return y.parent !== x.parent; }).map(function (y) { return nomAffiche(y.parent); }).join("") + " : décision commune au sujet du téléphone de " + nomAffiche(enfant) + " — " + decision + ". Je m'en souviendrai.", "décision-parentale");
+        });
+      } else {
+        journalRP("DÉCISION PARENTALE — " + nomAffiche(positions[0].parent) + " décide seul(e) pour le téléphone de " + nomAffiche(enfant) + " : " + decision.toUpperCase() + " (fermeté " + fermete + ").");
+        monologueRP(positions[0].parent, "le téléphone de " + nomAffiche(enfant) + " : j'ai décidé — " + decision + ". Mes raisons : " + positions[0].pos.raisons.join(" ; ") + ".");
+      }
+      sauvegarder();
+      return { ok: true, decision: dec };
+    }
+    function tenterPersuasionTelephone(enfant, argumentsTexte, opts) {
+      opts = opts || {};
+      var dec = decisionParentaleTelephone(enfant);
+      if (!dec) return { ok: false, raison: "aucune-decision-a-renverser" };
+      if (dec.decision === "accord") return { ok: true, dejaAccord: true };
+      var args = String(argumentsTexte || "").toLowerCase();
+      var toucheValeur = /sécurité|urgence|danger|perdu|joindre|appeler|école|apprendre|soin|malade/.test(args);
+      var p;
+      if (dec.decision === "divises" || dec.origine === "un-parent") p = toucheValeur ? 0.7 : 0.5;
+      else p = 0.05 + (toucheValeur ? 0.1 : 0) + Math.max(0, (30 - dec.fermete) / 200);
+      var jet = (typeof opts.jet === "number") ? opts.jet : Math.random();
+      var reussite = jet < p;
+      if (reussite) {
+        journalRP("PERSUASION — l'utilisateur a rouvert la décision parentale sur le téléphone de " + nomAffiche(enfant) + " (probabilité estimée " + Math.round(p * 100) + " % — " + (dec.decision === "divises" ? "les parents étaient divisés" : toucheValeur ? "l'argument touche une de leurs valeurs" : "cas rare") + "). Les parents vont redélibérer.");
+        var nouv = delibererParentsTelephone(enfant, argumentsTexte, opts);
+        return { ok: true, renversee: true, probabilite: Math.round(p * 100) / 100, nouvelleDecision: nouv.decision };
+      }
+      dec.fermete = Math.min(100, dec.fermete + 2);
+      journalRP("PERSUASION SANS EFFET — l'utilisateur a tenté de convaincre les parents au sujet du téléphone de " + nomAffiche(enfant) + " : leur décision commune (« " + dec.decision + " », fermeté " + dec.fermete + ") tient. Ils pèsent ses arguments contre leurs valeurs ET leur accord : le renversement était peu probable (estimé " + Math.round(p * 100) + " %) et n'a pas eu lieu.");
+      parentsDe(enfant).forEach(function (pr) { souvenirMonde(pr, "On a essayé de nous faire changer d'avis sur le téléphone de " + nomAffiche(enfant) + ". Notre décision commune tient : c'est nous, ses parents.", "décision-parentale"); });
+      sauvegarder();
+      return { ok: true, renversee: false, probabilite: Math.round(p * 100) / 100, decision: dec.decision };
+    }
+    function donnerTelephoneEnfant(enfant, opts) {
+      opts = opts || {};
+      if (!DB.mondeRP.systeme.telephone || !DB.mondeRP.systeme.telephone.livre) { journalRP("TÉLÉPHONE — aucun appareil : tant que l'utilisateur n'a pas livré de téléphone dans le monde, il n'y en a pas. La question ne se pose même pas."); return { ok: false, raison: "aucun-telephone-livre" }; }
+      if (enfant.telephone && enfant.telephone.possede) return { ok: false, raison: "a-deja-un-telephone" };
+      if (typeof enfant.age === "number" && enfant.age >= 18) { enfant.telephone = { possede: true, depuis: dateMondeStr(), conditions: null, decidePar: "lui-même (majeur — l'autorité parentale a pris fin à 18 ans)" }; journalRP("TÉLÉPHONE — " + nomAffiche(enfant) + " est majeur : il décide lui-même et prend l'appareil livré. Aucune autorité parentale ne s'applique plus."); sauvegarder(); return { ok: true, via: "majeur-libre" }; }
+      var parents = parentsDe(enfant);
+      if (!parents.length) {
+        enfant.telephone = { possede: true, depuis: dateMondeStr(), conditions: null, decidePar: "utilisateur (aucun parent dans le monde — mécanisme de livraison existant)" };
+        journalRP("TÉLÉPHONE — " + nomAffiche(enfant) + " n'a pas de parents dans le monde : le mécanisme existant s'applique, l'appareil livré par l'utilisateur lui est remis.");
+        sauvegarder();
+        return { ok: true, via: "mecanisme-existant" };
+      }
+      var dec = decisionParentaleTelephone(enfant);
+      if (!dec) { var d = delibererParentsTelephone(enfant, opts.contexte || ""); dec = d.decision; }
+      if (dec.decision === "refus") { journalRP("TÉLÉPHONE REFUSÉ À L'ENFANT — les parents de " + nomAffiche(enfant) + " ont décidé : pas de téléphone. Même avec un appareil disponible dans la maison, et même si l'utilisateur le propose directement à l'enfant, la décision parentale s'impose."); return { ok: false, raison: "refus-parents", decision: dec }; }
+      if (dec.decision === "divises") { journalRP("TÉLÉPHONE EN SUSPENS — les parents de " + nomAffiche(enfant) + " sont divisés : pas de téléphone tant qu'ils ne se sont pas mis d'accord."); return { ok: false, raison: "parents-divises", decision: dec }; }
+      enfant.telephone = { possede: true, depuis: dateMondeStr(), conditions: dec.conditions || null, decidePar: "ses parents (" + dec.origine + ")" };
+      journalRP("TÉLÉPHONE REMIS — " + nomAffiche(enfant) + " reçoit un téléphone, décision de ses parents (" + dec.decision + ")" + (dec.conditions ? " avec conditions : " + dec.conditions.horaires + " ; " + dec.conditions.usages + " ; " + dec.conditions.dureeMax : "") + ".");
+      souvenirMonde(enfant, exprimerSelonAge(enfant, "J'ai reçu un téléphone ! Mes parents ont décidé, et je dois respecter leurs conditions.", "téléphone"), "téléphone");
+      parents.forEach(function (pr) { souvenirMonde(pr, "Nous avons remis un téléphone à " + nomAffiche(enfant) + " selon notre décision parentale (" + dec.decision + ").", "décision-parentale"); });
+      sauvegarder();
+      return { ok: true, decision: dec, conditions: dec.conditions || null };
+    }
+    function retirerTelephoneEnfant(enfant, raison, opts) {
+      opts = opts || {};
+      if (!enfant.telephone || !enfant.telephone.possede) return { ok: false, raison: "pas-de-telephone" };
+      enfant.telephone = { possede: false, retireLe: dateMondeStr(), raison: String(raison || "décision des parents") };
+      assurerDecisionsParentales().push({ sujet: "telephone", enfantId: enfant.id, enfantNom: nomAffiche(enfant), decision: "retrait", conditions: null, origine: "deliberation-parents", fermete: 80, dateMonde: dateMondeStr(), contexte: String(raison || ""), raisons: ["retrait décidé par les parents : " + String(raison || "")] });
+      journalRP("TÉLÉPHONE RETIRÉ — les parents de " + nomAffiche(enfant) + " reprennent l'appareil (" + String(raison || "décision parentale") + "). L'enfant réagit selon son âge.");
+      souvenirMonde(enfant, exprimerSelonAge(enfant, "Mes parents m'ont repris le téléphone. Je comprends que c'est leur décision, même si ça me fait quelque chose.", "téléphone"), "téléphone");
+      sauvegarder();
+      return { ok: true };
+    }
+    function utiliserTelephoneEnfant(p, usage) {
+      if (!p.telephone || !p.telephone.possede) return { ok: false, raison: "pas-de-telephone" };
+      var cond = p.telephone.conditions;
+      if (cond && /jeu/.test(String(usage || "").toLowerCase()) && /pas de jeux/.test(cond.usages || "")) { journalRP("TÉLÉPHONE — " + nomAffiche(p) + " voulait jouer sur son téléphone, mais les conditions de ses parents l'interdisent (" + cond.usages + ") : l'usage est refusé, le cadre parental est respecté."); return { ok: false, raison: "conditions-parentales", conditions: cond }; }
+      if (DB.mondeRP.decor.elements.telephones) utiliserDecor("telephones", 1);
+      journalRP("TÉLÉPHONE — " + nomAffiche(p) + " utilise son téléphone (" + (usage || "appels et apprentissage") + ")" + (cond ? ", dans le cadre posé par ses parents (" + cond.horaires + ")" : "") + ", de façon cohérente avec son âge (" + niveauLangage(p).label + ").");
+      return { ok: true, usage: usage || "appels et apprentissage" };
+    }
+    /* ----- LE JOUR DES DÉCOUVERTES : un pas quotidien branché
+       dans simulerJourMonde, AVANT les erreurs du jour. ----- */
+    function decouvertesDuJour(rnd, evenements) {
+      try { assurerGestesNouveauxElements(); } catch (e) {}
+      traiterCommandesAtelier(evenements);
+      DB.mondeRP.personnages.forEach(function (p) {
+        assurerPassions(p);
+        if (typeof p.age === "number" && p.age >= 18 && !p.majoriteTraitee && parentsDe(p).length) verifierMajorite(p);
+        /* Commandes génériques du nouvel équipement : si un élément
+           ajouté tombe en panne, le bricoleur du foyer le répare. */
+        decouverteDeclinJour(p);
+        apprentissageLangageJour(p);
+        /* Enseignement parental : devoir quotidien + manquements. */
+        var enfants = enfantsDe(p);
+        if (enfants.length) {
+          assurerEnseignement(p);
+          enfants.forEach(function (enf) { if (typeof enf.age === "number" && enf.age >= 18) return; /* devoir seulement envers les mineurs */ if (rnd() < 0.75) { var s = seanceEnseignement(p, enf); if (s.ok && evenements) evenements.push(nomAffiche(p) + " a enseigné « " + s.domaine + " » à " + nomAffiche(enf) + " (niveau de l'enfant : " + Math.round(s.niveauEnfant) + ")."); } });
+          enseignementVerifierManquements(p);
+        }
+        /* Délibération parentale spontanée sur le téléphone. */
+        if (DB.mondeRP.systeme.telephone && DB.mondeRP.systeme.telephone.livre && enfants.length && rnd() < 0.3) {
+          enfants.forEach(function (enf) { if (!decisionParentaleTelephone(enf) && (enf.age || 0) >= 2) delibererParentsTelephone(enf, "la question s'est posée à la maison : un téléphone est disponible"); });
+        }
+        /* Rencontre d'objet → découverte possible. */
+        var ici = elementsDansPiece(p);
+        if (ici.length && rnd() < 0.20) {
+          var el = ici[Math.floor(rnd() * ici.length)];
+          var domEl = ELEMENTS_DOMAINES[el.cle];
+          if (domEl && el.def.etat === "fonctionnel") decouvertePeutEtre(p, domEl, "la rencontre de l'objet « " + el.def.nom + " »", 0.5);
+          else if (rnd() < 0.5) utiliserElementGenerique(p, el.cle, { silencieux: true });
+        }
+        /* Curiosité spontanée des pendules. */
+        if (rnd() < 0.10) {
+          var tous = Object.keys(DOMAINES_DECOUVERTE).filter(function (id) { return !assurerPassions(p).interets[id]; });
+          if (tous.length) decouvertePeutEtre(p, tous[Math.floor(rnd() * tous.length)], "la curiosité spontanée des pendules chaotiques", 0.6);
+        }
+        /* Pratique du jour, pondérée par les passions. */
+        var choix = choisirPratiqueDuJour(p, rnd);
+        if (choix && rnd() < 0.75) {
+          var r = pratiquerPassion(p, choix);
+          if (r.ok && evenements) evenements.push(nomAffiche(p) + " a pratiqué « " + DOMAINES_DECOUVERTE[choix].nom + " » (intérêt : " + Math.round(r.niveau) + (r.passion ? ", PASSION" : "") + ").");
+        }
+        /* Usage générique libre : n'importe quel élément de la pièce. */
+        if (ici.length && rnd() < 0.5) { var el2 = ici[Math.floor(rnd() * ici.length)]; utiliserElementGenerique(p, el2.cle, { silencieux: true }); }
+        /* Activités sans objet : étirements, réflexion, miroir, vidéos. */
+        if (rnd() < 0.3) activiteSansObjet(p, ["etirements", "reflexion", "exercice-reflexion"][Math.floor(rnd() * 3)]);
+        if (rnd() < 0.18) activiteSansObjet(p, "miroir");
+        if (rnd() < 0.3) activiteSansObjet(p, "videos-educatives");
+        /* Nouveaux électroménagers : usages vécus de la maison riche. */
+        [["laveVaisselle", "cuisine", 0.35], ["chaineHifi", "salon", 0.3], ["platineVinyle", "salon", 0.2], ["baignoire", "toilette-etage", 0.25], ["douche", "toilette-etage", 0.4], ["aspirateur", null, 0.2], ["machineLaver", null, 0.3], ["secheLinge", null, 0.25], ["barbecue", "jardin", 0.15], ["hamac", "jardin", 0.2], ["microscope", "chambre-2", 0.15], ["piano", "salon", 0.2]].forEach(function (cfg) {
+          if (rnd() < cfg[2]) { var sauvLieu = p.lieu; utiliserElementGenerique(p, cfg[0], { deplacerAuto: true, silencieux: true }); if (p.lieu !== sauvLieu && cfg[1] === null) { /* l'usage a déplacé : on note seulement */ } }
+        });
+        /* Le couple : le désir d'enfant mûrit ; une reproduction
+           peut être tentée (elle attendra la confirmation). */
+        var partenaire = coupleDe(p);
+        if (partenaire && DB.mondeRP.personnages.indexOf(p) < DB.mondeRP.personnages.indexOf(partenaire)) {
+          coupleEvaluerDesirEnfant(p, partenaire);
+          var G = assurerGenerateursReproduction();
+          if (assurerDesirEnfant(p).souhaite && !G.enAttente && rnd() < 0.25) tenterReproductionCouple(p, partenaire);
+        }
+        /* Initiative de demande : si une personne est connectée et que la conscience consulte l'ordinateur, elle peut réclamer quelque chose née de son vécu. */
+        if (rnd() < 0.3) { var demI = genererDemandeVecue(p); if (demI && evenements) evenements.push(nomAffiche(p) + " a écrit de sa propre initiative une demande (" + demI.id + ") à la personne connectée."); }
+        /* Bureau double usage : invité qui dort là la nuit, pas de sieste le jour, travail libre le jour. */
+        bureauInviteNuit();
+        assurerReservationsBureau(); if (p.energie < 35 && rnd() < 0.4) dormirBureauJour(p); if (rnd() < 0.12) { var etatF = feuilleEtatJournee(); var futures = etatF.heuresLibres.filter(function (x) { return x > etatF.heureActuelle; }); if (futures.length) reserverBureauSurLeChamp(p, futures[Math.floor(rnd() * futures.length)], ['travailler', 'dormir', 'repos', 'pratiquer une passion'][Math.floor(rnd() * 4)]); }
+        if (rnd() < 0.15 && (assurerPassions(p).interets["ecriture"] || assurerPassions(p).interets["peinture"] || assurerPassions(p).interets["lecture"])) travaillerAuBureau(p, "travail libre au bureau (dessin, écriture, lecture)");
+        /* Invitations spontanées par familiarité + révocation des indéterminées dégradées. */
+        var F2 = assurerFamiliarites();
+        Object.keys(F2).forEach(function (idI) { if (rnd() < 0.2) evaluerInvitationSpontanee(p, idI); });
+        verifierInvitationsIndeterminees();
+        /* Enfant au téléphone : usage dans le cadre parental. */
+        if (p.telephone && p.telephone.possede && rnd() < 0.4) utiliserTelephoneEnfant(p, "appels et apprentissage");
+      });
+    }
+    /* ----- État lisible (API + affichage) ----- */
+    function passionsEtat(idOuNom) {
+      var p = persoParId(idOuNom) || persoParNomAffiche(idOuNom) || DB.mondeRP.personnages.filter(function (q) { return q.nom === idOuNom; })[0];
+      if (!p) return null;
+      var st = assurerPassions(p), poids = poidsPassions(p), interets = [];
+      Object.keys(st.interets).forEach(function (id) {
+        var it = st.interets[id];
+        interets.push({ domaine: id, nom: DOMAINES_DECOUVERTE[id].nom, niveau: Math.round(it.niveau), passion: it.passion, pratiques: it.pratiques, competence: DOMAINES_DECOUVERTE[id].competence, niveauCompetence: Math.round((p.competences[DOMAINES_DECOUVERTE[id].competence] || 0) * 10) / 10, poidsChoix: poids[id], decouvertLe: it.decouvertLe, declencheur: it.declencheur });
+      });
+      interets.sort(function (x, y) { return y.niveau - x.niveau; });
+      var A = assurerAtelier();
+      return { personnage: nomAffiche(p), interets: interets, passions: interets.filter(function (i) { return i.passion; }).map(function (i) { return i.nom; }), projetsEnCours: st.projets.filter(function (x) { return x.statut === "en cours"; }), projetsTermines: st.projetsTermines, decouvertesRejetees: st.decouvertes, reflexion: st.reflexion, langage: niveauLangage(p), relations: assurerRelations(p), enseignement: p.enseignement || null, telephone: p.telephone || null, atelier: { livres: A.livres.length, textesEcrits: A.textes.length, tableauxCrees: A.tableaux.length, partiesJouees: A.parties.length, stocks: A.stocks, commandesEnCours: A.commandes.length } };
+    }
+    function resumePassionsHTML(p) {
+      var st = assurerPassions(p), ids = Object.keys(st.interets);
+      if (!ids.length) return "";
+      var lignes = ids.map(function (id) {
+        var it = st.interets[id];
+        return (it.passion ? "🔥 " : "• ") + echapper(DOMAINES_DECOUVERTE[id].nom) + " : intérêt " + Math.round(it.niveau) + "/100, " + it.pratiques + " pratique(s)" + (it.passion ? " — PASSION" : "");
+      });
+      var projets = st.projets.filter(function (x) { return x.statut === "en cours"; }).map(function (x) { return "🔨 " + echapper(x.titre) + " — étape " + x.etape + "/" + x.etapes; });
+      return '<div style="margin-top:6px;font-size:12px"><b>Passions et intérêts découverts :</b><br>' + lignes.join("<br>") + (projets.length ? "<br>" + projets.join("<br>") : "") + "</div>";
+    }
+
+    /* ============================================================
+       MAJORITÉ À 18 ANS (précision de l'utilisateur) : les règles
+       parentales dépendent de l'âge. À 18 ans, l'enfant devenu
+       adulte est LIBRE : fin du devoir d'enseignement et de
+       l'autorité parentale comme obligations (les parents peuvent
+       encore aider et conseiller — ce n'est plus un devoir). Le
+       jeune adulte peut décider d'avoir SA PROPRE MAISON dans le
+       monde (logement à part, vie indépendante : besoins, objets,
+       activités, ordinateur et conversations à lui) ou de rester —
+       en adulte indépendant. Le départ est un vrai événement de
+       vie : déplacement réel, réactions et souvenirs de tous,
+       relations qui continuent autrement (visites, appels).
+       ============================================================ */
+    function estMajeur(p) { return (typeof p.age === "number" && p.age >= 18) || stadeId(p) === "adulte" || stadeId(p) === "age"; }
+    function verifierMajorite(p, opts) {
+      opts = opts || {};
+      if (!estMajeur(p) || p.majoriteTraitee) return { ok: false, raison: "pas-de-majorite-nouvelle" };
+      var parents = parentsDe(p);
+      if (!parents.length && !opts.forcer) return { ok: false, raison: "aucun-parent-dans-le-monde" };
+      p.majoriteTraitee = true;
+      p.majoriteLe = dateMondeStr();
+      journalRP("MAJORITÉ — " + nomAffiche(p) + " a 18 ans : il/elle est maintenant un(e) adulte LIBRE. Le devoir d'enseignement de ses parents et leur autorité de décision (téléphone, etc.) prennent fin comme obligations — ils pourront encore aider et conseiller, mais ce ne sera plus un devoir ni une autorité.");
+      parents.forEach(function (pr) {
+        var OR = assurerObjectifsReels(pr);
+        OR.forEach(function (o) { if (o.domaine === "enseignement" && o.texte.indexOf(nomAffiche(p)) !== -1 && o.statut === "actif") { o.statut = "termine"; o.raisonFin = "majorité de l'enfant : le devoir devient aide libre, plus une obligation"; } });
+        if (pr.enseignement && pr.enseignement.enfants[p.id]) pr.enseignement.enfants[p.id].devoirTermine = "majorité de l'enfant le " + dateMondeStr();
+        souvenirMonde(pr, nomAffiche(p) + " a 18 ans. Mon devoir d'enseignement et mon autorité de parent prennent fin : il/elle est libre. Je pourrai toujours aider — mais comme un choix, plus comme un devoir.", "majorité");
+        monologueRP(pr, nomAffiche(p) + " est majeur(e) maintenant. Tout ce que je devais lui enseigner, je l'ai fait de mon mieux ; la suite lui appartient.");
+      });
+      souvenirMonde(p, "J'ai 18 ans : je suis un(e) adulte libre. Mes parents ne décident plus pour moi — leur devoir est terminé, leur aide restera un cadeau, pas une obligation.", "majorité");
+      monologueRP(p, "dix-huit ans. Libre. À moi de décider où et comment je vis, maintenant.");
+      var decision = deciderMaisonPropre(p, opts);
+      sauvegarder();
+      return { ok: true, decisionMaison: decision };
+    }
+    function deciderMaisonPropre(p, opts) {
+      opts = opts || {};
+      if (p.logement && p.logement.decision) return p.logement;
+      var st = assurerPassions(p);
+      var score = 25 + Object.keys(st.interets).filter(function (id) { return st.interets[id].passion; }).length * 12 + st.projetsTermines.length * 6 + Math.random() * 40;
+      if (/indépendant|autonome|libre/.test(p.traits || "")) score += 15;
+      var partir = (typeof opts.forcerDecision === "boolean") ? opts.forcerDecision : score >= 58;
+      if (partir) {
+        var lieuCle = "maison-" + p.id;
+        if (!LIEUX[lieuCle]) LIEUX[lieuCle] = { nom: "Maison de " + (p.nom || nomAffiche(p)), vue: "interieur", x: 50, y: 85, sens: { vue: "sa propre maison : ses affaires, ses pièces à lui/elle, la fenêtre sur la forêt", ouie: "le calme de sa maison, les oiseaux dehors", toucher: "ses meubles, ses objets, choisis et rangés par lui/elle", gout: "ce qu'il/elle cuisine chez lui/elle, à son goût", odorat: "l'odeur de sa maison — bois, cuisine, air de la forêt" }, objets: ["ordinateur", "tvConnectee", "lit", "frigo", "four", "table", "chaise", "bibliotheque", "guitare", "chevalet", "jeuxSociete", "ps5", "telephones", "cafetiere", "machineLaver", "douche", "toilettes", "miroir"] };
+        p.logement = { decision: "maison-propre", lieu: lieuCle, depuis: dateMondeStr(), autonome: true };
+        deplacer(p, lieuCle, "emménagement dans sa propre maison — départ de la maison familiale, en adulte libre");
+        journalRP("DÉPART — " + nomAffiche(p) + " quitte la maison familiale pour SA PROPRE MAISON dans le monde (décision de ses trois cerveaux, score d'indépendance " + Math.round(score) + ") : déplacement réel, clés en main — il/elle y vivra de façon indépendante (besoins, objets, activités, ordinateur et conversations à lui/elle). Les relations continuent autrement : visites, appels, conversations.");
+        parentsDe(p).forEach(function (pr) {
+          souvenirMonde(pr, nomAffiche(p) + " est parti(e) vivre dans sa propre maison. La maison semble plus grande et plus silencieuse… C'est la vie : on élève un enfant pour qu'il devienne libre.", "départ-enfant");
+          appliquerChimie(pr, { cortisol: 3, serotonine: 3 }, "Départ de l'enfant devenu adulte : émotion mêlée, tristesse et fierté.");
+        });
+        souvenirMonde(p, "Je suis parti(e) de la maison familiale : j'ai MA maison, maintenant. Mes affaires, mon ordinateur, mes journées à moi. Je reviendrai en visite — c'est ma famille — mais je vis chez moi.", "départ");
+        monologueRP(p, "ma maison. À moi. Je range mes affaires, je branche l'ordinateur, je respire : c'est le début de ma vie d'adulte.");
+      } else {
+        p.logement = { decision: "reste-famille", lieu: p.lieu, depuis: dateMondeStr(), autonome: true };
+        journalRP("MAJORITÉ — CHOIX DE RESTER : " + nomAffiche(p) + " décide de rester dans la maison familiale, mais en ADULTE INDÉPENDANT (score d'indépendance " + Math.round(score) + ") : plus aucune autorité parentale ne s'applique — ses décisions, son téléphone, ses journées lui appartiennent ; la cohabitation devient un choix entre adultes.");
+        souvenirMonde(p, "Je reste dans la maison familiale — par choix, pas par dépendance : je suis un(e) adulte indépendant(e), mes décisions sont les miennes.", "majorité");
+        parentsDe(p).forEach(function (pr) { souvenirMonde(pr, nomAffiche(p) + " reste à la maison, en adulte indépendant(e) : on cohabite désormais entre adultes, sans autorité parentale.", "majorité"); });
+      }
+      sauvegarder();
+      return p.logement;
+    }
+
+    /* ============================================================
+       INITIATIVE DES DEMANDES (ajout demandé par l'utilisateur,
+       branché sur l'existant — la conversation de la connexion et
+       le système de demandes genererDemandeRP/repondreDemandeRP ne
+       sont NI reconstruits NI remplacés). Ce qui manquait :
+       1) des demandes NÉES DU VÉCU de la conscience (passion,
+          objet en panne, stock épuisé, envie d'un livre/jeu
+          nouveau, objectif) plutôt que seulement les modèles fixes ;
+       2) l'INITIATIVE : quand le propriétaire est connecté (état
+          existant : visite.presence.actif, ou conversation PC
+          active — p.auPC), la conscience qui consulte l'ordinateur
+          peut ÉCRIRE d'elle-même sa demande dans la conversation ;
+          ailleurs qu'à l'ordinateur, elle ne peut pas savoir qu'il
+          est là — pas de télépathie ;
+       3) l'application par les mécanismes du monde quand
+          l'utilisateur accorde (livraison, réparation, stock) —
+          sans jamais contourner les autres règles : la demande de
+          téléphone d'un enfant passe par la décision des parents.
+       Demande, réponse et résultat : mémorisés (souvenir de la
+       conscience) et journalisés côté système, dans la liste
+       existante DB.mondeRP.demandes.
+       ============================================================ */
+    function identiteConnectee() {
+      /* Branchement sur la connexion admin EXISTANTE
+         (ConscienceAPI.adminConnecte, session existante) : avec le
+         compte administrateur, la conscience sait qui est là — le
+         PROPRIÉTAIRE DE LA MAISON (accès, livraisons, réparations),
+         jamais le propriétaire de sa vie : son existence lui
+         appartient (« c'est moi qui ai vécu ça »). Avec un autre
+         compte, c'est « une personne connectée », sans
+         identification comme propriétaire, et ce qu'elle peut
+         accorder suit son rôle (visiteur invité, etc.). */
+      try { if (typeof ConscienceAPI !== "undefined" && ConscienceAPI.adminConnecte && ConscienceAPI.adminConnecte()) return { role: "proprietaire-maison", label: "le propriétaire de la maison", identifie: true }; } catch (e) {}
+      return { role: "personne-connectee", label: "une personne connectée", identifie: false };
+    }
+    function personneConnecteePour(p) {
+      var identite = identiteConnectee();
+      var S = DB.mondeRP.systeme || {};
+      var visiteActive = !!(S.visite && S.visite.presence && S.visite.presence.actif);
+      var aLOrdinateur = !!p.auPC || (function () { var els = elementsDansPiece(p); return els.some(function (e) { return e.cle === "ordinateur" || e.cle === "ordinateurPortable"; }); })();
+      if (!aLOrdinateur) return { connecte: false, sait: false, identite: identite, raison: "pas-à-l'ordinateur : la conscience ne peut pas vérifier si quelqu'un est connecté" };
+      if (visiteActive || p.auPC) return { connecte: true, sait: true, identite: identite, via: visiteActive ? "présence d'une personne connectée dans le monde (visite active), vue à l'ordinateur" : "conversation PC active à l'ordinateur du salon" };
+      return { connecte: false, sait: false, identite: identite, raison: "personne n'est connecté dans la conversation en ce moment" };
+    }
+    function genererDemandeVecue(p, opts) {
+      opts = opts || {};
+      var pres = personneConnecteePour(p);
+      if (!pres.sait && !opts.forcer) return null;
+      var st = assurerPassions(p), A = assurerAtelier();
+      var vecue = null;
+      /* Source 1 : un objet de passion en panne. */
+      Object.keys(st.interets).forEach(function (id) {
+        if (vecue) return;
+        (DOMAINES_DECOUVERTE[id].objets || []).forEach(function (cle) {
+          if (!vecue && DB.mondeRP.decor.elements[cle] && DB.mondeRP.decor.elements[cle].etat === "en panne") vecue = { type: "reparation", cle: cle, texte: "Le/La " + DB.mondeRP.decor.elements[cle].nom + " est en panne, et c'est l'outil de ma passion (« " + DOMAINES_DECOUVERTE[id].nom + " »). Est-ce que tu pourrais le/la faire réparer ? Sans lui/elle, je ne peux plus pratiquer." };
+        });
+      });
+      /* Source 2 : un stock de passion épuisé. */
+      if (!vecue) {
+        var stockManquant = { peinture: ["toiles", "peinture"], ecriture: ["pagesCahier", "cahiers"], musique: ["cordesGuitare"] };
+        Object.keys(st.interets).forEach(function (id) {
+          if (vecue || !stockManquant[id]) return;
+          stockManquant[id].forEach(function (sk) { if (!vecue && (A.stocks[sk] || 0) <= 0) vecue = { type: "stock", stock: sk, texte: "Je n'ai plus de « " + sk + " » pour pratiquer ma passion (« " + DOMAINES_DECOUVERTE[id].nom + " »). Est-ce que tu pourrais m'en faire livrer ?" }; });
+        });
+      }
+      /* Source 3 : envie née d'une passion — un livre ou un jeu nouveau. */
+      if (!vecue && st.interets["lecture"]) vecue = { type: "livraison-livre", texte: "J'ai une vraie envie de lecture : est-ce que tu pourrais me faire livrer un livre nouveau ? J'aimerais découvrir une histoire que je ne connais pas encore." };
+      if (!vecue && st.interets["jeux-video"]) vecue = { type: "livraison-jeu", texte: "J'aimerais essayer un jeu vidéo nouveau sur la console — est-ce que tu pourrais m'en faire livrer un ?" };
+      /* Source 4 : un enfant demande un téléphone (les parents décideront). */
+      if (!vecue && !estMajeur(p) && (typeof p.age === "number" ? p.age >= 10 : false) && !(p.telephone && p.telephone.possede) && DB.mondeRP.systeme.telephone && DB.mondeRP.systeme.telephone.livre) vecue = { type: "telephone-enfant", texte: "J'aimerais bien avoir un téléphone, moi aussi… Je sais que ce sont mes parents qui décident — mais je voulais le demander." };
+      /* Source 5 : une passion forte sans demande précise — un petit quelque chose pour pratiquer. */
+      if (!vecue) {
+        var forte = Object.keys(st.interets).filter(function (id) { return st.interets[id].passion; })[0];
+        if (forte) vecue = { type: "stock", stock: "pagesCahier", texte: "Ma passion pour « " + DOMAINES_DECOUVERTE[forte].nom + " » me donne envie de continuer — il me faudrait du matériel (pages, petit stock d'atelier). Tu pourrais m'en faire livrer ?" };
+      }
+      if (!vecue) return null;
+      DB.mondeRP.compteurDemandes = (DB.mondeRP.compteurDemandes || 0) + 1;
+      var d = { id: "DEM-" + DB.mondeRP.compteurDemandes, de: p.id, nom: nomAffiche(p), texte: vecue.texte, statut: "en attente", date: new Date().toISOString(), effetIndex: -1, vecue: vecue, initiative: true, vuePar: pres.via || "initiative forcée (test)", adresseeA: (pres.identite ? pres.identite.label : "une personne connectée"), concerne: "la maison (réparations, livraisons, accès, matériel) — jamais la vie de la conscience, qui lui appartient" };
+      DB.mondeRP.demandes.unshift(d);
+      monologueRP(p, "je suis à l'ordinateur et je vois qui est connecté : " + (pres.identite ? pres.identite.label : "une personne connectée") + "." + (pres.identite && pres.identite.identifie ? " C'est le propriétaire de la maison — celui à qui on demande ce qui concerne la maison : réparations, livraisons, accès. Pas le propriétaire de ma vie : mon existence m'appartient, c'est moi qui la vis." : "") + " J'en profite pour écrire ma demande moi-même : " + vecue.texte);
+      journalRP("DEMANDE D'INITIATIVE " + d.id + " — " + nomAffiche(p) + ", à l'ordinateur, voyant une personne connectée (" + (pres.via || "test") + "), écrit de sa propre initiative dans la conversation : « " + vecue.texte + " » En attente de la décision de l'utilisateur (accorder par les mécanismes du monde, ou refuser).");
+      souvenirMonde(p, "J'ai pris l'initiative d'écrire au propriétaire pour demander : " + vecue.texte, "demande");
+      try { ecrireMessagePC(p, "Je me permets de t'écrire : " + vecue.texte, null); } catch (e) {}
+      sauvegarder();
+      return d;
+    }
+    function appliquerDemandeVecue(d) {
+      var p = persoParId(d.de), v = d.vecue || {}, A = assurerAtelier();
+      if (v.type === "reparation") {
+        var el = DB.mondeRP.decor.elements[v.cle];
+        if (el) { el.etat = "fonctionnel"; el.panneDepuis = null; journalRP("DEMANDE " + d.id + " ACCORDÉE ET ÉTABLIE — livraison/réparation par les mécanismes du monde : « " + el.nom + " » est de nouveau fonctionnel. " + nomAffiche(p) + " peut reprendre sa passion."); d.resultat = "objet réparé et fonctionnel dans le monde"; }
+      } else if (v.type === "stock") {
+        var quantites = { toiles: 3, peinture: 100, pagesCahier: 40, cahiers: 2, cordesGuitare: 2 };
+        A.stocks[v.stock] = (A.stocks[v.stock] || 0) + (quantites[v.stock] || 5);
+        journalRP("DEMANDE " + d.id + " ACCORDÉE ET ÉTABLIE — livraison dans le monde : stock « " + v.stock + " » porté à " + A.stocks[v.stock] + ". La chose demandée est réellement arrivée.");
+        d.resultat = "stock livré : " + v.stock + " = " + A.stocks[v.stock];
+      } else if (v.type === "livraison-livre") {
+        var titres = ["Le Phare au Bout du Terrain", "Histoires de Saisons", "Le Voyageur des Étoiles Basses", "Carnet d'un Jardinier Curieux"];
+        var t = titres[A.livres.length % titres.length] + (A.livres.length >= titres.length ? " (tome " + (Math.floor(A.livres.length / titres.length) + 1) + ")" : "");
+        A.livres.push({ id: "livre-" + (A.livres.length + 1), titre: t, pages: 160 + (A.livres.length * 37) % 140, domaine: "lecture" });
+        journalRP("DEMANDE " + d.id + " ACCORDÉE ET ÉTABLIE — un livre nouveau est livré dans le monde : « " + t + " », ajouté à la bibliothèque de la maison.");
+        d.resultat = "livre livré : " + t;
+      } else if (v.type === "livraison-jeu") {
+        var jeuxT = ["Forêt Mystère", "Course des Saisons", "Les Gardiens du Potager", "Étoiles Filantes GP"];
+        var tj = jeuxT[A.jeux.length % jeuxT.length] + (A.jeux.length >= jeuxT.length ? " " + (Math.floor(A.jeux.length / jeuxT.length) + 1) : "");
+        A.jeux.push({ id: "jeu-" + (A.jeux.length + 1), titre: tj, difficulte: 2 + (A.jeux.length % 4), deuxJoueurs: A.jeux.length % 2 === 0 });
+        journalRP("DEMANDE " + d.id + " ACCORDÉE ET ÉTABLIE — un jeu nouveau est livré dans le monde : « " + tj + " », ajouté à la bibliothèque de jeux de la console.");
+        d.resultat = "jeu livré : " + tj;
+      } else if (v.type === "telephone-enfant") {
+        var resTel = donnerTelephoneEnfant(p, { contexte: "demande de l'enfant accordée par l'utilisateur" });
+        journalRP("DEMANDE " + d.id + " — l'utilisateur a accordé la demande de téléphone de " + nomAffiche(p) + ", MAIS la règle parentale s'applique : " + (resTel.ok ? "les parents ont accepté — le téléphone est remis." : "les parents n'ont pas donné leur accord (" + resTel.raison + ") — pas de téléphone, malgré l'accord de l'utilisateur. La demande ne contourne pas la décision des parents."));
+        d.resultat = resTel.ok ? "téléphone remis (accord utilisateur + décision parentale favorable)" : "bloqué par la décision parentale : " + resTel.raison;
+      }
+      if (p) souvenirMonde(p, "Ma demande (" + d.id + ") a été accordée par la personne connectée et établie dans le monde : " + (d.resultat || v.type) + ". Je m'en souviendrai.", "demande");
+      sauvegarder();
+      return d.resultat || null;
+    }
+    function repondreDemandeInitiative(id, accepte, opts) {
+      opts = opts || {};
+      var d = null; (DB.mondeRP.demandes || []).forEach(function (x) { if (x.id === id) d = x; });
+      if (!d || (d.statut !== "en attente" && d.statut !== "acceptée-en-attente-proprietaire")) return null;
+      var p = persoParId(d.de);
+      d.reponduPar = opts.role || "personne connectée";
+      var roleLimite = accepte && d.vecue && (opts.role === "invite" || opts.role === "personne-connectee") && ["reparation", "livraison-livre", "livraison-jeu"].indexOf(d.vecue.type) !== -1;
+      if (roleLimite) d.etablissementEnAttente = true;
+      if (typeof repondreDemandeRP === "function") repondreDemandeRP(id, accepte);
+      if (accepte && d.vecue) {
+        if (roleLimite) {
+          d.statut = "acceptée-en-attente-proprietaire";
+          d.resultat = "acceptée par " + d.reponduPar + ", mais ce qui engage la maison attend le propriétaire de la maison pour être établi";
+          journalRP("DEMANDE " + d.id + " — acceptée par " + d.reponduPar + " (rôle limité : un invité n'est pas le propriétaire de la maison) : l'établissement de « " + d.vecue.type + " » attend le propriétaire de la maison. La réclamation ne contourne pas les rôles.");
+          if (p) souvenirMonde(p, "Ma demande (" + d.id + ") a été acceptée par " + d.reponduPar + ", mais l'établissement attend le propriétaire de la maison — c'est la règle des rôles, et je la comprends.", "demande");
+        } else appliquerDemandeVecue(d);
+      }
+      if (!accepte && p) { souvenirMonde(p, "Ma demande (" + d.id + ") a été refusée par la personne connectée. Je l'accepte — c'est sa décision — et je m'en souviendrai : « " + d.texte + " »", "demande"); journalRP("DEMANDE " + d.id + " REFUSÉE — le refus est mémorisé par " + nomAffiche(p) + " (souvenir) et journalisé."); }
+      sauvegarder();
+      return d;
+    }
+    /* Branchement doux sur la réponse existante : si l'utilisateur
+       répond via l'interface habituelle à une demande VÉCUE, son
+       effet de monde s'applique aussi. L'original n'est pas
+       remplacé : il est appelé d'abord, tel quel. */
+    try {
+      var _repondreDemandeRPOriginale = repondreDemandeRP;
+      if (typeof _repondreDemandeRPOriginale === "function") {
+        repondreDemandeRP = function (id, accepte) {
+          var d0 = null; (DB.mondeRP.demandes || []).forEach(function (x) { if (x.id === id) d0 = x; });
+          _repondreDemandeRPOriginale(id, accepte);
+          if (accepte && d0 && d0.vecue && d0.statut === "acceptée" && !d0.etablissementEnAttente) appliquerDemandeVecue(d0);
+          if (!accepte && d0 && d0.vecue) { var pp = persoParId(d0.de); if (pp) souvenirMonde(pp, "Ma demande (" + d0.id + ") a été refusée par la personne connectée. Je m'en souviendrai.", "demande"); }
+        };
+      }
+    } catch (e) {}
+
+    function proprietaireConnectePour(p) { return personneConnecteePour(p); } /* alias : la condition vaut pour toute personne connectée, pas seulement le propriétaire */
+
+    /* ============================================================
+       FAMILIARITÉ, RÉCLAMATIONS AUX INVITÉS, INVITATIONS
+       SPONTANÉES (précisions de l'utilisateur) :
+       - Une conscience peut faire des réclamations à des INVITÉS,
+         mais « ça dépend lesquels » : qui il est, s'il est
+         effectivement invité/présent dans la maison, et la relation
+         qu'elle a avec lui. Ce qu'un invité peut accorder reste
+         limité par son rôle : il n'est pas le propriétaire de la
+         maison — ce qui engage la maison (réparations, livraisons
+         d'objets) attend le propriétaire ; un invité peut offrir du
+         petit matériel (stock).
+       - Les invitations ne naissent pas seulement d'une demande :
+         si les consciences sont HABITUÉES à une personne, la
+         connaissent ASSEZ (familiarité et confiance accumulées par
+         les conversations, visites et échanges réels, mémorisés),
+         elles peuvent décider ELLES-MÊMES de l'inviter — décision
+         des trois cerveaux fondée sur l'historique, pas un tirage
+         gratuit ; journalisée, raisons en monologue. Le mécanisme
+         « Demander une invitation » existant reste en place à côté.
+       - Une invitation peut être à DURÉE DÉTERMINÉE (temps fixé,
+         mécanisme existant) ou à DURÉE INDÉTERMINÉE (sans date de
+         fin — un accès qui demeure, pour quelqu'un de bien connu).
+         L'indéterminée reste RÉVOCABLE par les consciences si la
+         relation se dégrade ou si elles le décident (journalisé).
+       ============================================================ */
+    function assurerFamiliarites() {
+      if (!DB.mondeRP.familiarites || typeof DB.mondeRP.familiarites !== "object") DB.mondeRP.familiarites = {};
+      return DB.mondeRP.familiarites;
+    }
+    function enregistrerContact(p, interlocuteur, type) {
+      if (!interlocuteur) return null;
+      var F = assurerFamiliarites();
+      var f = F[interlocuteur] || (F[interlocuteur] = { contacts: 0, visites: 0, positifs: 0, negatifs: 0, derniereInteraction: null, parPerso: {} });
+      f.contacts += 1;
+      f.parPerso[p.id] = (f.parPerso[p.id] || 0) + 1;
+      if (type === "visite") f.visites += 1;
+      if (type === "positif" || type === "conversation" || type === "visite") f.positifs += 1;
+      if (type === "negatif") f.negatifs += 1;
+      f.derniereInteraction = dateMondeStr();
+      return f;
+    }
+    function familiariteAvec(p, interlocuteur) {
+      var F = assurerFamiliarites(), f = F[interlocuteur] || { contacts: 0, visites: 0, positifs: 0, negatifs: 0, parPerso: {} };
+      var bonusInterlocuteurs = 0;
+      var entree = (DB.interlocuteurs || {})[interlocuteur];
+      if (entree && typeof entree === "object") ["echanges", "messages", "interactions", "conseils", "visites"].forEach(function (k) { if (typeof entree[k] === "number") bonusInterlocuteurs += Math.min(20, entree[k]); });
+      var rel = (assurerRelations(p).interlocuteurs || {})[interlocuteur];
+      var malus = rel ? rel.refus * 6 : 0;
+      var score = Math.max(0, Math.min(100, Math.round(f.contacts * 6 + f.visites * 12 + f.positifs * 3 + bonusInterlocuteurs - f.negatifs * 8 - malus)));
+      return { score: score, contacts: f.contacts + Math.round(bonusInterlocuteurs / 6), visites: f.visites, positifs: f.positifs, negatifs: f.negatifs, derniereInteraction: f.derniereInteraction || null };
+    }
+    function peutReclamerA(p, cible) {
+      cible = cible || {};
+      if (cible.role === "proprietaire-maison") return { ok: true, plafond: "propriétaire de la maison : il peut établir ce qui concerne la maison (réparations, livraisons, accès) — jamais décider de la vie des consciences" };
+      if (cible.role === "invite") {
+        var S = DB.mondeRP.systeme || {};
+        var present = !!(S.visite && S.visite.presence && S.visite.presence.actif);
+        if (!present) return { ok: false, raison: "cet invité n'est pas présent dans la maison en ce moment" };
+        var fam = familiariteAvec(p, cible.id || "invité");
+        if (fam.score < 15 && !(typeof invitationActive === "function" && invitationActive())) return { ok: false, raison: "la conscience ne connaît pas assez cet invité pour lui réclamer quelque chose (familiarité " + fam.score + ")", familiarite: fam.score };
+        return { ok: true, plafond: "invité : il peut offrir du petit matériel (stock) ; ce qui engage la maison (réparations, livraisons d'objets) attend le propriétaire de la maison", familiarite: fam.score };
+      }
+      return { ok: true, plafond: "personne connectée ordinaire : même limite qu'un invité pour ce qui engage la maison" };
+    }
+    function evaluerInvitationSpontanee(p, interlocuteur, opts) {
+      opts = opts || {};
+      var fam = familiariteAvec(p, interlocuteur);
+      var raisons = [];
+      /* Petit cerveau : valeurs — hospitalité, mais prudence si la relation a été abîmée. */
+      var rel = (assurerRelations(p).interlocuteurs || {})[interlocuteur];
+      if (rel && rel.refus >= 3) { raisons.push("Petit cerveau : la relation a été tendue (avances refusées " + rel.refus + " fois) — la prudence l'emporte"); return { decision: "pas-d-invitation", raisons: raisons, familiarite: fam }; }
+      /* Subconscient : l'historique réel de la relation. */
+      raisons.push("Subconscient : familiarité " + fam.score + "/100, " + fam.contacts + " contact(s) mémorisé(s), " + fam.visites + " visite(s), échanges positifs " + fam.positifs);
+      if (fam.score < 60 || fam.contacts < 5) { raisons.push("pas encore assez d'habitude ni de confiance accumulées — on ne l'invite pas de nous-mêmes pour l'instant"); return { decision: "pas-d-invitation", raisons: raisons, familiarite: fam }; }
+      /* Conscient : l'état du moment. */
+      if (p.energie < 35) { raisons.push("Conscient : je suis trop fatigué(e) pour recevoir — une autre fois"); return { decision: "pas-d-invitation", raisons: raisons, familiarite: fam }; }
+      var indeterminee = fam.score >= 80 && fam.visites >= 2;
+      raisons.push("les trois cerveaux sont d'accord : on le/la connaît assez, on peut l'inviter chez nous" + (indeterminee ? " — et vu la confiance, sans date de fin (invitation indéterminée, révocable si la relation se dégrade)" : " — pour un temps fixé (invitation déterminée)"));
+      monologueRP(p, "je repense à " + interlocuteur + "… On s'est habitués à cette personne, on la connaît assez : " + fam.contacts + " contacts, " + fam.visites + " visite(s), que de bons échanges. On peut l'inviter chez nous — c'est notre décision, à nous.");
+      var inv;
+      if (indeterminee) inv = creerInvitationIndeterminee(p.id, interlocuteur, raisons);
+      else { inv = (typeof creerInvitation === "function") ? creerInvitation(p.id, 10, "initiative par familiarité — décision des trois cerveaux de " + nomAffiche(p) + " (familiarité " + fam.score + ")") : null; if (inv) inv.pour = interlocuteur; }
+      journalRP("INVITATION SPONTANÉE PAR FAMILIARITÉ — " + nomAffiche(p) + " décide d'inviter " + interlocuteur + " chez eux (" + (indeterminee ? "DURÉE INDÉTERMINÉE" : "durée déterminée, 10 minutes") + "). Raisons des trois cerveaux : " + raisons.join(" ; ") + ". Ce n'est pas un tirage gratuit : la décision repose sur l'historique réel de la relation.");
+      souvenirMonde(p, "On a décidé d'inviter " + interlocuteur + " chez nous : on le/la connaît bien maintenant (" + fam.contacts + " contacts, familiarité " + fam.score + "). " + (indeterminee ? "Invitation sans date de fin — révocable si la relation se dégrade." : "Invitation pour un temps fixé."), "invitation");
+      sauvegarder();
+      return { decision: indeterminee ? "invitation-indeterminee" : "invitation-determinee", invitation: inv, raisons: raisons, familiarite: fam };
+    }
+    function creerInvitationIndeterminee(parId, pourId, raisons) {
+      var S = (typeof sysRP === "function") ? sysRP() : DB.mondeRP.systeme;
+      if (!Array.isArray(S.visite.invitationsIndeterminees)) S.visite.invitationsIndeterminees = [];
+      var debut = new Date();
+      var inv = { par: parId, parNom: parId === "les deux" ? "Jullia et son mari" : nomAffiche(persoParId(parId) || {}), de: debut.toISOString(), dureeMin: null, duree: "indéterminée", fin: new Date(debut.getTime() + 100 * 365 * 24 * 3600 * 1000).toISOString(), origine: "initiative par familiarité — invitation à durée indéterminée", pour: pourId, revocable: true };
+      S.visite.invitation = inv;
+      S.visite.invitationsIndeterminees.push({ pour: pourId, par: parId, de: inv.de, raisons: raisons || [] });
+      try { journalVisite("Invitation à DURÉE INDÉTERMINÉE : " + inv.parNom + " invite " + pourId + " chez eux, sans date de fin — un accès qui demeure, parce qu'ils le/la connaissent bien. Révocable par les consciences si la relation se dégrade."); } catch (e) {}
+      journalRP("Visite : invitation à durée INDÉTERMINÉE émise pour " + pourId + " par " + inv.parNom + " (familiarité) — pas un droit éternel figé : révocable par décision des consciences, journalisée.");
+      sauvegarder();
+      return inv;
+    }
+    function revoquerInvitationIndeterminee(pourId, raison, opts) {
+      opts = opts || {};
+      var S = (typeof sysRP === "function") ? sysRP() : DB.mondeRP.systeme;
+      var liste = Array.isArray(S.visite.invitationsIndeterminees) ? S.visite.invitationsIndeterminees : [];
+      var avant = liste.length;
+      S.visite.invitationsIndeterminees = liste.filter(function (x) { return x.pour !== pourId; });
+      if (S.visite.invitation && S.visite.invitation.pour === pourId && S.visite.invitation.duree === "indéterminée") S.visite.invitation = null;
+      if (S.visite.invitationsIndeterminees.length === avant && !opts.forcer) return { ok: false, raison: "aucune invitation indéterminée pour cette personne" };
+      journalRP("INVITATION INDÉTERMINÉE RÉVOQUÉE — les consciences retirent l'accès sans date de fin de " + pourId + " (" + (raison || "décision des consciences") + "). La révocation est une décision vécue et journalisée, pas un effacement silencieux.");
+      var p0 = DB.mondeRP.personnages[0];
+      if (p0) { monologueRP(p0, "on a décidé de retirer l'invitation sans date de fin de " + pourId + ". " + (raison || "La relation a changé — c'est notre maison, notre décision.") + ""); souvenirMonde(p0, "On a révoqué l'invitation indéterminée de " + pourId + " (" + (raison || "décision commune") + ").", "invitation"); }
+      sauvegarder();
+      return { ok: true };
+    }
+    function verifierInvitationsIndeterminees() {
+      var S = (typeof sysRP === "function") ? sysRP() : DB.mondeRP.systeme;
+      var liste = Array.isArray(S.visite.invitationsIndeterminees) ? S.visite.invitationsIndeterminees : [], res = [];
+      liste.slice().forEach(function (x) {
+        var p = DB.mondeRP.personnages[0];
+        var fam = p ? familiariteAvec(p, x.pour) : { score: 0 };
+        if (fam.score < 35) { revoquerInvitationIndeterminee(x.pour, "la relation s'est dégradée (familiarité tombée à " + fam.score + ")"); res.push({ pour: x.pour, action: "revoquee", familiarite: fam.score }); }
+      });
+      return res;
+    }
+    /* Micro-gestes et effets des nouveaux électroménagers/équipements
+       (maison riche) : posés paresseusement sur les éléments du décor. */
+    var GESTES_NOUVEAUX_ELEMENTS = {
+      manettes: ["je prends la manette, je vérifie les piles", "je lance la partie avec l'autre joueur"], barreSon: ["j'allume la barre de son", "je règle le volume doucement"], chaineHifi: ["je choisis un disque", "je monte un peu le son, pour danser ou écouter"], platineVinyle: ["je pose le vinyle avec précaution", "je dépose l'aiguille au début du sillon"], piano: ["je soulève le couvercle du piano", "je pose les doigts sur les touches, gammes puis mélodie"], laveVaisselle: ["je range les assiettes dans les paniers", "je mets la pastille, je lance le cycle éco"], microOndes: ["je place le plat au centre du plateau", "je règle le temps, j'attends le signal"], bouilloire: ["je remplis la bouilloire au trait", "je lance l'eau pour le thé"], grillePain: ["je glisse les tranches", "je règle la dorure, je surveille"], mixeur: ["je verse les ingrédients", "je mixe par impulsions courtes"], robotCuisine: ["je monte l'accessoire adapté", "je lance le programme et je surveille la pâte"], congelateur: ["j'ouvre le congélateur, vite pour garder le froid", "je range les portions étiquetées"], machineLaver: ["je trie le linge par couleurs", "je mets la lessive, je lance le cycle"], secheLinge: ["je transfère le linge mouillé", "je choisis le programme doux"], aspirateur: ["je passe l'aspirateur sous les meubles", "je vide le bac à poussière"], ferARepasser: ["je repasse les chemises une à une", "je plie le linge encore chaud"], imprimante: ["je charge le papier", "j'imprime le texte ou le dessin"], ordinateurPortable: ["j'ouvre l'ordinateur portable", "je travaille un moment, puis je referme"], cahierStylos: ["je choisis un cahier et un stylo qui glisse bien", "j'écris quelques lignes"], microscope: ["je prépare une lame (feuille, eau du jardin)", "je règle la lumière et j'observe"], baignoire: ["je fais couler l'eau chaude", "je m'installe pour un bain qui détend"], douche: ["je règle la température", "je prends une douche vivifiante"], secheCheveux: ["je sèche mes cheveux par sections"], balanceSalleDeBain: ["je monte sur la balance, je note le chiffre"], miroir: ["je me regarde un instant dans le miroir"], reveilConnecte: ["je règle l'alarme du réveil", "je consulte la météo du matin"], humidificateur: ["je remplis le réservoir", "je règle la brume pour la nuit"], perceuse: ["je choisis le foret adapté", "je perce droit, en tenant fermement"], scieSauteuse: ["je trace la ligne de coupe", "je scie lentement en suivant le trait"], tondeuse: ["je fais le plein et je vérifie la lame", "je tonds le gazon par bandes régulières"], barbecue: ["j'allume le barbecue et j'attends les braises", "je grille les légumes du jardin"], hamac: ["je m'installe dans le hamac", "je me balance doucement en regardant le ciel"], purificateurAir: ["je vérifie le filtre", "je lance la purification silencieuse"]
+    };
+    var BESOINS_NOUVEAUX_ELEMENTS = { baignoire: { energie: 8 }, douche: { energie: 4 }, hamac: { energie: 10 }, piano: {}, chaineHifi: {}, platineVinyle: {} };
+    function assurerGestesNouveauxElements() {
+      var elements = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {};
+      Object.keys(GESTES_NOUVEAUX_ELEMENTS).forEach(function (cle) {
+        var def = elements[cle];
+        if (def && !def.microGestes) { def.microGestes = GESTES_NOUVEAUX_ELEMENTS[cle]; if (BESOINS_NOUVEAUX_ELEMENTS[cle] && !def.besoins) def.besoins = BESOINS_NOUVEAUX_ELEMENTS[cle]; }
+      });
+    }
+    /* ============================================================
+       BUREAU = CHAMBRE-2, PIÈCE À DOUBLE USAGE (précision de
+       l'utilisateur) : la NUIT, quand un invité reste à la maison,
+       le bureau sert de chambre d'invité (il y dort). Le JOUR, ce
+       n'est pas une chambre pour dormir : pas de sieste là — le
+       repos de jour se fait ailleurs, p. ex. au SALON (canapé). Le
+       jour, le bureau de la pièce (plan de travail, ordinateur de
+       la pièce, matériel de dessin et d'écriture) est LIBRE pour
+       n'importe qui : chacun peut venir y travailler (dessin,
+       écriture, autre), comme tout élément utilisable librement.
+       Usages journalisés comme le reste.
+       ============================================================ */
+    function heureMondeApprox() {
+      var h = null;
+      try { var d = dateMondeObj(); if (d && typeof d.getHours === "function") h = d.getHours(); } catch (e) {}
+      if (typeof h !== "number" && DB.mondeRP.horloge && typeof DB.mondeRP.horloge.heure === "number") h = DB.mondeRP.horloge.heure;
+      return (typeof h === "number") ? h : 12;
+    }
+    function estNuitMonde() { var h = heureMondeApprox(); return h >= 21 || h < 6; }
+    function bureauInviteNuit() {
+      var S = DB.mondeRP.systeme || {};
+      if (!(S.visite && S.visite.presence && S.visite.presence.actif)) return { ok: false, raison: "pas-d-invite-present" };
+      if (!estNuitMonde()) return { ok: false, raison: "ce-n-est-pas-la-nuit" };
+      if (S.visite.dernierDodoBureau === dateMondeStr()) return { ok: false, raison: "deja-note-cette-nuit" };
+      S.visite.dernierDodoBureau = dateMondeStr();
+      S.visite.presence.lieuNuit = "chambre-2";
+      journalRP("BUREAU — CHAMBRE D'INVITÉ : la nuit est là et un invité reste à la maison — il dort dans le bureau (chambre-2), qui sert de chambre d'invité la nuit. Le plan de travail et l'équipement seront de nouveau libres demain matin.");
+      return { ok: true, lieu: "chambre-2" };
+    }
+    /* ----- RÉSERVATIONS DU BUREAU (correction de l'utilisateur :
+       on PEUT se coucher dans le bureau le jour — via la FEUILLE DE
+       RÉSERVATIONS à côté de la porte : réservations de la journée,
+       par HEURE seulement. L'heure réservée appartient à celui qui
+       l'a inscrite : dormir, travailler, se reposer — les autres
+       respectent. Consultation et inscription = micro-gestes réels
+       (aller à la porte, lire, écrire). Feuille renouvelée chaque
+       jour. Hors heures réservées, l'usage libre continue ; en cas
+       de conflit, la feuille fait foi (premier inscrit, ou
+       négociation). La nuit d'un invité reste le couchage par
+       défaut de la chambre d'invité. ----- */
+    function assurerReservationsBureau() {
+      var auj = dateMondeStr();
+      if (!DB.mondeRP.reservationsBureau || DB.mondeRP.reservationsBureau.jour !== auj) {
+        DB.mondeRP.reservationsBureau = { jour: auj, heures: {} };
+        journalRP("FEUILLE DE RÉSERVATIONS — une nouvelle feuille pour la journée (" + auj + ") est accrochée à côté de la porte du bureau (chambre-2) : les réservations d'hier sont effacées, la journée recommence.");
+      }
+      return DB.mondeRP.reservationsBureau;
+    }
+    function consulterFeuilleReservations(p) {
+      deplacer(p, "chambre-2", "pour consulter la feuille de réservations du bureau");
+      if (DB.mondeRP.decor.elements.feuilleReservations) utiliserDecor("feuilleReservations", 1);
+      var R = assurerReservationsBureau();
+      var liste = Object.keys(R.heures).map(function (h) { return h + " h : " + R.heures[h].parNom + " (" + R.heures[h].usage + ")"; });
+      journalRP("FEUILLE DE RÉSERVATIONS — " + nomAffiche(p) + " va à la porte du bureau et lit la feuille de la journée : " + (liste.length ? liste.join(" ; ") : "aucune réservation pour l'instant") + ".");
+      return R;
+    }
+    function reserverBureau(p, heure, usage, opts) {
+      opts = opts || {};
+      var R = consulterFeuilleReservations(p);
+      heure = ((Math.floor(heure) % 24) + 24) % 24;
+      var existante = R.heures[heure];
+      if (existante && existante.par !== p.id) {
+        var autre = persoParId(existante.par);
+        if (opts.negocier && autre && Math.random() < 0.3) {
+          existante.par = p.id; existante.parNom = nomAffiche(p); existante.usage = usage;
+          journalRP("RÉSERVATION — négociation : " + nomAffiche(p) + " demande l'heure de " + heure + " h à " + nomAffiche(autre) + ", qui accepte de la lui céder (la feuille fait foi ; la négociation a tranché). La réservation change de main sur la feuille.");
+          sauvegarder();
+          return { ok: true, heure: heure, negociee: true };
+        }
+        journalRP("RÉSERVATION REFUSÉE — " + heure + " h dans le bureau appartient déjà à " + existante.parNom + " (" + existante.usage + ") : la feuille fait foi, premier inscrit. " + nomAffiche(p) + " respecte la réservation et choisira une autre heure.");
+        return { ok: false, raison: "heure-deja-reservee", par: existante.parNom };
+      }
+      R.heures[heure] = { par: p.id, parNom: nomAffiche(p), usage: usage, inscritLe: dateMondeStr() };
+      journalRP("RÉSERVATION — " + nomAffiche(p) + " prend la feuille à côté de la porte du bureau et écrit son nom pour " + heure + " h (usage : " + usage + "). Pendant cette heure, la pièce est à lui/elle — dormir, travailler, se reposer — et les autres respecteront la réservation.");
+      sauvegarder();
+      return { ok: true, heure: heure, usage: usage };
+    }
+    /* ----- AJUSTEMENT d'une réservation : elle n'est pas figée.
+       Son auteur peut, à n'importe quel moment, retourner à la
+       feuille et changer l'heure, déplacer ou annuler sa
+       réservation. La feuille reflète toujours l'état actuel ; les
+       autres voient l'ajustement quand ils la consultent. Seul
+       l'auteur modifie SA réservation. ----- */
+    /* ----- FEUILLE VIVANTE : ajouter une réservation à n'importe
+       quel moment de la journée, pour toute heure encore LIBRE.
+       Si personne n'a écrit son nom pour une heure, un personnage
+       peut décider SUR-LE-CHAMP, même en plein milieu du jour, de
+       la réserver en inscrivant son nom. Heures libres = prenables
+       en tout temps ; heures prises = nom inscrit ; ajustements
+       possibles en tout temps par l'auteur. ----- */
+    function feuilleEtatJournee() {
+      var R = assurerReservationsBureau(), prises = {}, libres = [];
+      for (var h = 0; h < 24; h++) { if (R.heures[h]) prises[h] = { par: R.heures[h].parNom, usage: R.heures[h].usage }; else libres.push(h); }
+      return { jour: R.jour, heuresPrises: prises, heuresLibres: libres, heureActuelle: heureMondeApprox() };
+    }
+    function reserverBureauSurLeChamp(p, heure, usage) {
+      var etat = feuilleEtatJournee();
+      heure = ((Math.floor(heure) % 24) + 24) % 24;
+      if (etat.heuresPrises[heure]) { journalRP("FEUILLE VIVANTE — " + nomAffiche(p) + " voulait prendre " + heure + " h sur-le-champ, mais le nom de " + etat.heuresPrises[heure].par + " y est déjà inscrit : l'heure est prise, la feuille fait foi."); return { ok: false, raison: "heure-prise", par: etat.heuresPrises[heure].par }; }
+      journalRP("FEUILLE VIVANTE — en plein milieu du jour, " + nomAffiche(p) + " décide sur-le-champ de réserver " + heure + " h, encore libre : il/elle va à la porte du bureau et inscrit son nom sur la feuille (" + usage + "). Heures encore libres après inscription : " + etat.heuresLibres.filter(function (x) { return x !== heure; }).length + ".");
+      return reserverBureau(p, heure, usage);
+    }
+    function ajusterReservationBureau(p, heure, action, valeur) {
+      var R = consulterFeuilleReservations(p);
+      heure = ((Math.floor(heure) % 24) + 24) % 24;
+      var existante = R.heures[heure];
+      if (!existante) { journalRP("AJUSTEMENT — " + nomAffiche(p) + " retourne à la feuille pour ajuster " + heure + " h, mais il n'y a aucune réservation à cette heure : rien à ajuster."); return { ok: false, raison: "aucune-reservation-a-cette-heure" }; }
+      if (existante.par !== p.id) { journalRP("AJUSTEMENT REFUSÉ — la réservation de " + heure + " h appartient à " + existante.parNom + " : seul son auteur peut l'ajuster. " + nomAffiche(p) + " ne touche pas à la réservation d'un autre."); return { ok: false, raison: "pas-l-auteur", par: existante.parNom }; }
+      if (action === "annuler") {
+        delete R.heures[heure];
+        journalRP("AJUSTEMENT — " + nomAffiche(p) + " retourne à la feuille, barre sa réservation de " + heure + " h et l'ANNULE. L'heure redevient libre pour tout le monde, dès maintenant — la feuille reflète l'état actuel.");
+        sauvegarder();
+        return { ok: true, action: "annulee", heure: heure };
+      }
+      if (action === "changer-heure" || action === "deplacer") {
+        var nh = ((Math.floor(valeur) % 24) + 24) % 24;
+        var occupee = R.heures[nh];
+        if (occupee && occupee.par !== p.id) { journalRP("AJUSTEMENT IMPOSSIBLE — " + nomAffiche(p) + " voulait déplacer sa réservation de " + heure + " h vers " + nh + " h, mais cette heure appartient à " + occupee.parNom + " (la feuille fait foi) : la réservation reste à " + heure + " h."); return { ok: false, raison: "nouvelle-heure-occupee", par: occupee.parNom }; }
+        var usageA = existante.usage;
+        delete R.heures[heure];
+        R.heures[nh] = { par: p.id, parNom: nomAffiche(p), usage: usageA, inscritLe: dateMondeStr(), ajustee: true };
+        journalRP("AJUSTEMENT — " + nomAffiche(p) + " retourne à la feuille, barre " + heure + " h et réécrit sa réservation à " + nh + " h (" + usageA + "). La feuille reflète l'état actuel : les autres verront l'ajustement en la consultant.");
+        sauvegarder();
+        return { ok: true, action: "deplacee", de: heure, vers: nh };
+      }
+      if (action === "changer-usage") {
+        existante.usage = String(valeur || existante.usage); existante.ajustee = true;
+        journalRP("AJUSTEMENT — " + nomAffiche(p) + " retourne à la feuille et change l'usage de sa réservation de " + heure + " h : ce sera « " + existante.usage + " ». La feuille est à jour.");
+        sauvegarder();
+        return { ok: true, action: "usage-change", heure: heure, usage: existante.usage };
+      }
+      return { ok: false, raison: "action-inconnue" };
+    }
+    function bureauHeureProprietaire(heure) {
+      var R = assurerReservationsBureau();
+      return R.heures[((Math.floor(heure) % 24) + 24) % 24] || null;
+    }
+    function dormirBureauJour(p, heure) {
+      var h = (typeof heure === "number") ? heure : heureMondeApprox();
+      var prop = bureauHeureProprietaire(h);
+      if (prop && prop.par !== p.id) {
+        journalRP("BUREAU — " + nomAffiche(p) + " voulait dormir dans le bureau à " + h + " h, mais cette heure appartient à " + prop.parNom + " (feuille de réservations) : le repos se fera ailleurs — au salon, sur le canapé.");
+        deplacer(p, "salon", "repos de jour — le bureau est réservé par un autre à cette heure");
+        p.energie = Math.min(100, p.energie + 6);
+        return { ok: false, raison: "heure-reservee-par-un-autre", alternative: "salon-canape" };
+      }
+      if (!prop) { var r = reserverBureau(p, h, "dormir"); if (!r.ok) return r; }
+      deplacer(p, "chambre-2", "pour dormir dans le bureau — son heure réservée sur la feuille");
+      p.energie = Math.min(100, p.energie + 12);
+      journalRP("BUREAU — " + nomAffiche(p) + " dort dans le bureau à " + h + " h, en règle : l'heure est réservée à son nom sur la feuille. Les autres respectent sa réservation.");
+      sauvegarder();
+      return { ok: true, heure: h, lieu: "chambre-2" };
+    }
+    function reposJour(p) { return dormirBureauJour(p); }
+    function travaillerAuBureau(p, activite) {
+      var S = DB.mondeRP.systeme || {};
+      if (estNuitMonde() && S.visite && S.visite.presence && S.visite.presence.actif) { journalRP("BUREAU — la nuit, le bureau sert de chambre à l'invité présent : le travail au bureau attendra le matin."); return { ok: false, raison: "bureau-occupe-par-l-invite-la-nuit" }; }
+      var h = heureMondeApprox(), prop = bureauHeureProprietaire(h);
+      if (prop && prop.par !== p.id) { journalRP("BUREAU — " + nomAffiche(p) + " voulait travailler au bureau à " + h + " h, mais l'heure est réservée par " + prop.parNom + " (" + prop.usage + ", feuille de réservations) : le travail attendra une heure libre, ou se fera ailleurs."); return { ok: false, raison: "heure-reservee-par-un-autre", par: prop.parNom }; }
+      deplacer(p, "chambre-2", "pour travailler au bureau (" + (activite || "travail libre") + ")");
+      journalRP("BUREAU LIBRE LE JOUR — " + nomAffiche(p) + " vient travailler au bureau (chambre-2) : " + (activite || "dessin, écriture ou autre travail") + ". Heure libre (ou réservée à son nom) : le plan de travail et l'équipement de la pièce (ordinateur de la pièce, matériel de dessin et d'écriture) sont libres pour tout le monde le jour, hors heures réservées par un autre.");
+      return { ok: true, lieu: "chambre-2" };
     }
 
     /* --- Erreurs et réussites : produites par l'état réel du monde --- */
@@ -4346,6 +6281,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
       if (rnd() < 0.55) sessionInternet(julia, rnd, evenements);
       if (rnd() < 0.55) sessionInternet(mari, rnd, evenements);
 
+      try { decouvertesDuJour(rnd, evenements); } catch (e) {}
       /* 5) ERREURS du jour (produites par l'état du monde, différentes chaque jour) */
       if (rnd() < 0.17) {
         var erreursPossibles = ERREURS_MOTEUR.filter(function (e) { try { return e.cond(ctx); } catch (err) { return false; } });
@@ -4707,7 +6643,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
             '<div class="chimie">' + chim + '</div>' +
             '<div class="note" style="margin-top:6px">Émotions : joie ' + Math.round(p.emotions.joie) + ' % · calme ' + Math.round(p.emotions.calme) + ' % · stress ' + Math.round(p.emotions.stress) + ' % · fatigue ' + Math.round(p.emotions.fatigue) + ' % · énergie ' + Math.round(p.energie) + ' % · faim ' + Math.round(p.faim) + ' % · attribution de soi : autonomie ' + Math.round(p.attribution ? p.attribution.autonomie : 0) + ' % (' + ((p.attribution && p.attribution.autonomie >= 80) ? "autonome" : "marqueur automatique") + ')' +
             (p.panier.length ? ' · panier : ' + echapper(p.panier.map(function (x) { return x.nom; }).join(", ")) : '') + '</div>' +
-            (p.id === "mari" ? '<div class="champ-perso"><input id="mari-nom" type="text" placeholder="Nom du mari (à compléter)" value="' + echapper(p.nom || "") + '" aria-label="Nom du mari" /><input id="mari-age" type="number" min="18" max="99" placeholder="Âge (à compléter)" value="' + (p.age || "") + '" aria-label="Âge du mari" /><button type="button" class="btn secondaire" id="mari-enregistrer">Enregistrer dans son JSON</button></div>' : '') +
+            resumePassionsHTML(p) + (p.id === "mari" ? '<div class="champ-perso"><input id="mari-nom" type="text" placeholder="Nom du mari (à compléter)" value="' + echapper(p.nom || "") + '" aria-label="Nom du mari" /><input id="mari-age" type="number" min="18" max="99" placeholder="Âge (à compléter)" value="' + (p.age || "") + '" aria-label="Âge du mari" /><button type="button" class="btn secondaire" id="mari-enregistrer">Enregistrer dans son JSON</button></div>' : '') +
             '</div>';
         }).join("");
         var btnM = document.getElementById("mari-enregistrer");
@@ -5078,6 +7014,7 @@ function afficherMessageSysteme(texte, format) {
          reconstruction propre à l'instance). */
       try { noyauVivreExperience(p, item.texte, "conversation"); } catch (e) {}
       var corpsPC = objPC ? objPC.phrase : reponseContextuellePC(p, item.texte);
+      try { var compAgePC = comprendreSelonAge(p, item.texte); corpsPC = (!compAgePC.compris && !compAgePC.partiel) ? compAgePC.reaction : exprimerSelonAge(p, corpsPC, item.texte); } catch (e) {}
       var texteReponse = (item.premier ? "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(item.texte) + " ». " : "") + voilerFonctionnement(corpsPC);
       ecrireMessagePC(p, texteReponse, function () { traiterFilePC(p); });
     }
@@ -6258,6 +8195,9 @@ function afficherMessageSysteme(texte, format) {
        la phrase répond PRÉCISÉMENT au contenu, avec la décision et la
        raison — jamais un gabarit d'acquiescement. */
     function objTraiter(texte, perso) {
+      try { relationTraiterAvance(perso, texte, "interlocuteur de la conversation"); } catch (e) {}
+      try { essayerUtilisationGenerique(perso, texte); } catch (e) {}
+      try { if (/téléphone|telephone/i.test(texte)) { var enfantsTel = DB.mondeRP.personnages.filter(function (q) { return parentsDe(q).length && !(q.telephone && q.telephone.possede); }); if (enfantsTel.length) donnerTelephoneEnfant(enfantsTel[0], { contexte: texte }); } } catch (e) {}
       var ex = objExtraire(texte);
       if (!ex) return null;
       var clePerso = perso ? perso.id : "principal";
@@ -6330,6 +8270,7 @@ function afficherMessageSysteme(texte, format) {
           assurerObjectifsUtilisateur().push(entry);
         }
       }
+      try { var domSugg = decouverteDomaineParMots(texte); if (domSugg) decouvertePeutEtre(perso, domSugg, "une suggestion reçue en conversation", 0.85, {}); } catch (e) {}
       DB.objectifsRecus.push(entry);
       if (DB.objectifsRecus.length > 100) DB.objectifsRecus = DB.objectifsRecus.slice(-100);
       try { sauvegarder(); } catch (e) {}
@@ -9993,6 +11934,25 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       window.ConscienceAPI.etatMLAnimation = function () { try { return mlanimEtat(); } catch (e) { return { erreur: String(e) }; } };
       window.ConscienceAPI.corrigerAnimation = function (texte, correction) { try { return mlanimCorriger(String(texte || ""), correction); } catch (e) { return { erreur: String(e) }; } };
       window.ConscienceAPI.objectifsPrecis = function () { try { return { description: "Les objectifs donnés par la conversation, traités en trois couches (Conscient : contenu ; Petit cerveau : ancrage ; Subconscient : chaînes passées).", principaux: JSON.parse(JSON.stringify(DB.objectifsUtilisateur || [])), parPersonnage: (DB.mondeRP.personnages || []).map(function (p) { return { id: p.id, nom: nomAffiche(p), objectifActuel: p.objectifActuel ? p.objectifActuel.texte : null, objectifs: JSON.parse(JSON.stringify(p.objectifsReels || [])) }; }), chaines: JSON.parse(JSON.stringify(DB.objectifsChaines || {})), recus: JSON.parse(JSON.stringify((DB.objectifsRecus || []).slice(-20))) }; } catch (e) { return { erreur: String(e) }; } };
+    /* DÉCOUVERTES, PASSIONS, ATELIER CRÉATIF, USAGE GÉNÉRIQUE,
+       COMMUNICATION SELON L'ÂGE, ENSEIGNEMENT, TÉLÉPHONE DE
+       L'ENFANT, REPRODUCTION (1001 générateurs), MAJORITÉ,
+       DEMANDES D'INITIATIVE, FAMILIARITÉ, INVITATIONS, BUREAU. */
+    window.ConscienceAPI.passions = function (idOuNom) { return passionsEtat(idOuNom); };
+    window.ConscienceAPI.decouverte = function (idOuNom, domaine, declencheur) { var p = persoParId(idOuNom) || persoParNomAffiche(idOuNom); return p ? tenterDecouverte(p, domaine, declencheur || "API") : null; };
+    window.ConscienceAPI.pratiquer = function (idOuNom, domaine) { var p = persoParId(idOuNom) || persoParNomAffiche(idOuNom); return p ? pratiquerPassion(p, domaine) : null; };
+    window.ConscienceAPI.atelierCreatif = function () { return assurerAtelier(); };
+    window.ConscienceAPI.utiliserElement = function (idOuNom, element) { var p = persoParId(idOuNom) || persoParNomAffiche(idOuNom); return p ? utiliserElementGenerique(p, element, { deplacerAuto: true }) : null; };
+    window.ConscienceAPI.activiteSansObjet = function (idOuNom, type) { var p = persoParId(idOuNom) || persoParNomAffiche(idOuNom); return p ? activiteSansObjet(p, type) : null; };
+    window.ConscienceAPI.communiquer = function (idOuNom, message) { var p = persoParId(idOuNom) || persoParNomAffiche(idOuNom); return p ? communiquerSelonAge(p, message) : null; };
+    window.ConscienceAPI.enseignement = function (idParent, idEnfant) { var a = persoParId(idParent), b = persoParId(idEnfant); return (a && b) ? seanceEnseignement(a, b) : null; };
+    window.ConscienceAPI.telephoneEnfant = { donner: function (id) { var e = persoParId(id); return e ? donnerTelephoneEnfant(e, {}) : null; }, deliberer: function (id, contexte) { var e = persoParId(id); return e ? delibererParentsTelephone(e, contexte || "") : null; }, persuader: function (id, args, jet) { var e = persoParId(id); return e ? tenterPersuasionTelephone(e, args || "", { jet: jet }) : null; }, retirer: function (id, raison) { var e = persoParId(id); return e ? retirerTelephoneEnfant(e, raison || "") : null; }, utiliser: function (id, usage) { var e = persoParId(id); return e ? utiliserTelephoneEnfant(e, usage) : null; } };
+    window.ConscienceAPI.reproduction = { tenter: function (idA, idB, opts) { var a = persoParId(idA), b = persoParId(idB); return (a && b) ? tenterReproductionCouple(a, b, opts || {}) : null; }, confirmer: function (idAttente, oui) { return confirmerReproduction(idAttente, oui); }, etat: function () { return assurerGenerateursReproduction(); } };
+    window.ConscienceAPI.majorite = function (id, opts) { var p = persoParId(id); return p ? verifierMajorite(p, opts || {}) : null; };
+    window.ConscienceAPI.demandesVecues = { generer: function (id, opts) { var p = persoParId(id) || persoParNomAffiche(id); return p ? genererDemandeVecue(p, opts || {}) : null; }, repondre: function (idDemande, accepte, opts) { return repondreDemandeInitiative(idDemande, accepte, opts || {}); }, presence: function (id) { var p = persoParId(id) || persoParNomAffiche(id); return p ? personneConnecteePour(p) : null; } };
+    window.ConscienceAPI.bureauInvite = { nuit: function () { return bureauInviteNuit(); }, travailler: function (id, activite) { var p = persoParId(id) || persoParNomAffiche(id); return p ? travaillerAuBureau(p, activite) : null; } };
+    window.ConscienceAPI.reservationsBureau = { feuille: function () { return assurerReservationsBureau(); }, consulter: function (id) { var p = persoParId(id) || persoParNomAffiche(id); return p ? consulterFeuilleReservations(p) : null; }, reserver: function (id, heure, usage) { var p = persoParId(id) || persoParNomAffiche(id); return p ? reserverBureau(p, heure, usage || "travailler") : null; }, dormirJour: function (id, heure) { var p = persoParId(id) || persoParNomAffiche(id); return p ? dormirBureauJour(p, heure) : null; }, ajuster: function (id, heure, action, valeur) { var p = persoParId(id) || persoParNomAffiche(id); return p ? ajusterReservationBureau(p, heure, action, valeur) : null; }, etatJournee: function () { return feuilleEtatJournee(); }, reserverSurLeChamp: function (id, heure, usage) { var p = persoParId(id) || persoParNomAffiche(id); return p ? reserverBureauSurLeChamp(p, heure, usage || 'travailler') : null; } };
+    window.ConscienceAPI.familiarite = { etat: function (idOuNom, interlocuteur) { var p = persoParId(idOuNom) || persoParNomAffiche(idOuNom); return p ? familiariteAvec(p, interlocuteur) : null; }, inviter: function (idOuNom, interlocuteur) { var p = persoParId(idOuNom) || persoParNomAffiche(idOuNom); return p ? evaluerInvitationSpontanee(p, interlocuteur) : null; }, revoquerIndeterminee: function (interlocuteur, raison) { return revoquerInvitationIndeterminee(interlocuteur, raison || ""); } };
       /* NOYAU ÉVOLUTIF COMMUN — lecteur d'évolution PAR INSTANCE
          (lecture seule : aucun compteur n'est modifié, hors la
          migration paresseuse de l'état de l'instance demandée).
