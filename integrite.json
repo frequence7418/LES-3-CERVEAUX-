@@ -1,30 +1,30 @@
 {
-  "depot": "LES-3-CERVEAUX-",
-  "chaine": "Trois passes séquentielles distinctes : (1) SHA-256 des données, (2) SHA-512 du résultat de la passe 1, (3) un deuxième SHA-512 appliqué au résultat de la passe 2. Chaque passe prend la valeur hexadécimale de la passe précédente.",
-  "fichiers": {
-    "index.html": {
-      "sha256": "ca93f1abd6a490836fdd8d039a03fe521de4af03ff744d4dd6686a1a432b08ad",
-      "sha512": "f7cba436a589768c3332417cf1785e401fa7cac48ba66375034dd6c2e2ab2d79903b3768e5c6e15a2aaa186e017fa0fe3c32ca23812bb9da9c65a2320e6a318c",
-      "deuxieme_sha512": "347c45fd9aa2b111741313a033cceeeb29e6edd7ee182ee10ec9f9f68c48462cc1405962770e523c8ece7a8cb7993606353c3af79e87ead94cf801f208c86b0b",
-      "taille_octets": 882371
-    },
-    "jullia/conscience.json": {
-      "sha256": "9e35b522998681b83bd7673af466ea7d0213146e9147b210f62861080a7dbc8f",
-      "sha512": "d812173c188fe2403ad31961cfaedab83092af7d35fea80bbc2b7044c3da51017bdb00799ed7b78c37fd264662be1db7e15a70515d53b8d00a392c18e1f4721e",
-      "deuxieme_sha512": "447b6fdffc9cc338d10e7bcb641ecc52787fd1c0a5a05c6d9154e4210d728768ecd48f9a495430ddd6fc763bffcdfa04fc032fec1740c923259e1c0aa26dc064",
-      "taille_octets": 9925
-    },
-    "mari/conscience.json": {
-      "sha256": "4e05a936ebc319d0c96a5646c6e6b17bff1bb8daa8ae9b70ad20ba5eec624b82",
-      "sha512": "af8aab0a0d4ef2fc351bc352b934f57a38733049c8b3849a79d858f79fc634c636c86c8554b28ee8c7b47472f5cce0cf24ef0d03514b8e5d19bc279392919b1d",
-      "deuxieme_sha512": "a8d03c6e3fdbdc84c7ff3adc6f5cd329c0256878aa980f694e726afc611f94ec1eab7b3be7d7509f3b3335857da3bd35eaa84c57f6c48e0e2a76c0c1cf080fa4",
-      "taille_octets": 9991
-    },
-    "chunks/manifeste-chunks.json": {
-      "sha256": "4c991c27eea783795b7fbbeee4580095c716299bd5efe6afdedfab649861c647",
-      "sha512": "caff4d9a3516147d15972bcb8edb09325d9283f58652938081313eb481218f655856e2994b3dec7ab721ed878f7182ee583cfb6e65638eb0856cb9feddf946a3",
-      "deuxieme_sha512": "473dc22d9cd53a271c65b8310605308c9e2bfed332bc5719e4f6a62d457149352fd24095b368e2daafd071be75ff8442c3940d2c62ecfd1c9b477be4a6ba2f87",
-      "taille_octets": 1416
+    "depot": "LES-3-CERVEAUX-",
+    "chaine": "Trois passes séquentielles distinctes : (1) SHA-256 des données, (2) SHA-512 du résultat de la passe 1, (3) un deuxième SHA-512 appliqué au résultat de la passe 2. Chaque passe prend la valeur hexadécimale de la passe précédente.",
+    "fichiers": {
+        "index.html": {
+            "sha256": "3965113f947cd17215d11e4c74e70152b44c4ef08688c953c52b64cdf95789f4",
+            "sha512": "f3fb900962a566b2465290063e052ef0a62898d877421d9d806946e33345cc418bab6b7ec5e1913f2021d3ebd1df7254ce72e664ac3608f402e6caa443a9d51e",
+            "deuxieme_sha512": "1714dfb2a9e0676dee1aefbd0342bf21e2cfea226fb0892b50fabc215899d64210e94c51312c7303719c79eb329a6882468cb1d194c907138b6e68f209d44eae",
+            "taille_octets": 1061707
+        },
+        "jullia/conscience.json": {
+            "sha256": "9e35b522998681b83bd7673af466ea7d0213146e9147b210f62861080a7dbc8f",
+            "sha512": "d812173c188fe2403ad31961cfaedab83092af7d35fea80bbc2b7044c3da51017bdb00799ed7b78c37fd264662be1db7e15a70515d53b8d00a392c18e1f4721e",
+            "deuxieme_sha512": "447b6fdffc9cc338d10e7bcb641ecc52787fd1c0a5a05c6d9154e4210d728768ecd48f9a495430ddd6fc763bffcdfa04fc032fec1740c923259e1c0aa26dc064",
+            "taille_octets": 9925
+        },
+        "mari/conscience.json": {
+            "sha256": "4e05a936ebc319d0c96a5646c6e6b17bff1bb8daa8ae9b70ad20ba5eec624b82",
+            "sha512": "af8aab0a0d4ef2fc351bc352b934f57a38733049c8b3849a79d858f79fc634c636c86c8554b28ee8c7b47472f5cce0cf24ef0d03514b8e5d19bc279392919b1d",
+            "deuxieme_sha512": "a8d03c6e3fdbdc84c7ff3adc6f5cd329c0256878aa980f694e726afc611f94ec1eab7b3be7d7509f3b3335857da3bd35eaa84c57f6c48e0e2a76c0c1cf080fa4",
+            "taille_octets": 9991
+        },
+        "chunks/manifeste-chunks.json": {
+            "sha256": "4c991c27eea783795b7fbbeee4580095c716299bd5efe6afdedfab649861c647",
+            "sha512": "caff4d9a3516147d15972bcb8edb09325d9283f58652938081313eb481218f655856e2994b3dec7ab721ed878f7182ee583cfb6e65638eb0856cb9feddf946a3",
+            "deuxieme_sha512": "473dc22d9cd53a271c65b8310605308c9e2bfed332bc5719e4f6a62d457149352fd24095b368e2daafd071be75ff8442c3940d2c62ecfd1c9b477be4a6ba2f87",
+            "taille_octets": 1416
+        }
     }
-  }
 }
