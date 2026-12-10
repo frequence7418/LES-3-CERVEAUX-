@@ -717,7 +717,7 @@
     function calculerEmpreintes(texte) {
       if (typeof crypto === "undefined" || !crypto.subtle || !crypto.subtle.digest) return Promise.resolve(null);
       return shaHex("SHA-256", texte).then(function (h256) {
-        return shaHex("SHA-512", texte).then(function (h512) {
+        return shaHex("SHA-512", h256).then(function (h512) {
           return shaHex("SHA-512", h512).then(function (dbl) {
             return { sha256: h256, sha512: h512, doubleSha512: dbl };
           });

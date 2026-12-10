@@ -7,7 +7,7 @@ Règle : à chaque ajout d'éléments au dépôt, ces certificats sont actualis�
 Règle de taille (demande de Jimmy) : chaque fichier certificat est rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo). Quand il est plein, les éléments suivants vont dans un nouveau fichier numéroté entre parenthèses — par exemple « Certificat-couche-1 (2).txt » — et ainsi de suite : une architecture ordonnée, numérotée.
 Périmètre : LES-3-CERVEAUX-, conscience-artificielle, CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-. Les dépôts Jimmy-Vautour-viau et Jimmy-Vautour-Viau-2 sont EXCLUS, à la demande expresse de Jimmy.
 Généré le 02/12/2026 21:55:03 (heure de l'Est).
-Sections LES-3-CERVEAUX-/index.html, styles.css, conscience.js, moteur-3d.js, nouvelle-instance.js, conscience-quartier.js, log.txt et integrite.json régénérées le 10/12/2026 13:54:33 (heure de l'Est) — SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées (02/12/2026).
+Sections LES-3-CERVEAUX-/index.html, styles.css, conscience.js, moteur-3d.js, nouvelle-instance.js, conscience-quartier.js, log.txt et integrite.json régénérées le 10/12/2026 14:15:28 (heure de l'Est) — SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées (02/12/2026).
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : README.md (1 blocs) =====
 BLOC 001 — fichier complet
@@ -378,8 +378,8 @@ BLOC 045 — fonction « shaHex » (lignes 712–716)
   SHA-256 : 99124a8b17c8d3aeb19f6ab2fdec5bebbd6f15aafff09daa5fd65cef514bbbf5
   MÉLANGE AVEC B : 56b6aea10b294d863e33b991969e4e54689a23ec26f23229f1f97eef17e7f32b
 BLOC 046 — fonction « calculerEmpreintes » (lignes 717–726)
-  SHA-256 : eba2f83db0919196cee70bc5b40be40caea48ffe12e93792d757dca245f22dee
-  MÉLANGE AVEC B : 24061c17ac700fbe414bd8e6df79f1b37b51b9b8cbeb98117978fea2035e6530
+  SHA-256 : 7a99d715c55784d288003bf1c7e7503b52eae90e888cf1f2d9a3a8a238e23547
+  MÉLANGE AVEC B : b53d333fd9b61afa07ace8d2ac954584871fdf48518e5e71778c8aa27e4e7d99
 BLOC 047 — fonction « tronquerHash » (lignes 727–727)
   SHA-256 : 0ba7261d8b4b9d92ae3536e3906af0ed831cd5b678565eb8fdf1c6c239eb2206
   MÉLANGE AVEC B : c403c23797aa03ba2199e5c0fb18e55256e9e3f0a154f13b53dee4c27f476ad8
@@ -3193,8 +3193,8 @@ BLOC 001 — clé « depot » et « chaine » (lignes 1–3)
   SHA-256 : bd99254a02da65e013bf3e0f623ef67be8d13c30f7504fd3b871a45e9c490b7a
   MÉLANGE AVEC B : 723dc1601e3bfbc89c13ed2c094ce3c43d240a762e52e050165e865edae543a4
 BLOC 002 — clé « fichiers » (lignes 4–60)
-  SHA-256 : 78c6cd04118d801563dea66ca9cd5e181f2b86cdc54aa19e9d2622bbf9451f26
-  MÉLANGE AVEC B : b762292e0d6c1e3dec72754fc2bf4ba7cadeb08b1c480e1d330900bbbfe957f8
+  SHA-256 : 410cbba7547a3f8679295412a8083f365967426abb3c9ffde5fc463ead1b07ce
+  MÉLANGE AVEC B : 8ea85f8d489ba1aef6858731c37a2a898c92742c623e307e4bd3643eebb74f10
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : log.txt (1 blocs) =====
 BLOC 001 — fichier complet
