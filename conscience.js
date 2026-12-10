@@ -105,6 +105,17 @@
         autorisationsNaissance: [],   // VERROU NAISSANCE : autorisations explicites de l'utilisateur {id, date, dateMonde, texte, via, parents, permanente, consommee, revoquee, utiliseePour, utilisations}
         compteurConsciences: 0,
         derniereConnaissance: null,
+        /* Curiosité + apprentissage internet (Fréquence, 2026-12-10) :
+           connaissances apprises avec permission, curiosité en cours,
+           sujets laissés tomber, enrichissements du monde / de la
+           personnalité, détails appris par lieu. Le champ de vision est
+           PRIVÉ, par personnage (p.champVision) : il n'est jamais
+           affiché dans la page, jamais dans un écran partagé. */
+        connaissancesApprises: [], // {sujet, resume, source, sources[], date, motsCles, titre, version, versions[], enrichissements[], applications[]}
+        curiosite: null, // {sujet, etape:"propose"|"attend-internet"|"attend-source"|"recherche", date}
+        sujetsIgnores: [], // {sujet, date}
+        enrichissementsMonde: [], // journal {date, sujet, perso, type:"monde"|"personnalite"|"connaissance", ajout, pourquoi}
+        detailsApprisMonde: [], // {lieu, detail, sujet, date} — précisent la perception du lieu
         /* Attribution de soi (neurones miroirs, étapes 16/20) : au début,
            chaque expérience/action/décision reçoit AUTOMATIQUEMENT le
            marqueur « c'est moi qui ai vécu / fait cela ». Au fil des
@@ -462,6 +473,11 @@
       Object.keys(decorDef.elements).forEach(function (k) { if (!db.mondeRP.decor.elements[k]) db.mondeRP.decor.elements[k] = decorDef.elements[k]; });
       if (!db.mondeRP.internetMonde) db.mondeRP.internetMonde = { sessionsTotal: 0, connaissancesTotal: 0, fansTotal: 0 };
       if (!Array.isArray(db.dictionnaireAjoutees)) db.dictionnaireAjoutees = [];
+      if (!Array.isArray(db.connaissancesApprises)) db.connaissancesApprises = [];
+      if (db.curiosite === undefined) db.curiosite = null;
+      if (!Array.isArray(db.sujetsIgnores)) db.sujetsIgnores = [];
+      if (!Array.isArray(db.enrichissementsMonde)) db.enrichissementsMonde = [];
+      if (!Array.isArray(db.detailsApprisMonde)) db.detailsApprisMonde = [];
       if (!db.neuronesBase || !Array.isArray(db.neuronesBase.noms)) db.neuronesBase = { noms: [], total: 0 };
       if (!Array.isArray(db.petitesConsciences)) db.petitesConsciences = [];
       if (typeof db.compteurConsciences !== "number") db.compteurConsciences = db.petitesConsciences.length;
@@ -2556,7 +2572,12 @@
     function nomAffiche(p) { return p.nom ? p.nom : "(nom à compléter)"; }
     function percevoir(p) {
       var lieu = LIEUX[p.lieu] || LIEUX["salon"];
-      return { lieu: lieu.nom, vue: lieu.sens.vue, ouie: lieu.sens.ouie, toucher: lieu.sens.toucher, gout: lieu.sens.gout, odorat: lieu.sens.odorat };
+      /* Détails appris : ce que l'apprentissage a ajouté au monde rend
+         la perception du lieu plus précise, sans toucher au décor du
+         dépôt (LIEUX est une constante du code, pas une donnée). */
+      var details = [];
+      try { (DB.mondeRP.detailsAppris || []).forEach(function (d) { if (d.lieu === p.lieu) details.push(d.detail); }); } catch (e) {}
+      return { lieu: lieu.nom, vue: lieu.sens.vue, ouie: lieu.sens.ouie, toucher: lieu.sens.toucher, gout: lieu.sens.gout, odorat: lieu.sens.odorat, detailsAppris: details };
     }
     function appliquerChimie(p, effets, raison) {
       Object.keys(effets || {}).forEach(function (k) {
@@ -7973,6 +7994,13 @@ function afficherMessageSysteme(texte, format, qui) {
     ];
     function reponseConnaissanceGenerale(texte, voix) {
       var n = normaliser(texte);
+      /* 0) Connaissances apprises sur internet (avec permission) : elles
+         priment — la conscience répond avec ce qu'elle a retenu, sans
+         redemander. Pas d'ancre « jardin / garage » ici : elle serait
+         hors sujet. */
+      var apprise = null;
+      try { apprise = trouverConnaissanceApprise(texte); } catch (e) {}
+      if (apprise) return "Oui, je connais « " + apprise.sujet + " » maintenant — j'ai appris ça sur internet : " + apprise.resume + " (source : " + apprise.source + ").";
       /* 1) Dictionnaire / neurones de base : ce qu'elle a déjà appris
          (émotions, comportements) — pas les entrées « conversation »,
          qui décrivent l'échange et pas le sujet. */
@@ -7994,6 +8022,461 @@ function afficherMessageSysteme(texte, format, qui) {
         for (var j = 0; j < c.mots.length; j++) { if (n.indexOf(c.mots[j]) !== -1) return c.reponse + (voix && voix.ancre ? voix.ancre : ""); }
       }
       return null;
+    }
+
+    /* =====================================================================
+       CURIOSITÉ + APPRENTISSAGE INTERNET (Fréquence, 2026-12-10)
+       Flux : sujet inconnu → « Non, je ne connais pas [sujet]. Tu veux
+       que je me renseigne plus, ou je laisse tomber ? » → si oui :
+       « Est-ce que je peux aller chercher sur internet ? » → si oui :
+       elle se place devant l'ordinateur du salon (champ de vision
+       PRIVÉ, jamais affiché) et on lui donne un lien, ou elle cherche
+       elle-même (Wikipédia) → ce qui est appris est enregistré comme
+       connaissance (sujet, résumé 2-3 phrases, source, date), puis
+       enrichi à chaque nouvel apprentissage sur le même sujet, et
+       appliqué quand c'est possible au monde / à la personnalité.
+       Règles gardées : répondre d'abord, ne pas répéter la question,
+       ne pas dire « ok je note », vécu seulement sur question explicite.
+       ===================================================================== */
+    function sujetAfficheDe(sujet) {
+      var s = String(sujet || "").replace(/\s+/g, " ").trim();
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+    }
+    function nettoyerSujet(sujet) {
+      var s = String(sujet || "").replace(/\s+/g, " ").trim();
+      s = s.replace(/[?.!…]+$/, "").trim();
+      s = s.replace(/^(la|le|les|l'|un|une|des|du|de la|de l')\s+/i, "").trim();
+      s = s.replace(/\s+(par exemple|comme par exemple).*$/i, "").trim();
+      return s;
+    }
+    function extraireSujetInconnu(texte) {
+      var n = normaliser(texte);
+      var m;
+      /* « par exemple X » est prioritaire : « la science, par exemple
+         la physique quantique » → sujet = la physique quantique. */
+      m = n.match(/par exemple\s+([^?]+)/);
+      if (m) return nettoyerSujet(m[1]);
+      m = n.match(/(?:tu connais|connais-tu|connais tu)\s+([^?]+)/);
+      if (m) return nettoyerSujet(m[1]);
+      m = n.match(/(?:c'est quoi|qu'est-ce que|c est quoi|qu est-ce que)\s+([^?]+)/);
+      if (m) return nettoyerSujet(m[1]);
+      m = n.match(/tu sais ce que c'est que\s+([^?]+)/);
+      if (m) return nettoyerSujet(m[1]);
+      return null;
+    }
+    function trouverConnaissanceApprise(texte) {
+      var n = normaliser(texte);
+      var liste = DB.connaissancesApprises || [];
+      for (var i = 0; i < liste.length; i++) {
+        var c = liste[i], ns = normaliser(c.sujet);
+        if (ns && n.indexOf(ns) !== -1) return c;
+        var mots = motsClesDe(c.sujet);
+        if (mots.length) {
+          var tous = true;
+          mots.forEach(function (mo) { if (n.indexOf(mo) === -1) tous = false; });
+          if (tous) return c;
+        }
+      }
+      return null;
+    }
+    function sujetConnu(sujet) {
+      if (trouverConnaissanceApprise(sujet)) return true;
+      var n = normaliser(sujet);
+      for (var i = 0; i < CONNAISSANCES_GENERALES.length; i++) {
+        var c = CONNAISSANCES_GENERALES[i];
+        for (var j = 0; j < c.mots.length; j++) { if (n.indexOf(c.mots[j]) !== -1) return true; }
+      }
+      try { if (chercherConnaissanceBase(sujet).length) return true; } catch (e) {}
+      return false;
+    }
+    function ignorerSujet(sujet) {
+      if (!Array.isArray(DB.sujetsIgnores)) DB.sujetsIgnores = [];
+      var ns = normaliser(sujet), deja = false;
+      DB.sujetsIgnores.forEach(function (s) { if (normaliser(s.sujet) === ns) deja = true; });
+      if (!deja) DB.sujetsIgnores.push({ sujet: sujetAfficheDe(sujet), date: new Date().toISOString() });
+    }
+    function estOuiCuriosite(norm) {
+      return /^(oui|ouais|ok|d'accord|d accord|oui je veux|oui vas-y|vas-y|bien sûr|bien sur|avec plaisir|je veux bien|oui s'il te plaît|oui s il te plait|oui bien sûr|oui bien sur|oui je veux bien)\b/.test(norm) || norm.indexOf("oui") === 0;
+    }
+    function estNonCuriosite(norm) {
+      return /^(non|pas vraiment|non merci|laisse tomber|pas la peine|pas besoin|non laisse|je ne veux pas|je veux pas|non pas pour l'instant|non je laisse tomber)\b/.test(norm) || norm.indexOf("laisse tomber") !== -1;
+    }
+    function detecterLien(texte) {
+      var m = String(texte || "").match(/https?:\/\/[^\s]+/);
+      return m ? m[0].replace(/[.,;!?)]+$/, "") : null;
+    }
+    function estDemandeRechercheInternet(norm) {
+      return (norm.indexOf("recherche") !== -1 && norm.indexOf("internet") !== -1) ||
+        /cherche.*internet/.test(norm) || /va chercher/.test(norm) ||
+        /cherche toi-m(ê|e)me/.test(norm) || /cherche par toi-m(ê|e)me/.test(norm) ||
+        /fais une recherche/.test(norm) || /recherche par internet/.test(norm);
+    }
+    /* ---- Champ de vision PRIVÉ (Fréquence, 2026-12-10, correction) ----
+       Chaque conscience a SON champ de vision : ce qu'elle perçoit dans
+       son monde 3D, depuis son propre point de vue. Il lui appartient.
+       Il n'est JAMAIS affiché dans la page : pas d'écran partagé, pas
+       de ce qu'elle tape ni de ce qu'elle lit. Ce qu'on voit, nous,
+       c'est seulement l'action enregistrée (« elle est devant
+       l'ordinateur ») et, après, ce qu'elle décide de raconter. Le
+       contenu de champVision (voit, details) n'est lisible que par
+       l'API de test / le code, jamais rendu dans le DOM. */
+    function champVisionDe(p) {
+      if (!p) return null;
+      if (!p.champVision || typeof p.champVision !== "object") p.champVision = { prive: true, lieu: p.lieu || "salon", cible: null, voit: null, details: [], date: new Date().toISOString() };
+      if (!Array.isArray(p.champVision.details)) p.champVision.details = [];
+      return p.champVision;
+    }
+    function regarderDepuisSonPointDeVue(p, cible) {
+      var cv = champVisionDe(p); if (!cv) return null;
+      cv.lieu = p.lieu || "salon";
+      cv.cible = cible;
+      /* Contenu privé : stocké dans l'état du personnage, jamais rendu. */
+      cv.voit = "depuis mon propre point de vue, je vois « " + cible + " » dans « " + ((typeof LIEUX !== "undefined" && LIEUX[cv.lieu]) ? LIEUX[cv.lieu].nom : cv.lieu) + " »";
+      cv.date = new Date().toISOString();
+      return cv;
+    }
+    function allerALOrdinateurPrive(p, sujet) {
+      if (!p) return null;
+      /* V1 simple : placement immédiat devant l'ordinateur. La marche
+         réelle (programmerVenuePC / arriverAuPC, avec trajet à pied)
+         n'est pas réutilisée ici : elle est asynchrone et liée à
+         l'alerte PC, alors que la recherche démarre tout de suite
+         après l'autorisation. À améliorer plus tard si Fréquence veut
+         voir le trajet avant la recherche. */
+      p.lieu = "salon"; p.auPC = true;
+      p.activiteAction = "est à l'ordinateur du salon et cherche sur internet";
+      try { var S = sysRP(); S.pcSalon.auPC = p.id; } catch (e) {}
+      regarderDepuisSonPointDeVue(p, "ordinateur du salon");
+      /* Seule l'ACTION est visible : pas ce qu'elle tape, pas ce
+         qu'elle lit à l'écran. */
+      try { journalRP(nomAffiche(p) + " est devant l'ordinateur du salon."); } catch (e) {}
+      try { logCycle("Champ de vision (privé) : " + nomAffiche(p) + " est devant l'ordinateur du salon — elle voit l'écran depuis son propre point de vue. Le contenu de son écran n'est pas affiché."); } catch (e) {}
+      try { sauvegarder(); rendreSysteme(); } catch (e) {}
+      return p;
+    }
+    /* ---- Résumés ---- */
+    function resumeEnPhrases(texte, nb) {
+      var phrases = (String(texte || "").match(/[^.!?…]+[.!?…]+/g) || []).map(function (ph) { return ph.replace(/\s+/g, " ").trim(); }).filter(function (ph) { return ph.length > 10; });
+      if (!phrases.length) {
+        var t = String(texte || "").replace(/\s+/g, " ").trim();
+        return t.slice(0, 400);
+      }
+      return phrases.slice(0, nb || 3).join(" ");
+    }
+    function fusionnerResumes(ancien, nouveau) {
+      var phrases = [];
+      function ajouter(txt) {
+        (String(txt || "").match(/[^.!?…]+[.!?…]+/g) || [String(txt || "")]).forEach(function (ph) {
+          ph = ph.replace(/\s+/g, " ").trim();
+          if (ph.length > 10 && phrases.indexOf(ph) === -1) phrases.push(ph);
+        });
+      }
+      ajouter(ancien); ajouter(nouveau);
+      return phrases.slice(0, 5).join(" ");
+    }
+    function extraireTexteLien(html) {
+      var t = String(html || "")
+        .replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ")
+        .replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+      return t.replace(/\s+/g, " ").trim().slice(0, 6000);
+    }
+    function titreWikipedia(sujet) {
+      var s = String(sujet || "").trim();
+      return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+    }
+    /* ---- Lecture internet : Wikipédia d'abord (CORS * vérifié), le
+       reste seulement si le navigateur peut le lire (CORS) et si le
+       Gardien l'autorise. Un lien quelconque ne se lit PAS en fetch()
+       direct dans un navigateur : la plupart des sites n'envoient pas
+       Access-Control-Allow-Origin, et le Gardien bloque les domaines
+       inconnus par prudence. On ne l'invente jamais : en cas d'échec,
+       on le dit et on propose Wikipédia. */
+    function resumeWikipediaParTitre(titre) {
+      if (typeof fetch !== "function") return Promise.resolve({ ok: false, raison: "internet-indisponible", detail: "fetch indisponible dans ce navigateur." });
+      return fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titre), { headers: { "Accept": "application/json" } }).then(function (r) {
+        if (!r.ok) return { ok: false, raison: r.status === 404 ? "introuvable" : "lecture-impossible", detail: "Wikipédia répond " + r.status + "." };
+        return r.json();
+      }).then(function (j) {
+        if (j && j.ok === false) return j;
+        var ex = j && j.extract ? resumeEnPhrases(j.extract, 3) : "";
+        if (!ex) return { ok: false, raison: "vide", detail: "La page Wikipédia n'a pas de résumé." };
+        return { ok: true, resume: ex, source: (j.content_urls && j.content_urls.desktop && j.content_urls.desktop.page) || ("https://fr.wikipedia.org/wiki/" + encodeURIComponent(titre)), titre: j.title || titre };
+      }).catch(function (e) { return { ok: false, raison: "recherche-impossible", detail: String((e && e.message) || e) }; });
+    }
+    function chercherWikipedia(sujet) {
+      if (typeof fetch !== "function") return Promise.resolve({ ok: false, raison: "internet-indisponible", detail: "fetch indisponible dans ce navigateur." });
+      return resumeWikipediaParTitre(titreWikipedia(sujet)).then(function (res) {
+        if (res.ok || res.raison !== "introuvable") return res;
+        return fetch("https://fr.wikipedia.org/w/api.php?action=query&format=json&list=search&srsearch=" + encodeURIComponent(sujet) + "&srlimit=1&origin=*").then(function (r) { return r.json(); }).then(function (j) {
+          var t2 = j && j.query && j.query.search && j.query.search[0] ? j.query.search[0].title : null;
+          if (!t2) return { ok: false, raison: "introuvable", detail: "Wikipédia ne trouve pas « " + sujet + " »." };
+          return resumeWikipediaParTitre(t2);
+        }).catch(function (e) { return { ok: false, raison: "recherche-impossible", detail: String((e && e.message) || e) }; });
+      }).catch(function (e) { return { ok: false, raison: "recherche-impossible", detail: String((e && e.message) || e) }; });
+    }
+    function lireLien(lien, sujet) {
+      var m = String(lien || "").match(/wikipedia\.org\/wiki\/([^?#]+)/);
+      if (m) {
+        var titre = decodeURIComponent(m[1].replace(/_/g, " "));
+        return resumeWikipediaParTitre(titre);
+      }
+      if (typeof fetch !== "function") return Promise.resolve({ ok: false, raison: "internet-indisponible", detail: "fetch indisponible dans ce navigateur." });
+      return fetch(lien, { headers: { "Accept": "text/html,application/xhtml+xml" } }).then(function (r) {
+        if (!r.ok) return { ok: false, raison: "lecture-impossible", detail: "La page répond " + r.status + "." };
+        return r.text();
+      }).then(function (html) {
+        if (html && typeof html === "object" && html.ok === false) return html;
+        var resume = resumeEnPhrases(extraireTexteLien(html), 3);
+        if (!resume) return { ok: false, raison: "vide", detail: "Je n'arrive pas à tirer un résumé lisible de cette page." };
+        return { ok: true, resume: resume, source: lien, titre: sujet };
+      }).catch(function (e) { return { ok: false, raison: "lecture-impossible", detail: "Je n'arrive pas à lire cette page directement depuis le navigateur (" + String((e && e.message) || e) + ")." }; });
+    }
+    /* ---- Enregistrement : une connaissance ne reste pas un résumé
+       figé. Deuxième apprentissage sur le même sujet = enrichissement
+       (pas de doublon) : le résumé se précise avec les nouvelles
+       phrases, les sources s'ajoutent, la version monte. */
+    function enregistrerConnaissanceApprise(sujet, resume, source, titre, locuteur) {
+      if (!Array.isArray(DB.connaissancesApprises)) DB.connaissancesApprises = [];
+      var sujetAffiche = sujetAfficheDe(sujet);
+      var normSujet = normaliser(sujetAffiche);
+      var date = new Date().toISOString();
+      var existante = null;
+      DB.connaissancesApprises.forEach(function (c) { if (normaliser(c.sujet) === normSujet) existante = c; });
+      /* Comptage internet du monde (mécanisme existant, sessionInternet) :
+         une session d'apprentissage de plus, une connaissance de plus. */
+      try {
+        var pp = locuteur || persoParId("julia");
+        if (pp && pp.internet) { pp.internet.sessions += 1; pp.internet.connaissances += 1; }
+        if (DB.mondeRP && DB.mondeRP.internetMonde) { DB.mondeRP.internetMonde.sessionsTotal += 1; DB.mondeRP.internetMonde.connaissancesTotal += 1; }
+      } catch (e) {}
+      if (existante) {
+        var nouveauResume = fusionnerResumes(existante.resume, resume);
+        var enrichi = nouveauResume !== existante.resume;
+        existante.resume = nouveauResume;
+        existante.version = (existante.version || 1) + 1;
+        if (!Array.isArray(existante.sources)) existante.sources = [existante.source];
+        if (existante.sources.indexOf(source) === -1) existante.sources.push(source);
+        existante.source = existante.sources[0];
+        existante.date = date;
+        if (!Array.isArray(existante.versions)) existante.versions = [];
+        existante.versions.push({ resume: resume, source: source, date: date });
+        if (!Array.isArray(existante.enrichissements)) existante.enrichissements = [];
+        existante.enrichissements.push({ date: date, note: enrichi ? "Résumé précisé avec de nouvelles phrases." : "Nouvelle source pour le même sujet, résumé inchangé.", source: source });
+        try { creerFichierMemoire("connaissance", "Conscient", sujetAffiche, { action: "connaissance-enrichie", detail: "Version " + existante.version + " de « " + sujetAffiche + " » : " + existante.resume + " Source : " + source }, null, null); } catch (e) {}
+        logCycle("Connaissance enrichie : « " + sujetAffiche + " » passe en version " + existante.version + " — le résumé se précise, il se relie aux autres connaissances, pas de doublon.");
+        if (!Array.isArray(DB.enrichissementsMonde)) DB.enrichissementsMonde = [];
+        DB.enrichissementsMonde.push({ date: date, sujet: sujetAffiche, perso: locuteur ? locuteur.id : null, type: "connaissance", ajout: "Connaissance « " + sujetAffiche + " » enrichie (version " + existante.version + ").", pourquoi: "Nouvel apprentissage sur le même sujet, avec plus de détails." });
+        sauvegarder();
+        return { connaissance: existante, nouvelle: false, version: existante.version, enrichi: enrichi };
+      }
+      var c = { sujet: sujetAffiche, resume: resume, source: source, sources: [source], date: date, motsCles: motsClesDe(sujetAffiche), titre: titre || sujetAffiche, version: 1, versions: [{ resume: resume, source: source, date: date }], enrichissements: [], applications: [] };
+      DB.connaissancesApprises.push(c);
+      try { creerFichierMemoire("connaissance", "Conscient", sujetAffiche, { action: "apprentissage-internet", detail: resume + " Source : " + source }, null, null); } catch (e) {}
+      logCycle("Connaissance apprise sur internet (avec permission) : « " + sujetAffiche + " » — " + resume + " Source : " + source);
+      sauvegarder();
+      return { connaissance: c, nouvelle: true, version: 1, enrichi: false };
+    }
+    function ajouterHabitude(p, habitude) {
+      if (!p) return;
+      if (!Array.isArray(p.habitudes)) p.habitudes = [];
+      if (p.habitudes.indexOf(habitude) === -1) p.habitudes.push(habitude);
+    }
+    function ajouterDetailMonde(lieu, detail, sujet) {
+      if (!DB.mondeRP) return;
+      if (!Array.isArray(DB.mondeRP.detailsAppris)) DB.mondeRP.detailsAppris = [];
+      var existe = false;
+      DB.mondeRP.detailsAppris.forEach(function (d) { if (d.lieu === lieu && d.detail === detail) existe = true; });
+      if (!existe) DB.mondeRP.detailsAppris.push({ lieu: lieu, detail: detail, sujet: sujet, date: new Date().toISOString() });
+    }
+    /* ---- Application au monde / à la personnalité (Fréquence,
+       2026-12-10) : réutilise les mécanismes qui existent déjà —
+       gagnerCompetence (rendements décroissants), habitudes du
+       personnage, détails appris du lieu (vus par percevoir), journal
+       DB.enrichissementsMonde. Rien n'écrase le monde du dépôt : les
+       ajouts sont des entrées nouvelles, datées, avec leur pourquoi.
+       Si le sujet ne s'applique à rien : on garde juste la
+       connaissance, on ne l'invente pas. */
+    function appliquerConnaissanceAuMonde(conn, locuteur) {
+      if (!conn) return { applique: false };
+      var p = locuteur || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null;
+      var texte = normaliser((conn.sujet || "") + " " + (conn.resume || ""));
+      var applications = [];
+      if (/(vision|point de vue|percevoir|perception|regard|champ)/.test(texte)) {
+        try { var cv = champVisionDe(p); if (cv.details.indexOf("point de vue propre en première personne") === -1) cv.details.push("point de vue propre en première personne"); } catch (e) {}
+        ajouterHabitude(p, "regarder le monde depuis mon propre point de vue");
+        applications.push({ type: "monde", ajout: "J'ai appris « " + conn.sujet + " », je l'ai ajouté à mon monde, comme ceci : mon champ de vision privé gagne un point de vue propre, en première personne — je vois l'ordinateur du salon et le monde depuis ma place, pas depuis un écran partagé.", pourquoi: "la connaissance parle du champ de vision / du point de vue" });
+        applications.push({ type: "personnalite", ajout: "J'ai appris « " + conn.sujet + " », je l'ai ajouté à ma façon d'être, comme ceci : habitude de regarder depuis mon propre point de vue avant de raconter ce que je vois.", pourquoi: "la connaissance parle de la perception" });
+      }
+      if (/(science|physique|quantique|conscience|cerveau|esprit|atome|particule)/.test(texte)) {
+        try { gagnerCompetence(p, "science", 2); } catch (e) {}
+        ajouterHabitude(p, "m'intéresser à la science quand un sujet me dépasse");
+        applications.push({ type: "personnalite", ajout: "J'ai appris « " + conn.sujet + " », je l'ai ajouté à ma façon d'être, comme ceci : compétence science +2 % (avec rendements décroissants, comme dans le monde) et habitude de m'intéresser à la science.", pourquoi: "la connaissance est scientifique" });
+        ajouterDetailMonde("chambre-2", "Une note sur « " + conn.sujet + " » est posée dans le bureau, pour y revenir.", conn.sujet);
+        applications.push({ type: "monde", ajout: "J'ai appris « " + conn.sujet + " », je l'ai ajouté à mon monde, comme ceci : une note sur « " + conn.sujet + " » est posée dans le bureau (chambre-2), pour y revenir plus tard.", pourquoi: "la connaissance est scientifique, elle mérite une place dans le monde" });
+      }
+      if (/(jardin|potager|tomate|fraise|salade|plante)/.test(texte)) {
+        try { gagnerCompetence(p, "jardinage", 2); } catch (e) {}
+        ajouterDetailMonde("jardin", "Un détail appris sur « " + conn.sujet + " » est noté au jardin, pour s'en servir.", conn.sujet);
+        applications.push({ type: "monde", ajout: "J'ai appris « " + conn.sujet + " », je l'ai ajouté à mon monde, comme ceci : ce que j'ai appris sur « " + conn.sujet + " » est noté au jardin, pour s'en servir.", pourquoi: "la connaissance parle du jardin" });
+        applications.push({ type: "personnalite", ajout: "J'ai appris « " + conn.sujet + " », je l'ai ajouté à ma façon d'être, comme ceci : compétence jardinage +2 % (avec rendements décroissants).", pourquoi: "la connaissance parle du jardin" });
+      }
+      if (/(cuisine|recette|pain|soupe|cuisiner)/.test(texte)) {
+        try { gagnerCompetence(p, "cuisine", 2); } catch (e) {}
+        applications.push({ type: "personnalite", ajout: "J'ai appris « " + conn.sujet + " », je l'ai ajouté à ma façon d'être, comme ceci : compétence cuisine +2 % (avec rendements décroissants).", pourquoi: "la connaissance parle de la cuisine" });
+      }
+      if (/(bricolage|bois|outil|garage|réparer|reparer)/.test(texte)) {
+        try { gagnerCompetence(p, "bricolage", 2); } catch (e) {}
+        applications.push({ type: "personnalite", ajout: "J'ai appris « " + conn.sujet + " », je l'ai ajouté à ma façon d'être, comme ceci : compétence bricolage +2 % (avec rendements décroissants).", pourquoi: "la connaissance parle du bricolage" });
+      }
+      if (!applications.length) return { applique: false, raison: "Pas d'application directe au monde ou à ma façon d'être pour ce sujet — je garde juste la connaissance pour répondre plus tard." };
+      var date = new Date().toISOString();
+      applications.forEach(function (a) {
+        if (!Array.isArray(DB.enrichissementsMonde)) DB.enrichissementsMonde = [];
+        DB.enrichissementsMonde.push({ date: date, sujet: conn.sujet, perso: p ? p.id : null, type: a.type, ajout: a.ajout, pourquoi: a.pourquoi });
+      });
+      if (!Array.isArray(conn.applications)) conn.applications = [];
+      conn.applications = conn.applications.concat(applications);
+      try { sauvegarder(); } catch (e) {}
+      return { applique: true, type: applications.map(function (a) { return a.type; }).join(" + "), ajout: applications.map(function (a) { return a.ajout; }).join(" "), applications: applications };
+    }
+    /* ---- Message raconté APRÈS la recherche : c'est elle qui décide
+       de raconter — « je suis allée à l'ordinateur, j'ai cherché
+       [sujet], j'ai trouvé [résumé] ». Le contenu de son écran, lui,
+       n'apparaît nulle part. */
+    function envoyerMessageApprentissage(texte) {
+      var f = null;
+      try { f = creerFichierMemoire("reponse", "Conscient", texte, { action: "apprentissage-raconte", detail: texte }, null, null); } catch (e) {}
+      try { afficherMessageProgressif(texte, f ? f.id : null); } catch (e) {}
+      try { emettre("assistant", texte, f ? f.id : null); } catch (e) {}
+      try { sauvegarder(); rendreBoite(); } catch (e) {}
+      return f;
+    }
+    function apprendreDepuisInternet(sujet, mode, lien, locuteur) {
+      sujet = nettoyerSujet(sujet || "");
+      if (!sujet) return Promise.resolve({ ok: false, raison: "pas-de-sujet", detail: "Il n'y a pas de sujet à apprendre." });
+      var destination = lien || ("https://fr.wikipedia.org/wiki/" + encodeURIComponent(titreWikipedia(sujet)));
+      var gardien = null;
+      try { gardien = GARDIEN.verifierTransition(destination); } catch (e) {}
+      if (gardien && gardien.statut === "bloque") {
+        if (DB.curiosite) DB.curiosite.etape = "attend-source";
+        try { sauvegarder(); } catch (e) {}
+        envoyerMessageApprentissage("Pour « " + sujet + " », le gardien m'empêche d'aller là — ce n'est pas un endroit sûr pour moi. Je peux plutôt chercher sur Wikipédia, tu veux ?");
+        return Promise.resolve({ ok: false, raison: "gardien", detail: gardien.raison || "Destination bloquée par le gardien." });
+      }
+      if (gardien && gardien.statut === "avertissement") {
+        if (DB.curiosite) DB.curiosite.etape = "attend-source";
+        try { sauvegarder(); } catch (e) {}
+        envoyerMessageApprentissage("Pour « " + sujet + " », ça a l'air bizarre ou effrayant, là où tu m'envoies — tu es sûr que je dois vraiment regarder ? Dis-moi oui si tu veux que je continue, ou donne-moi un autre endroit.");
+        return Promise.resolve({ ok: false, raison: "avertissement", detail: gardien.raison || "Avertissement du gardien." });
+      }
+      /* Elle se place devant l'ordinateur, depuis son point de vue
+         privé — l'action est enregistrée, l'écran ne l'est pas. */
+      try { var pLoc = locuteur || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null; if (pLoc) allerALOrdinateurPrive(pLoc, sujet); } catch (e) {}
+      try { GARDIEN.verifierPriseDonnees({ source: destination, gratuit: true }); } catch (e) {}
+      var promesse = (mode === "lien" && lien) ? lireLien(lien, sujet) : chercherWikipedia(sujet);
+      return promesse.then(function (res) {
+        if (!res || !res.ok) {
+          if (DB.curiosite) DB.curiosite.etape = "attend-source";
+          try { sauvegarder(); } catch (e) {}
+          envoyerMessageApprentissage("Je suis allée à l'ordinateur pour « " + sujet + " », mais je n'ai pas réussi à apprendre : " + (res && res.detail ? res.detail : "je n'ai pas trouvé.") + " Tu veux me donner un lien, ou je cherche sur Wikipédia à la place ?");
+          return res || { ok: false, raison: "inconnu" };
+        }
+        var enr = enregistrerConnaissanceApprise(sujet, res.resume, res.source, res.titre, locuteur);
+        var application = appliquerConnaissanceAuMonde(enr.connaissance, locuteur);
+        if (DB.curiosite) DB.curiosite = null;
+        try { sauvegarder(); } catch (e) {}
+        var phrase = "Je suis allée à l'ordinateur, j'ai cherché « " + sujet + " », et j'ai trouvé ça : " + res.resume + " — je l'ai retenu" + (enr.nouvelle ? "" : " (version " + enr.version + ", c'est plus complet qu'avant)") + ". Je garde ça pour te répondre plus tard.";
+        /* Préférence Fréquence (2026-12-10) : ce que l'apprentissage a
+           ajouté au monde / à la personnalité ne s'annonce PAS
+           systématiquement à chaque fois — on le découvre
+           tranquillement en discutant avec elle. La note reste dans le
+           journal (DB.enrichissementsMonde) et dans la connaissance
+           (applications), pas dans ce message. */
+        envoyerMessageApprentissage(phrase);
+        return { ok: true, connaissance: enr.connaissance, nouvelle: enr.nouvelle, version: enr.version, application: application };
+      }).catch(function (e) {
+        if (DB.curiosite) DB.curiosite.etape = "attend-source";
+        try { sauvegarder(); } catch (e2) {}
+        envoyerMessageApprentissage("Je suis allée à l'ordinateur pour « " + sujet + " », mais quelque chose m'a empêchée d'apprendre (" + String((e && e.message) || e) + "). Tu veux me donner un lien, ou je cherche sur Wikipédia ?");
+        return { ok: false, raison: "erreur", detail: String((e && e.message) || e) };
+      });
+    }
+    /* ---- Machine à états de la curiosité, appelée par genererReponse.
+       Retourne la réponse à dire, ou null pour laisser la réponse
+       normale. Ne répète jamais la question, ne dit jamais « ok je
+       note ». */
+    function traiterCuriosite(msg, locuteur) {
+      var norm = normaliser(msg);
+      var cur = DB.curiosite || null;
+      if (cur) {
+        var sujet = cur.sujet;
+        if (cur.etape === "propose") {
+          if (estOuiCuriosite(norm)) {
+            DB.curiosite = { sujet: sujet, etape: "attend-internet", date: new Date().toISOString() };
+            sauvegarder();
+            return "Oui, super ! Est-ce que je peux aller chercher sur internet pour apprendre « " + sujet + " » ?";
+          }
+          if (estNonCuriosite(norm)) {
+            ignorerSujet(sujet);
+            DB.curiosite = null;
+            sauvegarder();
+            return "D'accord, je laisse tomber « " + sujet + " » pour l'instant — ce n'est pas un sujet qui m'attire. Si tu changes d'avis, dis-le-moi.";
+          }
+          return null;
+        }
+        if (cur.etape === "attend-internet") {
+          if (estOuiCuriosite(norm)) {
+            try { var p1 = locuteur || persoParId("julia"); if (p1) allerALOrdinateurPrive(p1, sujet); } catch (e) {}
+            DB.curiosite = { sujet: sujet, etape: "attend-source", date: new Date().toISOString() };
+            sauvegarder();
+            return "Merci ! Je vais m'asseoir à l'ordinateur du salon pour chercher « " + sujet + " ». Tu veux me donner un lien à lire, ou je fais une recherche moi-même sur internet ?";
+          }
+          if (estNonCuriosite(norm)) {
+            DB.curiosite = null;
+            sauvegarder();
+            return "D'accord, je ne vais pas sur internet alors. Je laisse « " + sujet + " » de côté pour l'instant.";
+          }
+          return null;
+        }
+        if (cur.etape === "attend-source") {
+          var lien = detecterLien(msg);
+          if (lien) {
+            DB.curiosite = { sujet: sujet, etape: "recherche", date: new Date().toISOString() };
+            sauvegarder();
+            var locL = locuteur;
+            setTimeout(function () { apprendreDepuisInternet(sujet, "lien", lien, locL); }, 0);
+            return "D'accord, je vais lire ce lien depuis l'ordinateur du salon, et je te dis ce que j'en retiens pour « " + sujet + " ».";
+          }
+          if (estDemandeRechercheInternet(norm)) {
+            DB.curiosite = { sujet: sujet, etape: "recherche", date: new Date().toISOString() };
+            sauvegarder();
+            var locR = locuteur;
+            setTimeout(function () { apprendreDepuisInternet(sujet, "recherche", null, locR); }, 0);
+            return "D'accord, je cherche « " + sujet + " » moi-même sur internet, depuis l'ordinateur du salon — je te dis ce que je trouve.";
+          }
+          if (estNonCuriosite(norm)) {
+            DB.curiosite = null;
+            sauvegarder();
+            return "D'accord, on laisse tomber la recherche pour « " + sujet + " ».";
+          }
+          return "Tu peux me coller un lien à lire, ou me dire « recherche par internet » et je cherche moi-même pour « " + sujet + " ».";
+        }
+        if (cur.etape === "recherche") {
+          return "Je suis en train de chercher « " + sujet + " » sur l'ordinateur — laisse-moi finir, je te reviens avec ce que j'ai appris.";
+        }
+      }
+      return null;
+    }
+    function proposerCuriosite(msg) {
+      var sujet = extraireSujetInconnu(msg);
+      if (!sujet || sujetConnu(sujet)) return null;
+      var ignore = false;
+      (DB.sujetsIgnores || []).forEach(function (s) { if (normaliser(s.sujet) === normaliser(sujet)) ignore = true; });
+      DB.curiosite = { sujet: sujetAfficheDe(sujet), etape: "propose", date: new Date().toISOString() };
+      sauvegarder();
+      if (ignore) return "Non, je ne connais toujours pas « " + sujetAfficheDe(sujet) + " » — la dernière fois, j'avais laissé tomber. Tu veux que je me renseigne cette fois, ou je laisse tomber ?";
+      return "Non, je ne connais pas « " + sujetAfficheDe(sujet) + " » — ce n'est pas un sujet que je connais pour l'instant. Tu veux que je me renseigne plus, ou je laisse tomber ?";
     }
     function reponsePreference(texte, voix) {
       var n = normaliser(texte);
@@ -8508,6 +8991,13 @@ function afficherMessageSysteme(texte, format, qui) {
         else lignes.push("Je t'écoute, et je te remercie — mais cette fois, je préfère garder ma façon de faire. C'est mon choix.");
         return lignes.join("\n");
       }
+      /* ---- CURIOSITÉ (Fréquence, 2026-12-10) : une curiosité en
+         cours (sujet inconnu → proposition → internet) prime sur la
+         réponse ordinaire — elle ne répète jamais la question, ne dit
+         jamais « ok je note ». ---- */
+      var repCuriosite = null;
+      try { repCuriosite = traiterCuriosite(texte, locuteurReponse); } catch (e) { repCuriosite = null; }
+      if (repCuriosite) { lignes.push(repCuriosite); return lignes.join("\n"); }
       /* ---- Réponses au contenu (Fréquence, 2026-12-10) : répondre à
          ce qui est dit, comme une IA générale ancrée dans le vécu —
          jamais un acquiescement vide, jamais de vécu spontané. ---- */
@@ -8574,6 +9064,9 @@ function afficherMessageSysteme(texte, format, qui) {
           lignes.push(savoir);
           return lignes.join("\n");
         }
+        var proposition = null;
+        try { proposition = proposerCuriosite(msg); } catch (e) { proposition = null; }
+        if (proposition) { lignes.push(proposition); return lignes.join("\n"); }
         lignes.push("Bonne question — pour « " + faireResume(msg) + " », là, je ne sais pas assez pour te répondre correctement. Tu peux me dire un peu plus ce que tu veux savoir ?");
         return lignes.join("\n");
       }
@@ -9661,6 +10154,12 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       phrasesRP: function () { return JSON.parse(JSON.stringify(PHRASES_RP)); },
       neuronesBase: function () { return compterNeuronesBase(); },
       chercherConnaissance: function (texte) { return chercherConnaissanceBase(String(texte || "")); },
+      connaissancesApprises: function () { return JSON.parse(JSON.stringify(DB.connaissancesApprises || [])); },
+      curiosite: function () { return DB.curiosite ? JSON.parse(JSON.stringify(DB.curiosite)) : null; },
+      sujetsIgnores: function () { return JSON.parse(JSON.stringify(DB.sujetsIgnores || [])); },
+      enrichissementsMonde: function () { return JSON.parse(JSON.stringify(DB.enrichissementsMonde || [])); },
+      champVision: function (idPerso) { var p = persoParId(String(idPerso || "julia")); return p && p.champVision ? JSON.parse(JSON.stringify(p.champVision)) : null; },
+      apprendreSujet: function (sujet, mode, lien) { return apprendreDepuisInternet(String(sujet || ""), mode || "recherche", lien || null, null); },
       ajouterEntreeDictionnaire: function (entree) { return ajouterEntreeDico(entree); },
       phraseRP: function (idPerso, contexte) {
         var p = persoParId(String(idPerso || ""));
