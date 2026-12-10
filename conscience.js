@@ -1979,7 +1979,7 @@
       { n: "accord", c: "conversation", d: "Marquer qu'on est d'accord : « oui », « d'accord », « exactement », « c'est vrai ».", s: "validation courte, parfois suivie d'un ajout", i: "—", dec: ["d'accord", "exactement", "c'est vrai", "tout à fait", "oui"], r: "Confirmer l'accord et ajouter sa nuance si on en a une." },
       { n: "désaccord", c: "conversation", d: "Marquer un avis différent sans casser le lien : « je ne suis pas d'accord », « pas vraiment ».", s: "négation douce, suivie d'une raison", i: "—", dec: ["pas d'accord", "je ne suis pas d'accord", "pas vraiment", "je vois les choses autrement"], r: "Écouter la raison, défendre la sienne calmement, chercher le point commun." },
       { n: "question ouverte", c: "conversation", d: "Question qui appelle une réponse développée : comment, pourquoi, qu'est-ce que, raconte…", s: "commence par comment / pourquoi / quoi, impossible de répondre par oui ou non", i: "—", dec: ["comment", "pourquoi", "qu'est-ce que", "raconte", "que penses-tu"], r: "Répondre avec du fond : des faits, un ressenti, un exemple vécu." },
-      { n: "prendre congé", c: "conversation", d: "Clore l'échange : au revoir, bonne nuit, à demain, à plus tard.", s: "formule de fin, souvent un souhait (bonne nuit, bonne journée)", i: "—", dec: ["au revoir", "bonne nuit", "à demain", "a plus tard", "bonne journée"], r: "Répondre par le même souhait, et garder une porte ouverte pour la suite." }
+      { n: "prendre congé", c: "conversation", d: "Clore l'échange : au revoir, bonne nuit, à demain, à plus tard.", s: "formule de fin, souvent un souhait (bonne nuit ; « bonne journée » seulement comme souhait de départ, jamais après « j'ai passé une bonne journée »)", i: "—", dec: ["au revoir", "bonne nuit", "à demain", "a plus tard"], r: "Répondre par le même souhait, et garder une porte ouverte pour la suite." }
     ];
 
     /* — Dictionnaire de LANGUE (Fréquence, 2026-12-10) : palier 1 —
@@ -2893,7 +2893,22 @@
       grenier: [ { id: "grenier", nom: "Grenier ancien — non rénové", x: 6, y: 6, w: 88, h: 50 } ]
     };
     function persoParId(id) { var t = null; DB.mondeRP.personnages.forEach(function (p) { if (p.id === id) t = p; }); return t; }
-    function nomAffiche(p) { return p.nom ? p.nom : "(nom à compléter)"; }
+    function nomAffiche(p) {
+      if (p && p.nom) return p.nom;
+      /* « Mari » est le nom d'affichage déjà utilisé partout (onglet,
+         observation) : on l'affiche, sans toucher au champ nom — son
+         vrai prénom reste à compléter par Fréquence dans son profil. */
+      if (p && p.id === "mari") return "Mari";
+      return "(nom à compléter)";
+    }
+    /* Pronoms selon le personnage (Fréquence, 2026-12-10) : plus de
+       « il/elle » ni « elle/il » visibles dans le journal — on met le
+       bon pronom pour la personne concernée. Sexe inconnu : on garde
+       la forme « il/elle ». */
+    function pronomSujet(p) { if (p && p.sexe === "femme") return "elle"; if (p && p.sexe === "homme") return "il"; return "il/elle"; }
+    function pronomSujetMaj(p) { var s = pronomSujet(p); return s.charAt(0).toUpperCase() + s.slice(1); }
+    function pronomObjet(p) { if (p && p.sexe === "femme") return "elle"; if (p && p.sexe === "homme") return "lui"; return "lui/elle"; }
+    function pronomCOD(p) { if (p && p.sexe === "femme") return "la"; if (p && p.sexe === "homme") return "le"; return "le/la"; }
     function percevoir(p) {
       var lieu = LIEUX[p.lieu] || LIEUX["salon"];
       /* Détails appris : ce que l'apprentissage a ajouté au monde rend
@@ -2980,7 +2995,7 @@
       p.activiteDepuis = new Date().toISOString();
       if (lieuId !== "salon") p.auPC = false;
       journalRP(nomAffiche(p) + " se déplace : " + depart + " → " + LIEUX[lieuId].nom + (cibleDep ? " — en direction de « " + cibleDep.nom + " » (" + cibleDep.genre + ")" : "") + (raison ? " (" + raison + ")" : "") + ".");
-      if (p.accompagnePar) journalRP(nomAffiche(p) + " est en stade « enfant » : il/elle se déplace accompagné(e) par " + nomAffiche(persoParId(p.accompagnePar)) + " — un enfant ne se déplace pas seul dans le monde.");
+      if (p.accompagnePar) journalRP(nomAffiche(p) + " est en stade « enfant » : " + pronomSujet(p) + " se déplace accompagné(e) par " + nomAffiche(persoParId(p.accompagnePar)) + " — un enfant ne se déplace pas seul dans le monde.");
       percevoirEtRessentir(p);
     }
     function percevoirEtRessentir(p) {
@@ -3004,7 +3019,7 @@
          (adulte, personne âgée) — un enfant ou un adolescent ne
          conduit pas ; il peut seulement être passager accompagné. */
       if (!stadeDe(p).peutConduire) {
-        journalRP(nomAffiche(p) + " ne conduit pas : stade de vie « " + stadeDe(p).nom + " » — la conduite est réservée aux adultes. Il/elle pourra être passager, accompagné d'un adulte.");
+        journalRP(nomAffiche(p) + " ne conduit pas : stade de vie « " + stadeDe(p).nom + " » — la conduite est réservée aux adultes. " + pronomSujetMaj(p) + " pourra être passager, accompagné d'un adulte.");
         monologueRP(p, "Je suis trop jeune pour conduire la voiture. Je peux seulement monter à côté d'un adulte.");
         return null;
       }
@@ -3343,7 +3358,7 @@
       if (net.abonnements.indexOf(choisi.id) !== -1 && net.fansDe.indexOf(choisi.id) === -1 && net.gouts[choisi.domaine] >= 11) {
         net.fansDe.push(choisi.id); DB.mondeRP.internetMonde.fansTotal += 1;
         var phraseFan = { julia: "Je suis devenue une vraie fan de " + choisi.nom + " ! Je ne rate aucun direct, j'applique tous les conseils au jardin et à la cuisine.", mari: "Bon, je l'avoue : je suis fan de " + choisi.nom + ". Ses directs, c'est de la science et du concret — j'apprends à chaque fois." }[p.id];
-        evenements.push({ type: "internet", texte: nomAffiche(p) + " devient FAN de " + choisi.nom + " (" + choisi.domaine + "). Il/elle dit : « " + (phraseFan || ("Je suis fan de " + choisi.nom + " !")) + " »" });
+        evenements.push({ type: "internet", texte: nomAffiche(p) + " devient FAN de " + choisi.nom + " (" + choisi.domaine + "). " + pronomSujetMaj(p) + " dit : « " + (phraseFan || ("Je suis fan de " + choisi.nom + " !")) + " »" });
         souvenirMonde(p, "Je suis devenu(e) fan de " + choisi.nom + " (" + choisi.domaine + ") sur l'internet de notre monde.", "internet");
       }
       if (rnd() < 0.45) {
@@ -4787,12 +4802,12 @@
       if (!parents.length && !opts.forcer) return { ok: false, raison: "aucun-parent-dans-le-monde" };
       p.majoriteTraitee = true;
       p.majoriteLe = dateMondeStr();
-      journalRP("MAJORITÉ — " + nomAffiche(p) + " a 18 ans : il/elle est maintenant un(e) adulte LIBRE. Le devoir d'enseignement de ses parents et leur autorité de décision (téléphone, etc.) prennent fin comme obligations — ils pourront encore aider et conseiller, mais ce ne sera plus un devoir ni une autorité.");
+      journalRP("MAJORITÉ — " + nomAffiche(p) + " a 18 ans : " + pronomSujet(p) + " est maintenant un(e) adulte LIBRE. Le devoir d'enseignement de ses parents et leur autorité de décision (téléphone, etc.) prennent fin comme obligations — ils pourront encore aider et conseiller, mais ce ne sera plus un devoir ni une autorité.");
       parents.forEach(function (pr) {
         var OR = assurerObjectifsReels(pr);
         OR.forEach(function (o) { if (o.domaine === "enseignement" && o.texte.indexOf(nomAffiche(p)) !== -1 && o.statut === "actif") { o.statut = "termine"; o.raisonFin = "majorité de l'enfant : le devoir devient aide libre, plus une obligation"; } });
         if (pr.enseignement && pr.enseignement.enfants[p.id]) pr.enseignement.enfants[p.id].devoirTermine = "majorité de l'enfant le " + dateMondeStr();
-        souvenirMonde(pr, nomAffiche(p) + " a 18 ans. Mon devoir d'enseignement et mon autorité de parent prennent fin : il/elle est libre. Je pourrai toujours aider — mais comme un choix, plus comme un devoir.", "majorité");
+        souvenirMonde(pr, nomAffiche(p) + " a 18 ans. Mon devoir d'enseignement et mon autorité de parent prennent fin : " + pronomSujet(p) + " est libre. Je pourrai toujours aider — mais comme un choix, plus comme un devoir.", "majorité");
         monologueRP(pr, nomAffiche(p) + " est majeur(e) maintenant. Tout ce que je devais lui enseigner, je l'ai fait de mon mieux ; la suite lui appartient.");
       });
       souvenirMonde(p, "J'ai 18 ans : je suis un(e) adulte libre. Mes parents ne décident plus pour moi — leur devoir est terminé, leur aide restera un cadeau, pas une obligation.", "majorité");
@@ -4810,10 +4825,10 @@
       var partir = (typeof opts.forcerDecision === "boolean") ? opts.forcerDecision : score >= 58;
       if (partir) {
         var lieuCle = "maison-" + p.id;
-        if (!LIEUX[lieuCle]) LIEUX[lieuCle] = { nom: "Maison de " + (p.nom || nomAffiche(p)), vue: "interieur", x: 50, y: 85, sens: { vue: "sa propre maison : ses affaires, ses pièces à lui/elle, la fenêtre sur la forêt", ouie: "le calme de sa maison, les oiseaux dehors", toucher: "ses meubles, ses objets, choisis et rangés par lui/elle", gout: "ce qu'il/elle cuisine chez lui/elle, à son goût", odorat: "l'odeur de sa maison — bois, cuisine, air de la forêt" }, objets: ["ordinateur", "tvConnectee", "lit", "frigo", "four", "table", "chaise", "bibliotheque", "guitare", "chevalet", "jeuxSociete", "ps5", "telephones", "cafetiere", "machineLaver", "douche", "toilettes", "miroir"] };
+        if (!LIEUX[lieuCle]) LIEUX[lieuCle] = { nom: "Maison de " + (p.nom || nomAffiche(p)), vue: "interieur", x: 50, y: 85, sens: { vue: "sa propre maison : ses affaires, ses pièces à " + pronomObjet(p) + ", la fenêtre sur la forêt", ouie: "le calme de sa maison, les oiseaux dehors", toucher: "ses meubles, ses objets, choisis et rangés par " + pronomObjet(p), gout: "ce que " + pronomSujet(p) + " cuisine chez " + pronomObjet(p) + ", à son goût", odorat: "l'odeur de sa maison — bois, cuisine, air de la forêt" }, objets: ["ordinateur", "tvConnectee", "lit", "frigo", "four", "table", "chaise", "bibliotheque", "guitare", "chevalet", "jeuxSociete", "ps5", "telephones", "cafetiere", "machineLaver", "douche", "toilettes", "miroir"] };
         p.logement = { decision: "maison-propre", lieu: lieuCle, depuis: dateMondeStr(), autonome: true };
         deplacer(p, lieuCle, "emménagement dans sa propre maison — départ de la maison familiale, en adulte libre");
-        journalRP("DÉPART — " + nomAffiche(p) + " quitte la maison familiale pour SA PROPRE MAISON dans le monde (décision de ses trois cerveaux, score d'indépendance " + Math.round(score) + ") : déplacement réel, clés en main — il/elle y vivra de façon indépendante (besoins, objets, activités, ordinateur et conversations à lui/elle). Les relations continuent autrement : visites, appels, conversations.");
+        journalRP("DÉPART — " + nomAffiche(p) + " quitte la maison familiale pour SA PROPRE MAISON dans le monde (décision de ses trois cerveaux, score d'indépendance " + Math.round(score) + ") : déplacement réel, clés en main — " + pronomSujet(p) + " y vivra de façon indépendante (besoins, objets, activités, ordinateur et conversations à " + pronomObjet(p) + "). Les relations continuent autrement : visites, appels, conversations.");
         parentsDe(p).forEach(function (pr) {
           souvenirMonde(pr, nomAffiche(p) + " est parti(e) vivre dans sa propre maison. La maison semble plus grande et plus silencieuse… C'est la vie : on élève un enfant pour qu'il devienne libre.", "départ-enfant");
           appliquerChimie(pr, { cortisol: 3, serotonine: 3 }, "Départ de l'enfant devenu adulte : émotion mêlée, tristesse et fierté.");
@@ -4884,7 +4899,7 @@
       Object.keys(st.interets).forEach(function (id) {
         if (vecue) return;
         (DOMAINES_DECOUVERTE[id].objets || []).forEach(function (cle) {
-          if (!vecue && DB.mondeRP.decor.elements[cle] && DB.mondeRP.decor.elements[cle].etat === "en panne") vecue = { type: "reparation", cle: cle, texte: "Le/La " + DB.mondeRP.decor.elements[cle].nom + " est en panne, et c'est l'outil de ma passion (« " + DOMAINES_DECOUVERTE[id].nom + " »). Est-ce que tu pourrais le/la faire réparer ? Sans lui/elle, je ne peux plus pratiquer." };
+          if (!vecue && DB.mondeRP.decor.elements[cle] && DB.mondeRP.decor.elements[cle].etat === "en panne") vecue = { type: "reparation", cle: cle, texte: "« " + DB.mondeRP.decor.elements[cle].nom + " » est en panne, et c'est l'outil de ma passion (« " + DOMAINES_DECOUVERTE[id].nom + " »). Est-ce que tu pourrais faire réparer ça ? Sans ça, je ne peux plus pratiquer." };
         });
       });
       /* Source 2 : un stock de passion épuisé. */
@@ -5195,7 +5210,7 @@
         return { ok: false, raison: "heure-deja-reservee", par: existante.parNom };
       }
       R.heures[heure] = { par: p.id, parNom: nomAffiche(p), usage: usage, inscritLe: dateMondeStr() };
-      journalRP("RÉSERVATION — " + nomAffiche(p) + " prend la feuille à côté de la porte du bureau et écrit son nom pour " + heure + " h (usage : " + usage + "). Pendant cette heure, la pièce est à lui/elle — dormir, travailler, se reposer — et les autres respecteront la réservation.");
+      journalRP("RÉSERVATION — " + nomAffiche(p) + " prend la feuille à côté de la porte du bureau et écrit son nom pour " + heure + " h (usage : " + usage + "). Pendant cette heure, la pièce est à " + pronomObjet(p) + " — dormir, travailler, se reposer — et les autres respecteront la réservation.");
       sauvegarder();
       return { ok: true, heure: heure, usage: usage };
     }
@@ -5221,7 +5236,7 @@
       var etat = feuilleEtatJournee();
       heure = ((Math.floor(heure) % 24) + 24) % 24;
       if (etat.heuresPrises[heure]) { journalRP("FEUILLE VIVANTE — " + nomAffiche(p) + " voulait prendre " + heure + " h sur-le-champ, mais le nom de " + etat.heuresPrises[heure].par + " y est déjà inscrit : l'heure est prise, la feuille fait foi."); return { ok: false, raison: "heure-prise", par: etat.heuresPrises[heure].par }; }
-      journalRP("FEUILLE VIVANTE — en plein milieu du jour, " + nomAffiche(p) + " décide sur-le-champ de réserver " + heure + " h, encore libre : il/elle va à la porte du bureau et inscrit son nom sur la feuille (" + usage + "). Heures encore libres après inscription : " + etat.heuresLibres.filter(function (x) { return x !== heure; }).length + ".");
+      journalRP("FEUILLE VIVANTE — en plein milieu du jour, " + nomAffiche(p) + " décide sur-le-champ de réserver " + heure + " h, encore libre : " + pronomSujet(p) + " va à la porte du bureau et inscrit son nom sur la feuille (" + usage + "). Heures encore libres après inscription : " + etat.heuresLibres.filter(function (x) { return x !== heure; }).length + ".");
       return reserverBureau(p, heure, usage);
     }
     function ajusterReservationBureau(p, heure, action, valeur) {
@@ -5606,6 +5621,13 @@
         sauvegarder(); rendreAnnee(); rendreRP();
         if (lotEnCours.restant > 0) { setTimeout(traiterLot, 10); return; }
         var sourceFin = lotEnCours.source; lotEnCours = null;
+        /* Simulation volontaire (« un an » / chaîne) : la date avance
+           exprès au-delà d'aujourd'hui — on note le décalage pour que
+           l'horloge automatique ne le recale pas. */
+        if (sourceFin === "an" || sourceFin === "chaine") {
+          var auj = new Date(); auj.setHours(8, 0, 0, 0);
+          DB.mondeRP.horloge.decalageJours = Math.max(0, joursEntreDatesMonde(auj, dateMondeObj()));
+        }
         if (sourceFin === "chaine" && DB.mondeRP.chaine.active && DB.mondeRP.chaine.anneesTerminees < DB.mondeRP.chaine.objectif) {
           executerLotJours(365, "chaine"); // l'année suivante s'enchaîne, comme un temps qui défile
         }
@@ -5619,10 +5641,38 @@
       afficherMessageSysteme("Simulation d'une année lancée : les 365 jours vont être simulés UN PAR UN par le moteur du monde (météo, décor, jardin, routines, internet, erreurs, réussites) — les vrais messages arrivent ici au fur et à mesure.", "année vécue");
     }
     /* --- Horloge du monde : avance page ouverte + rattrapage à la réouverture --- */
+    /* Date du monde alignée sur la date réelle (Fréquence, 2026-12-10) :
+       la date du monde ne dépasse jamais aujourd'hui — pas de 25 décembre
+       quand on est le 10, pas de rattrapage fantôme. Les jours simulés
+       par « vivre un an » ou la chaîne restent possibles (boutons) : ils
+       notent leur décalage dans H.decalageJours, qui décale le plafond. */
+    function joursEntreDatesMonde(a, b) {
+      var da = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+      var db = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.round((db - da) / 86400000);
+    }
+    function plafondDateMonde() {
+      var d = new Date(); d.setHours(8, 0, 0, 0);
+      var dec = (DB.mondeRP.horloge.decalageJours || 0);
+      if (dec > 0) d = new Date(d.getTime() + dec * 86400000);
+      return d;
+    }
+    function recalerDateMonde() {
+      var H = DB.mondeRP.horloge;
+      var plafond = plafondDateMonde();
+      var d = dateMondeObj();
+      if (d.getTime() > plafond.getTime()) {
+        H.dateMonde = plafond.toISOString();
+        H.avanceMs = 0;
+        return true;
+      }
+      return false;
+    }
     function avancerHorlogeMonde() {
       var H = DB.mondeRP.horloge;
       var maintenant = Date.now();
       if (H.enPause || lotEnCours) { H.dernierTickReel = maintenant; return; }
+      if (recalerDateMonde()) { H.dernierTickReel = maintenant; return; }
       var deltaReel = maintenant - (H.dernierTickReel || maintenant);
       H.dernierTickReel = maintenant;
       if (deltaReel <= 0) return;
@@ -5632,9 +5682,13 @@
       H.avanceMs = (H.avanceMs || 0) + deltaReel * (H.vitesse || 60);
       var jours = Math.floor(H.avanceMs / 86400000);
       if (jours >= 1) {
-        jours = Math.min(jours, 31); // par tick : le reste sera simulé au tick suivant
-        H.avanceMs -= jours * 86400000;
-        for (var i = 0; i < jours; i++) { var evs = simulerJourMonde(); afficherEvenementsJour(evs, DB.mondeRP.horloge.joursVecusTotal); }
+        /* Plafond : la date du monde ne dépasse pas aujourd'hui (plus le
+           décalage des simulations volontaires « un an » / chaîne). */
+        var joursPossibles = Math.max(0, joursEntreDatesMonde(dateMondeObj(), plafondDateMonde()));
+        var joursSim = Math.min(jours, 31, joursPossibles);
+        H.avanceMs -= joursSim * 86400000;
+        if (joursSim < jours) H.avanceMs = H.avanceMs % 86400000; // pas d'arriéré : les jours non vécus sont oubliés, l'heure du jour continue
+        for (var i = 0; i < joursSim; i++) { var evs = simulerJourMonde(); afficherEvenementsJour(evs, DB.mondeRP.horloge.joursVecusTotal); }
         sauvegarder(); rendreAnnee();
       }
     }
@@ -5643,11 +5697,16 @@
       var deltaReel = Date.now() - (H.dernierTickReel || Date.now());
       H.dernierTickReel = Date.now();
       if (H.enPause || deltaReel < 60000) return;
+      /* Pas de rattrapage fantôme : si la date du monde a dérivé devant
+         aujourd'hui, on la recale silencieusement, sans message. */
+      if (recalerDateMonde()) return;
       var totalMs = (H.avanceMs || 0) + deltaReel * (H.vitesse || 60);
       var jours = Math.floor(totalMs / 86400000);
-      H.avanceMs = totalMs - jours * 86400000;
+      /* Plafond : on ne rattrape que les jours réellement écoulés
+         (1 jour du monde par jour réel d'absence, au maximum). */
+      jours = Math.min(jours, 365, Math.max(0, joursEntreDatesMonde(dateMondeObj(), plafondDateMonde())));
+      H.avanceMs = (totalMs - jours * 86400000) % 86400000;
       if (jours >= 1) {
-        jours = Math.min(jours, 365);
         afficherMessageSysteme("Rattrapage du temps du monde : pendant ton absence, " + jours + " jour(s) de temps du monde se sont écoulés. Ils vont être vécus JOUR PAR JOUR par le moteur (pas de saut) — la mémoire des personnages correspondra au temps réellement passé.", "horloge du monde");
         executerLotJours(jours, "rattrapage");
       }
@@ -5985,7 +6044,7 @@
       if (!mot) return texte;
       var S = sysRP();
       S.filtreSecret.suppressions += 1;
-      S.filtreSecret.journalSysteme.unshift({ texte: "AUTO-SUPPRESSION — " + nomAffiche(p) + " a été exposé(e) à un savoir interdit (source : " + source + ", indice : « " + mot + " ») : « " + faireResume(texte) + " » → effacé de sa mémoire, de son monologue et de ses paroles. Il/elle ne peut ni en parler ni le conserver. Côté personnage : rien n'a existé.", date: new Date().toISOString() });
+      S.filtreSecret.journalSysteme.unshift({ texte: "AUTO-SUPPRESSION — " + nomAffiche(p) + " a été exposé(e) à un savoir interdit (source : " + source + ", indice : « " + mot + " ») : « " + faireResume(texte) + " » → effacé de sa mémoire, de son monologue et de ses paroles. " + pronomSujetMaj(p) + " ne peut ni en parler ni le conserver. Côté personnage : rien n'a existé.", date: new Date().toISOString() });
       if (S.filtreSecret.journalSysteme.length > 20) S.filtreSecret.journalSysteme = S.filtreSecret.journalSysteme.slice(0, 20);
       purgerMemoirePerso(p);
       return null;
@@ -6126,7 +6185,7 @@ function afficherMessageSysteme(texte, format, qui) {
       texteComplet = propre;
       var app = apprentissagePCDe(p);
       var reflexion = Math.round(app.reflexionMs * (0.8 + Math.random() * 0.5));
-      journalRP(nomAffiche(p) + " est présent(e) à l'ordinateur : il/elle lit le message et réfléchit avant d'écrire (environ " + Math.max(1, Math.round(reflexion / 1000)) + " s)…");
+      journalRP(nomAffiche(p) + " est présent(e) à l'ordinateur : " + pronomSujet(p) + " lit le message et réfléchit avant d'écrire (environ " + Math.max(1, Math.round(reflexion / 1000)) + " s)…");
       setTimeout(function () {
         var zone = document.getElementById("pc-chat-messages");
         var bulle = null, contenu = null;
@@ -6201,8 +6260,8 @@ function afficherMessageSysteme(texte, format, qui) {
       var arrivee = now + finActivite + marche;
       rep.venuePC = { departPrevu: now + finActivite, arriveePrevue: arrivee, distance: dist };
       apprentissagePCDe(rep).trajetsPC += 1;
-      if (finActivite > 800) etapes.push(nomAffiche(rep) + " entend l'alerte, mais TERMINE d'abord ce qu'il/elle a à faire (« " + rep.activiteAction + " ») — encore environ " + Math.round(finActivite / 1000) + " s. Aucune téléportation.");
-      etapes.push(nomAffiche(rep) + " se met ensuite en MARCHE vers le salon (distance " + dist + ") — arrivée dans environ " + Math.round((arrivee - now) / 1000) + " s. Le message attend dans la file : rien ne sera écrit ni envoyé avant qu'il/elle soit assis(e) à l'ordinateur.");
+      if (finActivite > 800) etapes.push(nomAffiche(rep) + " entend l'alerte, mais TERMINE d'abord ce que " + pronomSujet(rep) + " a à faire (« " + rep.activiteAction + " ») — encore environ " + Math.round(finActivite / 1000) + " s. Aucune téléportation.");
+      etapes.push(nomAffiche(rep) + " se met ensuite en MARCHE vers le salon (distance " + dist + ") — arrivée dans environ " + Math.round((arrivee - now) / 1000) + " s. Le message attend dans la file : rien ne sera écrit ni envoyé avant que " + pronomSujet(rep) + " soit " + (rep.sexe === "femme" ? "assise" : "assis") + " à l'ordinateur.");
       etapes.forEach(function (e) { journalRP(e); });
       journalRP("Système (alerte n°" + sysRP().pcSalon.compteurAlertes + ") : " + nomAffiche(rep) + " est en route vers le PC du salon — pas encore présent(e) : aucun message ne peut être écrit ni envoyé avant son arrivée.");
       setTimeout(function () {
@@ -6222,8 +6281,8 @@ function afficherMessageSysteme(texte, format, qui) {
       rep.activiteAction = "est à l'ordinateur du salon et répond au message";
       rep.activiteDepuis = new Date().toISOString();
       sysRP().pcSalon.auPC = rep.id;
-      journalRP(nomAffiche(rep) + " arrive au salon et s'assoit devant l'ordinateur — présent(e) au PC, il/elle peut maintenant lire et écrire.");
-      journalRP("Système : " + nomAffiche(rep) + " est maintenant au PC du salon — ce qu'il/elle écrit apparaît dans la deuxième boîte « PC virtuel ».");
+      journalRP(nomAffiche(rep) + " arrive au salon et s'assoit devant l'ordinateur — présent(e) au PC, " + pronomSujet(rep) + " peut maintenant lire et écrire.");
+      journalRP("Système : " + nomAffiche(rep) + " est maintenant au PC du salon — ce que " + pronomSujet(rep) + " écrit apparaît dans la deuxième boîte « PC virtuel ».");
       monologueRP(rep, "J'arrive à l'ordinateur du salon… quelqu'un nous a écrit. Je m'assois devant l'écran pour répondre.");
       sauvegarder(); rendreRP(); rendreSysteme();
       traiterFilePC(rep);
@@ -6463,10 +6522,16 @@ function afficherMessageSysteme(texte, format, qui) {
         if (ageMin >= 10 || (Math.random() * 100) < chance) {
           DB.messagesEnAttente.splice(idx, 1);
           motiverDiscussion(p);
-          journalRP(nomAffiche(p) + " avait promis de répondre plus tard : il/elle prend " + appareilDeReponse(p) + " et envoie maintenant sa vraie réponse au message en attente.");
+          journalRP(nomAffiche(p) + " avait promis de répondre plus tard : " + pronomSujet(p) + " prend " + appareilDeReponse(p) + " et envoie maintenant sa vraie réponse au message en attente.");
           logCycle("Conscient : " + nomAffiche(p) + " répond au message en attente — sa réponse différée arrive, comme promis.");
-          afficherMessageProgressif(entree.texteReponse, entree.fichierId);
-          emettre("assistant", entree.texteReponse, entree.fichierId);
+          /* (Fréquence, 2026-12-10) : la vraie réponse différée a SON
+             propre fichier mémoire — pas celui du petit mot de report,
+             sinon deux bulles portent le même « FM-… ». */
+          var fDiff = null;
+          try { fDiff = creerFichierMemoire("reponse", "Conscient", entree.texteRecu, { action: "reponse-differee", detail: entree.texteReponse }, null, null); } catch (e) {}
+          var idDiff = (fDiff && fDiff.id) || entree.fichierId;
+          afficherMessageProgressif(entree.texteReponse, idDiff);
+          emettre("assistant", entree.texteReponse, idDiff);
           sauvegarder(); rendreBoite();
         }
       });
@@ -6502,8 +6567,8 @@ function afficherMessageSysteme(texte, format, qui) {
         var pCible = persoParId(cibleOnglet.id);
         if (pCible) {
           vise = pCible;
-          etapes.push("NOTIFICATION TÉLÉPHONE — " + nomAffiche(pCible) + " reçoit une notification sur son téléphone portable : un message l'attend dans sa conversation individuelle. Il/elle peut le voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.");
-          try { afficherMessageSysteme("NOTIFICATION TÉLÉPHONE — " + nomAffiche(pCible) + " : un message vient d'arriver dans sa conversation individuelle. La notification est sur son téléphone portable, dans son monde : il/elle peut la voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.", "notification téléphone"); } catch (e) {}
+          etapes.push("NOTIFICATION TÉLÉPHONE — " + nomAffiche(pCible) + " reçoit une notification sur son téléphone portable : un message l'attend dans sa conversation individuelle. " + pronomSujetMaj(pCible) + " peut le voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.");
+          try { afficherMessageSysteme("NOTIFICATION TÉLÉPHONE — " + nomAffiche(pCible) + " : un message vient d'arriver dans sa conversation individuelle. La notification est sur son téléphone portable, dans son monde : " + pronomSujet(pCible) + " peut la voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.", "notification téléphone"); } catch (e) {}
         }
       }
       /* Un personnage qui CONDUIT ne peut pas quitter la route pour venir
@@ -6528,29 +6593,29 @@ function afficherMessageSysteme(texte, format, qui) {
       }
       if (vise && !estOccupe(vise)) {
         rep = vise;
-        etapes.push(nomAffiche(vise) + " est visé(e) par le message et libre : il/elle entend l'alerte depuis « " + (LIEUX[vise.lieu] || {}).nom + " » (distance du salon : " + distanceSalon(vise.lieu) + ") et vient à l'ordinateur.");
+        etapes.push(nomAffiche(vise) + " est visé(e) par le message et libre : " + pronomSujet(vise) + " entend l'alerte depuis « " + (LIEUX[vise.lieu] || {}).nom + " » (distance du salon : " + distanceSalon(vise.lieu) + ") et vient à l'ordinateur.");
       } else if (vise && estOccupe(vise) && cibleOnglet) {
         rep = vise;
-        etapes.push(nomAffiche(vise) + " est visé(e) personnellement (son onglet individuel) et occupé(e) (" + vise.activiteAction + ") : le message reste pour lui/elle — la notification est sur son téléphone, et c'est lui/elle qui décidera de répondre maintenant ou plus tard. Personne ne répond à sa place dans sa conversation individuelle.");
+        etapes.push(nomAffiche(vise) + " est visé(e) personnellement (son onglet individuel) et occupé(e) (" + vise.activiteAction + ") : le message reste pour " + pronomObjet(vise) + " — la notification est sur son téléphone, et c'est " + pronomObjet(vise) + " qui décidera de répondre maintenant ou plus tard. Personne ne répond à sa place dans sa conversation individuelle.");
       } else if (vise && estOccupe(vise)) {
         var autre = vise.id === "julia" ? mari : julia;
         if (!estOccupe(autre)) {
           rep = autre;
-          etapes.push(nomAffiche(vise) + " est visé(e) mais OCCUPÉ(E) (" + vise.activiteAction + "). " + nomAffiche(autre) + ", proche et libre, est prévenu(e) : il/elle dit à " + nomAffiche(vise) + " « Un message attend sur l'ordinateur du salon — tu es occupé(e), j'y vais à ta place. » et y va à sa place.");
+          etapes.push(nomAffiche(vise) + " est visé(e) mais OCCUPÉ(E) (" + vise.activiteAction + "). " + nomAffiche(autre) + ", proche et libre, est prévenu(e) : " + pronomSujet(autre) + " dit à " + nomAffiche(vise) + " « Un message attend sur l'ordinateur du salon — tu es occupé(e), j'y vais à ta place. » et y va à sa place.");
         } else {
           var choixSecours = [vise, autre].filter(function (p) { return !enTrajetVehicule(p); });
           choixSecours.sort(function (a, b) { return distanceSalon(a.lieu) - distanceSalon(b.lieu); });
           rep = choixSecours[0];
-          etapes.push("Les deux sont occupés" + (enTrajetVehicule(vise) || enTrajetVehicule(autre) ? " — et l'un d'eux conduit : on ne quitte pas la route" : "") + ". Le plus proche du salon parmi ceux qui ne conduisent pas, " + nomAffiche(rep) + ", pose doucement ce qu'il/elle faisait et vient quand même à l'ordinateur.");
+          etapes.push("Les deux sont occupés" + (enTrajetVehicule(vise) || enTrajetVehicule(autre) ? " — et l'un d'eux conduit : on ne quitte pas la route" : "") + ". Le plus proche du salon parmi ceux qui ne conduisent pas, " + nomAffiche(rep) + ", pose doucement ce que " + pronomSujet(rep) + " faisait et vient quand même à l'ordinateur.");
         }
       } else {
         var libres = [julia, mari].filter(function (p) { return !estOccupe(p); });
         var pool = libres.length ? libres : [julia, mari].filter(function (p) { return !enTrajetVehicule(p); });
         pool.sort(function (a, b) { return distanceSalon(a.lieu) - distanceSalon(b.lieu); });
         rep = pool[0];
-        etapes.push("Personne n'est visé en particulier : " + (libres.length ? "le personnage libre le plus proche du salon" : "le personnage le plus proche du salon") + " est " + nomAffiche(rep) + " (« " + (LIEUX[rep.lieu] || {}).nom + " », distance " + distanceSalon(rep.lieu) + (libres.length ? ", libre" : ", occupé mais le plus proche") + ") — c'est lui/elle qui vient.");
+        etapes.push("Personne n'est visé en particulier : " + (libres.length ? "le personnage libre le plus proche du salon" : "le personnage le plus proche du salon") + " est " + nomAffiche(rep) + " (« " + (LIEUX[rep.lieu] || {}).nom + " », distance " + distanceSalon(rep.lieu) + (libres.length ? ", libre" : ", occupé mais le plus proche") + ") — c'est " + pronomObjet(rep) + " qui vient.");
         var second = rep.id === "julia" ? mari : julia;
-        if (estOccupe(second)) etapes.push(nomAffiche(second) + " est occupé(e) (" + second.activiteAction + ") et reste à ce qu'il/elle fait.");
+        if (estOccupe(second)) etapes.push(nomAffiche(second) + " est occupé(e) (" + second.activiteAction + ") et reste à ce que " + pronomSujet(second) + " fait.");
       }
       /* PRÉSENCE RÉELLE (Jimmy, 2026-12-02) : pas de téléportation, pas
          de réponse automatique. Le message entre dans la FILE ; il ne
@@ -6559,7 +6624,7 @@ function afficherMessageSysteme(texte, format, qui) {
       if (!Array.isArray(S.pcSalon.fileAttente)) S.pcSalon.fileAttente = [];
       S.pcSalon.fileAttente.push({ texte: texte, date: new Date().toISOString(), pour: rep.id, premier: !rep.auPC });
       if (rep.auPC && rep.lieu === "salon") {
-        etapes.push(nomAffiche(rep) + " est déjà présent(e) à l'ordinateur du salon : il/elle lit « " + faireResume(texte) + " », réfléchit, puis écrira sa réponse caractère par caractère.");
+        etapes.push(nomAffiche(rep) + " est déjà présent(e) à l'ordinateur du salon : " + pronomSujet(rep) + " lit « " + faireResume(texte) + " », réfléchit, puis écrira sa réponse caractère par caractère.");
         etapes.forEach(function (e) { journalRP(e); });
         traiterFilePC(rep);
       } else if (rep.venuePC) {
@@ -6764,7 +6829,9 @@ function afficherMessageSysteme(texte, format, qui) {
       Object.keys(DETAILS_SUR_PLACE).forEach(function (k) { if (a.indexOf(k) !== -1) cle = k; });
       if (!cle && p.auPC) cle = "ordinateur";
       var per = percevoir(p);
-      return nomPourObservation(p) + ", à « " + (LIEUX[p.lieu] || {}).nom + " » : " + (cle ? DETAILS_SUR_PLACE[cle] : "elle/il vaque à son activité, tranquillement") + ". Ce que ses sens perçoivent : " + per.vue + " ; " + per.odorat + ".";
+      var detail = cle ? DETAILS_SUR_PLACE[cle] : "elle/il vaque à son activité, tranquillement";
+      detail = detail.split("elle/il").join(pronomSujet(p));
+      return nomPourObservation(p) + ", à « " + (LIEUX[p.lieu] || {}).nom + " » : " + detail + ". Ce que ses sens perçoivent : " + per.vue + " ; " + per.odorat + ".";
     }
     /* Nom affiché dans l'observation (Fréquence, 2026-12-10) : le nom
        de Mari n'est pas encore complété dans le code (nom vide) — on
@@ -7058,7 +7125,7 @@ function afficherMessageSysteme(texte, format, qui) {
         }
       }
       var qui = document.getElementById("pc-qui");
-      if (qui) qui.textContent = S.pcSalon.auPC ? nomAffiche(persoParId(S.pcSalon.auPC) || {}) + " est à l'ordinateur du salon : discute avec lui/elle dans cette boîte." : "Personne n'est à l'ordinateur pour le moment. Écris dans la conversation principale : l'alerte du salon attirera quelqu'un ici.";
+      if (qui) qui.textContent = S.pcSalon.auPC ? nomAffiche(persoParId(S.pcSalon.auPC) || {}) + " est à l'ordinateur du salon : discute avec " + pronomObjet(persoParId(S.pcSalon.auPC) || {}) + " dans cette boîte." : "Personne n'est à l'ordinateur pour le moment. Écris dans la conversation principale : l'alerte du salon attirera quelqu'un ici.";
       var fj = document.getElementById("filtre-journal");
       if (fj) fj.innerHTML = S.filtreSecret.journalSysteme.length ? S.filtreSecret.journalSysteme.map(function (j) { return "<li><span class='heure'>" + echapper(dateAffich(j.date)) + "</span>" + echapper(j.texte) + "</li>"; }).join("") : "<li>Aucune suppression pour le moment : les personnages ne savent rien de l'observation.</li>";
       rendrePCChat(); rendreComms(); rendreVisite();
@@ -7383,7 +7450,7 @@ function afficherMessageSysteme(texte, format, qui) {
           e.statut = fait ? "accompli" : "en cours";
           if (fait) { var ch = objChaine(perso.id, e.domaine); ch.reussites += 1; ch.poids = Math.min(3, Math.round((ch.poids + 0.15) * 100) / 100); perso.objectifActuel = e; }
           logCycle("Subconscient : un objectif mis en file est promu et accompli — « " + e.texte + " » (les conditions qui le bloquaient ont changé).");
-          journalRP(nomAffiche(perso) + " se met à un objectif qu'il/elle avait mis en file : « " + e.texte + " ».");
+          journalRP(nomAffiche(perso) + " se met à un objectif que " + pronomSujet(perso) + " avait mis en file : « " + e.texte + " ».");
           return e;
         }
       }
@@ -9733,16 +9800,22 @@ function afficherMessageSysteme(texte, format, qui) {
           sauvegarder(); rendreBoite();
           return;
         }
-        if (decideur && deciderReponseMaintenant(decideur, infoInterlocuteur)) {
+        /* (Fréquence, 2026-12-10) : une salutation, ou un tout premier
+           message, ne reçoit jamais un report — on salue d'abord, même
+           occupé(e). Le report ne vaut que pour la suite de l'échange. */
+        var premierContact = !(infoInterlocuteur && infoInterlocuteur.echanges > 1);
+        var estSalut = false;
+        try { estSalut = classerMessage(texte) === "salutation"; } catch (e) {}
+        if (decideur && (premierContact || estSalut || deciderReponseMaintenant(decideur, infoInterlocuteur))) {
           motiverDiscussion(decideur);
           try { marquerEngagementConversation(decideur); } catch (e) {}
           if (decideur.auPC && decideur.lieu === "salon") {
-            journalRP(nomAffiche(decideur) + " est à l'ordinateur du salon : il/elle répond tout de suite — discuter ici lui fait plaisir.");
+            journalRP(nomAffiche(decideur) + " est à l'ordinateur du salon : " + pronomSujet(decideur) + " répond tout de suite — discuter ici lui fait plaisir.");
             afficherMessageProgressif(texteReponse, fRep.id);
           } else {
             var appareilRep = appareilDeReponse(decideur);
-            journalRP(nomAffiche(decideur) + " reçoit l'alerte sur " + appareilRep + " et décide de répondre tout de suite, de là où il/elle est — il/elle aime discuter, c'est un plaisir pour lui/elle.");
-            logCycle("Conscient : " + nomAffiche(decideur) + " répond à distance (" + appareilRep + ") — il/elle a choisi de répondre maintenant.");
+            journalRP(nomAffiche(decideur) + " reçoit l'alerte sur " + appareilRep + " et décide de répondre tout de suite, de là où " + pronomSujet(decideur) + " est — " + pronomSujet(decideur) + " aime discuter, c'est un plaisir pour " + pronomObjet(decideur) + ".");
+            logCycle("Conscient : " + nomAffiche(decideur) + " répond à distance (" + appareilRep + ") — " + pronomSujet(decideur) + " a choisi de répondre maintenant.");
             var texteRepCapture = texteReponse, fRepCapture = fRep;
             setTimeout(function () { afficherMessageProgressif(texteRepCapture, fRepCapture.id); }, 3500 + Math.floor(Math.random() * 4000));
           }
@@ -9750,7 +9823,7 @@ function afficherMessageSysteme(texte, format, qui) {
         } else if (decideur) {
           try { desengagerConversation(decideur); } catch (e) {}
           var notePlusTard = choisirNotePlusTard();
-          journalRP(nomAffiche(decideur) + " reçoit l'alerte, mais préfère finir ce qu'il/elle fait (« " + (decideur.activiteAction || "son activité") + " ») : il/elle envoie un petit mot et répondra plus tard — c'est son choix, on ne le/la force pas.");
+          journalRP(nomAffiche(decideur) + " reçoit l'alerte, mais préfère finir ce que " + pronomSujet(decideur) + " fait (« " + (decideur.activiteAction || "son activité") + " ») : " + pronomSujet(decideur) + " envoie un petit mot et répondra plus tard — c'est son choix, on ne " + pronomCOD(decideur) + " force pas.");
           logCycle("Conscient : " + nomAffiche(decideur) + " choisit de répondre plus tard ; son petit mot part tout de suite et le message est gardé dans sa liste d'attente.");
           afficherMessageProgressif(notePlusTard, fRep.id);
           emettre("assistant", notePlusTard, fRep.id);
@@ -9821,6 +9894,22 @@ function afficherMessageSysteme(texte, format, qui) {
         /* L'activité codée est à la 3e personne (« s'occupe », « ses
            projets ») : on la remet à la 1re personne pour la dire. */
         a = a.replace(/\bses\b/g, "mes").replace(/\bsa\b/g, "ma").replace(/\bson\b/g, "mon");
+        /* Conjugaison 1re personne (Fréquence, 2026-12-10) : les verbes
+           irréguliers ne se conjuguent pas avec la règle « j' » / « je »
+           (« j'est », « je vient », « j'entretient »…). On conjugue le
+           verbe en tête, puis chaque verbe après « et ». */
+        var CONJ1 = [["est ", "suis "], ["vient ", "viens "], ["lit ", "lis "], ["fait ", "fais "], ["entretient ", "entretiens "], ["conduit ", "conduis "], ["répond ", "réponds "], ["descend ", "descends "], ["cherche ", "cherche "], ["découvre ", "découvre "]];
+        var ci, paire;
+        for (ci = 0; ci < CONJ1.length; ci++) {
+          paire = CONJ1[ci];
+          if (a.indexOf(paire[0]) === 0) { a = paire[1] + a.slice(paire[0].length); break; }
+        }
+        for (ci = 0; ci < CONJ1.length; ci++) {
+          paire = CONJ1[ci];
+          a = a.split(" et " + paire[0]).join(" et je " + paire[1]);
+        }
+        if (/^suis allé\b/.test(a) && p && p.sexe === "femme") a = a.replace(/^suis allé\b/, "suis allée");
+        a = a.replace(/réponds au message\b/, "réponds à ton message");
         if (/^vit\s/.test(a)) return "je vis ma vie dans la maison, tranquillement";
         if (/^s'/.test(a)) return "je m" + a.slice(1);
         if (/^se\s/.test(a)) return "je me " + a.slice(3);
@@ -9866,6 +9955,7 @@ function afficherMessageSysteme(texte, format, qui) {
     function noterFilDiscussion(msg, type) {
       try {
         DB.filDiscussion = DB.filDiscussion || {};
+        DB.filDiscussion.typePrecedent = DB.filDiscussion.dernierType || null;
         DB.filDiscussion.dernierMessage = String(msg || "");
         DB.filDiscussion.dernierType = type || "autre";
         DB.filDiscussion.dernierSujet = sujetDuMessage(msg);
@@ -9890,7 +9980,11 @@ function afficherMessageSysteme(texte, format, qui) {
       if (/(tu fais quoi|que fais-tu|qu'est-ce que tu fais|quest-ce que tu fais|tu es en train de quoi|tu fais quoi en ce moment|t'es en train de quoi|qu'est-ce que tu es en train de faire)/.test(n)) return "activite";
       if (/(c'est quoi|que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|tu connais le mot|connais-tu le mot|que signifie)/.test(n)) return "definition";
       if (/^(merci|je te remercie|merci beaucoup)\b/.test(n)) return "remerciement";
-      if (/(au revoir|bonne nuit|à demain|a demain|bonne journée|bonne journee|à plus tard|a plus tard|je dois y aller|je m'en vais|à bientôt|a bientot)/.test(n)) return "au-revoir";
+      if (/(au revoir|bonne nuit|à demain|a demain|à plus tard|a plus tard|je dois y aller|je m'en vais|à bientôt|a bientot)/.test(n)) return "au-revoir";
+      /* « bonne journée » n'est un au revoir que comme souhait de départ,
+         dit seul (« bonne journée ! ») — jamais dans « j'ai passé une
+         bonne journée » / « c'était une bonne journée » (affirmation). */
+      if (!/(j'ai passé|j ai passe|j'ai eu|j ai eu|c'était|c etait|passée|passee)/.test(n) && /bonne journ(ée|ee)/.test(n) && n.length < 40) return "au-revoir";
       if (/^(oui|ouais|ok|d'accord|d accord|exactement|tout à fait|c'est vrai)\b/.test(n) && n.length < 25) return "accord";
       if (/^(non|pas d'accord|pas vraiment|je ne suis pas d'accord|non merci)\b/.test(n) && n.length < 30) return "desaccord";
       if (/^(et après|et ensuite|continue|et puis|et alors|raconte|et toi)\b/.test(n)) return "suite";
@@ -9939,18 +10033,27 @@ function afficherMessageSysteme(texte, format, qui) {
       if (second && second.score >= top.score) return { intention: "ambigu", confiance: "faible", alternatives: [top, second], reformulation: null };
       return { intention: top.intention, confiance: top.score >= 3 ? "forte" : "moyenne", alternatives: null, reformulation: top.reformulation };
     }
+    /* (Fréquence, 2026-12-10) : ne pas répéter le segment d'activité
+       déjà dit au message précédent, et ne pas renvoyer la question
+       qui vient d'être posée (« tu vas bien ? » → pas « Et toi, tu vas
+       bien ? »). */
     function reponseBienEtre(msg, voix, locuteur) {
       var etat = etatBienEtre(locuteur);
       var act = phraseActivite(locuteur);
+      var dejaDit = (DB.filDiscussion && DB.filDiscussion.typePrecedent === "activite") || (DB.derniereActiviteDite && DB.derniereActiviteDite === act);
+      var segment = dejaDit ? "" : " Là, " + act + ".";
+      if (!dejaDit) DB.derniereActiviteDite = act;
       if (/te sens/.test(normaliser(msg))) {
-        if (etat.bon) return "Je me sens bien, là, tranquille — " + vecuActuel(locuteur) + ". Et toi, comment tu te sens ?";
-        return "Je me sens pas très bien, là — " + etat.raison + ". Et toi, comment tu te sens ?";
+        if (etat.bon) return "Je me sens bien, là, tranquille — " + vecuActuel(locuteur) + ". Et toi, comment ça va, de ton côté ?";
+        return "Je me sens pas très bien, là — " + etat.raison + ". Et toi, comment ça va, de ton côté ?";
       }
-      if (etat.bon) return "Oui, je vais bien — " + etat.raison + ". Là, " + act + ". Et toi, tu vas bien ?";
-      return "Non, je vais pas très bien — " + etat.raison + ". Là, " + act + ", mais doucement. Et toi, tu vas bien ?";
+      if (etat.bon) return "Oui, je vais bien — " + etat.raison + "." + segment + " Et toi, comment se passe ta journée ?";
+      return "Non, je vais pas très bien — " + etat.raison + "." + segment + " Et toi, comment se passe ta journée ?";
     }
     function reponseActivite(msg, voix, locuteur) {
-      return "Là, " + phraseActivite(locuteur) + ". Et toi, tu fais quoi en ce moment ?";
+      var act = phraseActivite(locuteur);
+      DB.derniereActiviteDite = act;
+      return "Là, " + act + ". Et toi, tu fais quoi en ce moment ?";
     }
     function reponseEmotionUtilisateur(msg, voix, locuteur) {
       var e = emotionUtilisateurDansMessage(msg);
