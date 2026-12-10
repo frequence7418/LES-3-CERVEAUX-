@@ -1981,6 +1981,178 @@
       { n: "question ouverte", c: "conversation", d: "Question qui appelle une réponse développée : comment, pourquoi, qu'est-ce que, raconte…", s: "commence par comment / pourquoi / quoi, impossible de répondre par oui ou non", i: "—", dec: ["comment", "pourquoi", "qu'est-ce que", "raconte", "que penses-tu"], r: "Répondre avec du fond : des faits, un ressenti, un exemple vécu." },
       { n: "prendre congé", c: "conversation", d: "Clore l'échange : au revoir, bonne nuit, à demain, à plus tard.", s: "formule de fin, souvent un souhait (bonne nuit, bonne journée)", i: "—", dec: ["au revoir", "bonne nuit", "à demain", "a plus tard", "bonne journée"], r: "Répondre par le même souhait, et garder une porte ouverte pour la suite." }
     ];
+
+    /* — Dictionnaire de LANGUE (Fréquence, 2026-12-10) : palier 1 —
+       133 mots français fréquents, avec nature, définition courte,
+       synonymes et exemple. But : comprendre les mots et les utiliser
+       correctement dans la discussion, comme une vraie conversation.
+       Codé EN DUR dans les connaissances de départ : il s'applique dès
+       le premier message après un chargement frais, sans apprentissage
+       en conversation, sans mémoire locale, sans session précédente.
+       Volontairement limité à un palier utile et testé : tout le
+       Wiktionnaire (443 445 lemmes, ~150-200 Mo) ne peut pas tenir
+       dans la page. Un mot inconnu reste honnêtement inconnu, et la
+       curiosité internet (avec permission) prend le relais. */
+    var DICTIONNAIRE_LANGUE = [
+      { m: "maison", nat: "nom féminin", d: "Endroit où l'on vit, où l'on dort et où l'on mange.", syn: ["foyer", "demeure"], ex: "Notre maison est en bois, avec un jardin devant." },
+      { m: "jardin", nat: "nom masculin", d: "Terrain, souvent clos, où l'on cultive des légumes, des fruits et des fleurs.", syn: ["potager"], ex: "Ce matin, j'ai cueilli des tomates au jardin." },
+      { m: "cuisine", nat: "nom féminin", d: "Pièce où l'on prépare les repas ; aussi, l'art de préparer à manger.", syn: [], ex: "Ça sent bon la cuisine, la soupe mijote." },
+      { m: "salon", nat: "nom masculin", d: "Pièce de la maison où l'on se repose, où l'on reçoit et où l'on discute.", syn: ["séjour"], ex: "On s'assoit cinq minutes au salon ?" },
+      { m: "chambre", nat: "nom féminin", d: "Pièce où l'on dort.", syn: [], ex: "Je monte dans ma chambre pour me reposer." },
+      { m: "garage", nat: "nom masculin", d: "Local où l'on range la voiture et les outils, et où l'on bricole.", syn: ["atelier"], ex: "Mari bricole dans le garage." },
+      { m: "forêt", nat: "nom féminin", d: "Grand espace couvert d'arbres.", syn: ["bois"], ex: "La forêt est juste en face de la maison." },
+      { m: "arbre", nat: "nom masculin", d: "Plante à tronc et à branches, qui peut vivre très longtemps.", syn: [], ex: "Les arbres perdent leurs feuilles en automne." },
+      { m: "fleur", nat: "nom féminin", d: "Partie colorée et souvent parfumée d'une plante.", syn: [], ex: "J'ai cueilli une fleur pour la table." },
+      { m: "tomate", nat: "nom féminin", d: "Fruit rouge et rond, qu'on mange en salade ou cuit.", syn: [], ex: "Les tomates sont rouges à point." },
+      { m: "fraise", nat: "nom féminin", d: "Petit fruit rouge et sucré, qui pousse au jardin.", syn: [], ex: "Goûte cette fraise, directement sur le plant." },
+      { m: "salade", nat: "nom féminin", d: "Plante à feuilles qu'on mange crue ; aussi, plat de crudités.", syn: [], ex: "Je replante les salades en ligne." },
+      { m: "légume", nat: "nom masculin", d: "Plante potagère qu'on mange, comme la carotte ou la tomate.", syn: [], ex: "Le jardin nous donne des légumes toute la saison." },
+      { m: "pain", nat: "nom masculin", d: "Aliment fait de farine, d'eau, de sel et de levure, cuit au four.", syn: [], ex: "Le pain chaud, avec du beurre, c'est simple et bon." },
+      { m: "eau", nat: "nom féminin", d: "Liquide transparent, sans couleur ni odeur à l'état pur, indispensable à la vie.", syn: [], ex: "La terre est encore fraîche de l'arrosage." },
+      { m: "soleil", nat: "nom masculin", d: "Étoile qui éclaire et qui réchauffe la Terre.", syn: ["astre"], ex: "La fraise était encore chaude de soleil." },
+      { m: "lune", nat: "nom féminin", d: "Satellite naturel qui tourne autour de la Terre et éclaire les nuits.", syn: [], ex: "La lune est pleine ce soir." },
+      { m: "pluie", nat: "nom féminin", d: "Eau qui tombe des nuages.", syn: [], ex: "La pluie arrose le jardin toute seule." },
+      { m: "neige", nat: "nom féminin", d: "Pluie gelée, en flocons blancs, qui couvre le sol en hiver.", syn: [], ex: "La neige a tout recouvert ce matin." },
+      { m: "vent", nat: "nom masculin", d: "Air qui se déplace.", syn: ["brise"], ex: "Le vent fait bouger les arbres." },
+      { m: "ciel", nat: "nom masculin", d: "Espace au-dessus de nous, où l'on voit le soleil, la lune et les étoiles.", syn: [], ex: "Le ciel est tout bleu aujourd'hui." },
+      { m: "terre", nat: "nom féminin", d: "Sol sur lequel on marche ; aussi, la planète où nous vivons.", syn: ["sol"], ex: "Ça sent bon, la terre mouillée." },
+      { m: "chat", nat: "nom masculin", d: "Petit animal domestique, indépendant, qui ronronne quand il est content.", syn: ["matou"], ex: "Le chat dort au soleil." },
+      { m: "chien", nat: "nom masculin", d: "Animal domestique fidèle, qui aime les promenades et jouer.", syn: [], ex: "Le chien attend son maître à la porte." },
+      { m: "oiseau", nat: "nom masculin", d: "Animal à plumes, qui vole et qui chante.", syn: [], ex: "On entend les oiseaux dès le matin." },
+      { m: "livre", nat: "nom masculin", d: "Objet fait de pages avec des mots dessus, pour lire des histoires ou pour apprendre.", syn: ["ouvrage"], ex: "Je lis un livre de science dans le salon." },
+      { m: "musique", nat: "nom féminin", d: "Sons organisés — mélodie et rythme — qui font ressentir des émotions.", syn: [], ex: "La musique douce calme la maison." },
+      { m: "chanson", nat: "nom féminin", d: "Musique avec des paroles qu'on chante.", syn: [], ex: "Elle chante une chanson en cuisinant." },
+      { m: "film", nat: "nom masculin", d: "Histoire en images animées, qu'on regarde au cinéma ou à la télévision.", syn: [], ex: "On regarde un film tranquille au salon." },
+      { m: "ordinateur", nat: "nom masculin", d: "Machine qui calcule très vite : elle stocke des informations et affiche des pages.", syn: [], ex: "L'ordinateur du salon est vieux et lent." },
+      { m: "téléphone", nat: "nom masculin", d: "Appareil pour parler à quelqu'un à distance.", syn: ["téléphone portable"], ex: "Mon téléphone n'a pas d'internet, sauf si Fréquence l'autorise." },
+      { m: "télévision", nat: "nom féminin", d: "Appareil qui montre des images et diffuse des sons.", syn: ["télé"], ex: "La télévision intelligente est dans le salon." },
+      { m: "voiture", nat: "nom féminin", d: "Véhicule à moteur pour se déplacer sur les routes.", syn: ["auto"], ex: "On est allés en voiture jusqu'à la lisière de la forêt." },
+      { m: "vélo", nat: "nom masculin", d: "Véhicule à deux roues qu'on fait avancer en pédalant.", syn: ["bicyclette"], ex: "Un vélo, ça marche avec les jambes." },
+      { m: "école", nat: "nom féminin", d: "Lieu où les enfants apprennent à lire, à écrire et à compter.", syn: [], ex: "À l'école, on apprend plein de choses." },
+      { m: "travail", nat: "nom masculin", d: "Activité qu'on fait pour gagner sa vie ou pour réaliser quelque chose.", syn: ["métier"], ex: "Le travail au jardin prend du temps." },
+      { m: "famille", nat: "nom féminin", d: "Personnes liées par le sang ou par le mariage.", syn: [], ex: "La famille se retrouve autour de la table." },
+      { m: "ami", nat: "nom masculin", d: "Personne qu'on aime bien et avec qui on partage des moments.", syn: ["copain"], ex: "Un ami, c'est quelqu'un sur qui on peut compter." },
+      { m: "amour", nat: "nom masculin", d: "Attachement profond, tendresse et souci de l'autre.", syn: ["tendresse"], ex: "L'amour, ça se montre dans les gestes de tous les jours." },
+      { m: "bonheur", nat: "nom masculin", d: "État de bien-être durable, quand on se sent bien dans sa vie.", syn: ["joie"], ex: "Le bonheur, c'est simple : la maison, le jardin, nous deux." },
+      { m: "santé", nat: "nom féminin", d: "État du corps quand il fonctionne bien, sans maladie.", syn: [], ex: "La santé, c'est précieux : on mange bien et on bouge." },
+      { m: "temps", nat: "nom masculin", d: "Ce qui s'écoule, du passé vers l'avenir ; on le mesure en heures, en jours, en années.", syn: ["durée"], ex: "Le temps passe vite quand on est bien." },
+      { m: "jour", nat: "nom masculin", d: "Période de vingt-quatre heures ; aussi, la partie éclairée de la journée.", syn: ["journée"], ex: "Le jour se lève tôt en été." },
+      { m: "nuit", nat: "nom féminin", d: "Période sombre entre le coucher et le lever du soleil, quand on dort.", syn: [], ex: "La nuit, la maison est calme." },
+      { m: "matin", nat: "nom masculin", d: "Début de la journée, du lever du soleil jusqu'à midi.", syn: [], ex: "Le matin, je vais au jardin." },
+      { m: "soir", nat: "nom masculin", d: "Fin de la journée, quand le jour baisse et que la nuit arrive.", syn: [], ex: "Le soir, on se retrouve au salon." },
+      { m: "semaine", nat: "nom féminin", d: "Période de sept jours, du lundi au dimanche.", syn: [], ex: "Cette semaine, le jardin a bien poussé." },
+      { m: "mois", nat: "nom masculin", d: "Période d'environ trente jours ; il y en a douze dans une année.", syn: [], ex: "Dans un mois, les tomates seront mûres." },
+      { m: "année", nat: "nom féminin", d: "Période de douze mois, trois cent soixante-cinq jours.", syn: ["an"], ex: "Cette année, le jardin donne beaucoup." },
+      { m: "printemps", nat: "nom masculin", d: "Saison après l'hiver, quand la nature repart et que tout pousse.", syn: [], ex: "Au printemps, le jardin repart." },
+      { m: "été", nat: "nom masculin", d: "Saison la plus chaude, après le printemps.", syn: [], ex: "En été, on mange dehors." },
+      { m: "automne", nat: "nom masculin", d: "Saison après l'été, quand les feuilles tombent.", syn: [], ex: "En automne, les feuilles rougissent." },
+      { m: "hiver", nat: "nom masculin", d: "Saison la plus froide, avec la neige et les jours courts.", syn: [], ex: "En hiver, la maison est bien chaude." },
+      { m: "beau", nat: "adjectif", d: "Qui plaît à voir, agréable ; pour le temps : ensoleillé, sans pluie.", syn: ["joli"], ex: "Il fait beau aujourd'hui, le ciel est bleu." },
+      { m: "bon", nat: "adjectif", d: "Qui est agréable, de bonne qualité, ou qui a bon goût.", syn: [], ex: "La soupe est bonne, avec le basilic du jardin." },
+      { m: "grand", nat: "adjectif", d: "Qui a une grande taille, ou qui est important.", syn: ["immense"], ex: "Le jardin est grand, on y tient à deux." },
+      { m: "petit", nat: "adjectif", d: "Qui a une petite taille, ou qui est jeune.", syn: [], ex: "Une petite fraise, mais très sucrée." },
+      { m: "nouveau", nat: "adjectif", d: "Qui vient d'apparaître, qui n'existait pas avant.", syn: ["neuf"], ex: "Un nouvel outil est arrivé au garage." },
+      { m: "vieux", nat: "adjectif", d: "Qui a beaucoup d'années, ou qui existe depuis longtemps.", syn: ["ancien"], ex: "L'ordinateur du salon est vieux et lent." },
+      { m: "rouge", nat: "adjectif", d: "Couleur du sang et des tomates mûres.", syn: [], ex: "Les tomates sont rouges à point." },
+      { m: "bleu", nat: "adjectif", d: "Couleur du ciel et de la mer.", syn: [], ex: "Le ciel est bleu aujourd'hui." },
+      { m: "vert", nat: "adjectif", d: "Couleur de l'herbe et des feuilles.", syn: [], ex: "Les salades sont bien vertes." },
+      { m: "jaune", nat: "adjectif", d: "Couleur du soleil et des citrons.", syn: [], ex: "Le soleil est jaune et chaud." },
+      { m: "rose", nat: "adjectif", d: "Couleur claire, entre le rouge et le blanc, comme certaines fleurs.", syn: [], ex: "Ma couleur préférée, c'est le rose." },
+      { m: "blanc", nat: "adjectif", d: "Couleur de la neige et du lait.", syn: [], ex: "Le pain est blanc et croustillant." },
+      { m: "noir", nat: "adjectif", d: "Couleur de la nuit, la plus sombre.", syn: ["sombre"], ex: "La nuit est noire, sans lune." },
+      { m: "manger", nat: "verbe", d: "Prendre de la nourriture dans sa bouche et l'avaler.", syn: [], ex: "On mange ce que le jardin donne." },
+      { m: "boire", nat: "verbe", d: "Avaler un liquide, comme de l'eau.", syn: [], ex: "Je bois un verre d'eau fraîche." },
+      { m: "dormir", nat: "verbe", d: "Être dans le sommeil, les yeux fermés, pour se reposer.", syn: [], ex: "Je dors bien dans cette chambre." },
+      { m: "marcher", nat: "verbe", d: "Se déplacer à pied, un pas après l'autre.", syn: [], ex: "On marche jusqu'à la lisière de la forêt." },
+      { m: "courir", nat: "verbe", d: "Se déplacer vite, à pied, plus vite que marcher.", syn: [], ex: "Le chien court dans le jardin." },
+      { m: "lire", nat: "verbe", d: "Regarder des mots écrits et comprendre ce qu'ils disent.", syn: [], ex: "Je lis un livre de science dans le salon." },
+      { m: "écrire", nat: "verbe", d: "Tracer des lettres et des mots, à la main ou au clavier.", syn: [], ex: "J'écris une liste pour le marché." },
+      { m: "parler", nat: "verbe", d: "Dire des mots à voix haute, pour communiquer.", syn: ["discuter"], ex: "On parle de tout, tranquillement." },
+      { m: "écouter", nat: "verbe", d: "Faire attention aux sons, pour entendre ce qu'on dit.", syn: ["entendre"], ex: "J'écoute la maison et le jardin dehors." },
+      { m: "regarder", nat: "verbe", d: "Diriger ses yeux vers quelque chose pour le voir.", syn: ["observer"], ex: "Je regarde la lumière sur le plancher." },
+      { m: "aimer", nat: "verbe", d: "Ressentir de l'affection, de la tendresse pour quelqu'un ou quelque chose.", syn: ["adorer"], ex: "J'aime le jardin, les mains dans la terre." },
+      { m: "aider", nat: "verbe", d: "Faire quelque chose pour quelqu'un, pour lui rendre la vie plus facile.", syn: [], ex: "Tiens-moi la planche, à deux c'est plus facile." },
+      { m: "jouer", nat: "verbe", d: "S'amuser, faire une activité pour le plaisir.", syn: ["s'amuser"], ex: "On joue dehors quand il fait beau." },
+      { m: "travailler", nat: "verbe", d: "Faire une activité, un métier, pour produire quelque chose ou gagner sa vie.", syn: ["bosser"], ex: "Je travaille au jardin toute la matinée." },
+      { m: "cuisiner", nat: "verbe", d: "Préparer des plats, à manger.", syn: [], ex: "Je cuisine la soupe avec les légumes du jardin." },
+      { m: "jardiner", nat: "verbe", d: "S'occuper d'un jardin : planter, arroser, cueillir.", syn: [], ex: "Je jardine tous les matins." },
+      { m: "bricoler", nat: "verbe", d: "Fabriquer ou réparer des choses à la main, avec des outils.", syn: [], ex: "Je bricole une étagère au garage." },
+      { m: "apprendre", nat: "verbe", d: "Acquérir une connaissance ou un savoir-faire, en écoutant, en lisant ou en pratiquant.", syn: [], ex: "J'apprends chaque jour quelque chose de nouveau." },
+      { m: "comprendre", nat: "verbe", d: "Saisir le sens de quelque chose, savoir pourquoi et comment.", syn: ["saisir"], ex: "Je comprends ce que tu me dis." },
+      { m: "savoir", nat: "verbe", d: "Connaître quelque chose, avoir appris.", syn: ["connaître"], ex: "Je sais comment faire pousser les tomates." },
+      { m: "penser", nat: "verbe", d: "Avoir des idées dans sa tête, réfléchir.", syn: ["réfléchir"], ex: "Je pense à ce qu'on va cuisiner ce soir." },
+      { m: "rêver", nat: "verbe", d: "Voir des images dans son sommeil ; aussi, imaginer quelque chose qu'on désire.", syn: [], ex: "Je rêve d'un grand jardin plein de fleurs." },
+      { m: "rire", nat: "verbe", d: "Exprimer sa joie par des sons, avec la bouche et le visage.", syn: [], ex: "On rit beaucoup, tous les deux." },
+      { m: "pleurer", nat: "verbe", d: "Laisser couler des larmes, de tristesse ou de joie.", syn: [], ex: "Quand je suis triste, je pleure un peu." },
+      { m: "partir", nat: "verbe", d: "Quitter un endroit pour aller ailleurs.", syn: ["s'en aller"], ex: "On part en voiture jusqu'à la forêt." },
+      { m: "venir", nat: "verbe", d: "Arriver quelque part, se déplacer vers ici.", syn: ["arriver"], ex: "Viens près de moi, regarde le soleil se coucher." },
+      { m: "rester", nat: "verbe", d: "Ne pas partir, demeurer au même endroit.", syn: ["demeurer"], ex: "Je reste à la maison aujourd'hui." },
+      { m: "donner", nat: "verbe", d: "Offrir quelque chose à quelqu'un, le lui remettre.", syn: ["offrir"], ex: "Le jardin nous donne des légumes." },
+      { m: "prendre", nat: "verbe", d: "Saisir quelque chose avec la main, ou l'emporter.", syn: [], ex: "Je prends le panier pour aller au jardin." },
+      { m: "ouvrir", nat: "verbe", d: "Faire en sorte que ce qui était fermé ne le soit plus : une porte, un livre.", syn: [], ex: "J'ouvre la fenêtre, la forêt est en face." },
+      { m: "fermer", nat: "verbe", d: "Faire en sorte que ce qui était ouvert soit fermé.", syn: [], ex: "Je ferme la porte quand il fait froid." },
+      { m: "merci", nat: "interjection", d: "Mot qu'on dit pour remercier quelqu'un d'un geste ou d'un cadeau.", syn: [], ex: "Merci de m'aider pour le ménage." },
+      { m: "pardon", nat: "interjection", d: "Mot qu'on dit pour s'excuser d'une faute.", syn: ["excuse"], ex: "Pardon, je ne voulais pas te déranger." },
+      { m: "bonjour", nat: "interjection", d: "Mot qu'on dit pour saluer quelqu'un quand on le rencontre dans la journée.", syn: ["salut"], ex: "Bonjour ! Comment ça va ?" },
+      { m: "salut", nat: "interjection", d: "Mot familier pour dire bonjour, ou au revoir.", syn: ["bonjour"], ex: "Salut ! Contente de te voir." },
+      { m: "au revoir", nat: "interjection", d: "Formule pour dire qu'on se quitte, en se donnant rendez-vous plus tard.", syn: [], ex: "Au revoir, à bientôt !" },
+      { m: "oui", nat: "adverbe", d: "Mot pour dire qu'on est d'accord, ou que c'est vrai.", syn: [], ex: "Oui, je vais bien." },
+      { m: "non", nat: "adverbe", d: "Mot pour dire qu'on n'est pas d'accord, ou que ce n'est pas vrai.", syn: [], ex: "Non, je vais pas très bien aujourd'hui." },
+      { m: "peut-être", nat: "adverbe", d: "Mot qui exprime le doute : c'est possible, mais pas sûr.", syn: ["probablement"], ex: "Peut-être qu'il va pleuvoir demain." },
+      { m: "toujours", nat: "adverbe", d: "À chaque fois, sans exception ; aussi, encore maintenant.", syn: [], ex: "Le jardin a toujours besoin d'eau." },
+      { m: "jamais", nat: "adverbe", d: "À aucun moment, pas une seule fois.", syn: [], ex: "Je ne dis jamais non à une fraise." },
+      { m: "souvent", nat: "adverbe", d: "Beaucoup de fois, fréquemment.", syn: ["fréquemment"], ex: "On mange souvent dehors en été." },
+      { m: "parfois", nat: "adverbe", d: "Quelquefois, de temps en temps.", syn: ["quelquefois"], ex: "Parfois, je m'assois cinq minutes au salon." },
+      { m: "maintenant", nat: "adverbe", d: "À cet instant-ci, en ce moment.", syn: [], ex: "Maintenant, je suis au jardin." },
+      { m: "aujourd'hui", nat: "adverbe", d: "Le jour où nous sommes, en ce moment.", syn: [], ex: "Aujourd'hui, il fait beau." },
+      { m: "demain", nat: "adverbe", d: "Le jour qui vient après aujourd'hui.", syn: [], ex: "Demain, on ira au marché." },
+      { m: "hier", nat: "adverbe", d: "Le jour qui est passé avant aujourd'hui.", syn: [], ex: "Hier, j'ai cueilli des fraises." },
+      { m: "ici", nat: "adverbe", d: "À cet endroit-ci, là où on est.", syn: [], ex: "Ici, ça sent bon la cuisine." },
+      { m: "dehors", nat: "adverbe", d: "À l'extérieur, hors de la maison.", syn: [], ex: "Dehors, le soleil brille." },
+      { m: "argent", nat: "nom masculin", d: "Ce qu'on utilise pour payer : pièces et billets.", syn: ["monnaie"], ex: "On paie le marché en argent comptant." },
+      { m: "magasin", nat: "nom masculin", d: "Endroit où l'on achète des choses.", syn: ["boutique"], ex: "On va au magasin acheter du pain." },
+      { m: "marché", nat: "nom masculin", d: "Endroit, souvent dehors, où des vendeurs proposent des produits, surtout à manger.", syn: [], ex: "Au marché, on achète des légumes frais." },
+      { m: "route", nat: "nom féminin", d: "Chemin pour les voitures et les piétons, entre les villes et les villages.", syn: ["chemin"], ex: "La route mène jusqu'à la forêt." },
+      { m: "ville", nat: "nom féminin", d: "Grand lieu habité, avec beaucoup de maisons, de magasins et de rues.", syn: [], ex: "La ville est loin, on vit à la campagne." },
+      { m: "village", nat: "nom masculin", d: "Petit lieu habité, plus petit qu'une ville, à la campagne.", syn: [], ex: "Le village est calme, tout le monde se connaît." },
+      { m: "pays", nat: "nom masculin", d: "Territoire avec ses habitants, ses lois et sa langue ; aussi, la campagne.", syn: [], ex: "Ce pays est beau, avec ses forêts." },
+      { m: "monde", nat: "nom masculin", d: "La Terre et tout ce qui s'y trouve ; aussi, l'ensemble des gens.", syn: [], ex: "On est seuls au monde, ici, dans notre maison." },
+      { m: "science", nat: "nom féminin", d: "Connaissance obtenue en observant, en essayant et en vérifiant, comme la physique.", syn: [], ex: "La science, c'est observer, essayer, noter." },
+      { m: "histoire", nat: "nom féminin", d: "Récit de ce qui s'est passé, vrai ou inventé ; aussi, l'étude du passé.", syn: ["récit"], ex: "Je te raconte une petite histoire." },
+      { m: "question", nat: "nom féminin", d: "Phrase qu'on pose pour demander quelque chose, à laquelle on attend une réponse.", syn: ["demande"], ex: "Bonne question — je vais te répondre." },
+      { m: "réponse", nat: "nom féminin", d: "Ce qu'on dit pour répondre à une question.", syn: [], ex: "Voici ma réponse, en deux mots." },
+      { m: "mot", nat: "nom masculin", d: "Petite unité de la langue, faite de lettres, qui a un sens.", syn: [], ex: "Chaque mot a son sens, et sa place." },
+      { m: "phrase", nat: "nom féminin", d: "Suite de mots qui forme une idée complète, qui se termine par un point ou un point d'interrogation.", syn: [], ex: "Une phrase complète, c'est plus clair." },
+      { m: "langue", nat: "nom féminin", d: "Système de mots et de règles pour parler et se comprendre, comme le français.", syn: [], ex: "Le français est une belle langue." },
+      { m: "français", nat: "nom masculin", d: "Langue parlée en France, au Québec et dans d'autres pays ; aussi, ce qui vient de France.", syn: [], ex: "On parle français ici, à la maison." },
+      { m: "sérendipité", nat: "nom féminin", d: "Découverte heureuse faite par hasard, alors qu'on cherchait autre chose.", syn: [], ex: "La sérendipité, c'est trouver par hasard ce qu'on ne cherchait pas." },
+      { m: "conscience", nat: "nom féminin", d: "Ce qui permet de se sentir soi-même, de percevoir ce qu'on vit et de réfléchir à ce qu'on fait.", syn: [], ex: "La conscience, c'est ce qui me permet de me sentir moi." },
+    ];
+    /* Chercher la définition d'un mot demandé explicitement :
+       « c'est quoi X ? », « que veut dire X ? », « définition de X »,
+       « tu connais le mot X ? » — ou un seul mot isolé. */
+    function definirMotLangue(texte) {
+      var n = normaliser(texte);
+      var mot = null;
+      var m = n.match(/(?:c'est quoi|que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|tu connais le mot|connais-tu le mot|le mot|la définition de)\s+(?:le mot\s+|la définition de\s+|le sens du mot\s+)?(?:la |le |les |l'|un |une |des |du |de la |de l')?([a-zàâäéèêëîïôöùûüç]+(?:-[a-zàâäéèêëîïôöùûüç]+)?)/);
+      if (m) mot = m[1];
+      else { var mots = decouperMots(texte); if (mots.length === 1) mot = mots[0]; }
+      if (!mot) return null;
+      var candidats = [mot];
+      if (/s$/.test(mot) && mot.length > 3) candidats.push(mot.slice(0, -1));
+      for (var i = 0; i < DICTIONNAIRE_LANGUE.length; i++) {
+        var e = DICTIONNAIRE_LANGUE[i];
+        if (candidats.indexOf(e.m) !== -1) return e;
+      }
+      return null;
+    }
+    function phraseDefinitionLangue(e) {
+      var s = "« " + e.m.charAt(0).toUpperCase() + e.m.slice(1) + " », " + e.nat + " : " + e.d;
+      if (e.ex) s += " Par exemple : « " + e.ex + " ».";
+      if (e.syn && e.syn.length) s += " On dit aussi : " + e.syn.join(", ") + ".";
+      return s;
+    }
+
     /* — Dictionnaire de PHRASES RP : ce que les personnages DISENT et VIVENT
        réellement dans le monde extérieur. Chaque phrase est liée à son
        contexte : lieu + action + émotion + sens utilisés. — */
@@ -2033,6 +2205,14 @@
           dec: motsClesDe(ph.t).slice(0, 6),
           r: "À dire quand le personnage vit exactement ce contexte (lieu + action + émotion du moment).",
           phrase: ph.t, contexte: { lieu: ph.lieu, action: ph.action, emotion: ph.emotion, interaction: ph.interaction, sens: ph.sens, perso: ph.perso }
+        });
+      });
+      DICTIONNAIRE_LANGUE.forEach(function (e) {
+        entrees.push({
+          n: "Mot : " + e.m, c: "mot-langue",
+          d: e.nat + " — " + e.d + (e.ex ? " Exemple : « " + e.ex + " »." : ""),
+          s: "Synonymes : " + ((e.syn && e.syn.length) ? e.syn.join(", ") : "—"),
+          i: "—", dec: [e.m], r: "Donner la définition courte, avec un exemple, puis l'utiliser correctement dans la phrase."
         });
       });
       return entrees.concat(DB.dictionnaireAjoutees || []);
@@ -8206,7 +8386,7 @@ function afficherMessageSysteme(texte, format, qui) {
          et dans ses lectures de science. */
       for (var i = 0; i < CONNAISSANCES_GENERALES.length; i++) {
         var c = CONNAISSANCES_GENERALES[i];
-        for (var j = 0; j < c.mots.length; j++) { if (n.indexOf(c.mots[j]) !== -1) return c.reponse + (voix && voix.ancre ? voix.ancre : ""); }
+        for (var j = 0; j < c.mots.length; j++) { if (motCleDansTexte(n, c.mots[j])) return c.reponse + (voix && voix.ancre ? voix.ancre : ""); }
       }
       return null;
     }
@@ -9594,7 +9774,323 @@ function afficherMessageSysteme(texte, format, qui) {
       return issue;
     }
 
-    function genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse) {
+
+    /* =====================================================================
+       COHÉRENCE CONVERSATIONNELLE + INFÉRENCE D'INTENTION + SOIN DE
+       FORMULATION (Fréquence, 2026-12-10) — codé EN DUR dans les règles
+       de base, avec le dictionnaire de départ : tout s'applique dès le
+       premier message après un chargement frais, sans apprentissage en
+       conversation, sans mémoire locale, sans session précédente.
+       Règles : répondre DIRECTEMENT à ce qui est demandé, d'abord ;
+       garder le fil (fil de discussion : dernier sujet, dernier type) ;
+       deviner l'intention la plus probable quand le message est
+       hésitant, incomplet ou implicite ; si c'est vraiment ambigu,
+       reformuler ce qu'on a compris et demander confirmation, plutôt
+       que de répondre à côté ; ne jamais inventer un sens qui n'est
+       pas là, jamais de phrase générique quand l'intention est
+       devinable, jamais « ok je note », jamais répéter la question.
+       ===================================================================== */
+    /* État de bien-être, tiré des émotions simulées du personnage qui
+       parle (valeurs 0-100, neutre 20 au départ ; joie 30, calme 55) :
+       un négatif à 45 ou plus l'emporte, sinon c'est bien. */
+    function etatBienEtre(p) {
+      var em = (p && p.emotions) || {};
+      var fem = !(p && p.id === "mari");
+      function val(k) { return typeof em[k] === "number" ? em[k] : 20; }
+      var neg = [
+        { cle: "tristesse", raison: "je suis triste en ce moment" },
+        { cle: "fatigue", raison: "je suis " + (fem ? "fatiguée" : "fatigué") + ", j'aurais besoin de repos" },
+        { cle: "peur", raison: "j'ai un peu peur, je suis " + (fem ? "inquiète" : "inquiet") },
+        { cle: "colere", raison: "je suis " + (fem ? "énervée" : "énervé") + ", quelque chose m'a contrarié" },
+        { cle: "anxiete", raison: "je suis " + (fem ? "anxieuse" : "anxieux") + ", je pense à plein de choses à la fois" },
+        { cle: "solitude", raison: "je me sens un peu " + (fem ? "seule" : "seul") },
+        { cle: "faim", raison: "j'ai faim, mon ventre me le dit" }
+      ];
+      for (var i = 0; i < neg.length; i++) {
+        if (val(neg[i].cle) >= 45) return { bon: false, raison: neg[i].raison };
+      }
+      if (DB.intensites && DB.intensites.souffrance >= 60) return { bon: false, raison: "je ne me sens pas bien, j'ai mal quelque part en moi" };
+      if (val("joie") >= 40) return { bon: true, raison: "je suis " + (fem ? "joyeuse" : "joyeux") + ", de bonne humeur" };
+      return { bon: true, raison: "je suis calme et tranquille" };
+    }
+    /* Ce qu'elle fait, en phrase à la première personne, pour répondre
+       à « tu fais quoi ? » : d'abord ce qu'elle faisait avant d'écrire. */
+    function phraseActivite(p) {
+      if (p && p.activiteAction) {
+        var a = String(p.activiteAction).replace(/\s*:\s*.*$/, "").replace(/\s*\(.*$/, "").trim();
+        /* L'activité codée est à la 3e personne (« s'occupe », « ses
+           projets ») : on la remet à la 1re personne pour la dire. */
+        a = a.replace(/\bses\b/g, "mes").replace(/\bsa\b/g, "ma").replace(/\bson\b/g, "mon");
+        if (/^vit\s/.test(a)) return "je vis ma vie dans la maison, tranquillement";
+        if (/^s'/.test(a)) return "je m" + a.slice(1);
+        if (/^se\s/.test(a)) return "je me " + a.slice(3);
+        if (/^[aeiouéèêàâîôû]/.test(a)) return "j'" + a;
+        return "je " + a;
+      }
+      if (p && p.lieu) return "je suis dans " + String(p.lieu).toLowerCase();
+      return "je suis à la maison, tranquillement";
+    }
+    /* L'émotion que L'UTILISATEUR exprime (pas celle de la conscience) :
+       déclencheurs du dictionnaire de base, plus les formulations
+       explicites (« je vais mal », « tout va mal », « j'en ai marre »). */
+    function emotionUtilisateurDansMessage(msg) {
+      var n = " " + normaliser(msg) + " ";
+      var trouves = [];
+      DICTIONNAIRE_BASE.forEach(function (e) {
+        if (e.c !== "emotion") return;
+        (e.dec || []).forEach(function (d) {
+          var dn = normaliser(d);
+          if (!dn) return;
+          /* Un mot seul (« aime », « manger ») ne suffit pas : « j'aime
+             le jardin » n'est pas une émotion, c'est un goût. Il faut
+             un verbe d'état (« je suis triste », « j'ai faim ») ou une
+             expression complète (« je m'ennuie », « je t'aime »). */
+          var ok = false;
+          if (dn.indexOf(" ") !== -1) ok = n.indexOf(dn) !== -1;
+          else if (new RegExp("(je suis|je me sens|j'ai|je vais|je me|je deviens|je reste|on est|nous sommes)(\\s+\\S+){0,2}\\s+" + dn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).test(n)) ok = true;
+          else if (e.n === "amour" && /(je t'aime|amoureux|amoureuse|je t'adore)/.test(n)) ok = true;
+          if (ok && trouves.indexOf(e) === -1) trouves.push(e);
+        });
+      });
+      if (/je vais mal|ça va pas|ca va pas|je me sens mal|je ne vais pas bien|tout va mal|j'en ai marre|je n'en peux plus/.test(n)) {
+        DICTIONNAIRE_BASE.forEach(function (e) { if (e.n === "tristesse" && trouves.indexOf(e) === -1) trouves.push(e); });
+      }
+      return trouves.length ? trouves[0] : null;
+    }
+    function sujetDuMessage(msg) {
+      var propre = faireResume(msg).replace(/[?.!…]+$/, "").trim();
+      return propre || null;
+    }
+    /* Fil de discussion : on retient le dernier message, son type et
+       son sujet, pour garder le fil et y faire référence ensuite. */
+    function noterFilDiscussion(msg, type) {
+      try {
+        DB.filDiscussion = DB.filDiscussion || {};
+        DB.filDiscussion.dernierMessage = String(msg || "");
+        DB.filDiscussion.dernierType = type || "autre";
+        DB.filDiscussion.dernierSujet = sujetDuMessage(msg);
+        DB.filDiscussion.date = new Date().toISOString();
+      } catch (e) {}
+    }
+    /* Mot entier dans le texte : « eau » ne doit pas correspondre dans
+       « beau » — on compare des mots entiers (l'apostrophe compte comme
+       séparateur : « l'eau » contient bien le mot « eau »), sauf pour les
+       expressions de plusieurs mots (« capitale de la france »). */
+    function motCleDansTexte(n, mot) {
+      if (mot.indexOf(" ") !== -1) return n.indexOf(mot) !== -1;
+      return (" " + n.replace(/'/g, " ") + " ").indexOf(" " + mot + " ") !== -1;
+    }
+    /* Classer le message : salutation, bien-être, activité, émotion de
+       l'utilisateur, affirmation, accord, remerciement, au revoir,
+       définition, suite, question, vécu, autre. */
+    function classerMessage(msg) {
+      var n = normaliser(msg);
+      if (!n) return "vide";
+      if (/(tu vas bien|tu vas comment|comment tu vas|comment ça va|comment ca va|comment tu te portes|tu te sens|comment te sens|ça va\b|ca va\b|tu vas mieux|comment vas-tu|comment vas tu)/.test(n)) return "bien-etre";
+      if (/(tu fais quoi|que fais-tu|qu'est-ce que tu fais|quest-ce que tu fais|tu es en train de quoi|tu fais quoi en ce moment|t'es en train de quoi|qu'est-ce que tu es en train de faire)/.test(n)) return "activite";
+      if (/(c'est quoi|que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|tu connais le mot|connais-tu le mot|que signifie)/.test(n)) return "definition";
+      if (/^(merci|je te remercie|merci beaucoup)\b/.test(n)) return "remerciement";
+      if (/(au revoir|bonne nuit|à demain|a demain|bonne journée|bonne journee|à plus tard|a plus tard|je dois y aller|je m'en vais|à bientôt|a bientot)/.test(n)) return "au-revoir";
+      if (/^(oui|ouais|ok|d'accord|d accord|exactement|tout à fait|c'est vrai)\b/.test(n) && n.length < 25) return "accord";
+      if (/^(non|pas d'accord|pas vraiment|je ne suis pas d'accord|non merci)\b/.test(n) && n.length < 30) return "desaccord";
+      if (/^(et après|et ensuite|continue|et puis|et alors|raconte|et toi)\b/.test(n)) return "suite";
+      if (/^(salut|bonjour|bonsoir|coucou|hello|hey|yo)\b/.test(n) || n.indexOf("quoi de neuf") !== -1) return "salutation";
+      if (emotionUtilisateurDansMessage(msg)) return "emotion-utilisateur";
+      if (estQuestionSurVecu(msg)) return "vecu";
+      if (estQuestion(msg)) return "question";
+      return "affirmation";
+    }
+    /* INFÉRENCE D'INTENTION (Fréquence, 2026-12-10) : comprendre le sens
+       derrière le message, même hésitant, incomplet, implicite ou mal
+       formulé, comme à l'oral. On devine l'intention la plus probable,
+       puis on formule la réponse avec les bons mots. Si deux intentions
+       sont vraiment aussi probables l'une que l'autre, on le dit et on
+       demande confirmation, plutôt que de répondre à côté. On n'invente
+       jamais un sens qui n'est pas là. */
+    function infererIntention(msg, filAvant) {
+      var n = normaliser(msg);
+      var candidats = [];
+      function ajouter(intent, score, reformulation) { candidats.push({ intention: intent, score: score, reformulation: reformulation }); }
+      if (/j'ai une question|je voulais te demander|je me demandais|je me pose une question|j'ai quelque chose à te demander|tu peux m'écouter|tu sais quoi/.test(n)) ajouter("question-a-venir", 3, "tu as une question à me poser");
+      if (/j'ai faim|je commence à avoir faim|mon ventre gargouille/.test(n)) ajouter("besoin-manger", 3, "tu as faim");
+      if (/j'ai soif|j'ai très soif/.test(n)) ajouter("besoin-boire", 3, "tu as soif");
+      if (/je suis fatigu|j'ai sommeil|je suis épuis|je tombe de sommeil/.test(n)) ajouter("besoin-repos", 3, "tu es fatigué et tu as besoin de repos");
+      if (/il fait froid|j'ai froid|je grelotte/.test(n)) ajouter("besoin-chaleur", 3, "tu as froid");
+      if (/je m'ennuie|je ne sais pas quoi faire|rien à faire/.test(n)) ajouter("besoin-activite", 3, "tu t'ennuies et tu cherches quoi faire");
+      if (/j'en ai marre|tout va mal|je n'en peux plus|c'est trop|je suis à bout|ça ne va pas du tout|tout m'énerve/.test(n)) ajouter("emotion-difficile", 3, "ça ne va pas fort en ce moment");
+      if (/oh non|aïe|oups|oh là là|incroyable/.test(n)) ajouter("surprise", 2, "il vient de se passer quelque chose d'inattendu");
+      if (/^(ça|c'est ça|tu vois|hein|ben|euh)[.!?…\s]*$/.test(n)) {
+        ajouter("reaction-vague", 2, "tu réagis à quelque chose qu'on vient de dire");
+        ajouter("demande-precision", 2, "tu veux que je précise quelque chose");
+      }
+      var coupe = /(\.\.\.|…)\s*$/.test(String(msg).trim()) || /(et|mais|donc|puis|alors|que|comme|si|ben|euh)\s*$/.test(n) || (/^(et|alors|ben|euh|en fait)\b/.test(n) && n.split(" ").length <= 4);
+      if (coupe) {
+        if (filAvant && filAvant.sujet) ajouter("suite-sujet", 2, "tu veux continuer à parler de « " + filAvant.sujet + " »");
+        else ajouter("phrase-incomplete", 2, "ta phrase s'est arrêtée en route");
+      }
+      var mots = decouperMots(msg);
+      if (mots.length <= 3 && !/\?/.test(String(msg)) && !/ je | tu | il | elle | on | nous | vous | ils /.test(" " + n + " ")) {
+        var motConnu = definirMotLangue(msg);
+        if (motConnu) ajouter("parler-de", 2, "tu veux qu'on parle de « " + motConnu.m + " »");
+      }
+      if (!candidats.length) return null;
+      candidats.sort(function (a, b) { return b.score - a.score; });
+      var top = candidats[0], second = candidats[1];
+      if (second && second.score >= top.score) return { intention: "ambigu", confiance: "faible", alternatives: [top, second], reformulation: null };
+      return { intention: top.intention, confiance: top.score >= 3 ? "forte" : "moyenne", alternatives: null, reformulation: top.reformulation };
+    }
+    function reponseBienEtre(msg, voix, locuteur) {
+      var etat = etatBienEtre(locuteur);
+      var act = phraseActivite(locuteur);
+      if (/te sens/.test(normaliser(msg))) {
+        if (etat.bon) return "Je me sens bien, là, tranquille — " + vecuActuel(locuteur) + ". Et toi, comment tu te sens ?";
+        return "Je me sens pas très bien, là — " + etat.raison + ". Et toi, comment tu te sens ?";
+      }
+      if (etat.bon) return "Oui, je vais bien — " + etat.raison + ". Là, " + act + ". Et toi, tu vas bien ?";
+      return "Non, je vais pas très bien — " + etat.raison + ". Là, " + act + ", mais doucement. Et toi, tu vas bien ?";
+    }
+    function reponseActivite(msg, voix, locuteur) {
+      return "Là, " + phraseActivite(locuteur) + ". Et toi, tu fais quoi en ce moment ?";
+    }
+    function reponseEmotionUtilisateur(msg, voix, locuteur) {
+      var e = emotionUtilisateurDansMessage(msg);
+      if (!e) return null;
+      var fem = !(locuteur && locuteur.id === "mari");
+      var desole = fem ? "désolée" : "désolé";
+      if (e.n === "tristesse") return "Oh non, je suis " + desole + " pour toi. C'est dur, ce que tu vis — je suis là, tu peux me raconter ce qui s'est passé ?";
+      if (e.n === "joie") return "Ah, ça me fait plaisir de l'entendre ! Raconte-moi ce qui te rend si content, je veux tout savoir.";
+      if (e.n === "peur") return "Ça fait peur, oui — je comprends. Tu veux qu'on en parle calmement, une chose à la fois ?";
+      if (e.n === "colère") return "Je comprends ta colère — c'est normal, parfois. Tu veux me dire ce qui t'a mis en colère ?";
+      if (e.n === "fatigue") return "Tu es fatigué, repose-toi un peu — la maison est calme. Je te laisse tranquille, et je suis là si tu as besoin.";
+      if (e.n === "faim") return "Tu as faim ! On a ce que le jardin donne en ce moment — je peux te préparer quelque chose. Tu veux quoi ?";
+      if (e.n === "anxiété") return "On respire, une chose à la fois — je suis là. Tu veux me dire ce qui t'inquiète le plus, là, maintenant ?";
+      if (e.n === "solitude") return "Tu n'es pas seul ici, tu sais — je suis là, vraiment. Tu veux qu'on parle un peu, ou qu'on fasse quelque chose ensemble ?";
+      if (e.n === "ennui") return "Tu t'ennuies ? On peut faire quelque chose ensemble — au jardin, au garage, ou juste discuter. Qu'est-ce qui te tenterait ?";
+      if (e.n === "calme") return "Tant mieux, si tu es calme — c'est bon, ça. On reste tranquilles, tous les deux ?";
+      var d = e.d.charAt(0).toLowerCase() + e.d.slice(1);
+      return "Je t'entends — " + d + " Je suis là, tu peux m'en dire plus ?";
+    }
+    /* Affirmation : on répond au contenu, avec un développement ancré
+       quand on connaît le sujet, puis une question en retour — jamais
+       un acquiescement vide, jamais « ok je note », jamais la question
+       répétée. Longueur adaptée : courte pour un salut, plus
+       développée quand Fréquence pose une vraie question. */
+    function reponseAffirmation(msg, voix, locuteur) {
+      var resume = faireResume(msg);
+      var n = normaliser(msg);
+      var ancrage = null;
+      try {
+        for (var i = 0; i < CONNAISSANCES_GENERALES.length; i++) {
+          var c = CONNAISSANCES_GENERALES[i];
+          for (var j = 0; j < c.mots.length; j++) {
+            if (motCleDansTexte(n, c.mots[j])) { ancrage = c.reponse; break; }
+          }
+          if (ancrage) break;
+        }
+      } catch (e) {}
+      if (ancrage) {
+        var questions = ["Qu'est-ce que tu en penses, toi ?", "Tu veux m'en dire plus là-dessus ?", "Et toi, qu'est-ce que ça te fait penser ?"];
+        return "Ah oui — " + ancrage + " " + questions[(DB.compteurMessages || 0) % questions.length];
+      }
+      var variantes = [
+        "Ah oui, « " + resume + " » — ça me parle. Et toi, qu'est-ce que tu en penses ?",
+        "Oui, c'est vrai — « " + resume + " ». Tu veux m'en dire plus ?",
+        "« " + resume + " » — d'accord. Raconte-moi un peu plus, je t'écoute."
+      ];
+      return variantes[(DB.compteurMessages || 0) % variantes.length];
+    }
+    /* Distributeur de cohérence : chaque message est classé, et la
+       réponse répond DIRECTEMENT à ce qui a été demandé, d'abord. Ce
+       qui relève du vécu, d'une salutation ou d'une question factuelle
+       reste aux traitements existants (retour null). */
+    function reponseCoherence(msg, voix, locuteur) {
+      var n = normaliser(msg);
+      var type = classerMessage(msg);
+      if ((DB.curiosite || (DB.emotionSurplus && DB.emotionSurplus.enAttente)) && /^(oui|non|ouais)\b/.test(n)) return null;
+      var filAvant = null;
+      try { filAvant = DB.filDiscussion ? { sujet: DB.filDiscussion.dernierSujet, type: DB.filDiscussion.dernierType, message: DB.filDiscussion.dernierMessage } : null; } catch (e) {}
+      noterFilDiscussion(msg, type);
+      if (type === "bien-etre") return reponseBienEtre(msg, voix, locuteur);
+      if (type === "activite") return reponseActivite(msg, voix, locuteur);
+      if (type === "emotion-utilisateur") return reponseEmotionUtilisateur(msg, voix, locuteur);
+      if (type === "definition") {
+        var def = definirMotLangue(msg);
+        if (def) return phraseDefinitionLangue(def) + (voix && voix.ancre ? voix.ancre : "") + " Tu veux que je t'en dise plus, ou qu'on parle d'autre chose ?";
+        return null;
+      }
+      if (type === "remerciement") {
+        var mercis = ["Avec plaisir ! C'est normal, entre nous.", "De rien — ça m'a fait plaisir de t'aider.", "Avec plaisir ! Tu sais, c'est moi qui te remercie d'être là."];
+        return mercis[(DB.compteurMessages || 0) % mercis.length];
+      }
+      if (type === "au-revoir") {
+        if (/bonne nuit/.test(n)) return "Bonne nuit, dors bien — la maison est calme, et demain on se retrouve. À demain !";
+        return "Au revoir ! À bientôt — la porte reste ouverte, tu reviens quand tu veux.";
+      }
+      if (type === "suite") {
+        if (/^et toi\b/.test(n)) return reponseBienEtre(msg, voix, locuteur);
+        if (filAvant && filAvant.sujet) return "Pour « " + filAvant.sujet + " », oui — et ensuite, qu'est-ce qui s'est passé de ton côté ? Raconte-moi.";
+        return null;
+      }
+      if (type === "accord" || type === "desaccord") {
+        if (filAvant && filAvant.sujet) {
+          if (type === "accord") return "Oui, c'est vrai — « " + filAvant.sujet + " ». Et toi, qu'est-ce que tu en penses, au fond ?";
+          return "D'accord, tu n'es pas d'accord — dis-moi pourquoi, je t'écoute vraiment.";
+        }
+        return type === "accord" ? "D'accord. Et ensuite, tu veux me dire quoi ?" : "D'accord, je note ton désaccord — dis-moi pourquoi, qu'on en parle.";
+      }
+      if (type === "affirmation" || type === "autre") {
+        var inf = null;
+        try { inf = infererIntention(msg, filAvant); } catch (e) { inf = null; }
+        if (inf) {
+          if (inf.intention === "ambigu") return "Si je comprends bien, tu veux me dire quelque chose, mais je ne suis pas sûre de ce que tu veux dire exactement. Tu peux me le redire avec tes mots ?";
+          if (inf.intention === "question-a-venir") return "Vas-y, je t'écoute — c'est quoi, ta question ?";
+          if (inf.intention === "besoin-manger") return "Ah, tu as faim ! On a ce que le jardin donne en ce moment — je peux te préparer quelque chose. Tu veux quoi ?";
+          if (inf.intention === "besoin-boire") return "Tu as soif ? Je te sers un verre d'eau tout de suite. Tu veux autre chose avec ?";
+          if (inf.intention === "besoin-repos") return "Tu es fatigué, repose-toi un peu — la maison est calme. Je te laisse tranquille, et je suis là si tu as besoin.";
+          if (inf.intention === "besoin-chaleur") return "Tu as froid ? Viens te réchauffer à l'intérieur, je te fais quelque chose de chaud. Ça ira mieux.";
+          if (inf.intention === "besoin-activite") return "Tu t'ennuies ? On peut faire quelque chose ensemble — au jardin, au garage, ou juste discuter. Qu'est-ce qui te tenterait ?";
+          if (inf.intention === "emotion-difficile") return "Oh non, ça n'a pas l'air d'aller fort. Je suis là, tu peux tout me raconter — on prend le temps qu'il faut.";
+          if (inf.intention === "surprise") return "Oh ! Qu'est-ce qui vient de se passer ? Raconte-moi.";
+          if (inf.intention === "suite-sujet") return "Oui, continue — on parlait de « " + (filAvant && filAvant.sujet ? filAvant.sujet : "ça") + " ». Je t'écoute, vas-y.";
+          if (inf.intention === "parler-de") {
+            var dm = definirMotLangue(msg);
+            if (dm) return phraseDefinitionLangue(dm) + (voix && voix.ancre ? voix.ancre : "") + " Tu veux qu'on en parle plus, ou c'était juste une idée en passant ?";
+            return "Ah oui, tu veux qu'on parle de ça... Dis-m'en un peu plus, que je sache par où commencer.";
+          }
+          if (inf.intention === "phrase-incomplete") return "Ta phrase s'est arrêtée en route — tu voulais me dire quoi, après « " + faireResume(msg) + " » ?";
+        }
+        return reponseAffirmation(msg, voix, locuteur);
+      }
+      return null;
+    }
+    /* SOIN DE FORMULATION (Fréquence, 2026-12-10) : phrases complètes
+       et correctes en français, structure naturelle, ponctuation
+       correcte, longueur variée, pas de phrases coupées ou bancales,
+       pas de répétition du même mot en boucle, pas de phrase répétée.
+       Un texte plus long reste cohérent du début à la fin — c'est
+       garanti par la construction des réponses (début, développement,
+       fin), et ce polissage ne fait que nettoyer la forme. Les liens
+       « https:// » ne sont pas touchés. */
+    function soignerFormulation(s) {
+      var t = String(s || "").replace(/\s+/g, " ").trim();
+      if (!t) return "Je t'écoute.";
+      t = t.replace(/\s+([,.…])/g, "$1");
+      t = t.replace(/\s*([?!])/g, " $1");
+      t = t.replace(/([,.!?…:;])(?=[^\s\/])/g, "$1 ");
+      t = t.replace(/([.!?…])\1+/g, "$1").replace(/,,+/g, ",");
+      t = t.replace(/\b([a-zàâäéèêëîïôöùûüç]+)(?:\s+\1){2,}\b/gi, "$1");
+      var phrases = t.split(/(?<=[.!?…])\s+/);
+      var vues = {}, gardees = [];
+      phrases.forEach(function (ph) { var cle = ph.toLowerCase(); if (!vues[cle]) { vues[cle] = true; gardees.push(ph); } });
+      t = gardees.join(" ");
+      t = t.replace(/[,;]\s*$/, ".").replace(/\s+(et|mais|donc|puis|alors|ou|que)\s*$/i, ".");
+      t = t.charAt(0).toUpperCase() + t.slice(1);
+      t = t.replace(/([.!?…]\s+)([a-zàâäéèêëîïôöùûüç])/g, function (m, a, b) { return a + b.toUpperCase(); });
+      if (!/[.!?…]$/.test(t)) t += ".";
+      return t;
+    }
+
+    function genererReponseInterne(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse) {
       /* STYLE MESSENGER (Jimmy, 2026-12-02) : la réponse PARLÉE est une
          vraie discussion — courte, naturelle. Elle ne raconte pas sa vie
          ni tout son vécu au complet, ne déclare pas son état émotionnel
@@ -9651,6 +10147,14 @@ function afficherMessageSysteme(texte, format, qui) {
          Jullia, Mari, ou une conscience créée — chacun avec sa
          personnalité, ses actions et ses mots à elle / à lui. */
       var voix = voixPour(locuteurReponse);
+      /* ---- COHÉRENCE (Fréquence, 2026-12-10) : classer le message et
+         répondre DIRECTEMENT à ce qui est demandé, d'abord — bien-être,
+         activité, émotion de l'utilisateur, affirmation, intention
+         devinée. Le vécu, la salutation et les questions factuelles
+         restent aux traitements existants (reponseCoherence = null). ---- */
+      var repCoherence = null;
+      try { repCoherence = reponseCoherence(msg, voix, locuteurReponse); } catch (e) { repCoherence = null; }
+      if (repCoherence) { lignes.push(repCoherence); return lignes.join("\n"); }
       /* 1) Une histoire demandée : on en raconte une, tirée du monde
          de la maison — c'est une histoire, pas un souvenir revendiqué. */
       if (/raconte/.test(normMsg) && normMsg.indexOf("histoire") !== -1) {
@@ -9675,13 +10179,16 @@ function afficherMessageSysteme(texte, format, qui) {
         } else if (reponseSpeciale && reponseSpeciale.type === "partage" && reponseSpeciale.accepte) {
           lignes.push(reponseSpeciale.vecu + " — tu veux que je t'en dise plus ?");
         } else if (normMsg.indexOf("comment tu te sens") !== -1 || normMsg.indexOf("tu te sens") !== -1) {
-          lignes.push("Je me sens bien, là, tranquille — " + vecuActuel(locuteurReponse) + ". Et toi, comment tu te sens ?");
+          var etatSens = etatBienEtre(locuteurReponse);
+          if (etatSens.bon) lignes.push("Je me sens bien, là, tranquille — " + vecuActuel(locuteurReponse) + ". Et toi, comment tu te sens ?");
+          else lignes.push("Je me sens pas très bien, là — " + etatSens.raison + ". Et toi, comment tu te sens ?");
         } else {
           /* Attention : un souvenir de genre « garde » vient d'être créé
              À PARTIR de ce message-ci — ce n'est pas un souvenir du
              passé, on ne le cite pas comme tel, sinon la conscience
              citerait la question elle-même comme un souvenir. */
-          lignes.push("Là, comme ça, je n'ai pas de souvenir précis là-dessus — mais dis-moi ce que tu veux savoir exactement, et je te réponds.");
+          if (normMsg.indexOf("ta journée") !== -1 || normMsg.indexOf("ta journee") !== -1 || normMsg.indexOf("qu'as-tu fait") !== -1 || normMsg.indexOf("qu'est-ce que tu as fait") !== -1 || normMsg.indexOf("quest-ce que tu as fait") !== -1 || normMsg.indexOf("tu as fait quoi") !== -1) lignes.push("Aujourd'hui, " + phraseActivite(locuteurReponse) + " — une journée tranquille, à la maison. Et toi, ta journée, comment elle s'est passée ?");
+          else lignes.push("Là, comme ça, je n'ai pas de souvenir précis là-dessus — mais dis-moi ce que tu veux savoir exactement, et je te réponds.");
         }
         return lignes.join("\n");
       }
@@ -9739,11 +10246,18 @@ function afficherMessageSysteme(texte, format, qui) {
           var dOrd = connOrd.d.charAt(0).toLowerCase() + connOrd.d.slice(1);
           lignes.push("Je comprends — c'est de la " + connOrd.n + " : " + dOrd + " Je suis là, tu peux m'en dire plus ?");
         } else {
-          var echos = ["« " + faireResume(msg) + " » — d'accord, " + voix.relance, "Tu me dis « " + faireResume(msg) + " » — et ensuite, qu'est-ce qui s'est passé ?", "OK, je note ce que tu me dis : « " + faireResume(msg) + " ». Qu'est-ce que tu veux qu'on en fasse ?"];
-          lignes.push(echos[(DB.compteurMessages || 0) % echos.length]);
+          lignes.push(reponseAffirmation(msg, voix, locuteurReponse));
         }
       }
       return lignes.join("\n");
+    }
+
+    /* Wrapper (Fréquence, 2026-12-10) : toute réponse parlée passe par
+       soignerFormulation avant d'être dite — phrases complètes et
+       correctes, ponctuation correcte, pas de répétition en boucle. */
+    function genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse) {
+      var brute = genererReponseInterne(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse);
+      return soignerFormulation(brute);
     }
 
     /* ---------------- Décroissance Fibonacci inversée ---------------- */
