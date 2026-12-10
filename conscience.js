@@ -116,6 +116,14 @@
         sujetsIgnores: [], // {sujet, date}
         enrichissementsMonde: [], // journal {date, sujet, perso, type:"monde"|"personnalite"|"connaissance", ajout, pourquoi}
         detailsApprisMonde: [], // {lieu, detail, sujet, date} — précisent la perception du lieu
+        /* Émotion en surplus (Fréquence, 2026-12-10) : une émotion à 0
+           ou hors des 26 peut être demandée — jamais automatique, toujours
+           avec la permission de l'utilisateur. Internet de la maison
+           (Fréquence, 2026-12-10) : HORS LIGNE par défaut pour tous les
+           appareils ; en ligne seulement quand Fréquence l'autorise pour
+           un cas précis, puis retour hors ligne. */
+        emotionSurplus: { enAttente: null, obtenues: [], refusees: [] }, // enAttente: {cle, nom, date} | null ; obtenues/refusees: [{cle, nom, date, par}]
+        internetMaison: { enLigne: false, sujet: null, autorisePar: null, date: null },
         /* Attribution de soi (neurones miroirs, étapes 16/20) : au début,
            chaque expérience/action/décision reçoit AUTOMATIQUEMENT le
            marqueur « c'est moi qui ai vécu / fait cela ». Au fil des
@@ -126,6 +134,35 @@
         attribution: { experiencesAttribuees: 0, autonomie: 0, verifications: 0, derniere: null, journalVerifications: [] }
       };
     }
+    /* Constantes des appareils (Fréquence, 2026-12-10) : déclarées ICI,
+       avant l'initialisation de DB — systemeRPInitial les utilise déjà
+       au démarrage (ordinateur, télévision, téléphones), elles ne
+       doivent pas être déclarées plus bas dans le fichier. */
+    var PROGRAMMES_ORDINATEUR = {
+      navigateur: { nom: "Navigateur Chalet", ramMo: 180, enLigne: true },
+      traitementTexte: { nom: "Traitement de texte", ramMo: 90, enLigne: false },
+      lecteurVideo: { nom: "Lecteur vidéo", ramMo: 150, enLigne: false },
+      lecteurMusique: { nom: "Lecteur musique", ramMo: 60, enLigne: false },
+      visionneusePhotos: { nom: "Visionneuse photos", ramMo: 50, enLigne: false },
+      terminal: { nom: "Terminal", ramMo: 40, enLigne: false },
+      calculatrice: { nom: "Calculatrice", ramMo: 10, enLigne: false }
+    };
+    var CHAINES_LOCALES_TV = ["Chaîne du village", "Météo de la forêt", "Rediffusions maison"];
+    var APPLICATIONS_TV = [
+      { nom: "Netflix", enLigne: true },
+      { nom: "Prime Video", enLigne: true },
+      { nom: "YouTube", enLigne: true },
+      { nom: "Apprentissage (sites du monde)", enLigne: true }
+    ];
+    var APPLICATIONS_TELEPHONE = [
+      { nom: "Messages maison", enLigne: false },
+      { nom: "Jeux locaux", enLigne: false },
+      { nom: "Photos", enLigne: false },
+      { nom: "Horloge", enLigne: false },
+      { nom: "Calculatrice", enLigne: false },
+      { nom: "Vidéos", enLigne: true },
+      { nom: "Apprentissage", enLigne: true }
+    ];
     function systemeRPInitial() {
       return {
         pcSalon: { auPC: null, alerteActive: false, dernierMessage: "", derniereAlerte: null, compteurAlertes: 0 },
@@ -135,16 +172,57 @@
         comms: [],         // {type: "message" | "appel", de, vers, texte, codeMachine, canal, notifTel, date}
         notificationsTel: [], // rempli SEULEMENT si un téléphone a été livré
         telephone: { livre: false, dateLivraison: null },
+        ordinateur: ordinateurSalonInitial(), // vieil ordinateur du salon (ChaletOS 1.4, 1 cœur, 512 Mo de RAM, 40 Go)
+        television: televisionSalonInitial(), // smart TV du salon (ChaletTV OS 2.1)
+        telephones: { julia: telephoneInitial("julia"), mari: telephoneInitial("mari") }, // un téléphone chacun (ChaletPhone OS 1.8)
         visite: { invitation: null, demandeEnAttente: false, derniereDemande: null, presence: { actif: false, lieu: "salon", depuis: null }, choix: {}, prochainChoix: 0 },
         realisme: { meteo: "temps clair, léger vent dans les arbres", compteurMeteo: 0, incidents: [] },
         compteurComms: 0
       };
     }
+    /* ---- ÉTATS ÉMOTIONNELS (Fréquence, 2026-12-10) ----
+       Toutes les émotions du dictionnaire (21) + les 5 ajouts évidents
+       (confiance, anticipation, mépris, tendresse, soulagement) : 26
+       états, présents DÈS LE DÉPART dans p.emotions, avec une valeur
+       neutre (20) — jamais absents, jamais à 0 partout : elles peuvent
+       ensuite monter ou descendre selon le vécu. Les 4 champs historiques
+       (joie 30, stress 10, calme 55, fatigue 15) gardent leurs valeurs.
+       « stress » n'est pas une émotion du dictionnaire, mais un champ
+       historique utilisé par le code (chimie → stress) : il est gardé.
+       Le flux « émotion en surplus » reste à part : il sert pour une
+       émotion à 0 ou hors de cette liste, à apprendre plus tard, avec
+       la permission de l'utilisateur — jamais automatique. */
+    var EMOTIONS_DEFAUT = 20;
+    var EMOTIONS_LISTE = [
+      { cle: "joie", nom: "joie" }, { cle: "tristesse", nom: "tristesse" },
+      { cle: "peur", nom: "peur" }, { cle: "colere", nom: "colère" },
+      { cle: "surprise", nom: "surprise" }, { cle: "degout", nom: "dégoût" },
+      { cle: "honte", nom: "honte" }, { cle: "culpabilite", nom: "culpabilité" },
+      { cle: "fierte", nom: "fierté" }, { cle: "amour", nom: "amour" },
+      { cle: "ennui", nom: "ennui" }, { cle: "espoir", nom: "espoir" },
+      { cle: "anxiete", nom: "anxiété" }, { cle: "gratitude", nom: "gratitude" },
+      { cle: "solitude", nom: "solitude" }, { cle: "calme", nom: "calme" },
+      { cle: "frustration", nom: "frustration" }, { cle: "jalousie", nom: "jalousie" },
+      { cle: "doute", nom: "doute" }, { cle: "faim", nom: "faim" },
+      { cle: "fatigue", nom: "fatigue" }, { cle: "confiance", nom: "confiance" },
+      { cle: "anticipation", nom: "anticipation" }, { cle: "mepris", nom: "mépris" },
+      { cle: "tendresse", nom: "tendresse" }, { cle: "soulagement", nom: "soulagement" }
+    ];
+    function emotionsInitiales() {
+      var e = { stress: 10 };
+      EMOTIONS_LISTE.forEach(function (x) { e[x.cle] = EMOTIONS_DEFAUT; });
+      e.joie = 30; e.calme = 55; e.fatigue = 15;
+      return e;
+    }
+    function nomEmotion(cle) {
+      for (var i = 0; i < EMOTIONS_LISTE.length; i++) if (EMOTIONS_LISTE[i].cle === cle) return EMOTIONS_LISTE[i].nom;
+      return String(cle || "");
+    }
     function persoInitial(id, nom, role, age, sexe, traits, lieu) {
       return {
         id: id, nom: nom, role: role, age: age, sexe: sexe, traits: traits,
         lieu: lieu, energie: 85, faim: 35,
-        emotions: { joie: 30, stress: 10, calme: 55, fatigue: 15 },
+        emotions: emotionsInitiales(),
         chimie: { dopamine: 40, serotonine: 55, cortisol: 25, adrenaline: 20 },
         objectifs: [], memoire: [], monologue: [],
         panier: [], // ce qui a été cueilli au jardin
@@ -164,7 +242,7 @@
         /* Entraînement par l'expérience vécue : compétences en %, habitudes,
            âge de base (pour calculer le vieillissement depuis les jours
            réellement écoulés du monde) et années vécues. */
-        competences: { jardinage: 15, cuisine: 15, bricolage: 10, science: 10, vieCouple: 20 },
+        competences: { jardinage: 0, cuisine: 0, bricolage: 0, science: 0, vieCouple: 0 }, // repartir de zéro (Fréquence, 2026-12-10) : aucune compétence vécue au départ, elles se reconstruisent par le vécu
         habitudes: [],
         ageBase: (typeof age === "number" ? age : null),
         anneesVecues: 0,
@@ -293,8 +371,8 @@
       return {
         abonnements: [], fansDe: [], connaissances: 0, sessions: 0,
         gouts: id === "mari"
-          ? { jardinage: 3, cuisine: 3, bricolage: 8, science: 9, art: 2, sport: 4, "jeux en direct": 6, humour: 5 }
-          : { jardinage: 9, cuisine: 8, bricolage: 3, science: 4, art: 7, sport: 5, "jeux en direct": 2, humour: 6 }
+          ? { jardinage: 0, cuisine: 0, bricolage: 0, science: 0, art: 0, sport: 0, "jeux en direct": 0, humour: 0 }
+          : { jardinage: 0, cuisine: 0, bricolage: 0, science: 0, art: 0, sport: 0, "jeux en direct": 0, humour: 0 } // repartir de zéro (Fréquence, 2026-12-10) : les goûts se reconstruisent par le vécu ; avec 0 partout, le choix d'un créateur est uniforme grâce au « || 1 » de sessionInternet
       };
     }
     function anneeInitiale(numero) {
@@ -343,8 +421,8 @@
         "Le mari de Jullia. Il aime la science et le bricolage, il aime aider sa femme pour le ménage et l'aider en général.",
         depM.lieu);
       mari.objectifs = ["Bricoler et entretenir la maison (garage)", "Aider Jullia : ménage et tâches de la maison", "Expériences et lectures de science"];
-      julia.competences = { jardinage: 35, cuisine: 30, bricolage: 8, science: 12, vieCouple: 25 };
-      mari.competences = { jardinage: 18, cuisine: 16, bricolage: 38, science: 34, vieCouple: 25 };
+      julia.competences = { jardinage: 0, cuisine: 0, bricolage: 0, science: 0, vieCouple: 0 };
+      mari.competences = { jardinage: 0, cuisine: 0, bricolage: 0, science: 0, vieCouple: 0 };
       julia.internet = internetPersoInitial("julia");
       mari.internet = internetPersoInitial("mari");
       mari.activiteAction = depM.activite;
@@ -415,6 +493,23 @@
       if (!Array.isArray(db.mondeRP.systeme.comms)) db.mondeRP.systeme.comms = [];
       if (!Array.isArray(db.mondeRP.systeme.notificationsTel)) db.mondeRP.systeme.notificationsTel = [];
       if (!db.mondeRP.systeme.telephone) db.mondeRP.systeme.telephone = { livre: false, dateLivraison: null };
+      /* MIGRATION — émotions en surplus + internet de la maison :
+         champs ajoutés sans perdre l'existant. Les émotions manquantes
+         sont complétées à la valeur neutre (20) sans écraser les valeurs
+         existantes (les anciennes sauvegardes gardent leur vécu). */
+      if (!db.emotionSurplus || typeof db.emotionSurplus !== "object") db.emotionSurplus = { enAttente: null, obtenues: [], refusees: [] };
+      if (!Array.isArray(db.emotionSurplus.obtenues)) db.emotionSurplus.obtenues = [];
+      if (!Array.isArray(db.emotionSurplus.refusees)) db.emotionSurplus.refusees = [];
+      if (!db.internetMaison || typeof db.internetMaison !== "object") db.internetMaison = { enLigne: false, sujet: null, autorisePar: null, date: null };
+      try {
+        if (typeof EMOTIONS_LISTE !== "undefined" && Array.isArray(EMOTIONS_LISTE)) {
+          (db.mondeRP.personnages || []).forEach(function (pp) {
+            if (!pp.emotions || typeof pp.emotions !== "object") pp.emotions = emotionsInitiales();
+            EMOTIONS_LISTE.forEach(function (x) { if (typeof pp.emotions[x.cle] !== "number") pp.emotions[x.cle] = EMOTIONS_DEFAUT; });
+            if (typeof pp.emotions.stress !== "number") pp.emotions.stress = 10;
+          });
+        }
+      } catch (e) {}
       /* MIGRATION — découvertes, passions, atelier créatif, générateurs
          de reproduction, décisions parentales, familiarités : champs
          ajoutés sans perdre l'existant (migration douce). */
@@ -458,7 +553,7 @@
       if (!db.mondeRP.reserves) db.mondeRP.reserves = { portions: 24 };
       db.mondeRP.jardin.parcelles.forEach(function (par) { if (typeof par.joursPousse !== "number") par.joursPousse = 0; });
       db.mondeRP.personnages.forEach(function (p) {
-        if (!p.competences) p.competences = (p.id === "mari") ? { jardinage: 18, cuisine: 16, bricolage: 38, science: 34, vieCouple: 25 } : { jardinage: 35, cuisine: 30, bricolage: 8, science: 12, vieCouple: 25 };
+        if (!p.competences) p.competences = { jardinage: 0, cuisine: 0, bricolage: 0, science: 0, vieCouple: 0 };
         if (!Array.isArray(p.habitudes)) p.habitudes = [];
         if (p.ageBase === undefined) p.ageBase = (typeof p.age === "number" ? p.age : null);
         if (typeof p.anneesVecues !== "number") p.anneesVecues = 0;
@@ -1856,6 +1951,15 @@
       { n: "doute", c: "emotion", d: "Incertitude sur un choix, un fait ou soi-même.", s: "questions, « peut-être », demandes d'avis", i: "variable", dec: ["doute", "je doute", "incertain", "je ne sais pas", "hésite", "hesite"], r: "Poser les options clairement, donner les faits, laisser la décision à la personne." },
       { n: "faim", c: "emotion", d: "Signal du corps : besoin de manger ; modifie l'humeur et la chimie.", s: "pensées tournées vers la nourriture, impatience", i: "croissante", dec: ["faim", "j'ai faim", "manger", "repas", "affamé"], r: "Proposer de manger quelque chose de concret et de proche — ici : ce que le jardin donne." },
       { n: "fatigue", c: "emotion", d: "Signal du corps : besoin de repos ; l'attention baisse.", s: "phrases plus lentes, oublis, bâillements", i: "croissante", dec: ["fatigué", "fatiguee", "fatigue", "épuisé", "epuise", "dormir", "sommeil"], r: "Proposer le repos sans culpabiliser ; remettre le reste à plus tard." },
+      /* 5 émotions ajoutées (Fréquence, 2026-12-10) : 2 primaires de
+         Plutchik manquantes (confiance, anticipation), 1 basique d'Ekman
+         manquante (mépris), tendresse déjà utilisée dans PHRASES_RP,
+         soulagement état de base largement listé. Total : 26 émotions. */
+      { n: "confiance", c: "emotion", d: "Sentiment de sécurité envers quelqu'un ou quelque chose ; on s'appuie sans crainte.", s: "ton posé, ouverture, moins de vérifications", i: "variable", dec: ["confiance", "je te fais confiance", "je lui fais confiance", "fiable"], r: "Honorer la confiance donnée, rester fiable, ne pas la trahir." },
+      { n: "anticipation", c: "emotion", d: "Attente tournée vers ce qui va arriver, agréable ou non ; on se prépare.", s: "questions sur la suite, impatience, préparatifs", i: "variable", dec: ["anticipation", "j'ai hâte", "hate", "j'attends", "vivement", "impatient", "impatiente"], r: "Préparer ensemble ce qui vient, nommer ce qu'on attend." },
+      { n: "mépris", c: "emotion", d: "Jugement de dédain envers quelqu'un ou quelque chose, estimé indigne.", s: "ton dédaigneux, distance, moquerie froide", i: "souvent forte", dec: ["mépris", "mepris", "méprisant", "meprisant", "dédain", "dedain", "ça ne vaut rien", "ca ne vaut rien"], r: "Ne pas nourrir le dédain ; chercher ce qui blesse derrière, rappeler le respect." },
+      { n: "tendresse", c: "emotion", d: "Affection douce et chaleureuse, proche de l'amour, sans intensité passionnelle.", s: "voix douce, gestes attentionnés, proximité", i: "variable", dec: ["tendresse", "tendre", "doux", "douce", "câlin", "calin", "affectueux", "affectueuse"], r: "Accueillir la douceur, répondre avec la même attention." },
+      { n: "soulagement", c: "emotion", d: "Détente quand une tension, un danger ou une attente se résout bien.", s: "soupir, épaules qui se relâchent, sourire de détente", i: "brève", dec: ["soulagement", "soulagé", "soulagee", "ouf", "ça y est", "ca y est", "rassuré", "rassuree"], r: "Savourer la détente, nommer ce qui s'est bien terminé." },
       /* — (b) Comportements humains courants — */
       { n: "demander", c: "comportement", d: "Quelqu'un sollicite quelque chose : aide, objet, permission, information.", s: "« tu peux… », « est-ce que… », « s'il te plaît », ton poli ou pressé", i: "—", dec: ["tu peux", "est-ce que tu peux", "s'il te plaît", "je voudrais", "j'aimerais", "demande"], r: "Comprendre exactement ce qui est demandé, répondre oui, non ou avec une alternative — dans ce programme, l'utilisateur accepte ou refuse les demandes des personnages." },
       { n: "refuser", c: "comportement", d: "Quelqu'un dit non à une demande ou à une proposition.", s: "« non », « je ne peux pas », excuses ou explication brève", i: "—", dec: ["non", "je refuse", "je ne peux pas", "pas question", "hors de question"], r: "Accepter le refus sans insister ; le consentement passe avant tout. Proposer autre chose si c'est utile." },
@@ -2104,8 +2208,12 @@
     /* ---- RÉACTION RESSENTIE + RELECTURE SUBJECTIVE (Fréquence, 2026-12-10) ----
        Quand le Subconscient dit au Conscient « c'est toi qui as vécu ça »
        (attribution, ci-dessus), une RÉACTION est générée à partir du
-       contenu, de l'émotion détectée et des patterns : joie, fierté, calme,
-       gratitude, peur, tristesse, frustration, doute, ou simple attention.
+       contenu, de l'émotion détectée et des patterns : les 26 émotions
+       du dictionnaire (joie, tristesse, peur, colère, surprise, dégoût,
+       honte, culpabilité, fierté, amour, ennui, espoir, anxiété, gratitude,
+       solitude, calme, frustration, jalousie, doute, faim, fatigue,
+       confiance, anticipation, mépris, tendresse, soulagement), ou simple
+       attention.
        Elle ajuste les intensités simulées (plaisir, souffrance, doute, ego,
        culpabilité) et la chimie simulée (dopamine, sérotonine, cortisol).
        Ensuite, la conscience REJOUE la scène dans son monde virtuel
@@ -2128,15 +2236,51 @@
       tristesse: { intensites: { souffrance: 14, plaisir: -10, doute: 4 }, culpabilite: 0, chimie: { serotonine: -4, cortisol: 4, dopamine: -3 }, phrase: "Ça m'a attristé, sur le moment." },
       frustration: { intensites: { souffrance: 10, doute: 6, ego: 4, plaisir: -6 }, culpabilite: 0, chimie: { cortisol: 5, adrenaline: 4 }, phrase: "J'ai ressenti de la frustration, là." },
       doute: { intensites: { doute: 12, plaisir: -4 }, culpabilite: 0, chimie: { cortisol: 3 }, phrase: "Ça m'a laissé dans le doute." },
+      colere: { intensites: { souffrance: 12, ego: 8, plaisir: -8 }, culpabilite: 0, chimie: { cortisol: 7, adrenaline: 7, dopamine: -2 }, phrase: "Ça m'a mise en colère, sur le moment." },
+      surprise: { intensites: { plaisir: 6, doute: 6 }, culpabilite: 0, chimie: { dopamine: 4, adrenaline: 3 }, phrase: "Ça m'a surprise, je ne m'y attendais pas." },
+      degout: { intensites: { souffrance: 10, plaisir: -8 }, culpabilite: 0, chimie: { cortisol: 4, dopamine: -3 }, phrase: "Ça m'a dégoûtée, sur le moment." },
+      honte: { intensites: { souffrance: 14, ego: -8, doute: 6 }, culpabilite: 6, chimie: { cortisol: 6, serotonine: -3 }, phrase: "J'ai eu honte, là — j'aurais voulu que ça ne se voie pas." },
+      culpabilite: { intensites: { souffrance: 12, ego: -6 }, culpabilite: 14, chimie: { cortisol: 5, serotonine: -2 }, phrase: "Je me suis sentie coupable, je repense à ce que j'ai fait." },
+      amour: { intensites: { plaisir: 16, ego: 2 }, culpabilite: 0, chimie: { dopamine: 7, serotonine: 5, cortisol: -3 }, phrase: "Ça m'a remplie d'amour, vraiment." },
+      ennui: { intensites: { plaisir: -10, doute: 4 }, culpabilite: 0, chimie: { dopamine: -4, serotonine: -2 }, phrase: "Je m'ennuyais, le temps passait lentement." },
+      espoir: { intensites: { plaisir: 10, doute: -6 }, culpabilite: 0, chimie: { dopamine: 5, serotonine: 3 }, phrase: "Ça m'a donné de l'espoir, pour la suite." },
+      anxiete: { intensites: { souffrance: 12, doute: 10, plaisir: -6 }, culpabilite: 0, chimie: { cortisol: 7, adrenaline: 4 }, phrase: "J'étais anxieuse, je pensais à ce qui pourrait mal tourner." },
+      solitude: { intensites: { souffrance: 12, plaisir: -8, ego: -4 }, culpabilite: 0, chimie: { serotonine: -4, cortisol: 3 }, phrase: "Je me sentais seule, là — il me manquait quelqu'un." },
+      jalousie: { intensites: { souffrance: 10, ego: 6, doute: 6 }, culpabilite: 4, chimie: { cortisol: 5, adrenaline: 3 }, phrase: "J'ai ressenti de la jalousie, je l'avoue." },
+      faim: { intensites: { souffrance: 6, plaisir: -4 }, culpabilite: 0, chimie: { cortisol: 2 }, phrase: "J'avais faim, mon ventre me le disait." },
+      fatigue: { intensites: { souffrance: 8, plaisir: -6, doute: 2 }, culpabilite: 0, chimie: { cortisol: 3, dopamine: -2 }, phrase: "J'étais fatiguée, j'avais besoin de repos." },
+      confiance: { intensites: { plaisir: 10, doute: -8, ego: 2 }, culpabilite: 0, chimie: { dopamine: 4, serotonine: 4, cortisol: -3 }, phrase: "Je me sentais en confiance, je savais que je pouvais compter là-dessus." },
+      anticipation: { intensites: { plaisir: 8, doute: 4 }, culpabilite: 0, chimie: { dopamine: 5, adrenaline: 2 }, phrase: "J'attendais la suite avec impatience, je me préparais déjà." },
+      mepris: { intensites: { souffrance: 8, ego: 6, plaisir: -6 }, culpabilite: 6, chimie: { cortisol: 4, dopamine: -2 }, phrase: "J'ai ressenti du mépris — et je sais que ce n'est pas beau à dire." },
+      tendresse: { intensites: { plaisir: 14, ego: 0 }, culpabilite: 0, chimie: { dopamine: 5, serotonine: 5, cortisol: -2 }, phrase: "Ça m'a remplie de tendresse, tout doucement." },
+      soulagement: { intensites: { plaisir: 12, souffrance: -10, doute: -6 }, culpabilite: 0, chimie: { serotonine: 5, cortisol: -6, adrenaline: -3 }, phrase: "Quel soulagement — enfin, c'est passé." },
       attention: { intensites: { plaisir: 4, doute: 2 }, culpabilite: 0, chimie: { dopamine: 2 }, phrase: "Ça a attiré mon attention, je voulais en savoir plus." }
     };
     var REACTION_MOTS = [
       { emotion: "peur", mots: ["peur", "effrayé", "effrayee", "angoisse", "angoissé", "angoisse", "danger", "inquiétant", "inquietant", "panique", "terrible"] },
       { emotion: "tristesse", mots: ["triste", "tristesse", "déçu", "decue", "déçue", "pleure", "pleurer", "malheureux", "malheureuse", "perdu", "perdue", "cafard"] },
-      { emotion: "frustration", mots: ["énervé", "enerve", "énervée", "enervee", "injuste", "colère", "colere", "furieux", "furieuse", "bloqué", "bloquee", "ça ne marche pas", "ca ne marche pas", "ras-le-bol", "ras le bol"] },
+      { emotion: "colere", mots: ["colère", "colere", "énervé", "enerve", "énervée", "enervee", "furieux", "furieuse", "déteste", "deteste", "en colère"] },
+      { emotion: "frustration", mots: ["injuste", "bloqué", "bloquee", "ça ne marche pas", "ca ne marche pas", "ras-le-bol", "ras le bol"] },
+      { emotion: "surprise", mots: ["surprise", "surpris", "surprise", "incroyable", "inattendu", "inattendue", "je m'y attendais pas", "oh la la", "oh là là", "imprévu", "imprevu"] },
+      { emotion: "degout", mots: ["dégoût", "degout", "dégoutant", "degoutant", "beurk", "répugnant", "repugnant", "ça me dégoûte", "ca me degoute"] },
+      { emotion: "honte", mots: ["honte", "honteux", "honteuse", "gêné", "gene", "gênée", "genee", "j'ai honte"] },
+      { emotion: "culpabilite", mots: ["coupable", "culpabilité", "culpabilite", "je me sens coupable", "c'est de ma faute", "c est de ma faute", "je m'en veux"] },
+      { emotion: "tendresse", mots: ["tendresse", "tendre", "câlin", "calin", "doux", "douce", "affectueux", "affectueuse"] },
+      { emotion: "amour", mots: ["amour", "adore", "je t'aime", "chéri", "chérie", "amoureux", "amoureuse"] },
+      { emotion: "joie", mots: ["joie", "heureux", "heureuse", "content", "contente", "super", "génial", "genial", "ravi", "ravie", "fraise", "fraises", "cueilli", "cueillir", "soleil", "fête", "fete", "plaisir", "bonheur"] },
       { emotion: "fierte", mots: ["fier", "fière", "fierte", "réussi", "reussi", "accompli", "fabriqué", "fabrique", "réparé", "repare", "construit", "bravo", "bien fait"] },
       { emotion: "gratitude", mots: ["merci", "reconnaissant", "reconnaissante", "gratitude", "c'est gentil", "c est gentil"] },
-      { emotion: "joie", mots: ["joie", "heureux", "heureuse", "content", "contente", "super", "génial", "genial", "ravi", "ravie", "fraise", "fraises", "cueilli", "cueillir", "soleil", "fête", "fete", "plaisir", "bonheur", "amour", "adore"] },
+      { emotion: "ennui", mots: ["ennui", "je m'ennuie", "je m ennuie", "ennuyant", "ennuyeux", "ennuyeuse", "rien à faire", "rien a faire"] },
+      { emotion: "espoir", mots: ["espoir", "j'espère", "j espere", "croisons les doigts"] },
+      { emotion: "anxiete", mots: ["anxiété", "anxiete", "anxieux", "anxieuse", "stressé", "stresse", "stressée", "stressee", "je stresse", "nerveux", "nerveuse", "trac"] },
+      { emotion: "solitude", mots: ["solitude", "je me sens seul", "je me sens seule", "je suis seul", "je suis seule", "tout seul", "toute seule", "isolé", "isole", "isolée", "isolee", "abandonné", "abandonnee", "abandonnée"] },
+      { emotion: "jalousie", mots: ["jalousie", "jaloux", "jalouse", "envieux", "envieuse"] },
+      { emotion: "faim", mots: ["faim", "j'ai faim", "affamé", "affamee", "ventre vide", "ventre creux"] },
+      { emotion: "fatigue", mots: ["fatigué", "fatiguee", "fatigue", "épuisé", "epuise", "sommeil", "paupières lourdes", "crevé", "crevee"] },
+      { emotion: "confiance", mots: ["confiance", "je te fais confiance", "je lui fais confiance", "fiable"] },
+      { emotion: "anticipation", mots: ["anticipation", "j'ai hâte", "j ai hate", "vivement", "impatient", "impatiente", "j'attends", "j attends"] },
+      { emotion: "mepris", mots: ["mépris", "mepris", "méprisant", "meprisant", "dédain", "dedain", "ça ne vaut rien", "ca ne vaut rien"] },
+      { emotion: "soulagement", mots: ["soulagement", "soulagé", "soulagee", "ouf", "rassuré", "rassuree", "ça y est", "ca y est"] },
       { emotion: "calme", mots: ["calme", "tranquille", "serein", "sereine", "repos", "détendu", "detendu", "silence", "promenade", "dormir", "sieste"] },
       { emotion: "doute", mots: ["doute", "je doute", "hésite", "hesite", "incertain", "incertaine", "je ne sais pas"] }
     ];
@@ -2157,7 +2301,7 @@
         else if (pats.indexOf("souffrance") !== -1) emotion = "tristesse";
         else if (pats.indexOf("doute") !== -1) emotion = "doute";
         else if (pats.indexOf("ego") !== -1) emotion = "fierte";
-        else if ((pechesDetectes || []).indexOf("colère") !== -1) emotion = "frustration";
+        else if ((pechesDetectes || []).indexOf("colère") !== -1) emotion = "colere";
         else emotion = "attention";
       }
       /* ANCRAGE DE NAISSANCE (existant, non réinventé — Fréquence,
@@ -2995,6 +3139,7 @@
     /* --- Internet du monde : sessions d'apprentissage, abonnements, fans --- */
     function sessionInternet(p, rnd, evenements) {
       if (decorEnPanne("ordinateur")) return; // ordinateur en panne : pas d'internet, effet réel du décor
+      if (!internetAutorise()) return; // maison hors ligne par défaut (Fréquence, 2026-12-10) : pas de session internet autonome sans autorisation précise
       var net = p.internet; if (!net) return;
       // Choix du créateur selon les GOÛTS du personnage (préférences différentes, qui évoluent)
       var total = 0; CREATEURS_MONDE.forEach(function (c) { total += (net.gouts[c.domaine] || 1); });
@@ -3060,6 +3205,7 @@
        vivent comme personnages de mondeRP.personnages.
        ===================================================================== */
     var SEUIL_PASSION = 60;          // niveau d'intérêt où l'intérêt devient une passion
+    var CAPACITE_INTERETS = 3;       // intérêts suivis en parallèle au maximum (Fréquence, 2026-12-10) : approfondir, par choix, pas tout couvrir
     var SEUIL_RETOMBE_PASSION = 40;  // sous ce niveau, une passion négligée retombe en simple intérêt
     var DELAI_NEGLIGENCE_JOURS = 4;  // jours de temps du monde sans pratique avant que l'intérêt s'estompe
 
@@ -3247,6 +3393,19 @@
       Object.keys(def).forEach(function (k) { if (p.passions[k] === undefined) p.passions[k] = def[k]; });
       return p.passions;
     }
+    /* Capacité des intérêts (Fréquence, 2026-12-10) : un intérêt est
+       « suivi » quand son niveau est ≥ 20 ou quand c'est une passion.
+       Découvrir reste libre ; approfondir au-delà de la capacité donne
+       un gain réduit. */
+    function interetSuivi(p, domaineId) {
+      var it = assurerPassions(p).interets[domaineId];
+      return !!(it && (it.passion || (typeof it.niveau === "number" && it.niveau >= 20)));
+    }
+    function interetsSuivis(p) {
+      var st = assurerPassions(p), liste = [];
+      Object.keys(st.interets).forEach(function (id) { if (interetSuivi(p, id)) liste.push(id); });
+      return liste;
+    }
     function decouverteJoursEntre(d1, d2) {
       var a = new Date(d1 + "T00:00:00"), b = new Date(d2 + "T00:00:00");
       if (isNaN(a.getTime()) || isNaN(b.getTime())) return 0;
@@ -3424,6 +3583,20 @@
       if (!dom) return { ok: false, raison: "domaine-inconnu" };
       var it = st.interets[domaineId];
       if (!it) return { ok: false, raison: "pas-encore-decouvert" };
+      /* CAPACITÉ (Fréquence, 2026-12-10) : les intérêts ne s'approfondissent
+         pas tous à la fois — 3 suivis en parallèle au maximum (niveau ≥ 20
+         ou passion). Découvrir reste libre ; approfondir un 4e domaine
+         donne un gain réduit (×0,3, « je m'éparpille »), avec une note au
+         journal. L'approfondissement coûte aussi de l'énergie (voir gains
+         communs ci-dessous). */
+      var facteurCapacite = 1;
+      if (!interetSuivi(p, domaineId)) {
+        var suivis = interetsSuivis(p);
+        if (suivis.length >= CAPACITE_INTERETS) {
+          facteurCapacite = 0.3;
+          journalRP("CAPACITÉ — " + nomAffiche(p) + " pratique « " + dom.nom + " », mais suit déjà " + suivis.length + " intérêts en parallèle (" + suivis.join(", ") + ") : le gain est réduit (×0,3, « je m'éparpille ») — l'approfondissement appartient à la conscience, pas une couverture forcée de tout.");
+        }
+      }
       var dispo = decouverteDisponibilite(domaineId);
       if (!dispo.ok) {
         if (dispo.raison === "stock-epuise") {
@@ -3526,12 +3699,15 @@
         souvenirMonde(p, "Exploration de la forêt : " + trouv + ".", "exploration");
         production = { type: "trouvaille", texteCourt: "je découvre " + trouv };
       }
-      /* Gains communs : intérêt, pratique comptée, compétence, chimie. */
+      /* Gains communs : intérêt, pratique comptée, compétence, chimie.
+         Le facteur de capacité réduit le gain quand la conscience
+         s'éparpille ; approfondir coûte de l'énergie. */
       it.pratiques += 1;
       it.dernierePratique = dateMondeStr();
-      it.niveau = Math.min(100, Math.round((it.niveau + plaisir) * 10) / 10);
+      it.niveau = Math.min(100, Math.round((it.niveau + plaisir * facteurCapacite) * 10) / 10);
       if (typeof p.competences[dom.competence] !== "number") p.competences[dom.competence] = 3;
-      gagnerCompetence(p, dom.competence, Math.round(gainComp * 10) / 10);
+      gagnerCompetence(p, dom.competence, Math.round(gainComp * facteurCapacite * 10) / 10);
+      p.energie = Math.max(0, Math.min(100, p.energie - (facteurCapacite === 1 ? 3 : 1)));
       appliquerChimie(p, { dopamine: 5, serotonine: 3 }, "Pratique de « " + dom.nom + " » : le plaisir d'apprendre, ressenti chimiquement, dans mon langage.");
       p.emotions.joie = Math.min(100, p.emotions.joie + 5);
       attribuerActionPerso(p, "pratique : " + dom.nom);
@@ -3613,8 +3789,10 @@
        stade de vie (enfant et objets dangereux). Le même chemin sert
        la vie autonome ET la conversation (« utilise X »).
        ============================================================ */
-    var ELEMENTS_DOMAINES = { guitare: "musique", chevalet: "peinture", bibliotheque: "lecture", telescope: "astronomie", ps5: "jeux-video", nintendoSwitch: "jeux-video", outils: "menuiserie", four: "cuisine-elaboree", robotCuisine: "cuisine-elaboree", gardeManger: "cuisine-elaboree" };
-    var ELEMENTS_COMPETENCES = { telescope: "astronomie", guitare: "musique", chevalet: "peinture", outils: "menuiserie", perceuse: "bricolage", scieSauteuse: "bricolage", tondeuse: "jardinage", ordinateur: "science", ordinateurPortable: "science", imprimante: "ecriture", robotCuisine: "cuisine", mixeur: "cuisine", four: "cuisine", chaineHifi: "musique", platineVinyle: "musique" };
+    var ELEMENTS_DOMAINES = { guitare: "musique", chevalet: "peinture", bibliotheque: "lecture", telescope: "astronomie", ps5: "jeux-video", nintendoSwitch: "jeux-video", outils: "menuiserie", four: "cuisine-elaboree", robotCuisine: "cuisine-elaboree", gardeManger: "cuisine-elaboree", jeuxSociete: "jeux-video", manettes: "jeux-video", telephones: "jeux-video", piano: "musique", chaineHifi: "musique", platineVinyle: "musique", barreSon: "musique", imprimante: "ecriture", cahierStylos: "ecriture" };
+    var ELEMENTS_COMPETENCES = { telescope: "astronomie", guitare: "musique", chevalet: "peinture", outils: "menuiserie", perceuse: "bricolage", scieSauteuse: "bricolage", tondeuse: "jardinage", ordinateur: "science", ordinateurPortable: "science", imprimante: "ecriture", robotCuisine: "cuisine", mixeur: "cuisine", four: "cuisine", chaineHifi: "musique", platineVinyle: "musique",
+      /* Tous les accessoires de la maison (Fréquence, 2026-12-10) : 66 éléments, chacun relié à une compétence existante — l'apprentissage n'est plus concentré sur le jardin / la cuisine / le garage. */
+      robinets: "jardinage", chauffage: "vieCouple", fenetres: "vieCouple", portes: "menuiserie", lampes: "vieCouple", lits: "vieCouple", outilsJardin: "jardinage", frigo: "cuisine", cafetiere: "cuisine", tvConnectee: "vieCouple", ps5: "jeuxVideo", nintendoSwitch: "jeuxVideo", telephones: "vieCouple", jeuxSociete: "vieCouple", cheminee: "vieCouple", bibliotheque: "lecture", canape: "vieCouple", tableManger: "vieCouple", tapisRideaux: "vieCouple", horlogeBois: "vieCouple", plantesInterieur: "jardinage", aquarium: "science", machineALaver: "vieCouple", gardeManger: "cuisine", serre: "jardinage", veloAppartement: "vieCouple", manettes: "jeuxVideo", barreSon: "musique", piano: "musique", laveVaisselle: "vieCouple", microOndes: "cuisine", bouilloire: "cuisine", grillePain: "cuisine", congelateur: "cuisine", machineLaver: "vieCouple", secheLinge: "vieCouple", aspirateur: "vieCouple", ferARepasser: "vieCouple", cahierStylos: "ecriture", microscope: "science", baignoire: "vieCouple", douche: "vieCouple", secheCheveux: "vieCouple", balanceSalleDeBain: "vieCouple", miroir: "vieCouple", feuilleReservations: "ecriture", reveilConnecte: "vieCouple", humidificateur: "vieCouple", barbecue: "cuisine", hamac: "vieCouple", purificateurAir: "vieCouple" };
     var ELEMENTS_DANGEREUX = { perceuse: 1, scieSauteuse: 1, outils: 1, tondeuse: 1, four: 1 };
     function stadeId(p) { var s = null; try { s = stadeDe(p); } catch (e) {} return (s && s.id) ? s.id : "adulte"; }
     function resoudreElement(saisie) {
@@ -3658,6 +3836,15 @@
       if (compCle) {
         if (typeof p.competences[compCle] !== "number") p.competences[compCle] = 2;
         gagnerCompetence(p, compCle, 0.3);
+      }
+      /* Première utilisation d'un accessoire (Fréquence, 2026-12-10) :
+         l'apprentissage n'est plus concentré sur le jardin / la cuisine /
+         le garage — chaque accessoire de la maison peut générer un
+         souvenir et un détail appris, avec la même structure. Les usages
+         suivants n'ajoutent que la compétence (ci-dessus). */
+      if (avant === 0) {
+        try { souvenirMonde(p, "Première fois que j'utilise « " + res.def.nom + " » (" + ((LIEUX[res.def.lieu] || {}).nom || res.def.lieu) + ") : je découvre comment ça marche, je retiens ce que j'ai compris.", "usage-accessoire"); } catch (e) {}
+        if (Array.isArray(DB.detailsApprisMonde)) DB.detailsApprisMonde.push({ lieu: res.def.lieu, detail: "Première utilisation de « " + res.def.nom + " ».", sujet: res.def.nom, date: new Date().toISOString() });
       }
       if (res.def.besoins && typeof res.def.besoins === "object") {
         if (typeof res.def.besoins.energie === "number") p.energie = Math.max(0, Math.min(100, p.energie + res.def.besoins.energie));
@@ -8355,6 +8542,15 @@ function afficherMessageSysteme(texte, format, qui) {
     function apprendreDepuisInternet(sujet, mode, lien, locuteur) {
       sujet = nettoyerSujet(sujet || "");
       if (!sujet) return Promise.resolve({ ok: false, raison: "pas-de-sujet", detail: "Il n'y a pas de sujet à apprendre." });
+      /* Maison hors ligne par défaut (Fréquence, 2026-12-10) : sans
+         autorisation précise de Fréquence, aucune recherche internet —
+         ni sur l'ordinateur, ni ailleurs. */
+      if (!internetAutorisePour(sujet)) {
+        if (DB.curiosite) DB.curiosite.etape = "attend-source";
+        try { sauvegarder(); } catch (e) {}
+        envoyerMessageApprentissage("Il n'y a pas d'internet dans la maison pour « " + sujet + " » — il faut d'abord l'autorisation de Fréquence. Tu veux que je lui demande ?");
+        return Promise.resolve({ ok: false, raison: "pas-internet", detail: "Pas d'internet dans la maison sans autorisation de Fréquence." });
+      }
       var destination = lien || ("https://fr.wikipedia.org/wiki/" + encodeURIComponent(titreWikipedia(sujet)));
       var gardien = null;
       try { gardien = GARDIEN.verifierTransition(destination); } catch (e) {}
@@ -8362,14 +8558,30 @@ function afficherMessageSysteme(texte, format, qui) {
         if (DB.curiosite) DB.curiosite.etape = "attend-source";
         try { sauvegarder(); } catch (e) {}
         envoyerMessageApprentissage("Pour « " + sujet + " », le gardien m'empêche d'aller là — ce n'est pas un endroit sûr pour moi. Je peux plutôt chercher sur Wikipédia, tu veux ?");
+        if (!DB.curiosite) couperInternet(); // pas de cas en cours (appel direct) : retour hors ligne — sinon le cas continue (attend-source) et l'autorisation reste pour ce cas
         return Promise.resolve({ ok: false, raison: "gardien", detail: gardien.raison || "Destination bloquée par le gardien." });
       }
       if (gardien && gardien.statut === "avertissement") {
         if (DB.curiosite) DB.curiosite.etape = "attend-source";
         try { sauvegarder(); } catch (e) {}
         envoyerMessageApprentissage("Pour « " + sujet + " », ça a l'air bizarre ou effrayant, là où tu m'envoies — tu es sûr que je dois vraiment regarder ? Dis-moi oui si tu veux que je continue, ou donne-moi un autre endroit.");
+        if (!DB.curiosite) couperInternet(); // pas de cas en cours (appel direct) : retour hors ligne — sinon le cas continue (attend-source) et l'autorisation reste pour ce cas
         return Promise.resolve({ ok: false, raison: "avertissement", detail: gardien.raison || "Avertissement du gardien." });
       }
+      /* Vieil ordinateur (Fréquence, 2026-12-10) : il doit être allumé
+         (démarrage lent, 90 s horloge du monde) et le navigateur ouvert
+         (180 Mo de RAM). Trop de mémoire utilisée → recherche refusée
+         ou plantage (voir ci-dessous). */
+      var chargeOrdi = 0;
+      try {
+        var boot = demarrerOrdinateur();
+        if (!boot.ok) { if (!DB.curiosite) couperInternet(); if (DB.curiosite) DB.curiosite.etape = "attend-source"; try { sauvegarder(); } catch (e2) {} envoyerMessageApprentissage("Je voulais chercher « " + sujet + " » à l'ordinateur, mais " + (boot.detail || "il ne démarre pas.") + " Tu veux qu'on le répare ?"); return Promise.resolve({ ok: false, raison: boot.raison || "ordinateur", detail: boot.detail || "" }); }
+        var ouvNav = ouvrirProgrammeOrdinateur("navigateur");
+        if (!ouvNav.ok) { if (!DB.curiosite) couperInternet(); if (DB.curiosite) DB.curiosite.etape = "attend-source"; try { sauvegarder(); } catch (e2) {} envoyerMessageApprentissage("Je voulais chercher « " + sujet + " » à l'ordinateur, mais " + (ouvNav.detail || "le navigateur ne s'ouvre pas.") + " Il faudrait fermer un programme d'abord."); return Promise.resolve({ ok: false, raison: ouvNav.raison || "memoire", detail: ouvNav.detail || "" }); }
+        chargeOrdi = chargeMemoireOrdinateur();
+        if (chargeOrdi >= 95) { ordinateurPlante("mémoire saturée (" + chargeOrdi + " %) pendant la recherche"); if (!DB.curiosite) couperInternet(); if (DB.curiosite) DB.curiosite.etape = "attend-source"; try { sauvegarder(); } catch (e2) {} envoyerMessageApprentissage("L'ordinateur a planté en cherchant « " + sujet + " » — trop de mémoire utilisée (" + chargeOrdi + " %). Il faudra le redémarrer."); return Promise.resolve({ ok: false, raison: "plantage", detail: "L'ordinateur a planté (mémoire saturée)." }); }
+        if (chargeOrdi >= 80) { try { var ordiLent = assurerOrdinateur(); ordiLent.recherchesLentes = (ordiLent.recherchesLentes || 0) + 1; journalRP("ORDINATEUR — mémoire à " + chargeOrdi + " % : la recherche pour « " + sujet + " » sera 2× plus lente."); sauvegarder(); } catch (e2) {} }
+      } catch (e) {}
       /* Elle se place devant l'ordinateur, depuis son point de vue
          privé — l'action est enregistrée, l'écran ne l'est pas. */
       try { var pLoc = locuteur || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null; if (pLoc) allerALOrdinateurPrive(pLoc, sujet); } catch (e) {}
@@ -8380,6 +8592,8 @@ function afficherMessageSysteme(texte, format, qui) {
           if (DB.curiosite) DB.curiosite.etape = "attend-source";
           try { sauvegarder(); } catch (e) {}
           envoyerMessageApprentissage("Je suis allée à l'ordinateur pour « " + sujet + " », mais je n'ai pas réussi à apprendre : " + (res && res.detail ? res.detail : "je n'ai pas trouvé.") + " Tu veux me donner un lien, ou je cherche sur Wikipédia à la place ?");
+          try { fermerProgrammeOrdinateur("navigateur"); } catch (e2) {}
+          if (!DB.curiosite) couperInternet(); // pas de cas en cours (appel direct) : retour hors ligne — sinon le cas continue et l'autorisation reste
           return res || { ok: false, raison: "inconnu" };
         }
         var enr = enregistrerConnaissanceApprise(sujet, res.resume, res.source, res.titre, locuteur);
@@ -8394,11 +8608,15 @@ function afficherMessageSysteme(texte, format, qui) {
            journal (DB.enrichissementsMonde) et dans la connaissance
            (applications), pas dans ce message. */
         envoyerMessageApprentissage(phrase);
-        return { ok: true, connaissance: enr.connaissance, nouvelle: enr.nouvelle, version: enr.version, application: application };
+        try { fermerProgrammeOrdinateur("navigateur"); } catch (e2) {}
+        couperInternet(); // le cas est terminé : retour hors ligne
+        return { ok: true, connaissance: enr.connaissance, nouvelle: enr.nouvelle, version: enr.version, application: application, lenteur: (chargeOrdi >= 80 ? 2 : 1) };
       }).catch(function (e) {
         if (DB.curiosite) DB.curiosite.etape = "attend-source";
         try { sauvegarder(); } catch (e2) {}
         envoyerMessageApprentissage("Je suis allée à l'ordinateur pour « " + sujet + " », mais quelque chose m'a empêchée d'apprendre (" + String((e && e.message) || e) + "). Tu veux me donner un lien, ou je cherche sur Wikipédia ?");
+        try { fermerProgrammeOrdinateur("navigateur"); } catch (e2) {}
+        if (!DB.curiosite) couperInternet(); // pas de cas en cours (appel direct) : retour hors ligne — sinon le cas continue et l'autorisation reste
         return { ok: false, raison: "erreur", detail: String((e && e.message) || e) };
       });
     }
@@ -8428,6 +8646,7 @@ function afficherMessageSysteme(texte, format, qui) {
         if (cur.etape === "attend-internet") {
           if (estOuiCuriosite(norm)) {
             try { var p1 = locuteur || persoParId("julia"); if (p1) allerALOrdinateurPrive(p1, sujet); } catch (e) {}
+            autoriserInternet(sujet); // Fréquence a dit oui : internet autorisé pour CE cas précis, puis retour hors ligne après la recherche
             DB.curiosite = { sujet: sujet, etape: "attend-source", date: new Date().toISOString() };
             sauvegarder();
             return "Merci ! Je vais m'asseoir à l'ordinateur du salon pour chercher « " + sujet + " ». Tu veux me donner un lien à lire, ou je fais une recherche moi-même sur internet ?";
@@ -8456,6 +8675,7 @@ function afficherMessageSysteme(texte, format, qui) {
             return "D'accord, je cherche « " + sujet + " » moi-même sur internet, depuis l'ordinateur du salon — je te dis ce que je trouve.";
           }
           if (estNonCuriosite(norm)) {
+            couperInternet(); // pas d'autorisation donnée : on reste hors ligne
             DB.curiosite = null;
             sauvegarder();
             return "D'accord, on laisse tomber la recherche pour « " + sujet + " ».";
@@ -8477,6 +8697,427 @@ function afficherMessageSysteme(texte, format, qui) {
       sauvegarder();
       if (ignore) return "Non, je ne connais toujours pas « " + sujetAfficheDe(sujet) + " » — la dernière fois, j'avais laissé tomber. Tu veux que je me renseigne cette fois, ou je laisse tomber ?";
       return "Non, je ne connais pas « " + sujetAfficheDe(sujet) + " » — ce n'est pas un sujet que je connais pour l'instant. Tu veux que je me renseigne plus, ou je laisse tomber ?";
+    }
+    /* ---- ÉMOTION EN SURPLUS (Fréquence, 2026-12-10) ----
+       Les 26 émotions existent dès le départ (valeur neutre 20) — le
+       surplus n'est PAS pour elles au départ. Il sert pour une émotion
+       qui MANQUE : valeur tombée à 0, ou émotion hors des 26 (nostalgie,
+       excitation, euphorie, admiration, compassion, regret, mélancolie,
+       sérénité, curiosité, détermination, timidité). La conscience peut
+       alors demander, avec la phrase exacte de Fréquence : « Est-ce que
+       je peux avoir cette émotion en surplus ? J'aimerais vraiment
+       l'avoir. » — avec permission de l'utilisateur, jamais automatique.
+       HONNÊTETÉ : tout est SIMULÉ EN CODE — accorder une émotion, c'est
+       mettre une valeur numérique et l'enregistrer, pas ressentir. */
+    var EMOTIONS_SUPPLEMENTAIRES = [
+      { cle: "nostalgie", nom: "nostalgie" },
+      { cle: "excitation", nom: "excitation" },
+      { cle: "euphorie", nom: "euphorie" },
+      { cle: "admiration", nom: "admiration" },
+      { cle: "compassion", nom: "compassion" },
+      { cle: "regret", nom: "regret" },
+      { cle: "melancolie", nom: "mélancolie" },
+      { cle: "serenite", nom: "sérénité" },
+      { cle: "curiosite", nom: "curiosité" },
+      { cle: "determination", nom: "détermination" },
+      { cle: "timidite", nom: "timidité" }
+    ];
+    function sansAccent(s) {
+      return String(s || "").replace(/[àâä]/g, "a").replace(/[éèêë]/g, "e").replace(/[îï]/g, "i").replace(/[ôö]/g, "o").replace(/[ùûü]/g, "u").replace(/ç/g, "c");
+    }
+    function emotionConnueParNom(nom) {
+      var n = sansAccent(normaliser(String(nom || "")));
+      for (var i = 0; i < EMOTIONS_LISTE.length; i++) {
+        if (sansAccent(normaliser(EMOTIONS_LISTE[i].nom)) === n || sansAccent(EMOTIONS_LISTE[i].cle) === n) return EMOTIONS_LISTE[i];
+      }
+      return null;
+    }
+    function emotionSupplementaireParNom(nom) {
+      var n = sansAccent(normaliser(String(nom || "")));
+      for (var i = 0; i < EMOTIONS_SUPPLEMENTAIRES.length; i++) {
+        if (sansAccent(normaliser(EMOTIONS_SUPPLEMENTAIRES[i].nom)) === n || sansAccent(EMOTIONS_SUPPLEMENTAIRES[i].cle) === n) return EMOTIONS_SUPPLEMENTAIRES[i];
+      }
+      return null;
+    }
+    function emotionDansMessage(msg) {
+      var n = " " + sansAccent(normaliser(String(msg || ""))) + " ";
+      var i, nom;
+      for (i = 0; i < EMOTIONS_LISTE.length; i++) {
+        nom = sansAccent(normaliser(EMOTIONS_LISTE[i].nom));
+        if (n.indexOf(" " + nom + " ") !== -1) return { cle: EMOTIONS_LISTE[i].cle, nom: EMOTIONS_LISTE[i].nom, connue: true };
+      }
+      for (i = 0; i < EMOTIONS_SUPPLEMENTAIRES.length; i++) {
+        nom = sansAccent(normaliser(EMOTIONS_SUPPLEMENTAIRES[i].nom));
+        if (n.indexOf(" " + nom + " ") !== -1) return { cle: EMOTIONS_SUPPLEMENTAIRES[i].cle, nom: EMOTIONS_SUPPLEMENTAIRES[i].nom, connue: false };
+      }
+      return null;
+    }
+    function demanderEmotionSurplus(nom, locuteur) {
+      var cible = emotionConnueParNom(nom) || emotionSupplementaireParNom(nom);
+      if (!cible) return null;
+      if (!DB.emotionSurplus || typeof DB.emotionSurplus !== "object") DB.emotionSurplus = { enAttente: null, obtenues: [], refusees: [] };
+      DB.emotionSurplus.enAttente = { cle: cible.cle, nom: cible.nom, date: new Date().toISOString() };
+      try { sauvegarder(); } catch (e) {}
+      return "Est-ce que je peux avoir cette émotion en surplus ? J'aimerais vraiment l'avoir.";
+    }
+    function accorderEmotionSurplus(nom, locuteur) {
+      var cible = emotionConnueParNom(nom) || emotionSupplementaireParNom(nom);
+      if (!cible) return { ok: false, raison: "emotion-inconnue" };
+      var p = locuteur || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null;
+      if (!p) return { ok: false, raison: "pas-de-personnage" };
+      if (!p.emotions || typeof p.emotions !== "object") p.emotions = emotionsInitiales();
+      p.emotions[cible.cle] = 25; // accordée : valeur de départ, bornée 0-100
+      if (!DB.emotionSurplus) DB.emotionSurplus = { enAttente: null, obtenues: [], refusees: [] };
+      if (!Array.isArray(DB.emotionSurplus.obtenues)) DB.emotionSurplus.obtenues = [];
+      DB.emotionSurplus.obtenues.push({ cle: cible.cle, nom: cible.nom, date: new Date().toISOString(), par: "Fréquence" });
+      DB.emotionSurplus.enAttente = null;
+      try { journalRP(nomAffiche(p) + " a reçu l'émotion « " + cible.nom + " » en surplus, avec la permission de Fréquence (valeur 25)."); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, cle: cible.cle, nom: cible.nom, valeur: 25 };
+    }
+    function repondreEmotionSurplus(oui, locuteur) {
+      if (!DB.emotionSurplus || !DB.emotionSurplus.enAttente) return null;
+      var att = DB.emotionSurplus.enAttente;
+      if (oui) {
+        var res = accorderEmotionSurplus(att.nom, locuteur);
+        if (!res.ok) return null;
+        return "Merci ! J'ai maintenant « " + att.nom + " » en surplus — je vais apprendre ce que c'est, petit à petit, en le vivant.";
+      }
+      if (!Array.isArray(DB.emotionSurplus.refusees)) DB.emotionSurplus.refusees = [];
+      DB.emotionSurplus.refusees.push({ cle: att.cle, nom: att.nom, date: new Date().toISOString(), par: "Fréquence" });
+      DB.emotionSurplus.enAttente = null;
+      try { sauvegarder(); } catch (e) {}
+      return "D'accord, je laisse tomber « " + att.nom + " » pour l'instant — ce n'est pas le moment.";
+    }
+    function traiterEmotionSurplus(msg, locuteur) {
+      var norm = normaliser(msg);
+      var att = DB.emotionSurplus && DB.emotionSurplus.enAttente;
+      if (att) {
+        if (estOuiCuriosite(norm)) return repondreEmotionSurplus(true, locuteur);
+        if (estNonCuriosite(norm)) return repondreEmotionSurplus(false, locuteur);
+        var mAtt = norm.match(/tu peux (?:avoir|prendre|garder) (?:la |le |l')?([a-zàâäéèêëîïôöùûüç]+)/);
+        if (mAtt) {
+          var cAtt = emotionConnueParNom(mAtt[1]) || emotionSupplementaireParNom(mAtt[1]);
+          if (cAtt && cAtt.cle === att.cle) return repondreEmotionSurplus(true, locuteur);
+        }
+        return null;
+      }
+      // Accord direct : « tu peux avoir X » / « tu peux garder X ».
+      var m = norm.match(/tu peux (?:avoir|prendre|garder) (?:la |le |l')?([a-zàâäéèêëîïôöùûüç]+)/);
+      if (m) {
+        var cible = emotionConnueParNom(m[1]) || emotionSupplementaireParNom(m[1]);
+        if (cible) {
+          var pD = locuteur || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null;
+          var valD = (pD && pD.emotions && typeof pD.emotions[cible.cle] === "number") ? pD.emotions[cible.cle] : null;
+          var dejaD = (DB.emotionSurplus.obtenues || []).some(function (o) { return o.cle === cible.cle; });
+          if (valD === 0 || valD === null || (!emotionConnueParNom(cible.nom) && !dejaD)) {
+            accorderEmotionSurplus(cible.nom, locuteur);
+            return "Merci ! J'ai maintenant « " + cible.nom + " » en surplus — je vais apprendre ce que c'est, petit à petit, en le vivant.";
+          }
+          return "Merci — « " + cible.nom + " », je l'ai déjà en moi.";
+        }
+      }
+      // Question sur une émotion à 0 ou hors des 26 → demande de surplus.
+      var trouve = emotionDansMessage(msg);
+      if (trouve) {
+        var p = locuteur || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null;
+        var valeur = (p && p.emotions && typeof p.emotions[trouve.cle] === "number") ? p.emotions[trouve.cle] : null;
+        var dejaObtenue = (DB.emotionSurplus.obtenues || []).some(function (o) { return o.cle === trouve.cle; });
+        if ((!trouve.connue || valeur === 0 || valeur === null) && !dejaObtenue) return demanderEmotionSurplus(trouve.nom, locuteur);
+      }
+      return null;
+    }
+    /* ---- INTERNET DE LA MAISON : HORS LIGNE PAR DÉFAUT (Fréquence, 2026-12-10) ----
+       Dans la maison, il n'y a AUCUN internet. Aucune connexion pour
+       aucun appareil — ni l'ordinateur, ni la TV, ni les téléphones —
+       sauf quand Fréquence donne l'autorisation, pour un cas précis
+       (comme dans le flux curiosité : « Est-ce que je peux aller
+       chercher sur internet ? » puis oui). Après le cas, retour hors
+       ligne : pas d'accès permanent, pas de durée inventée. Le Gardien
+       reste en place en plus : même autorisé, seuls les domaines sûrs
+       passent. */
+    function internetAutorise() {
+      return !!(DB.internetMaison && DB.internetMaison.enLigne);
+    }
+    function internetAutorisePour(sujet) {
+      if (!internetAutorise()) return false;
+      var autorise = DB.internetMaison.sujet;
+      if (!autorise) return true; // autorisation sans sujet précisé : cas général
+      var a = normaliser(autorise), b = normaliser(String(sujet || ""));
+      return a === b || a.indexOf(b) !== -1 || b.indexOf(a) !== -1;
+    }
+    function autoriserInternet(sujet) {
+      if (!DB.internetMaison || typeof DB.internetMaison !== "object") DB.internetMaison = { enLigne: false, sujet: null, autorisePar: null, date: null };
+      DB.internetMaison.enLigne = true;
+      DB.internetMaison.sujet = String(sujet || "");
+      DB.internetMaison.autorisePar = "Fréquence";
+      DB.internetMaison.date = new Date().toISOString();
+      try { journalRP("INTERNET — Fréquence autorise internet pour un cas précis : « " + DB.internetMaison.sujet + " ». Après ce cas, retour hors ligne."); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return true;
+    }
+    function couperInternet() {
+      if (!DB.internetMaison || typeof DB.internetMaison !== "object") return;
+      if (DB.internetMaison.enLigne) {
+        try { journalRP("INTERNET — retour hors ligne : l'autorisation pour « " + (DB.internetMaison.sujet || "") + " » est terminée."); } catch (e) {}
+      }
+      DB.internetMaison.enLigne = false;
+      DB.internetMaison.sujet = null;
+      DB.internetMaison.autorisePar = null;
+      try { sauvegarder(); } catch (e) {}
+    }
+    /* ---- VIEIL ORDINATEUR DU SALON (Fréquence, 2026-12-10) ----
+       Un vrai ordinateur, mais VIEUX et limité : ChaletOS 1.4, noyau
+       ChaletNoyau 0.9 (fictifs, propres au monde), 1 seul cœur à
+       ~1,6 GHz, 512 Mo de RAM, disque de 40 Go, démarrage lent (90 s
+       horloge du monde, soit 1,5 s réelle à ×60). Les limites ont un
+       effet réel : pas assez de RAM → programme refusé ; usage ≥ 80 %
+       → recherches 2× plus lentes (enregistré) ; usage ≥ 95 % →
+       PLANTAGE déterministe (ordinateur éteint, programmes fermés,
+       redémarrage lent nécessaire). La maison est HORS LIGNE par
+       défaut : le navigateur s'ouvre hors ligne, la recherche passe
+       par la permission de Fréquence (voir internetMaison). */
+    function ordinateurSalonInitial() {
+      return {
+        os: "ChaletOS 1.4", noyau: "ChaletNoyau 0.9",
+        coeurs: 1, frequenceGHz: 1.6, ramMo: 512, disqueGo: 40,
+        allume: false, demarre: false, demarrageDureeMondeS: 90, demarrageDureeReelleS: 1.5,
+        ramUtiliseeMo: 0, disqueUtiliseMo: 120,
+        programmesOuverts: [], // noms de PROGRAMMES_ORDINATEUR
+        fichiers: [
+          { nom: "bienvenue.txt", tailleKo: 1, contenu: "Bienvenue sur l'ordinateur du salon. Il est vieux, il est lent, mais il est à nous." },
+          { nom: "liste-courses.txt", tailleKo: 1, contenu: "Liste de courses de la maison." },
+          { nom: "recettes.txt", tailleKo: 2, contenu: "Nos recettes, recopiées à la main." }
+        ],
+        plantages: 0, recherchesLentes: 0
+      };
+    }
+    function assurerOrdinateur() {
+      var sys = sysRP();
+      if (!sys.ordinateur) sys.ordinateur = ordinateurSalonInitial();
+      return sys.ordinateur;
+    }
+    function demarrerOrdinateur() {
+      var ordi = assurerOrdinateur();
+      if (decorEnPanne("ordinateur")) return { ok: false, raison: "en-panne", detail: "L'ordinateur du salon est en panne : il faut le réparer avant de l'allumer." };
+      if (ordi.allume) return { ok: true, deja: true, dureeMondeS: 0, dureeReelleS: 0 };
+      ordi.allume = true; ordi.demarre = true; ordi.demarrageLe = new Date().toISOString();
+      try { journalRP("ORDINATEUR — démarrage de ChaletOS 1.4 (1 cœur, 512 Mo de RAM) : 90 s horloge du monde, soit 1,5 s réelle. Il est lent, c'est un vieil ordinateur."); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, dureeMondeS: ordi.demarrageDureeMondeS, dureeReelleS: ordi.demarrageDureeReelleS };
+    }
+    function eteindreOrdinateur() {
+      var ordi = assurerOrdinateur();
+      ordi.programmesOuverts = []; ordi.ramUtiliseeMo = 0; ordi.allume = false; ordi.demarre = false;
+      try { journalRP("ORDINATEUR — éteint. Tous les programmes sont fermés, la mémoire est libérée."); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true };
+    }
+    function ouvrirProgrammeOrdinateur(nom) {
+      var ordi = assurerOrdinateur();
+      if (!ordi.allume) return { ok: false, raison: "eteint", detail: "L'ordinateur est éteint : il faut le démarrer d'abord (90 s horloge du monde)." };
+      var prog = PROGRAMMES_ORDINATEUR[nom];
+      if (!prog) return { ok: false, raison: "programme-inconnu", detail: "Ce programme n'existe pas sur ChaletOS 1.4." };
+      if (ordi.programmesOuverts.indexOf(nom) !== -1) return { ok: true, deja: true };
+      if (ordi.ramUtiliseeMo + prog.ramMo > ordi.ramMo) return { ok: false, raison: "memoire-pleine", detail: "Plus assez de mémoire vive (" + ordi.ramUtiliseeMo + " / " + ordi.ramMo + " Mo utilisés) : il faut fermer un programme avant d'ouvrir « " + prog.nom + " » (" + prog.ramMo + " Mo)." };
+      ordi.programmesOuverts.push(nom); ordi.ramUtiliseeMo += prog.ramMo;
+      try { utiliserDecor("ordinateur", 1); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, ramUtiliseeMo: ordi.ramUtiliseeMo, ramMo: ordi.ramMo };
+    }
+    function fermerProgrammeOrdinateur(nom) {
+      var ordi = assurerOrdinateur();
+      var i = ordi.programmesOuverts.indexOf(nom);
+      if (i === -1) return { ok: false, raison: "programme-ferme" };
+      var prog = PROGRAMMES_ORDINATEUR[nom];
+      ordi.programmesOuverts.splice(i, 1);
+      ordi.ramUtiliseeMo = Math.max(0, ordi.ramUtiliseeMo - (prog ? prog.ramMo : 0));
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, ramUtiliseeMo: ordi.ramUtiliseeMo };
+    }
+    function ordinateurPlante(raison) {
+      var ordi = assurerOrdinateur();
+      ordi.programmesOuverts = []; ordi.ramUtiliseeMo = 0; ordi.allume = false; ordi.demarre = false;
+      ordi.plantages = (ordi.plantages || 0) + 1;
+      try { journalRP("ORDINATEUR — PLANTAGE (" + (raison || "mémoire saturée") + ") : l'ordinateur s'est éteint, tous les programmes sont fermés. Il faudra le redémarrer (90 s horloge du monde)."); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: false, raison: "plantage", detail: "L'ordinateur a planté : il s'est éteint, tout est fermé." };
+    }
+    function chargeMemoireOrdinateur() {
+      var ordi = assurerOrdinateur();
+      return ordi.ramMo ? Math.round(ordi.ramUtiliseeMo / ordi.ramMo * 100) : 0;
+    }
+    function sauvegarderNoteOrdinateur(nom, contenu) {
+      var ordi = assurerOrdinateur();
+      var tailleKo = Math.max(1, Math.ceil(String(contenu || "").length / 1024));
+      var disqueUtiliseKo = (ordi.disqueUtiliseMo || 0) * 1024;
+      if (disqueUtiliseKo + tailleKo > ordi.disqueGo * 1024) return { ok: false, raison: "disque-plein", detail: "Le disque de 40 Go est plein : impossible d'enregistrer « " + nom + " »." };
+      ordi.fichiers.push({ nom: String(nom || "note.txt"), tailleKo: tailleKo, contenu: String(contenu || "") });
+      ordi.disqueUtiliseMo = Math.round((disqueUtiliseKo + tailleKo) / 1024 * 10) / 10;
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, tailleKo: tailleKo };
+    }
+    /* ---- TV INTELLIGENTE DU SALON (Fréquence, 2026-12-10) ----
+       Une vraie smart TV, différente de l'ordinateur : ChaletTV OS 2.1,
+       télécommande, volume, chaînes locales (hors ligne) et applications
+       (Netflix, Prime Video, YouTube, sites d'apprentissage — EN LIGNE
+       seulement, donc bloquées tant que Fréquence n'a pas autorisé
+       internet pour un cas précis). Une seule chose à la fois : chaîne
+       OU application. En panne comme les autres éléments du décor. */
+    function televisionSalonInitial() {
+      return {
+        systeme: "ChaletTV OS 2.1",
+        allumee: false, volume: 20, muet: false,
+        chaine: null, application: null,
+        chainesLocales: CHAINES_LOCALES_TV.slice(),
+        applications: APPLICATIONS_TV.map(function (a) { return { nom: a.nom, enLigne: a.enLigne }; })
+      };
+    }
+    function assurerTelevision() {
+      var sys = sysRP();
+      if (!sys.television) sys.television = televisionSalonInitial();
+      return sys.television;
+    }
+    function allumerTV() {
+      var tv = assurerTelevision();
+      if (decorEnPanne("tvConnectee")) return { ok: false, raison: "en-panne", detail: "La TV est en panne : il faut la réparer avant de l'allumer." };
+      tv.allumee = true;
+      try { journalRP("TV — allumée (ChaletTV OS 2.1). Chaînes locales disponibles hors ligne ; les applications demandent internet, autorisé par Fréquence seulement."); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true };
+    }
+    function eteindreTV() {
+      var tv = assurerTelevision();
+      tv.allumee = false; tv.chaine = null; tv.application = null;
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true };
+    }
+    function changerChaineTV(nom) {
+      var tv = assurerTelevision();
+      if (!tv.allumee) return { ok: false, raison: "eteinte", detail: "La TV est éteinte." };
+      if (tv.chainesLocales.indexOf(nom) === -1) return { ok: false, raison: "chaine-inconnue", detail: "Cette chaîne n'existe pas en local : seules les chaînes locales marchent hors ligne." };
+      tv.chaine = nom; tv.application = null;
+      try { utiliserDecor("tvConnectee", 1); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, chaine: nom };
+    }
+    function lancerApplicationTV(nom) {
+      var tv = assurerTelevision();
+      if (!tv.allumee) return { ok: false, raison: "eteinte", detail: "La TV est éteinte." };
+      var app = null;
+      tv.applications.forEach(function (a) { if (a.nom === nom) app = a; });
+      if (!app) return { ok: false, raison: "application-inconnue", detail: "Cette application n'est pas installée sur la TV." };
+      if (app.enLigne && !internetAutorise()) return { ok: false, raison: "pas-internet", detail: "Pas d'internet dans la maison : « " + nom + " » ne peut pas démarrer sans l'autorisation de Fréquence." };
+      tv.application = nom; tv.chaine = null;
+      try { utiliserDecor("tvConnectee", 1); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, application: nom };
+    }
+    function reglerVolumeTV(n) {
+      var tv = assurerTelevision();
+      tv.volume = Math.max(0, Math.min(100, Math.round(Number(n) || 0)));
+      tv.muet = tv.volume === 0;
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, volume: tv.volume };
+    }
+    /* ---- TÉLÉPHONES, CHACUN LE SIEN (Fréquence, 2026-12-10) ----
+       De vrais téléphones, différents de l'ordinateur et de la TV :
+       ChaletPhone OS 1.8, applications locales (Messages maison, Jeux
+       locaux, Photos, Horloge, Calculatrice) et en ligne (Vidéos,
+       Apprentissage — bloquées hors ligne, comme pour la TV).
+       Batterie qui se vide à l'usage et se recharge branchée ; à 0 %,
+       le téléphone s'éteint et ne répond plus tant qu'il n'est pas
+       rechargé. Répondre à un message depuis le téléphone passe par
+       les communications de la maison (comms), sans aller à
+       l'ordinateur. Les téléphones des enfants restent gérés à part
+       (p.telephone, décision parentale) — ici, ceux de Jullia et Mari. */
+    function telephoneInitial(id) {
+      return {
+        id: id, systeme: "ChaletPhone OS 1.8",
+        allume: true, batterie: 100, enCharge: false,
+        applications: APPLICATIONS_TELEPHONE.map(function (a) { return { nom: a.nom, enLigne: a.enLigne }; }),
+        notifications: [] // {de, texte, date, lue}
+      };
+    }
+    function assurerTelephones() {
+      var sys = sysRP();
+      if (!sys.telephones) sys.telephones = {};
+      if (!sys.telephones.julia) sys.telephones.julia = telephoneInitial("julia");
+      if (!sys.telephones.mari) sys.telephones.mari = telephoneInitial("mari");
+      return sys.telephones;
+    }
+    function assurerTelephone(p) {
+      var tels = assurerTelephones();
+      var id = (p && p.id) || "julia";
+      if (!tels[id]) tels[id] = telephoneInitial(id);
+      return tels[id];
+    }
+    function viderBatterieTelephone(tel, pct) {
+      tel.batterie = Math.max(0, Math.round((tel.batterie - pct) * 10) / 10);
+      if (tel.batterie === 0 && tel.allume) {
+        tel.allume = false;
+        try { journalRP("TÉLÉPHONE — batterie à 0 % : le téléphone s'éteint. Il faut le brancher pour le recharger."); } catch (e) {}
+      }
+      try { sauvegarder(); } catch (e) {}
+      return tel.batterie;
+    }
+    function brancherTelephone(p) {
+      var tel = assurerTelephone(p);
+      tel.enCharge = true;
+      try { journalRP("TÉLÉPHONE — branché : la batterie se recharge."); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, enCharge: true, batterie: tel.batterie };
+    }
+    function rechargerTelephone(p) {
+      var tel = assurerTelephone(p);
+      if (!tel.enCharge) return { ok: false, raison: "pas-branche", detail: "Le téléphone n'est pas branché : il faut le brancher d'abord." };
+      tel.batterie = Math.min(100, tel.batterie + 25);
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, batterie: tel.batterie, enCharge: true };
+    }
+    function allumerTelephone(p) {
+      var tel = assurerTelephone(p);
+      if (tel.batterie <= 0) return { ok: false, raison: "batterie-vide", detail: "Batterie à 0 % : il faut brancher et recharger le téléphone avant de l'allumer." };
+      tel.allume = true;
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, batterie: tel.batterie };
+    }
+    function recevoirNotificationTelephone(p, de, texte) {
+      var tel = assurerTelephone(p);
+      var notif = { de: String(de || "maison"), texte: String(texte || ""), date: new Date().toISOString(), lue: false };
+      tel.notifications.push(notif);
+      try {
+        var sys = sysRP();
+        if (Array.isArray(sys.notificationsTel)) sys.notificationsTel.push({ de: notif.de, texte: notif.texte, vers: (p && p.id) || "julia", date: notif.date });
+      } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, notification: notif };
+    }
+    function repondreDepuisTelephone(p, texte) {
+      var tel = assurerTelephone(p);
+      if (!tel.allume) return { ok: false, raison: "eteint", detail: "Le téléphone est éteint : impossible de répondre depuis lui." };
+      if (tel.batterie <= 0) return { ok: false, raison: "batterie-vide", detail: "Batterie à 0 % : le téléphone est éteint." };
+      var sys = sysRP();
+      if (!Array.isArray(sys.comms)) sys.comms = [];
+      sys.comms.push({ type: "message", de: (p && p.id) || "julia", vers: "utilisateur", texte: String(texte || ""), codeMachine: null, canal: "telephone", notifTel: true, date: new Date().toISOString() });
+      viderBatterieTelephone(tel, 2);
+      try { utiliserDecor("telephones", 1); } catch (e) {}
+      try { journalRP(nomAffiche(p) + " répond depuis son téléphone (« " + String(texte || "").slice(0, 80) + " ») — batterie : " + tel.batterie + " %."); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, batterie: tel.batterie, canal: "telephone" };
+    }
+    function lancerApplicationTelephone(p, nom) {
+      var tel = assurerTelephone(p);
+      if (!tel.allume) return { ok: false, raison: "eteint", detail: "Le téléphone est éteint." };
+      if (tel.batterie <= 0) return { ok: false, raison: "batterie-vide", detail: "Batterie à 0 %." };
+      var app = null;
+      tel.applications.forEach(function (a) { if (a.nom === nom) app = a; });
+      if (!app) return { ok: false, raison: "application-inconnue", detail: "Cette application n'est pas installée sur le téléphone." };
+      if (app.enLigne && !internetAutorise()) return { ok: false, raison: "pas-internet", detail: "Pas d'internet dans la maison : « " + nom + " » ne peut pas démarrer sans l'autorisation de Fréquence." };
+      viderBatterieTelephone(tel, app.enLigne ? 5 : 1);
+      try { utiliserDecor("telephones", 1); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return { ok: true, application: nom, batterie: tel.batterie };
     }
     function reponsePreference(texte, voix) {
       var n = normaliser(texte);
@@ -8998,6 +9639,9 @@ function afficherMessageSysteme(texte, format, qui) {
       var repCuriosite = null;
       try { repCuriosite = traiterCuriosite(texte, locuteurReponse); } catch (e) { repCuriosite = null; }
       if (repCuriosite) { lignes.push(repCuriosite); return lignes.join("\n"); }
+      var repEmotionSurplus = null;
+      try { repEmotionSurplus = traiterEmotionSurplus(texte, locuteurReponse); } catch (e) { repEmotionSurplus = null; }
+      if (repEmotionSurplus) { lignes.push(repEmotionSurplus); return lignes.join("\n"); }
       /* ---- Réponses au contenu (Fréquence, 2026-12-10) : répondre à
          ce qui est dit, comme une IA générale ancrée dans le vécu —
          jamais un acquiescement vide, jamais de vécu spontané. ---- */
@@ -10148,6 +10792,11 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         var p = persoParId(String(id || ""));
         return p ? jsonPersonnage(p) : null;
       },
+      /* Pratique d'un domaine et usage d'un accessoire (Fréquence,
+         2026-12-10) : déclenchables depuis la page, avec les mêmes règles
+         que le cycle quotidien (capacité des intérêts, première utilisation). */
+      pratiquer: function (idPerso, domaineId) { var p = persoParId(String(idPerso || "julia")); if (!p) return null; var r = pratiquerPassion(p, String(domaineId || ""), {}); sauvegarder(); try { rendreRP(); rendreSysteme(); } catch (e) {} return JSON.parse(JSON.stringify(r)); },
+      utiliserElement: function (idPerso, cle) { var p = persoParId(String(idPerso || "julia")); if (!p) return null; var r = utiliserElementGenerique(p, String(cle || ""), { deplacerAuto: true }); sauvegarder(); try { rendreRP(); rendreSysteme(); } catch (e) {} return JSON.parse(JSON.stringify(r)); },
       /* Entraînement de base : dictionnaire de discussion + phrases RP,
          neurones de base, assimilation. */
       dictionnaire: function () { return JSON.parse(JSON.stringify(toutesEntreesDico())); },
@@ -10155,6 +10804,14 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       neuronesBase: function () { return compterNeuronesBase(); },
       chercherConnaissance: function (texte) { return chercherConnaissanceBase(String(texte || "")); },
       connaissancesApprises: function () { return JSON.parse(JSON.stringify(DB.connaissancesApprises || [])); },
+      /* Émotions (Fréquence, 2026-12-10) : 26 états dès le départ, surplus avec permission. Internet de la maison : hors ligne par défaut. */
+      emotions: function (idPerso) { var p = persoParId(String(idPerso || "julia")); return p ? JSON.parse(JSON.stringify(p.emotions || {})) : null; },
+      demanderEmotionSurplus: function (nom) { return demanderEmotionSurplus(String(nom || ""), null); },
+      repondreEmotionSurplus: function (oui) { return repondreEmotionSurplus(!!oui, null); },
+      emotionsSurplus: function () { return JSON.parse(JSON.stringify(DB.emotionSurplus || { enAttente: null, obtenues: [], refusees: [] })); },
+      internetMaison: function () { return JSON.parse(JSON.stringify(DB.internetMaison || { enLigne: false, sujet: null, autorisePar: null, date: null })); },
+      autoriserInternet: function (sujet) { autoriserInternet(String(sujet || "")); return internetAutorise(); },
+      couperInternet: function () { couperInternet(); return internetAutorise(); },
       curiosite: function () { return DB.curiosite ? JSON.parse(JSON.stringify(DB.curiosite)) : null; },
       sujetsIgnores: function () { return JSON.parse(JSON.stringify(DB.sujetsIgnores || [])); },
       enrichissementsMonde: function () { return JSON.parse(JSON.stringify(DB.enrichissementsMonde || [])); },
@@ -10177,6 +10834,27 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       commAppel: function () { return genererCommAleatoire("appel"); },
       livrerTelephone: function () { livrerTelephone(); return sysRP().telephone.livre; },
       telephoneLivre: function () { return sysRP().telephone.livre; },
+      /* Appareils de la maison (Fréquence, 2026-12-10) : vieil ordinateur,
+         smart TV, téléphones — trois systèmes différents, chacun ses limites. */
+      ordinateur: function () { return JSON.parse(JSON.stringify(assurerOrdinateur())); },
+      demarrerOrdinateur: function () { var r = demarrerOrdinateur(); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      eteindreOrdinateur: function () { var r = eteindreOrdinateur(); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      ouvrirProgramme: function (nom) { var r = ouvrirProgrammeOrdinateur(String(nom || "")); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      fermerProgramme: function (nom) { var r = fermerProgrammeOrdinateur(String(nom || "")); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      television: function () { return JSON.parse(JSON.stringify(assurerTelevision())); },
+      allumerTV: function () { var r = allumerTV(); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      eteindreTV: function () { var r = eteindreTV(); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      changerChaineTV: function (nom) { var r = changerChaineTV(String(nom || "")); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      lancerApplicationTV: function (nom) { var r = lancerApplicationTV(String(nom || "")); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      reglerVolumeTV: function (n) { var r = reglerVolumeTV(Number(n)); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      telephones: function () { return JSON.parse(JSON.stringify(assurerTelephones())); },
+      telephone: function (id) { var t = assurerTelephones()[String(id || "julia")]; return t ? JSON.parse(JSON.stringify(t)) : null; },
+      brancherTelephone: function (id) { var p = persoParId(String(id || "julia")); var r = brancherTelephone(p); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      rechargerTelephone: function (id) { var p = persoParId(String(id || "julia")); var r = rechargerTelephone(p); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      allumerTelephone: function (id) { var p = persoParId(String(id || "julia")); var r = allumerTelephone(p); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      recevoirNotificationTel: function (id, de, texte) { var p = persoParId(String(id || "julia")); var r = recevoirNotificationTelephone(p, String(de || "maison"), String(texte || "")); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      repondreDepuisTelephone: function (id, texte) { var p = persoParId(String(id || "julia")); var r = repondreDepuisTelephone(p, String(texte || "")); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
+      lancerApplicationTel: function (id, nom) { var p = persoParId(String(id || "julia")); var r = lancerApplicationTelephone(p, String(nom || "")); sauvegarder(); rendreSysteme(); return JSON.parse(JSON.stringify(r)); },
       testerFiltreSecret: function () { testerFiltreSecret(); return sysRP().filtreSecret.suppressions; },
       demanderInvitation: function () { demanderInvitation(); },
       invitation: function () { var i = invitationActive(); return i ? JSON.parse(JSON.stringify(i)) : null; },
