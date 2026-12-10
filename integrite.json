@@ -3,10 +3,40 @@
     "chaine": "Trois passes séquentielles distinctes : (1) SHA-256 des données, (2) SHA-512 du résultat de la passe 1, (3) un deuxième SHA-512 appliqué au résultat de la passe 2. Chaque passe prend la valeur hexadécimale de la passe précédente.",
     "fichiers": {
         "index.html": {
-            "sha256": "3965113f947cd17215d11e4c74e70152b44c4ef08688c953c52b64cdf95789f4",
-            "sha512": "f3fb900962a566b2465290063e052ef0a62898d877421d9d806946e33345cc418bab6b7ec5e1913f2021d3ebd1df7254ce72e664ac3608f402e6caa443a9d51e",
-            "deuxieme_sha512": "1714dfb2a9e0676dee1aefbd0342bf21e2cfea226fb0892b50fabc215899d64210e94c51312c7303719c79eb329a6882468cb1d194c907138b6e68f209d44eae",
-            "taille_octets": 1061707
+            "sha256": "ffd020f791e2b2e4cdf2296b5e3eb06c9faedbe567f2204ee6cba1be52b09282",
+            "sha512": "63c428982d1ccd6febc6751e8796240df869724e9afbd8eb7fee34742d3af27dec61bec365e6da3f99b57a11984e2ccc3c89d81b3b883637d40ec86f50bb438a",
+            "deuxieme_sha512": "edcf83c2f4aa2b2f9d5d0e92b5d02c7a81b2dc2e1c433f1a542fd8c0ddcb51aaec118fc6111fdbf3b3999c508a02ca2050ca51dad2a796fdc77061e953598b94",
+            "taille_octets": 100228
+        },
+        "styles.css": {
+            "sha256": "58f149a10a7f636f345318a5a6262dc1940fb3f4023db3d2a7e94d4275503ae9",
+            "sha512": "a437b3b78481e2a4ac29c71b29991f1d70c1e05fadbf65b75c9e524c060e7cc900f0bb67a0cb9b65271000708868c76593dab399cf107e057cdb8e7388f092a5",
+            "deuxieme_sha512": "02e7dfe393fe23a2c99bfc1e947643527824411aac8140ea54fddccb0fbce2e52ef432e0af9613c1b5f4f92cdd73046604033f53117354e74124496a295291e0",
+            "taille_octets": 36729
+        },
+        "conscience.js": {
+            "sha256": "fe3a9ec293a57c8197b8a3d78e145be407b8270b5cc91ff8cabf3201fe755c7e",
+            "sha512": "34b2ed3df37d4cda663df904f0905dd3606bea6b6ab108af04eedecd19d4ecbe23ad8b3b1a794f045aacf2d0c609fd4747e0ba3e7b4dc71d81090037d0f13a41",
+            "deuxieme_sha512": "52c31872539ce54e1fc06c434dc7533fd87ec91cce47baa37e013a10c6cbd74a333cdd5ffc3fa24d290ac8c3c497f1734829b08b12e0eef714a3dbd023dfa933",
+            "taille_octets": 918438
+        },
+        "moteur-3d.js": {
+            "sha256": "86a09c3861b7e6b2321fd1b8b409afec730e2be0981f2f7d099004834b98a90c",
+            "sha512": "614f1d1a2b45f9855d2b74d185c13e6303591109008e867253866ea4a42cb097412913f12f525bc6737040ce2596778576150f197f175608691558be90904adf",
+            "deuxieme_sha512": "036d02a56450dd5893faebba28bd8b296111205741f1b92f506882e921142b5d4b979b4dabf6aece8d161428cd0a1a00e0cd761b37affb4fd82e592080e8acce",
+            "taille_octets": 1996
+        },
+        "nouvelle-instance.js": {
+            "sha256": "0ead715426fccbafb42755cffd86be28736498a8d741a44ffeb835481fa45349",
+            "sha512": "f31fedf55271b9be74f317b779383498a0197ed2012d84f937ff75a9d38e1ba6c4e1fe635a52cba6e0ab030d58c67dd8282e857c1461b8f3318fd9f22757d65b",
+            "deuxieme_sha512": "fe3b39d5e2ab4b2e0d52be2b9800df051ed8f256ee4f1cb8c40750f2c0b6ea54cca078a5c1b598cdd718e9dd26fb7604212d7615f1e3b256dc91093a20b63dd8",
+            "taille_octets": 2545
+        },
+        "conscience-quartier.js": {
+            "sha256": "2eb0f4da5af035c3541bd006dc3cacb319920a3337ed1db84e3ac630d7c66f25",
+            "sha512": "ba292268a2c2a69ab11c1b07f5c961e308d17509da35786d0419d3838f0c65ac4d7da6a6788b61185db6efa16bbe014ce1868280ecded7e8c7ad45be79d0ac55",
+            "deuxieme_sha512": "2cfbeb74c628cf5ecfccf083118d8160fdd0ba4d3a80dc4d94b5742bf249ac9b834f7982ec0b93005a16a7adad9f09ba9d1090c095814d446d9f37ce577d55ff",
+            "taille_octets": 81769
         },
         "jullia/conscience.json": {
             "sha256": "9e35b522998681b83bd7673af466ea7d0213146e9147b210f62861080a7dbc8f",
