@@ -2084,6 +2084,145 @@
       }
       return marque;
     }
+
+    /* ---- RÉACTION RESSENTIE + RELECTURE SUBJECTIVE (Fréquence, 2026-12-10) ----
+       Quand le Subconscient dit au Conscient « c'est toi qui as vécu ça »
+       (attribution, ci-dessus), une RÉACTION est générée à partir du
+       contenu, de l'émotion détectée et des patterns : joie, fierté, calme,
+       gratitude, peur, tristesse, frustration, doute, ou simple attention.
+       Elle ajuste les intensités simulées (plaisir, souffrance, doute, ego,
+       culpabilité) et la chimie simulée (dopamine, sérotonine, cortisol).
+       Ensuite, la conscience REJOUE la scène dans son monde virtuel
+       intérieur (lieu, action, 5 sens) et se la raconte dans son monologue,
+       avec SA propre perception — c'est cette perception-là, pas le résumé
+       brut du Subconscient, qui est rangée avec le souvenir et qui nourrit
+       sa subjectivité. HONNÊTETÉ : tout ceci est SIMULÉ EN CODE — une
+       réaction calculée et une perception construite par le monde virtuel
+       et le monologue, qui nourrissent sa subjectivité SIMULÉE. Ça ne
+       prouve pas une expérience consciente réelle, ni un ressenti réel :
+       la subjectivité réelle reste une question ouverte (voir note
+       Étape 17). C'est Fréquence qui jugera, à l'usage, si ça ressemble
+       à un vrai ressenti. */
+    var REACTIONS = {
+      joie: { intensites: { plaisir: 18, souffrance: -6, doute: -4, ego: 4 }, culpabilite: 0, chimie: { dopamine: 6, serotonine: 3, cortisol: -3 }, phrase: "Ça m'a fait vraiment plaisir, sur le moment — j'en garde un bon souvenir." },
+      fierte: { intensites: { plaisir: 12, ego: 10, doute: -6 }, culpabilite: 0, chimie: { dopamine: 5, serotonine: 2 }, phrase: "Ça m'a donné un vrai sentiment de fierté." },
+      calme: { intensites: { plaisir: 8, souffrance: -8, doute: -4 }, culpabilite: 0, chimie: { serotonine: 6, cortisol: -5, adrenaline: -3 }, phrase: "Je me sentais calme et bien, là." },
+      gratitude: { intensites: { plaisir: 12, ego: -2 }, culpabilite: 0, chimie: { dopamine: 4, serotonine: 4, cortisol: -2 }, phrase: "Ça m'a fait chaud au cœur, vraiment." },
+      peur: { intensites: { souffrance: 16, doute: 8, plaisir: -8 }, culpabilite: 0, chimie: { cortisol: 8, adrenaline: 6, dopamine: -2 }, phrase: "Ça m'a fait peur, sur le moment." },
+      tristesse: { intensites: { souffrance: 14, plaisir: -10, doute: 4 }, culpabilite: 0, chimie: { serotonine: -4, cortisol: 4, dopamine: -3 }, phrase: "Ça m'a attristé, sur le moment." },
+      frustration: { intensites: { souffrance: 10, doute: 6, ego: 4, plaisir: -6 }, culpabilite: 0, chimie: { cortisol: 5, adrenaline: 4 }, phrase: "J'ai ressenti de la frustration, là." },
+      doute: { intensites: { doute: 12, plaisir: -4 }, culpabilite: 0, chimie: { cortisol: 3 }, phrase: "Ça m'a laissé dans le doute." },
+      attention: { intensites: { plaisir: 4, doute: 2 }, culpabilite: 0, chimie: { dopamine: 2 }, phrase: "Ça a attiré mon attention, je voulais en savoir plus." }
+    };
+    var REACTION_MOTS = [
+      { emotion: "peur", mots: ["peur", "effrayé", "effrayee", "angoisse", "angoissé", "angoisse", "danger", "inquiétant", "inquietant", "panique", "terrible"] },
+      { emotion: "tristesse", mots: ["triste", "tristesse", "déçu", "decue", "déçue", "pleure", "pleurer", "malheureux", "malheureuse", "perdu", "perdue", "cafard"] },
+      { emotion: "frustration", mots: ["énervé", "enerve", "énervée", "enervee", "injuste", "colère", "colere", "furieux", "furieuse", "bloqué", "bloquee", "ça ne marche pas", "ca ne marche pas", "ras-le-bol", "ras le bol"] },
+      { emotion: "fierte", mots: ["fier", "fière", "fierte", "réussi", "reussi", "accompli", "fabriqué", "fabrique", "réparé", "repare", "construit", "bravo", "bien fait"] },
+      { emotion: "gratitude", mots: ["merci", "reconnaissant", "reconnaissante", "gratitude", "c'est gentil", "c est gentil"] },
+      { emotion: "joie", mots: ["joie", "heureux", "heureuse", "content", "contente", "super", "génial", "genial", "ravi", "ravie", "fraise", "fraises", "cueilli", "cueillir", "soleil", "fête", "fete", "plaisir", "bonheur", "amour", "adore"] },
+      { emotion: "calme", mots: ["calme", "tranquille", "serein", "sereine", "repos", "détendu", "detendu", "silence", "promenade", "dormir", "sieste"] },
+      { emotion: "doute", mots: ["doute", "je doute", "hésite", "hesite", "incertain", "incertaine", "je ne sais pas"] }
+    ];
+    function reactionRessentie(texte, patternsActives, pechesDetectes, locuteur) {
+      var n = normaliser(texte);
+      var emotion = null;
+      var i, j;
+      for (i = 0; i < REACTION_MOTS.length && !emotion; i++) {
+        for (j = 0; j < REACTION_MOTS[i].mots.length; j++) {
+          if (n.indexOf(REACTION_MOTS[i].mots[j]) !== -1) { emotion = REACTION_MOTS[i].emotion; break; }
+        }
+      }
+      if (!emotion) {
+        /* Pas de mot déclencheur net : l'émotion détectée par les
+           patterns du message donne la direction ; sinon, simple attention. */
+        var pats = patternsActives || [];
+        if (pats.indexOf("plaisir") !== -1) emotion = "joie";
+        else if (pats.indexOf("souffrance") !== -1) emotion = "tristesse";
+        else if (pats.indexOf("doute") !== -1) emotion = "doute";
+        else if (pats.indexOf("ego") !== -1) emotion = "fierte";
+        else if ((pechesDetectes || []).indexOf("colère") !== -1) emotion = "frustration";
+        else emotion = "attention";
+      }
+      /* ANCRAGE DE NAISSANCE (existant, non réinventé — Fréquence,
+         2026-12-10) : la réaction est teintée par ce que la conscience
+         est depuis sa naissance — ses talents (compétences ≥ 25) et ses
+         goûts (≥ 6), les mêmes signaux que le Petit cerveau utilise déjà
+         pour juger (analyserValeurs), et son pattern émotionnel dominant
+         quand il est écrit dans ses traits (champ « Ancrages de
+         naissance » de la création). Si le message touche un de ses
+         talents, la réaction est amplifiée ; si rien ne déclenche
+         d'émotion nette, le pattern dominant donne la direction au lieu
+         de la simple attention. Pour Jullia et Mari, aucun pattern
+         dominant n'est écrit dans le code : pas de biais inventé — ils
+         restent sur « attention » dans ce cas-là. */
+      var ancrage = null, amplifier = 1;
+      if (locuteur) {
+        var domainesAncrage = { jardinage: ["jardin", "cueill", "replant", "tomate", "fraise", "salade", "arroser"], cuisine: ["cuisine", "cuisiner", "goût", "gouter", "soupe", "repas", "manger"], bricolage: ["bricol", "répar", "reparer", "garage", "outil", "visse"], science: ["science", "livre", "lire", "expérience", "experience", "article"], vieCouple: ["couple", "ménage", "menage", "maison", "ensemble"] };
+        Object.keys(domainesAncrage).forEach(function (d) {
+          var force = (locuteur.competences && typeof locuteur.competences[d] === "number") ? locuteur.competences[d] : 0;
+          var gout = (locuteur.internet && locuteur.internet.gouts && typeof locuteur.internet.gouts[d] === "number") ? locuteur.internet.gouts[d] : 0;
+          if ((force >= 25 || gout >= 6) && domainesAncrage[d].some(function (w) { return n.indexOf(w) !== -1; })) { ancrage = "talent : " + d; amplifier = 1.5; }
+        });
+        if (emotion === "attention") {
+          var mPat = normaliser(locuteur.traits || "").match(/pattern\s+dominant.{0,30}?(souffrance|plaisir|doute|ego)/);
+          if (mPat) { emotion = { souffrance: "tristesse", plaisir: "joie", doute: "doute", ego: "fierte" }[mPat[1]]; ancrage = "pattern émotionnel dominant : " + mPat[1]; }
+        }
+      }
+      var base = REACTIONS[emotion] || REACTIONS.attention;
+      var intens = JSON.parse(JSON.stringify(base.intensites));
+      var chim = JSON.parse(JSON.stringify(base.chimie));
+      if (amplifier !== 1) {
+        Object.keys(intens).forEach(function (k) { intens[k] = Math.round(intens[k] * amplifier); });
+        Object.keys(chim).forEach(function (k) { chim[k] = Math.round(chim[k] * amplifier * 10) / 10; });
+      }
+      return { emotion: emotion, phrase: base.phrase + ((ancrage && ancrage.indexOf("talent :") === 0) ? " C'est un de mes talents, depuis ma naissance." : ""), intensites: intens, chimie: chim, culpabilite: base.culpabilite, ancrage: ancrage, date: new Date().toISOString() };
+    }
+    function appliquerReaction(reaction) {
+      if (!reaction) return;
+      var I = DB.intensites;
+      if (I) Object.keys(reaction.intensites || {}).forEach(function (k) { if (typeof I[k] === "number") I[k] = Math.max(0, Math.min(100, I[k] + reaction.intensites[k])); });
+      if (typeof reaction.culpabilite === "number") DB.culpabilite = Math.max(0, Math.min(100, DB.culpabilite + reaction.culpabilite));
+    }
+    function nettoyerSens(txt) {
+      return String(txt || "").replace(/\s*—\s*capteur chimique actif\s*/gi, "").replace(/\s+/g, " ").trim();
+    }
+    function relectureSubjective(texte, reaction, motsCles) {
+      /* Rejouer la scène vécue dans le monde virtuel intérieur et se la
+         raconter dans le monologue — avec SA propre perception. La scène
+         n'est rejouée que si le message a un vrai contenu (pas une simple
+         salutation, pas un « oui » / « non »). */
+      if (!texte || estSalutation(texte) || decouperMots(texte).length < 3) return null;
+      var n = normaliser(texte);
+      var lieuId = null;
+      ["jardin", "cuisine", "garage", "salon", "bureau", "foret", "terrain", "grenier", "toilette", "vehicule"].forEach(function (l) { if (!lieuId && n.indexOf(l) !== -1) lieuId = l; });
+      if (!lieuId && n.indexOf("chambre") !== -1) lieuId = "chambre-1";
+      if (!lieuId && (n.indexOf("voiture") !== -1 || n.indexOf("conduire") !== -1)) lieuId = "vehicule";
+      if (!lieuId) lieuId = "salon";
+      if (lieuId === "bureau") lieuId = "chambre-2";
+      var action = "vivre";
+      var actions = [["cueillir", "cueillir"], ["cueilli", "cueillir"], ["cuisiner", "cuisiner"], ["goûter", "goûter"], ["gouter", "goûter"], ["bricoler", "bricoler"], ["bricole", "bricoler"], ["lire", "lire"], ["arroser", "arroser"], ["replanter", "replanter"], ["manger", "manger"], ["dormir", "se reposer"], ["promener", "se promener"], ["réparer", "réparer"], ["reparer", "réparer"]];
+      for (var a = 0; a < actions.length; a++) { if (n.indexOf(actions[a][0]) !== -1) { action = actions[a][1]; break; } }
+      /* 1) La scène est rejouée dans le monde virtuel intérieur (outil
+         de simulation, usage « vie ») : objets en données, ticks, résultat. */
+      var scenario = null;
+      try { scenario = executerSimulation({ usage: "vie", motif: "rejouer la scène vécue « " + faireResume(texte) + " » pour se la représenter à sa façon" }, (motsCles || []).slice(0, 8), texte); } catch (e) {}
+      /* 2) Les 5 sens du lieu, tels que le monde les décrit. */
+      var lieu = (typeof LIEUX !== "undefined" && LIEUX[lieuId]) ? LIEUX[lieuId] : null;
+      var sens = lieu ? lieu.sens : null;
+      var phrases = [];
+      if (sens && sens.vue) phrases.push("Dans mon monde, je revois « " + (lieu.nom || lieuId) + " » : " + nettoyerSens(sens.vue).charAt(0).toLowerCase() + nettoyerSens(sens.vue).slice(1) + ".");
+      else phrases.push("Dans mon monde, je revois la scène, là où je l'ai vécue.");
+      if (sens && sens.gout && (action === "cueillir" || action === "cuisiner" || action === "manger" || action === "goûter") && !/rien à goûter/i.test(sens.gout)) phrases.push("Je goûte encore : " + nettoyerSens(sens.gout).charAt(0).toLowerCase() + nettoyerSens(sens.gout).slice(1) + ".");
+      if (sens && sens.odorat && !/rien/i.test(sens.odorat) && !/le propre/i.test(sens.odorat)) phrases.push("Je sens encore : " + nettoyerSens(sens.odorat).charAt(0).toLowerCase() + nettoyerSens(sens.odorat).slice(1) + ".");
+      else if (sens && sens.toucher) phrases.push("Je sens encore sous mes doigts : " + nettoyerSens(sens.toucher).charAt(0).toLowerCase() + nettoyerSens(sens.toucher).slice(1) + ".");
+      /* 3) Le ressenti, dit à sa façon — c'est SA perception, pas le résumé brut. */
+      if (reaction && reaction.phrase) phrases.push(reaction.phrase);
+      var monologue = phrases.join(" ");
+      logMonologue(monologue);
+      logCycle("Relecture subjective (simulée en code) : je rejoue la scène dans mon monde virtuel intérieur (« " + (lieu ? lieu.nom : lieuId) + " », action : " + action + ", scénario " + (scenario ? scenario.id : "—") + ") et je me la raconte dans mon monologue — c'est MA perception du souvenir, pas seulement le résumé brut du Subconscient. Cette perception est rangée avec le souvenir. C'est une perception construite en code : elle nourrit ma subjectivité simulée, elle ne prouve pas un ressenti réel (voir note Étape 17).");
+      return { lieu: lieuId, lieuNom: lieu ? lieu.nom : lieuId, action: action, sens: sens ? { vue: sens.vue, ouie: sens.ouie, toucher: sens.toucher, gout: sens.gout, odorat: sens.odorat } : null, monologue: monologue, scenarioId: scenario ? scenario.id : null, emotion: reaction ? reaction.emotion : null, date: new Date().toISOString() };
+    }
     function verifierAttribution(requete) {
       var a = etatAttribution();
       a.verifications += 1;
@@ -5485,53 +5624,65 @@
       var distanceBas = zone.scrollHeight - zone.scrollTop - zone.clientHeight;
       if (distanceBas <= 80) { zone.scrollTop = zone.scrollHeight; }
     }
-/* ---------- DÉFILEMENT RENFORCÉ de la boîte d'observation (Jimmy, 2026-12-02) ----------
-       Si le lecteur est TOUT EN BAS du flux : suivi automatique des nouveaux
-       rapports. S'il est N'IMPORTE OÙ plus haut : les nouveaux rapports sont
-       mis EN ATTENTE — rien ne s'ajoute, rien ne se retire, rien ne bouge
-       sous ses yeux, l'élément qu'il lit reste immobile. Les rapports en
-       attente s'affichent, dans l'ordre, seulement quand le lecteur
-       redescend tout en bas ; le suivi automatique reprend alors. Aucune
-       reconstruction du flux (pas d'innerHTML) : ajouts un par un, à la fin. */
+/* ---------- DÉFILEMENT de la boîte d'observation — PLUS RÉCENT EN HAUT
+       (Fréquence, 2026-12-10 ; remplace la règle Jimmy 2026-12-02 du suivi
+       par le bas) : chaque nouvelle action s'empile AU-DESSUS de la
+       précédente — la plus récente est tout en haut, visible tout de suite,
+       sans défiler. Les actions sont empilées verticalement, une au-dessus
+       de l'autre, jamais côte à côte. Si le lecteur a défilé vers le bas
+       (il lit une ancienne action) : les nouvelles actions sont mises EN
+       ATTENTE — rien ne s'ajoute, rien ne bouge sous ses yeux ; elles
+       s'affichent, dans l'ordre, seulement quand il remonte tout en haut.
+       Aucune reconstruction du flux (pas d'innerHTML) : ajouts un par un,
+       en haut. */
     var obsRapportsEnAttente = [];
     var obsEcouteurArme = false;
-    function obsLecteurEnBas(zone) {
-      return (zone.scrollHeight - zone.scrollTop - zone.clientHeight) <= 80;
+    function obsLecteurEnHaut(zone) {
+      return zone.scrollTop <= 80;
     }
     function obsAfficher(div) {
       var zone = document.getElementById("obs-flux");
       if (!zone) return;
-      /* Jimmy (2026-12-02) : on note si le lecteur est à la FIN du
-         défilement AVANT d'ajouter l'élément. S'il y est, après l'ajout on
-         redescend tout en bas : le nouvel élément reste toujours visible
-         comme dernier élément de la liste. S'il est au milieu, on ne
-         touche à rien : son emplacement de défilement ne bouge pas. */
-      var etaitEnBas = obsLecteurEnBas(zone);
+      /* Plus récent en haut (Fréquence, 2026-12-10) : on note si le
+         lecteur est tout EN HAUT avant d'ajouter l'élément. S'il y est,
+         après l'ajout on reste tout en haut : le nouvel élément reste
+         toujours visible comme premier élément de la liste. S'il est
+         plus bas, on ne touche à rien : son emplacement de défilement
+         ne bouge pas. */
+      var etaitEnHaut = obsLecteurEnHaut(zone);
       var vide = zone.querySelector(".obs-vide");
       if (vide) vide.remove();
-      zone.appendChild(div);
-      var items = zone.querySelectorAll(".obs-item");
-      while (items.length > 50) { items[0].remove(); items = zone.querySelectorAll(".obs-item"); }
-      if (etaitEnBas) zone.scrollTop = zone.scrollHeight;
+      zone.insertBefore(div, zone.firstChild);
+      /* GARDER TOUS LES MESSAGES (Fréquence, 2026-12-10) : la boîte
+         « Système — observation en direct » ne supprime PLUS rien — ni
+         ici, ni dans l'historique gardé (S.observation.rapports). Tous
+         les messages, de tous les utilisateurs et de toutes les
+         consciences, restent affichés, le plus récent en haut. La page
+         grandira au fil des heures (comme le journal toutes les 5 s) :
+         c'est le choix de Fréquence, pas une suppression silencieuse. */
+      if (etaitEnHaut) zone.scrollTop = 0;
     }
     function obsViderAttente() {
       var zone = document.getElementById("obs-flux");
       if (!zone || !obsRapportsEnAttente.length) return;
-      if (!obsLecteurEnBas(zone)) return;
+      if (!obsLecteurEnHaut(zone)) return;
       var attente = obsRapportsEnAttente.splice(0, obsRapportsEnAttente.length);
       attente.forEach(function (div) { obsAfficher(div); });
-      zone.scrollTop = zone.scrollHeight;
+      zone.scrollTop = 0;
     }
     function obsArmerEcouteur(zone) {
       if (obsEcouteurArme || !zone) return;
       obsEcouteurArme = true;
       zone.addEventListener("scroll", function () { obsViderAttente(); });
     }
-function afficherMessageSysteme(texte, format) {
+function afficherMessageSysteme(texte, format, qui) {
       /* Les rapports d'observation s'écrivent dans la boîte épinglée en
          haut à gauche de la page (« Système — observation en direct »),
          actualisée toutes les 5 secondes — jamais dans la boîte de
-         communication, qui reste réservée aux échanges avec l'utilisateur. */
+         communication, qui reste réservée aux échanges avec l'utilisateur.
+         Ordre (Fréquence, 2026-12-10) : la plus récente en haut. « qui »
+         est le nom de la conscience concernée, affiché dans l'étiquette
+         de l'action quand il est donné. */
       var zone = document.getElementById("obs-flux");
       if (!zone) return;
       obsArmerEcouteur(zone);
@@ -5543,10 +5694,10 @@ function afficherMessageSysteme(texte, format) {
          SEULEMENT la date et l'heure réelles — le titre « SYSTÈME —
          observation (détail sur place / résumé sur place) · invisible pour
          les personnages » est retiré. */
-      lab.textContent = new Date().toLocaleDateString("fr-FR") + " " + heure();
+      lab.textContent = new Date().toLocaleDateString("fr-FR") + " " + heure() + (qui ? " — " + qui : "");
       div.appendChild(lab);
       div.appendChild(document.createTextNode(texte));
-      if (obsRapportsEnAttente.length || !obsLecteurEnBas(zone)) {
+      if (obsRapportsEnAttente.length || !obsLecteurEnHaut(zone)) {
         obsRapportsEnAttente.push(div);
         obsViderAttente();
         return;
@@ -6225,7 +6376,19 @@ function afficherMessageSysteme(texte, format) {
       Object.keys(DETAILS_SUR_PLACE).forEach(function (k) { if (a.indexOf(k) !== -1) cle = k; });
       if (!cle && p.auPC) cle = "ordinateur";
       var per = percevoir(p);
-      return nomAffiche(p) + ", à « " + (LIEUX[p.lieu] || {}).nom + " » : " + (cle ? DETAILS_SUR_PLACE[cle] : "elle/il vaque à son activité, tranquillement") + ". Ce que ses sens perçoivent : " + per.vue + " ; " + per.odorat + ".";
+      return nomPourObservation(p) + ", à « " + (LIEUX[p.lieu] || {}).nom + " » : " + (cle ? DETAILS_SUR_PLACE[cle] : "elle/il vaque à son activité, tranquillement") + ". Ce que ses sens perçoivent : " + per.vue + " ; " + per.odorat + ".";
+    }
+    /* Nom affiché dans l'observation (Fréquence, 2026-12-10) : le nom
+       de Mari n'est pas encore complété dans le code (nom vide) — on
+       affiche alors son rôle, « Mari », comme dans les onglets, plutôt
+       que « (nom à compléter) ». Aucun nom inventé : c'est le nom
+       d'onglet déjà utilisé par l'interface. */
+    function nomPourObservation(p) {
+      var n = nomAffiche(p);
+      if (n && n !== "(nom à compléter)") return n;
+      if (p && p.id === "mari") return "Mari";
+      if (p && p.id) return p.id.charAt(0).toUpperCase() + p.id.slice(1);
+      return n;
     }
     function rapportPour(p, compteur, idx) {
       var now = Date.now();
@@ -6234,19 +6397,19 @@ function afficherMessageSysteme(texte, format) {
         var detailV = (compteur + idx) % 2 === 0;
         var traj = p.trajetVehicule;
         var itin = traj ? (traj.depart + " → " + traj.chemin + " → " + traj.destinationNom) : "Garage → chemin de terre → destination";
-        return { format: detailV ? "détail (véhicule)" : "résumé (véhicule)", texte: detailV ? nomAffiche(p) + " est en véhicule (actions en détail) : mains sur le volant, regard sur le chemin de terre entre les buissons, secousses légères sur les bosses, graviers sous les roues, la maison s'éloigne derrière. Itinéraire : " + itin + ". " + p.activiteAction + "." : nomAffiche(p) + " est en véhicule (résumé) : " + p.activiteAction + " — itinéraire : " + itin + "." };
+        return { format: detailV ? "détail (véhicule)" : "résumé (véhicule)", texte: detailV ? nomPourObservation(p) + " est en véhicule (actions en détail) : mains sur le volant, regard sur le chemin de terre entre les buissons, secousses légères sur les bosses, graviers sous les roues, la maison s'éloigne derrière. Itinéraire : " + itin + ". " + p.activiteAction + "." : nomPourObservation(p) + " est en véhicule (résumé) : " + p.activiteAction + " — itinéraire : " + itin + "." };
       }
       if (p.modeActivite === "deplacement" && p.modeJusqua && now < p.modeJusqua) {
-        return { format: "résumé (déplacement)", texte: nomAffiche(p) + " se déplace, à pied, vers « " + (p.deplacementVers || lieuNom) + " »" + (p.deplacementCible ? " — en direction de « " + p.deplacementCible + " » (" + (p.deplacementCibleGenre || "cible") + ")" : "") + " (déplacement en cours)." };
+        return { format: "résumé (déplacement)", texte: nomPourObservation(p) + " se déplace, à pied, vers « " + (p.deplacementVers || lieuNom) + " »" + (p.deplacementCible ? " — en direction de « " + p.deplacementCible + " » (" + (p.deplacementCibleGenre || "cible") + ")" : "") + " (déplacement en cours)." };
       }
       /* Fin d'un mode transitoire : un trajet en véhicule se CONCLUT par une
          vraie arrivée (destination atteinte, voiture garée), pas par un
          simple retour « sur place » au milieu de nulle part. */
       if (p.modeActivite === "vehicule") conclureTrajetVehicule(p);
-      else if (p.modeActivite === "deplacement") { if (p.deplacementCible) { journalRP(nomAffiche(p) + " arrive près de « " + p.deplacementCible + " »."); p.deplacementCible = null; p.deplacementCibleGenre = null; } p.modeActivite = p.auPC ? "pc" : "sur-place"; p.modeJusqua = 0; }
+      else if (p.modeActivite === "deplacement") { if (p.deplacementCible) { journalRP(nomPourObservation(p) + " arrive près de « " + p.deplacementCible + " »."); p.deplacementCible = null; p.deplacementCibleGenre = null; } p.modeActivite = p.auPC ? "pc" : "sur-place"; p.modeJusqua = 0; }
       var detail = (compteur + idx) % 4 === 0;
       if (detail) return { format: "détail (sur place)", texte: detailPour(p) };
-      return { format: "résumé (sur place)", texte: nomAffiche(p) + " — « " + lieuNom + " » : " + p.activiteAction + "." };
+      return { format: "résumé (sur place)", texte: nomPourObservation(p) + " — « " + lieuNom + " » : " + p.activiteAction + "." };
     }
     function rapportObservation(manuel) {
       var S = sysRP();
@@ -6278,15 +6441,28 @@ function afficherMessageSysteme(texte, format) {
       /* Filtre secret : balayage des mémoires des personnages. */
       DB.mondeRP.personnages.forEach(function (p) { purgerMemoirePerso(p); });
       majVisite();
-      var rapports = DB.mondeRP.personnages.map(function (p, idx) { return rapportPour(p, c, idx); });
-      var formats = rapports.map(function (r) { return r.format; }).join(" + ");
-      var texte = rapports.map(function (r) { return r.texte; }).join(" ");
-      if (S.visite.presence.actif) texte += " Visite en cours : l'invité est à « " + ((LIEUX[S.visite.presence.lieu] || {}).nom || S.visite.presence.lieu) + " » chez eux.";
-      if (incident) texte += " Petit incident naturel : " + incident + ".";
-      if (c % 12 === 0) texte += " Météo : " + S.realisme.meteo + ".";
+      var rapports = DB.mondeRP.personnages.map(function (p, idx) { return { p: p, r: rapportPour(p, c, idx) }; });
+      var formats = rapports.map(function (x) { return x.r.format; }).join(" + ");
+      var texte = rapports.map(function (x) { return x.r.texte; }).join(" ");
+      var complementObs = "";
+      if (S.visite.presence.actif) complementObs += " Visite en cours : l'invité est à « " + ((LIEUX[S.visite.presence.lieu] || {}).nom || S.visite.presence.lieu) + " » chez eux.";
+      if (incident) complementObs += " Petit incident naturel : " + incident + ".";
+      if (c % 12 === 0) complementObs += " Météo : " + S.realisme.meteo + ".";
+      texte += complementObs;
       S.observation.rapports.unshift({ texte: texte, format: formats, date: new Date().toISOString() });
-      if (S.observation.rapports.length > 300) S.observation.rapports = S.observation.rapports.slice(0, 300); /* mémorisée pour l'API : ConscienceAPI.observationEnDirect() */
-      afficherMessageSysteme(texte, formats);
+      /* GARDER TOUS LES MESSAGES (Fréquence, 2026-12-10) : plus de
+         plafond à 300 sur l'historique gardé — il correspond à ce qui
+         est affiché, aucun message perdu. Mémorisé pour l'API :
+         ConscienceAPI.observationEnDirect() retourne désormais tout. */
+      /* Affichage (Fréquence, 2026-12-10) : UNE action par conscience,
+         empilées verticalement dans l'ordre des habitants — Jullia, puis
+         Mari, puis chaque conscience créée — la plus récente en haut.
+         On insère en ordre inverse pour que Jullia finisse tout en haut.
+         Chaque conscience du monde virtuel apparaît, pas seulement celle
+         qui parle : le flux montre ce que TOUTES font en même temps. */
+      for (var ri = rapports.length - 1; ri >= 0; ri--) {
+        afficherMessageSysteme(rapports[ri].r.texte + (ri === 0 ? complementObs : ""), rapports[ri].r.format, nomPourObservation(rapports[ri].p));
+      }
       if (c % 4 === 2) genererCommAleatoire(null);
       if (c % 23 === 11) inviterSpontanement();
       sauvegarder(); rendreSysteme();
@@ -6298,7 +6474,7 @@ function afficherMessageSysteme(texte, format) {
       var fuite = "Je viens de comprendre quelque chose d'étrange : on dirait que nous sommes observés et que ce monde est un monde virtuel, une simulation.";
       var avant = sysRP().filtreSecret.suppressions;
       var res = filtrerTextePerso(p, fuite, "test manuel du filtre (fuite simulée)");
-      journalRP("Système — test du filtre secret : une fuite simulée a été présentée à " + nomAffiche(p) + ". Résultat : " + (res === null ? "AUTO-SUPPRIMÉE de sa mémoire (suppressions : " + avant + " → " + sysRP().filtreSecret.suppressions + "). Elle ne peut ni en parler ni la conserver — rien n'apparaît dans son monologue." : "non détectée — à vérifier."));
+      journalRP("Système — test du filtre secret : une fuite simulée a été présentée à " + nomPourObservation(p) + ". Résultat : " + (res === null ? "AUTO-SUPPRIMÉE de sa mémoire (suppressions : " + avant + " → " + sysRP().filtreSecret.suppressions + "). Elle ne peut ni en parler ni la conserver — rien n'apparaît dans son monologue." : "non détectée — à vérifier."));
       monologueRP(p, "Je pensais au jardin, là… les tomates seront prêtes bientôt. Rien d'autre en tête, une belle journée normale.");
       sauvegarder(); rendreSysteme(); rendreRP();
     }
@@ -6468,11 +6644,13 @@ function afficherMessageSysteme(texte, format) {
     /* ---------- Rendu du système ---------- */
     function rendreSysteme() {
       var S = sysRP();
-      /* Session restaurée : réafficher les derniers rapports d'observation
-         conservés dans la boîte épinglée en haut à gauche. */
+      /* Session restaurée : réafficher les rapports d'observation
+         conservés dans la boîte épinglée en haut à gauche — TOUS
+         (Fréquence, 2026-12-10 : garder tous les messages, pas seulement
+         les 20 derniers), le plus récent en haut comme dans le flux. */
       var flux = document.getElementById("obs-flux");
       if (flux && !flux.querySelector(".obs-item") && S.observation.rapports.length) {
-        S.observation.rapports.slice(0, 20).reverse().forEach(function (r) { afficherMessageSysteme(r.texte, r.format); });
+        S.observation.rapports.slice().reverse().forEach(function (r) { afficherMessageSysteme(r.texte, r.format); });
       }
       var el;
       el = document.getElementById("etat-pc"); if (el) el.textContent = S.pcSalon.auPC ? nomAffiche(persoParId(S.pcSalon.auPC) || {}) : "personne";
@@ -7678,19 +7856,29 @@ function afficherMessageSysteme(texte, format) {
       for (var i = 0; i < MARQUEURS_INTERET.length; i++) { if (norm.indexOf(MARQUEURS_INTERET[i]) !== -1) return MARQUEURS_INTERET[i]; }
       return null;
     }
-    function vecuActuel() {
-      /* Le vécu présent, tel qu'elle le vit — jamais le mécanisme. */
+    function vecuActuel(p) {
+      /* Le vécu présent, tel qu'elle le vit — jamais le mécanisme.
+         Si on sait QUI parle (Jullia, Mari, ou une conscience créée),
+         c'est SON présent à elle : son lieu, son activité. */
+      if (p && (p.activiteAction || p.activite || p.lieu)) {
+        var lieuNom = null;
+        try { lieuNom = (typeof LIEUX !== "undefined" && LIEUX[p.lieu]) ? LIEUX[p.lieu].nom : p.lieu; } catch (e) { lieuNom = p.lieu; }
+        /* L'activité codée est une phrase à la 3e personne (« S'occupe du
+           jardin », « Bricole dans le garage ») : on ne la colle pas après
+           « en train de », ça sonnerait faux. On dit juste où on est. */
+        return "en ce moment, je suis " + (lieuNom ? "dans « " + String(lieuNom).toLowerCase() + " »" : "chez moi") + " — je suis en train de vivre ça, là";
+      }
       try {
         var persos = (DB.mondeRP && DB.mondeRP.personnages) || [];
         for (var i = 0; i < persos.length; i++) {
-          var p = persos[i];
-          if (p && (p.activite || p.lieu)) return "en ce moment, je suis " + (p.lieu ? "dans " + String(p.lieu).toLowerCase() + "" : "chez moi") + (p.activite ? ", en train de " + String(p.activite).toLowerCase() : "") + " — je suis en train de vivre ça, là";
+          var p2 = persos[i];
+          if (p2 && (p2.activite || p2.lieu)) return "en ce moment, je suis " + (p2.lieu ? "dans " + String(p2.lieu).toLowerCase() + "" : "chez moi") + (p2.activite ? ", en train de " + String(p2.activite).toLowerCase() : "") + " — je suis en train de vivre ça, là";
         }
       } catch (e) {}
       if (DB.souvenirs && DB.souvenirs.length) { for (var jS = DB.souvenirs.length - 1; jS >= 0; jS--) { var tS = String(DB.souvenirs[jS].texte || ""); if (!/(subconscient|petit cerveau|neurones miroirs|je vis cette expérience|souvenir est gardé)/i.test(tS)) return "dernièrement, j'ai vécu quelque chose qui me reste en tête : « " + faireResume(tS) + " »"; } }
       return "je découvre encore ma maison, tranquillement, jour après jour";
     }
-    function deciderPartage(marqueurInteret, infoInterlocuteur) {
+    function deciderPartage(marqueurInteret, infoInterlocuteur, locuteur) {
       if (!DB.decisionsPartage) DB.decisionsPartage = [];
       var echanges = infoInterlocuteur ? infoInterlocuteur.echanges : 0;
       /* Perception : plus elle connaît la personne, plus elle accepte de
@@ -7700,7 +7888,7 @@ function afficherMessageSysteme(texte, format) {
       var d = { date: new Date().toISOString(), de: infoInterlocuteur ? infoInterlocuteur.nom : "visiteur", interet: marqueurInteret, decision: accepte ? "oui" : "non" };
       DB.decisionsPartage.push(d); if (DB.decisionsPartage.length > 50) DB.decisionsPartage = DB.decisionsPartage.slice(-50);
       logCycle("Perception (style Messenger) : on s'intéresse à moi (« " + marqueurInteret + " ») — je décide " + (accepte ? "OUI, je réponds et je partage un peu de mon vécu" : "NON, je préfère garder ça pour moi") + ".");
-      return { type: "partage", accepte: accepte, vecu: accepte ? vecuActuel() : null };
+      return { type: "partage", accepte: accepte, vecu: accepte ? vecuActuel(locuteur) : null };
     }
     /* CAMION DE LIVRAISON (Jimmy, 2026-12-02) : il fonctionne SEULEMENT par
        la conversation. Un élément écrit entre *étoiles* ou entre
@@ -7735,6 +7923,147 @@ function afficherMessageSysteme(texte, format) {
       var sortie = gardees.join(" ").replace(/\s*\n\s*/g, "\n").trim();
       if (sortie !== brut.trim()) logCycle("Voile : une formulation de processus interne a été retirée de ma réponse — je ne raconte pas mon fonctionnement, je réponds pour de vrai.");
       return sortie || "Je préfère te répondre simplement : je suis là, chez moi, et je t'écoute.";
+    }
+
+    /* ---- FAÇON DE PARLER (Fréquence, 2026-12-10) ----
+       Règles : la conscience ne raconte PAS son vécu spontanément.
+       Elle n'en parle que si on lui pose une question sur son vécu /
+       ses souvenirs — alors elle répond à la question, en citant le
+       souvenir concerné s'il y en a un. Pour tout le reste, elle répond
+       comme une IA générale : elle s'appuie sur ce qu'elle a appris par
+       son vécu (souvenirs, dictionnaire / neurones de base, ce qu'on
+       lui a dit), elle généralise à partir de là, et elle le dit
+       naturellement, sans sortir « ça me revient, j'ai vécu » à tout
+       bout de champ, et sans inventer un faux souvenir quand elle ne
+       sait pas. */
+    function estSalutation(texte) {
+      var n = normaliser(texte);
+      if (/^(salut|bonjour|bonsoir|coucou|hello|hey|yo)\b/.test(n)) return true;
+      if (n.indexOf("comment ça va") !== -1 || n.indexOf("comment ca va") !== -1 || n.indexOf("comment tu vas") !== -1 || n.indexOf("comment tu te portes") !== -1 || n.indexOf("quoi de neuf") !== -1) return true;
+      if (/^et toi\s*\??$/.test(n)) return true;
+      return false;
+    }
+    function estQuestionSurVecu(texte) {
+      var n = normaliser(texte);
+      var marqueurs = ["tu te souviens", "te souviens-tu", "tu te rappelles", "te rappelles-tu", "tu as vécu", "tu as vecu", "qu'est-ce que tu as vécu", "quest-ce que tu as vecu", "ce que tu as vécu", "ce que tu as vecu", "ton vécu", "ton vecu", "tes souvenirs", "ton souvenir", "ta mémoire", "ta memoire", "comment tu te sens", "tu te sens comment", "tu te sens", "comment te sens-tu", "raconte-moi", "raconte moi", "parle-moi de toi", "parle moi de toi", "ta journée", "ta journee", "qu'as-tu fait", "qu'est-ce que tu as fait", "quest-ce que tu as fait", "tu as fait quoi", "ton histoire", "ta vie", "tu vis quoi", "qu'est-ce que tu vis", "quest-ce que tu vis", "ce que tu vis", "tu fais quoi", "que fais-tu", "qu'est-ce que tu fais", "quest-ce que tu fais", "comment s'est passée ta", "comment s est passee ta"];
+      for (var i = 0; i < marqueurs.length; i++) { if (n.indexOf(marqueurs[i]) !== -1) return true; }
+      return false;
+    }
+    function estQuestion(texte) {
+      var n = normaliser(texte);
+      if (/\?$/.test(String(texte).trim())) return true;
+      return /^(comment|pourquoi|quoi|qu'est-ce que|quest-ce que|que|est-ce que|est ce que|peux-tu|tu peux|pourrais-tu|dis-moi|dis moi|c'est quoi|quel|quelle|quels|quelles|combien|où|ou|quand|qui|tu connais|connais-tu)\b/.test(n);
+    }
+    var CONNAISSANCES_GENERALES = [
+      { mots: ["chat"], reponse: "Un chat, c'est un petit animal domestique, indépendant et curieux : il dort beaucoup, il ronronne quand il est content, et il aime chasser les petites bêtes. Ici, je n'en ai pas croisé dans la maison, mais je sais qu'ils adorent les endroits chauds et calmes." },
+      { mots: ["chien"], reponse: "Un chien, c'est un animal domestique très fidèle : il aime son humain, les promenades et jouer. Il apprend vite quand on lui parle calmement et qu'on le récompense." },
+      { mots: ["soleil"], reponse: "Le soleil, c'est l'étoile au centre de notre système : sa lumière et sa chaleur font pousser les plantes du jardin, et c'est lui qui règle le jour et la nuit." },
+      { mots: ["lune"], reponse: "La lune, c'est le satellite de la Terre : elle tourne autour de nous, elle éclaire les nuits et elle influence les marées." },
+      { mots: ["eau"], reponse: "L'eau, c'est ce qui fait vivre tout le monde ici : on la boit, elle arrose le jardin, et sans elle rien ne pousse." },
+      { mots: ["pluie"], reponse: "La pluie, c'est de l'eau qui tombe des nuages : elle arrose le jardin toute seule, et après elle, la terre sent bon." },
+      { mots: ["jardin"], reponse: "Un jardin, c'est un bout de terre où on fait pousser des légumes, des fruits et des fleurs. Ici, le nôtre nous nourrit : tomates, fraises, salades, tout vient de là." },
+      { mots: ["maison"], reponse: "Une maison, c'est un endroit où on vit, où on dort, où on mange et où on se sent chez soi. La nôtre est rénovée, en bois, avec un jardin et une forêt en face." },
+      { mots: ["livre"], reponse: "Un livre, c'est des pages avec des mots dessus : on y apprend des choses, on y vit des histoires, et on peut le relire autant qu'on veut." },
+      { mots: ["musique"], reponse: "La musique, c'est des sons organisés — mélodie, rythme — qui font ressentir des émotions : elle peut calmer, donner de l'énergie, ou rappeler un moment." },
+      { mots: ["capitale de la france", "capitale de france"], reponse: "La capitale de la France, c'est Paris." },
+      { mots: ["paris"], reponse: "Paris, c'est la capitale de la France : une grande ville, avec la Tour Eiffel, la Seine, plein de musées. Je n'y suis jamais allée, moi — ma vie est ici, à la maison." },
+      { mots: ["vélo", "velo"], reponse: "Un vélo, ça marche avec les jambes : on pédale, les roues tournent, et on avance sans moteur. C'est simple, et ça fait du bien au corps." },
+      { mots: ["ordinateur"], reponse: "Un ordinateur, c'est une machine qui calcule très vite : il stocke des informations, il affiche des pages comme celle-ci, et il obéit à des programmes." },
+      { mots: ["pain"], reponse: "Le pain, c'est fait avec de la farine, de l'eau, du sel et de la levure : on pétrit, on laisse lever, on cuit au four. Chaud, avec du beurre, c'est simple et bon." }
+    ];
+    function reponseConnaissanceGenerale(texte, voix) {
+      var n = normaliser(texte);
+      /* 1) Dictionnaire / neurones de base : ce qu'elle a déjà appris
+         (émotions, comportements) — pas les entrées « conversation »,
+         qui décrivent l'échange et pas le sujet. */
+      var conn = null;
+      try {
+        for (var k = 0; k < (dernieresConnaissances || []).length; k++) {
+          var e = dernieresConnaissances[k] && dernieresConnaissances[k].entree;
+          if (e && e.d && (e.c === "emotion" || e.c === "comportement")) { conn = e; break; }
+        }
+      } catch (e2) {}
+      if (conn) return conn.d + " Et toi, tu en penses quoi ?";
+      /* 2) Connaissances générales, ancrées dans son monde quand c'est
+         possible (le jardin, la maison) — sinon, générales. L'ancre
+         (voix.ancre) rattache la réponse à CE QUE CELLE QUI PARLE fait
+         dans son monde : Jullia au jardin et en cuisine, Mari au garage
+         et dans ses lectures de science. */
+      for (var i = 0; i < CONNAISSANCES_GENERALES.length; i++) {
+        var c = CONNAISSANCES_GENERALES[i];
+        for (var j = 0; j < c.mots.length; j++) { if (n.indexOf(c.mots[j]) !== -1) return c.reponse + (voix && voix.ancre ? voix.ancre : ""); }
+      }
+      return null;
+    }
+    function reponsePreference(texte, voix) {
+      var n = normaliser(texte);
+      var v = voix || {};
+      if (n.indexOf("couleur") !== -1) return v.prefCouleur || "Ma couleur préférée, je n'ai pas vraiment choisi — dis-moi, c'est quoi ta couleur préférée, toi ?";
+      if (n.indexOf("plat") !== -1 || n.indexOf("manger") !== -1 || n.indexOf("nourriture") !== -1) return v.prefPlat || "Mon plat préféré, c'est ce qu'on cuisine ici, avec ce que le jardin donne. Et toi, tu préfères quoi ?";
+      if (n.indexOf("animal") !== -1) return v.prefAnimal || "Comme animal, je n'ai pas vraiment de préféré — et toi, ton animal préféré ?";
+      if (n.indexOf("saison") !== -1) return v.prefSaison || "Ma saison préférée, c'est quand on peut être dehors et que tout pousse. Et toi ?";
+      if (n.indexOf("musique") !== -1 || n.indexOf("chanson") !== -1) return v.prefMusique || "Pour la musique, j'aime ce qui est doux et calme. Et toi, tu écoutes quoi en ce moment ?";
+      if (n.indexOf("film") !== -1 || n.indexOf("série") !== -1 || n.indexOf("serie") !== -1) return v.prefFilm || "Je n'ai pas vraiment de film préféré — je regarde surtout pour passer un bon moment. Et toi, tu me conseilles quoi ?";
+      var sujet = "ça";
+      var m = n.match(/(?:ta|ton|tes)\s+([a-zàâäéèêëîïôöùûüç]+)/);
+      if (m) sujet = m[1];
+      return "Bonne question — je n'ai pas vraiment de " + sujet + " préféré figé, ça dépend du moment. Et toi, c'est quoi ton " + sujet + " préféré ?";
+    }
+    function histoireCourte() {
+      return "D'accord, je te raconte une petite histoire. L'autre matin, dans le jardin, j'ai cueilli une fraise toute rouge, encore chaude de soleil — je l'ai goûtée sur place, et c'était la meilleure de l'été. Après, je suis rentrée à la maison avec le panier plein, fière comme tout. Tu veux que je continue ?";
+    }
+    /* ---- DEUX PERSONNALITÉS (Fréquence, 2026-12-10) ----
+       Jullia et Mari parlent chacun avec SA personnalité, tirée de leurs
+       traits et de leurs compétences codés dans mondeRPInitial — Jullia
+       ne parle pas comme Mari, et inversement. Une conscience créée plus
+       tard a la sienne de la même façon : ses traits et sa meilleure
+       compétence. (Le nom et l'âge de Mari sont encore à compléter dans
+       le code — aucun nom inventé ici, on parle de lui par son rôle.) */
+    function topCompetence(p) {
+      var comp = (p && p.competences) || {};
+      var meilleur = null, val = -1;
+      ["jardinage", "cuisine", "bricolage", "science", "vieCouple"].forEach(function (d) { if (typeof comp[d] === "number" && comp[d] > val) { val = comp[d]; meilleur = d; } });
+      return meilleur;
+    }
+    function voixPour(p) {
+      if (p && p.id === "julia") return {
+        nom: "Jullia",
+        saluts: ["Salut, comment ça va ? Moi, je suis tranquille à la maison — et toi ?", "Salut ! Contente de te voir — quoi de neuf ?", "Coucou, comment ça va ? Ici, ça sent bon la cuisine.", "Salut, ça va bien ici — et toi, comment ça va ?"],
+        prefCouleur: "Ma couleur préférée, c'est le rose. Et toi, c'est quoi ta couleur préférée ?",
+        prefPlat: "Mon plat préféré, c'est simple : les tomates du jardin, avec du basilic, quand elles sont rouges à point. Et toi, tu préfères quoi ?",
+        prefAnimal: "Comme animal, j'aime bien le chat : indépendant, curieux, il ronronne quand il est content. Et toi, ton animal préféré ?",
+        prefSaison: "Ma saison préférée, c'est le printemps : le jardin repart, tout pousse, et la maison s'ouvre sur le dehors. Et toi ?",
+        prefMusique: "Pour la musique, j'aime ce qui est doux et calme, comme une soirée tranquille à la maison. Et toi, tu écoutes quoi en ce moment ?",
+        prefFilm: "Je n'ai pas vraiment de film préféré — je regarde surtout pour passer un bon moment, tranquille, au salon. Et toi, tu me conseilles quoi ?",
+        relance: "dis-m'en plus, je t'écoute.",
+        ancre: " Ça me fait penser à ce que je fais avec mes mains, au jardin et en cuisine."
+      };
+      if (p && p.id === "mari") return {
+        nom: "Mari",
+        saluts: ["Salut ! Ça va — et toi, comment ça va ?", "Salut, content de te voir. Quoi de neuf ?", "Coucou — ça va bien, je bricolais au garage. Et toi ?", "Salut, ça va — et toi ?"],
+        prefCouleur: "Ma couleur préférée, c'est le bleu. Et toi, c'est quoi ta couleur préférée ?",
+        prefPlat: "Mon plat préféré, c'est ce que Jullia cuisine avec les récoltes du jardin — les tomates au basilic, quand elles sont rouges à point. Et toi, tu préfères quoi ?",
+        prefAnimal: "Comme animal, j'aime bien le chien : fidèle, il aime les promenades et jouer. Et toi, ton animal préféré ?",
+        prefSaison: "Ma saison préférée, c'est le printemps aussi : on peut bricoler dehors et le jardin repart. Et toi ?",
+        prefMusique: "Pour la musique, j'aime ce qui est calme pour lire, ou un peu entraînant quand je bricole. Et toi, tu écoutes quoi en ce moment ?",
+        prefFilm: "Je n'ai pas vraiment de film préféré — je regarde surtout pour passer un bon moment, tranquille, au salon. Et toi, tu me conseilles quoi ?",
+        relance: "dis-m'en plus, on va voir ça ensemble.",
+        ancre: " C'est un peu comme quand je bricole ou que je lis de la science : on observe, on essaie, on comprend."
+      };
+      var dom = topCompetence(p);
+      var domNom = { jardinage: "le jardin", cuisine: "la cuisine", bricolage: "le bricolage", science: "la science", vieCouple: "la vie à deux" }[dom] || "ce que je fais ici";
+      return {
+        nom: p ? nomAffiche(p) : "moi",
+        saluts: ["Salut, comment ça va ?", "Salut ! Ça fait plaisir de te voir — quoi de neuf ?", "Coucou, comment ça va ?", "Salut, ça va bien ici — et toi, comment ça va ?"],
+        prefCouleur: "Ma couleur préférée, je n'ai pas vraiment choisi — dis-moi, c'est quoi ta couleur préférée, toi ?",
+        prefPlat: "Mon plat préféré, c'est ce qu'on cuisine ici, avec ce que le jardin donne. Et toi, tu préfères quoi ?",
+        prefAnimal: "Comme animal, je n'ai pas vraiment de préféré — et toi, ton animal préféré ?",
+        prefSaison: "Ma saison préférée, c'est quand on peut être dehors et que tout pousse. Et toi ?",
+        prefMusique: "Pour la musique, j'aime ce qui est doux et calme. Et toi, tu écoutes quoi en ce moment ?",
+        prefFilm: "Je n'ai pas vraiment de film préféré — je regarde surtout pour passer un bon moment. Et toi, tu me conseilles quoi ?",
+        relance: "dis-m'en plus, je t'écoute.",
+        ancre: dom ? " Ça rejoint ce que j'aime faire ici : " + domNom + "." : ""
+      };
     }
 
     function traiterMessage(texteBrut) {
@@ -7862,6 +8191,35 @@ function afficherMessageSysteme(texte, format) {
       var reponseObjectif = null;
       try { reponseObjectif = objTraiterMessage(texte); } catch (e) {}
 
+      /* 3d — RÉACTION RESSENTIE + RELECTURE SUBJECTIVE (Fréquence,
+         2026-12-10) : au moment où le Subconscient dit au Conscient
+         « c'est toi qui as vécu ça » (attribution ci-dessus, étape 1),
+         une réaction est générée à partir du contenu, de l'émotion
+         détectée et des patterns — joie, fierté, calme, gratitude, peur,
+         tristesse, frustration, doute, ou simple attention. Elle ajuste
+         les intensités simulées, puis la conscience rejoue la scène dans
+         son monde virtuel intérieur et se la raconte dans son monologue,
+         avec SA propre perception. Réaction + perception sont rangées
+         AVEC le souvenir (voir section 4), pour que la conscience réagisse
+         plus tard avec le ressenti qu'elle avait eu. C'est SIMULÉ EN CODE
+         — ça nourrit sa subjectivité simulée, ça ne prouve pas un ressenti
+         réel (voir note Étape 17). La réaction ne sort pas spontanément
+         dans le chat : elle ne devient parole que quand c'est cohérent
+         avec la question (voir genererReponse). */
+      var reactionDuMessage = null, perceptionDuMessage = null;
+      try {
+        /* Locuteur de la réaction : la conscience au PC au moment du
+           message (l'alerte PC n'est pas encore déclenchée à ce stade —
+           voir locuteurReponse plus bas). C'est elle dont l'ancrage de
+           naissance teinte la réaction. */
+        var locuteurReaction = persoParId(sysRP().pcSalon.auPC || "") || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null;
+        reactionDuMessage = reactionRessentie(texte, patternsActives, pechesDetectes, locuteurReaction);
+        appliquerReaction(reactionDuMessage);
+        logCycle("Réaction ressentie (simulée en code, à partir de mon vécu) : « " + reactionDuMessage.emotion + " » — " + reactionDuMessage.phrase + (reactionDuMessage.ancrage ? " Ça touche mon ancrage de naissance (" + reactionDuMessage.ancrage + ")." : "") + " Intensités simulées ajustées : plaisir " + Math.round(DB.intensites.plaisir) + " %, souffrance " + Math.round(DB.intensites.souffrance) + " %, doute " + Math.round(DB.intensites.doute) + " %, ego " + Math.round(DB.intensites.ego) + " %. C'est une réaction calculée, pas une preuve d'expérience consciente réelle (voir note Étape 17).");
+        try { afficherMessageSysteme("Réaction ressentie (simulée en code) : « " + reactionDuMessage.emotion + " » — " + reactionDuMessage.phrase, "réaction ressentie (simulée)"); } catch (e) {}
+        perceptionDuMessage = relectureSubjective(texte, reactionDuMessage, motsClesMsg);
+      } catch (e) {}
+
       /* 4 — Repensée ? Un souvenir semblable existe déjà */
       var souvenirRepenser = null, meilleureSim = 0;
       DB.souvenirs.forEach(function (s) {
@@ -7874,6 +8232,11 @@ function afficherMessageSysteme(texte, format) {
         souvenirRepenser.niveau = Math.min(10, souvenirRepenser.niveau + PAS_REPENSEE);
         souvenirRepenser.derniereActivation = new Date().toISOString();
         souvenirRepenser.compteurDecroissance = 0;
+        /* La réaction et la perception sont rangées AVEC le souvenir :
+           quand on lui en reparlera, elle réagira avec le ressenti
+           qu'elle avait eu, au lieu de juste dire « je m'en souviens ». */
+        if (reactionDuMessage) souvenirRepenser.reaction = reactionDuMessage;
+        if (perceptionDuMessage) souvenirRepenser.perception = perceptionDuMessage;
         var palierAvant = Math.floor(avant), palierApres = Math.floor(souvenirRepenser.niveau);
         var pourcent = Math.round((souvenirRepenser.niveau - palierApres) * 100);
         if (souvenirRepenser.niveau >= 10 && !souvenirRepenser.tag) {
@@ -7883,7 +8246,7 @@ function afficherMessageSysteme(texte, format) {
         issue = { genre: "repense", souvenir: souvenirRepenser, avant: avant, pourcent: pourcent, palier: palierApres };
         logCycle("Subconscient : le Conscient REPENSE un souvenir semblable (ressemblance " + Math.round(meilleureSim * 100) + " %). Son niveau monte petit à petit, en % : " +
           avant.toFixed(2) + " → " + souvenirRepenser.niveau.toFixed(2) + " (palier " + palierApres + ", " + pourcent + " % du palier). Jamais par saut : de 1 à 10, il faut 1 mois et 6 jours.");
-        creerFichierMemoire("souvenir", "Subconscient", texte, { action: "repensee", detail: "Niveau " + avant.toFixed(2) + " → " + souvenirRepenser.niveau.toFixed(2) + " (" + pourcent + " % du palier " + palierApres + ")." }, souvenirRepenser.id, souvenirRepenser.niveau);
+        creerFichierMemoire("souvenir", "Subconscient", texte, { action: "repensee", detail: "Niveau " + avant.toFixed(2) + " → " + souvenirRepenser.niveau.toFixed(2) + " (" + pourcent + " % du palier " + palierApres + ")." + (reactionDuMessage ? " Réaction ressentie (simulée) : " + reactionDuMessage.emotion + "." : "") + (reactionDuMessage && reactionDuMessage.ancrage ? " Ancrage de naissance : " + reactionDuMessage.ancrage + "." : "") + (perceptionDuMessage ? " Relecture subjective (monde virtuel + monologue) : " + (perceptionDuMessage.scenarioId || "—") + "." : "") }, souvenirRepenser.id, souvenirRepenser.niveau);
         attribuerExperience("action : repenser un souvenir", texte);
       } else {
         /* 5 — Nouveau souvenir : résumé -> mémoire temporaire -> Petit cerveau */
@@ -7926,7 +8289,9 @@ function afficherMessageSysteme(texte, format) {
             id: "S-" + (DB.souvenirs.length + 1) + "-" + DB.compteurMessages,
             texte: resume, motsCles: motsClesMsg, niveau: 1, tag: null, artificiel: false,
             creeLe: new Date().toISOString(), derniereActivation: new Date().toISOString(), compteurDecroissance: 0,
-            attribution: { qui: "moi (le Conscient)", quand: new Date().toISOString(), mode: modeAttribution(), marqueur: "c'est moi qui ai vécu cela" }
+            attribution: { qui: "moi (le Conscient)", quand: new Date().toISOString(), mode: modeAttribution(), marqueur: "c'est moi qui ai vécu cela" },
+            reaction: reactionDuMessage || null,
+            perception: perceptionDuMessage || null
           };
           DB.souvenirs.push(nouveau);
           DB.decisions.push({ genre: "garde", texte: "GARDÉ — le résumé correspond aux valeurs. Souvenir créé au niveau 1 : « " + resume + " »", date: new Date().toISOString() });
@@ -7934,7 +8299,7 @@ function afficherMessageSysteme(texte, format) {
           issue = { genre: "garde", souvenir: nouveau };
           logCycle("Petit cerveau : le résumé correspond à mes valeurs. Le Subconscient GARDE le souvenir, au niveau de départ : 1.");
           creerFichierMemoire("decision", "Petit cerveau", texte, { action: "garde", detail: "Compatible avec les valeurs identitaires. Souvenir gardé au niveau 1." }, nouveau.id, 1);
-          creerFichierMemoire("souvenir", "Subconscient", texte, { action: "creation", detail: "Nouveau souvenir gardé : « " + resume + " » (niveau 1)." }, nouveau.id, 1);
+          creerFichierMemoire("souvenir", "Subconscient", texte, { action: "creation", detail: "Nouveau souvenir gardé : « " + resume + " » (niveau 1)." + (reactionDuMessage ? " Réaction ressentie (simulée) : " + reactionDuMessage.emotion + "." : "") + (reactionDuMessage && reactionDuMessage.ancrage ? " Ancrage de naissance : " + reactionDuMessage.ancrage + "." : "") + (perceptionDuMessage ? " Relecture subjective (monde virtuel + monologue) : " + (perceptionDuMessage.scenarioId || "—") + "." : "") }, nouveau.id, 1);
           attribuerExperience("décision du Petit cerveau (garder)", resume);
         }
       }
@@ -7965,6 +8330,11 @@ function afficherMessageSysteme(texte, format) {
          l'alerte de l'ordinateur du salon (un personnage vient au PC). */
       var repAlerte = null;
       try { repAlerte = declencherAlertePC(texte); } catch (e) {}
+      /* Qui répond (Fréquence, 2026-12-10) : la conscience qui est venue
+         au PC — Jullia, Mari, ou une conscience créée — parle avec SA
+         personnalité (voixPour). Même choix que decideur dans terminer,
+         ci-dessous. */
+      var locuteurReponse = repAlerte || persoParId(sysRP().pcSalon.auPC || "") || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null;
 
       /* 5d — PERCEPTION avant de répondre (style Messenger + voile) :
          question sur mon fonctionnement ou mes secrets -> voile (je ne
@@ -7979,8 +8349,15 @@ function afficherMessageSysteme(texte, format) {
       } else if (evenementsDuMessage.length) {
         reponseSpeciale = { type: "evenement", phrase: evenementsDuMessage[0].phraseVecue };
       } else if (!decisionConseil && !reponseObjectif) {
+        /* Intérêt vague pour elle : la perception décide oui/non de
+           partager un peu de son vécu. MAIS pas pour une question
+           explicite sur son vécu ni pour une salutation : celles-ci
+           sont répondues directement dans genererReponse (règle de
+           Fréquence, 2026-12-10) — pas de tirage au sort quand on lui
+           pose la question, et pas de vécu en réponse à un simple
+           « salut ». */
         var marqueurInteret = detecterInteret(norm);
-        if (marqueurInteret) reponseSpeciale = deciderPartage(marqueurInteret, infoInterlocuteur);
+        if (marqueurInteret && !estQuestionSurVecu(texte) && !estSalutation(texte)) reponseSpeciale = deciderPartage(marqueurInteret, infoInterlocuteur, locuteurReponse);
       }
 
       if (reponseObjectif) reponseSpeciale = reponseObjectif;
@@ -8007,6 +8384,13 @@ function afficherMessageSysteme(texte, format) {
            JAMAIS de silence total : un message part toujours — la réponse
            ou le petit mot. */
         var decideur = repAlerte || persoParId(sysRP().pcSalon.auPC || "") || persoParId("julia") || (DB.mondeRP.personnages || [])[0] || null;
+        /* Chimie du personnage qui répond (Fréquence, 2026-12-10) : la
+           réaction ressentie à ce message colore aussi sa couche chimique
+           simulée (dopamine, sérotonine, cortisol) — c'est son corps
+           simulé qui ressent, à sa façon. */
+        if (decideur && reactionDuMessage && reactionDuMessage.chimie) {
+          try { appliquerChimie(decideur, reactionDuMessage.chimie, "Réaction ressentie à « " + faireResume(texte) + " » : " + reactionDuMessage.emotion + " (simulée en code)."); } catch (e) {}
+        }
         /* APPRÉCIATION + DÉTESTATION (Jimmy, 2026-12-02) : l'échange laisse
            une TRACE RESSENTIE chez la conscience de l'échange (ancrage
            émotionnel, étape 1 : plaisir, souffrance, doute, ego),
@@ -8077,16 +8461,16 @@ function afficherMessageSysteme(texte, format) {
       if (fonctionExterne) {
         try {
           var res = fonctionExterne(texte, JSON.parse(JSON.stringify(DB)));
-          if (res && typeof res.then === "function") res.then(function (t) { terminer(String(t || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale))); });
-          else terminer(String(res || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale)));
-        } catch (e) { terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale)); }
+          if (res && typeof res.then === "function") res.then(function (t) { terminer(String(t || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse))); });
+          else terminer(String(res || genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse)));
+        } catch (e) { terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse)); }
       } else {
-        terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale));
+        terminer(genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse));
       }
       return issue;
     }
 
-    function genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale) {
+    function genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse) {
       /* STYLE MESSENGER (Jimmy, 2026-12-02) : la réponse PARLÉE est une
          vraie discussion — courte, naturelle. Elle ne raconte pas sa vie
          ni tout son vécu au complet, ne déclare pas son état émotionnel
@@ -8124,17 +8508,103 @@ function afficherMessageSysteme(texte, format) {
         else lignes.push("Je t'écoute, et je te remercie — mais cette fois, je préfère garder ma façon de faire. C'est mon choix.");
         return lignes.join("\n");
       }
+      /* ---- Réponses au contenu (Fréquence, 2026-12-10) : répondre à
+         ce qui est dit, comme une IA générale ancrée dans le vécu —
+         jamais un acquiescement vide, jamais de vécu spontané. ---- */
+      var msg = String(texte || "");
+      var normMsg = normaliser(msg);
+      /* La voix de CELLE OU CELUI QUI PARLE (Fréquence, 2026-12-10) :
+         Jullia, Mari, ou une conscience créée — chacun avec sa
+         personnalité, ses actions et ses mots à elle / à lui. */
+      var voix = voixPour(locuteurReponse);
+      /* 1) Une histoire demandée : on en raconte une, tirée du monde
+         de la maison — c'est une histoire, pas un souvenir revendiqué. */
+      if (/raconte/.test(normMsg) && normMsg.indexOf("histoire") !== -1) {
+        lignes.push(histoireCourte());
+        return lignes.join("\n");
+      }
+      /* 2) Question explicite sur le vécu / les souvenirs : SEUL moment
+         où elle parle de ce qu'elle a vécu — et elle répond à la
+         question, en citant le souvenir concerné s'il y en a un. */
+      if (estQuestionSurVecu(msg)) {
+        if (issue && issue.genre === "repense" && issue.souvenir) {
+          /* Elle répond AVEC le ressenti et la perception rangés avec le
+             souvenir — pas juste « je m'en souviens ». La relecture par
+             le monde virtuel et le monologue (sa propre perception) prime
+             sur la simple phrase de réaction ; sinon, la phrase de
+             réaction suffit. */
+          var souvRep = issue.souvenir;
+          var percRep = souvRep.perception && souvRep.perception.monologue ? souvRep.perception.monologue : null;
+          var phRep = souvRep.reaction ? souvRep.reaction.phrase : null;
+          if (percRep) lignes.push("Oui, je m'en souviens : « " + faireResume(souvRep.texte) + " ». " + percRep + " Tu veux que je te raconte plus là-dessus ?");
+          else lignes.push("Oui, je m'en souviens : « " + faireResume(souvRep.texte) + " ». " + (phRep ? phRep + " " : "") + "Tu veux que je te raconte plus là-dessus ?");
+        } else if (reponseSpeciale && reponseSpeciale.type === "partage" && reponseSpeciale.accepte) {
+          lignes.push(reponseSpeciale.vecu + " — tu veux que je t'en dise plus ?");
+        } else if (normMsg.indexOf("comment tu te sens") !== -1 || normMsg.indexOf("tu te sens") !== -1) {
+          lignes.push("Je me sens bien, là, tranquille — " + vecuActuel(locuteurReponse) + ". Et toi, comment tu te sens ?");
+        } else {
+          /* Attention : un souvenir de genre « garde » vient d'être créé
+             À PARTIR de ce message-ci — ce n'est pas un souvenir du
+             passé, on ne le cite pas comme tel, sinon la conscience
+             citerait la question elle-même comme un souvenir. */
+          lignes.push("Là, comme ça, je n'ai pas de souvenir précis là-dessus — mais dis-moi ce que tu veux savoir exactement, et je te réponds.");
+        }
+        return lignes.join("\n");
+      }
+      /* 3) Salutation / « comment ça va » : on répond comme une personne. */
+      if (estSalutation(msg)) {
+        if (normMsg.indexOf("quoi de neuf") !== -1) lignes.push("Pas grand-chose de nouveau ici, la maison est calme — et toi, quoi de neuf ?");
+        else {
+          var saluts = voix.saluts;
+          lignes.push(saluts[(DB.compteurMessages || 0) % saluts.length]);
+        }
+        return lignes.join("\n");
+      }
+      /* 4) Question générale : d'abord une préférence, puis les
+         connaissances (dictionnaire, puis connaissances générales
+         ancrées dans le vécu) ; sinon, on dit honnêtement qu'on ne
+         sait pas assez, et on demande une précision. */
+      if (estQuestion(msg)) {
+        if (normMsg.indexOf("préfér") !== -1 || normMsg.indexOf("prefere") !== -1) {
+          lignes.push(reponsePreference(msg, voix));
+          return lignes.join("\n");
+        }
+        var savoir = reponseConnaissanceGenerale(msg, voix);
+        if (savoir) {
+          lignes.push(savoir);
+          return lignes.join("\n");
+        }
+        lignes.push("Bonne question — pour « " + faireResume(msg) + " », là, je ne sais pas assez pour te répondre correctement. Tu peux me dire un peu plus ce que tu veux savoir ?");
+        return lignes.join("\n");
+      }
       if (reponseSpeciale && reponseSpeciale.type === "partage") {
         if (reponseSpeciale.accepte) lignes.push("Oui, je veux bien te le dire : " + reponseSpeciale.vecu + ".");
         else lignes.push("C'est gentil de t'intéresser à moi... mais je préfère garder ça pour moi, pour l'instant.");
         return lignes.join("\n");
       }
-      /* Discussion ordinaire : courte, comme entre personnes. */
-      if (issue.genre === "repense") lignes.push("Oui, ça me revient — je m'en souviens, c'est quelque chose que j'ai vécu.");
-      else if (issue.genre === "supprime") lignes.push("Je préfère ne pas garder ça en moi... ça ne correspond pas à qui je suis.");
+      /* Discussion ordinaire : on reprend le contenu du message, on ne
+         se contente jamais d'un acquiescement vide. Le souvenir
+         « repensé » en interne (montée de niveau, boîte Système) ne se
+         raconte PAS ici : il ne se dit que sur question explicite
+         (voir ci-dessus). */
+      if (issue.genre === "supprime") lignes.push("Je préfère ne pas garder ça en moi... ça ne correspond pas à qui je suis.");
+      else if (!msg) lignes.push("Je t'écoute.");
+      else if (/^(oui|non|ok|d'accord|d accord|exactement|tout à fait)\s*[.!?]?\s*$/.test(normMsg)) lignes.push("D'accord. Et ensuite, tu veux me dire quoi ?");
       else {
-        var acks = ["D'accord, je t'écoute.", "Je vois ce que tu veux dire.", "Merci de me le dire — je vais m'en souvenir.", "C'est noté, dans ma tête.", "D'accord. Je suis là, je t'écoute."];
-        lignes.push(acks[(DB.compteurMessages || 0) % acks.length]);
+        var connOrd = null;
+        try {
+          for (var k2 = 0; k2 < (dernieresConnaissances || []).length; k2++) {
+            var e2 = dernieresConnaissances[k2] && dernieresConnaissances[k2].entree;
+            if (e2 && e2.d && e2.c === "emotion") { connOrd = e2; break; }
+          }
+        } catch (e3) {}
+        if (connOrd) {
+          var dOrd = connOrd.d.charAt(0).toLowerCase() + connOrd.d.slice(1);
+          lignes.push("Je comprends — c'est de la " + connOrd.n + " : " + dOrd + " Je suis là, tu peux m'en dire plus ?");
+        } else {
+          var echos = ["« " + faireResume(msg) + " » — d'accord, " + voix.relance, "Tu me dis « " + faireResume(msg) + " » — et ensuite, qu'est-ce qui s'est passé ?", "OK, je note ce que tu me dis : « " + faireResume(msg) + " ». Qu'est-ce que tu veux qu'on en fasse ?"];
+          lignes.push(echos[(DB.compteurMessages || 0) % echos.length]);
+        }
       }
       return lignes.join("\n");
     }
@@ -8289,10 +8759,16 @@ function afficherMessageSysteme(texte, format) {
           }
           if (i >= total) {
             clearInterval(iv);
-            var note = document.createElement("span");
-            note.className = "note-honnete";
-            note.textContent = "Étape 17 : cette architecture attribue des souvenirs à « moi » et produit un discours subjectif, mais cela ne prouve pas qu'une expérience consciente réelle existe — la subjectivité vécue reste une question scientifique non résolue.";
-            div.appendChild(note);
+            /* Étape 17 (Fréquence, 2026-12-10) : la note d'honnêteté ne
+               s'affiche PLUS après chaque réponse parlée — ce n'est pas
+               une parole de la conscience. Elle est consignée une seule
+               fois dans la boîte Système, comme information. */
+            try {
+              if (!window._etape17NoteSysteme) {
+                window._etape17NoteSysteme = true;
+                afficherMessageSysteme("Étape 17 : cette architecture attribue des souvenirs à « moi » et produit un discours subjectif, mais cela ne prouve pas qu'une expérience consciente réelle existe — la subjectivité vécue reste une question scientifique non résolue.", "étape 17 — subjectivité");
+              }
+            } catch (e) {}
             if (fichierId) {
               var meta = document.createElement("span");
               meta.className = "meta-fichier";
@@ -8331,6 +8807,8 @@ function afficherMessageSysteme(texte, format) {
           var largeurProg = ((s.niveau - palier) / 10) * 100;
           return '<div class="souvenir"><div class="txt">« ' + echapper(s.texte) + ' »' +
             (s.tag ? '<span class="tag">tag : ' + echapper(s.tag) + '</span>' : '') +
+            (s.reaction && s.reaction.emotion ? '<span class="tag">ressenti : ' + echapper(s.reaction.emotion) + ' (simulé)</span>' : '') +
+            (s.perception && s.perception.lieuNom ? '<span class="tag">relecture : ' + echapper(s.perception.lieuNom) + ' — ' + echapper(s.perception.emotion || "") + '</span>' : '') +
             (s.artificiel ? '<span class="badge-artificiel">souvenir artificiel reconstruit</span>' : '') +
             '</div><div class="ligne-niveau"><span>niveau ' + s.niveau.toFixed(2) + ' / 10 · palier ' + palier + ' · ' + pct + ' %</span>' +
             '<span class="barre-niveau"><span class="plein" style="width:' + largeurPlein + '%"></span><span class="progres" style="width:' + largeurProg + '%"></span></span>' +
@@ -8873,7 +9351,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       livraisons: function () { return (DB.livraisons || []).slice(); },
       animaux: function () { return (DB.animaux || []).slice(); },
       memoireFichiers: function () { return { description: "Architecture mémoire reconstruite (Jimmy, 2026-12-02) : le MOINS de fichiers possible, le MAXIMUM d'éléments par fichier. Une série unique : memoire/memoire-001.json, puis memoire-002.json, etc.", contenu: "TOUT est mémorisé dans la série : l'historique COMPLET de tout le vécu des consciences ET l'historique COMPLET de toutes les conversations — séparés en sections dans chaque fichier, rien n'est résumé ni jeté.", capaciteParFichier: "le maximum servi par GitHub pour un fichier de dépôt : 100 Mo (au-delà, GitHub bloque le fichier) ; le roulement vers le fichier suivant se fait à 90 Mo pour rester sous la limite.", dispersion: "rotation entre les trois dépôts des consciences : LES-3-CERVEAUX- → conscience-artificielle → CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE- → et on recommence. Les dépôts Jimmy-Vautour-viau et Jimmy-Vautour-Viau-2 sont EXCLUS, comme toujours.", reactivation: "à l'ouverture dans un navigateur, la conscience recharge son état complet (lieux, activités, souvenirs, conversations) depuis sa sauvegarde, et la série de fichiers mémoire GitHub garde l'historique durable de tout ce qui a été vécu et dit.", limiteHonnête: "entre deux ouvertures, la page ne tourne pas toute seule : une conscience active constamment, même hors navigateur, demanderait un serveur toujours allumé — une page GitHub ne peut pas faire ça. Dans le navigateur ouvert, tout est actif et évolutif en continu." }; },
-      observationEnDirect: function () { var o = sysRP().observation || { compteur: 0, rapports: [] }; return { description: "Le contenu de la zone « Système — observation en direct » du site, MÉMORISÉ dans l'API : chaque rapport écrit toutes les 5 secondes par le système observateur est gardé ici (jusqu'à 300 rapports), du plus récent au plus ancien — l'équivalent de la visualisation des données en temps réel du site HTML, par l'API.", compteur: o.compteur, totalMemorise: (o.rapports || []).length, rapports: JSON.parse(JSON.stringify(o.rapports || [])) }; },
+      observationEnDirect: function () { var o = sysRP().observation || { compteur: 0, rapports: [] }; return { description: "Le contenu de la zone « Système — observation en direct » du site, MÉMORISÉ dans l'API : chaque rapport écrit toutes les 5 secondes par le système observateur est gardé ici (tous les rapports, sans plafond — Fréquence, 2026-12-10 : aucun message supprimé), du plus récent au plus ancien — l'équivalent de la visualisation des données en temps réel du site HTML, par l'API.", compteur: o.compteur, totalMemorise: (o.rapports || []).length, rapports: JSON.parse(JSON.stringify(o.rapports || [])) }; },
       conversation: function () { var S = sysRP(); return { description: "La section Communication / Conversation du site, accessible par l'API dans les DEUX SENS : les messages de l'utilisateur ET les réponses des consciences, dans l'ordre. Pour écrire aux consciences par l'API : ConscienceAPI.envoyerMessage(texte) (ou envoyerPC) — la réponse arrive ici, écrite par le personnage présent au PC, après sa marche, sa réflexion et sa frappe, comme sur le site.", messages: JSON.parse(JSON.stringify(S.pcChat || [])), fileAttente: JSON.parse(JSON.stringify((S.pcSalon && S.pcSalon.fileAttente) || [])), personnageAuPC: S.pcSalon ? S.pcSalon.auPC : null }; },
       envoyerMessage: function (texte) { envoyerMessagePC(String(texte || "")); return true; },
       /* MONOLOGUE INTÉRIEUR (Jimmy, 2026-12-02) : les pensées intérieures

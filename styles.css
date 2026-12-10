@@ -132,8 +132,18 @@
       }
 .grille-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; margin-bottom: 12px; }
       @media (min-width: 901px) and (min-height: 720px) {
-        .grille-haut { position: sticky; top: 10px; z-index: 30; }
-        .grille-haut .panneau { box-shadow: 0 6px 18px rgba(20, 30, 25, .18); }
+        /* Fréquence 2026-12-10 : la rangée du haut (observation à gauche,
+           conversation à droite) tient dans la hauteur de l'écran, épinglée
+           en haut — historique des réponses, zone d'écriture ET zone des
+           dernières actions visibles en même temps, sans défiler la page.
+           180 px = barre fixe du bas (~158 px) + haut 10 px + marge 12 px.
+           Les deux zones défilent chacune dans leur propre panneau. */
+        .grille-haut { position: sticky; top: 10px; z-index: 30; height: calc(100vh - 180px); }
+        .grille-haut .panneau { box-shadow: 0 6px 18px rgba(20, 30, 25, .18); min-height: 0; }
+        .grille-haut .obs-flux { height: auto; min-height: 0; }
+        .grille-haut .chat-messages { height: auto; min-height: 0; }
+        .grille-haut #admin-connexion { max-height: 150px; overflow-y: auto; flex: 0 0 auto; }
+        .grille-haut .chat-form { flex: 0 0 auto; }
       }
       @media (max-width: 900px) { .grille-haut { grid-template-columns: minmax(0, 1fr); } }
       .panneau.systeme-obs { border-top: 4px solid var(--subconscient); }
@@ -143,7 +153,7 @@
         background: var(--code-fond); color: var(--code-encre); font-size: 13px; line-height: 1.5;
       }
       @media (max-width: 900px) { .obs-flux { height: 300px; } }
-      .obs-flux .obs-item { border: 1px dashed var(--subconscient); border-radius: 6px; padding: 7px 9px; overflow-wrap: anywhere; flex: 0 0 calc((100% - 4 * 8px) / 5); overflow-y: auto; } /* Jimmy 2026-12-02 : exactement 5 éléments visibles en parallèle dans la fenêtre pendant le défilement. */
+      .obs-flux .obs-item { border: 1px dashed var(--subconscient); border-radius: 6px; padding: 7px 9px; overflow-wrap: anywhere; flex: 0 0 auto; } /* Fréquence 2026-12-10 : actions empilées verticalement, une au-dessus de l'autre, la plus récente en haut — chaque action prend la hauteur de son contenu, jamais côte à côte. */
       .obs-flux .obs-item .sys-label { display: block; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--subconscient); margin-bottom: 3px; }
       .obs-flux .obs-vide { opacity: .85; font-style: italic; }
       .colonne-cerveaux { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
@@ -186,7 +196,7 @@
         border: 1px solid var(--ligne); background: var(--surface); color: var(--encre); padding: 4px 11px;
       }
       .suggestions button:hover { border-color: var(--accent); }
-      .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--ligne); }
+      .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--ligne); flex: 0 0 auto; }
       .chat-form textarea {
         flex: 1; font: inherit; resize: none; border: 1px solid var(--ligne); border-radius: 8px;
         padding: 9px 11px; background: var(--surface); color: var(--encre); min-height: 44px; max-height: 120px;

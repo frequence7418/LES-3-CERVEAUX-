@@ -127,10 +127,14 @@
     function colorerFluxObservation() {
       var zone = $("obs-flux"); if (!zone) return;
       var carte = carteCouleursInstances();
-      var items = zone.querySelectorAll(".obs-item");
+      /* GARDER TOUS LES MESSAGES (Fréquence, 2026-12-10) : la zone ne
+         supprime plus rien, elle peut contenir des centaines d'items —
+         on ne parcourt donc que les items PAS ENCORE coloriés, jamais
+         tout le flux à chaque ajout (sinon le coloriage ralentirait la
+         page au fil des heures). Aucun message n'est supprimé ici. */
+      var items = zone.querySelectorAll(".obs-item:not([data-boite-coloree])");
       for (var i = 0; i < items.length; i++) {
         var item = items[i];
-        if (item.dataset.boiteColoree) continue;
         var texteItem = item.textContent || "";
         var trouvees = [];
         for (var nom in carte) { if (texteItem.indexOf(nom) !== -1) trouvees.push({ nom: nom, couleur: carte[nom] }); }
