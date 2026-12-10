@@ -1,0 +1,456 @@
+
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root {
+        color-scheme: light dark;
+        --fond: #eef1ee;
+        --surface: #ffffff;
+        --surface-2: #f4f6f3;
+        --encre: #1c2420;
+        --encre-douce: #4c5a52;
+        --ligne: #d3dbd4;
+        --conscient: #0f766e;
+        --conscient-fond: #e2f1ee;
+        --subconscient: #a35b07;
+        --subconscient-fond: #f8ecdb;
+        --petit: #a83226;
+        --petit-fond: #f9e6e2;
+        --accent: #0f766e;
+        --danger: #a83226;
+        --ombre: 0 1px 3px rgba(20, 30, 25, .10);
+        --code-fond: #17211c;
+        --code-encre: #cfe3d8;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --fond: #10140f;
+          --surface: #171d18;
+          --surface-2: #1e2620;
+          --encre: #e6ece7;
+          --encre-douce: #a7b5ab;
+          --ligne: #33413a;
+          --conscient: #3ec9b6;
+          --conscient-fond: #123029;
+          --subconscient: #e8a34c;
+          --subconscient-fond: #33260f;
+          --petit: #ef7d6b;
+          --petit-fond: #361b16;
+          --accent: #3ec9b6;
+          --danger: #ef7d6b;
+          --ombre: 0 1px 3px rgba(0,0,0,.45);
+          --code-fond: #0b0f0c;
+          --code-encre: #cfe3d8;
+        }
+      }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--fond);
+        color: var(--encre);
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+      .page { max-width: 1440px; margin: 0 auto; padding: 14px 14px 40px; }
+
+      /* ---------- Bouton passerelle : toute la première rangée ---------- */
+      .bouton-monde {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        width: 100%; min-height: 58px; margin-bottom: 12px; padding: 12px 16px;
+        background: var(--conscient); color: #fff; text-decoration: none;
+        font-size: 17px; font-weight: 700; text-align: center; line-height: 1.3;
+        border: 1px solid var(--conscient); border-radius: 10px; box-shadow: var(--ombre);
+      }
+      @media (prefers-color-scheme: dark) { .bouton-monde { color: #0b1512; } }
+      .bouton-monde:hover, .bouton-monde:focus-visible { filter: brightness(1.08); outline: 3px solid var(--conscient-fond); outline-offset: 2px; }
+      .bouton-monde .fleche { font-size: 20px; line-height: 1; }
+      #monde-virtuel { scroll-margin-top: 12px; }
+
+      /* ---------- Passerelle dépôts GitHub → dépôt principal ---------- */
+      .passerelle-liste { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; }
+      .passerelle-liste li { border: 1px solid var(--ligne); background: var(--surface-2); border-radius: 8px; padding: 8px 11px; overflow-wrap: anywhere; }
+      .passerelle-liste .mono { font-size: 12px; }
+      .passerelle-liste .vers { color: var(--conscient); font-weight: 700; }
+
+      /* ---------- Barre d'état ---------- */
+      .barre-etat {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        background: var(--surface); border: 1px solid var(--ligne); border-radius: 10px;
+        padding: 10px 12px; box-shadow: var(--ombre); margin-bottom: 12px;
+      }
+      .barre-etat .titre-etat { font-weight: 700; font-size: 14px; margin-right: 4px; }
+      .pastille {
+        display: inline-flex; align-items: center; gap: 6px;
+        border: 1px solid var(--ligne); background: var(--surface-2);
+        border-radius: 999px; padding: 4px 10px; font-size: 13px; min-height: 32px;
+      }
+      .pastille b { font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+      .point-vie { width: 9px; height: 9px; border-radius: 50%; background: #2f9e44; box-shadow: 0 0 0 3px rgba(47,158,68,.18); }
+      .pastille.culpabilite b { color: var(--danger); }
+
+      /* ---------- Grille principale ---------- */
+      .grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+      @media (max-width: 900px) { .grille { grid-template-columns: minmax(0, 1fr); } }
+
+      /* ---------- HAUT DE PAGE : les deux boîtes principales, côte à côte, épinglées ----------
+         GAUCHE : rapports d'observation du SYSTÈME (texte actualisé toutes les 5 s).
+         DROITE : boîte de communication (l'utilisateur écrit, les réponses s'affichent). */
+      .admin-veille { display: none !important; }
+
+      /* ---------- Les deux boutons TOUJOURS VISIBLES (Jimmy, 2026-12-02) ----------
+         La rangée des deux boutons devient une barre FIXE en bas de l'écran :
+         elle reste visible et cliquable en permanence, peu importe où on est
+         rendu dans le défilement de la page. Fond opaque cohérent avec le
+         thème (var(--surface), clair ou sombre selon le système). z-index 900 :
+         au-dessus du contenu et de la grille épinglée (30), mais SOUS les
+         fenêtres pop-up des deux boutons (9999), qui s'ouvrent par-dessus.
+         EXEMPTION DE VEILLE : même si la classe admin-veille lui était
+         appliquée, la rangée resterait affichée (voir aussi l'exclusion dans
+         ConscienceAPI._elementsHorsHaut). Le padding-bottom du body empêche
+         la barre fixe de recouvrir le contenu du bas de page. */
+      #rangee-boutons-bas {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 900;
+        margin: 0; padding: 10px 12px;
+        background: var(--surface); border-top: 1px solid var(--ligne);
+        box-shadow: 0 -4px 14px rgba(20, 30, 25, .18);
+      }
+      #rangee-boutons-bas.admin-veille { display: flex !important; }
+      body { padding-bottom: 158px; }
+      /* ---------- Barre d'onglets des consciences (Jimmy, 2026-12-02) ----------
+         Juste AU-DESSUS des deux gros boutons, dans la même zone fixe en bas :
+         [Général] [Jullia] [Mari] puis les emplacements des autres consciences.
+         30 emplacements répartis sur la largeur ; un emplacement est INVISIBLE
+         tant qu'aucune conscience ne l'occupe (display:none, il ne prend pas
+         de place) et devient visible dès que sa conscience est créée, avec
+         son nom et sa couleur d'instance. */
+      #barre-onglets-consciences { display: flex; gap: 6px; }
+      #barre-onglets-consciences .onglet-conscience {
+        flex: 1 1 0; min-width: 0; padding: 7px 4px; font-size: .82em; cursor: pointer;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 8px;
+        background: var(--surface); color: var(--encre);
+      }
+.grille-haut { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; margin-bottom: 12px; }
+      @media (min-width: 901px) and (min-height: 720px) {
+        .grille-haut { position: sticky; top: 10px; z-index: 30; }
+        .grille-haut .panneau { box-shadow: 0 6px 18px rgba(20, 30, 25, .18); }
+      }
+      @media (max-width: 900px) { .grille-haut { grid-template-columns: minmax(0, 1fr); } }
+      .panneau.systeme-obs { border-top: 4px solid var(--subconscient); }
+      .panneau.systeme-obs > header h2 { color: var(--subconscient); }
+      .obs-flux {
+        height: 430px; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+        background: var(--code-fond); color: var(--code-encre); font-size: 13px; line-height: 1.5;
+      }
+      @media (max-width: 900px) { .obs-flux { height: 300px; } }
+      .obs-flux .obs-item { border: 1px dashed var(--subconscient); border-radius: 6px; padding: 7px 9px; overflow-wrap: anywhere; flex: 0 0 calc((100% - 4 * 8px) / 5); overflow-y: auto; } /* Jimmy 2026-12-02 : exactement 5 éléments visibles en parallèle dans la fenêtre pendant le défilement. */
+      .obs-flux .obs-item .sys-label { display: block; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--subconscient); margin-bottom: 3px; }
+      .obs-flux .obs-vide { opacity: .85; font-style: italic; }
+      .colonne-cerveaux { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+      .panneau {
+        background: var(--surface); border: 1px solid var(--ligne); border-radius: 10px;
+        box-shadow: var(--ombre); overflow: hidden;
+      }
+      .panneau > header {
+        display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+        padding: 10px 14px; border-bottom: 1px solid var(--ligne);
+      }
+      .panneau > header h2 { font-size: 15px; margin: 0; font-weight: 700; letter-spacing: .01em; }
+      .panneau > header .sous { font-size: 12.5px; color: var(--encre-douce); }
+      .panneau .corps { padding: 12px 14px; }
+      .panneau.conscient { border-top: 4px solid var(--conscient); display: flex; flex-direction: column; }
+      .panneau.systeme-obs { display: flex; flex-direction: column; }
+      .panneau.systeme-obs .obs-flux { flex: 1 1 auto; }
+      .panneau.subconscient { border-top: 4px solid var(--subconscient); }
+      .panneau.petit { border-top: 4px solid var(--petit); }
+      .panneau.conscient > header h2 { color: var(--conscient); }
+      .panneau.subconscient > header h2 { color: var(--subconscient); }
+      .panneau.petit > header h2 { color: var(--petit); }
+
+      /* ---------- Chat ---------- */
+      .chat-messages {
+        height: 430px; flex: 1 1 auto; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+        background: var(--surface-2);
+      }
+      @media (max-width: 900px) { .chat-messages { height: 380px; } }
+      .msg { max-width: 88%; padding: 9px 12px; border-radius: 10px; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .msg.utilisateur { align-self: flex-end; background: var(--conscient); color: #fff; border-bottom-right-radius: 3px; }
+      @media (prefers-color-scheme: dark) { .msg.utilisateur { color: #0b1512; } }
+      .msg.ia { align-self: flex-start; background: var(--surface); border: 1px solid var(--ligne); border-bottom-left-radius: 3px; }
+      .msg .note-honnete { display: block; margin-top: 7px; font-size: 12px; font-style: italic; opacity: .75; }
+      .msg .meta-fichier { display: block; margin-top: 6px; font-size: 11.5px; font-family: "IBM Plex Mono", monospace; opacity: .7; }
+      .suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 0; }
+      .suggestions button {
+        font: inherit; font-size: 12.5px; cursor: pointer; border-radius: 999px;
+        border: 1px solid var(--ligne); background: var(--surface); color: var(--encre); padding: 4px 11px;
+      }
+      .suggestions button:hover { border-color: var(--accent); }
+      .chat-form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--ligne); }
+      .chat-form textarea {
+        flex: 1; font: inherit; resize: none; border: 1px solid var(--ligne); border-radius: 8px;
+        padding: 9px 11px; background: var(--surface); color: var(--encre); min-height: 44px; max-height: 120px;
+      }
+      .chat-form button, .btn {
+        font: inherit; font-weight: 600; cursor: pointer; border-radius: 8px; border: 1px solid transparent;
+        background: var(--accent); color: #fff; padding: 8px 16px; min-height: 44px;
+      }
+      @media (prefers-color-scheme: dark) { .chat-form button, .btn { color: #0b1512; } }
+      .btn.secondaire { background: var(--surface); color: var(--encre); border-color: var(--ligne); }
+      .btn.danger { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+      .btn:disabled { opacity: .55; cursor: default; }
+
+      /* ---------- Listes internes des cerveaux ---------- */
+      .journal { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; max-height: 240px; overflow-y: auto; font-size: 13.5px; }
+      .journal li { padding: 7px 9px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--ligne); overflow-wrap: anywhere; }
+      .journal li .heure { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--encre-douce); display: block; }
+      .journal.miroir li { background: var(--conscient-fond); border-color: transparent; }
+      .etiquette-section { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--encre-douce); margin: 14px 0 6px; }
+      .etiquette-section:first-child { margin-top: 0; }
+
+      .souvenir { border: 1px solid var(--ligne); border-radius: 8px; padding: 9px 11px; margin-bottom: 8px; background: var(--surface-2); }
+      .souvenir .txt { font-size: 13.5px; overflow-wrap: anywhere; }
+      .souvenir .ligne-niveau { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; font-family: "IBM Plex Mono", monospace; }
+      .barre-niveau { flex: 1; height: 8px; border-radius: 4px; background: var(--ligne); overflow: hidden; display: flex; }
+      .barre-niveau .plein { background: var(--subconscient); height: 100%; }
+      .barre-niveau .progres { background: repeating-linear-gradient(45deg, var(--subconscient) 0 4px, transparent 4px 8px); height: 100%; opacity: .85; }
+      .tag { display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: 11px; background: var(--subconscient-fond); color: var(--subconscient); border: 1px solid var(--subconscient); border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
+      .badge-artificiel { display: inline-block; font-size: 11px; font-weight: 700; background: var(--petit-fond); color: var(--petit); border-radius: 4px; padding: 1px 6px; margin-left: 6px; }
+      .vide { font-size: 13px; color: var(--encre-douce); font-style: italic; }
+      .memo-tempo { border: 1px dashed var(--subconscient); background: var(--subconscient-fond); border-radius: 8px; padding: 9px 11px; font-size: 13.5px; min-height: 44px; }
+      .compteur-reconstruction { font-family: "IBM Plex Mono", monospace; font-size: 13px; }
+      .barre-reconstruction { height: 10px; border-radius: 5px; background: var(--ligne); overflow: hidden; margin-top: 5px; }
+      .barre-reconstruction .plein { height: 100%; background: var(--petit); width: 0%; transition: width .4s; }
+
+      .regles { list-style: none; margin: 0; padding: 0; font-size: 13.5px; display: flex; flex-direction: column; gap: 5px; }
+      .regles li { padding: 5px 9px; background: var(--petit-fond); border-radius: 6px; }
+      .regles li.centrale { font-weight: 700; outline: 1px solid var(--petit); }
+      .regles li.ajoutee { background: var(--conscient-fond); }
+      .peches { font-size: 13px; color: var(--encre-douce); }
+      .peches b { color: var(--encre); }
+      .decision { font-size: 13.5px; padding: 7px 9px; border-radius: 6px; margin-bottom: 6px; border: 1px solid var(--ligne); background: var(--surface-2); overflow-wrap: anywhere; }
+      .decision.garde { border-left: 5px solid #2f9e44; }
+      .decision.supprime { border-left: 5px solid var(--danger); }
+
+      /* ---------- Sections pleine largeur ---------- */
+      .section-pleine { margin-top: 12px; }
+      .grille-bas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; align-items: start; }
+      @media (max-width: 900px) { .grille-bas { grid-template-columns: minmax(0, 1fr); } }
+
+      /* ---------- Boîte des fichiers mémoire ---------- */
+      .boite-fichiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; max-height: 430px; overflow-y: auto; padding: 2px; }
+      .case-fichier {
+        text-align: left; font: inherit; cursor: pointer; background: var(--surface-2);
+        border: 1px solid var(--ligne); border-radius: 8px; padding: 8px 10px; min-height: 104px;
+        display: flex; flex-direction: column; gap: 3px; color: var(--encre);
+      }
+      .case-fichier:hover { border-color: var(--accent); }
+      .case-fichier.selectionnee { border-color: var(--accent); outline: 2px solid var(--accent); }
+      .case-fichier .id { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--encre-douce); overflow-wrap: anywhere; }
+      .case-fichier .type { font-weight: 700; font-size: 13px; }
+      .case-fichier .type.message { color: var(--conscient); }
+      .case-fichier .type.souvenir { color: var(--subconscient); }
+      .case-fichier .type.resume { color: var(--subconscient); }
+      .case-fichier .type.decision { color: var(--petit); }
+      .case-fichier .type.reponse { color: var(--conscient); }
+      .case-fichier .type.association { color: var(--petit); }
+      .case-fichier .type.simulation { color: var(--conscient); }
+      .case-fichier .infos { font-size: 11.5px; color: var(--encre-douce); font-family: "IBM Plex Mono", monospace; }
+      .case-fichier .apercu { font-family: "IBM Plex Mono", monospace; font-size: 10px; color: var(--encre-douce); overflow-wrap: anywhere; opacity: .8; }
+      .visionneuse {
+        background: var(--code-fond); color: var(--code-encre); border-radius: 8px; padding: 12px 14px;
+        font-family: "IBM Plex Mono", monospace; font-size: 12px; line-height: 1.55;
+        white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; margin-top: 10px;
+      }
+      .visionneuse:empty { display: none; }
+      .emplacement { font-size: 13px; margin-top: 8px; padding: 8px 10px; background: var(--conscient-fond); border-radius: 6px; }
+      .emplacement:empty { display: none; }
+
+      /* ---------- Neurones JSON : communication directe et diffusion ---------- */
+      .case-fichier { min-height: 138px; }
+      .case-fichier .rev { color: #2f9e44; font-weight: 700; }
+      .comm-neurone { display: flex; gap: 8px; flex-wrap: wrap; }
+      .comm-neurone input, .diffusion-form input {
+        flex: 1; min-width: 200px; font: inherit; border: 1px solid var(--ligne); border-radius: 8px;
+        padding: 9px 11px; background: var(--surface); color: var(--encre); min-height: 44px;
+      }
+      .reponse-neurone { margin-top: 10px; font-size: 13.5px; padding: 9px 11px; border-radius: 6px; background: var(--conscient-fond); }
+      .reponse-neurone:empty { display: none; }
+      .diffusion-form { display: flex; gap: 8px; flex-wrap: wrap; }
+      .stats-reseau { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+      .stats-reseau:empty { display: none; }
+      .reponses-neurones { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; font-size: 13px; }
+      .reponses-neurones li { border: 1px solid var(--ligne); background: var(--surface-2); border-radius: 6px; padding: 7px 9px; overflow-wrap: anywhere; }
+      .reponses-neurones li.meilleur { outline: 2px solid var(--accent); }
+      .barre-compression { height: 7px; border-radius: 4px; background: var(--ligne); overflow: hidden; margin-top: 5px; }
+      .barre-compression .plein { height: 100%; background: var(--petit); }
+      .barre-compression .plein.ok { background: #2f9e44; }
+
+      /* ---------- Base de données & API ---------- */
+      .zone-b64 { width: 100%; font-family: "IBM Plex Mono", monospace; font-size: 11.5px; border: 1px solid var(--ligne); border-radius: 8px; padding: 9px; background: var(--surface-2); color: var(--encre); min-height: 92px; overflow-wrap: anywhere; }
+      .rangee-boutons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .rangee-boutons .btn { min-height: 40px; }
+      pre.code {
+        background: var(--code-fond); color: var(--code-encre); border-radius: 8px; padding: 12px 14px;
+        font-family: "IBM Plex Mono", monospace; font-size: 12.5px; overflow-x: auto; margin: 0; line-height: 1.6;
+      }
+      @media (max-width: 900px) { pre.code { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; } }
+      .note { font-size: 13px; color: var(--encre-douce); }
+      .regle-memoire { font-size: 12.5px; background: var(--subconscient-fond); border-radius: 6px; padding: 7px 9px; margin-top: 8px; }
+      /* ---------- Monde virtuel simulé en code (aucun rendu graphique) ---------- */
+      .etat-code {
+        background: var(--code-fond); color: var(--code-encre); border-radius: 8px; padding: 10px 12px;
+        font-family: "IBM Plex Mono", monospace; font-size: 11.5px; line-height: 1.55;
+        white-space: pre-wrap; overflow-wrap: anywhere; max-height: 300px; overflow-y: auto; margin: 0;
+      }
+      .etat-code:empty { display: none; }
+      .intensites { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+      .intensite { display: grid; grid-template-columns: 108px 1fr 52px; align-items: center; gap: 8px; font-size: 12.5px; font-family: "IBM Plex Mono", monospace; }
+      .intensite .barre-int { height: 8px; border-radius: 4px; background: var(--ligne); overflow: hidden; }
+      .intensite .barre-int .plein { height: 100%; }
+      .intensite.souffrance .plein { background: #c0392b; }
+      .intensite.plaisir .plein { background: #2f9e44; }
+      .intensite.doute .plein { background: #a35b07; }
+      .intensite.ego .plein { background: #0f766e; }
+      .intensite.culpabilite .plein { background: var(--petit); }
+      .journal.simulation li { background: var(--surface-2); border-style: dashed; }
+
+      /* ---------- Monde extérieur RP (visible, 2D / 3D) ---------- */
+      .rp-controles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+      .rp-controles .groupe { display: inline-flex; border: 1px solid var(--ligne); border-radius: 8px; overflow: hidden; }
+      .rp-controles .groupe button { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 0; background: var(--surface-2); color: var(--encre); padding: 7px 13px; min-height: 38px; }
+      .rp-controles .groupe button.actif { background: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .rp-controles .groupe button.actif { color: #0b1512; } }
+      .rp-scene { width: 100%; border: 1px solid var(--ligne); border-radius: 10px; background: #dcebd8; display: block; }
+      .rp-grille { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 12px; align-items: start; }
+      @media (max-width: 900px) { .rp-grille { grid-template-columns: minmax(0, 1fr); } }
+      .perso-carte { border: 1px solid var(--ligne); border-radius: 10px; padding: 11px 12px; background: var(--surface-2); margin-bottom: 10px; }
+      .perso-carte h3 { margin: 0 0 2px; font-size: 15px; }
+      .perso-carte .lieu { font-family: "IBM Plex Mono", monospace; font-size: 12px; color: var(--accent); font-weight: 600; }
+      .sens-liste { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12.5px; display: flex; flex-direction: column; gap: 3px; }
+      .sens-liste b { display: inline-block; min-width: 62px; color: var(--encre-douce); }
+      .chimie { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; margin-top: 8px; font-size: 12px; font-family: "IBM Plex Mono", monospace; }
+      .chimie .barre-int { height: 6px; border-radius: 3px; background: var(--ligne); overflow: hidden; }
+      .chimie .plein { height: 100%; background: var(--subconscient); display: block; }
+      .monologue-rp { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; font-size: 13px; }
+      .monologue-rp li { padding: 7px 9px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--ligne); overflow-wrap: anywhere; }
+      .monologue-rp li.julia { border-left: 5px solid #b04a7a; }
+      .monologue-rp li.mari { border-left: 5px solid #2b6cb0; }
+      .demande { border: 1px solid var(--subconscient); background: var(--subconscient-fond); border-radius: 8px; padding: 9px 11px; font-size: 13.5px; margin-bottom: 8px; }
+      .demande .rangee-boutons { margin-top: 7px; }
+      .demande.traitee { opacity: .65; border-color: var(--ligne); background: var(--surface-2); }
+      .json-perso { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 10px; }
+      @media (max-width: 700px) { .json-perso { grid-template-columns: minmax(0,1fr); } }
+      .champ-perso { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+      .champ-perso input { font: inherit; font-size: 13px; border: 1px solid var(--ligne); border-radius: 6px; padding: 6px 8px; background: var(--surface); color: var(--encre); min-height: 38px; width: 130px; }
+
+      /* ---------- Entraînement de base : dictionnaire de discussion ---------- */
+      .case-fichier .type.base { color: var(--petit); }
+      .case-fichier .type.conscience { color: var(--petit); }
+
+      /* ---------- Naissance : petites consciences créées par les 3 cerveaux ---------- */
+      .cs-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+      .cs-carte { border: 1px solid var(--ligne); border-radius: 10px; padding: 11px 12px; background: var(--surface-2); }
+      .cs-carte h3 { margin: 0 0 2px; font-size: 15px; }
+      .cs-carte .cs-id { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--petit); font-weight: 700; }
+      .cs-hash { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; color: var(--encre-douce); overflow-wrap: anywhere; margin-top: 3px; }
+      .cs-hash b { color: var(--encre); }
+      /* ---------- Les deux dépôts (refonte) ---------- */
+      .depot-grille { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; align-items: start; }
+      @media (max-width: 900px) { .depot-grille { grid-template-columns: minmax(0,1fr); } }
+      .depot-carte { border: 1px solid var(--ligne); border-radius: 10px; padding: 12px 13px; background: var(--surface-2); }
+      .depot-carte.principal { border-top: 4px solid var(--conscient); }
+      .depot-carte.creees { border-top: 4px solid var(--petit); }
+      .depot-carte h3 { margin: 0 0 2px; font-size: 16px; }
+      .depot-carte .depot-url { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--encre-douce); overflow-wrap: anywhere; }
+      .depot-carte .depot-role { font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+      .depot-carte.principal .depot-role { color: var(--conscient); }
+      .depot-carte.creees .depot-role { color: var(--petit); }
+      .depot-contenu { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; }
+      .depot-contenu li { padding: 6px 9px; background: var(--surface); border: 1px solid var(--ligne); border-radius: 6px; overflow-wrap: anywhere; }
+      .depot-contenu li .mono { font-size: 11.5px; color: var(--encre-douce); }
+      .arbo { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--encre-douce); white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 5px; line-height: 1.6; }
+      .division-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+      .division-liste li { padding: 6px 9px; background: var(--surface-2); border: 1px solid var(--ligne); border-radius: 6px; overflow-wrap: anywhere; }
+      .division-liste .mono { font-size: 11.5px; }
+      .modele-carte { border: 1px solid var(--ligne); border-radius: 8px; padding: 9px 11px; background: var(--surface); margin-top: 8px; }
+      .modele-carte h4 { margin: 0 0 2px; font-size: 14.5px; }
+      /* ---------- Chunks du monde (10 m³) et packs multi-dépôts ---------- */
+      .chunk-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; max-height: 380px; overflow-y: auto; padding: 2px; }
+      .chunk-carte { border: 1px solid var(--ligne); border-radius: 8px; padding: 8px 10px; background: var(--surface-2); font-size: 12.5px; }
+      .chunk-carte .cid { font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 700; color: var(--conscient); }
+      .chunk-carte .coord { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--encre-douce); }
+      .pack-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+      .pack-carte { border: 1px solid var(--ligne); border-radius: 10px; padding: 11px 12px; background: var(--surface-2); }
+      .pack-carte h3 { margin: 0 0 2px; font-size: 15px; }
+      .pack-carte .depot { font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--petit); font-weight: 700; }
+      .cs-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 8px; }
+      .cs-form input, .cs-form select {
+        font: inherit; font-size: 13.5px; border: 1px solid var(--ligne); border-radius: 8px;
+        padding: 8px 10px; background: var(--surface); color: var(--encre); min-height: 40px; width: 100%;
+      }
+      .dico-liste { display: flex; flex-direction: column; gap: 6px; max-height: 340px; overflow-y: auto; }
+      .dico-entree { border: 1px solid var(--ligne); background: var(--surface-2); border-radius: 8px; padding: 8px 11px; font-size: 13px; }
+      .dico-entree .nom { font-weight: 700; }
+      .dico-entree .cat { font-family: "IBM Plex Mono", monospace; font-size: 11px; color: var(--encre-douce); }
+      .dico-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 8px; }
+      .dico-form input, .dico-form select, .dico-form textarea {
+        font: inherit; font-size: 13.5px; border: 1px solid var(--ligne); border-radius: 8px;
+        padding: 8px 10px; background: var(--surface); color: var(--encre); min-height: 40px; width: 100%;
+      }
+
+      /* ---------- Système : alerte PC, observation, PC virtuel, appareil à appareil ---------- */
+      .msg.systeme { align-self: stretch; max-width: 100%; background: var(--code-fond); color: var(--code-encre); border: 1px dashed var(--subconscient); font-size: 13px; }
+      .msg.systeme .sys-label { display: block; font-family: "IBM Plex Mono", monospace; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--subconscient); margin-bottom: 3px; }
+      @media (prefers-color-scheme: dark) { .msg.systeme .sys-label { color: var(--subconscient); } }
+      .alerte-pc { border: 1px solid var(--ligne); background: var(--surface-2); border-radius: 8px; padding: 9px 11px; font-size: 13.5px; margin-bottom: 10px; }
+      .alerte-pc.active { border-color: var(--danger); background: var(--petit-fond); font-weight: 600; animation: alertePulse 1s ease-in-out 3 alternate; }
+      @keyframes alertePulse { from { outline: 0 solid transparent; } to { outline: 3px solid var(--danger); } }
+      .comm-grille { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; align-items: start; }
+      @media (max-width: 900px) { .comm-grille { grid-template-columns: minmax(0,1fr); } }
+      .pc-messages { height: 260px; }
+      .msg.pc-perso { align-self: flex-start; background: var(--conscient-fond); border: 1px solid var(--ligne); }
+      .msg.pc-user { align-self: flex-end; background: var(--conscient); color: #fff; }
+      @media (prefers-color-scheme: dark) { .msg.pc-user { color: #0b1512; } }
+      .msg .qui { display: block; font-size: 11px; font-family: "IBM Plex Mono", monospace; font-weight: 700; opacity: .75; margin-bottom: 2px; }
+      .comm-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; font-size: 13px; }
+      .comm-liste li { border: 1px solid var(--ligne); background: var(--surface-2); border-radius: 6px; padding: 7px 9px; overflow-wrap: anywhere; }
+      .comm-liste li.appel { border-style: dashed; }
+      .code-machine { display: block; margin-top: 5px; background: var(--code-fond); color: var(--code-encre); border-radius: 6px; padding: 7px 9px; font-family: "IBM Plex Mono", monospace; font-size: 10.5px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .tel-zone { border: 1px dashed var(--ligne); border-radius: 8px; padding: 9px 11px; font-size: 13px; background: var(--surface-2); margin-top: 8px; }
+      .tel-zone.livre { border-style: solid; border-color: #2f9e44; }
+      .visite-fenetre { position: relative; border: 1px solid var(--ligne); border-radius: 10px; overflow: hidden; background: #000; min-height: 300px; }
+      .visite-noir { position: absolute; inset: 0; background: #000; color: #e8e8e8; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; gap: 8px; }
+      .visite-noir-titre { font-size: 20px; font-weight: 700; margin: 0; }
+      .visite-noir-sous { font-size: 13.5px; color: #b9b9b9; margin: 0; max-width: 520px; }
+      .visite-canvas { border: 0; border-radius: 0; }
+      .visite-presence { position: absolute; left: 10px; bottom: 10px; background: rgba(10,16,12,.82); color: #eaf3ec; border-radius: 8px; padding: 8px 11px; font-size: 13px; max-width: calc(100% - 20px); }
+      .visite-fenetre.ouverte { background: var(--surface-2); }
+
+      /* ---------- Année vécue : horloge du monde, chaîne de simulations ---------- */
+      .annee-rapport { background: var(--code-fond); color: var(--code-encre); border-radius: 8px; padding: 12px 14px; font-family: "IBM Plex Mono", monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 460px; overflow-y: auto; margin-top: 10px; }
+      .annee-rapport:empty { display: none; }
+      .barre-annee { height: 12px; border-radius: 6px; background: var(--ligne); overflow: hidden; margin-top: 6px; }
+      .barre-annee .plein { height: 100%; background: var(--conscient); width: 0%; transition: width .3s; }
+      .comp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 14px; font-size: 12.5px; font-family: "IBM Plex Mono", monospace; margin-top: 6px; }
+      .comp-grid .barre-int { height: 6px; border-radius: 3px; background: var(--ligne); overflow: hidden; }
+      .comp-grid .plein { height: 100%; background: var(--conscient); display: block; }
+
+      .pendule-etat { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-family: "IBM Plex Mono", monospace; }
+      .pendule-point { width: 10px; height: 10px; border-radius: 50%; background: var(--ligne); }
+      .pendule-point.actif { background: var(--petit); animation: battement 1s ease-in-out infinite alternate; }
+      @keyframes battement { from { transform: scale(1); } to { transform: scale(1.5); } }
+      @media (prefers-reduced-motion: reduce) { .pendule-point.actif { animation: none; } .barre-reconstruction .plein { transition: none; } .alerte-pc.active { animation: none; } }
+
+      /* ---------- Masquage initial anti-flash (2026-12-10) ----------
+         Avant, le contenu après .grille-haut n'était masqué qu'en JavaScript,
+         après DOMContentLoaded : on le voyait donc en entier pendant le
+         chargement. Désormais il est masqué dès le CSS, tant que body n'a
+         pas la classe admin-connecte. Le JavaScript pose / retire cette
+         classe dans ConscienceAPI._appliquerEtatAdmin, en même temps que
+         la classe admin-veille, donc le comportement ne change pas une fois
+         la page chargée : connecté = tout affiché, non connecté = masqué.
+         La rangée des deux boutons (#rangee-boutons-bas) reste visible,
+         comme avant. Si JavaScript est désactivé, le <noscript> de index.html
+         lève ce masquage. */
+      body:not(.admin-connecte) .page > .grille-haut ~ *:not(#rangee-boutons-bas) { display: none !important; }
