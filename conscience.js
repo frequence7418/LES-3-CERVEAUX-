@@ -2476,12 +2476,20 @@
       }
       if (!emotion) {
         /* Pas de mot déclencheur net : l'émotion détectée par les
-           patterns du message donne la direction ; sinon, simple attention. */
+           patterns du message donne la direction ; sinon, simple attention.
+           CORRECTION 2026-12-10 (test de vérification) : le pattern
+           « ego » (je, moi, mon, ma…) n'est PAS de la fierté — les
+           pronoms de 1re personne sont partout en français (« salut,
+           c'est encore moi », « moi c'est Alex »), et ils collaient
+           « fierté » à des messages neutres, après un au revoir ou une
+           réouverture. La fierté ne vient que des mots explicites
+           (fier, réussi, accompli, bravo…) attrapés plus haut. Sans
+           déclencheur net : simple attention, jamais une émotion
+           inventée. */
         var pats = patternsActives || [];
         if (pats.indexOf("plaisir") !== -1) emotion = "joie";
         else if (pats.indexOf("souffrance") !== -1) emotion = "tristesse";
         else if (pats.indexOf("doute") !== -1) emotion = "doute";
-        else if (pats.indexOf("ego") !== -1) emotion = "fierte";
         else if ((pechesDetectes || []).indexOf("colère") !== -1) emotion = "colere";
         else emotion = "attention";
       }
@@ -6124,6 +6132,11 @@
       zone.addEventListener("scroll", function () { obsViderAttente(); });
     }
 function afficherMessageSysteme(texte, format, qui) {
+      /* CORRECTION 2026-12-10 (test de vérification) : aucun rapport ne
+         doit jamais afficher un gabarit non rempli — les textes anciens
+         gardés en localStorage datent d'avant les corrections. Le
+         nettoyage est sans effet sur les textes déjà propres. */
+      texte = nettoyerRapportAncien(texte);
       /* Les rapports d'observation s'écrivent dans la boîte épinglée en
          haut à gauche de la page (« Système — observation en direct »),
          actualisée toutes les 5 secondes — jamais dans la boîte de
@@ -6881,6 +6894,30 @@ function afficherMessageSysteme(texte, format, qui) {
       if (p && p.id) return p.id.charAt(0).toUpperCase() + p.id.slice(1);
       return n;
     }
+    /* Nettoyage des rapports d'observation ANCIENS (2026-12-10, test de
+       vérification) : les rapports gardés dans localStorage avant les
+       corrections contiennent encore les gabarits non remplis
+       « (nom à compléter) » et « elle/il » — au chargement, ils étaient
+       réaffichés tels quels, par dizaines. On les résout : « (nom à
+       compléter) » = Mari, la seule personne de la maison dont le prénom
+       n'est pas complété dans le code ; « elle/il » / « il/elle » =
+       le pronom de la personne nommée dans le texte (Jullia → elle,
+       Mari → il), pareil pour « lui/elle » et « le/la ». Les nouveaux
+       rapports ne contiennent plus ces gabarits — le nettoyage ne sert
+       que pour l'historique gardé. */
+    function nettoyerRapportAncien(texte) {
+      var t = String(texte || "");
+      if (t.indexOf("(nom à compléter)") === -1 && t.indexOf("elle/il") === -1 && t.indexOf("il/elle") === -1 && t.indexOf("lui/elle") === -1 && t.indexOf("elle/lui") === -1 && t.indexOf("le/la") === -1 && t.indexOf("la/le") === -1) return t;
+      var estMari = t.indexOf("Mari") !== -1 && (t.indexOf("Jullia") === -1 || t.indexOf("Mari") < t.indexOf("Jullia"));
+      var sujet = estMari ? "il" : "elle";
+      var objet = estMari ? "lui" : "elle";
+      var cod = estMari ? "le" : "la";
+      t = t.split("(nom à compléter)").join("Mari");
+      t = t.split("elle/il").join(sujet).split("il/elle").join(sujet);
+      t = t.split("lui/elle").join(objet).split("elle/lui").join(objet);
+      t = t.split("le/la").join(cod).split("la/le").join(cod);
+      return t;
+    }
     /* Prénom dit par l'utilisateur (« moi c'est Alex ») : on l'utilise
        pour s'adresser à lui, au lieu de « Invité inconnu », dès qu'il
        l'a dit — sans en faire un profil vérifié. */
@@ -7163,7 +7200,21 @@ function afficherMessageSysteme(texte, format, qui) {
       var flux = document.getElementById("obs-flux");
       if (flux && !window.__obsRestaure && !flux.querySelector(".obs-item") && S.observation.rapports.length) {
         window.__obsRestaure = true;
-        S.observation.rapports.slice(-100).reverse().forEach(function (r) { afficherMessageSysteme(r.texte, r.format); });
+        /* CORRECTION 2026-12-10 (test de vérification) : (1) les rapports
+           gardés datent d'avant les corrections — on nettoie leurs
+           gabarits (« (nom à compléter) », « elle/il ») une fois pour
+           toutes et on réécrit les textes propres dans le stockage, pour
+           que l'API les retourne propres aussi ; (2) les rapports sont
+           gardés du plus récent au plus ancien (unshift) : les 100 plus
+           récents sont slice(0, 100) — l'ancien slice(-100) prenait les
+           100 plus ANCIENS. */
+        var migre = false;
+        S.observation.rapports.forEach(function (r) {
+          var propre = nettoyerRapportAncien(r.texte);
+          if (propre !== r.texte) { r.texte = propre; migre = true; }
+        });
+        if (migre) { try { sauvegarder(); } catch (e) {} }
+        S.observation.rapports.slice(0, 100).reverse().forEach(function (r) { afficherMessageSysteme(r.texte, r.format); });
       }
       var el;
       el = document.getElementById("etat-pc"); if (el) el.textContent = S.pcSalon.auPC ? nomAffiche(persoParId(S.pcSalon.auPC) || {}) : "personne";
@@ -8568,6 +8619,10 @@ function afficherMessageSysteme(texte, format, qui) {
       s = s.replace(/\s+(par exemple|comme par exemple).*$/i, "").trim();
       /* « au juste », « en fait »… ne font pas partie du sujet. */
       s = s.replace(/\s+(au juste|en fait|au fait|exactement)\s*$/i, "").trim();
+      /* CORRECTION 2026-12-10 (test de vérification) : « en simple »,
+         « simplement »… qualifient la manière d'expliquer, pas le sujet
+         (« la physique quantique en simple » = la physique quantique). */
+      s = s.replace(/\s+(en simple|simplement|en quelques mots|en détail|en detail|rapidement|brièvement|bref)\s*$/i, "").trim();
       return s;
     }
     /* CORRECTION 2026-12-10 (100 simulations) : « ça », « souper »,
@@ -8605,6 +8660,18 @@ function afficherMessageSysteme(texte, format, qui) {
       m = n.match(/tu sais ce que c'est que\s+([^?]+)/);
       if (m) return sujetDepuisBrut(texte, nettoyerSujet(m[1]));
       return null;
+    }
+    /* CORRECTION 2026-12-10 (test de vérification) : « tu peux
+       m'expliquer X » — le sujet à expliquer est dans LE MESSAGE
+       (« la physique quantique »), pas dans un sujet stocké d'un
+       échange précédent. Sans cet extracteur, la branche « expliquer »
+       lisait DB.curiosite.sujet et répondait sur un sujet périmé
+       (« Foot » venait d'un échange antérieur, gardé en localStorage). */
+    function extraireSujetExpliquer(texte) {
+      var n = normaliser(texte);
+      var m = n.match(/(?:tu peux (?:me |m')?expliquer|explique-moi|explique moi|peux-tu (?:me |m')?expliquer)\s+([^?]+)/);
+      if (!m) return null;
+      return sujetDepuisBrut(texte, nettoyerSujet(m[1]));
     }
     function trouverConnaissanceApprise(texte) {
       var n = normaliser(texte);
@@ -10331,7 +10398,12 @@ function afficherMessageSysteme(texte, format, qui) {
       var m = String(msg || "").match(/(?:moi c'est|je m'appelle|mon prénom c'est|mon prenom c'est|je suis)\s+([A-ZÀ-Ý][a-zà-ÿ]+(?:-[A-ZÀ-Ý][a-zà-ÿ]+)?)/i);
       if (!m) return null;
       var prenom = m[1];
-      if (/^(fatigu|triste|content|contente|heureux|heureuse|enchant|ravi|ravie|désol|desol|allé|allée|allés|allées|venu|venue|parti|partie|rentré|rentrée|sorti|sortie|resté|restée|arrivé|arrivée|en|à|au|dans|sur|chez|bien|mal|un|une|le|la|les|de|du|des|très|tres|trop|pas|plus|moins|ici|là|ça|ca|ce|moi|toi|lui|elle|nous|vous|eux)/i.test(prenom)) return null;
+      /* CORRECTION 2026-12-10 (test de vérification) : « je suis
+         tellement fier », « je suis vraiment content »… — les adverbes
+         et états qui suivent « je suis » ne sont pas des prénoms.
+         Sans ces exclusions, la mémoire retenait « tellement » comme
+         prénom de l'utilisateur. */
+      if (/^(fatigu|triste|content|contente|heureux|heureuse|enchant|ravi|ravie|désol|desol|allé|allée|allés|allées|venu|venue|parti|partie|rentré|rentrée|sorti|sortie|resté|restée|arrivé|arrivée|tellement|vraiment|plutôt|plutot|assez|beaucoup|si|tout|toute|tous|toutes|aussi|encore|déjà|deja|maintenant|hier|peut-être|peut-etre|certain|sûr|sur|en|à|au|dans|sur|chez|bien|mal|un|une|le|la|les|de|du|des|très|tres|trop|pas|plus|moins|ici|là|ça|ca|ce|moi|toi|lui|elle|nous|vous|eux)/i.test(prenom)) return null;
       return prenom;
     }
     function noterMemoireConversation(msg, role) {
@@ -10460,6 +10532,26 @@ function afficherMessageSysteme(texte, format, qui) {
       var filAvant = null;
       try { filAvant = DB.filDiscussion ? { sujet: DB.filDiscussion.dernierSujet, type: DB.filDiscussion.dernierType, message: DB.filDiscussion.dernierMessage } : null; } catch (e) {}
       noterFilDiscussion(msg, type);
+      /* Présentation (2026-12-10, test de vérification) : l'utilisateur
+         se présente avec son prénom — on le salue PAR son prénom et on
+         répond à « enchanté », au lieu de la réponse générique
+         « Ah oui, je vois ce que tu veux dire… ». L'accord suit celle
+         ou celui qui parle (Jullia → Enchantée / contente, Mari →
+         Enchanté / content). */
+      var prenomDit = null;
+      try { prenomDit = detecterPrenomDit(msg); } catch (e) { prenomDit = null; }
+      /* Présentation claire (« moi c'est… », « je m'appelle… ») — ou
+         « je suis… » seulement avec « enchanté » / « ravi » : sinon,
+         « je suis tellement fier » ou « je suis fatigué » passeraient
+         pour des prénoms (« tellement », « fatigué »). */
+      var estPresentationClaire = /(moi c'est|je m'appelle|mon prénom c'est|mon prenom c'est)/i.test(msg);
+      var estPresentationJeSuis = /je suis/i.test(msg) && /(enchant|ravi)/.test(n);
+      if (prenomDit && (estPresentationClaire || estPresentationJeSuis)) {
+        var estFemmePres = (locuteur && locuteur.sexe === "femme") || nomAffiche(locuteur) === "Jullia";
+        var monNomPres = nomAffiche(locuteur) || "Jullia";
+        if (monNomPres === "(nom à compléter)") monNomPres = "Jullia";
+        return (estFemmePres ? "Enchantée" : "Enchanté") + ", " + prenomDit + " ! Moi, c'est " + monNomPres + " — " + (estFemmePres ? "contente" : "content") + " de te rencontrer.";
+      }
       if (type === "bien-etre") return reponseBienEtre(msg, voix, locuteur);
       if (type === "activite") return reponseActivite(msg, voix, locuteur);
       if (type === "emotion-utilisateur") return reponseEmotionUtilisateur(msg, voix, locuteur);
@@ -10698,11 +10790,29 @@ function afficherMessageSysteme(texte, format, qui) {
         /* « tu peux m'expliquer ? » : on explique le sujet en cours —
            ou on dit qu'on ne le connaît pas encore et on propose de se
            renseigner (règle de Fréquence). Jamais le gabarit
-           « Quelqu'un sollicite quelque chose… ». */
+           « Quelqu'un sollicite quelque chose… ». CORRECTION 2026-12-10
+           (test de vérification) : le sujet vient D'ABORD du message
+           (« la physique quantique ») — le sujet stocké DB.curiosite ne
+           sert que si le message n'en donne aucun (« tu peux
+           m'expliquer ? » seul, on continue le sujet en cours). Un sujet
+           inconnu reste le sujet dit par l'utilisateur : jamais remplacé
+           par un autre mot du dictionnaire. */
         if (/tu peux (me |m')?expliquer/.test(normMsg)) {
-          var sujetCur = null;
-          try { sujetCur = DB.curiosite ? DB.curiosite.sujet : null; } catch (e) {}
-          if (sujetCur) { lignes.push("Je ne connais pas encore « " + sujetCur + " » — si tu veux, je me renseigne d'abord, puis je t'explique simplement. Tu veux que j'aille chercher sur internet ?"); return lignes.join("\n"); }
+          var sujetMsg = null;
+          try { sujetMsg = extraireSujetExpliquer(msg); } catch (e) { sujetMsg = null; }
+          var sujetCur = sujetMsg || (DB.curiosite ? DB.curiosite.sujet : null);
+          if (sujetCur) {
+            var explication = null;
+            try { explication = reponseConnaissanceGenerale(msg, voix); } catch (e) { explication = null; }
+            if (explication) { lignes.push(explication); return lignes.join("\n"); }
+            /* Sujet inconnu : on le prend en curiosité (il remplace un
+               éventuel sujet périmé) et on applique la règle de
+               Fréquence : dire qu'on ne connaît pas, proposer de se
+               renseigner, demander la permission d'aller sur internet. */
+            DB.curiosite = { sujet: sujetAfficheDe(sujetCur), etape: "propose", date: new Date().toISOString() };
+            try { sauvegarder(); } catch (e) {}
+            lignes.push("Je ne connais pas encore « " + sujetAfficheDe(sujetCur) + " » — si tu veux, je me renseigne d'abord, puis je t'explique simplement. Tu veux que j'aille chercher sur internet ?"); return lignes.join("\n");
+          }
           lignes.push("Bien sûr — tu veux que je t'explique quoi, exactement ?");
           return lignes.join("\n");
         }
