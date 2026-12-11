@@ -5335,14 +5335,30 @@
       { type: "conserves réussies", cond: function (ctx) { return ctx.saison === "automne" || ctx.saison === "été"; }, ampleur: 2, txt: function (ctx) { return "Conserves réussies : une partie de la récolte est mise en bocaux pour les mois froids — réserves d'hiver en préparation."; }, comp: ["julia", "cuisine", 0.6] }
     ];
 
+    /* Météo DÉTERMINISTE du jour du monde (CORRECTION 2026-12-10, 3e lot
+       — retest cloud) : même graine que simulerJourMonde (date du monde
+       + année + chaîne + jours vécus), mêmes listes par saison — la
+       météo d'une date donnée est donc toujours la même, que le jour
+       soit simulé ici ou calculée à la demande pour l'affichage et les
+       réponses. Avant, la météo affichée cyclait toutes les 60 secondes
+       à travers METEOS, sans rapport avec le jour simulé : deux passages
+       le même jour, en hiver, donnaient « petite pluie fine » puis
+       « grand soleil ». */
+    function meteoDuJour(d) {
+      var RP = DB.mondeRP, H = RP.horloge, A = RP.annee;
+      var rnd = aleaJour(dateMondeStr(d) + "|an" + A.numero + "|ch" + RP.chaine.anneesTerminees + "|j" + H.joursVecusTotal);
+      var saison = saisonDe(d);
+      var meteoBase = { printemps: ["temps doux, lumière de printemps", "petite pluie fine de printemps", "temps clair, vent léger"], "été": ["grand soleil, chaleur douce", "temps clair, vent léger", "orage d'été bref et violent", "canicule légère, air sec"], automne: ["quelques nuages, lumière dorée", "pluie d'automne régulière", "vent plus fort dans la forêt", "brouillard du matin sur le terrain"], hiver: ["froid sec, gel le matin", "neige légère sur le terrain et la forêt", "pluie froide", "temps gris et vent froid"] }[saison];
+      return choixAlea(rnd, meteoBase);
+    }
+
     /* --- LE JOUR SIMULÉ, étape par étape --- */
     function simulerJourMonde() {
       var RP = DB.mondeRP, H = RP.horloge, A = RP.annee;
       var d = dateMondeObj();
       var rnd = aleaJour(dateMondeStr(d) + "|an" + A.numero + "|ch" + RP.chaine.anneesTerminees + "|j" + H.joursVecusTotal);
       var saison = saisonDe(d);
-      var meteoBase = { printemps: ["temps doux, lumière de printemps", "petite pluie fine de printemps", "temps clair, vent léger"], "été": ["grand soleil, chaleur douce", "temps clair, vent léger", "orage d'été bref et violent", "canicule légère, air sec"], automne: ["quelques nuages, lumière dorée", "pluie d'automne régulière", "vent plus fort dans la forêt", "brouillard du matin sur le terrain"], hiver: ["froid sec, gel le matin", "neige légère sur le terrain et la forêt", "pluie froide", "temps gris et vent froid"] }[saison];
-      var meteo = choixAlea(rnd, meteoBase);
+      var meteo = meteoDuJour(d);
       var julia = persoParId("julia"), mari = persoParId("mari");
       var evenements = [];
       var ctx = { rnd: rnd, saison: saison, meteo: meteo, julia: julia, mari: mari, trajet: false, recolteJour: 0, parcellesCueillies: "", semisLeves: false, parcelle: "tomates", reserves: RP.reserves.portions };
@@ -6861,7 +6877,6 @@ function afficherMessageSysteme(texte, format, qui) {
       sauvegarder(); rendreComms(); rendreSysteme();
     }
     /* ---------- 2) + 3) RAPPORTS D'OBSERVATION TOUTES LES 5 S + RÉALISME ---------- */
-    var METEOS = ["temps clair, léger vent dans les arbres", "quelques nuages, lumière douce sur le terrain", "petite pluie fine sur le jardin — les feuilles brillent", "vent plus fort dans la forêt, les buissons bougent", "grand soleil, chaleur douce sur le gazon"];
     var INCIDENTS_NATURELS = ["une planche du plancher grince doucement sous un pas — usure normale de la maison rénovée", "un oiseau cogne légèrement à une fenêtre puis repart", "le robinet de la cuisine goutte une fois, puis plus rien", "une petite branche tombe dans la forêt, au loin", "la porte en bois du salon se referme lentement avec le courant d'air", "une pomme de pin tombe sur le toit, petit bruit sourd"];
     var DETAILS_SUR_PLACE = {
       "cueille": "elle/il examine chaque plant, choisit les légumes mûrs un par un, les pose dans le panier, goûte une herbe au passage et replie les tiges coupées",
@@ -6953,7 +6968,11 @@ function afficherMessageSysteme(texte, format, qui) {
       var c = S.observation.compteur;
       /* Météo et imperfections naturelles : le monde vieillit et vit,
          sans aucun bug artificiel. */
-      if (c % 12 === 0) { S.realisme.compteurMeteo += 1; S.realisme.meteo = METEOS[S.realisme.compteurMeteo % METEOS.length]; }
+      /* Météo du jour (CORRECTION 2026-12-10, 3e lot — retest cloud) :
+         calculée depuis la date du monde, stable pour une même journée.
+         Avant, elle cyclait toutes les 12 observations (60 s) à travers
+         METEOS, sans rapport avec le jour simulé. */
+      try { S.realisme.meteo = meteoDuJour(dateMondeObj()); } catch (e) {}
       var incident = null;
       if (c % 7 === 3) { incident = INCIDENTS_NATURELS[Math.floor(c / 7) % INCIDENTS_NATURELS.length]; S.realisme.incidents.unshift({ texte: incident, date: new Date().toISOString() }); if (S.realisme.incidents.length > 10) S.realisme.incidents = S.realisme.incidents.slice(0, 10); }
       /* Petite vie autonome : de temps en temps, un personnage libre change
@@ -7189,32 +7208,26 @@ function afficherMessageSysteme(texte, format, qui) {
     /* ---------- Rendu du système ---------- */
     function rendreSysteme() {
       var S = sysRP();
-      /* Session restaurée : réafficher les rapports d'observation
-         conservés — UNE SEULE FOIS par chargement de page, et seulement
-         les 100 plus récents. CORRECTION 2026-12-10 (100 simulations) :
-         avant, chaque appel à rendreSysteme réaffichait TOUS les
-         rapports dès que le flux n'avait pas d'élément visible — or les
-         rapports mis en attente (lecteur pas tout en haut) ne créent
-         aucun .obs-item, donc la restauration se répétait et dupliquait
-         les mêmes entrées des centaines de fois. */
-      var flux = document.getElementById("obs-flux");
-      if (flux && !window.__obsRestaure && !flux.querySelector(".obs-item") && S.observation.rapports.length) {
-        window.__obsRestaure = true;
-        /* CORRECTION 2026-12-10 (test de vérification) : (1) les rapports
-           gardés datent d'avant les corrections — on nettoie leurs
-           gabarits (« (nom à compléter) », « elle/il ») une fois pour
-           toutes et on réécrit les textes propres dans le stockage, pour
-           que l'API les retourne propres aussi ; (2) les rapports sont
-           gardés du plus récent au plus ancien (unshift) : les 100 plus
-           récents sont slice(0, 100) — l'ancien slice(-100) prenait les
-           100 plus ANCIENS. */
+      /* Migration des textes anciens, une fois par chargement
+         (CORRECTION 2026-12-10, 3e lot — retest cloud) : les rapports
+         gardés en mémoire sont nettoyés une fois pour toutes
+         (« (nom à compléter) », « elle/il ») et réécrits propres dans
+         le stockage, pour que l'API les retourne propres aussi — mais
+         ils ne sont PLUS réaffichés : la restauration en réaffichait
+         jusqu'à 100 d'un coup en les horodatant tous de l'heure du
+         chargement (rafale de dizaines d'entrées à 20:45:09–20:45:10
+         au retest cloud). Le journal démarre propre et ne montre
+         ensuite que les entrées en direct ; l'historique reste gardé
+         dans S.observation.rapports et via
+         ConscienceAPI.observationEnDirect(). */
+      if (!window.__obsMigres && S.observation.rapports.length) {
+        window.__obsMigres = true;
         var migre = false;
         S.observation.rapports.forEach(function (r) {
           var propre = nettoyerRapportAncien(r.texte);
           if (propre !== r.texte) { r.texte = propre; migre = true; }
         });
         if (migre) { try { sauvegarder(); } catch (e) {} }
-        S.observation.rapports.slice(0, 100).reverse().forEach(function (r) { afficherMessageSysteme(r.texte, r.format); });
       }
       var el;
       el = document.getElementById("etat-pc"); if (el) el.textContent = S.pcSalon.auPC ? nomAffiche(persoParId(S.pcSalon.auPC) || {}) : "personne";
@@ -10319,8 +10332,10 @@ function afficherMessageSysteme(texte, format, qui) {
          journée », donc elle n'atteignait pas la branche vécu. */
       if (/(tu as passé une bonne journée|tu as passe une bonne journee|comment s'est passée ta journée|comment s est passee ta journee|ta journée s'est bien passée|ta journee s est bien passee)/.test(n)) return "Oui, bonne journée — tranquille, à la maison. Aujourd'hui, " + phraseActivite(locuteur) + ". Et toi, ta journée, comment elle s'est passée ?";
       if (/(il fait quel temps|quel temps|temps dehors|il pleut|il fait beau|il fait froid|il neige|il y a du vent)/.test(n)) {
+        /* Météo du jour, déterministe par la date (CORRECTION 2026-12-10,
+           3e lot) — repli sur la météo gardée si le calcul échoue. */
         var meteo = "";
-        try { meteo = ((sysRP().realisme || {}).meteo || ""); } catch (e) {}
+        try { meteo = meteoDuJour(dateMondeObj()); } catch (e) { try { meteo = ((sysRP().realisme || {}).meteo || ""); } catch (e2) {} }
         var saison = "hiver";
         try { saison = saisonDe(dateMondeObj()); } catch (e) {}
         var saisonArt = { hiver: "l'hiver", "été": "l'été", automne: "l'automne", printemps: "le printemps" }[saison] || "l'hiver";
@@ -10551,6 +10566,16 @@ function afficherMessageSysteme(texte, format, qui) {
         var monNomPres = nomAffiche(locuteur) || "Jullia";
         if (monNomPres === "(nom à compléter)") monNomPres = "Jullia";
         return (estFemmePres ? "Enchantée" : "Enchanté") + ", " + prenomDit + " ! Moi, c'est " + monNomPres + " — " + (estFemmePres ? "contente" : "content") + " de te rencontrer.";
+      }
+      /* Retour après un au revoir (CORRECTION 2026-12-10, 3e lot — retest
+         cloud) : « salut, c'est encore moi » — on salue PAR le prénom
+         connu, au lieu de la salutation générique tournante (« Salut !
+         Ça va — et toi, comment ça va ? ») qui ne reconnaissait pas Alex
+         alors que le prénom venait d'être rappelé. */
+      if (type === "salutation" && /(c'est encore moi|c est encore moi|me revoilà|me revoila|me revoici|je suis de retour|c'est moi|c est moi|c'est de nouveau moi|de retour|c'est toujours moi)/.test(n)) {
+        var prenomConnu = null;
+        try { prenomConnu = DB.memoireConversation && DB.memoireConversation.prenom; } catch (e) { prenomConnu = null; }
+        if (prenomConnu) return "Salut, " + prenomConnu + " ! Ça fait plaisir de te revoir — et toi, comment ça va ?";
       }
       if (type === "bien-etre") return reponseBienEtre(msg, voix, locuteur);
       if (type === "activite") return reponseActivite(msg, voix, locuteur);
