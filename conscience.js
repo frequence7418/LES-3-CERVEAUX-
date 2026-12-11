@@ -438,12 +438,13 @@
            destination), pendant lesquels leur mode est « vehicule ». */
         vehicule: { nom: "Voiture du couple", type: "voiture", lieu: "garage", etat: "au garage, moteur éteint", occupants: [], destination: null, destinationNom: null, dernierTrajet: null },
         jardin: { parcelles: [
-          { nom: "tomates", etat: "à cueillir", quantite: 4 },
-          { nom: "salades", etat: "à cueillir", quantite: 3 },
-          { nom: "carottes", etat: "en pousse", quantite: 5 },
-          { nom: "courgettes", etat: "à cueillir", quantite: 2 },
-          { nom: "fraises", etat: "en pousse", quantite: 6 },
-          { nom: "herbes (basilic, persil)", etat: "à cueillir", quantite: 4 }
+          /* CORRECTION SAISONS 2026-12-10 : le monde commence en décembre
+             — légumes d'hiver, pas de tomates ni de fraises à cueillir. */
+          { nom: "carottes", etat: "à cueillir", quantite: 5 },
+          { nom: "poireaux", etat: "à cueillir", quantite: 4 },
+          { nom: "choux", etat: "en pousse", quantite: 3 },
+          { nom: "pommes de terre", etat: "en pousse", quantite: 6 },
+          { nom: "herbes aromatiques", etat: "à cueillir", quantite: 4 }
         ]},
         journal: [], monologues: [],
         /* Horloge du monde + année vécue + chaîne de simulations :
@@ -1216,7 +1217,7 @@
        ===================================================================== */
     var CHUNK_DIM = { longueurM: 2, largeurM: 2, hauteurM: 2.5, volumeM3: 10 };
     var CHUNK_CONTENUS = {
-      "jardin": { zone: "Jardin", terrain: "terre de potager, parcelles cultivées", vegetation: "tomates, salades, carottes, courgettes, fraises, herbes (basilic, persil)", objets: ["parcelles du jardin", "outils de jardin"], fonctions: ["cueillir", "replanter", "arroser", "semer"] },
+      "jardin": { zone: "Jardin", terrain: "terre de potager, parcelles cultivées", vegetation: "légumes de saison, herbes aromatiques", objets: ["parcelles du jardin", "outils de jardin"], fonctions: ["cueillir", "replanter", "arroser", "semer"] },
       "terrain": { zone: "Terrain et forêt", terrain: "gazon entretenu", vegetation: "herbe, buissons en bordure", objets: ["gazon"], fonctions: ["se promener", "déjeuner dehors", "observer la forêt"] },
       "foret": { zone: "Terrain et forêt", terrain: "sol forestier, humus et feuilles mortes", vegetation: "arbres, buissons, fougères", objets: ["troncs", "lisière de la forêt"], fonctions: ["explorer", "écouter la forêt", "ramasser"] },
       "vehicule": { zone: "Terrain et forêt", terrain: "chemin de terre", vegetation: "buissons le long du chemin", objets: ["voiture du couple (en trajet)"], fonctions: ["rouler", "arriver à destination"] },
@@ -2903,12 +2904,12 @@
     }
     /* Pronoms selon le personnage (Fréquence, 2026-12-10) : plus de
        « il/elle » ni « elle/il » visibles dans le journal — on met le
-       bon pronom pour la personne concernée. Sexe inconnu : on garde
-       la forme « il/elle ». */
-    function pronomSujet(p) { if (p && p.sexe === "femme") return "elle"; if (p && p.sexe === "homme") return "il"; return "il/elle"; }
+       bon pronom pour la personne concernée. Sexe inconnu : on le
+       déduit du rôle (mari → il, Jullia → elle), sinon « il/elle ». */
+    function pronomSujet(p) { if (p && p.sexe === "femme") return "elle"; if (p && p.sexe === "homme") return "il"; if (p && (p.id === "mari" || p.role === "mari")) return "il"; if (p && (p.id === "julia" || p.role === "femme")) return "elle"; return "il/elle"; }
     function pronomSujetMaj(p) { var s = pronomSujet(p); return s.charAt(0).toUpperCase() + s.slice(1); }
-    function pronomObjet(p) { if (p && p.sexe === "femme") return "elle"; if (p && p.sexe === "homme") return "lui"; return "lui/elle"; }
-    function pronomCOD(p) { if (p && p.sexe === "femme") return "la"; if (p && p.sexe === "homme") return "le"; return "le/la"; }
+    function pronomObjet(p) { if (p && p.sexe === "femme") return "elle"; if (p && p.sexe === "homme") return "lui"; if (p && (p.id === "mari" || p.role === "mari")) return "lui"; if (p && (p.id === "julia" || p.role === "femme")) return "elle"; return "lui/elle"; }
+    function pronomCOD(p) { if (p && p.sexe === "femme") return "la"; if (p && p.sexe === "homme") return "le"; if (p && (p.id === "mari" || p.role === "mari")) return "le"; if (p && (p.id === "julia" || p.role === "femme")) return "la"; return "le/la"; }
     function percevoir(p) {
       var lieu = LIEUX[p.lieu] || LIEUX["salon"];
       /* Détails appris : ce que l'apprentissage a ajouté au monde rend
@@ -3186,7 +3187,7 @@
       var J = DB.mondeRP.jardin;
       /* Suivi d'activité pour l'observation du système : action sur place,
          personnage occupé pendant un moment réaliste. */
-      var LIBELLES_ACTIVITE = { cueillir: "cueille des légumes au jardin", replanter: "replante des graines au jardin", arroser: "arrose le potager", cuisiner: "cuisine avec les récoltes du jardin", manger: "mange le repas préparé", bricoler: "bricole au garage, outils en main", menage: "fait le ménage et aide dans la maison", repos: "se repose, allongé tranquillement" };
+      var LIBELLES_ACTIVITE = { cueillir: "cueille des légumes de saison au jardin", replanter: "replante des graines au jardin", arroser: "arrose le potager", cuisiner: "cuisine avec les récoltes du jardin", manger: "mange le repas préparé", bricoler: "bricole au garage, outils en main", menage: "fait le ménage et aide dans la maison", repos: "se repose, allongé tranquillement" };
       p.activiteAction = LIBELLES_ACTIVITE[action] || p.activiteAction;
       p.activiteDepuis = new Date().toISOString();
       p.occupeJusqua = Date.now() + (action === "repos" ? 30000 : 20000);
@@ -6143,7 +6144,9 @@ function afficherMessageSysteme(texte, format, qui) {
          les personnages » est retiré. */
       lab.textContent = new Date().toLocaleDateString("fr-FR") + " " + heure() + (qui ? " — " + qui : "");
       div.appendChild(lab);
-      div.appendChild(document.createTextNode(texte));
+      /* CORRECTION 2026-12-10 : un espace entre l'étiquette (date/heure)
+         et le texte — sinon « 18:39:46Jullia se déplace » à l'écran. */
+      div.appendChild(document.createTextNode(" " + texte));
       if (obsRapportsEnAttente.length || !obsLecteurEnHaut(zone)) {
         obsRapportsEnAttente.push(div);
         obsViderAttente();
@@ -6278,6 +6281,12 @@ function afficherMessageSysteme(texte, format, qui) {
       rep.auPC = true;
       rep.modeActivite = "pc";
       rep.modeJusqua = 0;
+      /* CORRECTION 2026-12-10 (100 simulations) : on garde l'activité
+         d'AVANT le PC — quand on lui demande « tu fais quoi ? », elle
+         doit d'abord dire ce qu'elle faisait avant d'écrire (cuisiner,
+         être au jardin…), pas « je réponds à ton message » (règle de
+         Fréquence). */
+      if (rep.activiteAction && rep.activiteAction.indexOf("ordinateur du salon") === -1) rep.activiteAvantPC = rep.activiteAction;
       rep.activiteAction = "est à l'ordinateur du salon et répond au message";
       rep.activiteDepuis = new Date().toISOString();
       sysRP().pcSalon.auPC = rep.id;
@@ -6360,7 +6369,7 @@ function afficherMessageSysteme(texte, format, qui) {
           e.actif = false;
           var p = persoParId(id); if (!p) return;
           journalRP(nomAffiche(p) + " pose son appareil et retourne à ses occupations : plus de message depuis un moment, la conversation est mise de côté et son vécu reprend dans la maison.");
-          try { afficherMessageSysteme(nomAffiche(p) + " retourne à ses occupations — plus de message depuis un moment : la conversation est mise de côté, l'appareil est posé, et son vécu reprend dans la maison.", "présence — désengagement naturel"); } catch (err) {}
+          try { afficherMessageSysteme(nomPourObservation(p) + " retourne à ses occupations — plus de message depuis un moment : la conversation est mise de côté, l'appareil est posé, et son vécu reprend dans la maison.", "présence — désengagement naturel"); } catch (err) {}
         }
       });
     }
@@ -6434,11 +6443,11 @@ function afficherMessageSysteme(texte, format, qui) {
       var etatApres = etatAppreciationDe(e), niveauApres = niveauDetestationDe(e);
       if (etatAvant !== etatApres) {
         journalRP("Appréciation apprise : " + nomAffiche(p) + (etatApres === "aime" ? " aime maintenant " : etatApres === "n'aime pas" ? " n'aime pas " : " redevient neutre envers ") + nomPersonne + " (score " + e.score + ") — fruit de ses ressentis vécus avec cette personne (plaisir, souffrance, doute…), comparés à ses valeurs et à son apprentissage.");
-        try { afficherMessageSysteme("Appréciation apprise — " + nomAffiche(p) + (etatApres === "aime" ? " aime maintenant " : etatApres === "n'aime pas" ? " n'aime pas " : " redevient neutre envers ") + nomPersonne + " (score " + e.score + ") : ses ressentis vécus avec cette personne, comparés à ses valeurs, ont fait évoluer son jugement.", "appréciation apprise"); } catch (err) {}
+        try { afficherMessageSysteme("Appréciation apprise — " + nomPourObservation(p) + (etatApres === "aime" ? " aime maintenant " : etatApres === "n'aime pas" ? " n'aime pas " : " redevient neutre envers ") + nomInterlocuteurAffiche(nomPersonne) + " (score " + e.score + ") : ses ressentis vécus avec cette personne, comparés à ses valeurs, ont fait évoluer son jugement.", "appréciation apprise"); } catch (err) {}
       }
       if (niveauAvant !== niveauApres) {
         journalRP("Détestation : envers " + nomPersonne + ", la détestation de " + nomAffiche(p) + " passe au niveau " + niveauApres + " (" + NIVEAUX_DETESTATION[niveauApres] + ", " + e.detestationPoints + " points) : ressentis négatifs accumulés, jugés selon ses valeurs. Ne pas aimer n'est pas détester : c'est le pôle fort, appris — et réversible si le vécu s'améliore.");
-        try { afficherMessageSysteme("Détestation — " + nomAffiche(p) + " trouve " + nomPersonne + " détestable au niveau " + niveauApres + " (" + NIVEAUX_DETESTATION[niveauApres] + ", " + e.detestationPoints + " points) : ressentis négatifs accumulés avec cette personne, jugés selon ses valeurs.", "détestation"); } catch (err) {}
+        try { afficherMessageSysteme("Détestation — " + nomPourObservation(p) + " trouve " + nomInterlocuteurAffiche(nomPersonne) + " détestable au niveau " + niveauApres + " (" + NIVEAUX_DETESTATION[niveauApres] + ", " + e.detestationPoints + " points) : ressentis négatifs accumulés avec cette personne, jugés selon ses valeurs.", "détestation"); } catch (err) {}
       }
       sauvegarder();
       return { entree: e, etat: etatApres, niveau: niveauApres, aChangeEtat: etatAvant !== etatApres, aChangeNiveau: niveauAvant !== niveauApres };
@@ -6568,7 +6577,7 @@ function afficherMessageSysteme(texte, format, qui) {
         if (pCible) {
           vise = pCible;
           etapes.push("NOTIFICATION TÉLÉPHONE — " + nomAffiche(pCible) + " reçoit une notification sur son téléphone portable : un message l'attend dans sa conversation individuelle. " + pronomSujetMaj(pCible) + " peut le voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.");
-          try { afficherMessageSysteme("NOTIFICATION TÉLÉPHONE — " + nomAffiche(pCible) + " : un message vient d'arriver dans sa conversation individuelle. La notification est sur son téléphone portable, dans son monde : " + pronomSujet(pCible) + " peut la voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.", "notification téléphone"); } catch (e) {}
+          try { afficherMessageSysteme("NOTIFICATION TÉLÉPHONE — " + nomPourObservation(pCible) + " : un message vient d'arriver dans sa conversation individuelle. La notification est sur son téléphone portable, dans son monde : " + pronomSujet(pCible) + " peut la voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.", "notification téléphone"); } catch (e) {}
         }
       }
       /* Un personnage qui CONDUIT ne peut pas quitter la route pour venir
@@ -6611,9 +6620,22 @@ function afficherMessageSysteme(texte, format, qui) {
       } else {
         var libres = [julia, mari].filter(function (p) { return !estOccupe(p); });
         var pool = libres.length ? libres : [julia, mari].filter(function (p) { return !enTrajetVehicule(p); });
-        pool.sort(function (a, b) { return distanceSalon(a.lieu) - distanceSalon(b.lieu); });
-        rep = pool[0];
-        etapes.push("Personne n'est visé en particulier : " + (libres.length ? "le personnage libre le plus proche du salon" : "le personnage le plus proche du salon") + " est " + nomAffiche(rep) + " (« " + (LIEUX[rep.lieu] || {}).nom + " », distance " + distanceSalon(rep.lieu) + (libres.length ? ", libre" : ", occupé mais le plus proche") + ") — c'est " + pronomObjet(rep) + " qui vient.");
+        /* CORRECTION 2026-12-10 (100 simulations) : dans la conversation
+           générale, c'est toujours la MÊME personne qui répond d'un
+           message à l'autre — sinon le « je » change de personne sans
+           prévenir (« Salut, content de te voir » signé Jullia alors
+           que le journal dit que Jullia est au PC) et l'utilisateur ne
+           sait plus à qui il parle. */
+        var habituel = null;
+        try { habituel = window.__locuteurGeneral ? persoParId(window.__locuteurGeneral) : null; } catch (e) {}
+        if (habituel && pool.indexOf(habituel) !== -1) {
+          rep = habituel;
+          etapes.push("Dans la conversation générale, c'est " + nomAffiche(rep) + " qui répond — comme avant, pour que ce soit toujours la même personne qui te parle.");
+        } else {
+          pool.sort(function (a, b) { return distanceSalon(a.lieu) - distanceSalon(b.lieu); });
+          rep = pool[0];
+          etapes.push("Personne n'est visé en particulier : " + (libres.length ? "le personnage libre le plus proche du salon" : "le personnage le plus proche du salon") + " est " + nomAffiche(rep) + " (« " + (LIEUX[rep.lieu] || {}).nom + " », distance " + distanceSalon(rep.lieu) + (libres.length ? ", libre" : ", occupé mais le plus proche") + ") — c'est " + pronomObjet(rep) + " qui vient.");
+        }
         var second = rep.id === "julia" ? mari : julia;
         if (estOccupe(second)) etapes.push(nomAffiche(second) + " est occupé(e) (" + second.activiteAction + ") et reste à ce que " + pronomSujet(second) + " fait.");
       }
@@ -6623,6 +6645,20 @@ function afficherMessageSysteme(texte, format, qui) {
          envoyé que par un personnage présent au PC. */
       if (!Array.isArray(S.pcSalon.fileAttente)) S.pcSalon.fileAttente = [];
       S.pcSalon.fileAttente.push({ texte: texte, date: new Date().toISOString(), pour: rep.id, premier: !rep.auPC });
+      /* Mémoriser qui répond dans la conversation générale (sauf onglet
+         individuel : là, c'est la conscience de l'onglet qui parle).
+         CORRECTION 2026-12-10 : un REMPLAÇANT ne devient pas le locuteur
+         habituel — sinon le « je » change de personne dès que l'habituel
+         est occupé un instant (déplacement, activité) et ne revient plus.
+         Le locuteur ne change que s'il n'y en avait pas, si c'est
+         l'habituel qui répond, ou si le message vise explicitement
+         l'autre personne. */
+      if (!cibleOnglet) {
+        try {
+          var habituelAvant = window.__locuteurGeneral || null;
+          if (!habituelAvant || rep.id === habituelAvant || (vise && rep.id === vise.id)) window.__locuteurGeneral = rep.id;
+        } catch (e) {}
+      }
       if (rep.auPC && rep.lieu === "salon") {
         etapes.push(nomAffiche(rep) + " est déjà présent(e) à l'ordinateur du salon : " + pronomSujet(rep) + " lit « " + faireResume(texte) + " », réfléchit, puis écrira sa réponse caractère par caractère.");
         etapes.forEach(function (e) { journalRP(e); });
@@ -6845,6 +6881,13 @@ function afficherMessageSysteme(texte, format, qui) {
       if (p && p.id) return p.id.charAt(0).toUpperCase() + p.id.slice(1);
       return n;
     }
+    /* Prénom dit par l'utilisateur (« moi c'est Alex ») : on l'utilise
+       pour s'adresser à lui, au lieu de « Invité inconnu », dès qu'il
+       l'a dit — sans en faire un profil vérifié. */
+    function nomInterlocuteurAffiche(nomPersonne) {
+      if (nomPersonne === "Invité inconnu" && DB.memoireConversation && DB.memoireConversation.prenom) return DB.memoireConversation.prenom;
+      return nomPersonne;
+    }
     function rapportPour(p, compteur, idx) {
       var now = Date.now();
       var lieuNom = (LIEUX[p.lieu] || {}).nom || p.lieu;
@@ -6882,7 +6925,17 @@ function afficherMessageSysteme(texte, format, qui) {
         var libre = DB.mondeRP.personnages.filter(function (p) { return !p.auPC && !estOccupe(p) && !(S.visite.presence.actif); });
         if (libre.length) {
           var p0 = libre[c % libre.length];
-          var petites = [
+          /* CORRECTION SAISONS 2026-12-10 : en hiver, pas de cueillette
+             ni d'arrosage du potager — le jardin est au repos, on
+             vérifie ses protections et on range les outils. */
+          var saisonActuelle = "hiver";
+          try { saisonActuelle = saisonDe(dateMondeObj()); } catch (e) {}
+          var petites = saisonActuelle === "hiver" ? [
+            { lieu: "jardin", action: "vérifie les protections du potager pour l'hiver" },
+            { lieu: "salon", action: "lit tranquillement dans le salon" },
+            { lieu: "terrain", action: "se promène sur le gazon, entre les buissons" },
+            { lieu: "cuisine", action: "prépare une boisson chaude dans la cuisine" }
+          ] : [
             { lieu: "jardin", action: "arrose le potager" },
             { lieu: "salon", action: "lit tranquillement dans le salon" },
             { lieu: "terrain", action: "se promène sur le gazon, entre les buissons" },
@@ -6930,7 +6983,7 @@ function afficherMessageSysteme(texte, format, qui) {
       var avant = sysRP().filtreSecret.suppressions;
       var res = filtrerTextePerso(p, fuite, "test manuel du filtre (fuite simulée)");
       journalRP("Système — test du filtre secret : une fuite simulée a été présentée à " + nomPourObservation(p) + ". Résultat : " + (res === null ? "AUTO-SUPPRIMÉE de sa mémoire (suppressions : " + avant + " → " + sysRP().filtreSecret.suppressions + "). Elle ne peut ni en parler ni la conserver — rien n'apparaît dans son monologue." : "non détectée — à vérifier."));
-      monologueRP(p, "Je pensais au jardin, là… les tomates seront prêtes bientôt. Rien d'autre en tête, une belle journée normale.");
+      monologueRP(p, "Je pensais au jardin, là… les légumes d'hiver poussent doucement. Rien d'autre en tête, une belle journée normale.");
       sauvegarder(); rendreSysteme(); rendreRP();
     }
     /* ---------- 6) ESPACE DE VISITE — invitations à durée limitée ---------- */
@@ -6940,7 +6993,7 @@ function afficherMessageSysteme(texte, format, qui) {
       S.visite.journal.unshift({ texte: texte, date: new Date().toISOString() });
       if (S.visite.journal.length > 20) S.visite.journal = S.visite.journal.slice(0, 20);
       var ul = document.getElementById("visite-journal");
-      if (ul) ul.innerHTML = S.visite.journal.map(function (j) { return "<li><span class='heure'>" + echapper(dateAffich(j.date)) + "</span>" + echapper(j.texte) + "</li>"; }).join("");
+      if (ul) ul.innerHTML = S.visite.journal.map(function (j) { return "<li><span class='heure'>" + echapper(dateAffich(j.date)) + "</span> " + echapper(j.texte) + "</li>"; }).join("");
     }
     function invitationActive() {
       var S = sysRP();
@@ -6957,7 +7010,7 @@ function afficherMessageSysteme(texte, format, qui) {
       journalVisite("Invitation reçue : " + inv.parNom + " t'invite" + (parId === "les deux" ? "nt" : "") + " chez eux, à partir de " + dateAffich(inv.de) + ", pour " + dureeMin + " minutes. La fenêtre de visite est OUVERTE pendant cette durée.");
       journalRP("Visite : " + inv.parNom + " invite le visiteur à la maison pour " + dureeMin + " minutes (" + origine + "). Pour eux, c'est un invité réel qui vient les voir.");
       var p = persoParId(parId === "les deux" ? "julia" : parId);
-      if (p) monologueRP(p, "On a un invité qui peut passer nous voir ! Je suis content(e) — je préparerai quelque chose de bon avec ce qu'on a au jardin.");
+      if (p) monologueRP(p, "On a un invité qui peut passer nous voir ! Je suis " + (p.sexe === "femme" ? "contente" : "content") + " — je préparerai quelque chose de bon avec ce qu'on a au jardin.");
       sauvegarder(); rendreSysteme();
       return inv;
     }
@@ -7100,12 +7153,17 @@ function afficherMessageSysteme(texte, format, qui) {
     function rendreSysteme() {
       var S = sysRP();
       /* Session restaurée : réafficher les rapports d'observation
-         conservés dans la boîte épinglée en haut à gauche — TOUS
-         (Fréquence, 2026-12-10 : garder tous les messages, pas seulement
-         les 20 derniers), le plus récent en haut comme dans le flux. */
+         conservés — UNE SEULE FOIS par chargement de page, et seulement
+         les 100 plus récents. CORRECTION 2026-12-10 (100 simulations) :
+         avant, chaque appel à rendreSysteme réaffichait TOUS les
+         rapports dès que le flux n'avait pas d'élément visible — or les
+         rapports mis en attente (lecteur pas tout en haut) ne créent
+         aucun .obs-item, donc la restauration se répétait et dupliquait
+         les mêmes entrées des centaines de fois. */
       var flux = document.getElementById("obs-flux");
-      if (flux && !flux.querySelector(".obs-item") && S.observation.rapports.length) {
-        S.observation.rapports.slice().reverse().forEach(function (r) { afficherMessageSysteme(r.texte, r.format); });
+      if (flux && !window.__obsRestaure && !flux.querySelector(".obs-item") && S.observation.rapports.length) {
+        window.__obsRestaure = true;
+        S.observation.rapports.slice(-100).reverse().forEach(function (r) { afficherMessageSysteme(r.texte, r.format); });
       }
       var el;
       el = document.getElementById("etat-pc"); if (el) el.textContent = S.pcSalon.auPC ? nomAffiche(persoParId(S.pcSalon.auPC) || {}) : "personne";
@@ -7127,7 +7185,7 @@ function afficherMessageSysteme(texte, format, qui) {
       var qui = document.getElementById("pc-qui");
       if (qui) qui.textContent = S.pcSalon.auPC ? nomAffiche(persoParId(S.pcSalon.auPC) || {}) + " est à l'ordinateur du salon : discute avec " + pronomObjet(persoParId(S.pcSalon.auPC) || {}) + " dans cette boîte." : "Personne n'est à l'ordinateur pour le moment. Écris dans la conversation principale : l'alerte du salon attirera quelqu'un ici.";
       var fj = document.getElementById("filtre-journal");
-      if (fj) fj.innerHTML = S.filtreSecret.journalSysteme.length ? S.filtreSecret.journalSysteme.map(function (j) { return "<li><span class='heure'>" + echapper(dateAffich(j.date)) + "</span>" + echapper(j.texte) + "</li>"; }).join("") : "<li>Aucune suppression pour le moment : les personnages ne savent rien de l'observation.</li>";
+      if (fj) fj.innerHTML = S.filtreSecret.journalSysteme.length ? S.filtreSecret.journalSysteme.map(function (j) { return "<li><span class='heure'>" + echapper(dateAffich(j.date)) + "</span> " + echapper(j.texte) + "</li>"; }).join("") : "<li>Aucune suppression pour le moment : les personnages ne savent rien de l'observation.</li>";
       rendrePCChat(); rendreComms(); rendreVisite();
     }
     function rendreVisite() {
@@ -7371,11 +7429,35 @@ function afficherMessageSysteme(texte, format, qui) {
         };
       }
       if (cadreObjectif) return { type: "annonce-vide" };
+      /* « tu peux (me) + verbe » : une demande polie adressée à elle
+         (« tu peux me préparer un café ? ») — c'est un objectif, pas
+         une question sur elle. « tu peux m'expliquer ? » n'a pas de
+         domaine : il retombe plus loin, dans la réponse (explication
+         ou curiosité). */
+      var mReq = norm.match(/tu peux\s+(?:me\s+|m')?([a-zàâäéèêëîïôöùûüç]+)/);
+      if (mReq) {
+        var domReq = objDomaineDe(norm);
+        if (domReq && objContientVerbe(norm)) {
+          return { type: "objectif", contenu: brut.replace(/[.!?]+$/, ""), domaine: domReq.domaine, action: domReq.action, geste: domReq.geste, lieu: objLieuExplicite(norm) || domReq.lieu, propose: propose };
+        }
+      }
       /* Objectif direct sans le mot « objectif » : un impératif clair
-         rattaché à un domaine du monde (« Fais un café »). */
-      var domDirect = objDomaineDe(norm);
-      if (domDirect && objContientVerbe(norm)) {
-        return { type: "objectif", contenu: brut.replace(/[.!]+$/, ""), domaine: domDirect.domaine, action: domDirect.action, geste: domDirect.geste, lieu: objLieuExplicite(norm) || domDirect.lieu, propose: propose };
+         rattaché à un domaine du monde (« Fais un café »). CORRECTION
+         2026-12-10 (100 simulations) : une question (« tu aimes
+         cuisiner quoi en ce moment ? ») ou un récit de l'utilisateur
+         (« moi je vais manger des restes ») n'est JAMAIS un objectif —
+         sinon la conscience s'attribue l'action de l'utilisateur
+         (« je retiens ton objectif… Je m'y mets : aller manger en
+         cuisine » quand c'est l'utilisateur qui va manger). */
+      var estQuestionObj = /\?\s*$/.test(brut);
+      var parleDeSoi = /^(je |moi |on |j')/.test(norm);
+      var questionAElle = /^(tu aimes|tu fais|tu écoutes|tu ecoutes|tu regardes|tu connais|tu préfères|tu preferes|tu dors|tu habites|tu vis|c'est quoi|c est quoi|comment|pourquoi|est-ce que|est ce que|qu'est-ce|quest-ce|que |qui |où|ou |quand)/.test(norm);
+      var imperatif = /^(fais|fait|prépare|prepare|va|viens|mets|prends|donne|apporte|cueille|arrose|range|lis|écoute|ecoute|regarde|mange|bois|dors|repose|bricole|répare|repare|cherche|trouve|ouvre|ferme|allume|éteins|eteins|dis|écris|ecris|raconte|chante|danse|promène|promene|sors|rentre|monte|descends|pousse|tire|passe|reviens|attends|essaie|essaye|commence|continue|arrête|arrete)/.test(norm) || /s'il te plaît|s il te plait|stp\b/.test(norm);
+      if (!estQuestionObj && !parleDeSoi && !questionAElle && imperatif) {
+        var domDirect = objDomaineDe(norm);
+        if (domDirect && objContientVerbe(norm)) {
+          return { type: "objectif", contenu: brut.replace(/[.!]+$/, ""), domaine: domDirect.domaine, action: domDirect.action, geste: domDirect.geste, lieu: objLieuExplicite(norm) || domDirect.lieu, propose: propose };
+        }
       }
       return null;
     }
@@ -8416,7 +8498,7 @@ function afficherMessageSysteme(texte, format, qui) {
       { mots: ["lune"], reponse: "La lune, c'est le satellite de la Terre : elle tourne autour de nous, elle éclaire les nuits et elle influence les marées." },
       { mots: ["eau"], reponse: "L'eau, c'est ce qui fait vivre tout le monde ici : on la boit, elle arrose le jardin, et sans elle rien ne pousse." },
       { mots: ["pluie"], reponse: "La pluie, c'est de l'eau qui tombe des nuages : elle arrose le jardin toute seule, et après elle, la terre sent bon." },
-      { mots: ["jardin"], reponse: "Un jardin, c'est un bout de terre où on fait pousser des légumes, des fruits et des fleurs. Ici, le nôtre nous nourrit : tomates, fraises, salades, tout vient de là." },
+      { mots: ["jardin"], reponse: "Un jardin, c'est un bout de terre où on fait pousser des légumes, des fruits et des fleurs. Ici, le nôtre nous nourrit avec des légumes de saison — en ce moment, en hiver, plutôt des légumes d'hiver, et on en prend soin même quand rien ne pousse vite." },
       { mots: ["maison"], reponse: "Une maison, c'est un endroit où on vit, où on dort, où on mange et où on se sent chez soi. La nôtre est rénovée, en bois, avec un jardin et une forêt en face." },
       { mots: ["livre"], reponse: "Un livre, c'est des pages avec des mots dessus : on y apprend des choses, on y vit des histoires, et on peut le relire autant qu'on veut." },
       { mots: ["musique"], reponse: "La musique, c'est des sons organisés — mélodie, rythme — qui font ressentir des émotions : elle peut calmer, donner de l'énergie, ou rappeler un moment." },
@@ -8424,7 +8506,10 @@ function afficherMessageSysteme(texte, format, qui) {
       { mots: ["paris"], reponse: "Paris, c'est la capitale de la France : une grande ville, avec la Tour Eiffel, la Seine, plein de musées. Je n'y suis jamais allée, moi — ma vie est ici, à la maison." },
       { mots: ["vélo", "velo"], reponse: "Un vélo, ça marche avec les jambes : on pédale, les roues tournent, et on avance sans moteur. C'est simple, et ça fait du bien au corps." },
       { mots: ["ordinateur"], reponse: "Un ordinateur, c'est une machine qui calcule très vite : il stocke des informations, il affiche des pages comme celle-ci, et il obéit à des programmes." },
-      { mots: ["pain"], reponse: "Le pain, c'est fait avec de la farine, de l'eau, du sel et de la levure : on pétrit, on laisse lever, on cuit au four. Chaud, avec du beurre, c'est simple et bon." }
+      { mots: ["pain"], reponse: "Le pain, c'est fait avec de la farine, de l'eau, du sel et de la levure : on pétrit, on laisse lever, on cuit au four. Chaud, avec du beurre, c'est simple et bon." },
+      { mots: ["souper", "dîner", "diner", "déjeuner", "dejeuner"], reponse: "Le souper, c'est le repas du soir — on le prend ensemble, à la maison, avec ce qu'on a cuisiné. Le déjeuner, c'est le repas du midi, et le petit-déjeuner, celui du matin." },
+      { mots: ["foot", "football"], reponse: "Le foot, c'est un sport avec un ballon : deux équipes, un but chacun, et on court beaucoup. Je ne joue pas, moi — mais je sais que ça passionne plein de monde." },
+      { mots: ["film", "cinéma", "cinema"], reponse: "Un film, c'est une histoire racontée en images, sur un écran — on peut le regarder à la télé, chez soi, tranquillement." }
     ];
     function reponseConnaissanceGenerale(texte, voix) {
       var n = normaliser(texte);
@@ -8435,17 +8520,14 @@ function afficherMessageSysteme(texte, format, qui) {
       var apprise = null;
       try { apprise = trouverConnaissanceApprise(texte); } catch (e) {}
       if (apprise) return "Oui, je connais « " + apprise.sujet + " » maintenant — j'ai appris ça sur internet : " + apprise.resume + " (source : " + apprise.source + ").";
-      /* 1) Dictionnaire / neurones de base : ce qu'elle a déjà appris
-         (émotions, comportements) — pas les entrées « conversation »,
-         qui décrivent l'échange et pas le sujet. */
-      var conn = null;
-      try {
-        for (var k = 0; k < (dernieresConnaissances || []).length; k++) {
-          var e = dernieresConnaissances[k] && dernieresConnaissances[k].entree;
-          if (e && e.d && (e.c === "emotion" || e.c === "comportement")) { conn = e; break; }
-        }
-      } catch (e2) {}
-      if (conn) return conn.d + " Et toi, tu en penses quoi ?";
+      /* CORRECTION 2026-12-10 (100 simulations) : l'ancienne étape 1
+         renvoyait la définition assimilée d'une émotion ou d'un
+         comportement pour N'IMPORTE QUELLE question — d'où les réponses
+         hors sujet « Quelqu'un sollicite quelque chose… » (mot « tu
+         peux »), « Quelqu'un dit non… » (mot « non ») et « Attachement
+         profond, tendresse et souci de l'autre » (émotion « attachement »
+         assimilée). Supprimée : une définition ne sort que si
+         l'utilisateur demande une définition, via definirMotLangue. */
       /* 2) Connaissances générales, ancrées dans son monde quand c'est
          possible (le jardin, la maison) — sinon, générales. L'ancre
          (voix.ancre) rattache la réponse à CE QUE CELLE QUI PARLE fait
@@ -8479,8 +8561,34 @@ function afficherMessageSysteme(texte, format, qui) {
     function nettoyerSujet(sujet) {
       var s = String(sujet || "").replace(/\s+/g, " ").trim();
       s = s.replace(/[?.!…]+$/, "").trim();
+      /* « c'est quoi comme plat ? » : « comme plat » n'est pas un nom
+         de sujet — c'est la question sur le plat en cours. Pas de sujet. */
+      if (/^comme\s+/i.test(s)) return "";
       s = s.replace(/^(la|le|les|l'|un|une|des|du|de la|de l')\s+/i, "").trim();
       s = s.replace(/\s+(par exemple|comme par exemple).*$/i, "").trim();
+      /* « au juste », « en fait »… ne font pas partie du sujet. */
+      s = s.replace(/\s+(au juste|en fait|au fait|exactement)\s*$/i, "").trim();
+      return s;
+    }
+    /* CORRECTION 2026-12-10 (100 simulations) : « ça », « souper »,
+       « blague », « comme plat », « au juste » ne sont pas des noms de
+       sujets inconnus. On rejette les pronoms et les mots sans sujet,
+       et on retrouve la casse d'origine mot par mot dans le message
+       brut (« Miles Davis », pas « Miles davis »). */
+    var SUJETS_INTERDITS = ["ça", "cela", "ceci", "ce", "cet", "cette", "ces", "lui", "elle", "il", "eux", "elles", "on", "blague", "souper"];
+    function sujetDepuisBrut(brut, sujetNettoye) {
+      var s = String(sujetNettoye || "").trim();
+      if (!s) return null;
+      if (SUJETS_INTERDITS.indexOf(s.toLowerCase()) !== -1) return null;
+      var motsBruts = String(brut).replace(/[?.!…]+$/g, "").split(/\s+/);
+      var motsSujet = s.split(/\s+/);
+      for (var i = 0; i + motsSujet.length <= motsBruts.length; i++) {
+        var ok = true;
+        for (var j = 0; j < motsSujet.length; j++) {
+          if (normaliser(motsBruts[i + j]) !== normaliser(motsSujet[j])) { ok = false; break; }
+        }
+        if (ok) return motsBruts.slice(i, i + motsSujet.length).join(" ");
+      }
       return s;
     }
     function extraireSujetInconnu(texte) {
@@ -8489,13 +8597,13 @@ function afficherMessageSysteme(texte, format, qui) {
       /* « par exemple X » est prioritaire : « la science, par exemple
          la physique quantique » → sujet = la physique quantique. */
       m = n.match(/par exemple\s+([^?]+)/);
-      if (m) return nettoyerSujet(m[1]);
+      if (m) return sujetDepuisBrut(texte, nettoyerSujet(m[1]));
       m = n.match(/(?:tu connais|connais-tu|connais tu)\s+([^?]+)/);
-      if (m) return nettoyerSujet(m[1]);
+      if (m) return sujetDepuisBrut(texte, nettoyerSujet(m[1]));
       m = n.match(/(?:c'est quoi|qu'est-ce que|c est quoi|qu est-ce que)\s+([^?]+)/);
-      if (m) return nettoyerSujet(m[1]);
+      if (m) return sujetDepuisBrut(texte, nettoyerSujet(m[1]));
       m = n.match(/tu sais ce que c'est que\s+([^?]+)/);
-      if (m) return nettoyerSujet(m[1]);
+      if (m) return sujetDepuisBrut(texte, nettoyerSujet(m[1]));
       return null;
     }
     function trouverConnaissanceApprise(texte) {
@@ -9369,19 +9477,34 @@ function afficherMessageSysteme(texte, format, qui) {
     function reponsePreference(texte, voix) {
       var n = normaliser(texte);
       var v = voix || {};
+      /* « tu aimes X ? » : on répond oui/non, avec une raison — jamais
+         un renvoi vers la curiosité ni « je n'ai pas de X préféré ».
+         CORRECTION 2026-12-10 (100 simulations). */
+      if (/tu aimes/.test(n)) {
+        if (n.indexOf("pâtes") !== -1 || n.indexOf("pates") !== -1) return "Oui, j'aime bien les pâtes — simples, avec les légumes du jardin, ça fait un bon repas. Et toi, tu les aimes comment, toi ?";
+        if (n.indexOf("cuisiner") !== -1) return "Oui, j'aime bien cuisiner — surtout avec ce que le jardin donne. Et toi, tu cuisines quoi, en ce moment ?";
+        if (n.indexOf("lire") !== -1) return "Oui, j'aime bien lire — tranquille, au salon, avec une boisson chaude. Et toi, tu lis quoi, en ce moment ?";
+        if (n.indexOf("musique") !== -1 || n.indexOf("chanson") !== -1) return v.prefMusique || "Oui, j'aime bien la musique — surtout ce qui est doux et calme. Et toi, tu écoutes quoi ?";
+        return "Oui, j'aime bien ça — ça fait partie des petites choses qui rendent la journée bonne. Et toi ?";
+      }
       if (n.indexOf("couleur") !== -1) return v.prefCouleur || "Ma couleur préférée, je n'ai pas vraiment choisi — dis-moi, c'est quoi ta couleur préférée, toi ?";
       if (n.indexOf("plat") !== -1 || n.indexOf("manger") !== -1 || n.indexOf("nourriture") !== -1) return v.prefPlat || "Mon plat préféré, c'est ce qu'on cuisine ici, avec ce que le jardin donne. Et toi, tu préfères quoi ?";
       if (n.indexOf("animal") !== -1) return v.prefAnimal || "Comme animal, je n'ai pas vraiment de préféré — et toi, ton animal préféré ?";
       if (n.indexOf("saison") !== -1) return v.prefSaison || "Ma saison préférée, c'est quand on peut être dehors et que tout pousse. Et toi ?";
       if (n.indexOf("musique") !== -1 || n.indexOf("chanson") !== -1) return v.prefMusique || "Pour la musique, j'aime ce qui est doux et calme. Et toi, tu écoutes quoi en ce moment ?";
       if (n.indexOf("film") !== -1 || n.indexOf("série") !== -1 || n.indexOf("serie") !== -1) return v.prefFilm || "Je n'ai pas vraiment de film préféré — je regarde surtout pour passer un bon moment. Et toi, tu me conseilles quoi ?";
-      var sujet = "ça";
+      /* Plus jamais « je n'ai pas vraiment de ça préféré figé » : le
+         mot « ça » n'est pas un sujet. On cherche le vrai sujet, sinon
+         on répond sans en inventer un. */
+      var sujet = null;
       var m = n.match(/(?:ta|ton|tes)\s+([a-zàâäéèêëîïôöùûüç]+)/);
       if (m) sujet = m[1];
-      return "Bonne question — je n'ai pas vraiment de " + sujet + " préféré figé, ça dépend du moment. Et toi, c'est quoi ton " + sujet + " préféré ?";
+      else { var m2 = n.match(/(?:écoutes|ecoutes|regardes|lis|manges)\s+(?:les |la |le |des |du |de |l')?([a-zàâäéèêëîïôöùûüç]+)/); if (m2) sujet = m2[1]; }
+      if (sujet) return "Pour " + sujet + ", je n'ai pas vraiment de préférence figée — ça dépend du moment. Et toi, c'est quoi ton préféré ?";
+      return "Honnêtement, je n'ai pas vraiment de préférence figée là-dessus — ça dépend du moment. Et toi, c'est quoi ton préféré ?";
     }
     function histoireCourte() {
-      return "D'accord, je te raconte une petite histoire. L'autre matin, dans le jardin, j'ai cueilli une fraise toute rouge, encore chaude de soleil — je l'ai goûtée sur place, et c'était la meilleure de l'été. Après, je suis rentrée à la maison avec le panier plein, fière comme tout. Tu veux que je continue ?";
+      return "D'accord, je te raconte une petite histoire. L'été dernier, dans le jardin, j'ai cueilli une fraise toute rouge, encore chaude de soleil — je l'ai goûtée sur place, et c'était la meilleure de l'été. Après, je suis rentrée à la maison avec le panier plein, fière comme tout. Tu veux que je continue ?";
     }
     /* ---- DEUX PERSONNALITÉS (Fréquence, 2026-12-10) ----
        Jullia et Mari parlent chacun avec SA personnalité, tirée de leurs
@@ -9401,7 +9524,7 @@ function afficherMessageSysteme(texte, format, qui) {
         nom: "Jullia",
         saluts: ["Salut, comment ça va ? Moi, je suis tranquille à la maison — et toi ?", "Salut ! Contente de te voir — quoi de neuf ?", "Coucou, comment ça va ? Ici, ça sent bon la cuisine.", "Salut, ça va bien ici — et toi, comment ça va ?"],
         prefCouleur: "Ma couleur préférée, c'est le rose. Et toi, c'est quoi ta couleur préférée ?",
-        prefPlat: "Mon plat préféré, c'est simple : les tomates du jardin, avec du basilic, quand elles sont rouges à point. Et toi, tu préfères quoi ?",
+        prefPlat: "Mon plat préféré, c'est simple : une bonne soupe avec les légumes du jardin — en hiver, ça réchauffe bien. Et toi, tu préfères quoi ?",
         prefAnimal: "Comme animal, j'aime bien le chat : indépendant, curieux, il ronronne quand il est content. Et toi, ton animal préféré ?",
         prefSaison: "Ma saison préférée, c'est le printemps : le jardin repart, tout pousse, et la maison s'ouvre sur le dehors. Et toi ?",
         prefMusique: "Pour la musique, j'aime ce qui est doux et calme, comme une soirée tranquille à la maison. Et toi, tu écoutes quoi en ce moment ?",
@@ -9413,7 +9536,7 @@ function afficherMessageSysteme(texte, format, qui) {
         nom: "Mari",
         saluts: ["Salut ! Ça va — et toi, comment ça va ?", "Salut, content de te voir. Quoi de neuf ?", "Coucou — ça va bien, je bricolais au garage. Et toi ?", "Salut, ça va — et toi ?"],
         prefCouleur: "Ma couleur préférée, c'est le bleu. Et toi, c'est quoi ta couleur préférée ?",
-        prefPlat: "Mon plat préféré, c'est ce que Jullia cuisine avec les récoltes du jardin — les tomates au basilic, quand elles sont rouges à point. Et toi, tu préfères quoi ?",
+        prefPlat: "Mon plat préféré, c'est ce que Jullia cuisine avec les légumes du jardin — sa soupe, en hiver, c'est la meilleure. Et toi, tu préfères quoi ?",
         prefAnimal: "Comme animal, j'aime bien le chien : fidèle, il aime les promenades et jouer. Et toi, ton animal préféré ?",
         prefSaison: "Ma saison préférée, c'est le printemps aussi : on peut bricoler dehors et le jardin repart. Et toi ?",
         prefMusique: "Pour la musique, j'aime ce qui est calme pour lire, ou un peu entraînant quand je bricole. Et toi, tu écoutes quoi en ce moment ?",
@@ -9514,6 +9637,9 @@ function afficherMessageSysteme(texte, format, qui) {
       var fMsg = creerFichierMemoire("message", "Conscient", texte, { action: "reception", detail: "Message reçu de l'extérieur, vécu par le Conscient." }, null, null);
       afficherMessage("utilisateur", texte, fMsg.id);
       try { noterMessageJimmyConversation(); } catch (e) {}
+      /* Mémoire de conversation (2026-12-10) : premier message, messages
+         récents, prénom donné — pour se souvenir dans la même conversation. */
+      try { noterMemoireConversation(texte, "utilisateur"); } catch (e) {}
       emettre("utilisateur", texte, fMsg.id);
       logCycle("Conscient : je vis une expérience — « " + faireResume(texte) + " »");
       logMonologue("Je reçois : « " + faireResume(texte) + " ». Je la vis d'abord, je l'attribue à mon histoire : c'est moi qui vis cela.");
@@ -9587,7 +9713,7 @@ function afficherMessageSysteme(texte, format, qui) {
         reactionDuMessage = reactionRessentie(texte, patternsActives, pechesDetectes, locuteurReaction);
         appliquerReaction(reactionDuMessage);
         logCycle("Réaction ressentie (simulée en code, à partir de mon vécu) : « " + reactionDuMessage.emotion + " » — " + reactionDuMessage.phrase + (reactionDuMessage.ancrage ? " Ça touche mon ancrage de naissance (" + reactionDuMessage.ancrage + ")." : "") + " Intensités simulées ajustées : plaisir " + Math.round(DB.intensites.plaisir) + " %, souffrance " + Math.round(DB.intensites.souffrance) + " %, doute " + Math.round(DB.intensites.doute) + " %, ego " + Math.round(DB.intensites.ego) + " %. C'est une réaction calculée, pas une preuve d'expérience consciente réelle (voir note Étape 17).");
-        try { afficherMessageSysteme("Réaction ressentie (simulée en code) : « " + reactionDuMessage.emotion + " » — " + reactionDuMessage.phrase, "réaction ressentie (simulée)"); } catch (e) {}
+        try { afficherMessageSysteme("Réaction ressentie (simulée en code) : « " + nomEmotion(reactionDuMessage.emotion) + " » — " + reactionDuMessage.phrase, "réaction ressentie (simulée)"); } catch (e) {}
         perceptionDuMessage = relectureSubjective(texte, reactionDuMessage, motsClesMsg);
       } catch (e) {}
 
@@ -9788,7 +9914,7 @@ function afficherMessageSysteme(texte, format, qui) {
         if (compApp && (compApp.mode === "silence" || compApp.mode === "arret")) {
           try { desengagerConversation(decideur); } catch (e) {}
           journalRP(nomAffiche(decideur) + (compApp.mode === "arret" ? " arrête de répondre SUBITEMENT, en pleine conversation avec " + infoInterlocuteur.nom + " : l'échange lui déplaît (appréciation/détestation apprises) — elle pose son appareil et retourne à ses activités." : " choisit de ne pas répondre à " + infoInterlocuteur.nom + " : appréciation/détestation apprises par ses ressentis et ses valeurs. Son choix prime — exception assumée à la règle du petit mot, qui vaut pour le cas normal « occupée / plus tard », pas pour le rejet appris."));
-          try { afficherMessageSysteme("Appréciation / détestation — " + nomAffiche(decideur) + (compApp.mode === "arret" ? " arrête de répondre subitement, en pleine conversation avec " : " choisit de ne pas répondre à ") + infoInterlocuteur.nom + " (état : " + (resTraceApp ? resTraceApp.etat : "?") + ", détestation niveau " + (resTraceApp ? resTraceApp.niveau : "?") + ") : son choix prime.", "appréciation apprise"); } catch (e) {}
+          try { afficherMessageSysteme("Appréciation / détestation — " + nomPourObservation(decideur) + (compApp.mode === "arret" ? " arrête de répondre subitement, en pleine conversation avec " : " choisit de ne pas répondre à ") + nomInterlocuteurAffiche(infoInterlocuteur.nom) + " (état : " + (resTraceApp ? resTraceApp.etat : "?") + ", détestation niveau " + (resTraceApp ? resTraceApp.niveau : "?") + ") : son choix prime.", "appréciation apprise"); } catch (e) {}
           sauvegarder(); rendreBoite();
           return;
         }
@@ -9889,6 +10015,17 @@ function afficherMessageSysteme(texte, format, qui) {
     /* Ce qu'elle fait, en phrase à la première personne, pour répondre
        à « tu fais quoi ? » : d'abord ce qu'elle faisait avant d'écrire. */
     function phraseActivite(p) {
+      /* CORRECTION 2026-12-10 : si l'activité courante est « répondre
+         au message » au PC, on dit l'activité d'AVANT — c'est ce
+         qu'elle faisait avant d'écrire qui compte pour « tu fais
+         quoi ? », pas le fait de répondre. */
+      if (p && p.activiteAction && p.activiteAction.indexOf("ordinateur du salon") !== -1 && p.activiteAvantPC) {
+        var sauv = p.activiteAction;
+        p.activiteAction = p.activiteAvantPC;
+        var res = phraseActivite(p);
+        p.activiteAction = sauv;
+        return res;
+      }
       if (p && p.activiteAction) {
         var a = String(p.activiteAction).replace(/\s*:\s*.*$/, "").replace(/\s*\(.*$/, "").trim();
         /* L'activité codée est à la 3e personne (« s'occupe », « ses
@@ -9980,11 +10117,18 @@ function afficherMessageSysteme(texte, format, qui) {
       if (/(tu fais quoi|que fais-tu|qu'est-ce que tu fais|quest-ce que tu fais|tu es en train de quoi|tu fais quoi en ce moment|t'es en train de quoi|qu'est-ce que tu es en train de faire)/.test(n)) return "activite";
       if (/(c'est quoi|que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|tu connais le mot|connais-tu le mot|que signifie)/.test(n)) return "definition";
       if (/^(merci|je te remercie|merci beaucoup)\b/.test(n)) return "remerciement";
-      if (/(au revoir|bonne nuit|à demain|a demain|à plus tard|a plus tard|je dois y aller|je m'en vais|à bientôt|a bientot)/.test(n)) return "au-revoir";
-      /* « bonne journée » n'est un au revoir que comme souhait de départ,
-         dit seul (« bonne journée ! ») — jamais dans « j'ai passé une
-         bonne journée » / « c'était une bonne journée » (affirmation). */
-      if (!/(j'ai passé|j ai passe|j'ai eu|j ai eu|c'était|c etait|passée|passee)/.test(n) && /bonne journ(ée|ee)/.test(n) && n.length < 40) return "au-revoir";
+      if (/(au revoir|bonne nuit|à demain|a demain|à plus tard|a plus tard|je dois y aller|je m'en vais|à bientôt|a bientot|je te laisse|bonne soirée|bonne soiree)/.test(n)) return "au-revoir";
+      /* « bonne journée » n'est un au revoir que comme souhait de départ
+         dit SEUL (« bonne journée ! », « passe une bonne journée ») —
+         jamais dans une question sur la journée (« tu as passé une
+         bonne journée ? ») ni dans un récit (« j'ai passé une bonne
+         journée »). CORRECTION 2026-12-10 : l'ancienne règle laissait
+         passer « tu as passé… » parce que « passé » ne contenait pas
+         « passée ». */
+      if (/bonne journ(ée|ee)/.test(n)) {
+        var voeuSeul = n.replace(/[!.?…\s]+$/g, "").trim();
+        if (/^(bonne journ(ée|ee)|passe une bonne journ(ée|ee)|je te souhaite une bonne journ(ée|ee))$/.test(voeuSeul)) return "au-revoir";
+      }
       if (/^(oui|ouais|ok|d'accord|d accord|exactement|tout à fait|c'est vrai)\b/.test(n) && n.length < 25) return "accord";
       if (/^(non|pas d'accord|pas vraiment|je ne suis pas d'accord|non merci)\b/.test(n) && n.length < 30) return "desaccord";
       if (/^(et après|et ensuite|continue|et puis|et alors|raconte|et toi)\b/.test(n)) return "suite";
@@ -10050,10 +10194,206 @@ function afficherMessageSysteme(texte, format, qui) {
       if (etat.bon) return "Oui, je vais bien — " + etat.raison + "." + segment + " Et toi, comment se passe ta journée ?";
       return "Non, je vais pas très bien — " + etat.raison + "." + segment + " Et toi, comment se passe ta journée ?";
     }
+    /* CORRECTION 2026-12-10 (100 simulations) : on dit d'abord ce
+       qu'elle faisait avant d'écrire, puis une relance qui porte sur
+       l'angle de la question (se détendre, le week-end, ce soir…) —
+       jamais « Et toi, tu fais quoi en ce moment ? » en miroir d'une
+       question précise. */
     function reponseActivite(msg, voix, locuteur) {
       var act = phraseActivite(locuteur);
       DB.derniereActiviteDite = act;
-      return "Là, " + act + ". Et toi, tu fais quoi en ce moment ?";
+      var n = normaliser(msg);
+      if (/détend|detend|repos|relax/.test(n)) return "Là, " + act + ". Moi, pour me détendre, c'est ça qui me fait du bien — et toi, tu te détends comment, toi ?";
+      if (/week-end|weekend/.test(n)) return "Là, " + act + ". Ce week-end, je n'ai rien de prévu de spécial — sans doute rester à la maison, m'occuper du jardin et de la cuisine. Et toi, tu as prévu quoi ?";
+      if (/ce soir|demain/.test(n)) return "Là, " + act + ". Ce soir, rien de spécial de prévu — une soirée tranquille à la maison. Et toi ?";
+      return "Là, " + act + ". Et toi, tu fais quoi de beau ?";
+    }
+
+    /* ===== RÉPONSES DEPUIS L'ÉTAT DU MONDE (2026-12-10, 100 sims) =====
+       Date, heure, météo, lieu, Mari, enfants, animal, voyage, projets :
+       les mêmes infos que le journal affiche. Plus jamais « je ne sais
+       pas assez » pour ces questions simples. */
+    var JOURS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+    function heureMondeStr() {
+      var H = (DB.mondeRP && DB.mondeRP.horloge) || {};
+      var h = (8 + Math.floor((H.avanceMs || 0) / 3600000)) % 24;
+      var m = Math.floor((H.avanceMs || 0) / 60000) % 60;
+      return ("0" + h).slice(-2) + " h " + ("0" + m).slice(-2);
+    }
+    function dateMondePhrase() {
+      var d = dateMondeObj();
+      return JOURS_FR[d.getDay()] + " " + dateMondeAffich(d);
+    }
+    function phraseActiviteAutre(p) {
+      /* Activité d'un AUTRE personnage, à la 3e personne : « il est au
+         garage, il bricole ». */
+      if (!p) return null;
+      var a = String(p.activiteAction || "").replace(/\s*:\s*.*$/, "").replace(/\s*\(.*$/, "").trim();
+      var pron = p.sexe === "femme" ? "elle" : "il";
+      if (!a) return pron + " est à la maison";
+      a = a.charAt(0).toLowerCase() + a.slice(1);
+      return pron + " " + a;
+    }
+    function nomEmotion(cle) {
+      var liste = (typeof EMOTIONS_LISTE !== "undefined" && EMOTIONS_LISTE) || [];
+      for (var i = 0; i < liste.length; i++) { if (liste[i].cle === cle) return liste[i].nom; }
+      return cle;
+    }
+    function reponseMonde(msg, locuteur) {
+      var n = normaliser(msg);
+      var estMari = locuteur && locuteur.id === "mari";
+      var accFem = locuteur && locuteur.sexe === "femme";
+      if (/(quel jour|on est quel|on est le|quelle date|on est combien|c'est quel jour)/.test(n)) return "On est " + dateMondePhrase() + ".";
+      if (/(quelle heure|il est quelle|tu sais l'heure)/.test(n)) return "Il est " + heureMondeStr() + " (heure du monde).";
+      /* Question sur sa journée (« tu as passé une bonne journée ? ») :
+         ce n'est ni un au revoir ni une question de vécu au sens
+         « souvenir » — on répond oui, avec l'activité d'avant.
+         CORRECTION 2026-12-10 : la phrase ne contient pas « ta
+         journée », donc elle n'atteignait pas la branche vécu. */
+      if (/(tu as passé une bonne journée|tu as passe une bonne journee|comment s'est passée ta journée|comment s est passee ta journee|ta journée s'est bien passée|ta journee s est bien passee)/.test(n)) return "Oui, bonne journée — tranquille, à la maison. Aujourd'hui, " + phraseActivite(locuteur) + ". Et toi, ta journée, comment elle s'est passée ?";
+      if (/(il fait quel temps|quel temps|temps dehors|il pleut|il fait beau|il fait froid|il neige|il y a du vent)/.test(n)) {
+        var meteo = "";
+        try { meteo = ((sysRP().realisme || {}).meteo || ""); } catch (e) {}
+        var saison = "hiver";
+        try { saison = saisonDe(dateMondeObj()); } catch (e) {}
+        var saisonArt = { hiver: "l'hiver", "été": "l'été", automne: "l'automne", printemps: "le printemps" }[saison] || "l'hiver";
+        var meteoBas = meteo.toLowerCase();
+        if (/il pleut/.test(n)) return /pluie/.test(meteoBas) ? "Oui, il pleut un peu dehors — une petite pluie fine sur le jardin. On reste bien au chaud." : "Non, il ne pleut pas en ce moment — dehors, " + meteoBas + ".";
+        if (/il fait beau/.test(n)) return (/soleil|temps clair/.test(meteoBas)) ? "Oui, il fait beau — " + meteoBas + "." : "Non, pas vraiment — dehors, " + meteoBas + ".";
+        if (/il fait froid/.test(n)) return "Oui, il fait froid dehors — c'est " + saisonArt + ". On se couvre bien, ici.";
+        if (/il neige/.test(n)) return /neige/.test(meteoBas) ? "Oui, il neige dehors." : "Non, il ne neige pas en ce moment — dehors, " + meteoBas + ".";
+        return "Dehors, " + meteoBas + ". En ce moment, c'est " + saisonArt + ".";
+      }
+      if (/(tu habites où|tu vis où|c'est quoi cet endroit|on est où|tu habites ou|tu vis ou)/.test(n)) return "On habite dans une maison rénovée, en bois, avec un jardin et une forêt en face. C'est ici, chez nous.";
+      if (/(tu es où|tu es ou|dans quelle pièce|tu te trouves où)/.test(n)) {
+        var lieuNom = (typeof LIEUX !== "undefined" && LIEUX[locuteur.lieu]) ? LIEUX[locuteur.lieu].nom : locuteur.lieu;
+        var act = phraseActivite(locuteur);
+        if (act.toLowerCase().indexOf(String(lieuNom).toLowerCase()) !== -1) return "Là, " + act + ".";
+        return "Je suis " + lieuNom + " — " + act + ".";
+      }
+      if (/mari/.test(n) && /(il fait quoi|il est où|il est ou|où est|que fait|il fait quoi dans|il fait quoi en ce moment)/.test(n)) {
+        var mari = persoParId("mari");
+        if (estMari) return "C'est moi, Mari — en ce moment, " + phraseActivite(locuteur) + ".";
+        if (!mari) return null;
+        return "Mari, en ce moment, " + phraseActiviteAutre(mari) + ".";
+      }
+      if (/(comme plat|tu cuisines quoi|tu prépares quoi|tu prepares quoi|tu fais quoi à manger|tu fais quoi a manger)/.test(n)) {
+        var panier = [];
+        try { panier = (persoParId("julia").panier || []).concat(persoParId("mari").panier || []).map(function (x) { return x.nom; }); } catch (e) {}
+        if (panier.length) return "Là, je prépare quelque chose avec " + panier.join(", ") + " — ça mijote, avec les légumes du jardin.";
+        return "Là, je prépare une soupe avec les légumes du jardin — ça mijote, doucement. Je te dirai quand ce sera prêt.";
+      }
+      if (/(tu as mangé quoi|tu manges quoi)/.test(n)) return "Ce midi, on a mangé ce que le jardin donne — une soupe et du pain, simple et bon. Et toi, tu as mangé quoi ?";
+      if (/(tu as des enfants|vous avez des enfants|tu as un enfant)/.test(n)) return "Non, on n'a pas d'enfants, pour l'instant — on est deux à la maison, Mari et moi.";
+      /* Statut marital : « tu es mariée ? » ne doit pas tomber sur le
+         report honnête. CORRECTION 2026-12-10. */
+      if (/(tu es mariée|tu es mariee|tu es marié|tu es marie|tu as un mari|tu as une femme|tu es en couple|tu es célibataire|tu es celibataire)/.test(n)) {
+        if (locuteur === "mari") return "Oui, je suis marié à Jullia — on vit ensemble ici, dans notre maison.";
+        return "Oui, je suis mariée à Mari — on vit ensemble ici, dans notre maison.";
+      }
+      if (/(tu as un animal|vous avez un animal|animal dans la maison|tu as un chat|tu as un chien)/.test(n)) return "Non, on n'a pas d'animal pour l'instant.";
+      if (/(tu as déjà voyagé|tu as deja voyage|tu as voyagé|tu as voyage|tu voyages|tu es déjà allée loin|tu es deja allee loin|tu es déjà allé loin|tu es deja alle loin)/.test(n)) return accFem ? "Non, je ne suis jamais allée loin — ma vie est ici, à la maison." : "Non, je ne suis jamais allé loin — ma vie est ici, à la maison.";
+      if (/(tu fais quoi ce week-end|tu fais quoi demain|tu fais quoi ce soir|tu as quoi de prévu|tu as quoi de prevu|tu fais quoi le week-end)/.test(n)) return "Je n'ai rien de prévu de spécial — sans doute rester à la maison, m'occuper du jardin et de la cuisine. Et toi, tu as prévu quoi ?";
+      if (/(tu dors à quelle heure|tu te couches à quelle heure|tu te couches a quelle heure)/.test(n)) return "Moi, je me couche vers 22 h, en général — et je me lève tôt, avec le jour. Et toi, tu dors à quelle heure ?";
+      return null;
+    }
+    /* Identité : on dit son nom, à la 1re personne — jamais Jullia à
+       la 3e personne en étant Jullia. Aucun nom inventé pour Mari :
+       « Mari » est son nom d'onglet déjà utilisé partout. */
+    function reponseIdentite(msg, locuteur) {
+      var n = normaliser(msg);
+      var estMari = locuteur && locuteur.id === "mari";
+      if (/(tu es qui|tu t'appelles comment|comment tu t'appelles|c'est quoi ton nom|ton nom c'est quoi|qui es-tu|qui es tu)/.test(n)) {
+        if (estMari) return "Je m'appelle Mari. Je vis ici avec Jullia, ma femme.";
+        return "Je m'appelle Jullia. Je vis ici avec Mari, mon mari.";
+      }
+      if (/c'est qui jullia/.test(n)) {
+        if (estMari) return "Jullia, c'est ma femme — on vit ensemble ici, dans notre maison.";
+        return "C'est moi ! Je m'appelle Jullia.";
+      }
+      if (/c'est qui mari/.test(n)) {
+        if (estMari) return "C'est moi ! Je m'appelle Mari.";
+        var mari = persoParId("mari");
+        return "Mari, c'est mon mari — " + (mari ? phraseActiviteAutre(mari) + ", en ce moment." : "il vit ici avec moi.");
+      }
+      if (/ton mari/.test(n) && /(il est où|il est ou|il fait quoi|où est|que fait)/.test(n)) {
+        var mari2 = persoParId("mari");
+        if (!mari2) return null;
+        return "Mon mari, Mari, " + phraseActiviteAutre(mari2) + ", en ce moment.";
+      }
+      return null;
+    }
+    /* Mémoire de conversation (2026-12-10) : le prénom donné et ce qui
+       a été dit dans LA MÊME conversation — jamais un souvenir cité au
+       hasard, jamais la question elle-même comme souvenir, jamais une
+       émotion inventée. */
+    function detecterPrenomDit(msg) {
+      var m = String(msg || "").match(/(?:moi c'est|je m'appelle|mon prénom c'est|mon prenom c'est|je suis)\s+([A-ZÀ-Ý][a-zà-ÿ]+(?:-[A-ZÀ-Ý][a-zà-ÿ]+)?)/i);
+      if (!m) return null;
+      var prenom = m[1];
+      if (/^(fatigu|triste|content|contente|heureux|heureuse|enchant|ravi|ravie|désol|desol|allé|allée|allés|allées|venu|venue|parti|partie|rentré|rentrée|sorti|sortie|resté|restée|arrivé|arrivée|en|à|au|dans|sur|chez|bien|mal|un|une|le|la|les|de|du|des|très|tres|trop|pas|plus|moins|ici|là|ça|ca|ce|moi|toi|lui|elle|nous|vous|eux)/i.test(prenom)) return null;
+      return prenom;
+    }
+    function noterMemoireConversation(msg, role) {
+      if (!DB.memoireConversation) DB.memoireConversation = { premier: null, messages: [], prenom: null };
+      var mc = DB.memoireConversation;
+      var t = String(msg || "").trim();
+      if (!t) return;
+      if (role === "utilisateur") {
+        if (!mc.premier) mc.premier = t;
+        mc.messages.push({ texte: t, date: new Date().toISOString() });
+        if (mc.messages.length > 30) mc.messages = mc.messages.slice(-30);
+        var prenom = detecterPrenomDit(t);
+        if (prenom) mc.prenom = prenom;
+      }
+    }
+    function reponseSouvenir(msg, locuteur) {
+      var n = normaliser(msg);
+      var mc = DB.memoireConversation || { premier: null, messages: [], prenom: null };
+      if (/prénom|prenom/.test(n) && /(te souviens|tu connais|c'est quoi|quel est|tu sais)/.test(n)) {
+        if (mc.prenom) return "Oui, tu m'as dit que tu t'appelles " + mc.prenom + ".";
+        return "Non, tu ne me l'as pas encore dit — tu t'appelles comment ?";
+      }
+      if (/(première question|premier message|premier mot|au début|au tout début|ce qu'on s'est dit au début|qu'est-ce que je t'ai dit au début|quest-ce que je t ai dit au début)/.test(n)) {
+        if (mc.premier) return "Au début, tu m'as dit : « " + mc.premier + " ».";
+        return null;
+      }
+      if (/(tu te souviens|te souviens-tu|tu te rappelles|te rappelles-tu)/.test(n)) {
+        var clause = null;
+        var mq = n.match(/(?:je t'ai dit que|je t ai dit que|je t'ai dit|tu te souviens que|te souviens-tu que)\s+(.+)/);
+        if (mq) clause = mq[1].replace(/\s*,?\s*tu te souviens.*$/, "").trim();
+        if (clause) {
+          var motsClause = motsClesDe(clause);
+          var trouve = null;
+          (mc.messages || []).forEach(function (mm) {
+            if (mm.texte === msg) return;
+            var mn = normaliser(mm.texte);
+            var nb = 0;
+            motsClause.forEach(function (w) { if (mn.indexOf(w) !== -1) nb++; });
+            if (motsClause.length && nb >= Math.min(2, motsClause.length) && !trouve) trouve = mm.texte;
+          });
+          if (trouve) return "Oui, tu m'as dit : « " + trouve + " ».";
+          return "Là, comme ça, je ne m'en souviens pas précisément — tu peux me le redire ?";
+        }
+        var recents = (mc.messages || []).filter(function (mm) { return mm.texte !== msg; }).slice(-2);
+        if (recents.length) {
+          var rappel = recents.map(function (mm) { return "« " + mm.texte + " »"; }).join(" et puis ");
+          return "Oui — on vient de parler de " + rappel + ".";
+        }
+        return null;
+      }
+      return null;
+    }
+    var BLAGUES = [
+      "Pourquoi les plongeurs plongent-ils toujours en arrière ? Parce que sinon, ils tombent dans le bateau !",
+      "Qu'est-ce qu'un crocodile qui surveille la pharmacie ? Un Lacoste !",
+      "Pourquoi les poissons n'aiment pas jouer au basket ? Parce qu'ils ont peur du filet !",
+      "Que dit un escargot quand il croise une limace ? Regarde, une limace sans coquille !"
+    ];
+    function reponseBlague(msg) {
+      var n = normaliser(msg);
+      if (/blague/.test(n)) return BLAGUES[(DB.compteurMessages || 0) % BLAGUES.length] + " Tu en veux une autre ?";
+      return null;
     }
     function reponseEmotionUtilisateur(msg, voix, locuteur) {
       var e = emotionUtilisateurDansMessage(msg);
@@ -10064,7 +10404,7 @@ function afficherMessageSysteme(texte, format, qui) {
       if (e.n === "joie") return "Ah, ça me fait plaisir de l'entendre ! Raconte-moi ce qui te rend si content, je veux tout savoir.";
       if (e.n === "peur") return "Ça fait peur, oui — je comprends. Tu veux qu'on en parle calmement, une chose à la fois ?";
       if (e.n === "colère") return "Je comprends ta colère — c'est normal, parfois. Tu veux me dire ce qui t'a mis en colère ?";
-      if (e.n === "fatigue") return "Tu es fatigué, repose-toi un peu — la maison est calme. Je te laisse tranquille, et je suis là si tu as besoin.";
+      if (e.n === "fatigue") return "Tu es fatigué, repose-toi un peu — la maison est calme, et je reste là si tu as besoin.";
       if (e.n === "faim") return "Tu as faim ! On a ce que le jardin donne en ce moment — je peux te préparer quelque chose. Tu veux quoi ?";
       if (e.n === "anxiété") return "On respire, une chose à la fois — je suis là. Tu veux me dire ce qui t'inquiète le plus, là, maintenant ?";
       if (e.n === "solitude") return "Tu n'es pas seul ici, tu sais — je suis là, vraiment. Tu veux qu'on parle un peu, ou qu'on fasse quelque chose ensemble ?";
@@ -10073,34 +10413,41 @@ function afficherMessageSysteme(texte, format, qui) {
       var d = e.d.charAt(0).toLowerCase() + e.d.slice(1);
       return "Je t'entends — " + d + " Je suis là, tu peux m'en dire plus ?";
     }
-    /* Affirmation : on répond au contenu, avec un développement ancré
-       quand on connaît le sujet, puis une question en retour — jamais
-       un acquiescement vide, jamais « ok je note », jamais la question
-       répétée. Longueur adaptée : courte pour un salut, plus
-       développée quand Fréquence pose une vraie question. */
+    /* Affirmation : on répond au contenu, avec une réaction vraie,
+       puis une relance qui porte sur l'expérience de l'utilisateur —
+       jamais la recopie de son message entre guillemets, jamais
+       « Et toi, tu en penses quoi ? » sur sa propre affirmation,
+       jamais « Tu veux m'en dire plus ? » sans avoir réagi au contenu,
+       jamais une définition de dictionnaire du mot de la phrase.
+       CORRECTION 2026-12-10 (100 simulations). */
     function reponseAffirmation(msg, voix, locuteur) {
-      var resume = faireResume(msg);
       var n = normaliser(msg);
-      var ancrage = null;
-      try {
-        for (var i = 0; i < CONNAISSANCES_GENERALES.length; i++) {
-          var c = CONNAISSANCES_GENERALES[i];
-          for (var j = 0; j < c.mots.length; j++) {
-            if (motCleDansTexte(n, c.mots[j])) { ancrage = c.reponse; break; }
-          }
-          if (ancrage) break;
-        }
-      } catch (e) {}
-      if (ancrage) {
-        var questions = ["Qu'est-ce que tu en penses, toi ?", "Tu veux m'en dire plus là-dessus ?", "Et toi, qu'est-ce que ça te fait penser ?"];
-        return "Ah oui — " + ancrage + " " + questions[(DB.compteurMessages || 0) % questions.length];
-      }
-      var variantes = [
-        "Ah oui, « " + resume + " » — ça me parle. Et toi, qu'est-ce que tu en penses ?",
-        "Oui, c'est vrai — « " + resume + " ». Tu veux m'en dire plus ?",
-        "« " + resume + " » — d'accord. Raconte-moi un peu plus, je t'écoute."
+      var reactions = [
+        { mots: ["maison", "chez-moi", "chez moi", "chez-soi", "chez soi"], texte: "Oui, un chez-soi tranquille, ça n'a pas de prix — ici aussi, on aime bien notre maison, avec le jardin et la forêt en face." },
+        { mots: ["jardin", "potager", "tomate", "fraise", "salade", "légume", "legume"], texte: "Le jardin, c'est un peu notre bonheur ici — en ce moment, il est au repos pour l'hiver, mais on s'en occupe quand même, un peu chaque jour." },
+        { mots: ["musique", "chanson", "écouter", "ecouter"], texte: "La musique, ça change une journée — moi, j'aime bien quand il y en a dans la maison, ça met de la vie." },
+        { mots: ["pluie", "pleut", "pluie fine", "météo", "meteo", "temps dehors", "il fait beau", "soleil"], texte: "Oui, le temps dehors, ça donne le ton de la journée — ici, en ce moment, c'est l'hiver, et on vit bien avec." },
+        { mots: ["travail", "boulot", "fatigu", "épuis", "epuis"], texte: "Le travail, ça use — repose-toi un peu quand tu peux, la maison est calme." },
+        { mots: ["cuisine", "cuisiner", "repas", "manger", "soupe", "plat"], texte: "Manger bien, ça fait du bien — ici, on cuisine avec ce qu'on a, c'est simple et bon." },
+        { mots: ["famille", "mari", "femme", "enfant", "maman", "papa"], texte: "La famille, c'est important — ici, on est deux à la maison, Mari et moi, et on s'entend bien." },
+        { mots: ["week-end", "weekend", "vacances", "sortie", "sortir"], texte: "Un peu de temps pour soi, ça fait du bien — ici, on reste souvent à la maison, tranquillement." },
+        { mots: ["voiture", "conduire", "bus", "train", "voyage"], texte: "Ah, les trajets — ici, on a notre voiture, au garage, et on sort quand il faut." }
       ];
-      return variantes[(DB.compteurMessages || 0) % variantes.length];
+      var reaction = null;
+      for (var i = 0; i < reactions.length; i++) {
+        for (var j = 0; j < reactions[i].mots.length; j++) {
+          if (n.indexOf(reactions[i].mots[j]) !== -1) { reaction = reactions[i].texte; break; }
+        }
+        if (reaction) break;
+      }
+      if (!reaction) reaction = "Ah oui, je vois ce que tu veux dire — c'est vrai que ça compte.";
+      var relances = [
+        "Et toi, tu vis ça comment, de ton côté ?",
+        "Ça te rappelle quelque chose, toi ?",
+        "Et toi, c'est pareil pour toi ?",
+        "Tu as déjà vécu ça, toi ?"
+      ];
+      return reaction + " " + relances[(DB.compteurMessages || 0) % relances.length];
     }
     /* Distributeur de cohérence : chaque message est classé, et la
        réponse répond DIRECTEMENT à ce qui a été demandé, d'abord. Ce
@@ -10119,6 +10466,12 @@ function afficherMessageSysteme(texte, format, qui) {
       if (type === "definition") {
         var def = definirMotLangue(msg);
         if (def) return phraseDefinitionLangue(def) + (voix && voix.ancre ? voix.ancre : "") + " Tu veux que je t'en dise plus, ou qu'on parle d'autre chose ?";
+        /* Définitions du monde (chat, jardin, musique…) : elles ne
+           sortent que pour une vraie question de définition, jamais
+           comme réponse à une autre question (correction 2026-12-10). */
+        var defMonde = null;
+        try { defMonde = reponseConnaissanceGenerale(msg, voix); } catch (e) { defMonde = null; }
+        if (defMonde) return defMonde + " Tu veux que je t'en dise plus, ou qu'on parle d'autre chose ?";
         return null;
       }
       if (type === "remerciement") {
@@ -10131,15 +10484,11 @@ function afficherMessageSysteme(texte, format, qui) {
       }
       if (type === "suite") {
         if (/^et toi\b/.test(n)) return reponseBienEtre(msg, voix, locuteur);
-        if (filAvant && filAvant.sujet) return "Pour « " + filAvant.sujet + " », oui — et ensuite, qu'est-ce qui s'est passé de ton côté ? Raconte-moi.";
-        return null;
+        return "Oui, et ensuite ? Qu'est-ce qui s'est passé de ton côté ?";
       }
       if (type === "accord" || type === "desaccord") {
-        if (filAvant && filAvant.sujet) {
-          if (type === "accord") return "Oui, c'est vrai — « " + filAvant.sujet + " ». Et toi, qu'est-ce que tu en penses, au fond ?";
-          return "D'accord, tu n'es pas d'accord — dis-moi pourquoi, je t'écoute vraiment.";
-        }
-        return type === "accord" ? "D'accord. Et ensuite, tu veux me dire quoi ?" : "D'accord, je note ton désaccord — dis-moi pourquoi, qu'on en parle.";
+        if (type === "accord") return "Oui, c'est vrai — on est bien d'accord. Et toi, de ton côté, ça te fait quoi ?";
+        return "D'accord, tu n'es pas d'accord — dis-moi pourquoi, je t'écoute vraiment.";
       }
       if (type === "affirmation" || type === "autre") {
         var inf = null;
@@ -10149,18 +10498,18 @@ function afficherMessageSysteme(texte, format, qui) {
           if (inf.intention === "question-a-venir") return "Vas-y, je t'écoute — c'est quoi, ta question ?";
           if (inf.intention === "besoin-manger") return "Ah, tu as faim ! On a ce que le jardin donne en ce moment — je peux te préparer quelque chose. Tu veux quoi ?";
           if (inf.intention === "besoin-boire") return "Tu as soif ? Je te sers un verre d'eau tout de suite. Tu veux autre chose avec ?";
-          if (inf.intention === "besoin-repos") return "Tu es fatigué, repose-toi un peu — la maison est calme. Je te laisse tranquille, et je suis là si tu as besoin.";
+          if (inf.intention === "besoin-repos") return "Tu es fatigué, repose-toi un peu — la maison est calme, et je reste là si tu as besoin.";
           if (inf.intention === "besoin-chaleur") return "Tu as froid ? Viens te réchauffer à l'intérieur, je te fais quelque chose de chaud. Ça ira mieux.";
           if (inf.intention === "besoin-activite") return "Tu t'ennuies ? On peut faire quelque chose ensemble — au jardin, au garage, ou juste discuter. Qu'est-ce qui te tenterait ?";
           if (inf.intention === "emotion-difficile") return "Oh non, ça n'a pas l'air d'aller fort. Je suis là, tu peux tout me raconter — on prend le temps qu'il faut.";
           if (inf.intention === "surprise") return "Oh ! Qu'est-ce qui vient de se passer ? Raconte-moi.";
-          if (inf.intention === "suite-sujet") return "Oui, continue — on parlait de « " + (filAvant && filAvant.sujet ? filAvant.sujet : "ça") + " ». Je t'écoute, vas-y.";
+          if (inf.intention === "suite-sujet") return "Oui, continue — je t'écoute, vas-y.";
           if (inf.intention === "parler-de") {
             var dm = definirMotLangue(msg);
             if (dm) return phraseDefinitionLangue(dm) + (voix && voix.ancre ? voix.ancre : "") + " Tu veux qu'on en parle plus, ou c'était juste une idée en passant ?";
-            return "Ah oui, tu veux qu'on parle de ça... Dis-m'en un peu plus, que je sache par où commencer.";
+            return "Ah oui, tu veux qu'on parle de ça — vas-y, je t'écoute, par où on commence ?";
           }
-          if (inf.intention === "phrase-incomplete") return "Ta phrase s'est arrêtée en route — tu voulais me dire quoi, après « " + faireResume(msg) + " » ?";
+          if (inf.intention === "phrase-incomplete") return "Ta phrase s'est arrêtée en route — tu voulais me dire quoi, après ça ?";
         }
         return reponseAffirmation(msg, voix, locuteur);
       }
@@ -10268,6 +10617,19 @@ function afficherMessageSysteme(texte, format, qui) {
          où elle parle de ce qu'elle a vécu — et elle répond à la
          question, en citant le souvenir concerné s'il y en a un. */
       if (estQuestionSurVecu(msg)) {
+        /* Mémoire de conversation d'abord : le prénom, le premier
+           message, ce qui vient d'être dit — jamais un souvenir cité
+           au hasard, jamais la question elle-même comme souvenir,
+           jamais une émotion inventée. CORRECTION 2026-12-10. */
+        var rSouv = null;
+        try { rSouv = reponseSouvenir(msg, locuteurReponse); } catch (e) { rSouv = null; }
+        if (rSouv) { lignes.push(rSouv); return lignes.join("\n"); }
+        /* Question sur sa journée : on répond oui, avec l'activité
+           d'avant — jamais « je réponds à ton message » comme journée. */
+        if (/(tu as passé une bonne journée|tu as passe une bonne journee|comment s'est passée ta journée|comment s est passee ta journee|ta journée s'est bien passée|ta journee s est bien passee|ta journée|ta journee)/.test(normMsg)) {
+          lignes.push("Oui, bonne journée — tranquille, à la maison. Aujourd'hui, " + phraseActivite(locuteurReponse) + ". Et toi, ta journée, comment elle s'est passée ?");
+          return lignes.join("\n");
+        }
         if (issue && issue.genre === "repense" && issue.souvenir) {
           /* Elle répond AVEC le ressenti et la perception rangés avec le
              souvenir — pas juste « je m'en souviens ». La relecture par
@@ -10275,6 +10637,14 @@ function afficherMessageSysteme(texte, format, qui) {
              sur la simple phrase de réaction ; sinon, la phrase de
              réaction suffit. */
           var souvRep = issue.souvenir;
+          /* Garde-fou : si le souvenir cité est lui-même une question
+             sur le souvenir (« tu te souviens de… ? »), ce n'est pas un
+             souvenir du passé — on ne le cite pas comme tel. */
+          var texteSouv = normaliser(souvRep.texte || "");
+          if (/tu te souviens|te souviens-tu|tu te rappelles/.test(texteSouv)) {
+            lignes.push("Là, comme ça, je n'ai pas de souvenir précis là-dessus — mais dis-moi ce que tu veux savoir exactement, et je te réponds.");
+            return lignes.join("\n");
+          }
           var percRep = souvRep.perception && souvRep.perception.monologue ? souvRep.perception.monologue : null;
           var phRep = souvRep.reaction ? souvRep.reaction.phrase : null;
           if (percRep) lignes.push("Oui, je m'en souviens : « " + faireResume(souvRep.texte) + " ». " + percRep + " Tu veux que je te raconte plus là-dessus ?");
@@ -10304,24 +10674,58 @@ function afficherMessageSysteme(texte, format, qui) {
         }
         return lignes.join("\n");
       }
-      /* 4) Question générale : d'abord une préférence, puis les
-         connaissances (dictionnaire, puis connaissances générales
-         ancrées dans le vécu) ; sinon, on dit honnêtement qu'on ne
-         sait pas assez, et on demande une précision. */
+      /* 4) Question générale : on répond DEPUIS LE MONDE (date, météo,
+         Mari, lieu…), puis l'identité, la mémoire de conversation, une
+         blague, une préférence, une définition — sinon sujet inconnu
+         (curiosité avec permission). CORRECTION 2026-12-10 : plus jamais
+         le gabarit générique « Bonne question — pour « … », là, je ne
+         sais pas assez pour te répondre correctement », jamais de
+         définition de dictionnaire pour une autre question, jamais
+         d'écho de la question. */
       if (estQuestion(msg)) {
-        if (normMsg.indexOf("préfér") !== -1 || normMsg.indexOf("prefere") !== -1) {
+        var rMonde = null;
+        try { rMonde = reponseMonde(msg, locuteurReponse); } catch (e) { rMonde = null; }
+        if (rMonde) { lignes.push(rMonde); return lignes.join("\n"); }
+        var rIdent = null;
+        try { rIdent = reponseIdentite(msg, locuteurReponse); } catch (e) { rIdent = null; }
+        if (rIdent) { lignes.push(rIdent); return lignes.join("\n"); }
+        var rSouvQ = null;
+        try { rSouvQ = reponseSouvenir(msg, locuteurReponse); } catch (e) { rSouvQ = null; }
+        if (rSouvQ) { lignes.push(rSouvQ); return lignes.join("\n"); }
+        var rBlague = null;
+        try { rBlague = reponseBlague(msg); } catch (e) { rBlague = null; }
+        if (rBlague) { lignes.push(rBlague); return lignes.join("\n"); }
+        /* « tu peux m'expliquer ? » : on explique le sujet en cours —
+           ou on dit qu'on ne le connaît pas encore et on propose de se
+           renseigner (règle de Fréquence). Jamais le gabarit
+           « Quelqu'un sollicite quelque chose… ». */
+        if (/tu peux (me |m')?expliquer/.test(normMsg)) {
+          var sujetCur = null;
+          try { sujetCur = DB.curiosite ? DB.curiosite.sujet : null; } catch (e) {}
+          if (sujetCur) { lignes.push("Je ne connais pas encore « " + sujetCur + " » — si tu veux, je me renseigne d'abord, puis je t'explique simplement. Tu veux que j'aille chercher sur internet ?"); return lignes.join("\n"); }
+          lignes.push("Bien sûr — tu veux que je t'explique quoi, exactement ?");
+          return lignes.join("\n");
+        }
+        if (/tu peux (me |m')?aider/.test(normMsg)) { lignes.push("Bien sûr — dis-moi ce que tu veux comprendre, et on regarde ça ensemble."); return lignes.join("\n"); }
+        if (normMsg.indexOf("préfér") !== -1 || normMsg.indexOf("prefere") !== -1 || /tu (aimes|écoutes|ecoutes|regardes|lis|manges)/.test(normMsg)) {
           lignes.push(reponsePreference(msg, voix));
           return lignes.join("\n");
         }
-        var savoir = reponseConnaissanceGenerale(msg, voix);
-        if (savoir) {
-          lignes.push(savoir);
-          return lignes.join("\n");
+        /* Définition ou « tu connais X ? » : mot connu du dictionnaire
+           ou des connaissances du monde — sinon, sujet inconnu. */
+        if (/^(c'est quoi|c est quoi|que veut dire|qu'est-ce que|quest-ce que|que signifie|définition de|definition de|tu connais|connais-tu|connais tu)/.test(normMsg)) {
+          var defQ = null;
+          try { defQ = reponseConnaissanceGenerale(msg, voix); } catch (e) { defQ = null; }
+          if (defQ) {
+            if (/^tu connais/.test(normMsg)) lignes.push("Oui, je connais — " + defQ.charAt(0).toLowerCase() + defQ.slice(1));
+            else lignes.push(defQ);
+            return lignes.join("\n");
+          }
         }
         var proposition = null;
         try { proposition = proposerCuriosite(msg); } catch (e) { proposition = null; }
         if (proposition) { lignes.push(proposition); return lignes.join("\n"); }
-        lignes.push("Bonne question — pour « " + faireResume(msg) + " », là, je ne sais pas assez pour te répondre correctement. Tu peux me dire un peu plus ce que tu veux savoir ?");
+        lignes.push("Honnêtement, là, je ne sais pas — mais si tu veux, on peut en parler ensemble. Dis-moi ce que tu en penses, toi.");
         return lignes.join("\n");
       }
       if (reponseSpeciale && reponseSpeciale.type === "partage") {
@@ -10338,19 +10742,11 @@ function afficherMessageSysteme(texte, format, qui) {
       else if (!msg) lignes.push("Je t'écoute.");
       else if (/^(oui|non|ok|d'accord|d accord|exactement|tout à fait)\s*[.!?]?\s*$/.test(normMsg)) lignes.push("D'accord. Et ensuite, tu veux me dire quoi ?");
       else {
-        var connOrd = null;
-        try {
-          for (var k2 = 0; k2 < (dernieresConnaissances || []).length; k2++) {
-            var e2 = dernieresConnaissances[k2] && dernieresConnaissances[k2].entree;
-            if (e2 && e2.d && e2.c === "emotion") { connOrd = e2; break; }
-          }
-        } catch (e3) {}
-        if (connOrd) {
-          var dOrd = connOrd.d.charAt(0).toLowerCase() + connOrd.d.slice(1);
-          lignes.push("Je comprends — c'est de la " + connOrd.n + " : " + dOrd + " Je suis là, tu peux m'en dire plus ?");
-        } else {
-          lignes.push(reponseAffirmation(msg, voix, locuteurReponse));
-        }
+        /* CORRECTION 2026-12-10 : plus jamais une définition d'émotion
+           assimilée comme réponse (« Je comprends — c'est de l'amour :
+           Attachement profond, tendresse et souci de l'autre ») — c'est
+           hors sujet pour une discussion ordinaire. On répond au contenu. */
+        lignes.push(reponseAffirmation(msg, voix, locuteurReponse));
       }
       return lignes.join("\n");
     }
@@ -10446,6 +10842,45 @@ function afficherMessageSysteme(texte, format, qui) {
       attente.forEach(function (d) { zone.appendChild(d); });
       zone.scrollTop = zone.scrollHeight;
     }
+    /* CORRECTION BLOCAGE (2026-12-10, 100 simulations) : vider la file
+       des réponses SANS condition de position. Appelée quand
+       l'utilisateur écrit un nouveau message : il est revenu au présent
+       de la conversation, les réponses en attente doivent apparaître
+       avant son message — sinon une seule bulle de plus de ~80 px
+       suffisait à coincer la file pour toujours (chaque réponse partait
+       dans chatReponsesEnAttente et n'en sortait plus : le bot semblait
+       ne plus jamais répondre alors qu'il répondait). */
+    function chatViderAttenteForcee() {
+      var zone = document.getElementById("chat-messages");
+      if (!zone || !chatReponsesEnAttente.length) return;
+      var attente = chatReponsesEnAttente.splice(0, chatReponsesEnAttente.length);
+      attente.forEach(function (d) { zone.appendChild(d); });
+    }
+    /* PERSISTANCE DE LA CONVERSATION (2026-12-10, 100 simulations) :
+       l'historique des messages (utilisateur + conscience) est gardé
+       dans la base et réaffiché au rechargement — sinon la conversation
+       se vide à chaque rechargement alors que les fichiers mémoire
+       survivent, et la conscience prétend se souvenir d'une discussion
+       effacée. Cap à 100 messages affichés, les plus récents. */
+    function noterHistoriqueConversation(role, texte) {
+      if (!DB.historiqueConversation) DB.historiqueConversation = [];
+      DB.historiqueConversation.push({ role: role, texte: String(texte || ""), date: new Date().toISOString() });
+      if (DB.historiqueConversation.length > 100) DB.historiqueConversation = DB.historiqueConversation.slice(-100);
+    }
+    function restaurerConversation() {
+      var zone = document.getElementById("chat-messages");
+      if (!zone) return;
+      var hist = DB.historiqueConversation || [];
+      if (!hist.length) return;
+      if (zone.querySelector(".msg")) return;
+      hist.forEach(function (m) {
+        var div = document.createElement("div");
+        div.className = "msg " + (m.role === "utilisateur" ? "utilisateur" : "ia");
+        div.appendChild(document.createTextNode(m.texte));
+        zone.appendChild(div);
+      });
+      zone.scrollTop = zone.scrollHeight;
+    }
     function chatArmerEcouteur(zone) {
       if (chatEcouteurArme || !zone) return;
       chatEcouteurArme = true;
@@ -10479,7 +10914,21 @@ function afficherMessageSysteme(texte, format, qui) {
         meta.textContent = "fichier mémoire : " + fichierId;
         div.appendChild(meta);
       }
-      chatAjouterOuAttendre(div, role !== "utilisateur");
+      if (role === "utilisateur") {
+        /* CORRECTION BLOCAGE (2026-12-10) : quand l'utilisateur écrit,
+           il est revenu au présent — on fait apparaître les réponses en
+           attente AVANT son message, puis on revient en bas. Sans ça,
+           la file se coinçait définitivement dès qu'une bulle dépassait
+           ~80 px de haut. */
+        chatViderAttenteForcee();
+        zone.appendChild(div);
+        zone.scrollTop = zone.scrollHeight;
+        chatArmerEcouteur(zone);
+        try { noterHistoriqueConversation(role, texte); sauvegarder(); } catch (e) {}
+        return;
+      }
+      chatAjouterOuAttendre(div, true);
+      try { noterHistoriqueConversation(role, texte); sauvegarder(); } catch (e) {}
     }
     /* Affichage « Messenger » de la réponse du Conscient : un court temps
        de réflexion, puis le texte apparaît progressivement, caractère par
@@ -10487,6 +10936,7 @@ function afficherMessageSysteme(texte, format, qui) {
     function afficherMessageProgressif(texte, fichierId) {
       var zone = document.getElementById("chat-messages");
       if (!zone) { afficherMessage("ia", texte, fichierId); return; }
+      try { noterHistoriqueConversation("ia", texte); sauvegarder(); } catch (e) {}
       var div = document.createElement("div");
       div.className = "msg ia";
       var contenu = document.createTextNode("");
@@ -11552,11 +12002,22 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var texte = champ.value;
       if (!texte.trim()) return;
       champ.value = "";
-      traiterMessage(texte);
+      /* Garde-fou (2026-12-10) : si le traitement du message plante,
+         la conversation ne doit JAMAIS rester muette — on le dit et on
+         invite à redire, au lieu de laisser le bot figé. */
+      try { traiterMessage(texte); }
+      catch (err) {
+        try { afficherMessageSysteme("Erreur dans traiterMessage (« " + faireResume(texte) + " ») : " + (err && err.message ? err.message : err), "erreur — réponse de secours envoyée"); } catch (e2) {}
+        try { afficherMessageProgressif("Pardon, j'ai eu un petit souci pour te répondre — peux-tu me le redire ?", "julia"); } catch (e3) {}
+      }
     });
     document.getElementById("chat-input").addEventListener("keydown", function (ev) {
       if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); document.getElementById("chat-form").requestSubmit(); }
     });
+    /* Restaurer la conversation gardée (2026-12-10) : l'historique
+       survit au rechargement, sinon la conscience prétendrait se
+       souvenir d'une discussion effacée. */
+    try { restaurerConversation(); } catch (e) {}
     /* Les boutons d'exemples ont été retirés de la boîte Conversation
        (Jimmy 2026-12-02 : aucun élément écrit dans la boîte) — garde
        null pour ne rien casser si l'élément est absent. */
