@@ -11999,7 +11999,9 @@ function afficherMessageSysteme(texte, format, qui) {
       if (ml.rejeu.length > 500) ml.rejeu.splice(0, ml.rejeu.length - 500);
       var maintenant = Date.now();
       for (var t = 0; t < 12 && ml.rejeu.length; t++) {
-        var e = ml.rejeu[Math.floor(Math.random() * ml.rejeu.length)];
+        /* Rejeu déterministe (rotation), aucun aléatoire dans la
+           génération des réponses (Frequence, 2026-12-12). */
+        var e = ml.rejeu[(ml.echangesAppris * 12 + t) % ml.rejeu.length];
         var ageJours = (maintenant - e.date) / 86400000;
         var poidsAge = 1 / (1 + ageJours / 7); // ~1 à la seconde, ~0,19 au mois
         mlApprendre(ml.subconscient, mlEntrees("subconscient", e.msg, e.rep), e.recompense, 0.01 * poidsAge);
@@ -12050,7 +12052,9 @@ function afficherMessageSysteme(texte, format, qui) {
       var trouves = [];
       try {
         DICTIONNAIRE_LANGUE.forEach(function (e) {
-          if (!e.m || e.m.length < 4) return;
+          /* Sujets = noms seulement : jamais « elle », « déjà », « pour »
+             (correction 2026-12-12, test aléatoire). */
+          if (!e.m || e.m.length < 4 || !/^nom/.test(e.nat || "")) return;
           if (n.indexOf(" " + normaliser(e.m) + " ") !== -1 || n.indexOf(" " + normaliser(e.m) + "s ") !== -1) trouves.push(e);
         });
       } catch (e) {}
@@ -12123,12 +12127,16 @@ function afficherMessageSysteme(texte, format, qui) {
             "Ah, « " + sujet + " » ! On y revient souvent, à la maison, d'une façon ou d'une autre.",
             "« " + sujet + " », oui — je n'ai pas réponse à tout là-dessus, mais ça m'intéresse pour vrai."
           ];
+          if (!Array.isArray(ml.avisRecents)) ml.avisRecents = [];
           var meilleurA = 0, meilleurScoreA = -Infinity;
           for (var a2 = 0; a2 < avis.length; a2++) {
             var sa = mlAvant(ml.conscient, mlEntrees("conscient", msg, avis[a2])).sortie;
+            if (ml.avisRecents.indexOf(a2) !== -1) sa -= 0.5; // anti-répétition
             if (sa > meilleurScoreA) { meilleurScoreA = sa; meilleurA = a2; }
           }
           morceaux.push(avis[meilleurA]);
+          ml.avisRecents.push(meilleurA);
+          if (ml.avisRecents.length > 2) ml.avisRecents.splice(0, ml.avisRecents.length - 2);
           rep = morceaux.join(" ");
           scores = mlScoreZones(msg, rep);
           ml.scoreDernier = scores;
