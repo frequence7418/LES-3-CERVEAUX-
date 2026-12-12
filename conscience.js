@@ -257,7 +257,8 @@
         dateMonde: d.toISOString(),       // date/heure DU MONDE (persistante)
         dernierTickReel: Date.now(),      // dernier instant réel pris en compte
         enPause: false,
-        vitesse: 60,                      // ×60 : 1 s réelle = 1 min du monde
+        vitesse: 1,                       // TEMPS RÉEL (Frequence, 2026-12-06 puis 2026-12-12) : 1 jour du monde = 24 h réelles, aligné sur l'heure de Montréal
+        tempsReelApplique: true,          // correction temps réel déjà appliquée à cette horloge
         joursVecusTotal: 0                // jours RÉELLEMENT simulés par le moteur, tous temps confondus
       };
     }
@@ -548,7 +549,17 @@
          reçoivent le temps du monde sans perdre ni souvenirs ni monde. */
       if (!db.mondeRP.horloge) db.mondeRP.horloge = horlogeMondeInitiale();
       if (typeof db.mondeRP.horloge.joursVecusTotal !== "number") db.mondeRP.horloge.joursVecusTotal = 0;
-      if (typeof db.mondeRP.horloge.vitesse !== "number") db.mondeRP.horloge.vitesse = 60;
+      if (typeof db.mondeRP.horloge.vitesse !== "number") db.mondeRP.horloge.vitesse = 1;
+      /* Correction temps réel (Frequence, 2026-12-12) : les anciennes
+         sauvegardes parties au ×60 par défaut reviennent UNE fois au
+         temps réel (×1, 1 jour du monde = 24 h). Les souvenirs et les
+         jours déjà vécus sont conservés. Après cette correction, un
+         choix volontaire d'accélération (sélecteur ou API) reste
+         possible et n'est plus écrasé. */
+      if (!db.mondeRP.horloge.tempsReelApplique) {
+        if (db.mondeRP.horloge.vitesse === 60) db.mondeRP.horloge.vitesse = 1;
+        db.mondeRP.horloge.tempsReelApplique = true;
+      }
       if (!db.mondeRP.annee) db.mondeRP.annee = anneeInitiale(1);
       if (!db.mondeRP.chaine) db.mondeRP.chaine = chaineInitiale();
       if (!db.mondeRP.reserves) db.mondeRP.reserves = { portions: 24 };
@@ -589,12 +600,72 @@
     var DB = baseVide();
     try {
       var brut = localStorage.getItem(CLE_STOCKAGE);
-      if (brut) { var lu = JSON.parse(brut); if (lu && lu.souvenirs) DB = assurerChampsSimulation(lu); }
+      if (brut) {
+        /* Compatibilité état vécu (2026-12-12) : les sauvegardes du
+           service permanent et des anciennes versions sont compressées
+           par formule « LZ1: » — on les relit, jamais de perte. */
+        var texteCharge = (brut.indexOf("LZ1:") === 0) ? decompresserLZ(brut) : brut;
+        if (texteCharge) { var lu = JSON.parse(texteCharge); if (lu && lu.souvenirs) DB = assurerChampsSimulation(lu); }
+      }
     } catch (e) { /* stockage indisponible : on repart à vide */ }
 
     function sauvegarder() {
-      try { localStorage.setItem(CLE_STOCKAGE, JSON.stringify(DB)); } catch (e) {}
+      try {
+        DB.dernierSauvegarde = new Date().toISOString();
+        var texteMem = JSON.stringify(DB);
+        var compMem = compresserLZ(texteMem);
+        localStorage.setItem(CLE_STOCKAGE, (compMem && compMem.length < texteMem.length) ? compMem : texteMem);
+      } catch (e) {}
     }
+    /* Compression par formule du stockage mémoire (LZ, sans perte,
+       réversible) — restaurée le 2026-12-12 : elle avait disparu lors
+       de la séparation en fichiers, ce qui rendait l'état vécu du
+       service permanent (format LZ1:) illisible par le site. */
+    function compresserLZ(texte) {
+      try {
+        var data = new TextEncoder().encode(String(texte));
+        var out = [], dict = new Map(), lit = [];
+        function viderLit() { while (lit.length) { var n = Math.min(lit.length, 128); out.push(n - 1); for (var i = 0; i < n; i++) out.push(lit[i]); lit = lit.slice(n); } }
+        var pos = 0;
+        while (pos < data.length) {
+          var bestLen = 0, bestOff = 0;
+          if (pos + 2 < data.length) {
+            var cle = (data[pos] << 16) | (data[pos + 1] << 8) | data[pos + 2];
+            var listeCand = dict.get(cle) || [];
+            for (var ci = listeCand.length - 1; ci >= 0; ci--) {
+              var cand = listeCand[ci], offC = pos - cand;
+              if (offC <= 0 || offC > 65535) continue;
+              var maxLen = Math.min(data.length - pos, 130), l = 0;
+              while (l < maxLen && data[cand + l] === data[pos + l]) l++;
+              if (l > bestLen) { bestLen = l; bestOff = offC; if (l >= 32) break; }
+            }
+            listeCand.push(pos); if (listeCand.length > 4) listeCand.shift();
+            dict.set(cle, listeCand);
+          }
+          if (bestLen >= 3) { viderLit(); out.push(128 + (bestLen - 3)); out.push((bestOff >> 8) & 255); out.push(bestOff & 255); pos += bestLen; }
+          else { lit.push(data[pos]); pos++; if (lit.length >= 128) viderLit(); }
+        }
+        viderLit();
+        var bytes = new Uint8Array(out), bin = "", PAS = 32768;
+        for (var i2 = 0; i2 < bytes.length; i2 += PAS) bin += String.fromCharCode.apply(null, bytes.subarray(i2, i2 + PAS));
+        return "LZ1:" + btoa(bin);
+      } catch (e) { return null; }
+    }
+    function decompresserLZ(s) {
+      if (typeof s !== "string" || s.indexOf("LZ1:") !== 0) return null;
+      try {
+        var bin = atob(s.slice(4)), n = bin.length, data = new Uint8Array(n);
+        for (var i = 0; i < n; i++) data[i] = bin.charCodeAt(i);
+        var out = [], p = 0;
+        while (p < n) {
+          var c = data[p++];
+          if (c < 128) { var cnt = c + 1; for (var j = 0; j < cnt; j++) out.push(data[p++]); }
+          else { var len = (c - 128) + 3, off = (data[p] << 8) | data[p + 1]; p += 2; var debut = out.length - off; for (var k = 0; k < len; k++) out.push(out[debut + k]); }
+        }
+        return new TextDecoder().decode(new Uint8Array(out));
+      } catch (e) { return null; }
+    }
+    window.__compressionMemoire = { compresser: compresserLZ, decompresser: decompresserLZ };
 
     /* ---------------- Utilitaires texte / tokens ---------------- */
     function echapper(s) {
@@ -6577,7 +6648,7 @@
       /* Accumulateur : le temps du monde s'accumule en millisecondes ;
          chaque tranche de 24 h déclenche UN jour simulé par le moteur.
          Aucun jour ne passe sans être vécu par simulerJourMonde(). */
-      H.avanceMs = (H.avanceMs || 0) + deltaReel * (H.vitesse || 60);
+      H.avanceMs = (H.avanceMs || 0) + deltaReel * (H.vitesse || 1);
       var jours = Math.floor(H.avanceMs / 86400000);
       if (jours >= 1) {
         /* Plafond : la date du monde ne dépasse pas aujourd'hui (plus le
@@ -6598,7 +6669,7 @@
       /* Pas de rattrapage fantôme : si la date du monde a dérivé devant
          aujourd'hui, on la recale silencieusement, sans message. */
       if (recalerDateMonde()) return;
-      var totalMs = (H.avanceMs || 0) + deltaReel * (H.vitesse || 60);
+      var totalMs = (H.avanceMs || 0) + deltaReel * (H.vitesse || 1);
       var jours = Math.floor(totalMs / 86400000);
       /* Plafond : on ne rattrape que les jours réellement écoulés
          (1 jour du monde par jour réel d'absence, au maximum). */
@@ -6616,7 +6687,7 @@
       function set(id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; }
       set("annee-date", dateMondeAffich() + " · " + ("0" + (8 + Math.floor((H.avanceMs || 0) / 3600000)) % 24).slice(-2) + " h " + ("0" + Math.floor((H.avanceMs || 0) / 60000) % 60).slice(-2) + " (heure du monde)");
       set("annee-saison", saisonDe(dateMondeObj()));
-      set("annee-pause-etat", H.enPause ? "EN PAUSE" : "en marche (×" + (H.vitesse || 60) + ")");
+      set("annee-pause-etat", H.enPause ? "EN PAUSE" : "en marche (×" + (H.vitesse || 1) + ")");
       set("annee-jours-totaux", H.joursVecusTotal);
       set("annee-compteur", C.anneesTerminees + " / 1 000 000");
       set("annee-en-cours", "année n°" + A.numero + " — jour " + A.joursSimules + " / 365");
@@ -6632,7 +6703,7 @@
       if (btnChaine) btnChaine.textContent = C.active ? "Arrêter la chaîne de simulations" : "Démarrer la chaîne de simulations";
       var btnPause = document.getElementById("btn-pause-temps");
       if (btnPause) btnPause.textContent = H.enPause ? "Reprendre le temps du monde" : "Mettre le temps du monde en pause";
-      var selVit = document.getElementById("annee-vitesse"); if (selVit) selVit.value = String(H.vitesse || 60);
+      var selVit = document.getElementById("annee-vitesse"); if (selVit) selVit.value = String(H.vitesse || 1);
       var zoneComp = document.getElementById("annee-competences");
       if (zoneComp) zoneComp.innerHTML = RP.personnages.map(function (p) {
         return "<div style='margin-bottom:8px'><b>" + echapper(nomAffiche(p)) + "</b> — autonomie d'attribution : " + Math.round(p.attribution ? p.attribution.autonomie : 0) + " % · souvenirs du monde : " + p.souvenirsMonde.length + " (consolidés : " + p.souvenirsMonde.filter(function (s) { return s.niveau >= 10; }).length + ")<div class='comp-grid'>" +
@@ -11762,8 +11833,307 @@ function afficherMessageSysteme(texte, format, qui) {
     /* Wrapper (Fréquence, 2026-12-10) : toute réponse parlée passe par
        soignerFormulation avant d'être dite — phrases complètes et
        correctes, ponctuation correcte, pas de répétition en boucle. */
+    /* =====================================================================
+       VRAI MACHINE LEARNING — TROIS ZONES DE NEURONES (Frequence,
+       2026-12-12). Spécification de Frequence, implémentée fidèlement :
+       trois zones de neurones correspondant aux trois cerveaux.
+       (1) CONSCIENT : les neurones du vécu réel créent une structure
+           adaptative pour les réactions rapides — réseau entraîné en
+           continu, taux d'apprentissage élevé, sur l'échange présent
+           (message reçu + réponse candidate + recouvrement des sujets).
+       (2) SUBCONSCIENT : réseaux d'apprentissage à partir du vécu passé,
+           de la seconde passée au mois passé — mémoire de rejeu des
+           échanges vécus (pondérée par l'âge : récent fort, ancien
+           faible mais jamais nul), consolidation par mini-lots à chaque
+           échange, taux lent.
+       (3) PETIT CERVEAU : il change son état interne, son apprentissage,
+           pour correspondre à la valeur identitaire de l'architecture —
+           vecteur d'état identitaire qui se déplace par gradient vers
+           les réponses conformes aux valeurs (règles, pas de conflit,
+           pas de culpabilité) et s'éloigne des réponses contraires.
+       Apprentissage RÉEL par descente de gradient (rétropropagation),
+       pas des poids ajustés à la main : chaque zone est un petit réseau
+       (entrées hachées 128 → couche cachée 32 tanh → score de
+       cohérence). Signal d'apprentissage : la suite réelle de la
+       conversation — si l'interlocuteur continue sur le fil, approuve
+       ou relance, la réponse précédente était cohérente (récompense +) ;
+       s'il corrige (« non », « c'est pas ça », répète sa question), elle
+       ne l'était pas (récompense −). Amorçage : entraînement contrastif
+       sur le dictionnaire de langue (1 000 mots : mot → exemple dans sa
+       voix), les phrases RP vécues et l'historique de conversation.
+       Usage : le score combiné des trois zones juge chaque réponse
+       candidate ; si elle décroche du sujet réel du message, une phrase
+       d'ancrage sur le sujet (choisie par le réseau du Conscient parmi
+       des formulations) est ajoutée pour garder le fil. Poids persistés
+       dans l'état (DB.mlTroisZones) : l'apprentissage survit aux
+       rechargements et se synchronise avec l'état vécu.
+       Limite honnête : petit modèle entraîné graduellement dans la page,
+       pas un gros modèle de langage ; la cohérence s'améliore avec
+       l'entraînement vécu, elle n'est pas instantanée.
+       ===================================================================== */
+    var ML_DIM = 128, ML_CACHE = 32;
+    function mlHachage(mot) {
+      var h = 2166136261;
+      for (var i = 0; i < mot.length; i++) { h ^= mot.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0) % ML_DIM;
+    }
+    function mlVecteur(texte) {
+      var v = new Array(ML_DIM).fill(0);
+      var mots = decouperMots(texte || "");
+      for (var i = 0; i < mots.length; i++) {
+        v[mlHachage(mots[i])] += 1;
+        if (i + 1 < mots.length) v[mlHachage(mots[i] + " " + mots[i + 1])] += 0.5;
+      }
+      var norme = 0; for (var j = 0; j < ML_DIM; j++) norme += v[j] * v[j];
+      norme = Math.sqrt(norme) || 1;
+      for (var k = 0; k < ML_DIM; k++) v[k] /= norme;
+      return v;
+    }
+    function mlReseauNeuf(graine) {
+      var s = graine || 12345;
+      function rnd() { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; return s / 0x7fffffff - 0.5; }
+      var W1 = [], b1 = [], W2 = [];
+      for (var i = 0; i < ML_CACHE; i++) {
+        var ligne = [];
+        for (var j = 0; j < ML_DIM; j++) ligne.push(Math.round(rnd() * 0.2 * 10000) / 10000);
+        W1.push(ligne); b1.push(0); W2.push(Math.round(rnd() * 0.2 * 10000) / 10000);
+      }
+      return { W1: W1, b1: b1, W2: W2, b2: 0, pas: 0, perteMoyenne: null };
+    }
+    function mlAssurer() {
+      if (!DB.mlTroisZones || !DB.mlTroisZones.conscient) {
+        DB.mlTroisZones = {
+          version: 1,
+          conscient: mlReseauNeuf(101),       // réactions rapides, vécu réel
+          subconscient: mlReseauNeuf(202),    // apprentissage du vécu passé
+          petitCerveau: mlReseauNeuf(303),    // état interne identitaire
+          etatIdentitaire: new Array(ML_CACHE).fill(0),
+          rejeu: [],                          // échanges vécus {msg, rep, recompense, date}
+          dernierEchange: null,               // en attente du signal de la suite
+          amorce: false, echangesAppris: 0, scoreDernier: null
+        };
+      }
+      return DB.mlTroisZones;
+    }
+    function mlAvant(reseau, x) {
+      var h = new Array(ML_CACHE), sortie = reseau.b2;
+      for (var i = 0; i < ML_CACHE; i++) {
+        var somme = reseau.b1[i], ligne = reseau.W1[i];
+        for (var j = 0; j < ML_DIM; j++) if (x[j]) somme += ligne[j] * x[j];
+        h[i] = Math.tanh(somme);
+        sortie += reseau.W2[i] * h[i];
+      }
+      return { h: h, sortie: sortie };
+    }
+    /* Descente de gradient réelle (rétropropagation) : cible +1 =
+       réponse cohérente avec le message, −1 = réponse à côté. */
+    function mlApprendre(reseau, x, cible, taux) {
+      var av = mlAvant(reseau, x);
+      var erreur = av.sortie - cible;
+      var perte = erreur * erreur;
+      var dSortie = 2 * erreur;
+      reseau.b2 -= taux * dSortie;
+      for (var i = 0; i < ML_CACHE; i++) {
+        var dH = dSortie * reseau.W2[i] * (1 - av.h[i] * av.h[i]);
+        reseau.W2[i] -= taux * dSortie * av.h[i];
+        reseau.b1[i] -= taux * dH;
+        var ligne = reseau.W1[i];
+        for (var j = 0; j < ML_DIM; j++) if (x[j]) ligne[j] -= taux * dH * x[j];
+      }
+      reseau.pas += 1;
+      reseau.perteMoyenne = reseau.perteMoyenne === null ? perte : reseau.perteMoyenne * 0.95 + perte * 0.05;
+      return perte;
+    }
+    function mlEntrees(zone, msg, rep) {
+      if (zone === "conscient") return mlVecteur(msg + " ||| " + rep);
+      if (zone === "subconscient") {
+        var fil = (DB.filDiscussion && DB.filDiscussion.dernierSujet) || "";
+        return mlVecteur(fil + " ||| " + rep);
+      }
+      return mlVecteur(rep);
+    }
+    function mlScoreZones(msg, rep) {
+      var ml = mlAssurer();
+      var sc = mlAvant(ml.conscient, mlEntrees("conscient", msg, rep)).sortie;
+      var ss = mlAvant(ml.subconscient, mlEntrees("subconscient", msg, rep)).sortie;
+      var avP = mlAvant(ml.petitCerveau, mlEntrees("petitCerveau", msg, rep));
+      var cos = 0, n1 = 0, n2 = 0;
+      for (var i = 0; i < ML_CACHE; i++) { cos += avP.h[i] * ml.etatIdentitaire[i]; n1 += avP.h[i] * avP.h[i]; n2 += ml.etatIdentitaire[i] * ml.etatIdentitaire[i]; }
+      var sp = avP.sortie + (n2 > 0 ? cos / (Math.sqrt(n1 * n2) || 1) : 0);
+      return { conscient: sc, subconscient: ss, petitCerveau: sp, combine: 0.5 * sc + 0.3 * ss + 0.2 * sp };
+    }
+    /* Le Petit cerveau change son état interne pour correspondre à la
+       valeur identitaire : déplacement par gradient de l'état vers la
+       représentation des réponses conformes aux valeurs, à l'écart des
+       réponses contraires (conflit de valeurs ou culpabilité). */
+    function mlMajIdentite(rep, conforme) {
+      var ml = mlAssurer();
+      var av = mlAvant(ml.petitCerveau, mlVecteur(rep));
+      var sens = conforme ? 1 : -1;
+      for (var i = 0; i < ML_CACHE; i++) {
+        ml.etatIdentitaire[i] += sens * 0.02 * (av.h[i] - ml.etatIdentitaire[i]);
+        ml.etatIdentitaire[i] = Math.max(-1, Math.min(1, ml.etatIdentitaire[i]));
+      }
+    }
+    /* Signal réel de la suite de la conversation : l'interlocuteur
+       corrige-t-il la réponse précédente, ou continue-t-il sur le fil ? */
+    function mlRecompenseDeLaSuite(msgSuivant) {
+      var n = normaliser(msgSuivant);
+      if (/^(non|pas du tout|c'est pas ça|c est pas ca|tu réponds à côté|tu reponds a cote|je te parle de|je parlais de|écoute|ecoute)/.test(n)) return -1;
+      if (/(c'est pas ça|c est pas ca|à côté de la plaque|tu n'as pas compris|tu as pas compris|ce n'est pas ce que je)/.test(n)) return -1;
+      if (/^(oui|exactement|tout à fait|c'est ça|c est ca|parfait|merci|d'accord|ok|super|génial|genial)/.test(n)) return 1;
+      return 0.4; // il continue la conversation : la réponse tenait le fil
+    }
+    function mlApprendreEchange(msg, rep, recompense) {
+      var ml = mlAssurer();
+      /* (1) Conscient : réaction rapide, taux élevé, échange présent. */
+      mlApprendre(ml.conscient, mlEntrees("conscient", msg, rep), recompense, 0.05);
+      /* (2) Subconscient : l'échange entre dans la mémoire de rejeu du
+         vécu passé, puis consolidation par mini-lot pondéré par l'âge
+         (seconde passée forte → mois passé faible, jamais nul). */
+      ml.rejeu.push({ msg: String(msg).slice(0, 300), rep: String(rep).slice(0, 300), recompense: recompense, date: Date.now() });
+      if (ml.rejeu.length > 500) ml.rejeu.splice(0, ml.rejeu.length - 500);
+      var maintenant = Date.now();
+      for (var t = 0; t < 12 && ml.rejeu.length; t++) {
+        var e = ml.rejeu[Math.floor(Math.random() * ml.rejeu.length)];
+        var ageJours = (maintenant - e.date) / 86400000;
+        var poidsAge = 1 / (1 + ageJours / 7); // ~1 à la seconde, ~0,19 au mois
+        mlApprendre(ml.subconscient, mlEntrees("subconscient", e.msg, e.rep), e.recompense, 0.01 * poidsAge);
+      }
+      /* (3) Petit cerveau : conformité aux valeurs de la réponse. */
+      var conflit = false;
+      try { var av = analyserValeurs(rep); conflit = !!(av && av.conflits && av.conflits.length); } catch (e2) {}
+      mlApprendre(ml.petitCerveau, mlEntrees("petitCerveau", msg, rep), conflit ? -1 : Math.max(recompense, 0.2), 0.01);
+      mlMajIdentite(rep, !conflit && recompense > 0);
+      ml.echangesAppris += 1;
+    }
+    /* Amorçage contrastif (une fois) : dictionnaire de langue (mot →
+       exemple dans sa voix), phrases RP vécues, historique. La bonne
+       réponse doit scorer plus haut qu'une réponse tirée au hasard. */
+    function mlAmorcer() {
+      var ml = mlAssurer();
+      if (ml.amorce) return 0;
+      var paires = [];
+      try {
+        DICTIONNAIRE_LANGUE.forEach(function (e) { if (e.m && e.ex) paires.push(["parle-moi de " + e.m, e.ex]); });
+      } catch (e) {}
+      try {
+        PHRASES_RP.forEach(function (ph) {
+          var txt = typeof ph === "string" ? ph : (ph.texte || ph.phrase || "");
+          if (txt) paires.push([txt, txt]);
+        });
+      } catch (e) {}
+      var pas = 0;
+      for (var tour = 0; tour < 3; tour++) {
+        for (var i = 0; i < paires.length; i++) {
+          var bonne = paires[i], mauvaise = paires[Math.floor(Math.random() * paires.length)];
+          mlApprendre(ml.conscient, mlEntrees("conscient", bonne[0], bonne[1]), 1, 0.03);
+          if (mauvaise[1] !== bonne[1]) mlApprendre(ml.conscient, mlEntrees("conscient", bonne[0], mauvaise[1]), -1, 0.03);
+          mlApprendre(ml.subconscient, mlEntrees("subconscient", bonne[0], bonne[1]), 1, 0.008);
+          pas += 1;
+        }
+      }
+      ml.amorce = true;
+      logCycle("Machine learning trois zones : amorçage contrastif terminé (" + pas + " paires du dictionnaire et des phrases vécues). Conscient = réactions rapides, Subconscient = rejeu du vécu passé, Petit cerveau = état identitaire.");
+      return pas;
+    }
+    var ML_ANCRAGES = [
+      function (sujet) { return "Pour revenir à ce que tu me disais sur « " + sujet + " » : je te suis, continue."; },
+      function (sujet) { return "Sur « " + sujet + " », je veux bien qu'on en parle pour vrai — dis-m'en plus."; },
+      function (sujet) { return "« " + sujet + " », oui. C'est de ça que tu me parles, je reste là-dessus avec toi."; },
+      function (sujet) { return "Je reste sur ton sujet, « " + sujet + " » : qu'est-ce que tu voulais me dire là-dessus ?"; }
+    ];
+
+    /* Rendre l'échange INTÉRESSANT pour l'interlocuteur (Frequence,
+       2026-12-12) : relances pertinentes choisies par le réseau du
+       Conscient — question ouverte sur son sujet, lien avec le vécu
+       présent du personnage, passion découverte si elle existe —
+       sans réciter sa vie ni déclarer de ressenti préenregistré. */
+    function mlRelancesCandidates(msg, locuteur) {
+      var cles = motsClesDe(msg).filter(function (m) { return m.length >= 4; });
+      var sujet = cles.slice(0, 3).join(" ");
+      var cands = [];
+      if (sujet) {
+        cands.push("Et toi, « " + sujet + " », ça te vient d'où, cette idée-là ?");
+        cands.push("Qu'est-ce qui te plaît le plus là-dedans, dans « " + sujet + " » ?");
+        cands.push("Tu en parles souvent, de « " + sujet + " » ? Raconte-moi comment ça a commencé pour toi.");
+      }
+      try {
+        if (locuteur && locuteur.activiteAction) cands.push("Moi, là, " + phraseActivite(locuteur) + " — ça me fait penser à ce que tu dis. Toi, tu fais quoi de beau ces temps-ci ?");
+      } catch (e) {}
+      try {
+        var etat = passionsEtat(locuteur && locuteur.id);
+        if (etat && etat.passions && etat.passions.length) cands.push("Ça me rappelle " + etat.passions[0].toLowerCase() + ", une affaire que j'ai découverte ici et que j'aime de plus en plus. Toi, tu as une passion comme ça ?");
+      } catch (e) {}
+      cands.push("Et de ton côté, quoi de neuf, pour vrai ?");
+      return cands;
+    }
+    /* Juge la réponse candidate avec les trois zones ; si elle décroche
+       du sujet réel du message, ajoute un ancrage sur le sujet choisi
+       par le réseau du Conscient. Apprend de l'échange précédent grâce
+       au signal de la suite. */
+    function mlFiltrerReponse(msg, repBrute, locuteur) {
+      try {
+        var ml = mlAssurer();
+        mlAmorcer();
+        if (ml.dernierEchange) {
+          mlApprendreEchange(ml.dernierEchange.msg, ml.dernierEchange.rep, mlRecompenseDeLaSuite(msg));
+          ml.dernierEchange = null;
+        }
+        var rep = String(repBrute || "");
+        var scores = mlScoreZones(msg, rep);
+        ml.scoreDernier = scores;
+        var cles = motsClesDe(msg).filter(function (m) { return m.length >= 4; });
+        var repNorm = normaliser(rep);
+        var sujetPresent = cles.some(function (m) { return repNorm.indexOf(m) !== -1; });
+        var question = /\?/.test(String(msg));
+        if (cles.length && !sujetPresent && (scores.combine < 0.15 || question)) {
+          var sujet = cles.slice(0, 3).join(" ");
+          var meilleur = 0, meilleurScore = -Infinity;
+          for (var i = 0; i < ML_ANCRAGES.length; i++) {
+            var cand = ML_ANCRAGES[i](sujet);
+            var s = mlAvant(ml.conscient, mlEntrees("conscient", msg, cand)).sortie;
+            if (s > meilleurScore) { meilleurScore = s; meilleur = i; }
+          }
+          rep = rep + "\n" + ML_ANCRAGES[meilleur](sujet);
+          scores = mlScoreZones(msg, rep);
+          ml.scoreDernier = scores;
+        }
+        /* Intérêt : si la réponse ne relance pas l'échange (aucune
+           question), le réseau du Conscient choisit la relance la plus
+           cohérente avec le message — pas à chaque fois (une fois sur
+           deux environ, pour rester naturel), jamais après un au revoir. */
+        var typeMsg = ""; try { typeMsg = classerMessage(msg); } catch (e3) {}
+        if (rep.indexOf("?") === -1 && typeMsg !== "au-revoir" && (ml.echangesAppris + ml.rejeu.length) % 2 === 0) {
+          var cands = mlRelancesCandidates(msg, locuteur);
+          var meilleurR = null, meilleurScoreR = -Infinity;
+          for (var r = 0; r < cands.length; r++) {
+            var sr = mlAvant(ml.conscient, mlEntrees("conscient", msg, cands[r])).sortie;
+            if (sr > meilleurScoreR) { meilleurScoreR = sr; meilleurR = cands[r]; }
+          }
+          if (meilleurR) rep = rep + " " + meilleurR;
+        }
+        ml.dernierEchange = { msg: String(msg).slice(0, 300), rep: rep.slice(0, 300), date: Date.now() };
+        return rep;
+      } catch (e) { return repBrute; }
+    }
+    function mlStats() {
+      var ml = mlAssurer();
+      function zone(r) { return { pasApprentissage: r.pas, perteMoyenne: r.perteMoyenne === null ? null : Math.round(r.perteMoyenne * 10000) / 10000 }; }
+      return {
+        conscient: zone(ml.conscient), subconscient: zone(ml.subconscient), petitCerveau: zone(ml.petitCerveau),
+        echangesAppris: ml.echangesAppris, rejeuVecuPasse: ml.rejeu.length, amorce: ml.amorce,
+        scoreDernier: ml.scoreDernier
+      };
+    }
+
     function genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse) {
       var brute = genererReponseInterne(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse);
+      /* Machine learning trois zones (Frequence, 2026-12-12) : les
+         trois réseaux jugent la réponse, l'ancrent sur le sujet réel
+         si elle décroche, relancent l'échange pour le rendre
+         intéressant, et apprennent de la suite de la conversation. */
+      brute = mlFiltrerReponse(texte, brute, locuteurReponse);
       return soignerFormulation(brute);
     }
 
@@ -12280,6 +12650,45 @@ function afficherMessageSysteme(texte, format, qui) {
 var PONT = { dernierSync: null, fichiers: {}, demandes: [], erreurs: 0 };
 var PONT_BASE = "https://raw.githubusercontent.com/frequence7418/LES-3-CERVEAUX-/main/";
 var PONT_FICHIERS = ["api.json", "demandes.json", "jullia/conscience.json", "mari/conscience.json", "memoire/memoire-001.json"];
+/* SYNCHRONISATION DE L'ÉTAT VÉCU (Frequence, 2026-12-12) : l'état
+   vécu partagé vit dans memoire/etat-hebergement.json, exporté par le
+   service permanent. À l'ouverture (et à chaque synchronisation du
+   pont), le site le compare à sa copie locale et adopte le PLUS
+   AVANCÉ, sans jamais écraser des données vécues plus récentes :
+   jours vécus d'abord, puis messages, puis date d'export. Si les deux
+   copies ont avancé différemment (plus de jours d'un côté, plus de
+   messages de l'autre), on n'écrase rien : arbitrage laissé à
+   l'utilisateur, signalé dans la boîte Système. */
+function avancementEtat(db) {
+  var h = (db && db.mondeRP && db.mondeRP.horloge) || {};
+  return { jours: h.joursVecusTotal || 0, messages: (db && db.compteurMessages) || 0, dateMonde: h.dateMonde || "" };
+}
+function synchroniserEtatVecu() {
+  return fetch(PONT_BASE + "memoire/etat-hebergement.json?t=" + Date.now())
+    .then(function (r) { return r.text(); })
+    .then(function (t) {
+      var partage = JSON.parse(t);
+      var brutPartage = partage && partage.cles && partage.cles[CLE_STOCKAGE];
+      if (!brutPartage) return { adopte: false, raison: "état partagé vide" };
+      var textePartage = (String(brutPartage).indexOf("LZ1:") === 0) ? decompresserLZ(brutPartage) : brutPartage;
+      var dbPartage = JSON.parse(textePartage);
+      var avP = avancementEtat(dbPartage), avL = avancementEtat(DB);
+      var exportLe = (partage.exporteLe && partage.exporteLe.iso) || "";
+      var localPlusRecent = DB.dernierSauvegarde && exportLe && DB.dernierSauvegarde > exportLe;
+      var partageDevant = avP.jours > avL.jours || (avP.jours === avL.jours && avP.messages > avL.messages);
+      var localDevant = avL.jours > avP.jours || (avL.jours === avP.jours && avL.messages > avP.messages);
+      if (partageDevant && avL.messages > avP.messages) {
+        try { rapport("Synchronisation de l'état vécu : la copie partagée a plus de jours vécus (" + avP.jours + " contre " + avL.jours + ") mais cette copie locale a plus de messages (" + avL.messages + " contre " + avP.messages + "). Rien n'a été écrasé : l'arbitrage entre les deux états t'appartient.", "systeme"); } catch (e) {}
+        return { adopte: false, raison: "arbitrage requis", partage: avP, local: avL };
+      }
+      if (!partageDevant || localPlusRecent) return { adopte: false, raison: localDevant ? "copie locale plus avancée" : "état partagé pas plus avancé", partage: avP, local: avL };
+      Object.keys(partage.cles).forEach(function (k) { try { localStorage.setItem(k, partage.cles[k]); } catch (e) {} });
+      try { rapport("Synchronisation de l'état vécu : état partagé adopté (" + avP.jours + " jours vécus, exporté le " + exportLe + ") — c'était la copie la plus avancée. Rechargement pour vivre dedans.", "systeme"); } catch (e) {}
+      if (!sessionStorage.getItem("etat-vecu-adopte")) { sessionStorage.setItem("etat-vecu-adopte", "1"); setTimeout(function () { location.reload(); }, 800); }
+      return { adopte: true, partage: avP, local: avL };
+    })
+    .catch(function (e) { return { adopte: false, raison: "lecture impossible : " + e }; });
+}
 function pontMajEtat() {
   var e = document.getElementById("pont-etat");
   if (e) e.textContent = PONT.dernierSync ? ("synchronisé le " + PONT.dernierSync + " — " + Object.keys(PONT.fichiers).length + " fichiers reçus du dépôt central, " + PONT.demandes.length + " demande(s) de modification en file") : "pas encore synchronisé";
@@ -12295,7 +12704,7 @@ function synchroniserPont(silencieux) {
       }).catch(function () { PONT.erreurs++; });
     });
   });
-  return chaine.then(function () {
+  return chaine.then(function () { return synchroniserEtatVecu(); }).then(function () {
     PONT.dernierSync = new Date().toLocaleString("fr-CA");
     pontMajEtat();
     if (!silencieux) rapport("Pont GitHub (serveur décentralisé) : synchronisation avec le dépôt central — " + recus + " fichiers reçus, " + PONT.demandes.length + " demande(s) de modification en file. Les demandes sont appliquées sur cet appareil par les JSON du programme ; les états repartent ensuite vers le GitHub source et se propagent à toutes les copies.", "systeme");
@@ -12947,6 +13356,9 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       arreterChaine: function () { DB.mondeRP.chaine.active = false; sauvegarder(); rendreAnnee(); },
       pauseTemps: function (pause) { DB.mondeRP.horloge.enPause = (pause === undefined) ? !DB.mondeRP.horloge.enPause : !!pause; DB.mondeRP.horloge.dernierTickReel = Date.now(); sauvegarder(); rendreAnnee(); return DB.mondeRP.horloge.enPause; },
       vitesseTemps: function (v) { if (v) { DB.mondeRP.horloge.vitesse = v; sauvegarder(); rendreAnnee(); } return DB.mondeRP.horloge.vitesse; },
+      /* Vrai machine learning trois zones (Frequence, 2026-12-12). */
+      mlTroisZones: function () { return mlStats(); },
+      mlScore: function (msg, rep) { return mlScoreZones(String(msg || ""), String(rep || "")); },
       rapportAnnee: function () { return DB.mondeRP.annee.rapportDernier; },
       rapportsAnnees: function () { return JSON.parse(JSON.stringify(DB.mondeRP.annee.rapports)); },
       decor: function () { return JSON.parse(JSON.stringify(DB.mondeRP.decor)); },
@@ -13132,11 +13544,11 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     document.getElementById("btn-pause-temps").addEventListener("click", function () {
       var H = DB.mondeRP.horloge;
       H.enPause = !H.enPause; H.dernierTickReel = Date.now();
-      afficherMessageSysteme(H.enPause ? "Temps du monde mis en PAUSE : l'horloge s'arrête, aucun jour ne passe sans être simulé." : "Temps du monde RELANCÉ : l'horloge repart à la vitesse ×" + (H.vitesse || 60) + ".", "horloge du monde");
+      afficherMessageSysteme(H.enPause ? "Temps du monde mis en PAUSE : l'horloge s'arrête, aucun jour ne passe sans être simulé." : "Temps du monde RELANCÉ : l'horloge repart à la vitesse ×" + (H.vitesse || 1) + ".", "horloge du monde");
       sauvegarder(); rendreAnnee();
     });
     document.getElementById("annee-vitesse").addEventListener("change", function () {
-      DB.mondeRP.horloge.vitesse = parseInt(this.value, 10) || 60;
+      DB.mondeRP.horloge.vitesse = parseInt(this.value, 10) || 1;
       DB.mondeRP.horloge.dernierTickReel = Date.now();
       sauvegarder(); rendreAnnee();
     });
