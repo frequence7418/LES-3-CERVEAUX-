@@ -11139,7 +11139,11 @@ function afficherMessageSysteme(texte, format, qui) {
       if (!n) return "vide";
       if (/(tu vas bien|tu vas comment|comment tu vas|comment ça va|comment ca va|comment tu te portes|tu te sens|comment te sens|ça va\b|ca va\b|tu vas mieux|comment vas-tu|comment vas tu)/.test(n)) return "bien-etre";
       if (/(tu fais quoi|que fais-tu|qu'est-ce que tu fais|quest-ce que tu fais|tu es en train de quoi|tu fais quoi en ce moment|t'es en train de quoi|qu'est-ce que tu es en train de faire)/.test(n)) return "activite";
-      if (/(c'est quoi|que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|tu connais le mot|connais-tu le mot|que signifie)/.test(n)) return "definition";
+      if (/(que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|tu connais le mot|connais-tu le mot|que signifie)/.test(n)) return "definition";
+      /* « c'est quoi ton plat préféré » n'est PAS une demande de
+         définition (correction 2026-12-12, test conversation) : seuls
+         « c'est quoi un/une/le/la/des + nom » le sont. */
+      if (/c'est quoi (un|une|le|la|les|des) [a-zàâäéèêëîïôöùûüç]/.test(n) && !/c'est quoi (ton|ta|tes|mon|ma|mes|son|sa|ses|notre|votre|leur)\b/.test(n)) return "definition";
       if (/^(merci|je te remercie|merci beaucoup)\b/.test(n)) return "remerciement";
       if (/(au revoir|bonne nuit|à demain|a demain|à plus tard|a plus tard|je dois y aller|je m'en vais|à bientôt|a bientot|je te laisse|bonne soirée|bonne soiree)/.test(n)) return "au-revoir";
       /* « bonne journée » n'est un au revoir que comme souhait de départ
@@ -12037,6 +12041,24 @@ function afficherMessageSysteme(texte, format, qui) {
       logCycle("Machine learning trois zones : amorçage contrastif terminé (" + pas + " paires du dictionnaire et des phrases vécues). Conscient = réactions rapides, Subconscient = rejeu du vécu passé, Petit cerveau = état identitaire.");
       return pas;
     }
+    /* Sujet réel du message : d'abord les noms du dictionnaire de
+       langue présents dans le message (tomates, jardin, musique…),
+       sinon les mots-clés en retirant verbes et mots de question —
+       jamais « aimes jardiner qu'est-ce ». */
+    function mlSujet(msg) {
+      var n = " " + normaliser(msg) + " ";
+      var trouves = [];
+      try {
+        DICTIONNAIRE_LANGUE.forEach(function (e) {
+          if (!e.m || e.m.length < 4) return;
+          if (n.indexOf(" " + normaliser(e.m) + " ") !== -1 || n.indexOf(" " + normaliser(e.m) + "s ") !== -1) trouves.push(e);
+        });
+      } catch (e) {}
+      if (trouves.length) return { texte: trouves.slice(0, 2).map(function (e) { return e.m; }).join(" et "), entrees: trouves };
+      var exclure = { "qu'est-ce":1, comment:1, pourquoi:1, quand:1, souvent:1, toujours:1, vraiment:1, beaucoup:1, aimes:1, aime:1, fais:1, fait:1, penses:1, pense:1, connais:1, sais:1, veux:1, veut:1, peux:1, peut:1, demandais:1, parlait:1, tantôt:1, ensuite:1, alors:1, aussi:1, comme:1, chez:1, pour:1, avec:1, dans:1, suis:1, es:1, est:1, sont:1, ai:1, as:1, a:1, je:1, tu:1, il:1, elle:1, on:1, nous:1, vous:1, ils:1, elles:1, mon:1, ton:1, son:1, ma:1, ta:1, sa:1, mes:1, tes:1, ses:1, "c'est":1, "j'aime":1, "t'ennuies":1, aimerais:1, trouves:1, diras:1, souviens:1, revient:1, discuter:1, reparle:1, bientôt:1, dernière:1, chose:1, genre:1, quel:1, quelle:1, quels:1, quelles:1, qui:1, quoi:1, où:1 };
+      var cles = motsClesDe(msg).filter(function (m) { return m.length >= 4 && !exclure[m]; });
+      return { texte: cles.slice(0, 2).join(" et "), entrees: [] };
+    }
     var ML_ANCRAGES = [
       function (sujet) { return "Pour revenir à ce que tu me disais sur « " + sujet + " » : je te suis, continue."; },
       function (sujet) { return "Sur « " + sujet + " », je veux bien qu'on en parle pour vrai — dis-m'en plus."; },
@@ -12050,8 +12072,7 @@ function afficherMessageSysteme(texte, format, qui) {
        présent du personnage, passion découverte si elle existe —
        sans réciter sa vie ni déclarer de ressenti préenregistré. */
     function mlRelancesCandidates(msg, locuteur) {
-      var cles = motsClesDe(msg).filter(function (m) { return m.length >= 4; });
-      var sujet = cles.slice(0, 3).join(" ");
+      var sujet = mlSujet(msg).texte;
       var cands = [];
       if (sujet) {
         cands.push("Et toi, « " + sujet + " », ça te vient d'où, cette idée-là ?");
@@ -12083,12 +12104,36 @@ function afficherMessageSysteme(texte, format, qui) {
         var rep = String(repBrute || "");
         var scores = mlScoreZones(msg, rep);
         ml.scoreDernier = scores;
-        var cles = motsClesDe(msg).filter(function (m) { return m.length >= 4; });
+        var sujetInfo = mlSujet(msg);
+        var sujet = sujetInfo.texte;
         var repNorm = normaliser(rep);
-        var sujetPresent = cles.some(function (m) { return repNorm.indexOf(m) !== -1; });
-        var question = /\?/.test(String(msg));
-        if (cles.length && !sujetPresent && (scores.combine < 0.15 || question)) {
-          var sujet = cles.slice(0, 3).join(" ");
+        var sujetPresent = sujet && sujet.split(" et ").some(function (m) { return repNorm.indexOf(normaliser(m)) !== -1; });
+        /* Repli générique détecté : on le REMPLACE par une réponse
+           engagée sur le sujet réel — connaissance du dictionnaire
+           dans sa voix + relance — au lieu de répéter « je ne sais
+           pas » (correction 2026-12-12, test conversation : le repli
+           revenait une fois sur trois). */
+        var generique = /je ne sais pas — mais si tu veux, on peut en parler ensemble/.test(rep) ||
+                        /je vois ce que tu veux dire — c'est vrai que ça compte/.test(rep);
+        if (generique && sujet) {
+          var morceaux = [];
+          if (sujetInfo.entrees.length && sujetInfo.entrees[0].ex) morceaux.push(sujetInfo.entrees[0].ex);
+          var avis = [
+            "« " + sujet + " », ça me parle — c'est le genre de chose qui rend une journée bonne, ici.",
+            "Ah, « " + sujet + " » ! On y revient souvent, à la maison, d'une façon ou d'une autre.",
+            "« " + sujet + " », oui — je n'ai pas réponse à tout là-dessus, mais ça m'intéresse pour vrai."
+          ];
+          var meilleurA = 0, meilleurScoreA = -Infinity;
+          for (var a2 = 0; a2 < avis.length; a2++) {
+            var sa = mlAvant(ml.conscient, mlEntrees("conscient", msg, avis[a2])).sortie;
+            if (sa > meilleurScoreA) { meilleurScoreA = sa; meilleurA = a2; }
+          }
+          morceaux.push(avis[meilleurA]);
+          rep = morceaux.join(" ");
+          scores = mlScoreZones(msg, rep);
+          ml.scoreDernier = scores;
+          sujetPresent = true;
+        } else if (sujet && !sujetPresent && scores.combine < 0) {
           var meilleur = 0, meilleurScore = -Infinity;
           for (var i = 0; i < ML_ANCRAGES.length; i++) {
             var cand = ML_ANCRAGES[i](sujet);
@@ -12106,12 +12151,19 @@ function afficherMessageSysteme(texte, format, qui) {
         var typeMsg = ""; try { typeMsg = classerMessage(msg); } catch (e3) {}
         if (rep.indexOf("?") === -1 && typeMsg !== "au-revoir" && (ml.echangesAppris + ml.rejeu.length) % 2 === 0) {
           var cands = mlRelancesCandidates(msg, locuteur);
+          if (!Array.isArray(ml.relancesRecentes)) ml.relancesRecentes = [];
           var meilleurR = null, meilleurScoreR = -Infinity;
           for (var r = 0; r < cands.length; r++) {
+            if (ml.relancesRecentes.indexOf(cands[r]) !== -1) continue;
             var sr = mlAvant(ml.conscient, mlEntrees("conscient", msg, cands[r])).sortie;
             if (sr > meilleurScoreR) { meilleurScoreR = sr; meilleurR = cands[r]; }
           }
-          if (meilleurR) rep = rep + " " + meilleurR;
+          if (!meilleurR && cands.length) meilleurR = cands[0];
+          if (meilleurR) {
+            rep = rep + " " + meilleurR;
+            ml.relancesRecentes.push(meilleurR);
+            if (ml.relancesRecentes.length > 6) ml.relancesRecentes.splice(0, ml.relancesRecentes.length - 6);
+          }
         }
         ml.dernierEchange = { msg: String(msg).slice(0, 300), rep: rep.slice(0, 300), date: Date.now() };
         return rep;
