@@ -10504,6 +10504,41 @@ function afficherMessageSysteme(texte, format, qui) {
       /* « tu aimes X ? » : on répond oui/non, avec une raison — jamais
          un renvoi vers la curiosité ni « je n'ai pas de X préféré ».
          CORRECTION 2026-12-10 (100 simulations). */
+      /* Choix entre deux options (« tu aimes mieux l'hiver ou
+         l'été ? ») : vraie préférence argumentée depuis son vécu,
+         choisie par score ML moins pénalité de répétition — plus la
+         réponse générique identique à « tu aimes ça ? » (vu en test,
+         répétition exacte). COHÉRENCE RENFORCÉE 2026-12-12. */
+      var choix = n.match(/(?:mieux|préfères|preferes|aimes mieux)\s+(?:l'|l |la |le |les )?([a-zàâäéèêëîïôöùûüç-]+(?:\s+[a-zàâäéèêëîïôöùûüç-]+)?)\s+ou\s+(?:l'|l |la |le |les )?([a-zàâäéèêëîïôöùûüç-]+(?:\s+[a-zàâäéèêëîïôöùûüç-]+){0,3})/);
+      if (choix) {
+        var optA = choix[1], optB = choix[2];
+        var raisons = {
+          "hiver": "l'hiver, pour la maison chaude, la neige sur la forêt et les soirées tranquilles au salon",
+          "été": "l'été, pour le jardin qui pousse, les journées longues et manger dehors",
+          "ete": "l'été, pour le jardin qui pousse, les journées longues et manger dehors",
+          "printemps": "le printemps, quand tout recommence à pousser au jardin",
+          "automne": "l'automne, pour les couleurs de la forêt et l'air frais",
+          "jour": "le jour, pour travailler au jardin à la lumière",
+          "nuit": "la nuit, pour le calme et les étoiles au-dessus de la forêt",
+          "matin": "le matin, quand la maison se réveille doucement",
+          "soir": "le soir, quand on se retrouve au salon après la journée",
+          "ville": "la ville, pour voir du monde de temps en temps",
+          "campagne": "la campagne, pour le calme et la forêt — c'est notre vie ici",
+          "mer": "la mer, pour l'horizon qui n'en finit pas",
+          "montagne": "la montagne, pour l'air pur et le silence",
+          "thé": "le thé, doux et chaud, le soir au salon",
+          "café": "le café, le matin, pour bien commencer la journée",
+          "chien": "les chiens, fidèles et toujours contents de nous voir",
+          "chat": "les chats, indépendants et doux quand ils veulent"
+        };
+        var raisonA = raisons[optA], raisonB = raisons[optB];
+        var candsChoix = [];
+        if (raisonA) candsChoix.push("Moi, je dirais " + raisonA + ". Et toi, tu penches de quel bord ?");
+        if (raisonB) candsChoix.push("Moi, je dirais " + raisonB + ". Et toi, tu penches de quel bord ?");
+        candsChoix.push("Entre " + optA + " et " + optB + ", je change d'avis selon les journées — mais là, tout de suite, je dirais " + optA + ", pour le plaisir de choisir. Et toi ?");
+        candsChoix.push("Honnêtement, " + optB + " me tente plus en ce moment — ça dépend de ce que je vis ces temps-ci. Et toi, ton choix ?");
+        return choisirParScore(texte, candsChoix);
+      }
       if (/tu aimes/.test(n)) {
         if (n.indexOf("pâtes") !== -1 || n.indexOf("pates") !== -1) return "Oui, j'aime bien les pâtes — simples, avec les légumes du jardin, ça fait un bon repas. Et toi, tu les aimes comment, toi ?";
         if (n.indexOf("cuisiner") !== -1) return "Oui, j'aime bien cuisiner — surtout avec ce que le jardin donne. Et toi, tu cuisines quoi, en ce moment ?";
@@ -11112,17 +11147,388 @@ function afficherMessageSysteme(texte, format, qui) {
       return propre || null;
     }
     /* Fil de discussion : on retient le dernier message, son type et
-       son sujet, pour garder le fil et y faire référence ensuite. */
+       son sujet, pour garder le fil et y faire référence ensuite.
+       COHÉRENCE RENFORCÉE (Frequence, 2026-12-12) : en plus, un
+       compteur de tours, la pile des ~8 derniers sujets (sujet initial
+       épinglé) et la détection d'un retour à un sujet antérieur,
+       consommée par reponseFond pour y faire référence explicitement. */
     function noterFilDiscussion(msg, type) {
       try {
         DB.filDiscussion = DB.filDiscussion || {};
         DB.filDiscussion.typePrecedent = DB.filDiscussion.dernierType || null;
+        DB.filDiscussion.tour = (DB.filDiscussion.tour || 0) + 1;
+        /* Détection du retour AVANT d'empiler le sujet courant, sinon
+           le sujet courant se reconnaîtrait lui-même. */
+        var retour = null;
+        try { retour = detecterRetourSujet(msg); } catch (e2) { retour = null; }
+        DB.filDiscussion.retourEnAttente = retour ? { tour: DB.filDiscussion.tour, retour: retour } : null;
         DB.filDiscussion.dernierMessage = String(msg || "");
         DB.filDiscussion.dernierType = type || "autre";
         DB.filDiscussion.dernierSujet = sujetDuMessage(msg);
         DB.filDiscussion.date = new Date().toISOString();
+        try { noterSujetPile(msg, type); } catch (e3) {}
       } catch (e) {}
     }
+    /* =====================================================================
+       COHÉRENCE RENFORCÉE + POLYVALENCE (Frequence, 2026-12-12)
+       Feu vert explicite de Frequence. Corrige les faiblesses mesurées :
+       (1) le fil ne retenait que le dernier sujet — aucune mémoire des
+           sujets précédents, aucun retour au sujet initial possible ;
+       (2) les réponses retombaient sur des formulations d'engagement
+           génériques au lieu de répondre au contenu précis du message ;
+       (3) anti-répétition partielle (chaînes fixes, relances en simple
+           rotation, aucune comparaison aux réponses précédentes) ;
+       (4) les sujets hors dictionnaire (science, histoire, abstrait…)
+           n'avaient pas de matière de fond.
+       Principes gardés : AUCUNE fonction aléatoire dans la génération
+       (choix par score des trois zones ML + pénalité de répétition,
+       déterministes), aucun ressenti préenregistré récité, architecture
+       trois cerveaux et ML trois zones inchangés, interface inchangée.
+       ===================================================================== */
+    var MOTS_SUJET_EXCLUS = { "qu'est-ce":1, comment:1, pourquoi:1, quand:1, souvent:1, toujours:1, vraiment:1, beaucoup:1, aimes:1, aime:1, fais:1, fait:1, penses:1, pense:1, connais:1, sais:1, veux:1, veut:1, peux:1, peut:1, demandais:1, parlait:1, "tantôt":1, ensuite:1, alors:1, aussi:1, comme:1, chez:1, pour:1, avec:1, dans:1, suis:1, "c'est":1, "j'aime":1, aimerais:1, trouves:1, diras:1, souviens:1, revient:1, discuter:1, reparle:1, "bientôt":1, "dernière":1, chose:1, genre:1, quel:1, quelle:1, quels:1, quelles:1, qui:1, quoi:1, "où":1, "déjà":1, encore:1, "très":1, bien:1, mal:1, "ça":1, cela:1, "être":1, avoir:1, aller:1, venir:1, dire:1, voir:1, savoir:1, vouloir:1, pouvoir:1, falloir:1, "aujourd'hui":1, demain:1, hier:1, matin:1, soir:1, "journée":1, moment:1, fois:1, peu:1, plus:1, moins:1, tout:1, tous:1, toute:1, toutes:1, "même":1, autre:1, autres:1, "premier":1, "première":1, deux:1, trois:1, petit:1, petite:1, grand:1, grande:1, bon:1, bonne:1, beau:1, belle:1, nouveau:1, nouvelle:1 };
+    var FORMES_VERBALES = { appris:1, vivent:1, fascine:1, regarde:1, renversé:1, attrapé:1, trempé:1, délicieux:1, nostalgique:1, crevé:1, remises:1, demande:1, coule:1, passe:1, fonctionne:1, revenir:1, "côté":1, mieux:1, "début":1, "réparais":1, jour:1, lequel:1, laquelle:1, lesquels:1, "qu'on":1, annonce:1, sortir:1, tient:1, tiennent:1, joue:1, planté:1, pousser:1, habiter:1, travaux:1, fascinant:1, impressionnant:1, "électrique":0 };
+    function clesSignificatives(msg) {
+      return motsClesDe(msg).filter(function (m) {
+        if (m.length < 4 || MOTS_SUJET_EXCLUS[m] || FORMES_VERBALES[m]) return false;
+        if (/(é|ée|és|ées)$/.test(m)) return false; // participes passés
+        if (/ent$/.test(m) && m.length >= 6 && !/(argent|parent|client|présent|absent|content|moment|vent|dent|gent|cent)$/.test(m)) return false;
+        return true;
+      });
+    }
+    function sujetEtCles(msg) {
+      var info = { texte: "", entrees: [] };
+      try { info = mlSujet(msg); } catch (e) {}
+      var cles = clesSignificatives(msg);
+      /* Sujet composé : nom du dictionnaire + mot-clé significatif
+         distinct (ex. « crêpes » + « érable »), jamais un mot-outil.
+         Les parties venues de mlSujet sont nettoyées des formes
+         verbales et mots-outils (« grand-père et appris »,
+         « pingouins et vivent », « chat et matin » vus en test). */
+      var texte = (info.texte || "").split(" et ").filter(function (partie) {
+        var p = normaliser(partie).trim();
+        if (!p) return false;
+        if (/^(jour|matin|soir|journée|moment|temps|nuit)$/.test(p)) return false;
+        if (info.entrees && info.entrees.some(function (e) { return normaliser(e.m) === p; })) return true;
+        return clesSignificatives(partie).length > 0 && clesSignificatives(partie)[0] === p;
+      }).join(" et ");
+      if (texte && cles.length) {
+        var deja = normaliser(texte);
+        for (var i = 0; i < cles.length; i++) {
+          if (cles[i].length >= 5 && deja.indexOf(cles[i]) === -1 && texte.split(" et ").length < 2) {
+            texte = texte + " et " + cles[i];
+            break;
+          }
+        }
+      }
+      /* Pas de doublon singulier/pluriel (« tomate et tomates »). */
+      var partiesTexte = texte ? texte.split(" et ") : [];
+      if (partiesTexte.length === 2) {
+        var p0 = normaliser(partiesTexte[0]), p1 = normaliser(partiesTexte[1]);
+        if (p0 + "s" === p1 || p1 + "s" === p0 || p0 === p1) texte = partiesTexte[0];
+      }
+      if (!texte && cles.length) texte = cles.slice(0, 2).join(" et ");
+      return { texte: texte, entrees: info.entrees || [], cles: cles };
+    }
+    /* Pile de sujets : les ~8 derniers sujets de la conversation avec
+       leur message source et leur tour ; le sujet initial reste épinglé
+       pour toute la session. C'est la mémoire du fil qui permet de
+       reconnaître un retour à un sujet d'il y a plusieurs échanges. */
+    function pileSujets() {
+      DB.filDiscussion = DB.filDiscussion || {};
+      if (!Array.isArray(DB.filDiscussion.pile)) DB.filDiscussion.pile = [];
+      return DB.filDiscussion.pile;
+    }
+    function noterSujetPile(msg, type) {
+      var typesSujet = { affirmation: 1, question: 1, vecu: 1, definition: 1, "emotion-utilisateur": 1, salutation: 1 };
+      if (!typesSujet[type]) return;
+      var info = sujetEtCles(msg);
+      if (!info.texte || !info.cles.length) return;
+      var pile = pileSujets();
+      var tour = DB.filDiscussion.tour || 0;
+      /* Même sujet que le dernier de la pile : on met à jour, on
+         n'empile pas un doublon. */
+      var dernier = pile[pile.length - 1];
+      var communDernier = dernier ? info.cles.filter(function (c) { return dernier.cles.indexOf(c) !== -1; }).length : 0;
+      if (dernier && communDernier >= 1 && tour - dernier.tour <= 2) {
+        dernier.tour = tour;
+        dernier.message = String(msg || "");
+        return;
+      }
+      pile.push({ sujet: info.texte, cles: info.cles.slice(0, 6), message: String(msg || ""), tour: tour, angles: [] });
+      if (pile.length > 8) pile.splice(0, pile.length - 8);
+      if (!DB.filDiscussion.sujetInitial) {
+        DB.filDiscussion.sujetInitial = { sujet: info.texte, cles: info.cles.slice(0, 6), message: String(msg || ""), tour: tour };
+      }
+    }
+    /* Retour à un sujet antérieur : soit explicite (« pour revenir
+       à… », « revenons à… »), soit le message reparle d'un sujet de la
+       pile qui n'est pas le sujet immédiat. Renvoie l'entrée retrouvée
+       (avec initial=true si c'est le sujet du début). */
+    function detecterRetourSujet(msg) {
+      var pile = pileSujets();
+      if (!pile.length) return null;
+      var n = normaliser(msg);
+      var explicite = /(pour revenir|revenons|revenir à|revenir a|au fait,? pour|et pour .+ alors|on parlait de|tu disais|je te disais)/.test(n);
+      var cles = clesSignificatives(msg);
+      if (!cles.length) return null;
+      var tour = DB.filDiscussion.tour || 0;
+      var meilleur = null, meilleurScore = 0;
+      pile.forEach(function (e, idx) {
+        var communs = cles.filter(function (c) { return e.cles.indexOf(c) !== -1; }).length;
+        if (!communs) return;
+        var estDernier = idx === pile.length - 1;
+        /* Continuer le sujet immédiat n'est pas un « retour », sauf
+           si l'interlocuteur le dit explicitement. */
+        if (estDernier && !explicite && tour - e.tour <= 2) return;
+        /* Un seul mot commun faible ne fait pas un retour (faux
+           retour vu en test) : il faut un retour explicite, deux
+           mots communs, ou un mot commun long et ancien. */
+        if (!explicite && communs < 2) {
+          var motCommun = cles.filter(function (c) { return e.cles.indexOf(c) !== -1; })[0] || "";
+          if (motCommun.length < 6 || tour - e.tour < 4) return;
+        }
+        var score = communs * 2 + (explicite ? 2 : 0) + Math.min(3, tour - e.tour);
+        if (score > meilleurScore) { meilleurScore = score; meilleur = e; }
+      });
+      var init = DB.filDiscussion.sujetInitial;
+      if (init && (!meilleur || meilleur.tour !== init.tour)) {
+        var communsInit = cles.filter(function (c) { return init.cles.indexOf(c) !== -1; }).length;
+        if (communsInit && (explicite || tour - init.tour >= 3)) {
+          if (!meilleur || communsInit * 2 + 3 > meilleurScore) {
+            return { sujet: init.sujet, cles: init.cles, message: init.message, tour: init.tour, angles: [], initial: true };
+          }
+        }
+      }
+      if (meilleur) {
+        var estInit = !!(init && meilleur.tour === init.tour);
+        return { sujet: meilleur.sujet, cles: meilleur.cles, message: meilleur.message, tour: meilleur.tour, angles: meilleur.angles || [], initial: estInit };
+      }
+      return null;
+    }
+    /* Anti-répétition globale : similarité (Jaccard de mots-clés) avec
+       les ~10 dernières réponses dites. 1 = réponse déjà dite mot pour
+       mot. Sert de pénalité dans tous les choix de formulation. */
+    function dernieresReponses(nb) {
+      var hist = DB.historiqueConversation || [];
+      var reps = [];
+      for (var i = hist.length - 1; i >= 0 && reps.length < (nb || 10); i--) {
+        if (hist[i].role === "ia" && hist[i].texte) reps.push(hist[i].texte);
+      }
+      return reps;
+    }
+    function similariteTexte(a, b) {
+      var ma = motsClesDe(a), mb = motsClesDe(b);
+      if (!ma.length || !mb.length) return 0;
+      return similarite(ma, mb);
+    }
+    function penaliteRepetition(texte) {
+      var reps = dernieresReponses(10);
+      var max = 0;
+      for (var i = 0; i < reps.length; i++) {
+        if (normaliser(reps[i]) === normaliser(texte)) return 1;
+        var s = similariteTexte(texte, reps[i]);
+        if (s > max) max = s;
+      }
+      return max;
+    }
+    /* Choix déterministe d'une formulation : score combiné des trois
+       zones ML (Conscient réactions rapides, Subconscient vécu passé,
+       Petit cerveau identité) moins la pénalité de répétition. Jamais
+       de tirage aléatoire : à score égal, le premier candidat gagne. */
+    function choisirParScore(msg, candidats) {
+      var meilleur = null, meilleurScore = -Infinity;
+      for (var i = 0; i < candidats.length; i++) {
+        var s = 0;
+        try { s = mlScoreZones(msg, candidats[i]).combine; } catch (e) { s = 0; }
+        s -= 1.4 * penaliteRepetition(candidats[i]);
+        if (s > meilleurScore) { meilleurScore = s; meilleur = candidats[i]; }
+      }
+      return meilleur;
+    }
+    /* Domaine du sujet, pour répondre avec un angle de fond adapté :
+       science, histoire, émotions, humour, abstrait, pratique,
+       opinion, nature, quotidien. Détection par mots du message. */
+    var DOMAINES_SUJET = [
+      { cle: "science", mots: ["volcan", "lave", "étoile", "etoile", "planète", "planete", "espace", "trou noir", "physique", "chimie", "atome", "univers", "galaxie", "lune", "soleil", "gravité", "gravite", "dinosaure", "fossile", "évolution", "evolution", "cerveau", "neurone", "électricité", "electricite", "magnétique", "magnetique", "climat", "océan", "ocean"] },
+      { cle: "histoire", mots: ["autrefois", "jadis", "ancien", "ancienne", "siècle", "siecle", "guerre", "roi", "reine", "chandelle", "époque", "epoque", "ancêtre", "ancetre", "grand-père", "grand-mère", "enfance", "souvenir", "nostalgie", "nostalgique", "avant", "passé", "passe"] },
+      { cle: "humour", mots: ["blague", "drôle", "drole", "rire", "rigolo", "comique", "bêtise", "betise", "farce", "sourire"] },
+      { cle: "abstrait", mots: ["temps", "rêve", "reve", "vieillir", "vieillit", "mort", "sens de la vie", "liberté", "liberte", "bonheur", "destin", "hasard", "conscience", "âme", "ame", "esprit", "infini", "éternité", "eternite"] },
+      { cle: "pratique", mots: ["réparer", "reparer", "pneu", "vélo", "velo", "outil", "bricolage", "recette", "cuisiner", "jardin", "potager", "planter", "construire", "moteur", "voiture", "ordinateur", "clavier", "téléphone", "telephone"] },
+      { cle: "nature", mots: ["pêche", "peche", "poisson", "truite", "lac", "rivière", "riviere", "forêt", "foret", "arbre", "animal", "chat", "chien", "oiseau", "pingouin", "neige", "pluie", "vent", "montagne", "fleur", "jardin"] },
+      { cle: "opinion", mots: ["tu en penses quoi", "tu penses que", "tu trouves", "à ton avis", "a ton avis", "tu préfères", "tu preferes", "mieux", "préféré", "prefere"] }
+    ];
+    function domaineDuMessage(msg) {
+      var n = " " + normaliser(msg) + " ";
+      var meilleur = "quotidien", meilleurNb = 0;
+      DOMAINES_SUJET.forEach(function (d) {
+        var nb = 0;
+        d.mots.forEach(function (m) { if (motCleDansTexte(n.trim(), m)) nb++; });
+        if (nb > meilleurNb) { meilleurNb = nb; meilleur = d.cle; }
+      });
+      return meilleur;
+    }
+    /* Matière de fond disponible pour le sujet : connaissance apprise
+       sur internet (avec permission), connaissance générale du monde,
+       ou l'exemple vivant du dictionnaire de langue. */
+    function matiereDeFond(msg, sujetInfo, voix, estQuestion) {
+      try {
+        var apprise = trouverConnaissanceApprise(msg);
+        if (apprise) return "J'ai appris ça sur internet : " + apprise.resume;
+      } catch (e) {}
+      /* Connaissance générale seulement en réponse à une question :
+         sur une affirmation, elle récitait une définition hors
+         propos (« Le souper, c'est le repas du soir… » en réponse à
+         des crêpes au sirop d'érable, vu en test). */
+      if (estQuestion) {
+        try {
+          var cg = reponseConnaissanceGenerale(msg, voix);
+          if (cg) return cg;
+        } catch (e2) {}
+      }
+      if (sujetInfo && sujetInfo.entrees && sujetInfo.entrees.length && sujetInfo.entrees[0].ex
+          && sujetInfo.entrees[0].ex.length <= 110) {
+        return sujetInfo.entrees[0].ex;
+      }
+      return null;
+    }
+    /* Angles de relance : on ne repose pas le même angle sur le même
+       sujet — l'entrée de pile retient les angles déjà abordés. */
+    var ANGLES_RELANCE = ["origine", "gout", "souvenir", "pratique", "opinion", "suite"];
+    function relancesAngle(sujet, angle) {
+      var s = sujet ? "« " + sujet + " »" : "ça";
+      if (angle === "origine") return [
+        "Et " + s + ", ça te vient d'où, cette idée-là ?",
+        "Comment tu en es venu à " + s + ", toi ?",
+        s.charAt(0).toUpperCase() + s.slice(1) + ", c'est nouveau pour toi, ou ça fait longtemps ?"
+      ];
+      if (angle === "gout") return [
+        "Qu'est-ce qui te plaît le plus là-dedans, dans " + s + " ?",
+        "Dans " + s + ", c'est quoi ton bout préféré ?",
+        "Et " + s + ", ça te fait quoi, à toi ?"
+      ];
+      if (angle === "souvenir") return [
+        "Ça te rappelle quelque chose, " + s + " ? Raconte-moi comment ça a commencé pour toi.",
+        "Tu as un souvenir lié à " + s + " ? J'aimerais ça l'entendre.",
+        s.charAt(0).toUpperCase() + s.slice(1) + ", ça fait longtemps que ça fait partie de ta vie ?"
+      ];
+      if (angle === "pratique") return [
+        "Et concrètement, " + s + ", tu t'y prends comment, toi ?",
+        "Pour " + s + ", tu fais ça souvent ?",
+        "Et " + s + ", dans ton quotidien, ça prend quelle place ?"
+      ];
+      if (angle === "opinion") return [
+        "Toi, " + s + ", tu en penses quoi, pour vrai ?",
+        "Et ton avis sur " + s + ", c'est quoi ?",
+        s.charAt(0).toUpperCase() + s.slice(1) + ", tu trouves ça important, toi ?"
+      ];
+      return [
+        "Et ensuite, " + s + ", ça donne quoi de ton côté ?",
+        "Et " + s + ", la suite, tu la vois comment ?",
+        "Qu'est-ce que tu comptes faire avec " + s + ", après ça ?"
+      ];
+    }
+    function relanceAngle(sujet, angle) { return relancesAngle(sujet, angle)[0]; }
+    /* Angle non abordé sur ce sujet ET pas utilisé dans les derniers
+       échanges tous sujets confondus — sinon chaque nouveau sujet
+       repartait sur « origine » et la relance se répétait (vu en
+       test : trois fois de suite la même formulation). */
+    function choisirAngleRelance(entreePile) {
+      var utilises = (entreePile && entreePile.angles) || [];
+      var recents = [];
+      try { recents = (DB.filDiscussion && DB.filDiscussion.anglesRecents) || []; } catch (e) {}
+      for (var i = 0; i < ANGLES_RELANCE.length; i++) {
+        if (utilises.indexOf(ANGLES_RELANCE[i]) === -1 && recents.indexOf(ANGLES_RELANCE[i]) === -1) return ANGLES_RELANCE[i];
+      }
+      for (var j = 0; j < ANGLES_RELANCE.length; j++) {
+        if (recents.indexOf(ANGLES_RELANCE[j]) === -1) return ANGLES_RELANCE[j];
+      }
+      return ANGLES_RELANCE[utilises.length % ANGLES_RELANCE.length];
+    }
+    function noterAngleUtilise(angle) {
+      try {
+        DB.filDiscussion = DB.filDiscussion || {};
+        if (!Array.isArray(DB.filDiscussion.anglesRecents)) DB.filDiscussion.anglesRecents = [];
+        DB.filDiscussion.anglesRecents.push(angle);
+        if (DB.filDiscussion.anglesRecents.length > 3) DB.filDiscussion.anglesRecents.splice(0, DB.filDiscussion.anglesRecents.length - 3);
+      } catch (e) {}
+    }
+    /* Réponse de fond : construite sur les éléments PRÉCIS du message
+       (sujet composé, mots-clés, domaine, retour à un sujet antérieur),
+       avec la matière disponible (connaissance apprise, dictionnaire,
+       vécu de la maison quand c'est pertinent), puis une relance sur
+       un angle non encore abordé. Plusieurs candidates sont scorées
+       par les trois zones ML moins la pénalité de répétition. */
+    function reponseFond(msg, voix, locuteur, estQuestion) {
+      var info = sujetEtCles(msg);
+      var sujet = info.texte;
+      var domaine = domaineDuMessage(msg);
+      var retour = null;
+      try {
+        var fil = DB.filDiscussion || {};
+        if (fil.retourEnAttente && fil.retourEnAttente.tour === fil.tour) retour = fil.retourEnAttente.retour;
+      } catch (e) {}
+      var matiere = retour ? null : matiereDeFond(msg, info, voix, estQuestion);
+      var pile = pileSujets();
+      var entree = pile.length ? pile[pile.length - 1] : null;
+      var angle = choisirAngleRelance(entree);
+      var relance = relanceAngle(sujet, angle);
+      var sQ = sujet ? "« " + sujet + " »" : "ce que tu me dis";
+      var ouvertures = [];
+      if (retour) {
+        ouvertures.push(retour.initial
+          ? "Ah, on revient à " + sQ + ", comme au début de notre jasette — je m'en souviens, tu m'avais dit : « " + faireResume(retour.message) + " »."
+          : "On revient à " + sQ + " — tu m'en avais parlé tantôt, je te suis.");
+        ouvertures.push("Oui, " + sQ + ", on en parlait tantôt — ça me fait plaisir qu'on y revienne.");
+      }
+      if (domaine === "science") {
+        ouvertures.push(sQ + ", ça me fascine aussi — ici, le soir, on regarde le ciel par-dessus la forêt, et ça donne le vertige, toutes ces choses plus grandes que nous.");
+        ouvertures.push("Pour " + sQ + ", je n'ai pas réponse à tout, mais je trouve ça beau à imaginer — la nature fait des choses immenses, tranquilles, sans nous demander notre avis.");
+      } else if (domaine === "histoire") {
+        ouvertures.push(sQ + ", ça me fait penser à comment on vivait avant — ici, la maison est vieille, et des fois je me demande qui a vécu dedans avant nous.");
+        ouvertures.push("Ah, " + sQ + " — le passé laisse des traces partout, même dans une petite maison comme la nôtre. J'aime imaginer la vie des gens d'avant.");
+      } else if (domaine === "humour") {
+        ouvertures.push("Ha ! " + sQ + ", ça me fait sourire — à la maison aussi, il arrive des petites bêtises comme ça, et on finit toujours par en rire.");
+        ouvertures.push(sQ + ", c'est le genre de chose qui rend une journée plus légère — un bon fou rire, ça fait du bien.");
+      } else if (domaine === "abstrait") {
+        ouvertures.push(sQ + ", c'est une grosse question — moi, je la vis à petite échelle, jour après jour, ici à la maison, et je trouve que ça passe vite quand les journées sont bonnes.");
+        ouvertures.push("Pour " + sQ + ", je n'ai pas de réponse toute faite — mais j'aime y penser tranquillement, le soir, quand la maison est calme.");
+      } else if (domaine === "pratique") {
+        ouvertures.push(sQ + ", ça, c'est du concret — ici, on répare et on bricole pas mal, surtout Mari au garage, et on apprend en le faisant.");
+        ouvertures.push("Ah, " + sQ + " — les affaires pratiques, ça se règle une étape à la fois, avec les bons outils et un peu de patience.");
+      } else if (domaine === "nature") {
+        ouvertures.push(sQ + ", ça me parle — on vit entourés de forêt ici, avec le jardin devant la maison, alors la nature fait partie de nos journées.");
+        ouvertures.push("Ah, " + sQ + " ! Dehors, ici, c'est vivant : les arbres, les oiseaux, le jardin selon la saison. Ça me rend bien.");
+      } else if (domaine === "opinion") {
+        ouvertures.push("Mon avis sur " + sQ + " ? Je dirais que ça dépend de la journée et de l'humeur — mais en général, je penche du côté de ce qui rend la vie douce, ici.");
+        ouvertures.push("Pour " + sQ + ", honnêtement, je n'ai pas d'idée arrêtée — je change d'avis selon ce que je vis, et c'est correct comme ça.");
+      } else {
+        ouvertures.push(sQ + ", oui — c'est le genre de chose qui compte dans une journée, je trouve.");
+        ouvertures.push("Ah, " + sQ + " — ça me parle, on vit des choses comme ça ici aussi, à notre rythme.");
+      }
+      if (estQuestion && !matiere) {
+        ouvertures.push("Honnêtement, " + sQ + ", je ne sais pas tout là-dessus — mais ça m'intéresse pour vrai, et j'aime qu'on en parle ensemble.");
+      }
+      var candidats = [];
+      var variantesRelance = relancesAngle(sujet, angle);
+      ouvertures.forEach(function (ouv) {
+        variantesRelance.forEach(function (rel) {
+          var morceaux = [ouv];
+          if (matiere && ouv.indexOf(matiere) === -1) morceaux.push(matiere);
+          morceaux.push(rel);
+          candidats.push(morceaux.join(" "));
+        });
+      });
+      if (matiere) candidats.push(matiere + " " + relance);
+      var choisie = choisirParScore(msg, candidats);
+      noterAngleUtilise(angle);
+      if (entree) {
+        if (!Array.isArray(entree.angles)) entree.angles = [];
+        if (entree.angles.indexOf(angle) === -1) entree.angles.push(angle);
+      }
+      try { if (DB.filDiscussion) DB.filDiscussion.retourEnAttente = null; } catch (e2) {}
+      return choisie;
+    }
+
     /* Mot entier dans le texte : « eau » ne doit pas correspondre dans
        « beau » — on compare des mots entiers (l'apostrophe compte comme
        séparateur : « l'eau » contient bien le mot « eau »), sauf pour les
@@ -11475,14 +11881,21 @@ function afficherMessageSysteme(texte, format, qui) {
         }
         if (reaction) break;
       }
-      if (!reaction) reaction = "Ah oui, je vois ce que tu veux dire — c'est vrai que ça compte.";
-      var relances = [
-        "Et toi, tu vis ça comment, de ton côté ?",
-        "Ça te rappelle quelque chose, toi ?",
-        "Et toi, c'est pareil pour toi ?",
-        "Tu as déjà vécu ça, toi ?"
-      ];
-      return reaction + " " + relances[(DB.compteurMessages || 0) % relances.length];
+      /* COHÉRENCE RENFORCÉE (2026-12-12) : plus de repli générique ni
+         de relance en simple rotation. La réaction de fond connue (si
+         elle correspond au contenu) devient une candidate scorée par
+         les trois zones ML moins la pénalité de répétition, en
+         compétition avec la réponse de fond construite sur les
+         éléments précis du message. */
+      var fond = null;
+      try { fond = reponseFond(msg, voix, locuteur, false); } catch (e) { fond = null; }
+      if (!reaction) return fond || "Ah oui, je vois ce que tu veux dire — c'est vrai que ça compte. Et toi, tu vis ça comment, de ton côté ?";
+      var infoAff = sujetEtCles(msg);
+      var pileAff = pileSujets();
+      var angleAff = choisirAngleRelance(pileAff.length ? pileAff[pileAff.length - 1] : null);
+      var candidateReaction = reaction + " " + relanceAngle(infoAff.texte, angleAff);
+      if (!fond) return candidateReaction;
+      return choisirParScore(msg, [candidateReaction, fond]);
     }
     /* Distributeur de cohérence : chaque message est classé, et la
        réponse répond DIRECTEMENT à ce qui a été demandé, d'abord. Ce
@@ -11539,21 +11952,61 @@ function afficherMessageSysteme(texte, format, qui) {
         if (defMonde) return defMonde + " Tu veux que je t'en dise plus, ou qu'on parle d'autre chose ?";
         return null;
       }
+      /* COHÉRENCE RENFORCÉE (2026-12-12) : merci / au revoir / suite /
+         accord ne sont plus des chaînes fixes ni une rotation par
+         compteur — variantes choisies par score ML moins pénalité de
+         répétition, et l'accord s'ancre sur le sujet en cours. */
       if (type === "remerciement") {
-        var mercis = ["Avec plaisir ! C'est normal, entre nous.", "De rien — ça m'a fait plaisir de t'aider.", "Avec plaisir ! Tu sais, c'est moi qui te remercie d'être là."];
-        return mercis[(DB.compteurMessages || 0) % mercis.length];
+        return choisirParScore(msg, [
+          "Avec plaisir ! C'est normal, entre nous.",
+          "De rien — ça m'a fait plaisir de jaser avec toi.",
+          "Avec plaisir ! Tu sais, c'est moi qui te remercie d'être là.",
+          "Ça me fait plaisir, pour vrai. On continue quand tu veux."
+        ]);
       }
       if (type === "au-revoir") {
-        if (/bonne nuit/.test(n)) return "Bonne nuit, dors bien — la maison est calme, et demain on se retrouve. À demain !";
-        return "Au revoir ! À bientôt — la porte reste ouverte, tu reviens quand tu veux.";
+        if (/bonne nuit/.test(n)) return choisirParScore(msg, [
+          "Bonne nuit, dors bien — la maison est calme, et demain on se retrouve. À demain !",
+          "Bonne nuit à toi aussi — repose-toi bien, on se reparle demain."
+        ]);
+        return choisirParScore(msg, [
+          "Au revoir ! À bientôt — la porte reste ouverte, tu reviens quand tu veux.",
+          "À bientôt ! J'ai aimé notre jasette — reviens quand ça te dit.",
+          "Au revoir, et merci pour la visite — à la prochaine !"
+        ]);
       }
       if (type === "suite") {
         if (/^et toi\b/.test(n)) return reponseBienEtre(msg, voix, locuteur);
-        return "Oui, et ensuite ? Qu'est-ce qui s'est passé de ton côté ?";
+        var pileSuite = pileSujets();
+        var sujetSuite = pileSuite.length ? pileSuite[pileSuite.length - 1].sujet : null;
+        return choisirParScore(msg, sujetSuite ? [
+          "Oui, et ensuite, pour « " + sujetSuite + " » ? Qu'est-ce qui s'est passé de ton côté ?",
+          "Je t'écoute — continue, je veux la suite de « " + sujetSuite + " ».",
+          "Et après ça ? Raconte-moi la suite."
+        ] : [
+          "Oui, et ensuite ? Qu'est-ce qui s'est passé de ton côté ?",
+          "Je t'écoute — continue, je veux la suite.",
+          "Et après ça ? Raconte-moi."
+        ]);
       }
       if (type === "accord" || type === "desaccord") {
-        if (type === "accord") return "Oui, c'est vrai — on est bien d'accord. Et toi, de ton côté, ça te fait quoi ?";
-        return "D'accord, tu n'es pas d'accord — dis-moi pourquoi, je t'écoute vraiment.";
+        var pileAcc = pileSujets();
+        var sujetAcc = pileAcc.length ? pileAcc[pileAcc.length - 1].sujet : null;
+        if (type === "accord") return choisirParScore(msg, sujetAcc ? [
+          "Oui, c'est vrai — on est bien d'accord, pour « " + sujetAcc + " ». Et toi, de ton côté, ça te fait quoi ?",
+          "Exactement. « " + sujetAcc + " », on voit ça de la même façon, toi et moi.",
+          "Oui ! Ça me fait plaisir qu'on soit d'accord là-dessus."
+        ] : [
+          "Oui, c'est vrai — on est bien d'accord. Et toi, de ton côté, ça te fait quoi ?",
+          "Exactement, on voit ça de la même façon, toi et moi."
+        ]);
+        return choisirParScore(msg, sujetAcc ? [
+          "D'accord, tu n'es pas d'accord pour « " + sujetAcc + " » — dis-moi pourquoi, je t'écoute vraiment.",
+          "Ah, on ne voit pas « " + sujetAcc + " » pareil — explique-moi ton point de vue, ça m'intéresse."
+        ] : [
+          "D'accord, tu n'es pas d'accord — dis-moi pourquoi, je t'écoute vraiment.",
+          "Ah, on ne voit pas ça pareil — explique-moi ton point de vue, ça m'intéresse."
+        ]);
       }
       if (type === "affirmation" || type === "autre") {
         var inf = null;
@@ -11808,7 +12261,13 @@ function afficherMessageSysteme(texte, format, qui) {
         var proposition = null;
         try { proposition = proposerCuriosite(msg); } catch (e) { proposition = null; }
         if (proposition) { lignes.push(proposition); return lignes.join("\n"); }
-        lignes.push("Honnêtement, là, je ne sais pas — mais si tu veux, on peut en parler ensemble. Dis-moi ce que tu en penses, toi.");
+        /* COHÉRENCE RENFORCÉE (2026-12-12) : plus de repli générique
+           répété sur les questions ouvertes (opinion, science,
+           abstrait…) — réponse de fond honnête sur le sujet précis,
+           matière disponible, relance sur un angle non abordé. */
+        var fondQ = null;
+        try { fondQ = reponseFond(msg, voix, locuteurReponse, true); } catch (e) { fondQ = null; }
+        lignes.push(fondQ || "Honnêtement, là, je ne sais pas — mais si tu veux, on peut en parler ensemble. Dis-moi ce que tu en penses, toi.");
         return lignes.join("\n");
       }
       if (reponseSpeciale && reponseSpeciale.type === "partage") {
@@ -12032,7 +12491,10 @@ function afficherMessageSysteme(texte, format, qui) {
       var pas = 0;
       for (var tour = 0; tour < 3; tour++) {
         for (var i = 0; i < paires.length; i++) {
-          var bonne = paires[i], mauvaise = paires[Math.floor(Math.random() * paires.length)];
+          /* Échantillon négatif déterministe (rotation) : aucun
+             aléatoire, ni dans la génération ni dans l'entraînement
+             (Frequence, 2026-12-12). */
+          var bonne = paires[i], mauvaise = paires[(i * 7 + tour * 13 + 1) % paires.length];
           mlApprendre(ml.conscient, mlEntrees("conscient", bonne[0], bonne[1]), 1, 0.03);
           if (mauvaise[1] !== bonne[1]) mlApprendre(ml.conscient, mlEntrees("conscient", bonne[0], mauvaise[1]), -1, 0.03);
           mlApprendre(ml.subconscient, mlEntrees("subconscient", bonne[0], bonne[1]), 1, 0.008);
@@ -12132,6 +12594,7 @@ function afficherMessageSysteme(texte, format, qui) {
           for (var a2 = 0; a2 < avis.length; a2++) {
             var sa = mlAvant(ml.conscient, mlEntrees("conscient", msg, avis[a2])).sortie;
             if (ml.avisRecents.indexOf(a2) !== -1) sa -= 0.5; // anti-répétition
+            try { sa -= 1.4 * penaliteRepetition(avis[a2]); } catch (eA) {}
             if (sa > meilleurScoreA) { meilleurScoreA = sa; meilleurA = a2; }
           }
           morceaux.push(avis[meilleurA]);
@@ -12157,13 +12620,14 @@ function afficherMessageSysteme(texte, format, qui) {
            cohérente avec le message — pas à chaque fois (une fois sur
            deux environ, pour rester naturel), jamais après un au revoir. */
         var typeMsg = ""; try { typeMsg = classerMessage(msg); } catch (e3) {}
-        if (rep.indexOf("?") === -1 && typeMsg !== "au-revoir" && (ml.echangesAppris + ml.rejeu.length) % 2 === 0) {
+        if (rep.indexOf("?") === -1 && typeMsg !== "au-revoir" && typeMsg !== "remerciement" && typeMsg !== "accord" && typeMsg !== "desaccord" && typeMsg !== "vecu" && (ml.echangesAppris + ml.rejeu.length) % 2 === 0) {
           var cands = mlRelancesCandidates(msg, locuteur);
           if (!Array.isArray(ml.relancesRecentes)) ml.relancesRecentes = [];
           var meilleurR = null, meilleurScoreR = -Infinity;
           for (var r = 0; r < cands.length; r++) {
             if (ml.relancesRecentes.indexOf(cands[r]) !== -1) continue;
             var sr = mlAvant(ml.conscient, mlEntrees("conscient", msg, cands[r])).sortie;
+            try { sr -= 1.4 * penaliteRepetition(cands[r]); } catch (eR) {}
             if (sr > meilleurScoreR) { meilleurScoreR = sr; meilleurR = cands[r]; }
           }
           if (!meilleurR && cands.length) meilleurR = cands[0];
@@ -12173,6 +12637,32 @@ function afficherMessageSysteme(texte, format, qui) {
             if (ml.relancesRecentes.length > 6) ml.relancesRecentes.splice(0, ml.relancesRecentes.length - 6);
           }
         }
+        /* ANTI-RÉPÉTITION GLOBALE (Frequence, 2026-12-12) : si la
+           réponse finale ressemble trop à une des ~10 dernières
+           réponses dites (similarité >= 0,7), on la varie de façon
+           déterministe — relance d'angle non abordé ou lien explicite
+           au sujet précis — et on garde la variante la moins
+           répétitive au meilleur score des trois zones. */
+        try {
+          if (penaliteRepetition(rep) >= 0.7) {
+            var variantes = [];
+            var pileFin = pileSujets();
+            var entreeFin = pileFin.length ? pileFin[pileFin.length - 1] : null;
+            var angleFin = choisirAngleRelance(entreeFin);
+            var sansRelance = rep.replace(/[^.!?…]*\?\s*$/, "").trim();
+            if (sansRelance && sansRelance !== rep) variantes.push(sansRelance + " " + relanceAngle(sujet, angleFin));
+            if (sujet) variantes.push(rep + " Pour « " + sujet + " », " + relanceAngle(sujet, angleFin).charAt(0).toLowerCase() + relanceAngle(sujet, angleFin).slice(1));
+            var fondFin = null;
+            try { fondFin = reponseFond(msg, null, locuteur, false); } catch (eF) { fondFin = null; }
+            if (fondFin) variantes.push(fondFin);
+            var meilleureV = null, meilleurScoreV = -Infinity;
+            for (var v = 0; v < variantes.length; v++) {
+              var sv = mlScoreZones(msg, variantes[v]).combine - 1.4 * penaliteRepetition(variantes[v]);
+              if (sv > meilleurScoreV) { meilleurScoreV = sv; meilleureV = variantes[v]; }
+            }
+            if (meilleureV && penaliteRepetition(meilleureV) < penaliteRepetition(rep)) rep = meilleureV;
+          }
+        } catch (eG) {}
         ml.dernierEchange = { msg: String(msg).slice(0, 300), rep: rep.slice(0, 300), date: Date.now() };
         return rep;
       } catch (e) { return repBrute; }
