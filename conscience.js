@@ -6103,10 +6103,13 @@
        Usages journalisés comme le reste.
        ============================================================ */
     function heureMondeApprox() {
-      var h = null;
-      try { var d = dateMondeObj(); if (d && typeof d.getHours === "function") h = d.getHours(); } catch (e) {}
-      if (typeof h !== "number" && DB.mondeRP.horloge && typeof DB.mondeRP.horloge.heure === "number") h = DB.mondeRP.horloge.heure;
-      return (typeof h === "number") ? h : 12;
+      /* Heure du jour du monde : 8 h + avanceMs (synchronisé sur l'heure
+         réelle de Montréal par synchroniserHeureMonde). La date stockée
+         est toujours à 8 h, son getHours() ne donne donc pas l'heure. */
+      var H = DB.mondeRP && DB.mondeRP.horloge;
+      if (H && typeof H.avanceMs === "number") return (8 + Math.floor(H.avanceMs / 3600000)) % 24;
+      if (H && typeof H.heure === "number") return H.heure;
+      return 12;
     }
     function estNuitMonde() { var h = heureMondeApprox(); return h >= 21 || h < 6; }
     function bureauInviteNuit() {
@@ -6637,10 +6640,129 @@
       }
       return false;
     }
+    /* --- Synchronisation sur l'heure réelle (Frequence, 2026-12-12) ---
+       L'heure du monde EST l'heure réelle de Shawinigan/Montréal
+       (America/Toronto), constamment : le programme récupère l'heure
+       sur internet (API d'heure publique) toutes les 5 minutes et
+       corrige l'écart de l'horloge système ; si internet échoue, il
+       retombe proprement sur l'horloge système. À chaque tick (5 s),
+       dateMonde et avanceMs sont recalés exactement sur l'heure
+       réelle — aucun retard ne peut s'accumuler, l'affichage est
+       rendu à chaque tick. Les jours réellement écoulés depuis la
+       date du monde sont vécus jour par jour par le moteur. */
+    var decalageHorlogeInternetMs = 0; // écart mesuré : heure internet − horloge système
+    var derniereSyncInternet = 0;      // instant système de la dernière synchro internet réussie
+    var derniereErreurSyncInternet = null; // dernier échec (diagnostic ; le repli système prend le relais)
+    var syncInternetEnCours = false;
+    function maintenantReel() { return Date.now() + decalageHorlogeInternetMs; }
+    function partiesHeureMontreal(epochMs) {
+      try {
+        var fmt = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+        var p = {};
+        fmt.formatToParts(new Date(epochMs)).forEach(function (x) { p[x.type] = x.value; });
+        return { annee: +p.year, mois: +p.month, jour: +p.day, heure: (+p.hour) % 24, minute: +p.minute, seconde: +p.second };
+      } catch (e) {
+        var d = new Date(epochMs);
+        return { annee: d.getFullYear(), mois: d.getMonth() + 1, jour: d.getDate(), heure: d.getHours(), minute: d.getMinutes(), seconde: d.getSeconds() };
+      }
+    }
+    function synchroniserHeureMonde() {
+      var H = DB.mondeRP.horloge;
+      if (H.enPause || lotEnCours || (H.vitesse || 1) !== 1) return false;
+      var epoch = maintenantReel();
+      var p = partiesHeureMontreal(epoch);
+      var dec = H.decalageJours || 0; // décalage des simulations volontaires (« un an » / chaîne)
+      var cible = new Date(p.annee, p.mois - 1, p.jour + dec, 8, 0, 0, 0);
+      var actuel = dateMondeObj(); actuel.setHours(8, 0, 0, 0);
+      var diffJours = joursEntreDatesMonde(actuel, cible);
+      if (diffJours > 0) {
+        /* Jours réellement écoulés : vécus UN PAR UN par le moteur
+           (plafond 31 par recalage, pas d'arriéré au-delà). */
+        var aSimuler = Math.min(diffJours, 31);
+        for (var i = 0; i < aSimuler; i++) { var evs = simulerJourMonde(); afficherEvenementsJour(evs, H.joursVecusTotal); }
+        if (diffJours >= 1 && typeof afficherMessageSysteme === "function") {
+          afficherMessageSysteme("Horloge du monde synchronisée sur l'heure réelle de Montréal : " + aSimuler + " jour(s) écoulé(s) vécu(s) jour par jour par le moteur, heure du monde recalée exactement.", "horloge du monde");
+        }
+      }
+      /* Recalage exact : date du monde = date réelle (+ décalage
+         volontaire), avanceMs = heure réelle du jour depuis 8 h. */
+      H.dateMonde = cible.toISOString();
+      var msJour = ((p.heure * 60 + p.minute) * 60 + p.seconde) * 1000 + (epoch % 1000);
+      H.avanceMs = (msJour - 8 * 3600000 + 86400000) % 86400000;
+      H.dernierTickReel = Date.now();
+      H.heureSync = {
+        fuseau: "America/Toronto",
+        source: derniereSyncInternet ? "internet" : "horloge système (repli, internet pas encore joint)",
+        derniereSyncInternet: derniereSyncInternet ? new Date(derniereSyncInternet).toISOString() : null,
+        derniereErreurInternet: derniereErreurSyncInternet,
+        decalageMs: decalageHorlogeInternetMs
+      };
+      return true;
+    }
+    function recupererHeureInternet() {
+      if (syncInternetEnCours || typeof fetch !== "function") return;
+      syncInternetEnCours = true;
+      var debut = Date.now();
+      var sources = [
+        {
+          url: "https://timeapi.io/api/time/current/zone?timeZone=America/Toronto",
+          decalage: function (j, milieu) {
+            if (!j || typeof j.hour !== "number") return NaN;
+            /* Champs en heure de Montréal : on compare les pseudo-époques
+               UTC des champs serveur et des champs Montréal locaux —
+               le fuseau s'annule des deux côtés. */
+            var pseudoServeur = Date.UTC(j.year, j.month - 1, j.day, j.hour, j.minute, j.seconds, j.milliSeconds || 0);
+            var p = partiesHeureMontreal(milieu);
+            var pseudoLocal = Date.UTC(p.annee, p.mois - 1, p.jour, p.heure, p.minute, p.seconde, milieu % 1000);
+            return pseudoServeur - pseudoLocal;
+          }
+        },
+        {
+          url: "https://worldtimeapi.org/api/timezone/America/Toronto",
+          decalage: function (j, milieu) {
+            if (!j) return NaN;
+            var epoch = j.unixtime ? j.unixtime * 1000 : Date.parse(j.datetime);
+            return epoch ? epoch - milieu : NaN;
+          }
+        }
+      ];
+      var essayer = function (i) {
+        if (i >= sources.length) {
+          syncInternetEnCours = false;
+          /* Repli propre : l'horloge système tient l'heure (recalée à
+             chaque tick sur America/Toronto) ; réessai internet dans
+             1 minute tant qu'aucune synchro n'a réussi, sinon à la
+             passe régulière de 5 minutes. */
+          if (!derniereSyncInternet) setTimeout(function () { try { recupererHeureInternet(); } catch (e) {} }, 60000);
+          return;
+        }
+        fetch(sources[i].url, { cache: "no-store" })
+          .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+          .then(function (j) {
+            var milieu = debut + (Date.now() - debut) / 2;
+            var dec = sources[i].decalage(j, milieu);
+            if (typeof dec !== "number" || isNaN(dec) || Math.abs(dec) > 86400000) throw new Error("heure illisible");
+            decalageHorlogeInternetMs = dec;
+            derniereSyncInternet = Date.now();
+            derniereErreurSyncInternet = null;
+            syncInternetEnCours = false;
+            if (synchroniserHeureMonde()) { sauvegarder(); rendreAnnee(); }
+          })
+          .catch(function (e) { derniereErreurSyncInternet = String(e && e.message || e); essayer(i + 1); });
+      };
+      essayer(0);
+    }
     function avancerHorlogeMonde() {
       var H = DB.mondeRP.horloge;
       var maintenant = Date.now();
       if (H.enPause || lotEnCours) { H.dernierTickReel = maintenant; return; }
+      if ((H.vitesse || 1) === 1) {
+        /* Temps réel : recalage exact sur l'heure de Montréal à chaque
+           tick + rendu immédiat — l'affichage ne peut plus se figer. */
+        synchroniserHeureMonde();
+        rendreAnnee();
+        return;
+      }
       if (recalerDateMonde()) { H.dernierTickReel = maintenant; return; }
       var deltaReel = maintenant - (H.dernierTickReel || maintenant);
       H.dernierTickReel = maintenant;
@@ -6658,11 +6780,20 @@
         H.avanceMs -= joursSim * 86400000;
         if (joursSim < jours) H.avanceMs = H.avanceMs % 86400000; // pas d'arriéré : les jours non vécus sont oubliés, l'heure du jour continue
         for (var i = 0; i < joursSim; i++) { var evs = simulerJourMonde(); afficherEvenementsJour(evs, DB.mondeRP.horloge.joursVecusTotal); }
-        sauvegarder(); rendreAnnee();
+        sauvegarder();
       }
+      rendreAnnee(); // rendu à CHAQUE tick : l'heure affichée avance toujours
     }
     function rattrapageMondeAuDemarrage() {
       var H = DB.mondeRP.horloge;
+      if (!H.enPause && (H.vitesse || 1) === 1) {
+        /* Temps réel : la synchronisation recale date et heure sur
+           l'heure réelle de Montréal et fait vivre jour par jour les
+           jours réellement écoulés pendant l'absence. */
+        synchroniserHeureMonde();
+        rendreAnnee();
+        return;
+      }
       var deltaReel = Date.now() - (H.dernierTickReel || Date.now());
       H.dernierTickReel = Date.now();
       if (H.enPause || deltaReel < 60000) return;
@@ -13904,8 +14035,9 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       chaine: function () { return JSON.parse(JSON.stringify(DB.mondeRP.chaine)); },
       demarrerChaine: function () { DB.mondeRP.chaine.active = true; sauvegarder(); rendreAnnee(); executerLotJours(365 - DB.mondeRP.annee.joursSimules, "chaine"); return DB.mondeRP.chaine.anneesTerminees; },
       arreterChaine: function () { DB.mondeRP.chaine.active = false; sauvegarder(); rendreAnnee(); },
-      pauseTemps: function (pause) { DB.mondeRP.horloge.enPause = (pause === undefined) ? !DB.mondeRP.horloge.enPause : !!pause; DB.mondeRP.horloge.dernierTickReel = Date.now(); sauvegarder(); rendreAnnee(); return DB.mondeRP.horloge.enPause; },
-      vitesseTemps: function (v) { if (v) { DB.mondeRP.horloge.vitesse = v; sauvegarder(); rendreAnnee(); } return DB.mondeRP.horloge.vitesse; },
+      pauseTemps: function (pause) { DB.mondeRP.horloge.enPause = (pause === undefined) ? !DB.mondeRP.horloge.enPause : !!pause; DB.mondeRP.horloge.dernierTickReel = Date.now(); if (!DB.mondeRP.horloge.enPause) { try { synchroniserHeureMonde(); recupererHeureInternet(); } catch (e) {} } sauvegarder(); rendreAnnee(); return DB.mondeRP.horloge.enPause; },
+      vitesseTemps: function (v) { if (v) { DB.mondeRP.horloge.vitesse = v; if (v === 1) { try { synchroniserHeureMonde(); recupererHeureInternet(); } catch (e) {} } sauvegarder(); rendreAnnee(); } return DB.mondeRP.horloge.vitesse; },
+      heureMonde: function () { var H = DB.mondeRP.horloge; return { dateMonde: dateMondeAffich(), heure: heureMondeStr(), avanceMs: H.avanceMs || 0, vitesse: H.vitesse || 1, enPause: !!H.enPause, sync: H.heureSync || null }; },
       /* Vrai machine learning trois zones (Frequence, 2026-12-12). */
       mlTroisZones: function () { return mlStats(); },
       mlScore: function (msg, rep) { return mlScoreZones(String(msg || ""), String(rep || "")); },
@@ -14386,8 +14518,14 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     /* Horloge du monde : le temps avance pendant que la page est ouverte
        (même cadence de 5 s), et le temps réellement écoulé pendant
        l'absence est rattrapé jour par jour par le moteur. */
+    try { synchroniserHeureMonde(); } catch (e) {}
     try { rendreAnnee(); } catch (e) {}
     try { rattrapageMondeAuDemarrage(); } catch (e) {}
     if (DB.mondeRP.chaine.active) { try { executerLotJours(365 - DB.mondeRP.annee.joursSimules, "chaine"); } catch (e) {} }
     setInterval(function () { try { avancerHorlogeMonde(); } catch (e) {} }, 5000);
+    /* Heure constamment juste : récupération de l'heure sur internet
+       au démarrage puis toutes les 5 minutes (repli horloge système
+       si internet échoue, réessai à la passe suivante). */
+    try { recupererHeureInternet(); } catch (e) {}
+    setInterval(function () { try { recupererHeureInternet(); } catch (e) {} }, 5 * 60 * 1000);
     
