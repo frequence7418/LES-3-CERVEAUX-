@@ -3,10 +3,10 @@
     "chaine": "Trois passes séquentielles distinctes : (1) SHA-256 des données, (2) SHA-512 du résultat de la passe 1, (3) un deuxième SHA-512 appliqué au résultat de la passe 2. Chaque passe prend la valeur hexadécimale de la passe précédente.",
     "fichiers": {
         "index.html": {
-            "sha256": "ffd020f791e2b2e4cdf2296b5e3eb06c9faedbe567f2204ee6cba1be52b09282",
-            "sha512": "63c428982d1ccd6febc6751e8796240df869724e9afbd8eb7fee34742d3af27dec61bec365e6da3f99b57a11984e2ccc3c89d81b3b883637d40ec86f50bb438a",
-            "deuxieme_sha512": "edcf83c2f4aa2b2f9d5d0e92b5d02c7a81b2dc2e1c433f1a542fd8c0ddcb51aaec118fc6111fdbf3b3999c508a02ca2050ca51dad2a796fdc77061e953598b94",
-            "taille_octets": 100228
+            "sha256": "cc5d2165697373c751b63d34e3c5d3b3eb3bc6f72853df5a31f9b107865858a5",
+            "sha512": "9d280f10494a7cfd9c23054cc594e61bdb1ca329d8429bbbab879d14e2c5e126cf87faad3c5475b2bc530652cd1e5023407dc92624420b71df35c741ca003e13",
+            "deuxieme_sha512": "81539593f46fadd78bf5df45a55a2954faa6cd5d93c15ccc17b4622d5ca96e5322ba2b8ac8a83ae00cc7f2f3d934c5c3a842d929fae65cbf076daf23a6121c24",
+            "taille_octets": 100325
         },
         "styles.css": {
             "sha256": "58f149a10a7f636f345318a5a6262dc1940fb3f4023db3d2a7e94d4275503ae9",
@@ -15,10 +15,10 @@
             "taille_octets": 36729
         },
         "conscience.js": {
-            "sha256": "61e5046c84c5ab34bfb7321adb5d982f1e9841cae61449f4463e00b9324cfe90",
-            "sha512": "14dd9ef21a9ad56a5e8da44ba3bcf3503e0154130fb41a6f70641148f555ba7996f50fcfbeffcd94051643ffea9e1decf89c684a6a9dae1a7c389be0819c2953",
-            "deuxieme_sha512": "92fd5488dd842da50e6a3b057c6b054384bc708702258788384577fcd10e6270cc77f1e906f0381835ca139f3453187bb1ff2d8d245451ddf5520b7305449abd",
-            "taille_octets": 1213955
+            "sha256": "6d2162c488b6ee1c556d34994753d196245c40f1840fed34b0be67b65e72bbfc",
+            "sha512": "938ad0c9c41c4d119f2103d568519eb69e9141defa03ea24556202c90b5a53091b687c57efc20d2941133612fd39c2f02a47b7b9ed081d1011ac8bc5882c3407",
+            "deuxieme_sha512": "97429ae4ada61933187d22ff5dbb30da6a77f5b2cc44b25d6f6f06395c3d0d9e24f4345be7d440931096fddd8af2d8ce44347e85ae1f3ea65941c8c8c4b85f5a",
+            "taille_octets": 1242868
         },
         "moteur-3d.js": {
             "sha256": "86a09c3861b7e6b2321fd1b8b409afec730e2be0981f2f7d099004834b98a90c",

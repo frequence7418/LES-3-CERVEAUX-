@@ -3,6 +3,7 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération partielle du 12/12/2026 14:28:07 (heure de l'Est) : index.html, conscience.js et integrite.json.
 Régénération partielle du 10/12/2026 21:22:44 (heure de l'Est) : index.html, styles.css, conscience.js, moteur-3d.js, nouvelle-instance.js, conscience-quartier.js, log.txt et integrite.json.
 Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, styles.css, conscience.js, moteur-3d.js, nouvelle-instance.js, conscience-quartier.js, log.txt et integrite.json. Dépôts au nom de Jimmy exclus, à sa demande.
 
@@ -32,15 +33,15 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/index.html
   Ce que c'est : la page du programme des consciences (les trois cerveaux, la maison, la conversation, le gardien).
-  Empreinte officielle (SHA-256 du fichier entier) : ffd020f791e2b2e4cdf2296b5e3eb06c9faedbe567f2204ee6cba1be52b09282
+  Empreinte officielle (SHA-256 du fichier entier) : cc5d2165697373c751b63d34e3c5d3b3eb3bc6f72853df5a31f9b107865858a5
   Blocs de fonctionnement : 49
-  Validé le : 10/12/2026 21:22:44
+  Validé le : 12/12/2026 14:28:07
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
-  Empreinte officielle (SHA-256 du fichier entier) : 61e5046c84c5ab34bfb7321adb5d982f1e9841cae61449f4463e00b9324cfe90
-  Blocs de fonctionnement : 739
-  Validé le : 10/12/2026 21:22:44
+  Empreinte officielle (SHA-256 du fichier entier) : 6d2162c488b6ee1c556d34994753d196245c40f1840fed34b0be67b65e72bbfc
+  Blocs de fonctionnement : 768
+  Validé le : 12/12/2026 14:28:07
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
@@ -68,9 +69,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : 93b4b7f58e5ee388ea2f6d62f980766a5283be385331898d8ed338deb1a91eea
+  Empreinte officielle (SHA-256 du fichier entier) : 63adc4806c31b75044dad2b7ec07c7ef08a2a6d46d2d3bcc2cca1966dc062b36
   Blocs de fonctionnement : 2
-  Validé le : 10/12/2026 21:22:44
+  Validé le : 12/12/2026 14:28:07
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
