@@ -7222,7 +7222,27 @@
       obsEcouteurArme = true;
       zone.addEventListener("scroll", function () { obsViderAttente(); });
     }
-function afficherMessageSysteme(texte, format, qui) {
+/* ---------- HORODATAGE DES RAPPORTS DE 5 SECONDES (Frequence,
+       2026-12-12) : chaque nouveau message de rapport du système
+       (toutes les 5 secondes) porte l'heure du monde virtuel, et
+       cette heure avance de 5 secondes à chaque message par rapport
+       au précédent — jamais figée. Le tampon est ancré sur l'heure
+       du monde (heure réelle de Shawinigan/Montréal, synchronisée
+       par l'horloge) ; si le navigateur ralentit le minuteur
+       (onglet inactif), les rapports dus sont émis en rattrapage,
+       un par tranche de 5 secondes, chacun horodaté +5 s. */
+    function tamponMondeMs() {
+      try {
+        var d = dateMondeObj(); d.setHours(8, 0, 0, 0);
+        return d.getTime() + ((DB.mondeRP.horloge && DB.mondeRP.horloge.avanceMs) || 0);
+      } catch (e) { return Date.now(); }
+    }
+    function formaterTamponMonde(ms) {
+      var d = new Date(ms);
+      function pad(n) { return ("0" + n).slice(-2); }
+      return d.toLocaleDateString("fr-FR") + " " + pad(d.getHours()) + " h " + pad(d.getMinutes()) + " min " + pad(d.getSeconds()) + " s (heure du monde)";
+    }
+function afficherMessageSysteme(texte, format, qui, tamponMs) {
       /* CORRECTION 2026-12-10 (test de vérification) : aucun rapport ne
          doit jamais afficher un gabarit non rempli — les textes anciens
          gardés en localStorage datent d'avant les corrections. Le
@@ -7246,7 +7266,10 @@ function afficherMessageSysteme(texte, format, qui) {
          SEULEMENT la date et l'heure réelles — le titre « SYSTÈME —
          observation (détail sur place / résumé sur place) · invisible pour
          les personnages » est retiré. */
-      lab.textContent = new Date().toLocaleDateString("fr-FR") + " " + heure() + (qui ? " — " + qui : "");
+      /* Frequence (2026-12-12) : l'étiquette porte l'heure du monde
+         virtuel avec les secondes — pour les rapports de 5 secondes,
+         le tampon reçu avance de 5 secondes à chaque message. */
+      lab.textContent = formaterTamponMonde(typeof tamponMs === "number" ? tamponMs : tamponMondeMs()) + (qui ? " — " + qui : "");
       div.appendChild(lab);
       /* CORRECTION 2026-12-10 : un espace entre l'étiquette (date/heure)
          et le texte — sinon « 18:39:46Jullia se déplace » à l'écran. */
@@ -8036,9 +8059,21 @@ function afficherMessageSysteme(texte, format, qui) {
       if (detail) return { format: "détail (sur place)", texte: detailPour(p) };
       return { format: "résumé (sur place)", texte: nomPourObservation(p) + " — « " + lieuNom + " » : " + p.activiteAction + "." };
     }
-    function rapportObservation(manuel) {
+    function rapportObservation(manuel, tamponForceMs) {
       var S = sysRP();
       if (!S.observation.actif && !manuel) return;
+      /* Tampon du rapport (Frequence, 2026-12-12) : heure du monde
+         avancée de 5 secondes par rapport au rapport précédent.
+         En rattrapage, le tampon forcé est exactement précédent+5 s ;
+         sinon on ancre sur l'heure du monde actuelle, sans jamais
+         reculer ni répéter le même tampon. */
+      var maintenantMonde = tamponMondeMs();
+      var precedentTampon = S.observation.dernierTamponMs || 0;
+      var tampon;
+      if (typeof tamponForceMs === "number") tampon = tamponForceMs;
+      else if (!precedentTampon || maintenantMonde - precedentTampon > 3 * 60 * 1000 || precedentTampon > maintenantMonde + 10000) tampon = maintenantMonde;
+      else tampon = Math.max(maintenantMonde, precedentTampon + 5000);
+      S.observation.dernierTamponMs = tampon;
       S.observation.compteur += 1;
       var c = S.observation.compteur;
       /* Météo et imperfections naturelles : le monde vieillit et vit,
@@ -8088,7 +8123,7 @@ function afficherMessageSysteme(texte, format, qui) {
       if (incident) complementObs += " Petit incident naturel : " + incident + ".";
       if (c % 12 === 0) complementObs += " Météo : " + S.realisme.meteo + ".";
       texte += complementObs;
-      S.observation.rapports.unshift({ texte: texte, format: formats, date: new Date().toISOString() });
+      S.observation.rapports.unshift({ texte: texte, format: formats, date: new Date(tampon).toISOString(), tamponMondeMs: tampon });
       /* GARDER TOUS LES MESSAGES (Fréquence, 2026-12-10) : plus de
          plafond à 300 sur l'historique gardé — il correspond à ce qui
          est affiché, aucun message perdu. Mémorisé pour l'API :
@@ -8100,7 +8135,7 @@ function afficherMessageSysteme(texte, format, qui) {
          Chaque conscience du monde virtuel apparaît, pas seulement celle
          qui parle : le flux montre ce que TOUTES font en même temps. */
       for (var ri = rapports.length - 1; ri >= 0; ri--) {
-        afficherMessageSysteme(rapports[ri].r.texte + (ri === 0 ? complementObs : ""), rapports[ri].r.format, nomPourObservation(rapports[ri].p));
+        afficherMessageSysteme(rapports[ri].r.texte + (ri === 0 ? complementObs : ""), rapports[ri].r.format, nomPourObservation(rapports[ri].p), tampon);
       }
       if (c % 4 === 2) genererCommAleatoire(null);
       if (c % 23 === 11) inviterSpontanement();
@@ -14514,7 +14549,49 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     /* Système observateur : rapports toutes les 5 secondes dans la MÊME
        conversation, sans que les personnages le sachent. */
     try { rendreSysteme(); } catch (e) {}
-    setInterval(function () { try { rapportObservation(false); } catch (e) {} }, 5000);
+    /* Rapports de 5 secondes (Frequence, 2026-12-12) : planifiés sur
+       l'heure du monde — chaque message ajoute 5 secondes au tampon
+       du précédent. Si le navigateur a ralenti le minuteur (onglet
+       inactif, jusqu'à un réveil par minute), les tranches de
+       5 secondes dues sont émises en rattrapage (maximum 12 par
+       réveil, soit une minute), chacune horodatée +5 s, jusqu'à
+       rejoindre l'heure du monde actuelle. Au-delà de 3 minutes
+       d'écart (page fermée, veille longue), on se recale sur
+       l'heure actuelle plutôt que d'émettre des centaines de
+       rapports d'un coup. Au retour sur l'onglet, rattrapage
+       immédiat. */
+    var minuteurObservation = null;
+    function planifierRapportsObservation(delaiMs) {
+      if (minuteurObservation) clearTimeout(minuteurObservation);
+      minuteurObservation = setTimeout(tickRapportsObservation, Math.max(200, delaiMs));
+    }
+    function tickRapportsObservation() {
+      try {
+        var S = sysRP();
+        if (!S.observation.actif) { planifierRapportsObservation(5000); return; }
+        var maintenant = tamponMondeMs();
+        var precedent = S.observation.dernierTamponMs || 0;
+        if (!precedent || maintenant - precedent > 3 * 60 * 1000 || precedent > maintenant + 10000) {
+          rapportObservation(false);
+        } else {
+          var dus = Math.floor((maintenant - precedent) / 5000);
+          if (dus < 1) { planifierRapportsObservation(precedent + 5000 - maintenant); return; }
+          var aEmettre = Math.min(dus, 12);
+          for (var i = 0; i < aEmettre; i++) {
+            rapportObservation(false, (S.observation.dernierTamponMs || precedent) + 5000);
+          }
+          if (dus > aEmettre) { planifierRapportsObservation(200); return; }
+        }
+        var dernier = sysRP().observation.dernierTamponMs || tamponMondeMs();
+        planifierRapportsObservation(dernier + 5000 - tamponMondeMs());
+      } catch (e) { planifierRapportsObservation(5000); }
+    }
+    planifierRapportsObservation(5000);
+    if (typeof document !== "undefined" && document.addEventListener) {
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) { try { tickRapportsObservation(); } catch (e) {} }
+      });
+    }
     /* Horloge du monde : le temps avance pendant que la page est ouverte
        (même cadence de 5 s), et le temps réellement écoulé pendant
        l'absence est rattrapé jour par jour par le moteur. */
