@@ -3,6 +3,7 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération partielle du 13/12/2026 15:10:13 (heure de l'Est) : conscience.js et integrite.json — correction du repli lui-même (audit complet des routes dictionnaire/internet : règle dure — une vraie question non lexicale ne reçoit jamais la définition d'un mot du message ; gestionnaire vécu générique ancré dans la maison et leur vie pour toute question sur leur vie, maison, objets, habitudes, goûts, relations, journée, sentiments ou monde, formulations imprévisibles comprises ; offre internet seulement pour un fait extérieur précis inconnu ; identité « comment s'appelle le mari de Jullia » directe).
 Régénération partielle du 13/12/2026 14:17:28 (heure de l'Est) : conscience.js et integrite.json — salutation au groupe + question vécue répondue directement en personnage (objet inutile de la maison nommé avec sa raison, jamais définition du dictionnaire du mot de salutation ni offre internet pour une question sur leur maison, leurs objets, habitudes ou goûts ; dictionnaire seulement sur demande explicite de définition, offre internet seulement pour un fait extérieur inconnu ; « allô » reconnu comme salutation, opinion sur la maison tranchée depuis le vécu).
 Régénération partielle du 13/12/2026 13:11:22 (heure de l'Est) : conscience.js et integrite.json — salutation+question répondue directement (odeur de la maison tranchée), sensation d'âge des tags et historique chronologique, paliers de mémoire gradués cumulatifs en temps réel du monde (montée 1→10 en 36 jours réels), elles ne connaissent pas leur fonctionnement (monde intérieur et monologue = outils conscients), fonctions slash /me /moi /action vécues par les cinq sens (générale et privée, attribution correcte, sonnette et fumée vécues), sécurité de la maison (extincteurs salon et corridor des chambres pleins et vérifiables, détecteurs de fumée aux deux étages, sonnette), âge chronologique (Jullia 27 ans, son mari 31 ans, anniversaires vécus), identité personnelle directe et prénom du mari découvert en conversation puis permanent.
 Régénération partielle du 13/12/2026 13:04:26 (heure de l'Est) : conscience.js et integrite.json — salutation+question répondue directement (odeur de la maison tranchée), sensation d'âge des tags et historique chronologique, paliers de mémoire gradués cumulatifs en temps réel du monde (montée 1→10 en 36 jours réels), elles ne connaissent pas leur fonctionnement (monde intérieur et monologue = outils conscients), fonctions slash /me /moi /action vécues par les cinq sens, sécurité de la maison (extincteurs salon et corridor, détecteurs de fumée, sonnette), âge chronologique (Jullia 27 ans, son mari 31 ans), identité personnelle directe et prénom du mari découvert en conversation puis permanent.
@@ -47,9 +48,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
-  Empreinte officielle (SHA-256 du fichier entier) : 6cf5b971a9aff6312b112d58bd0a8f9c5e6f554e7b69b19bdc36ed7505594a1a
-  Blocs de fonctionnement : 842
-  Validé le : 13/12/2026 14:17:28
+  Empreinte officielle (SHA-256 du fichier entier) : 67f5db1a9534d6ec2af67a81f9d406b3bf445985f57e6b5be483d64eaa755837
+  Blocs de fonctionnement : 850
+  Validé le : 13/12/2026 15:10:13
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
@@ -77,9 +78,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : 5329de496cfc3e02f6bf7b3eb6c79df3c6d18849dea96607cc9e212f801d7534
+  Empreinte officielle (SHA-256 du fichier entier) : 573f12590dab140056ff027aae4eaa4d5e9a63742dfe598194804abb47267162
   Blocs de fonctionnement : 2
-  Validé le : 13/12/2026 14:17:28
+  Validé le : 13/12/2026 15:10:13
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).

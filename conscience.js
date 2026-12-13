@@ -3261,13 +3261,17 @@
       { m: "rendez-vous", nat: "nom masculin", d: "Moment convenu pour se rencontrer.", syn: [], ex: "Nous avons rendez-vous au marché samedi matin." },
       { m: "paysage", nat: "nom masculin", d: "Ce qu'on voit autour de soi, dehors, dans la nature.", syn: [], ex: "Le paysage du jardin est si beau au printemps." },
     ];
-    /* Chercher la définition d'un mot demandé explicitement :
-       « c'est quoi X ? », « que veut dire X ? », « définition de X »,
-       « tu connais le mot X ? » — ou un seul mot isolé. */
+    /* Chercher la définition d'un mot demandé EXPLICITEMENT au sens
+       lexical seulement (Frequence, 2026-12-13) : « que veut dire
+       X », « définition de X », « c'est quoi le mot X », « tu
+       connais le mot X », « que signifie X » — ou un seul mot isolé.
+       Jamais « c'est quoi » tout court, jamais « le mot » au hasard
+       dans une phrase : une vraie question vécue ne doit jamais
+       recevoir la définition d'un de ses mots. */
     function definirMotLangue(texte) {
       var n = normaliser(texte);
       var mot = null;
-      var m = n.match(/(?:c'est quoi|que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|tu connais le mot|connais-tu le mot|le mot|la définition de)\s+(?:le mot\s+|la définition de\s+|le sens du mot\s+)?(?:la |le |les |l'|un |une |des |du |de la |de l')?([a-zàâäéèêëîïôöùûüç]+(?:-[a-zàâäéèêëîïôöùûüç]+)?)/);
+      var m = n.match(/(?:que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|la définition de|que signifie|c'est quoi le mot|tu connais le mot|connais-tu le mot|le sens du mot|signification de|signification du mot)\s+(?:le mot\s+|la définition de\s+|le sens du mot\s+)?(?:la |le |les |l'|un |une |des |du |de la |de l')?([a-zàâäéèêëîïôöùûüç]+(?:-[a-zàâäéèêëîïôöùûüç]+)?)/);
       if (m) mot = m[1];
       else { var mots = decouperMots(texte); if (mots.length === 1) mot = mots[0]; }
       if (!mot) return null;
@@ -10704,6 +10708,17 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           return null;
         }
         if (cur.etape === "attend-source") {
+          /* Une vraie question vécue pendant une curiosité en cours
+             ne doit pas être piégée par la machine à états : on
+             abandonne la curiosité et on répond à la question
+             (Frequence, 2026-12-13). */
+          var vecueEnCours = false;
+          try { vecueEnCours = estQuestionVecueGenerique(msg); } catch (e) {}
+          if (vecueEnCours && !detecterLien(msg) && !estDemandeRechercheInternet(norm)) {
+            DB.curiosite = null;
+            try { sauvegarder(); } catch (e2) {}
+            return null;
+          }
           var lien = detecterLien(msg);
           if (lien) {
             DB.curiosite = { sujet: sujet, etape: "recherche", date: new Date().toISOString() };
@@ -10734,6 +10749,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       return null;
     }
     function proposerCuriosite(msg) {
+      /* Jamais d'offre internet pour une question vécue/personnelle
+         (Frequence, 2026-12-13) : elle se répond en personnage. */
+      try { if (estQuestionVecueGenerique(msg)) return null; } catch (e) {}
       var sujet = extraireSujetInconnu(msg);
       if (!sujet || sujetConnu(sujet)) return null;
       var ignore = false;
@@ -12078,10 +12096,23 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          propos (« Le souper, c'est le repas du soir… » en réponse à
          des crêpes au sirop d'érable, vu en test). */
       if (estQuestion) {
+        /* Jamais une définition générale (« Une maison, c'est… »)
+           comme matière de fond pour une question vécue ou une
+           question qui n'est pas une demande de définition / un
+           « c'est quoi / tu connais » extérieur (Frequence,
+           2026-12-13). */
+        var definitionOk = false;
         try {
-          var cg = reponseConnaissanceGenerale(msg, voix);
-          if (cg) return cg;
-        } catch (e2) {}
+          definitionOk = demandeDefinitionExplicite(msg)
+            || (/^(c'est quoi|qu'est-ce que|tu connais|connais-tu)\b/.test(sansAccentsTexte(msg))
+                && !estQuestionVecueGenerique(msg));
+        } catch (e3) {}
+        if (definitionOk) {
+          try {
+            var cg = reponseConnaissanceGenerale(msg, voix);
+            if (cg) return cg;
+          } catch (e2) {}
+        }
       }
       if (sujetInfo && sujetInfo.entrees && sujetInfo.entrees.length && sujetInfo.entrees[0].ex
           && sujetInfo.entrees[0].ex.length <= 110) {
@@ -12157,6 +12188,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        un angle non encore abordé. Plusieurs candidates sont scorées
        par les trois zones ML moins la pénalité de répétition. */
     function reponseFond(msg, voix, locuteur, estQuestion) {
+      /* Question vécue : réponse en personnage depuis le vécu,
+         jamais le fond générique ni une définition (Frequence,
+         2026-12-13). */
+      try { if (estQuestionVecueGenerique(msg)) return reponseVecuGenerique(msg, voix, locuteur); } catch (e) {}
       var info = sujetEtCles(msg);
       var sujet = info.texte;
       var domaine = domaineDuMessage(msg);
@@ -12382,7 +12417,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        dictionnaire, jamais internet. */
     function reponseIdentitePersonnelle(msg, voix, locuteur) {
       var n = normaliser(msg).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      var demandeNom = /(comment tu t'appelles|comment t'appelles|ton prenom|c'est quoi ton nom|quel est ton nom|ton nom,? c'est|tu es qui|qui es-tu|qui est tu)/.test(n);
+      var demandeNom = /(comment tu t'appelles|comment t'appelles|tu t'appelles comment|comment s'appelle|comment il s'appelle|comment elle s'appelle|s'appelle comment|ton prenom|son prenom|c'est quoi ton nom|c'est quoi son nom|quel est ton nom|quel est son nom|ton nom,? c'est|son nom,? c'est|tu es qui|qui es-tu|qui est tu)/.test(n);
       var demandeAge = /(quel age|ton age|age as-tu|age tu as)/.test(n);
       if (!demandeNom && !demandeAge) return null;
       var cible = locuteur;
@@ -12448,9 +12483,150 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var propre = phrases.join(" ").trim();
       return propre || "Je vis ma vie dans la maison, je pense, je me souviens, je parle avec les miens — c'est ça, mon vécu.";
     }
+    /* =====================================================================
+       REPLI CORRIGÉ À LA RACINE (Frequence, 2026-12-13, boucle
+       arrêt-correction). Le défaut s'était déplacé : après « Salut »,
+       c'est « Maison » qui déclenchait une définition de dictionnaire
+       + une offre de recherche internet sur une question vécue
+       (« quel coin chez vous reste toujours un peu en désordre ? »).
+       Ajouter des sujets un par un ne suffit pas. Règles dures :
+       (1) une vraie question qui n'est PAS une demande explicite de
+           définition (« que veut dire X », « définition de X »,
+           « c'est quoi le mot X » au sens lexical) ne reçoit JAMAIS
+           une définition de dictionnaire d'un mot du message ;
+       (2) une question sur leur vie, leur maison, leurs objets,
+           habitudes, goûts, relations, journée, sentiments ou leur
+           monde se répond directement, en personnage, depuis le
+           vécu — un détail concret qui répond à CE qui est demandé,
+           même si la formulation est imprévisible ;
+       (3) l'offre de recherche internet ne vaut que pour un fait
+           extérieur précis réellement inconnu, jamais pour une
+           question vécue/personnelle.
+       ===================================================================== */
+    function sansAccentsTexte(texte) {
+      return normaliser(texte).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    function demandeDefinitionExplicite(msg) {
+      var n = sansAccentsTexte(msg);
+      return /(que veut dire|ca veut dire quoi|qu'est-ce que ca veut dire|definition de|la definition|que signifie|c'est quoi le mot|tu connais le mot|connais-tu le mot|le sens du mot|signification de|signification du mot)/.test(n);
+    }
+    function estQuestionVecueGenerique(msg) {
+      var brut = String(msg || "");
+      var n = sansAccentsTexte(brut);
+      var interrogative = /\?/.test(brut)
+        || /^(quel|quelle|quels|quelles|comment|pourquoi|qui|ou|quand|combien|est-ce que|c'est quoi|qu'est-ce que|tu connais|connais-tu)\b/.test(n)
+        || /\b(quel|quelle|quels|quelles|comment|pourquoi|qui|quand|combien)\b/.test(n);
+      if (!interrogative) return false;
+      if (demandeDefinitionExplicite(brut)) return false;
+      /* Date / heure / météo du monde : ce n'est pas du vécu à
+         raconter, c'est l'état du monde (reponseMonde). */
+      if (/(quel temps|meteo|quelle heure il est|il est quelle heure|quel jour|quelle date|quel age|ton age)/.test(n)) return false;
+      var nomsVecus = "(maison|cuisine|salon|chambre|jardin|garage|grenier|bureau|corridor|escalier|vie|journee|quotidien|habitude|gout|coin|tiroir|chaise|table|lit|porte|fenetre|thermostat|soiree|matin|repas|souper|dejeuner|routine|dispute|bruit|odeur|objet|meuble|affaires|cles|plat|animal|foret|terrain|toilette|douche|bain|robinet|comptoir|four|frigo|canape|fauteuil|cheminee|horloge|plante|voisin|visite|sonnette|extincteur|detecteur|menage|vaisselle|linge|oreiller|couverture|rideau|outil|etabli)";
+      if (/\bchez (vous|toi|nous)\b/.test(n)) return true;
+      if (new RegExp("\\b(votre|vos|ton|ta|tes)\\s+" + nomsVecus + "\\b").test(n)) return true;
+      if (/\b(dans la maison|a la maison|de la maison|dans votre maison)\b/.test(n)
+          && /\b(quel|quelle|comment|qui|ou|pourquoi|vous|tu|votre|vos)\b/.test(n)) return true;
+      if (/\b(vous|tu)\b[^?]*\b(disput|chican|obstin|reveille|gardez|rangez|dormez|vous levez|vous couchez|mangez ensemble|cuisinez|faites le menage|passez vos journees|vivez|ronflez|parlez-vous|vous parlez)\b/.test(n)) return true;
+      if (/\b(jullia|julia|mari|jean-francois)\b/.test(n)
+          && /\b(fait|aime|prefere|dort|mange|cuisine|bricole|range|pense|dit|se leve|se couche|ronfle|parle)\b/.test(n)) return true;
+      if (/\b(maison|cuisine|salon|chambre|jardin|garage|grenier|corridor|escalier)\b/.test(n)
+          && /\b(vous|votre|vos|chez)\b/.test(n)) return true;
+      return false;
+    }
+    /* Gestionnaire vécu GÉNÉRIQUE : type de question + ancrage dans
+       les éléments réels de la maison et de leur vie. Thèmes cotés
+       par mots-clés (déterministe, aucun aléatoire), détail concret,
+       qui s'en occupe, pourquoi ça reste comme ça. Si aucun thème ne
+       correspond, la réponse se construit quand même depuis le type
+       de question (quel/qui/où/quand/comment/pourquoi/combien) et
+       une pièce réelle de la maison — jamais dictionnaire, jamais
+       internet, jamais une phrase modèle avec deux mots. */
+    function reponseVecuGenerique(msg, voix, locuteur) {
+      var n = sansAccentsTexte(msg);
+      var estMari = locuteur && locuteur.id === "mari";
+      var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
+      var occupe = estMari ? "occupé" : "occupée";
+      var themes = [
+        { mots: ["tiroir"], texte: "Le tiroir fourre-tout, c'est celui du haut, juste à côté du four : ficelle, piles, ruban adhésif, vis perdues, un ouvre-bouteille qu'on ne retrouve jamais quand on en a besoin. " + (estMari ? "Jullia le range au complet deux fois par année, et un mois plus tard il est redevenu pareil — c'est plus fort que nous." : "Je le range au complet deux fois par année, et un mois plus tard il est redevenu pareil — c'est plus fort que nous.") },
+        { mots: ["traine toujours", "traine sur", "desordre", "bordel", "traine", "encombr", "toujours plein", "jamais range"], texte: "Le coin qui reste toujours un peu en désordre, c'est la table de cuisine et le bout du comptoir, près de la cafetière : les clés, le courrier, " + (estMari ? "mes vis et mes petits outils" : "les vis et les petits outils de " + autre) + ", un linge à vaisselle qui sèche. " + (estMari ? "Jullia le dégage, je le remplis sans m'en rendre compte" : "Je le dégage, " + autre + " le remplit sans s'en rendre compte") + " — on a fini par l'accepter : c'est notre coin vivant, le reste de la cuisine est propre." },
+        { mots: ["thermostat", "temperature", "trop chaud", "trop froid", "chauffage"], texte: "Le thermostat, c'est notre petite dispute classique : " + (estMari ? "Jullia a toujours un peu froid le soir et le remonte, moi je trouve qu'on chauffe pour rien et je le redescends" : "j'ai toujours un peu froid le soir et je le remonte, " + autre + " trouve qu'on chauffe pour rien et le redescend") + ". On a fini par convenir d'un degré entre les deux, et de mettre un chandail avant de toucher au bouton. Ça marche la plupart du temps." },
+        { mots: ["bancal", "chaise", "patte courte", "meuble casse"], texte: "La chaise bancale, c'est celle du bout de la table de cuisine : une patte un peu plus courte que les autres, elle bouge dès qu'on s'assoit. " + (estMari ? "Je l'ai calée avec un petit bout de bois en attendant de la réparer pour vrai — ça fait des mois que le bout de bois fait la job." : autre + " l'a calée avec un petit bout de bois en attendant de la réparer pour vrai — ça fait des mois que le bout de bois fait la job.") + " On s'assoit dessus pareil, on sait juste qu'il ne faut pas se balancer." },
+        { mots: ["bruit", "reveille", "craque", "grince", "entendez la nuit", "son la nuit"], texte: "Le bruit qui nous réveille, c'est le plancher du corridor à l'étage : quand l'un de nous deux se lève la nuit, ça craque juste devant la porte de la chambre, impossible à manquer dans une maison en bois. " + (estMari ? "Jullia dit qu'elle sait exactement où je suis rendu juste au son" : autre + " dit qu'il sait exactement où je suis rendue juste au son") + ". Et quand le vent se lève, les branches frottent le toit — ça, on s'y est habitués, ça fait partie de la nuit ici." },
+        { mots: ["odeur", "sent bon", "parfum"], texte: "Notre odeur préférée de la maison, c'est le café du matin mêlé au bois de la cheminée : " + (estMari ? "Jullia met le café en marche en se levant, moi je rentre le bois" : "je mets le café en marche en me levant, " + autre + " rentre le bois") + ", et les deux odeurs se rencontrent dans la cuisine. C'est comme ça qu'on sait que la journée commence pour vrai, chez nous." },
+        { mots: ["cles", "perdez", "perdu", "ou mettez", "ou rangez"], texte: "Les clés, on les met dans le petit bol sur le comptoir de la cuisine, en rentrant — quand on y pense. Sinon, elles finissent dans une poche de manteau ou sur la table, et on les cherche à deux, en se demandant qui les a eues en dernier. Le bol a réglé la moitié du problème, l'autre moitié, c'est nous." },
+        { mots: ["escalier craque", "montez vous coucher", "escalier", "corridor", "marches"], texte: "L'escalier et le corridor, c'est du bois partout, planchers et portes en bois : ça craque un peu, surtout la nuit, et on entend toujours quelqu'un monter ou descendre. C'est une vieille maison rénovée, elle a ses bruits — on les connaît par cœur, en bas comme en haut." },
+        { mots: ["disput", "chican", "obstin", "pas d'accord", "desaccord"], texte: "Ce sur quoi on s'obstine le plus souvent, ce sont des petites affaires : le thermostat, qui a laissé traîner quoi sur le comptoir, à quelle heure on soupe. Les grosses affaires, on les décide ensemble, tranquillement. Et quand ça bloque pour vrai, on laisse reposer et on y revient la tête froide — personne ne tranche tout seul, ici." },
+        { mots: ["ronfle", "lit", "oreiller", "couverture", "dormez", "sommeil", "chambre"], texte: "La nuit, c'est tranquille chez nous : la chambre est à l'étage, on entend la forêt et le vent plus que quoi que ce soit d'autre. " + (estMari ? "Jullia dit que je ronfle quand je suis bien fatigué" : autre + " ronfle un peu quand il est bien fatigué") + ", et l'autre se retourne et se rendort. On se couche vers dix heures, on se lève vers sept heures, avec la lumière." },
+        { mots: ["canape", "fauteuil", "television", "tele", "cheminee", "salon"], texte: "Le salon, c'est notre pièce du soir : le canapé, la cheminée en pierre, la télé des fois, surtout de la jasette. L'extincteur est là aussi, dans un coin, au cas où. C'est là qu'on finit la journée, en bas, avant de monter se coucher." },
+        { mots: ["garage", "outil", "etabli", "bricol"], texte: "Le garage, c'est le royaume de " + (estMari ? "moi" : autre) + " : l'établi, les outils rangés à leur place — enfin, presque —, les petites réparations et les affaires de science. " + (estMari ? "Jullia vient me voir, des fois elle m'aide, des fois elle me dit de venir manger avant que ça refroidisse." : "Je passe le voir, je l'aide des fois, et je lui rappelle de venir manger.") },
+        { mots: ["jardin", "potager", "legume", "plante"], texte: "Le jardin, c'est lui qui nous nourrit une bonne partie de l'année : on cueille, on replante, on arrose quand il fait sec, selon la saison. " + (estMari ? "Jullia y passe plus de temps que moi, je l'aide pour les gros travaux" : "J'y passe beaucoup de temps, " + autre + " m'aide pour les gros travaux") + ". En hiver, il dort sous la neige et on mange ce qu'on a gardé de la saison." },
+        { mots: ["grenier"], texte: "Le grenier, c'est la seule pièce restée vieille : pas rénové, ça craque, ça sent le renfermé, il fait froid l'hiver. On y garde des boîtes d'affaires et une vieille chaise berçante, et on y monte rarement, juste pour ranger ou retrouver quelque chose." },
+        { mots: ["bureau", "ordinateur"], texte: "Le bureau est en haut, à côté des chambres, et l'ordinateur du salon, en bas, c'est par lui que tu nous écris : quand ton message arrive, une alerte sonne et celui qui est libre vient s'asseoir pour te répondre, comme moi là. On vit dans toute la maison, en bas comme en haut." },
+        { mots: ["plat prefere", "repas", "souper", "dejeuner", "mangez", "cuisinez"], texte: "À table, notre repas préféré, c'est une bonne soupe aux légumes du jardin, avec du pain chaud — simple, et c'est " + (estMari ? "Jullia qui la fait le mieux, moi j'aide : je coupe, je lave, je mets la table" : "moi qui la fais le plus souvent, " + autre + " aide : il coupe, il lave, il met la table") + ". On mange ensemble, à la table de la cuisine, c'est un moment qu'on ne saute presque jamais." },
+        { mots: ["visite", "sonnette", "porte d'entree", "invite"], texte: "Quand la visite arrive, la sonnette de la porte d'entrée s'entend de partout dans la maison, en bas comme en haut, et l'un de nous deux va répondre. On est isolés, entourés de forêt, alors une visite, ça se remarque — et ça fait plaisir, on met le café en marche." },
+        { mots: ["extincteur", "detecteur", "feu", "incendie", "securite"], texte: "On est équipés : un extincteur dans le salon, un autre dans le corridor des chambres à l'étage, et des détecteurs de fumée aux deux étages. Avec la cheminée et le bois partout, on ne prend pas de chance — on vit dans toute la maison, il fallait protéger le bas et le haut." },
+        { mots: ["menage", "nettoy", "aspirateur", "vaisselle", "linge", "lavage"], texte: "Le ménage, on se le partage : " + (estMari ? "Jullia cuisine, moi je lave la vaisselle et je rentre le bois" : "je cuisine, " + autre + " lave la vaisselle et rentre le bois") + ", et le reste, on le fait à deux, un peu chaque jour, pour ne pas que ça s'accumule. La corvée qu'on aime le moins, c'est la vaisselle du souper quand on est fatigués." },
+        { mots: ["fenetre", "lumiere", "rideau", "vue"], texte: "La plus belle lumière du matin, c'est la fenêtre de la cuisine, côté jardin : le soleil entre tôt, il tombe sur la table et le plancher en bois, et on voit la forêt juste devant. C'est là qu'on déjeune, " + autre + " et moi, et c'est le meilleur moment de la journée pour regarder dehors." },
+        { mots: ["foret", "dehors", "terrain", "chevreuil", "oiseau", "animal", "bete"], texte: "Dehors, on est entourés de forêt et de buissons, pas de voisins proches : on voit passer les oiseaux, des fois un chevreuil à l'orée des arbres, surtout le matin et le soir. Pas d'animal de compagnie à la maison pour l'instant — juste nous deux, le jardin et la forêt autour." },
+        { mots: ["toilette", "douche", "salle de bain", "robinet", "bain"], texte: "Il y a une toilette en bas et une en haut, près des chambres et du bureau — pratique, la nuit, de ne pas avoir à descendre. Tout est rénové, simple et propre, comme le reste de la maison." },
+        { mots: ["cuisine", "comptoir", "four", "frigo", "cafetiere"], texte: "La cuisine, c'est le cœur de la maison : la cafetière part tous les matins, le four sert presque chaque jour, et la grande table en bois voit passer les repas, les légumes du jardin à préparer et les jasettes du soir. C'est là que la journée commence et souvent qu'elle finit." },
+        { mots: ["rire", "drole", "joie", "heureux", "bonheur"], texte: "Ce qui nous fait rire, ce sont des petites affaires : le grille-pain qui grille juste d'un bord, l'un de nous deux qui cherche ses clés alors qu'elles sont dans sa poche. On rit facilement ensemble, aux repas surtout — c'est une maison tranquille, mais pas une maison triste." },
+        { mots: ["peur", "inquiet", "angoiss"], texte: "Ce qui nous inquiète le plus, c'est le feu, avec la cheminée et le bois partout — c'est pour ça qu'on a des extincteurs aux deux étages et des détecteurs de fumée. Pour le reste, on est isolés mais bien : la maison est solide, on a ce qu'il faut, et on veille l'un sur l'autre." },
+        { mots: ["matin", "soir", "routine", "journee", "quotidien"], texte: "Notre journée, c'est simple : lever vers sept heures, café et déjeuner, puis chacun à ses affaires — le jardin selon la saison, la cuisine, le garage, l'entretien de la maison. On dîne ensemble, on continue l'après-midi, souper, soirée tranquille au salon, et coucher vers dix heures. C'est notre rythme, et on l'aime comme ça." },
+        { mots: ["lire", "lecture", "coin prefere", "coin tranquille", "livre"], texte: "Mon coin préféré pour lire tranquille, c'est le fauteuil du salon, près de la fenêtre : la lumière du jour, la forêt devant, la cheminée pas loin l'hiver. " + (estMari ? "Jullia, elle, lit souvent à la table de la cuisine, son café à côté." : autre + ", lui, lit souvent au bureau en haut, dans ses affaires de science.") + " Chacun son coin, et on se retrouve après pour en jaser." },
+        { mots: ["table"], texte: "La table de la cuisine, c'est là que tout passe : les repas, les légumes du jardin à préparer, le café du matin, les jasettes du soir. Elle a des marques, elle n'est pas neuve, mais toute notre vie tourne autour d'elle, en bas, au cœur de la maison." }
+      ];
+      var meilleur = null, meilleurScore = 0;
+      themes.forEach(function (t) {
+        var score = 0;
+        t.mots.forEach(function (m) { if (n.indexOf(m) !== -1) score += m.length >= 6 ? 2 : 1; });
+        if (score > meilleurScore) { meilleurScore = score; meilleur = t; }
+      });
+      if (meilleur) return meilleur.texte;
+      /* Aucun thème connu : on répond quand même, depuis le type de
+         question et une pièce réelle de la maison. */
+      var piece = /cuisine/.test(n) ? "la cuisine" : /salon/.test(n) ? "le salon"
+        : /chambre/.test(n) ? "la chambre, en haut" : /jardin/.test(n) ? "le jardin"
+        : /garage/.test(n) ? "le garage" : /grenier/.test(n) ? "le grenier"
+        : /bureau/.test(n) ? "le bureau, en haut" : "la cuisine";
+      var cles = [];
+      try {
+        cles = clesSignificatives(msg).filter(function (m) {
+          return !/^(maison|chez|vous|votre|vient|toujours|souvent|vraiment|exactement)$/.test(sansAccentsTexte(m));
+        });
+      } catch (e) { cles = []; }
+      var sujet = cles.length ? cles[0] : null;
+      if (/\bqui\b/.test(n))
+        return "C'est surtout moi, le plus souvent — et " + autre + " prend le relais quand je suis " + occupe + " ailleurs dans la maison. On se partage les affaires de la maison comme ça, en bas comme en haut, sans que personne décide tout seul.";
+      if (/\bou\b/.test(n))
+        return "C'est dans " + piece + ", chez nous — c'est là que ça se passe, la plupart du temps. On vit dans toute la maison, en bas comme en haut, mais " + piece + ", c'est l'endroit où on se retrouve pour ça, " + autre + " et moi.";
+      if (/\bquand\b/.test(n))
+        return "Le matin, surtout, juste après le café — c'est là que la journée se décide chez nous. Des fois aussi le soir, au salon, quand la maison est calme et qu'on jase de ce qui s'en vient.";
+      if (/\bcomment\b/.test(n))
+        return "On s'y prend tranquillement, à deux : une étape à la fois, on se parle, on ajuste. C'est comme ça qu'on fait pour presque tout ici, " + autre + " et moi — la maison, le jardin, les petites réparations.";
+      if (/\bpourquoi\b/.test(n))
+        return "Parce que c'est notre façon de vivre ici : la maison est petite, on est deux, et ce qui compte pour nous, c'est que les journées soient bonnes et honnêtes. " + autre + " et moi, on tient à ça plus qu'à avoir tout parfait.";
+      if (/\bcombien\b/.test(n))
+        return "Pas tant que ça — juste assez pour notre vie à deux, ici. On n'accumule pas pour rien : la maison, le jardin, ce qu'il faut pour bien vivre, et le reste, on s'en passe très bien.";
+      if (/\b(quel|quelle|quels|quelles)\b/.test(n))
+        return "Chez nous, " + (sujet ? "pour « " + sujet + " », " : "") + "c'est " + piece + " qui compte le plus : c'est là que la journée commence, café en main, et c'est là qu'on finit par jaser le soir. " + autre + " et moi, on y passe plus de temps qu'on le réalise — c'est le cœur de notre vie ici.";
+      return "Chez nous, ça se vit simplement : " + piece + " le matin avec le café, le salon le soir, le jardin selon la saison et la forêt devant les fenêtres. " + autre + " et moi, on prend soin de la maison ensemble, en bas comme en haut — c'est ça, notre quotidien, et on l'aime comme ça.";
+    }
+    /* Thèmes vécus précis qui priment sur les réponses intérieures
+       générales (arrêt-correction local 2026-12-13 : le thermostat
+       partait en désaccord générique, le tiroir en description de
+       la maison). */
+    function estThemeVecuFort(msg) {
+      var n = sansAccentsTexte(msg);
+      return /(tiroir|desordre|bordel|thermostat|temperature|bancal|reveille|traine toujours|ronfle|coin prefere pour lire|escalier craque|fenetre.*lumiere|lumiere.*fenetre|fourre-tout)/.test(n);
+    }
     function reponseInterieur(msg, voix, locuteur) {
       var n = normaliser(msg);
       var estMari = locuteur && locuteur.id === "mari";
+      try {
+        if (estQuestionVecueGenerique(msg) && estThemeVecuFort(msg))
+          return reponseVecuGenerique(msg, voix, locuteur);
+      } catch (e) {}
       var moi = estMari ? "moi" : "moi";
       var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
       var nSans = n.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -12547,7 +12723,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         return "Notre routine du soir, c'est simple : souper ensemble, vaisselle, puis le salon — un thé, la télé des fois, surtout de la jasette sur la journée. Vers dix heures, on monte se coucher. C'est tranquille, et c'est exactement comme on l'aime.";
       if (/(gardez.*grenier|grenier.*gardez|dans le grenier|grenier.*quoi)/.test(nSans))
         return "Dans le grenier, on garde des boîtes d'affaires, une vieille chaise berçante qui craque, et des outils qui ne servent presque plus. On ne jette pas ça parce que chaque affaire a une histoire — et parce qu'on se dit toujours que ça pourrait resservir. Le grenier est vieux et froid, mais c'est notre mémoire en boîtes.";
-      if (/(maison|chez vous|votre maison)/.test(n) && /(comment|a quoi|à quoi|decrit|décrit|ressemble|pieces|pièces)/.test(n))
+      if (/(maison|chez vous|votre maison)/.test(n) && /(comment est|a quoi ressemble|à quoi ressemble|decrit|décrit|decris|décris|ressemble|pieces|pièces|comment est faite|faite comment)/.test(n))
         return "Notre maison est rénovée, en bois, planchers et portes en bois, de grandes fenêtres. En bas : le salon, la cuisine, une toilette et le garage. En haut : deux chambres, un bureau et une toilette. Le grenier, lui, est resté vieux, pas rénové — on y monte rarement. Dehors, le jardin et la forêt tout autour.";
       if (/(grenier)/.test(n))
         return "Le grenier, c'est la seule pièce restée vieille : rien n'y a été rénové, ça craque et ça sent le renfermé. On y monte rarement, juste pour ranger des affaires.";
@@ -12564,7 +12740,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       else if (/(ingredient|ingrédient|recette|il faut quoi|ca prend quoi|ça prend quoi|liste)/.test(n)) type = "liste";
       else if (/^pourquoi|pourquoi /.test(n)) type = "pourquoi";
       else if (/^comment|comment /.test(n)) type = "comment";
-      else if (/^(qui|quel|quelle|quels|quelles)\b/.test(n) || / qui /.test(n) || /\b(quel|quelle|quels|quelles) (est|sont|serait|seraient)\b/.test(n)) type = "qui";
+      else if (/^(qui|quel|quelle|quels|quelles)\b/.test(n) || / qui /.test(n) || /\b(quel|quelle|quels|quelles)\b/.test(n)) type = "qui";
       else if (/^(quand|a quelle heure|à quelle heure)\b/.test(n)) type = "quand";
       else if (/^(ou|où)\b/.test(n)) type = "ou";
       else if (/combien/.test(n)) type = "combien";
@@ -12658,7 +12834,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          2026-12-13) : « que veut dire le mot salut ? » = définition ;
          « Salut à vous trois, quel est l'objet… ? » ne doit JAMAIS
          définir le mot de salutation ni le premier mot venu. */
-      if (/(que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|definition de|définition de|tu connais le mot|connais-tu le mot|que signifie|c'est quoi le mot)/.test(n)) {
+      if (demandeDefinitionExplicite(questionEffective)) {
         var defExpl = null;
         try { defExpl = definirMotLangue(questionEffective); } catch (e) {}
         if (defExpl) return phraseDefinitionLangue(defExpl);
@@ -12680,6 +12856,13 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          une question sur leur vie, pas un choix abstrait à trancher. */
       if (!rep) {
         try { rep = reponseInterieur(questionEffective, voix, locuteur); } catch (e) { rep = null; }
+      }
+      /* Vécu générique (Frequence, 2026-12-13) : toute question sur
+         leur vie / maison / habitudes, même formulée de façon
+         imprévisible, se répond en personnage depuis le vécu —
+         avant le fond, avant toute offre internet. */
+      if (!rep) {
+        try { if (estQuestionVecueGenerique(questionEffective)) rep = reponseVecuGenerique(questionEffective, voix, locuteur); } catch (e) { rep = null; }
       }
       if (!rep && demande.type === "choix") {
         rep = reponseChoix(questionEffective, voix, locuteur);
@@ -12718,10 +12901,13 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
            goûts) se répond en personnage, jamais par une offre de
            recherche internet — l'offre ne vaut que pour un fait
            extérieur réellement inconnu. */
-        var questionVecue = /(votre maison|chez vous|votre vie|vos habitudes|votre quotidien|vous gardez|vous aimez|vous preferez|vous préférez|ton objet|votre objet|ta maison|ton habitude|votre habitude|chez toi)/.test(n)
-          || (/(maison|objet|habitude|grenier|cuisine|salon|jardin)/.test(n) && /(vous|votre|vos|tu|ton|ta|tes)/.test(n) && /(quel|quelle|comment|pourquoi|aime|prefere|préfère|garde|utilise|pense|avis)/.test(n));
+        var questionVecue = false;
+        try { questionVecue = estQuestionVecueGenerique(questionEffective); } catch (e) {}
         if (questionVecue) {
-          rep = "Chez nous, ce qui compte, c'est la vie qu'on y mène : la cuisine le matin avec le café, le salon le soir, le jardin selon la saison et la forêt devant les fenêtres. On garde nos affaires parce qu'elles ont une histoire, on prend soin de la maison ensemble, en bas comme en haut — c'est ça, notre quotidien, et on l'aime comme ça.";
+          /* Réponse vécue concrète, construite sur CE qui est
+             demandé — plus jamais le paragraphe générique qui ne
+             répondait pas à la question (Frequence, 2026-12-13). */
+          rep = reponseVecuGenerique(questionEffective, voix, locuteur);
         } else if (nomSujet) {
           rep = "Honnêtement, sur " + nomSujet + ", je ne sais pas assez pour te répondre correctement — et je ne veux pas inventer. Si tu veux, je me renseigne sur internet, avec ta permission, puis je t'explique simplement. Tu veux que j'aille chercher ?";
           try { DB.curiosite = { sujet: sujetAfficheDe(nomSujet), etape: "propose", date: new Date().toISOString() }; sauvegarder(); } catch (e3) {}
@@ -12759,11 +12945,12 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           && !/\?[^?]*\?/.test(String(msg || ""))) return "bien-etre";
       if (/(tu fais quoi|que fais-tu|qu'est-ce que tu fais|quest-ce que tu fais|tu es en train de quoi|tu fais quoi en ce moment|t'es en train de quoi|qu'est-ce que tu es en train de faire)/.test(n)
           && !/(quelle heure|a quelle heure|à quelle heure|quand |tu te leves|tu te lèves|tu te couches)/.test(n)) return "activite";
-      if (/(que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|tu connais le mot|connais-tu le mot|que signifie)/.test(n)) return "definition";
-      /* « c'est quoi ton plat préféré » n'est PAS une demande de
-         définition (correction 2026-12-12, test conversation) : seuls
-         « c'est quoi un/une/le/la/des + nom » le sont. */
-      if (/c'est quoi (un|une|le|la|les|des) [a-zàâäéèêëîïôöùûüç]/.test(n) && !/c'est quoi (ton|ta|tes|mon|ma|mes|son|sa|ses|notre|votre|leur)\b/.test(n)) return "definition";
+      /* Définition SEULEMENT sur demande explicite au sens lexical
+         (Frequence, 2026-12-13) : « que veut dire X », « définition
+         de X », « c'est quoi le mot X ». « C'est quoi le coin chez
+         vous… », « c'est quoi ton plat préféré », « c'est quoi un
+         chat » ne sont PAS des demandes de dictionnaire. */
+      if (demandeDefinitionExplicite(msg)) return "definition";
       if (/^(merci|je te remercie|merci beaucoup)\b/.test(n)) return "remerciement";
       if (/(au revoir|bonne nuit|à demain|a demain|à plus tard|a plus tard|je dois y aller|je m'en vais|à bientôt|a bientot|je te laisse|bonne soirée|bonne soiree)/.test(n)) return "au-revoir";
       /* « bonne journée » n'est un au revoir que comme souhait de départ
@@ -12823,7 +13010,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         else ajouter("phrase-incomplete", 2, "ta phrase s'est arrêtée en route");
       }
       var mots = decouperMots(msg);
-      if (mots.length <= 3 && !/\?/.test(String(msg)) && !/ je | tu | il | elle | on | nous | vous | ils /.test(" " + n + " ")) {
+      /* Un seul mot isolé peut ouvrir sur sa définition ; deux ou
+         trois mots, jamais (Frequence, 2026-12-13). */
+      if (mots.length === 1 && !/\?/.test(String(msg))) {
         var motConnu = definirMotLangue(msg);
         if (motConnu) ajouter("parler-de", 2, "tu veux qu'on parle de « " + motConnu.m + " »");
       }
@@ -13567,6 +13756,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
            inconnu reste le sujet dit par l'utilisateur : jamais remplacé
            par un autre mot du dictionnaire. */
         if (/tu peux (me |m')?expliquer/.test(normMsg)) {
+          /* Expliquer une affaire de leur vie/maison : réponse vécue,
+             jamais une offre internet (Frequence, 2026-12-13). */
+          var vecueExpl = false;
+          try { vecueExpl = estQuestionVecueGenerique(msg); } catch (e) {}
+          if (vecueExpl) { lignes.push(reponseVecuGenerique(msg, voix, locuteurReponse)); return lignes.join("\n"); }
           var sujetMsg = null;
           try { sujetMsg = extraireSujetExpliquer(msg); } catch (e) { sujetMsg = null; }
           var sujetCur = sujetMsg || (DB.curiosite ? DB.curiosite.sujet : null);
@@ -13590,9 +13784,13 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           lignes.push(reponsePreference(msg, voix));
           return lignes.join("\n");
         }
-        /* Définition ou « tu connais X ? » : mot connu du dictionnaire
-           ou des connaissances du monde — sinon, sujet inconnu. */
-        if (/^(c'est quoi|c est quoi|que veut dire|qu'est-ce que|quest-ce que|que signifie|définition de|definition de|tu connais|connais-tu|connais tu)/.test(normMsg)) {
+        /* Définition explicite ou « tu connais X ? » extérieur : mot
+           connu du dictionnaire ou des connaissances du monde —
+           sinon, sujet inconnu. Jamais pour une question vécue
+           (Frequence, 2026-12-13). */
+        var vecueDef = false;
+        try { vecueDef = estQuestionVecueGenerique(msg); } catch (e) {}
+        if (!vecueDef && /^(c'est quoi|c est quoi|que veut dire|qu'est-ce que|quest-ce que|que signifie|définition de|definition de|tu connais|connais-tu|connais tu)/.test(normMsg)) {
           var defQ = null;
           try { defQ = reponseConnaissanceGenerale(msg, voix); } catch (e) { defQ = null; }
           if (defQ) {
@@ -13936,7 +14134,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
            revenait une fois sur trois). */
         var generique = /je ne sais pas — mais si tu veux, on peut en parler ensemble/.test(rep) ||
                         /je vois ce que tu veux dire — c'est vrai que ça compte/.test(rep);
-        if (generique && sujet) {
+        var vecueMl = false;
+        try { vecueMl = estQuestionVecueGenerique(msg); } catch (e) {}
+        if (generique && sujet && !vecueMl) {
           var morceaux = [];
           if (sujetInfo.entrees.length && sujetInfo.entrees[0].ex) morceaux.push(sujetInfo.entrees[0].ex);
           var avis = [
@@ -14004,7 +14204,12 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
              prénom redonne le même prénom (arrêt-correction 2026-12-13). */
           var estIdentite = false;
           try { estIdentite = !!reponseIdentitePersonnelle(msg, null, locuteur); } catch (eI) {}
-          if (!estIdentite && penaliteRepetition(rep) >= 0.7) {
+          /* Une réponse vécue directe ne se remplace jamais par du
+             fond sous prétexte qu'elle ressemble à une réponse
+             précédente sur la maison (arrêt-correction local
+             2026-12-13 : escalier et table traînante partaient en
+             fond générique). */
+          if (!estIdentite && !vecueMl && penaliteRepetition(rep) >= 0.7) {
             var variantes = [];
             var pileFin = pileSujets();
             var entreeFin = pileFin.length ? pileFin[pileFin.length - 1] : null;
