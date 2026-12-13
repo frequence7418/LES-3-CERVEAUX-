@@ -10127,7 +10127,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        en ouverture est permis, jamais à la place de la réponse. */
     function salutationEtDemande(texte) {
       var brut = String(texte || "");
-      var m = brut.match(/^\s*(salut|bonjour|bonsoir|allô|allo|coucou|hello|hey|yo)\b[\s,!.…:;—-]*/i);
+      var m = brut.match(/^\s*(salut|bonjour|bonsoir|allô|allo|coucou|hello|hey|yo)(?=[\s,!.…:;—-]|$)[\s,!.…:;—-]*/i);
       if (!m) return null;
       var reste = brut.slice(m[0].length).trim();
       if (!reste) return null;
@@ -11876,7 +11876,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        Vus cités comme sujet sur le site : « est-ce et qu'il », « personne
        et a-t-il », « n'ai et rustine », « façon et retour », « jardin et
        question », « maison et sujet », « occupe et temps ». */
-    var MOTS_OUTILS_SUJET = { "est-ce":1, "qu'il":1, "qu'elle":1, "n'ai":1, "j'ai":1, "a-t-il":1, "a-t-elle":1, "façon":1, "facon":1, "manière":1, "maniere":1, "retour":1, "question":1, "sujet":1, "personne":1, "occupe":1, "occupes":1, "chose":1, "choses":1, "importante":1, "important":1, "dis-moi":1, "dis":1, "moi":1, "toi":1, "vous":1, "nous":1, "entre":1, "chez":1, "alors":1, "ensuite":1, "apres":1, "après":1, "avant":1, "pendant":1, "depuis":1, "quand":1, "comment":1, "pourquoi":1, "combien":1, "lequel":1, "laquelle":1, "celui":1, "celle":1, "ceux":1, "celles":1, "chaque":1, "tout":1, "toute":1, "tous":1, "toutes":1, "rien":1, "quelque":1, "quelqu'un":1, "vraiment":1, "toujours":1, "souvent":1, "parfois":1, "jamais":1, "deja":1, "déjà":1, "encore":1, "aussi":1, "comme":1, "ainsi":1, "donc":1, "mais":1, "parce":1, "puisque":1, "alors":1 };
+    var MOTS_OUTILS_SUJET = { capitale:1, deviez:1, devrais:1, devrait:1, seraient:1, serait:1, lequel:1, laquelle:1, salut:1, bonjour:1, bonsoir:1, allo:1, "allô":1, coucou:1, hello:1, hey:1, yo:1, merci:1, pardon:1, spontanee:1, "spontanée":1, commencer:1, commence:1, "est-ce":1, "qu'il":1, "qu'elle":1, "n'ai":1, "j'ai":1, "a-t-il":1, "a-t-elle":1, "façon":1, "facon":1, "manière":1, "maniere":1, "retour":1, "question":1, "sujet":1, "personne":1, "occupe":1, "occupes":1, "chose":1, "choses":1, "importante":1, "important":1, "dis-moi":1, "dis":1, "moi":1, "toi":1, "vous":1, "nous":1, "entre":1, "chez":1, "alors":1, "ensuite":1, "apres":1, "après":1, "avant":1, "pendant":1, "depuis":1, "quand":1, "comment":1, "pourquoi":1, "combien":1, "lequel":1, "laquelle":1, "celui":1, "celle":1, "ceux":1, "celles":1, "chaque":1, "tout":1, "toute":1, "tous":1, "toutes":1, "rien":1, "quelque":1, "quelqu'un":1, "vraiment":1, "toujours":1, "souvent":1, "parfois":1, "jamais":1, "deja":1, "déjà":1, "encore":1, "aussi":1, "comme":1, "ainsi":1, "donc":1, "mais":1, "parce":1, "puisque":1, "alors":1 };
     function clesSignificatives(msg) {
       return motsClesDe(msg).filter(function (m) {
         if (m.length < 4 || MOTS_SUJET_EXCLUS[m] || FORMES_VERBALES[m] || MOTS_OUTILS_SUJET[m]) return false;
@@ -12482,7 +12482,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         return "Quand ça me pèse, je ralentis : je me fais un thé ou un café, je regarde la forêt par la fenêtre, et je me donne une petite tâche simple à finir — ça remet les idées en place. Et j'en parle avec " + autre + ", ça aide plus que de garder ça en dedans. Toi, qu'est-ce qui te pèse le plus ces temps-ci ?";
       if (/(moment.*agreable|moment.*agréable|moment prefere|moment préféré|meilleur moment)/.test(n))
         return "Mon moment préféré de la journée, c'est le petit-déjeuner, tranquille, avec le café et la lumière du matin sur la forêt. Et le soir, quand la maison est calme et qu'on jase au salon, c'est pas loin derrière.";
-      if (/(journee type|journée type|quotidien|une journee chez|une journée chez|vous faites quoi.*journee|vous faites quoi.*journée)/.test(n))
+      if (/(journee type|journée type|quotidien|une journee chez|une journée chez|vous faites quoi.*journee|vous faites quoi.*journée)/.test(n) && !/(agreable|agréable|a votre avis|à votre avis|a ton avis|à ton avis)/.test(n))
         return "Une journée type : on se lève vers sept heures, café et déjeuner, puis chacun à ses affaires — le jardin selon la saison, la cuisine, le garage pour " + (estMari ? "moi" : "Mari") + ", l'entretien de la maison. On dîne ensemble, on continue l'après-midi, souper, puis soirée tranquille au salon, télé ou jasette, et coucher vers dix heures.";
       if (/(qui cuisine|qui fait a manger|qui fait à manger|qui prepare les repas|qui prépare les repas)/.test(n))
         return (estMari ? "C'est surtout Jullia qui cuisine, et elle est bonne — sa soupe aux légumes du jardin, en hiver, c'est la meilleure. Moi, j'aide : je coupe, je lave, je mets la table." : "C'est surtout moi qui cuisine — j'aime ça, surtout avec les légumes du jardin. Mari aide : il coupe, il lave la vaisselle, il met la table. On fait ça ensemble, comme le reste.");
@@ -12512,6 +12512,41 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         }
         return "Ce matin, la maison sent " + odeur + ". " + choixOdeur;
       }
+      /* VÉCU MAISON / OBJETS / HABITUDES / OPINION (Frequence,
+         2026-12-13, boucle arrêt-correction : « Salut à vous trois…
+         quel est l'objet le plus inutile de votre maison, mais que
+         vous gardez quand même, et pourquoi est-il encore là ? »
+         recevait la définition du dictionnaire du premier mot puis
+         une offre de recherche internet). Une question sur LEUR
+         maison, leurs objets, leurs habitudes ou leurs goûts se
+         répond en personnage, depuis le vécu — jamais dictionnaire,
+         jamais internet. */
+      if (/(objet.*inutile|inutile.*(maison|objet)|sert a rien|sert à rien|gardez quand meme|gardez quand même|pourquoi.*encore la|pourquoi.*encore là|jeter un.*objet|debarrasser|débarrasser)/.test(nSans))
+        return estMari
+          ? "L'objet le plus inutile, c'est notre vieux grille-pain du comptoir : il grille juste d'un bord, il faut retourner les tranches à mi-chemin. Il est encore là parce que je me dis toujours que je vais l'ouvrir et le réparer un dimanche — et parce que Jullia dit qu'il fait partie de la cuisine, maintenant. On le garde, on rit de lui, et il sert quand même tous les matins."
+          : "L'objet le plus inutile, c'est notre vieux grille-pain du comptoir : il grille juste d'un bord, il faut retourner les tranches à mi-chemin. Il est encore là parce que Mari se dit toujours qu'il va l'ouvrir et le réparer un dimanche — et moi, je m'y suis attachée, il fait partie de la cuisine, maintenant. On le garde, on rit de lui, et il sert quand même tous les matins.";
+      if (/(coin|piece|pièce|endroit).*(aimez le moins|aimes le moins|allez.*jamais|va.*jamais|evitez|évitez)|aimez le moins.*(maison|chez)/.test(nSans))
+        return "Le coin qu'on aime le moins, c'est le grenier : il est resté vieux, pas rénové, ça craque, ça sent le renfermé et il fait froid l'hiver. On y monte juste pour ranger des affaires, jamais pour le plaisir. Le reste de la maison, on l'habite pour vrai, en bas comme en haut.";
+      if (/(habitude.*bizarre|rituel|petite manie|manie.*maison|habitude.*maison|habitudes)/.test(nSans))
+        return estMari
+          ? "Notre habitude la plus bizarre : Jullia parle à ses plantes le matin en les arrosant, comme si elles écoutaient — et moi, je vérifie la porte deux fois avant de me coucher, même si je sais qu'elle est barrée. C'est nos petits rituels, ça fait partie de la maison."
+          : "Notre habitude la plus bizarre : je parle à mes plantes le matin en les arrosant, comme si elles écoutaient — et Mari vérifie la porte deux fois avant de se coucher, même s'il sait qu'elle est barrée. C'est nos petits rituels, ça fait partie de la maison.";
+      if (/(rend.*maison.*agreable|rend.*maison.*agréable|maison.*agreable a vivre|maison.*agréable à vivre|aimez.*maison|aimes.*maison|plait.*maison|plaît.*maison|bien.*chez vous)/.test(nSans))
+        return "Ce qui rend notre maison agréable, c'est la lumière sur le plancher en bois le matin, la forêt juste devant les fenêtres, et le calme — on entend la maison vivre, pas le bruit du monde. Et surtout, on y est ensemble, " + autre + " et moi : le café à la cuisine, la jasette au salon le soir. C'est ça, chez nous.";
+      if (/(objet.*(utilise|utilisez|sert).*(plus|souvent)|utilise.*plus souvent|utilisez.*plus souvent|objet.*tous les jours)/.test(nSans))
+        return "L'objet qu'on utilise le plus, sans même s'en rendre compte, c'est la cafetière — elle part tous les matins, et souvent une deuxième fois dans la journée. Juste après, la bouilloire pour le thé du soir. C'est le cœur de la cuisine, chez nous.";
+      if (/(objet prefere|objet préféré|meuble prefere|meuble préféré|chose preferee.*maison|chose préférée.*maison|plus bel objet|plus beau.*maison)/.test(nSans))
+        return "Mon objet préféré dans la maison, c'est la table de la cuisine : c'est là qu'on déjeune, qu'on prépare les légumes du jardin, qu'on jase le soir. Elle a des marques, elle n'est pas neuve, mais toute notre vie passe autour d'elle.";
+      if (/(changer.*maison|changeriez|ameliorer.*maison|améliorer.*maison|renover|rénover)/.test(nSans) && /(maison|chez|grenier|piece|pièce)/.test(nSans))
+        return "Si on pouvait changer une chose, ce serait le grenier : le rénover pour vrai, l'isoler, en faire une pièce habitable au lieu d'un vieux rangement froid. Le reste de la maison, on l'aime comme il est — le bois, les fenêtres, le salon, la cuisine.";
+      if (/(tache.*deteste|tâche.*déteste|detestez.*maison|détestez.*maison|corvee|corvée|menage.*aime|ménage.*aime)/.test(nSans))
+        return estMari
+          ? "La corvée qu'on aime le moins : rentrer le bois quand il fait très froid, et la vaisselle du souper quand on est fatigués. On se la partage — Jullia cuisine, moi je lave et je rentre le bois. Ça va plus vite à deux."
+          : "La corvée qu'on aime le moins : la vaisselle du souper quand on est fatigués, et rentrer le bois quand il fait très froid — ça, c'est Mari qui s'en occupe surtout. On se partage les tâches, ça va plus vite à deux.";
+      if (/(routine du soir|soiree type|soirée type|vous faites quoi le soir|preferez.*soir|préférez.*soir)/.test(nSans))
+        return "Notre routine du soir, c'est simple : souper ensemble, vaisselle, puis le salon — un thé, la télé des fois, surtout de la jasette sur la journée. Vers dix heures, on monte se coucher. C'est tranquille, et c'est exactement comme on l'aime.";
+      if (/(gardez.*grenier|grenier.*gardez|dans le grenier|grenier.*quoi)/.test(nSans))
+        return "Dans le grenier, on garde des boîtes d'affaires, une vieille chaise berçante qui craque, et des outils qui ne servent presque plus. On ne jette pas ça parce que chaque affaire a une histoire — et parce qu'on se dit toujours que ça pourrait resservir. Le grenier est vieux et froid, mais c'est notre mémoire en boîtes.";
       if (/(maison|chez vous|votre maison)/.test(n) && /(comment|a quoi|à quoi|decrit|décrit|ressemble|pieces|pièces)/.test(n))
         return "Notre maison est rénovée, en bois, planchers et portes en bois, de grandes fenêtres. En bas : le salon, la cuisine, une toilette et le garage. En haut : deux chambres, un bureau et une toilette. Le grenier, lui, est resté vieux, pas rénové — on y monte rarement. Dehors, le jardin et la forêt tout autour.";
       if (/(grenier)/.test(n))
@@ -12529,11 +12564,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       else if (/(ingredient|ingrédient|recette|il faut quoi|ca prend quoi|ça prend quoi|liste)/.test(n)) type = "liste";
       else if (/^pourquoi|pourquoi /.test(n)) type = "pourquoi";
       else if (/^comment|comment /.test(n)) type = "comment";
-      else if (/^(qui|quel|quelle|quels|quelles)\b/.test(n) || / qui /.test(n)) type = "qui";
+      else if (/^(qui|quel|quelle|quels|quelles)\b/.test(n) || / qui /.test(n) || /\b(quel|quelle|quels|quelles) (est|sont|serait|seraient)\b/.test(n)) type = "qui";
       else if (/^(quand|a quelle heure|à quelle heure)\b/.test(n)) type = "quand";
       else if (/^(ou|où)\b/.test(n)) type = "ou";
       else if (/combien/.test(n)) type = "combien";
-      else if (/(tu en penses quoi|a ton avis|à ton avis|tu trouves que|tu penses que|ton opinion|tu crois que)/.test(n)) type = "opinion";
+      else if (/(tu en penses quoi|vous en pensez quoi|a ton avis|à ton avis|a votre avis|à votre avis|selon vous|selon toi|tu trouves que|vous trouvez que|tu penses que|vous pensez que|ton opinion|votre opinion|tu crois que|vous croyez que)/.test(n)) type = "opinion";
       else if (/^(est-ce que|est ce que|tu peux|peux-tu|tu sais|tu connais|connais-tu|c'est quoi|qu'est-ce que|quest-ce que)/.test(n)) type = "question";
       else if (/\?/.test(msg)) type = "question";
       return { type: type, norm: n };
@@ -12619,6 +12654,15 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           if (prec && prec !== msg) questionEffective = prec;
         } catch (e) {}
       }
+      /* DICTIONNAIRE SEULEMENT SUR DEMANDE EXPLICITE (Frequence,
+         2026-12-13) : « que veut dire le mot salut ? » = définition ;
+         « Salut à vous trois, quel est l'objet… ? » ne doit JAMAIS
+         définir le mot de salutation ni le premier mot venu. */
+      if (/(que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|definition de|définition de|tu connais le mot|connais-tu le mot|que signifie|c'est quoi le mot)/.test(n)) {
+        var defExpl = null;
+        try { defExpl = definirMotLangue(questionEffective); } catch (e) {}
+        if (defExpl) return phraseDefinitionLangue(defExpl);
+      }
       var demande = analyserDemande(questionEffective);
       var prefixe = signalement ? "Tu as raison, je te réponds directement : " : "";
       var rep = null;
@@ -12667,11 +12711,17 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
            de se renseigner — jamais une phrase modèle avec deux mots. */
         var infoQ = sujetEtCles(questionEffective);
         var nomSujet = infoQ.cles && infoQ.cles.length ? infoQ.cles[0] : null;
-        var def = null;
-        try { def = nomSujet ? definirMotLangue(nomSujet) : null; } catch (e) { def = null; }
-        if (def) {
-          rep = phraseDefinitionLangue(def) + " Pour ta question précise, je ne sais pas tout — si tu veux, je me renseigne sur internet, avec ta permission, et je te reviens avec une vraie réponse. Tu veux que j'aille chercher ?";
-          try { DB.curiosite = { sujet: sujetAfficheDe(nomSujet), etape: "propose", date: new Date().toISOString() }; sauvegarder(); } catch (e2) {}
+        /* Jamais de définition du premier mot comme réponse à une
+           vraie question (2026-12-13) : le dictionnaire ne sert que
+           sur demande explicite, traitée plus haut. Et une question
+           personnelle/vécue (leur maison, leurs objets, habitudes,
+           goûts) se répond en personnage, jamais par une offre de
+           recherche internet — l'offre ne vaut que pour un fait
+           extérieur réellement inconnu. */
+        var questionVecue = /(votre maison|chez vous|votre vie|vos habitudes|votre quotidien|vous gardez|vous aimez|vous preferez|vous préférez|ton objet|votre objet|ta maison|ton habitude|votre habitude|chez toi)/.test(n)
+          || (/(maison|objet|habitude|grenier|cuisine|salon|jardin)/.test(n) && /(vous|votre|vos|tu|ton|ta|tes)/.test(n) && /(quel|quelle|comment|pourquoi|aime|prefere|préfère|garde|utilise|pense|avis)/.test(n));
+        if (questionVecue) {
+          rep = "Chez nous, ce qui compte, c'est la vie qu'on y mène : la cuisine le matin avec le café, le salon le soir, le jardin selon la saison et la forêt devant les fenêtres. On garde nos affaires parce qu'elles ont une histoire, on prend soin de la maison ensemble, en bas comme en haut — c'est ça, notre quotidien, et on l'aime comme ça.";
         } else if (nomSujet) {
           rep = "Honnêtement, sur " + nomSujet + ", je ne sais pas assez pour te répondre correctement — et je ne veux pas inventer. Si tu veux, je me renseigne sur internet, avec ta permission, puis je t'explique simplement. Tu veux que j'aille chercher ?";
           try { DB.curiosite = { sujet: sujetAfficheDe(nomSujet), etape: "propose", date: new Date().toISOString() }; sauvegarder(); } catch (e3) {}
