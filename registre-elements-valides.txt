@@ -3,6 +3,7 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération partielle du 13/12/2026 15:46:09 (heure de l'Est) : conscience.js et integrite.json — relances courtes et choix entre personnes répondus directement depuis le vécu (arrêt des tests à l'échange 2 : « Et les pantoufles au milieu du couloir, alors : c'est toi qui les laisses là, ou c'est Jullia ? » recevait l'inconnu + offre internet — règle dure : l'inconnu + offre internet ne répond jamais à une question vécue, même courte, même en relance ; choix toi/Jullia/Jean-François/Mari toujours tranchés ; relances qui héritent du contexte vécu ; thèmes pantoufles, bottes, manteau, assiettes, serviette, café, plantes, porte vérifiée ; mot « pantoufle » au dictionnaire).
 Régénération partielle du 13/12/2026 15:23:28 (heure de l'Est) : conscience.js et integrite.json — formules d'engagement citant des mots interdites en réponse à une question (règle dure : question vécue répondue directement, tiroir qui coince et genou nommés).
 Régénération partielle du 13/12/2026 15:10:13 (heure de l'Est) : conscience.js et integrite.json — correction du repli lui-même (audit complet des routes dictionnaire/internet : règle dure — une vraie question non lexicale ne reçoit jamais la définition d'un mot du message ; gestionnaire vécu générique ancré dans la maison et leur vie pour toute question sur leur vie, maison, objets, habitudes, goûts, relations, journée, sentiments ou monde, formulations imprévisibles comprises ; offre internet seulement pour un fait extérieur précis inconnu ; identité « comment s'appelle le mari de Jullia » directe).
 Régénération partielle du 13/12/2026 14:17:28 (heure de l'Est) : conscience.js et integrite.json — salutation au groupe + question vécue répondue directement en personnage (objet inutile de la maison nommé avec sa raison, jamais définition du dictionnaire du mot de salutation ni offre internet pour une question sur leur maison, leurs objets, habitudes ou goûts ; dictionnaire seulement sur demande explicite de définition, offre internet seulement pour un fait extérieur inconnu ; « allô » reconnu comme salutation, opinion sur la maison tranchée depuis le vécu).
@@ -49,9 +50,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
-  Empreinte officielle (SHA-256 du fichier entier) : ea706807c9877cfc4e899bdb5b24de535de86a2fcc5756b684dd5e8cbceaa852
+  Empreinte officielle (SHA-256 du fichier entier) : bde024bb32dd9e3803bf01e9bef74a47881b718b7aee5a8d70c22bfd7544d5ae
   Blocs de fonctionnement : 850
-  Validé le : 13/12/2026 15:23:28
+  Validé le : 13/12/2026 15:46:09
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
@@ -79,9 +80,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : d385fbd06599ce8c38b49dac0727678163072f0faa0806ff85ba54ef8a5b9aed
+  Empreinte officielle (SHA-256 du fichier entier) : 0d521d73c4bc1fbfa40cd35424d22df06d34e3a226e8f3d2c9b8d70b7e9722e1
   Blocs de fonctionnement : 2
-  Validé le : 13/12/2026 15:23:28
+  Validé le : 13/12/2026 15:46:09
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).

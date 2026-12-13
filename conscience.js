@@ -2757,6 +2757,7 @@
       { m: "fenêtre", nat: "nom féminin", d: "L'ouverture dans un mur, avec une vitre, pour voir dehors et laisser entrer la lumière.", syn: [], ex: "Je regarde le jardin par la fenêtre de la cuisine." },
       { m: "table", nat: "nom féminin", d: "Le meuble sur lequel on mange ou on travaille.", syn: [], ex: "On mange tous les deux autour de la table." },
       { m: "chaise", nat: "nom féminin", d: "Le siège sur lequel on s'assoit, avec un dossier.", syn: [], ex: "Je m'assois sur ma chaise préférée, près de la fenêtre." },
+      { m: "pantoufle", nat: "nom féminin", d: "Chaussure souple et chaude qu'on porte dans la maison.", syn: ["chausson"], ex: "Je laisse mes pantoufles près de la porte de la chambre." },
       { m: "lit", nat: "nom masculin", d: "Le meuble sur lequel on dort.", syn: [], ex: "Mon lit est doux, j'y dors très bien." },
       { m: "salle", nat: "nom féminin", d: "Une grande pièce d'une maison.", syn: ["pièce"], ex: "La salle à manger est pleine de lumière le matin." },
       { m: "bureau", nat: "nom masculin", d: "La table où l'on travaille, ou la pièce où l'on travaille.", syn: [], ex: "Fréquence a un bureau où il écrit ses idées." },
@@ -12554,7 +12555,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var n = sansAccentsTexte(msg);
       return /(que veut dire|ca veut dire quoi|qu'est-ce que ca veut dire|definition de|la definition|que signifie|c'est quoi le mot|tu connais le mot|connais-tu le mot|le sens du mot|signification de|signification du mot)/.test(n);
     }
-    function estQuestionVecueGenerique(msg) {
+    function estQuestionVecueGenerique(msg, sansContexte) {
       var brut = String(msg || "");
       var n = sansAccentsTexte(brut);
       var interrogative = /\?/.test(brut)
@@ -12565,7 +12566,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       /* Date / heure / météo du monde : ce n'est pas du vécu à
          raconter, c'est l'état du monde (reponseMonde). */
       if (/(quel temps|meteo|quelle heure il est|il est quelle heure|quel jour|quelle date|quel age|ton age)/.test(n)) return false;
-      var nomsVecus = "(maison|cuisine|salon|chambre|jardin|garage|grenier|bureau|corridor|escalier|vie|journee|quotidien|habitude|gout|coin|tiroir|chaise|table|lit|porte|fenetre|thermostat|soiree|matin|repas|souper|dejeuner|routine|dispute|bruit|odeur|objet|meuble|affaires|cles|plat|animal|foret|terrain|toilette|douche|bain|robinet|comptoir|four|frigo|canape|fauteuil|cheminee|horloge|plante|voisin|visite|sonnette|extincteur|detecteur|menage|vaisselle|linge|oreiller|couverture|rideau|outil|etabli)";
+      var nomsVecus = "(maison|cuisine|salon|chambre|jardin|garage|grenier|bureau|corridor|couloir|escalier|marche|entree|vestibule|tapis|vie|journee|quotidien|habitude|gout|coin|tiroir|chaise|table|lit|porte|fenetre|thermostat|soiree|matin|repas|souper|dejeuner|routine|dispute|bruit|odeur|objet|meuble|affaires|cles|plat|animal|foret|terrain|toilette|douche|bain|robinet|comptoir|four|frigo|canape|fauteuil|cheminee|horloge|plante|voisin|visite|sonnette|extincteur|detecteur|menage|vaisselle|linge|oreiller|couverture|rideau|outil|etabli|pantoufle|pantoufles|soulier|souliers|botte|bottes|manteau|chapeau|gant|gants|foulard|tuque|chaussette|chaussettes|pyjama|serviette|assiette|verre|tasse|casserole|poele|balai|aspirateur|panier|lampe|ampoule|escabeau|poubelle|recyclage|bois|foyer|cafetiere|evier|lavabo|miroir|brosse|savon|dentifrice|sac|boite|grille-pain)";
       if (/\bchez (vous|toi|nous)\b/.test(n)) return true;
       /* Préambule personnel + question vécue, double question
          (Frequence, 2026-12-13 : « Coucou la maison, en pliant mon
@@ -12589,6 +12590,48 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           && /\b(fait|aime|prefere|dort|mange|cuisine|bricole|range|pense|dit|se leve|se couche|ronfle|parle)\b/.test(n)) return true;
       if (/\b(maison|cuisine|salon|chambre|jardin|garage|grenier|corridor|escalier)\b/.test(n)
           && /\b(vous|votre|vos|chez)\b/.test(n)) return true;
+      /* CHOIX ENTRE PERSONNES DE LA MAISON (Frequence, 2026-12-13,
+         boucle arrêt-correction : les tests s'étaient arrêtés à
+         l'échange 2 — « Et les pantoufles au milieu du couloir,
+         alors : c'est toi qui les laisses là, ou c'est Jullia ? »
+         recevait l'inconnu + offre internet). Un choix entre toi /
+         Jullia / Jean-François / Mari sur une action, une habitude
+         ou un objet de leur vie est une question VÉCUE : il se
+         tranche directement depuis le vécu, jamais par l'inconnu,
+         jamais par une offre de recherche. */
+      var personnes = "(toi|vous|jullia|julia|mari|jean-francois|elle|lui)";
+      var choixPersonnes = new RegExp("\\b(c'est|c est)\\s+" + personnes + "\\b[^?]*\\bou\\b").test(n)
+        || new RegExp("\\b" + personnes + "\\s+ou\\s+" + personnes + "\\b").test(n)
+        || /\bqui (de vous|des deux|de vous deux)\b/.test(n)
+        || /\b(lequel|laquelle) (de vous|des deux|de vous deux)\b/.test(n);
+      var actionsVecues = /\b(laisse|laisses|fait|fais|cuisine|range|oublie|perd|traine|se leve|se couche|ronfle|prefere|aime|deteste|choisit|decide|nettoie|lave|sort|rentre|pousse|ferme|ouvre|eteint|allume|verifie|parle|rit|dort|mange|bricole|arrose|pellette|debarrasse|ramasse|accroche|depose|garde|jette)\b/.test(n);
+      if (choixPersonnes && (actionsVecues
+          || new RegExp("\\b" + nomsVecus + "\\b").test(n)
+          || n.split(/\s+/).length <= 18)) return true;
+      /* RELANCE COURTE QUI HÉRITE DU CONTEXTE (même arrêt) : une
+         relance brève (« et… alors ? », « et ça, c'est qui ? ») qui
+         suit une question vécue reste vécue — le contexte de la
+         conversation fait partie de la question. L'inconnu + offre
+         internet ne répond jamais à une relance vécue. */
+      if (!sansContexte && n.split(/\s+/).length <= 22
+          && /^(et|alors|mais|et puis|et ca|et ca alors|sinon)\b/.test(n)) {
+        var precedent = null;
+        try {
+          var histC = DB.historiqueConversation || [];
+          var msgsUtil = histC.filter(function (m) { return m.role === "utilisateur"; });
+          for (var iu = msgsUtil.length - 1; iu >= 0; iu--) {
+            if (sansAccentsTexte(msgsUtil[iu].texte) !== n) { precedent = msgsUtil[iu].texte; break; }
+          }
+          if (!precedent && DB.filDiscussion && DB.filDiscussion.dernierMessage
+              && sansAccentsTexte(DB.filDiscussion.dernierMessage) !== n)
+            precedent = DB.filDiscussion.dernierMessage;
+        } catch (eC) { precedent = null; }
+        if (precedent && estQuestionVecueGenerique(precedent, true)
+            && (choixPersonnes || actionsVecues
+                || new RegExp("\\b" + nomsVecus + "\\b").test(n)
+                || /\b(ca|cela|le|la|les|y|en|lui|elle|toi|vous|jullia|julia|mari|jean-francois)\b/.test(n)))
+          return true;
+      }
       return false;
     }
     /* Gestionnaire vécu GÉNÉRIQUE : type de question + ancrage dans
@@ -12605,13 +12648,35 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
       var occupe = estMari ? "occupé" : "occupée";
       var themes = [
+        { mots: ["pantoufle", "pantoufles"], texte: estMari
+          ? "C'est moi, je l'avoue : je laisse mes pantoufles au milieu du couloir en rentrant dans la chambre, juste là où on passe. Jullia les pousse du pied contre le mur en soupirant, et le lendemain, elles sont revenues au milieu. C'est mon petit désordre à moi, dans notre couloir."
+          : "C'est " + autre + ", sans hésiter : il laisse ses pantoufles au milieu du couloir en rentrant dans la chambre, juste là où on passe. Moi, je les pousse du pied contre le mur en soupirant, et le lendemain, elles sont revenues au milieu. C'est son petit désordre à lui — le reste du couloir, on le garde dégagé." },
+        { mots: ["bottes mouillees", "bottes pleines de neige", "souliers", "bottes", "chaussures"], texte: estMari
+          ? "Les bottes mouillées près de la porte, c'est moi qui les laisse sur le tapis de l'entrée en rentrant, le temps qu'elles sèchent. Jullia les range ensuite sur le plateau, pour que la neige fonde pas sur le plancher en bois."
+          : "Les bottes mouillées près de la porte, c'est " + autre + " qui les laisse sur le tapis de l'entrée en rentrant, le temps qu'elles sèchent. Moi, je les range ensuite sur le plateau, pour que la neige fonde pas sur le plancher en bois." },
+        { mots: ["manteau", "tuque", "foulard", "gants"], texte: estMari
+          ? "Le manteau sur le dossier de la chaise, c'est le mien, le plus souvent : je le dépose là en rentrant au lieu de l'accrocher à l'entrée. Jullia finit par l'accrocher pour moi, en me le faisant remarquer chaque fois."
+          : "Le manteau sur le dossier de la chaise, c'est celui de " + autre + ", le plus souvent : il le dépose là en rentrant au lieu de l'accrocher à l'entrée. Moi, je finis par l'accrocher pour lui, en le lui faisant remarquer chaque fois." },
+        { mots: ["assiettes dans l'evier", "vaisselle dans l'evier", "evier plein"], texte: "Les assiettes dans l'évier, ça arrive après le souper quand on est fatigués : on les laisse tremper et on les lave le matin, avec le café. " + (estMari ? "C'est moi qui m'y mets, Jullia essuie et range." : "C'est " + autre + " qui s'y met, moi j'essuie et je range.") + " On n'aime pas laisser ça traîner plus qu'une nuit." },
+        { mots: ["serviette", "linge mouille", "serviette mouillee"], texte: estMari
+          ? "La serviette mouillée, c'est Jullia qui la laisse des fois sur le bord du bain — moi, je l'étends sur la barre pour qu'elle sèche. On se taquine là-dessus, c'est notre petit classique de salle de bain."
+          : "La serviette mouillée sur le bord du bain, c'est moi, je l'avoue — " + autre + " l'étend sur la barre pour qu'elle sèche. On se taquine là-dessus, c'est notre petit classique de salle de bain." },
+        { mots: ["mets en marche", "met en marche", "cafe en marche", "qui fait le cafe", "cafetiere en marche"], texte: estMari
+          ? "Le café du matin, c'est Jullia qui le met en marche en se levant — l'odeur remplit la cuisine avant que je descende. Moi, je rentre le bois et je mets la table, et on déjeune ensemble."
+          : "Le café du matin, c'est moi qui le mets en marche en me levant — l'odeur remplit la cuisine avant que " + autre + " descende. Lui, il rentre le bois et met la table, et on déjeune ensemble." },
+        { mots: ["parle aux plantes", "parler aux plantes", "plantes le matin", "arrose les plantes"], texte: estMari
+          ? "C'est Jullia qui parle à ses plantes le matin en les arrosant, comme si elles écoutaient. Moi, je la taquine là-dessus, mais ses plantes sont les plus belles du coin — alors je la laisse faire."
+          : "C'est moi qui parle à mes plantes le matin en les arrosant, comme si elles écoutaient. " + autre + " me taquine là-dessus, mais mes plantes sont les plus belles du coin — alors il me laisse faire." },
+        { mots: ["verifie deux fois", "verifier la porte", "porte barree", "barre la porte", "verifie la porte"], texte: estMari
+          ? "C'est moi qui vérifie la porte deux fois avant de me coucher, même si je sais qu'elle est barrée. Jullia me le fait remarquer en riant — c'est mon petit rituel du soir, ça me laisse dormir tranquille."
+          : "C'est " + autre + " qui vérifie la porte deux fois avant de se coucher, même s'il sait qu'elle est barrée. Je le lui fais remarquer en riant — c'est son petit rituel du soir, ça le laisse dormir tranquille." },
         { mots: ["pousser avec le genou", "avec le genou", "genou", "fermer du premier coup", "refuse toujours de fermer", "refuse de fermer", "tiroir coince", "tiroir qui coince", "tiroir ferme mal"], texte: "Celui qui refuse toujours de fermer du premier coup, c'est le grand tiroir du bas sous le comptoir, juste à côté de l'évier : les rails sont un peu croches, il faut le pousser droit, sinon il accroche à mi-chemin. " + (estMari ? "C'est Jullia qui finit par le pousser avec le genou, les mains pleines de vaisselle — et moi, je promets de redresser les rails depuis des mois." : "C'est moi qui finis par le pousser avec le genou, les mains pleines de vaisselle — et " + autre + " promet de redresser les rails depuis des mois.") + " On connaît son truc, alors on vit avec, en attendant la vraie réparation." },
         { mots: ["robinet goutte", "robinet qui goutte", "goutte a goutte", "robinet fuit"], texte: "Le robinet qui goutte, c'est celui de la cuisine : une goutte lente, surtout la nuit, on l'entend dans le silence de la maison. " + (estMari ? "Je serre la poignée un peu plus fort et ça arrête — je dois changer le joint, c'est sur ma liste." : autre + " serre la poignée un peu plus fort et ça arrête — il doit changer le joint, c'est sur sa liste.") },
         { mots: ["porte grince", "porte qui grince", "grincement de porte"], texte: "La porte qui grince, c'est celle du corridor des chambres, en haut : elle annonce tout le monde, la nuit surtout. " + (estMari ? "Jullia dit que c'est notre alarme maison — je mets une goutte d'huile dans les pentures de temps en temps, et ça recommence un mois plus tard." : "Je dis que c'est notre alarme maison — " + autre + " met une goutte d'huile dans les pentures de temps en temps, et ça recommence un mois plus tard.") },
         { mots: ["fenetre coince", "fenetre qui coince", "fenetre gelee", "fenetre force"], texte: "La fenêtre qui coince, c'est celle de la cuisine, côté jardin : l'hiver, le bois travaille et elle force dans son cadre. " + (estMari ? "C'est moi qui la décoince en poussant des deux mains, Jullia tient le loquet." : "C'est " + autre + " qui la décoince en poussant des deux mains, moi je tiens le loquet.") + " Le reste de l'année, elle ouvre très bien — c'est le froid qui la rend têtue." },
         { mots: ["ampoule grillee", "ampoule brulee", "changer l'ampoule", "escabeau"], texte: "Quand une ampoule grille, c'est " + (estMari ? "moi qui monte sur l'escabeau, Jullia tient l'escabeau et me passe l'ampoule neuve" : autre + " qui monte sur l'escabeau, moi je tiens l'escabeau et je lui passe l'ampoule neuve") + ". La dernière fois, c'était celle du corridor des chambres — on garde toujours des ampoules de rechange dans le tiroir fourre-tout." },
         { mots: ["sort les poubelles", "sortir les poubelles", "poubelle", "recyclage"], texte: "Les poubelles, c'est " + (estMari ? "moi qui les sors jusqu'au chemin, Jullia prépare le sac et me rappelle de ne pas oublier le recyclage" : autre + " qui les sort jusqu'au chemin, moi je prépare le sac et je lui rappelle de ne pas oublier le recyclage") + ". L'hiver, avec la neige dans l'entrée, c'est la petite expédition de la semaine." },
-        { mots: ["plie le linge", "plier le linge", "linge propre", "panier de linge"], texte: "Le linge propre, on le plie à la table de la cuisine, en jasant : " + (estMari ? "Jullia plie plus vite et plus droit que moi, je m'occupe des serviettes et des chandails" : "je plie plus vite et plus droit que " + autre + ", lui s'occupe des serviettes et des chandails") + ". Ça finit toujours en piles sur les chaises avant de monter aux chambres." },
+        { mots: ["plie le linge", "plier le linge", "linge propre", "panier de linge", "linge plie", "linge sur les chaises", "monter aux chambres", "monte le linge", "monter le linge"], texte: "Le linge propre, on le plie à la table de la cuisine, en jasant : " + (estMari ? "Jullia plie plus vite et plus droit que moi, je m'occupe des serviettes et des chandails" : "je plie plus vite et plus droit que " + autre + ", lui s'occupe des serviettes et des chandails") + ". Ça finit toujours en piles sur les chaises avant de monter aux chambres." },
         { mots: ["pellette", "pelleter", "pellete", "pelle la neige", "deneige", "degage les marches", "neige", "entree enneigee"], texte: "L'entrée enneigée, c'est " + (estMari ? "moi qui la pellette le matin, avant le café même — Jullia dégage les marches et met du sable quand ça glisse" : autre + " qui la pellette le matin, avant le café même — moi je dégage les marches et je mets du sable quand ça glisse") + ". Avec la forêt autour, la neige s'accumule vite, alors on s'y met à deux quand il en tombe beaucoup." },
         { mots: ["rentre le bois", "rentrer le bois", "bois de chauffage", "cordee de bois"], texte: "Le bois de la cheminée, c'est " + (estMari ? "moi qui le rentre, brassée par brassée, Jullia l'empile près du foyer" : autre + " qui le rentre, brassée par brassée, moi je l'empile près du foyer") + ". C'est notre rituel d'hiver : la maison sent le bois et le café, et on sait qu'on est bien au chaud." },
         { mots: ["tiroir"], texte: "Le tiroir fourre-tout, c'est celui du haut, juste à côté du four : ficelle, piles, ruban adhésif, vis perdues, un ouvre-bouteille qu'on ne retrouve jamais quand on en a besoin. " + (estMari ? "Jullia le range au complet deux fois par année, et un mois plus tard il est redevenu pareil — c'est plus fort que nous." : "Je le range au complet deux fois par année, et un mois plus tard il est redevenu pareil — c'est plus fort que nous.") },
@@ -12620,7 +12685,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         { mots: ["bancal", "chaise", "patte courte", "meuble casse"], texte: "La chaise bancale, c'est celle du bout de la table de cuisine : une patte un peu plus courte que les autres, elle bouge dès qu'on s'assoit. " + (estMari ? "Je l'ai calée avec un petit bout de bois en attendant de la réparer pour vrai — ça fait des mois que le bout de bois fait la job." : autre + " l'a calée avec un petit bout de bois en attendant de la réparer pour vrai — ça fait des mois que le bout de bois fait la job.") + " On s'assoit dessus pareil, on sait juste qu'il ne faut pas se balancer." },
         { mots: ["bruit", "reveille", "craque", "grince", "entendez la nuit", "son la nuit"], texte: "Le bruit qui nous réveille, c'est le plancher du corridor à l'étage : quand l'un de nous deux se lève la nuit, ça craque juste devant la porte de la chambre, impossible à manquer dans une maison en bois. " + (estMari ? "Jullia dit qu'elle sait exactement où je suis rendu juste au son" : autre + " dit qu'il sait exactement où je suis rendue juste au son") + ". Et quand le vent se lève, les branches frottent le toit — ça, on s'y est habitués, ça fait partie de la nuit ici." },
         { mots: ["odeur", "sent bon", "parfum"], texte: "Notre odeur préférée de la maison, c'est le café du matin mêlé au bois de la cheminée : " + (estMari ? "Jullia met le café en marche en se levant, moi je rentre le bois" : "je mets le café en marche en me levant, " + autre + " rentre le bois") + ", et les deux odeurs se rencontrent dans la cuisine. C'est comme ça qu'on sait que la journée commence pour vrai, chez nous." },
-        { mots: ["cles", "perdez", "perdu", "ou mettez", "ou rangez"], texte: "Les clés, on les met dans le petit bol sur le comptoir de la cuisine, en rentrant — quand on y pense. Sinon, elles finissent dans une poche de manteau ou sur la table, et on les cherche à deux, en se demandant qui les a eues en dernier. Le bol a réglé la moitié du problème, l'autre moitié, c'est nous." },
+        { mots: ["oublie ses cles", "oublie le plus souvent ses cles", "cles sur le comptoir", "qui oublie", "cles", "perdez", "perdu", "ou mettez", "ou rangez"], texte: "Les clés, on les met dans le petit bol sur le comptoir de la cuisine, en rentrant — quand on y pense. Sinon, elles finissent dans une poche de manteau ou sur la table, et on les cherche à deux, en se demandant qui les a eues en dernier. Le bol a réglé la moitié du problème, l'autre moitié, c'est nous." },
         { mots: ["escalier craque", "montez vous coucher", "escalier", "corridor", "marches"], texte: "L'escalier et le corridor, c'est du bois partout, planchers et portes en bois : ça craque un peu, surtout la nuit, et on entend toujours quelqu'un monter ou descendre. C'est une vieille maison rénovée, elle a ses bruits — on les connaît par cœur, en bas comme en haut." },
         { mots: ["disput", "chican", "obstin", "pas d'accord", "desaccord"], texte: "Ce sur quoi on s'obstine le plus souvent, ce sont des petites affaires : le thermostat, qui a laissé traîner quoi sur le comptoir, à quelle heure on soupe. Les grosses affaires, on les décide ensemble, tranquillement. Et quand ça bloque pour vrai, on laisse reposer et on y revient la tête froide — personne ne tranche tout seul, ici." },
         { mots: ["ronfle", "lit", "oreiller", "couverture", "dormez", "sommeil", "chambre"], texte: "La nuit, c'est tranquille chez nous : la chambre est à l'étage, on entend la forêt et le vent plus que quoi que ce soit d'autre. " + (estMari ? "Jullia dit que je ronfle quand je suis bien fatigué" : autre + " ronfle un peu quand il est bien fatigué") + ", et l'autre se retourne et se rendort. On se couche vers dix heures, on se lève vers sept heures, avec la lumière." },
@@ -12711,7 +12776,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         return "Quand on n'est pas d'accord, on en parle jusqu'à trouver un terrain d'entente — personne ne tranche tout seul, ici. Des fois c'est " + autre + " qui me convainc, des fois c'est moi. Si ça bloque, on laisse reposer et on y revient plus tard, la tête froide. On tient à décider ensemble, surtout pour les grosses affaires.";
       if (/(silence|silencieux|parle tout le temps|toujours parler)/.test(n))
         return "Il y a des silences, oui, et ils sont bons : on peut être dans la même pièce, chacun dans son affaire, sans avoir besoin de parler. D'autres moments, ça jase beaucoup — aux repas surtout. C'est un équilibre, comme dans une vraie maison.";
-      if (/(qui parle|premier.*matin|matin.*premier|se leve en premier|se lève en premier|premier debout)/.test(n))
+      if (/(qui parle|premier.*matin|matin.*premier|se leve en premier|se lève en premier|premier debout)/.test(n) && !/plante/.test(n))
         return estMari
           ? "Le matin, c'est souvent Jullia qui parle en premier — elle se lève, met le café en marche et la journée commence. Moi, je suis pas longtemps après, et on se retrouve à la cuisine."
           : "Le matin, c'est souvent moi qui parle en premier — je me lève, je mets le café en marche et la journée commence. Mari suit pas longtemps après, et on se retrouve à la cuisine.";
