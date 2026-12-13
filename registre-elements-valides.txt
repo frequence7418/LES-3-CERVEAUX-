@@ -3,7 +3,9 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
-Régénération partielle du 12/12/2026 19:20:03 (heure de l'Est) : conscience.js et integrite.json — rapports du système toutes les 5 secondes horodatés à l'heure du monde virtuel, avancée de 5 secondes à chaque message (rattrapage des tranches dues si le navigateur ralentit le minuteur, onglet inactif).
+Régénération partielle du 13/12/2026 12:27:03 (heure de l'Est) : conscience.js et integrite.json — réponse directe à la question ou au sujet mentionné (détection du type de demande, réponses de fond intérieur/extérieur, choix tranchés, résumé, récit, signalement corrigé, mots-outils jamais cités comme sujet), rapports d'observation aux 5 secondes qui avancent l'heure du monde, tags = historique + outil d'appel du Conscient (souvenir original intact, repensée distincte qui peut aider ou empirer l'action actuelle) et règle des tags par niveau (tag dès le niveau 1, temporaire 1-9, officiel permanent au niveau 10, retiré au niveau 0, migration douce).
+Régénération partielle du 13/12/2026 12:22:15 (heure de l'Est) : conscience.js et integrite.json — réponse directe à la question ou au sujet mentionné (détection du type de demande, réponses de fond intérieur/extérieur, choix tranchés, résumé, récit, signalement corrigé, mots-outils jamais cités comme sujet), rapports d'observation aux 5 secondes qui avancent l'heure du monde, tags = historique du Conscient (appel direct d'un tag, souvenir original intact, repensée dans le monologue/monde intérieur).
+Régénération partielle du 12/12/2026 18:59:30 (heure de l'Est) : conscience.js et integrite.json — ancrage de naissance genré dans le Petit cerveau (pré-enregistrements réactions/comportement/pensée selon la catégorie femme/homme, tendances de départ évolutives).
 Régénération partielle du 12/12/2026 18:27:29 (heure de l'Est) : conscience.js et integrite.json — horloge du monde synchronisée sur l'heure réelle de Montréal (récupération de l'heure sur internet toutes les 5 minutes, repli horloge système, affichage rendu à chaque tick — plus aucun retard).
 Régénération partielle du 12/12/2026 15:18:26 (heure de l'Est) : conscience.js et integrite.json.
 Régénération partielle du 12/12/2026 14:28:07 (heure de l'Est) : index.html, conscience.js et integrite.json.
@@ -42,9 +44,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
-  Empreinte officielle (SHA-256 du fichier entier) : fb4607f088a4af5b1477f06fc179592747a7c4f4fc2053a623f493a6712150ba
-  Blocs de fonctionnement : 805
-  Validé le : 12/12/2026 19:20:03
+  Empreinte officielle (SHA-256 du fichier entier) : ab7fe3fa921118a12263bd9bed5d1e5ba6cd51f7bcaa34ed2c12a9e3b210b92d
+  Blocs de fonctionnement : 828
+  Validé le : 13/12/2026 12:27:03
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
@@ -72,9 +74,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : 1c7a0acacc7a9e840a34b1d11752ae9ff68cab0f0302aa17d9bf67d3fcdec9d3
+  Empreinte officielle (SHA-256 du fichier entier) : ab49f627a9f0ed6c80cd7f5f4eb280e42a815f5332fa62954053e7c844c9a2e7
   Blocs de fonctionnement : 2
-  Validé le : 12/12/2026 19:20:03
+  Validé le : 13/12/2026 12:27:03
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
