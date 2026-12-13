@@ -12192,6 +12192,50 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          jamais le fond générique ni une définition (Frequence,
          2026-12-13). */
       try { if (estQuestionVecueGenerique(msg)) return reponseVecuGenerique(msg, voix, locuteur); } catch (e) {}
+      /* RÈGLE DURE (Frequence, 2026-12-13) : si le message contient
+         une vraie question, AUCUNE formule d'engagement citant des
+         mots du message (« maison et genou », oui — c'est le genre
+         de chose qui compte dans une journée… Et « maison et
+         genou », ça te vient d'où ?) ne peut servir de réponse.
+         Matière de fond si on en a ; sinon inconnu honnête avec
+         offre de recherche pour un fait extérieur. La relance,
+         après la réponse, ne cite pas de mots. */
+      var questionFond = !!estQuestion || /\?/.test(String(msg || ""));
+      if (questionFond) {
+        var infoQf = sujetEtCles(msg);
+        var matiereQf = null;
+        try { matiereQf = matiereDeFond(msg, infoQf, voix, true); } catch (eQf) {}
+        var fondQf = null;
+        try { fondQf = fondPourMessage(msg); } catch (eQf2) {}
+        if (fondQf && fondQf.reponse)
+          return fondQf.reponse + (fondQf.relance ? " " + fondQf.relance : "");
+        if (matiereQf)
+          return matiereQf + " Toi, tu en penses quoi ?";
+        var domaineQf = domaineDuMessage(msg);
+        if (domaineQf === "opinion")
+          return "Mon avis, honnêtement : je penche du côté de ce qui rend la vie douce et honnête, sans nuire à personne. Je n'ai pas d'idée arrêtée sur tout, mais je sais ce qui compte pour moi : la maison, les gens que j'aime, et ne pas mentir. Toi, tu en penses quoi ?";
+        if (domaineQf === "abstrait")
+          return "C'est une grosse question, et je n'ai pas de réponse toute faite. Moi, je la vis à petite échelle, jour après jour, ici à la maison : les journées bonnes passent vite, et ce qui reste, ce sont les souvenirs et les gens qu'on aime. Toi, tu la vois comment ?";
+        if (domaineQf === "science")
+          return "Ça me fascine aussi — ici, le soir, on regarde le ciel par-dessus la forêt, et ça donne le vertige, toutes ces choses plus grandes que nous. Je n'ai pas réponse à tout là-dessus, et je ne veux pas inventer : si tu veux, je me renseigne sur internet, avec ta permission. Tu veux que j'aille chercher ?";
+        if (domaineQf === "histoire")
+          return "Le passé laisse des traces partout, même dans une petite maison comme la nôtre — elle est vieille, et des fois je me demande qui a vécu dedans avant nous. Pour le fait précis que tu demandes, je ne sais pas assez et je ne veux pas inventer : si tu veux, je me renseigne sur internet, avec ta permission. Tu veux que j'aille chercher ?";
+        if (domaineQf === "nature") {
+          var saisonQf = saisonActuelleMonde();
+          return saisonQf === "hiver"
+            ? "Ici, en hiver, la forêt est blanche et silencieuse, le jardin dort sous la neige, et on vit au rythme du froid, bien au chaud dans la maison. C'est comme ça que la nature fait partie de nos journées, en ce moment."
+            : "On vit entourés de forêt ici, avec le jardin devant la maison, alors la nature fait partie de nos journées, du matin au soir. C'est vivant dehors, et ça me rend bien.";
+        }
+        if (domaineQf === "pratique")
+          return "Pour ça, commence par le plus simple et le plus sûr : regarde bien le problème, coupe ce qui peut être dangereux, puis vérifie les causes les plus fréquentes avant de tout démonter. Une étape à la fois, avec les bons outils, et teste avant de refermer. Dis-moi exactement ce qui se passe, et je t'aide à cibler.";
+        if (domaineQf === "humour")
+          return "Ha, ça me fait sourire — à la maison aussi, il arrive des petites bêtises comme ça, et on finit toujours par en rire. Un bon fou rire, ça rend la journée plus légère.";
+        var nomQf = infoQf.cles && infoQf.cles.length ? infoQf.cles[0] : null;
+        if (nomQf) {
+          try { DB.curiosite = { sujet: sujetAfficheDe(nomQf), etape: "propose", date: new Date().toISOString() }; sauvegarder(); } catch (eQf3) {}
+        }
+        return "Honnêtement, je ne sais pas assez là-dessus pour te répondre correctement, et je ne veux pas inventer. Si tu veux, je me renseigne sur internet, avec ta permission, puis je t'explique simplement. Tu veux que j'aille chercher ?";
+      }
       var info = sujetEtCles(msg);
       var sujet = info.texte;
       var domaine = domaineDuMessage(msg);
@@ -12523,6 +12567,20 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (/(quel temps|meteo|quelle heure il est|il est quelle heure|quel jour|quelle date|quel age|ton age)/.test(n)) return false;
       var nomsVecus = "(maison|cuisine|salon|chambre|jardin|garage|grenier|bureau|corridor|escalier|vie|journee|quotidien|habitude|gout|coin|tiroir|chaise|table|lit|porte|fenetre|thermostat|soiree|matin|repas|souper|dejeuner|routine|dispute|bruit|odeur|objet|meuble|affaires|cles|plat|animal|foret|terrain|toilette|douche|bain|robinet|comptoir|four|frigo|canape|fauteuil|cheminee|horloge|plante|voisin|visite|sonnette|extincteur|detecteur|menage|vaisselle|linge|oreiller|couverture|rideau|outil|etabli)";
       if (/\bchez (vous|toi|nous)\b/.test(n)) return true;
+      /* Préambule personnel + question vécue, double question
+         (Frequence, 2026-12-13 : « Coucou la maison, en pliant mon
+         linge je me demandais : chez vous, quel tiroir refuse
+         toujours de fermer du premier coup, et qui finit par le
+         pousser avec le genou ? » recevait une formule d'engagement
+         citant « maison et genou »). Un objet/pièce de la maison
+         demandé à la 2e personne, même après un préambule sur
+         l'interlocuteur, est une question vécue. */
+      if (new RegExp("\\b" + nomsVecus + "\\b").test(n)
+          && /\b(vous|tu|votre|vos|ton|ta|tes|chez)\b/.test(n)
+          && /\b(quel|quelle|quels|quelles|qui|ou|comment|pourquoi|quand|combien|est-ce que)\b/.test(n)) return true;
+      if (/\b(je me demandais|je me demande|en passant|au fait)\b/.test(n)
+          && new RegExp("\\b" + nomsVecus + "\\b").test(n)
+          && /\b(vous|tu|votre|vos|chez)\b/.test(n)) return true;
       if (new RegExp("\\b(votre|vos|ton|ta|tes)\\s+" + nomsVecus + "\\b").test(n)) return true;
       if (/\b(dans la maison|a la maison|de la maison|dans votre maison)\b/.test(n)
           && /\b(quel|quelle|comment|qui|ou|pourquoi|vous|tu|votre|vos)\b/.test(n)) return true;
@@ -12547,6 +12605,15 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
       var occupe = estMari ? "occupé" : "occupée";
       var themes = [
+        { mots: ["pousser avec le genou", "avec le genou", "genou", "fermer du premier coup", "refuse toujours de fermer", "refuse de fermer", "tiroir coince", "tiroir qui coince", "tiroir ferme mal"], texte: "Celui qui refuse toujours de fermer du premier coup, c'est le grand tiroir du bas sous le comptoir, juste à côté de l'évier : les rails sont un peu croches, il faut le pousser droit, sinon il accroche à mi-chemin. " + (estMari ? "C'est Jullia qui finit par le pousser avec le genou, les mains pleines de vaisselle — et moi, je promets de redresser les rails depuis des mois." : "C'est moi qui finis par le pousser avec le genou, les mains pleines de vaisselle — et " + autre + " promet de redresser les rails depuis des mois.") + " On connaît son truc, alors on vit avec, en attendant la vraie réparation." },
+        { mots: ["robinet goutte", "robinet qui goutte", "goutte a goutte", "robinet fuit"], texte: "Le robinet qui goutte, c'est celui de la cuisine : une goutte lente, surtout la nuit, on l'entend dans le silence de la maison. " + (estMari ? "Je serre la poignée un peu plus fort et ça arrête — je dois changer le joint, c'est sur ma liste." : autre + " serre la poignée un peu plus fort et ça arrête — il doit changer le joint, c'est sur sa liste.") },
+        { mots: ["porte grince", "porte qui grince", "grincement de porte"], texte: "La porte qui grince, c'est celle du corridor des chambres, en haut : elle annonce tout le monde, la nuit surtout. " + (estMari ? "Jullia dit que c'est notre alarme maison — je mets une goutte d'huile dans les pentures de temps en temps, et ça recommence un mois plus tard." : "Je dis que c'est notre alarme maison — " + autre + " met une goutte d'huile dans les pentures de temps en temps, et ça recommence un mois plus tard.") },
+        { mots: ["fenetre coince", "fenetre qui coince", "fenetre gelee", "fenetre force"], texte: "La fenêtre qui coince, c'est celle de la cuisine, côté jardin : l'hiver, le bois travaille et elle force dans son cadre. " + (estMari ? "C'est moi qui la décoince en poussant des deux mains, Jullia tient le loquet." : "C'est " + autre + " qui la décoince en poussant des deux mains, moi je tiens le loquet.") + " Le reste de l'année, elle ouvre très bien — c'est le froid qui la rend têtue." },
+        { mots: ["ampoule grillee", "ampoule brulee", "changer l'ampoule", "escabeau"], texte: "Quand une ampoule grille, c'est " + (estMari ? "moi qui monte sur l'escabeau, Jullia tient l'escabeau et me passe l'ampoule neuve" : autre + " qui monte sur l'escabeau, moi je tiens l'escabeau et je lui passe l'ampoule neuve") + ". La dernière fois, c'était celle du corridor des chambres — on garde toujours des ampoules de rechange dans le tiroir fourre-tout." },
+        { mots: ["sort les poubelles", "sortir les poubelles", "poubelle", "recyclage"], texte: "Les poubelles, c'est " + (estMari ? "moi qui les sors jusqu'au chemin, Jullia prépare le sac et me rappelle de ne pas oublier le recyclage" : autre + " qui les sort jusqu'au chemin, moi je prépare le sac et je lui rappelle de ne pas oublier le recyclage") + ". L'hiver, avec la neige dans l'entrée, c'est la petite expédition de la semaine." },
+        { mots: ["plie le linge", "plier le linge", "linge propre", "panier de linge"], texte: "Le linge propre, on le plie à la table de la cuisine, en jasant : " + (estMari ? "Jullia plie plus vite et plus droit que moi, je m'occupe des serviettes et des chandails" : "je plie plus vite et plus droit que " + autre + ", lui s'occupe des serviettes et des chandails") + ". Ça finit toujours en piles sur les chaises avant de monter aux chambres." },
+        { mots: ["pellette", "pelleter", "pellete", "pelle la neige", "deneige", "degage les marches", "neige", "entree enneigee"], texte: "L'entrée enneigée, c'est " + (estMari ? "moi qui la pellette le matin, avant le café même — Jullia dégage les marches et met du sable quand ça glisse" : autre + " qui la pellette le matin, avant le café même — moi je dégage les marches et je mets du sable quand ça glisse") + ". Avec la forêt autour, la neige s'accumule vite, alors on s'y met à deux quand il en tombe beaucoup." },
+        { mots: ["rentre le bois", "rentrer le bois", "bois de chauffage", "cordee de bois"], texte: "Le bois de la cheminée, c'est " + (estMari ? "moi qui le rentre, brassée par brassée, Jullia l'empile près du foyer" : autre + " qui le rentre, brassée par brassée, moi je l'empile près du foyer") + ". C'est notre rituel d'hiver : la maison sent le bois et le café, et on sait qu'on est bien au chaud." },
         { mots: ["tiroir"], texte: "Le tiroir fourre-tout, c'est celui du haut, juste à côté du four : ficelle, piles, ruban adhésif, vis perdues, un ouvre-bouteille qu'on ne retrouve jamais quand on en a besoin. " + (estMari ? "Jullia le range au complet deux fois par année, et un mois plus tard il est redevenu pareil — c'est plus fort que nous." : "Je le range au complet deux fois par année, et un mois plus tard il est redevenu pareil — c'est plus fort que nous.") },
         { mots: ["traine toujours", "traine sur", "desordre", "bordel", "traine", "encombr", "toujours plein", "jamais range"], texte: "Le coin qui reste toujours un peu en désordre, c'est la table de cuisine et le bout du comptoir, près de la cafetière : les clés, le courrier, " + (estMari ? "mes vis et mes petits outils" : "les vis et les petits outils de " + autre) + ", un linge à vaisselle qui sèche. " + (estMari ? "Jullia le dégage, je le remplis sans m'en rendre compte" : "Je le dégage, " + autre + " le remplit sans s'en rendre compte") + " — on a fini par l'accepter : c'est notre coin vivant, le reste de la cuisine est propre." },
         { mots: ["thermostat", "temperature", "trop chaud", "trop froid", "chauffage"], texte: "Le thermostat, c'est notre petite dispute classique : " + (estMari ? "Jullia a toujours un peu froid le soir et le remonte, moi je trouve qu'on chauffe pour rien et je le redescends" : "j'ai toujours un peu froid le soir et je le remonte, " + autre + " trouve qu'on chauffe pour rien et le redescend") + ". On a fini par convenir d'un degré entre les deux, et de mettre un chandail avant de toucher au bouton. Ça marche la plupart du temps." },
@@ -12609,7 +12676,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (/\bcombien\b/.test(n))
         return "Pas tant que ça — juste assez pour notre vie à deux, ici. On n'accumule pas pour rien : la maison, le jardin, ce qu'il faut pour bien vivre, et le reste, on s'en passe très bien.";
       if (/\b(quel|quelle|quels|quelles)\b/.test(n))
-        return "Chez nous, " + (sujet ? "pour « " + sujet + " », " : "") + "c'est " + piece + " qui compte le plus : c'est là que la journée commence, café en main, et c'est là qu'on finit par jaser le soir. " + autre + " et moi, on y passe plus de temps qu'on le réalise — c'est le cœur de notre vie ici.";
+        return "Chez nous, c'est " + piece + " qui compte le plus : c'est là que la journée commence, café en main, et c'est là qu'on finit par jaser le soir. " + autre + " et moi, on y passe plus de temps qu'on le réalise — c'est le cœur de notre vie ici, en bas comme en haut.";
       return "Chez nous, ça se vit simplement : " + piece + " le matin avec le café, le salon le soir, le jardin selon la saison et la forêt devant les fenêtres. " + autre + " et moi, on prend soin de la maison ensemble, en bas comme en haut — c'est ça, notre quotidien, et on l'aime comme ça.";
     }
     /* Thèmes vécus précis qui priment sur les réponses intérieures
@@ -12886,7 +12953,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var infoOp = sujetEtCles(questionEffective);
         var fondOp = fondPourMessage(questionEffective);
         if (fondOp && fondOp.reponse) rep = fondOp.reponse + " C'est mon avis, en tout cas — toi, tu en penses quoi ?";
-        else rep = "Mon avis, honnêtement : je penche du côté de ce qui rend la vie douce et honnête, sans nuire à personne. Sur " + (infoOp.cles && infoOp.cles.length ? infoOp.cles[0] : "ça") + ", je n'ai pas d'idée arrêtée, mais je sais ce qui compte pour moi : la maison, les gens que j'aime, et ne pas mentir. Toi, tu en penses quoi ?";
+        else rep = "Mon avis, honnêtement : je penche du côté de ce qui rend la vie douce et honnête, sans nuire à personne. Je n'ai pas d'idée arrêtée sur tout, mais je sais ce qui compte pour moi : la maison, les gens que j'aime, et ne pas mentir. Toi, tu en penses quoi ?";
       }
       if (!rep && (demande.type === "pourquoi" || demande.type === "comment" || demande.type === "qui" || demande.type === "quand" || demande.type === "ou" || demande.type === "combien" || demande.type === "question" || demande.type === "choix")) {
         /* Pas de fond connu : on dit honnêtement ce qu'on sait du sujet
@@ -13306,7 +13373,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var infoAff = sujetEtCles(msg);
       var pileAff = pileSujets();
       var angleAff = choisirAngleRelance(pileAff.length ? pileAff[pileAff.length - 1] : null);
-      var candidateReaction = reaction + " " + relanceAngle(infoAff.texte, angleAff);
+      var candidateReaction = reaction + " " + (/\?/.test(String(msg || "")) ? "Toi, tu vis ça comment, de ton côté ?" : relanceAngle(infoAff.texte, angleAff));
       if (!fond) return candidateReaction;
       return choisirParScore(msg, [candidateReaction, fond]);
     }
@@ -14093,7 +14160,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         if (prenomRel && normaliser(sujet) === normaliser(prenomRel)) sujet = "";
       } catch (e) { sujet = ""; }
       var cands = [];
-      if (sujet) {
+      /* Question posée : la relance après la vraie réponse ne cite
+         pas de mots du message (règle dure 2026-12-13). */
+      if (sujet && !/\?/.test(String(msg || ""))) {
         cands.push("Et toi, « " + sujet + " », ça te vient d'où, cette idée-là ?");
         cands.push("Qu'est-ce qui te plaît le plus là-dedans, dans « " + sujet + " » ?");
         cands.push("Tu en parles souvent, de « " + sujet + " » ? Raconte-moi comment ça a commencé pour toi.");
@@ -14136,7 +14205,18 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
                         /je vois ce que tu veux dire — c'est vrai que ça compte/.test(rep);
         var vecueMl = false;
         try { vecueMl = estQuestionVecueGenerique(msg); } catch (e) {}
-        if (generique && sujet && !vecueMl) {
+        var questionMl = /\?/.test(String(msg || ""));
+        if (generique && questionMl) {
+          /* Question + repli générique : jamais une formule citant
+             des mots — réponse directe ou vécue, sinon inconnu
+             honnête (règle dure 2026-12-13). */
+          var repDirecteMl = null;
+          try { repDirecteMl = vecueMl ? reponseVecuGenerique(msg, null, locuteur) : reponseDirecte(msg, null, locuteur); } catch (eD) {}
+          rep = repDirecteMl || "Honnêtement, je ne sais pas assez là-dessus pour te répondre correctement, et je ne veux pas inventer. Si tu veux, je me renseigne sur internet, avec ta permission. Tu veux que j'aille chercher ?";
+          scores = mlScoreZones(msg, rep);
+          ml.scoreDernier = scores;
+          sujetPresent = true;
+        } else if (generique && sujet && !vecueMl) {
           var morceaux = [];
           if (sujetInfo.entrees.length && sujetInfo.entrees[0].ex) morceaux.push(sujetInfo.entrees[0].ex);
           var avis = [
@@ -14159,7 +14239,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           scores = mlScoreZones(msg, rep);
           ml.scoreDernier = scores;
           sujetPresent = true;
-        } else if (sujet && !sujetPresent && scores.combine < 0) {
+        } else if (sujet && !sujetPresent && scores.combine < 0 && !/\?/.test(String(msg || ""))) {
           var meilleur = 0, meilleurScore = -Infinity;
           for (var i = 0; i < ML_ANCRAGES.length; i++) {
             var cand = ML_ANCRAGES[i](sujet);
@@ -14209,16 +14289,16 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
              précédente sur la maison (arrêt-correction local
              2026-12-13 : escalier et table traînante partaient en
              fond générique). */
-          if (!estIdentite && !vecueMl && penaliteRepetition(rep) >= 0.7) {
+          if (!estIdentite && !vecueMl && !/\?/.test(String(msg || "")) && penaliteRepetition(rep) >= 0.7) {
             var variantes = [];
             var pileFin = pileSujets();
             var entreeFin = pileFin.length ? pileFin[pileFin.length - 1] : null;
             var angleFin = choisirAngleRelance(entreeFin);
             var sansRelance = rep.replace(/[^.!?…]*\?\s*$/, "").trim();
             if (sansRelance && sansRelance !== rep) variantes.push(sansRelance + " " + relanceAngle(sujet, angleFin));
-            if (sujet) variantes.push(rep + " Pour « " + sujet + " », " + relanceAngle(sujet, angleFin).charAt(0).toLowerCase() + relanceAngle(sujet, angleFin).slice(1));
+            if (sujet && !/\?/.test(String(msg || ""))) variantes.push(rep + " Pour « " + sujet + " », " + relanceAngle(sujet, angleFin).charAt(0).toLowerCase() + relanceAngle(sujet, angleFin).slice(1));
             var fondFin = null;
-            try { fondFin = reponseFond(msg, null, locuteur, false); } catch (eF) { fondFin = null; }
+            try { fondFin = reponseFond(msg, null, locuteur, /\?/.test(String(msg || ""))); } catch (eF) { fondFin = null; }
             if (fondFin) variantes.push(fondFin);
             var meilleureV = null, meilleurScoreV = -Infinity;
             for (var v = 0; v < variantes.length; v++) {
