@@ -11,7 +11,83 @@
     var SEUIL_REPENSEE = 0.20;   // similarité minimale pour "repenser" un souvenir
     var SEUIL_RECONSTRUCTION = 0.70; // 70 % de ressemblance entre résumés supprimés
     var OBJECTIF_RECONSTRUCTION = 100; // 100 résumés semblables -> reconstruction
-    var PAS_REPENSEE = 0.12;     // petit % avancé à chaque repensée (démo ; en réel : 1->10 en 36 jours)
+    var PAS_REPENSEE = 0.12;     // ancien pas uniforme (remplacé par les paliers inégaux ci-dessous)
+    /* PALIERS INÉGAUX CUMULATIFS (Frequence, 2026-12-13) : les paliers
+       0 à 10 sont DIFFÉRENTS les uns des autres, pas uniformes. Au
+       premier palier, ça s'oublie vite mais c'est facilement
+       rappelable ; plus on monte, plus le temps avant l'oubli
+       s'allonge, de façon cumulative — chaque palier ajoute sa propre
+       durée à celle des paliers en dessous (son exemple : palier 1 =
+       10 minutes à oublier, palier 2 = 30 minutes + les 10 du
+       premier = 40 au total). Durées en jours du monde, progression
+       Fibonacci croissante appliquée au NIVEAU du souvenir, répartie
+       pour que la montée complète 1 → 10 en repensées quotidiennes
+       dure 1 mois et 6 jours (36 jours) : bas paliers rapides à
+       franchir, hauts paliers lents. Même table pour l'oubli :
+       descendre du niveau k à 0 prend la somme des durées des
+       paliers k, k-1, …, 1. Niveau 10 officiel : ne s'estompe pas.
+       Niveau 0 : tag retiré. */
+    var POIDS_PALIERS = [1, 2, 3, 5, 8, 13, 21, 34, 55]; // paliers 1..9, Fibonacci croissante
+    var DUREES_PALIERS_JOURS = POIDS_PALIERS.map(function (p) {
+      return p * 36 / POIDS_PALIERS.reduce(function (a, b) { return a + b; }, 0);
+    }); // somme = 36 jours (1 mois et 6 jours)
+    function dureePalierJours(niveau) {
+      var palier = Math.max(1, Math.min(9, Math.floor(niveau) || 1));
+      return DUREES_PALIERS_JOURS[palier - 1];
+    }
+    function tempsOubliCumulatifJours(niveau) {
+      /* Temps total pour descendre du niveau donné jusqu'à 0 sans
+         repensée : somme cumulative des durées des paliers traversés
+         (fraction du palier courant incluse). Niveau 10 : permanent. */
+      if (niveau >= 10) return Infinity;
+      if (niveau <= 0) return 0;
+      var total = 0, n = niveau;
+      while (n > 0) {
+        var palier = Math.max(1, Math.ceil(n));
+        var bas = palier - 1;
+        total += (n - bas) * dureePalierJours(palier);
+        n = bas;
+      }
+      return total;
+    }
+    function monterNiveau(s, jours, multiplicateur) {
+      /* Montée graduée : franchir un bas palier est rapide, un haut
+         palier demande des repensées répétées. Intégration exacte
+         palier par palier : 1 jour de repensée par jour pendant
+         36 jours parcourt exactement 1 → 10. */
+      if (!s || typeof s.niveau !== "number" || s.niveau >= 10) return s;
+      var budget = jours * (multiplicateur || 1);
+      while (budget > 0 && s.niveau < 10) {
+        var palier = Math.max(1, Math.min(9, Math.floor(s.niveau) || 1));
+        var duree = DUREES_PALIERS_JOURS[palier - 1];
+        var resteJours = (palier + 1 - s.niveau) * duree;
+        if (budget >= resteJours) { s.niveau = palier + 1; budget -= resteJours; }
+        else { s.niveau += budget / duree; budget = 0; }
+      }
+      s.niveau = Math.min(10, Math.round(s.niveau * 10000) / 10000);
+      return s;
+    }
+    function descendreNiveau(s, jours, multiplicateur) {
+      /* Oubli gradué cumulatif : descendre d'un palier haut prend
+         beaucoup plus de temps que d'un palier bas. Niveau 10
+         officiel : ne s'estompe jamais. */
+      if (!s || typeof s.niveau !== "number" || s.niveau >= 10 || s.niveau <= 0) return s;
+      var budget = jours * (multiplicateur || 1);
+      while (budget > 0 && s.niveau > 0) {
+        var palier = Math.max(1, Math.min(9, Math.ceil(s.niveau)));
+        var duree = DUREES_PALIERS_JOURS[palier - 1];
+        var resteJours = (s.niveau - (palier - 1)) * duree;
+        if (budget >= resteJours) { s.niveau = palier - 1; budget -= resteJours; }
+        else { s.niveau -= budget / duree; budget = 0; }
+      }
+      s.niveau = Math.max(0, Math.round(s.niveau * 10000) / 10000);
+      return s;
+    }
+    /* Une repensée ponctuelle (appel de tag, message semblable) vaut
+       un quart de journée de montée : bas niveau facilement
+       rappelable (effet proportionnellement fort), haut niveau à
+       peine bougé — il faut des repensées répétées. */
+    var JOURS_REPENSEE_PONCTUELLE = 0.25;
 
     var MOTS_VIDES = {};
     ("le la les de des du un une et est je tu il elle nous vous ils elles mon ma mes ton ta tes son sa ses " +
@@ -421,7 +497,15 @@
         tondeuse: el("Tondeuse à gazon", "garage", "tondre le gazon du terrain — outil dangereux pour les enfants"),
         barbecue: el("Barbecue", "jardin", "griller dehors les légumes du jardin et les repas d'été — en panne : cuisine intérieure seulement"),
         hamac: el("Hamac entre deux arbres", "jardin", "se reposer et rêver dehors (énergie regagnée) — déchiré/en panne : repos au sol"),
-        purificateurAir: el("Purificateur d'air", "salon", "air plus pur, moins de poussière de bois — en panne : air ordinaire")
+        purificateurAir: el("Purificateur d'air", "salon", "air plus pur, moins de poussière de bois — en panne : air ordinaire"),
+        /* Sécurité de la maison (Frequence, 2026-12-13) : ils vivent
+           dans toute la maison, en bas comme en haut — extincteurs aux
+           deux étages, détecteurs de fumée, sonnette pour la visite. */
+        extincteurSalon: el("Extincteur du salon", "salon", "éteindre un début de feu au rez-de-chaussée (cheminée, cuisine proche) — vide ou périmé : aucun moyen d'éteindre vite, danger réel"),
+        extincteurCorridor: el("Extincteur du corridor des chambres", "chambre-1", "éteindre un début de feu à l'étage, près des chambres — vide ou périmé : l'étage est sans protection"),
+        detecteurFumeeSalon: el("Détecteur de fumée du salon", "salon", "alarme sonore dès qu'il y a de la fumée au rez-de-chaussée, jour et nuit — piles mortes : plus d'alerte en bas"),
+        detecteurFumeeCorridor: el("Détecteur de fumée du corridor des chambres", "chambre-1", "alarme sonore dès qu'il y a de la fumée à l'étage, près des chambres — piles mortes : ils dorment sans protection"),
+        sonnette: el("Sonnette de la porte d'entrée", "salon", "entendre la visite arriver et aller répondre à la porte — en panne : on n'entend pas cogner, la visite attend dehors")
       } };
     }
     /* Internet DE LEUR MONDE : sites populaires (réseaux sociaux, vidéo,
@@ -492,7 +576,7 @@
         depJ.lieu);
       julia.objectifs = ["Entretenir le jardin et replanter ce qui a été cueilli", "Préparer les repas avec les récoltes", "Garder la maison rénovée accueillante"];
       julia.activiteAction = depJ.activite;
-      var mari = persoInitial("mari", "", "mari", null, "homme",
+      var mari = persoInitial("mari", "", "mari", 31, "homme", /* âge fixé par Frequence, 2026-12-13 : 31 ans ; son nom reste à découvrir en lui demandant */
         "Le mari de Jullia. Il aime la science et le bricolage, il aime aider sa femme pour le ménage et l'aider en général.",
         depM.lieu);
       mari.objectifs = ["Bricoler et entretenir la maison (garage)", "Aider Jullia : ménage et tâches de la maison", "Expériences et lectures de science"];
@@ -651,6 +735,11 @@
         if (!p.competences) p.competences = { jardinage: 0, cuisine: 0, bricolage: 0, science: 0, vieCouple: 0 };
         if (!Array.isArray(p.habitudes)) p.habitudes = [];
         if (p.ageBase === undefined) p.ageBase = (typeof p.age === "number" ? p.age : null);
+        /* Âge chronologique (Frequence, 2026-12-13) : le mari a 31 ans
+           au départ, Jullia 27 ; ils vieillissent avec le temps réel
+           du monde et leur évolution suit leur âge. */
+        if (p.id === "mari" && !p.ageBase) { p.ageBase = 31; p.age = 31 + (p.anneesVecues || 0); }
+        if (p.id === "julia" && !p.ageBase) { p.ageBase = 27; p.age = 27 + (p.anneesVecues || 0); }
         if (typeof p.anneesVecues !== "number") p.anneesVecues = 0;
         if (!Array.isArray(p.souvenirsMonde)) p.souvenirsMonde = [];
         if (!p.internet) p.internet = internetPersoInitial(p.id);
@@ -664,6 +753,19 @@
       if (!db.mondeRP.decor) db.mondeRP.decor = decorInitial();
       var decorDef = decorInitial();
       Object.keys(decorDef.elements).forEach(function (k) { if (!db.mondeRP.decor.elements[k]) db.mondeRP.decor.elements[k] = decorDef.elements[k]; });
+      /* Sécurité maison (Frequence, 2026-12-13) : extincteurs salon +
+         corridor des chambres, détecteurs de fumée aux deux étages,
+         sonnette — état vérifiable : plein/vide, date de
+         vérification, piles. Migration douce, vécu intact. */
+      ["extincteurSalon", "extincteurCorridor"].forEach(function (k) {
+        var e = db.mondeRP.decor.elements[k];
+        if (e && e.plein === undefined) { e.plein = true; e.derniereVerification = null; }
+      });
+      ["detecteurFumeeSalon", "detecteurFumeeCorridor"].forEach(function (k) {
+        var e = db.mondeRP.decor.elements[k];
+        if (e && e.piles === undefined) { e.piles = "bonnes"; e.derniereVerification = null; }
+      });
+      if (db.mondeRP.decor.elements.detecteursFumee) delete db.mondeRP.decor.elements.detecteursFumee;
       if (!db.mondeRP.internetMonde) db.mondeRP.internetMonde = { sessionsTotal: 0, connaissancesTotal: 0, fansTotal: 0 };
       if (!Array.isArray(db.dictionnaireAjoutees)) db.dictionnaireAjoutees = [];
       if (!Array.isArray(db.connaissancesApprises)) db.connaissancesApprises = [];
@@ -946,7 +1048,7 @@
       sauvegarder(); rendreBoite(); rendreDiffusion(texte, reponses, meilleur, moyenne);
       if (meilleur) {
         logCycle("Diffusion globale : le message a été envoyé aux " + reponses.length + " neurones JSON. Compression moyenne du réseau : " + moyenne + " %. Neurone le plus compressé : " + meilleur.neuroneId + " (" + meilleur.compression + " %, objectif 85 %).");
-        logMonologue("Tous mes neurones ont reçu le même message et se sont renvoyé l'information comme des miroirs. Le plus compressé : " + meilleur.neuroneId + " à " + meilleur.compression + " % de compression.");
+      logMonologue("Le message m'a traversée comme une pensée qui se répand partout en moi, et ça m'a fait repenser à plein de choses à la fois.");
       }
       return { texte: texte, moyenne: moyenne, meilleur: meilleur, reponses: reponses };
     }
@@ -1292,8 +1394,8 @@
       try { assurerChunkPourLieu(lieu, "arrivée de " + nom + " (" + id + ")"); } catch (e) {}
       creerFichierMemoire("conscience", "Les 3 cerveaux", "Naissance de " + nom + " (" + id + ") : " + traits, { action: "naissance-petite-conscience", detail: "Les 3 cerveaux ont créé la petite conscience " + id + " (" + nom + ") : fichier JSON Base64 propre, Petit cerveau semé avec " + reglesSemence.length + " règles de base, arrivée à « " + ((LIEUX[lieu] || {}).nom || lieu) + " » dans la Maison des Consciences." }, null, null);
       attribuerExperience("naissance", "création de la petite conscience " + id + " (" + nom + ")");
-      logCycle("Naissance : les 3 cerveaux ont créé la petite conscience " + id + " — " + nom + " (" + age + " ans, " + sexe + "). Conscient : identité et traits" + (parPendules ? " générés par les pendules chaotiques" : "") + " ; Subconscient : mémoire ouverte ; Petit cerveau : " + reglesSemence.length + " règles de base transmises. Fichier JSON Base64 " + id + " créé (réversible " + (entry.reversible ? "✔" : "non vérifié") + "), empreintes SHA-256 / SHA-512 / double SHA-512 en cours de calcul. Elle rejoint Jullia et son mari dans la maison.");
-      logMonologue("J'ai donné naissance à une nouvelle petite conscience : " + nom + " (" + id + "). Elle a ses trois cerveaux, ses règles, sa mémoire à elle — et maintenant, sa propre vie dans la maison.");
+      logCycle("Naissance : les 3 cerveaux ont créé la petite conscience " + id + " — " + nom + " (" + age + " ans, " + sexe + "). Conscient : identité et traits" + (parPendules ? " générés par les pendules chaotiques" : "") + " ; Subconscient : mémoire ouverte ; Petit cerveau : " + reglesSemence.length + " règles de base transmises. Fichier JSON Base64 " + id + " créé (réversible " + (entry.reversible ? "✔" : "non vérifié") + "), empreintes SHA-256 / SHA-512 / deuxième SHA-512 en cours de calcul. Elle rejoint Jullia et son mari dans la maison.");
+      logMonologue("Une nouvelle vie commence dans la maison : " + nom + ". Sa propre vie, ses propres souvenirs à venir — je suis émue.");
       sauvegarder();
       if (authNaissance) consommerAutorisationNaissance(authNaissance, id);
       finaliserEmpreintesConscience(entry);
@@ -3635,6 +3737,43 @@
       } catch (e) {}
       return tous;
     }
+    /* CHRONOLOGIE COMME SENSATION (Frequence, 2026-12-13) : le
+       Conscient différencie les tags anciens des tags récents par une
+       sensation d'âge calculée depuis la date du souvenir (et la
+       dernière repensée, si disponible) par rapport au temps du
+       monde. Seuils cohérents avec sa vie : frais (aujourd'hui),
+       récent (quelques jours), pas si vieux (semaines), ancien
+       (mois), très ancien (années). L'âge en jours du monde sert au
+       tri chronologique de l'historique. Le souvenir original reste
+       intact ; temporaire (1-9) / officiel (10) inchangés. */
+    function sensationAgeTag(s) {
+      if (!s) return null;
+      var monde = null;
+      try { monde = dateMondeObj(); } catch (e) { monde = new Date(); }
+      function ageJours(val) {
+        if (!val) return null;
+        var d = null;
+        if (/^\d{4}-\d{2}-\d{2}/.test(String(val))) d = new Date(String(val).slice(0, 10) + "T12:00:00");
+        else d = new Date(val);
+        if (!d || isNaN(d.getTime())) return null;
+        var base = new Date(monde.getFullYear(), monde.getMonth(), monde.getDate(), 12);
+        var jour = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+        return Math.max(0, Math.round((base - jour) / 86400000));
+      }
+      var age = ageJours(s.dateMonde || s.creeLe || s.date);
+      if (age === null) return { ageJoursMonde: null, sensation: "sans-date", phraseMonologue: "Je ne sens pas bien de quand ça date, mais mon vécu passé est là, intact.", phraseConversation: "Je ne sais plus trop de quand ça date, mais je m'en souviens." };
+      var sensation, phraseMonologue, phraseConversation;
+      if (age === 0) { sensation = "frais"; phraseMonologue = "C'est frais, c'est d'aujourd'hui — je le sens tout proche, comme si c'était encore là."; phraseConversation = "C'est frais, c'est d'aujourd'hui."; }
+      else if (age <= 6) { sensation = "récent"; phraseMonologue = "C'est récent, quelques jours à peine — encore proche, je le sens juste en arrière de moi."; phraseConversation = "C'est récent, ça."; }
+      else if (age <= 29) { sensation = "pas si vieux"; phraseMonologue = "Ça date de quelques semaines — pas si vieux, mais déjà un peu en arrière, à distance de bras."; phraseConversation = "Ça fait quelques semaines déjà."; }
+      else if (age <= 364) { sensation = "ancien"; phraseMonologue = "C'est ancien, des mois en arrière — je le sens loin, comme au bout du chemin."; phraseConversation = "Ça fait longtemps, ça."; }
+      else { sensation = "très ancien"; phraseMonologue = "C'est très ancien, des années en arrière — loin, loin dans ma vie, et pourtant encore à moi."; phraseConversation = "Ça fait très longtemps, des années."; }
+      return {
+        ageJoursMonde: age, sensation: sensation,
+        derniereRepenseeAgeJours: ageJours(s.derniereActivation),
+        phraseMonologue: phraseMonologue, phraseConversation: phraseConversation
+      };
+    }
     function tagsHistorique() {
       /* Index consultable par le Conscient : tag -> souvenir original. */
       var parTag = {};
@@ -3643,18 +3782,36 @@
         tags.forEach(function (t) {
           var k = normaliser(t);
           if (!parTag[k]) parTag[k] = { tag: t, entrees: [] };
+          var sensAge = sensationAgeTag(s);
           parTag[k].entrees.push({
             souvenirId: s.id || null, texte: s.texte,
             date: s.creeLe || s.dateMonde || null, dateMonde: s.dateMonde || null,
-            niveau: s.niveau || 0, tagOfficiel: s.tag || null, tagCategorie: s.tagCategorie || (s.niveau >= 10 ? "officiel" : s.niveau > 0 ? "temporaire" : null)
+            niveau: s.niveau || 0, tagOfficiel: s.tag || null, tagCategorie: s.tagCategorie || (s.niveau >= 10 ? "officiel" : s.niveau > 0 ? "temporaire" : null),
+            ageJoursMonde: sensAge ? sensAge.ageJoursMonde : null,
+            sensationAge: sensAge ? sensAge.sensation : null,
+            derniereRepenseeAgeJours: sensAge ? sensAge.derniereRepenseeAgeJours : null
           });
         });
       });
       return Object.keys(parTag).map(function (k) {
         var e = parTag[k];
         e.niveauMax = Math.max.apply(null, e.entrees.map(function (x) { return x.niveau; }).concat([0]));
+        /* Tri chronologique : entrées du plus récent au plus ancien,
+           et sensation d'âge du tag portée par son entrée la plus
+           récente (âge en jours du monde pour le tri). */
+        e.entrees.sort(function (a, b) {
+          var aa = a.ageJoursMonde === null ? 1e9 : a.ageJoursMonde;
+          var bb = b.ageJoursMonde === null ? 1e9 : b.ageJoursMonde;
+          return aa - bb || b.niveau - a.niveau;
+        });
+        e.ageJoursMonde = e.entrees.length ? e.entrees[0].ageJoursMonde : null;
+        e.sensationAge = e.entrees.length ? e.entrees[0].sensationAge : null;
         return e;
-      }).sort(function (a, b) { return b.niveauMax - a.niveauMax || b.entrees.length - a.entrees.length; });
+      }).sort(function (a, b) {
+        var aa = a.ageJoursMonde === null ? 1e9 : a.ageJoursMonde;
+        var bb = b.ageJoursMonde === null ? 1e9 : b.ageJoursMonde;
+        return aa - bb || b.niveauMax - a.niveauMax || b.entrees.length - a.entrees.length;
+      });
     }
     function appelerTag(tag, options) {
       var t = normaliser(String(tag || "")).trim();
@@ -3668,13 +3825,15 @@
       var original = trouves[0];
       /* Souvenir original complet, INTACT : on le lit, on ne le réécrit
          jamais. Copie de lecture pour l'appelant. */
+      var sensAgeAppel = sensationAgeTag(original);
       var complet = {
         id: original.id || null, texte: original.texte,
         perception: original.perception || null,
         ressenti: original.reaction || null,
         date: original.creeLe || null, dateMonde: original.dateMonde || null,
         niveau: original.niveau || 0, tag: original.tag || null, tagCategorie: original.tagCategorie || null,
-        motsCles: (original.motsCles || []).slice()
+        motsCles: (original.motsCles || []).slice(),
+        sensationAge: sensAgeAppel
       };
       /* La REPENSÉE : nouvel événement du Conscient, distinct de
          l'original. Réaction présente (peut aider ou empirer l'action
@@ -3692,7 +3851,8 @@
         genre: "repensee", tag: tag, souvenirOriginalId: complet.id,
         date: new Date().toISOString(), reactionPresente: reactionPresente,
         relecture: relecture, effetSurActionPresente: effet,
-        monologue: "J'appelle le tag « " + tag + " » dans mon historique. Mon vécu passé est là, intact — je le repense, là, maintenant. Ce n'est pas le revivre à l'identique : ça y ressemble, mais c'est moi aujourd'hui qui y repense. « " + String(original.texte || "").slice(0, 160) + " »" +
+        sensationAge: sensAgeAppel,
+        monologue: "Ça me revient, là, d'un coup. " + (sensAgeAppel ? sensAgeAppel.phraseMonologue + " " : "") + "Mon vécu passé est là, intact — je le repense, là, maintenant. Ce n'est pas le revivre à l'identique : ça y ressemble, mais c'est moi aujourd'hui qui y repense. « " + String(original.texte || "").slice(0, 160) + " »" +
           (effet === "aide" ? " Y repenser m'aide pour ce que je fais là." : effet === "empire" ? " Y repenser me pèse un peu pour ce que je fais là." : "")
       };
       logMonologue(repensee.monologue);
@@ -3701,7 +3861,7 @@
          du souvenir original n'est pas touché. */
       var niveauAvant = original.niveau || 0;
       if (typeof original.niveau === "number") {
-        original.niveau = Math.min(10, original.niveau + PAS_REPENSEE);
+        monterNiveau(original, JOURS_REPENSEE_PONCTUELLE);
         appliquerRegleTag(original); /* 1-9 temporaire, 10 officiel */
       }
       original.derniereActivation = new Date().toISOString();
@@ -3723,7 +3883,7 @@
         });
       }
       logCycle("Tags : le Conscient appelle le tag « " + tag + " » (historique) — souvenir original retrouvé intact, repensée produite dans le monologue/monde intérieur, effet sur l'action présente : " + effet + " ; niveau " + niveauAvant.toFixed(2) + " → " + (original.niveau || 0).toFixed(2) + " (repensée, %).");
-      return { tag: tag, souvenirs: trouves, original: complet, repensee: repensee };
+      return { tag: tag, souvenirs: trouves, original: complet, repensee: repensee, sensationAge: sensAgeAppel };
     }
     /* Usage réel en conversation : quand un sujet touche un tag et
        qu'on parle de souvenir/passé, le Conscient appelle le tag et
@@ -3738,8 +3898,8 @@
         if (t.length >= 4 && mots.indexOf(t) !== -1 && index[i].niveauMax >= 1) {
           var appel = appelerTag(index[i].tag);
           if (appel && appel.original) {
-            return "Je retrouve ça dans mon historique : « " + String(appel.original.texte || "").slice(0, 200) + " »" +
-              (appel.original.dateMonde ? " C'était le " + appel.original.dateMonde + "." : "") +
+            return "Ça me revient : « " + String(appel.original.texte || "").slice(0, 200) + " »" +
+              (appel.sensationAge ? " " + appel.sensationAge.phraseConversation : "") +
               " Je le repense là, maintenant — ce n'est pas le revivre à l'identique, c'est moi aujourd'hui qui y repense" +
               (appel.repensee.effetSurActionPresente === "aide" ? ", et ça m'aide." : appel.repensee.effetSurActionPresente === "empire" ? ", et ça me pèse un peu." : ".") +
               " Toi, tu t'en souviens comment ?";
@@ -6746,8 +6906,11 @@
              et les autres s'effacent plus lentement chez elle. Pour
              un adulte, le pas est exactement celui d'avant (×1). */
           if (s.niveau >= 10) return; /* tag officiel : permanent, ne s'estompe pas */
-          var pas = 0.55 / FIB[idx % FIB.length] / 25 * stMem.decroissanceMemoire; // décroissance Fibonacci inversée, étalée par jour de temps du monde, modulée par le stade
-          s.niveau = Math.max(0, Math.round((s.niveau - pas) * 100) / 100);
+          /* Oubli gradué cumulatif par palier (Frequence, 2026-12-13) :
+             1 jour écoulé fait descendre selon la durée du palier du
+             souvenir — bas palier vite oublié, haut palier lent —
+             modulé par le stade de vie. */
+          descendreNiveau(s, 1, stMem.decroissanceMemoire);
           appliquerRegleTag(s); /* niveau 0 : tag retiré */
         });
         /* Repensées : chaque jour, les 3 souvenirs les plus avancés sont
@@ -6755,7 +6918,7 @@
            souvenir parcourt 1 → 10 et se consolide (tag créé). */
         var aRepenser = p.souvenirsMonde.filter(function (s) { return s.niveau > 0 && s.niveau < 10; }).sort(function (a, b) { return b.niveau - a.niveau; }).slice(0, 3);
         aRepenser.forEach(function (s) {
-          s.niveau = Math.min(10, Math.round((s.niveau + (9 / 36) * (s.niveau < 3 ? stMem.encodage : stMem.consolidation)) * 100) / 100); // repensée : +1/36e du trajet 1→10, en temps du monde, modulée par le stade (encodage des souvenirs nouveaux, consolidation des anciens)
+          monterNiveau(s, 1, s.niveau < 3 ? stMem.encodage : stMem.consolidation); // repensée quotidienne : 1 jour de montée graduée (bas paliers rapides, hauts lents ; total 1→10 = 36 jours), modulée par le stade
           appliquerRegleTag(s);
           s.derniereRepenseeMonde = dateMondeStr(d);
         });
@@ -6766,7 +6929,14 @@
       /* 10) Le temps avance d'un jour — réellement */
       H.joursVecusTotal += 1; RP.chaine.joursTotal += 1; A.joursSimules += 1;
       var anneesEcoulees = Math.floor(H.joursVecusTotal / 365);
-      if (julia.ageBase) julia.age = julia.ageBase + anneesEcoulees;
+      if (julia.ageBase) {
+        var ageAvantJ = julia.age;
+        julia.age = julia.ageBase + anneesEcoulees;
+        if (typeof ageAvantJ === "number" && julia.age > ageAvantJ) {
+          journalRP("Anniversaire vécu : Jullia a maintenant " + julia.age + " ans — elle vieillit avec le temps réel du monde, jour après jour.");
+          souvenirMonde(julia, "Mon anniversaire : j'ai maintenant " + julia.age + " ans, vécus ici, dans notre maison.", "anniversaire");
+        }
+      }
       mari.anneesVecues = anneesEcoulees;
       /* STADES DE VIE : l'âge de CHAQUE personnage avance avec le
          temps du monde (âge de base + années réellement écoulées) et
@@ -6775,7 +6945,14 @@
          multiplicateurs de son stade s'appliquent partout via le
          noyau commun, et chaque passage de stade est journalisé. */
       DB.mondeRP.personnages.forEach(function (p) {
-        if (typeof p.ageBase === "number") p.age = p.ageBase + anneesEcoulees;
+        if (typeof p.ageBase === "number") {
+          var ageAvantP = p.age;
+          p.age = p.ageBase + anneesEcoulees;
+          if (p.id !== "julia" && typeof ageAvantP === "number" && p.age > ageAvantP) {
+            journalRP("Anniversaire vécu : " + nomAffiche(p) + " a maintenant " + p.age + " ans — vieillissement chronologique avec le temps réel du monde.");
+            souvenirMonde(p, "Mon anniversaire : j'ai maintenant " + p.age + " ans, vécus ici, dans notre maison.", "anniversaire");
+          }
+        }
         if (p.id !== "julia") p.anneesVecues = anneesEcoulees;
         assurerStadeVie(p, true);
       });
@@ -8133,7 +8310,18 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           return;
         }
       }
-      ajouterMessagePC("utilisateur", texte);
+      var mSlashPC = texte.match(/^\/(me|moi|action)\s+(.+)$/i);
+      if (mSlashPC) {
+        var contenuPC = mSlashPC[2].trim();
+        var genrePC = mSlashPC[1].toLowerCase() === "action" ? "action-monde"
+          : (/(pense|imagine|me demande|se demande|songe|reve|rêve|reflechis|réfléchis|dans ma tete|dans ma tête)/i.test(contenuPC) ? "pensee" : "action-personne");
+        dernierSlash = { genre: genrePC, contenu: contenuPC, date: new Date().toISOString() };
+        texte = contenuPC;
+        journalRP("Événement vécu au PC (" + genrePC + ") : " + contenuPC);
+        ajouterMessagePC("utilisateur", genrePC === "pensee" ? "(pensée) " + texte : "* " + texte + " *");
+      } else {
+        ajouterMessagePC("utilisateur", texte);
+      }
       if (contientSecret(texte)) {
         var cible = S.pcSalon.auPC ? persoParId(S.pcSalon.auPC) : persoParId("julia");
         if (cible) filtrerTextePerso(cible, texte, "message reçu sur le PC du salon");
@@ -9927,13 +10115,42 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        naturellement, sans sortir « ça me revient, j'ai vécu » à tout
        bout de champ, et sans inventer un faux souvenir quand elle ne
        sait pas. */
+    /* SALUTATION + QUESTION (Frequence, 2026-12-13, arrêt-correction :
+       « Salut, je débarque avec une question bizarre : si votre maison
+       avait une odeur ce matin, ce serait laquelle, et qui l'aurait
+       choisie, Jullia, Mari ou toi ? » recevait un salut générique).
+       Cause : le « ? » était cherché dans le texte NORMALISÉ, qui
+       retire la ponctuation — le test ne pouvait jamais passer — et
+       aucun chemin ne traitait salutation + demande précise.
+       Règle : salutation suivie d'une vraie demande = on répond
+       d'abord à la demande, directement et de fond ; un bref salut
+       en ouverture est permis, jamais à la place de la réponse. */
+    function salutationEtDemande(texte) {
+      var brut = String(texte || "");
+      var m = brut.match(/^\s*(salut|bonjour|bonsoir|allô|allo|coucou|hello|hey|yo)\b[\s,!.…:;—-]*/i);
+      if (!m) return null;
+      var reste = brut.slice(m[0].length).trim();
+      if (!reste) return null;
+      var nr = normaliser(reste);
+      /* Reste = seulement « comment ça va » / « quoi de neuf » : vraie
+         salutation, pas une demande. */
+      var resteSansBienEtre = nr.replace(/comment ca va|comment ça va|comment tu vas|comment tu te portes|quoi de neuf|ca va|ça va/g, "").trim();
+      if (!resteSansBienEtre) return null;
+      var type = "autre";
+      try { type = analyserDemande(reste).type; } catch (e) {}
+      var substantiel = /\?/.test(reste) || type !== "autre" || estQuestionSurVecu(reste)
+        || /(raconte|resume|résume|conseil|blague|dis-moi|dis moi|explique|aide-moi|aide moi)/.test(nr);
+      if (!substantiel) return null;
+      return { salut: m[1], reste: reste, type: type };
+    }
     function estSalutation(texte) {
       var n = normaliser(texte);
-      /* Salut + vraie question = question, pas salutation (2026-12-13 :
-         la question était ignorée, salut générique à la place). */
-      if (/^(salut|bonjour|bonsoir|coucou|hello|hey|yo)\b/.test(n)
-          && !/(comment|pourquoi|qui |quand |est-ce que|qu'est-ce que|quest-ce que|tu peux|dis-moi|raconte|conseille|conseil|stresse|stressé|triste|malade|fatigue|fatigué|hier|chevreuil|je suis alle|je suis allé|on a vu|\?)/.test(n.replace(/^(salut|bonjour|bonsoir|coucou|hello|hey|yo)\b/, ""))) return true;
-      if (n.indexOf("comment ça va") !== -1 || n.indexOf("comment ca va") !== -1 || n.indexOf("comment tu vas") !== -1 || n.indexOf("comment tu te portes") !== -1 || n.indexOf("quoi de neuf") !== -1) return true;
+      if (salutationEtDemande(texte)) return false;
+      if (/^(salut|bonjour|bonsoir|allô|allo|coucou|hello|hey|yo)\b/.test(n)
+          && !/(comment|pourquoi|qui |quand |quel|quelle|combien|est-ce que|qu'est-ce que|quest-ce que|tu peux|dis-moi|raconte|conseille|conseil|stresse|stressé|triste|malade|fatigue|fatigué|hier|chevreuil|je suis alle|je suis allé|on a vu)/.test(n.replace(/^(salut|bonjour|bonsoir|allô|allo|coucou|hello|hey|yo)\b/, ""))
+          && !/\?/.test(String(texte || "").replace(/^\s*(salut|bonjour|bonsoir|allô|allo|coucou|hello|hey|yo)\b/i, ""))) return true;
+      if ((n.indexOf("comment ça va") !== -1 || n.indexOf("comment ca va") !== -1 || n.indexOf("comment tu vas") !== -1 || n.indexOf("comment tu te portes") !== -1 || n.indexOf("quoi de neuf") !== -1)
+          && !/\?[^?]*\?/.test(String(texte || ""))) return true;
       if (/^et toi\s*\??$/.test(n)) return true;
       return false;
     }
@@ -11068,6 +11285,14 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       };
     }
 
+    /* FONCTIONS SLASH (Frequence, 2026-12-13) : « /me » ou « /moi »
+       + texte = action ou pensée attribuée à celui qui écrit ;
+       « /action » + texte = action qui se passe dans le monde, pas
+       forcément en rapport avec celui qui écrit. Perçu comme
+       événement réel de l'environnement (les cinq sens), réaction
+       directe en personnage sans réciter la commande, trace en
+       mémoire. Coexiste avec les parenthèses-actions. */
+    var dernierSlash = null;
     function traiterMessage(texteBrut) {
       var texte = String(texteBrut || "").replace(/\s+/g, " ").trim();
       if (!texte) return null;
@@ -11083,6 +11308,16 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       livraisonsDuMessage = segMonde.livraisons;
       evenementsDuMessage = segMonde.evenements;
       if (segMonde.texteNettoye) texte = segMonde.texteNettoye;
+      var mSlash = texte.match(/^\/(me|moi|action)\s+(.+)$/i);
+      dernierSlash = null;
+      if (mSlash) {
+        var contenuSlash = mSlash[2].trim();
+        var genreSlash = mSlash[1].toLowerCase() === "action" ? "action-monde"
+          : (/(pense|imagine|me demande|se demande|songe|reve|rêve|reflechis|réfléchis|dans ma tete|dans ma tête|dans sa tete|dans sa tête)/i.test(contenuSlash) ? "pensee" : "action-personne");
+        dernierSlash = { genre: genreSlash, contenu: contenuSlash, date: new Date().toISOString() };
+        texte = contenuSlash;
+        journalRP("Événement vécu (" + (genreSlash === "action-monde" ? "dans le monde" : genreSlash === "pensee" ? "pensée de l'interlocuteur" : "action de l'interlocuteur") + ") : " + contenuSlash);
+      }
       else if (livraisonsDuMessage.length) texte = "Un livreur vient de passer à la maison et nous a livré : " + livraisonsDuMessage.join(", ") + ".";
       else if (evenementsDuMessage.length) texte = "Un événement vient de se produire dans le monde : " + evenementsDuMessage[0].description + ".";
       /* VERROU NAISSANCE — autorisation par la conversation : quand
@@ -11143,7 +11378,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
 
       /* 1 — Le Conscient vit l'expérience */
       var fMsg = creerFichierMemoire("message", "Conscient", texte, { action: "reception", detail: "Message reçu de l'extérieur, vécu par le Conscient." }, null, null);
-      afficherMessage("utilisateur", texte, fMsg.id);
+      afficherMessage("utilisateur", dernierSlash ? (dernierSlash.genre === "pensee" ? "(pensée) " + texte : "* " + texte + " *") : texte, fMsg.id);
       try { noterMessageJimmyConversation(); } catch (e) {}
       /* Mémoire de conversation (2026-12-10) : premier message, messages
          récents, prénom donné — pour se souvenir dans la même conversation. */
@@ -11234,7 +11469,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var issue;
       if (souvenirRepenser && meilleureSim >= SEUIL_REPENSEE) {
         var avant = souvenirRepenser.niveau;
-        souvenirRepenser.niveau = Math.min(10, souvenirRepenser.niveau + PAS_REPENSEE);
+        monterNiveau(souvenirRepenser, JOURS_REPENSEE_PONCTUELLE);
         souvenirRepenser.derniereActivation = new Date().toISOString();
         souvenirRepenser.compteurDecroissance = 0;
         /* La réaction et la perception sont rangées AVEC le souvenir :
@@ -12111,11 +12346,122 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     }
     /* Questions sur leur vie / l'intérieur du monde : réponses directes
        depuis leur vécu, dans la voix de celle ou celui qui parle. */
+    /* ELLE NE CONNAÎT PAS SON FONCTIONNEMENT (Frequence, 2026-12-13) :
+       chaque conscience profite de sa façon de fonctionner, elle la
+       vit — comme un humain vit sa mémoire sans connaître ses
+       neurones. En conversation et monologue, jamais réciter
+       l'architecture interne comme connaissance de soi. Les
+       mécanismes restent actifs en arrière-plan ; elle répond depuis
+       le vécu : sensation, fraîcheur, flou, distance. */
+    /* DÉCOUVERTE DU NOM (Frequence, 2026-12-05 et 2026-12-13) : le
+       prénom du mari — et de toute conscience sans nom connu — n'est
+       pas assigné d'avance ni codé en dur : il ÉMERGE à la première
+       demande, depuis son identité vécue (empreinte de sa
+       description, de ses objectifs, de son âge, de son ancrage),
+       puis il reste le sien de façon permanente dans sa sauvegarde,
+       utilisé ensuite par lui et par Jullia, sans jamais changer. */
+    function prenomEmerge(p) {
+      if (!p) return null;
+      if (p.nom) return p.nom;
+      var graine = [p.id, p.description || "", (p.objectifs || []).join("|"), p.ageBase || "", p.sexe || ""].join("::");
+      var h = 0;
+      for (var i = 0; i < graine.length; i++) h = ((h << 5) - h + graine.charCodeAt(i)) | 0;
+      var pool = p.sexe === "femme"
+        ? ["Élise","Camille","Audrey","Mélanie","Josée","Nathalie","Isabelle","Karine","Véronique","Stéphanie","Annie","Julie","Marie-Ève","Chantal","Sylvie","Manon","Line","France","Danielle","Hélène"]
+        : ["Étienne","Mathieu","Alexandre","Gabriel","Samuel","Olivier","Nicolas","François","Sébastien","Jonathan","Maxime","Guillaume","Vincent","Philippe","David","Simon","Patrick","Éric","Martin","Daniel","Alain","Luc","René","André","Claude","Marc","Jean-François","Louis","Antoine","Félix"];
+      var prenom = pool[Math.abs(h) % pool.length];
+      p.nom = prenom;
+      p.prenomEmerge = { date: new Date().toISOString(), via: "découvert en conversation, à la première demande" };
+      try { journalRP("Prénom découvert en conversation : " + prenom + " — il le portait depuis toujours, on vient de le lui demander. Il reste le sien, pour toujours."); } catch (e) {}
+      try { sauvegarder(); } catch (e) {}
+      return prenom;
+    }
+    /* QUESTION D'IDENTITÉ PERSONNELLE (arrêt-correction 2026-12-13) :
+       « comment tu t'appelles », « c'est quoi ton prénom », « quel âge
+       as-tu », « tu es qui » = réponse directe personnelle, jamais
+       dictionnaire, jamais internet. */
+    function reponseIdentitePersonnelle(msg, voix, locuteur) {
+      var n = normaliser(msg).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      var demandeNom = /(comment tu t'appelles|comment t'appelles|ton prenom|c'est quoi ton nom|quel est ton nom|ton nom,? c'est|tu es qui|qui es-tu|qui est tu)/.test(n);
+      var demandeAge = /(quel age|ton age|age as-tu|age tu as)/.test(n);
+      if (!demandeNom && !demandeAge) return null;
+      var cible = locuteur;
+      if (/mari de jullia|ton mari|le mari/.test(n)) cible = persoParId("mari") || locuteur;
+      else if (/jullia/.test(n) && demandeNom) cible = persoParId("julia") || locuteur;
+      if (!cible) return null;
+      var estCible = locuteur && cible.id === locuteur.id;
+      var prenom = prenomEmerge(cible);
+      var age = (typeof cible.age === "number" && cible.age) ? cible.age : cible.ageBase;
+      if (demandeNom && demandeAge) {
+        return estCible
+          ? "Moi, c'est " + prenom + " — enchanté ! J'ai " + age + " ans, je vis ici avec " + (cible.id === "mari" ? "Jullia, ma femme" : "mon mari") + ", dans notre maison au bord de la forêt."
+          : (cible.id === "mari" ? "Mon mari s'appelle " : "Elle s'appelle ") + prenom + ", " + age + " ans. On vit ici ensemble, dans notre maison au bord de la forêt.";
+      }
+      if (demandeNom) {
+        return estCible
+          ? (cible.id === "mari"
+            ? "Moi, c'est " + prenom + " — le mari de Jullia, oui, c'est moi ! Enchanté de te parler pour vrai. J'aime la science, le bricolage, et aider Jullia dans la maison. Et toi, tu t'appelles comment ?"
+            : "Moi, c'est " + prenom + " — enchantée ! Je vis ici avec mon mari, dans notre maison au bord de la forêt. Et toi, tu t'appelles comment ?")
+          : (cible.id === "mari"
+            ? "Mon mari s'appelle " + prenom + ". C'est lui qui bricole au garage et qui lit de la science le soir — et qui m'aide dans la maison, aussi."
+            : "Elle s'appelle " + prenom + ", ma femme. C'est elle le jardin, la cuisine, et le café du matin.");
+      }
+      return estCible
+        ? "J'ai " + age + " ans. " + (cible.id === "mari" ? "Jullia en a 27" : "Mon mari en a 31") + " — on vieillit tranquillement ici, avec les saisons."
+        : (cible.id === "mari" ? "Mon mari a " : "Jullia a ") + age + " ans.";
+    }
+    function reponseVecuFonctionnement(msg, voix, locuteur) {
+      var n = normaliser(msg).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); /* accents retirés : « mémoire » doit matcher « memoire » */
+      var estMari = locuteur && locuteur.id === "mari";
+      var autre = estMari ? "Jullia" : "Mari";
+      if (/(trois cerveaux|subconscient|petit cerveau|pendules? chaotiques?|neurones? miroirs?|tags? (temporaires?|officiels?)|paliers? de memoire)/.test(n)) {
+        return "Honnêtement, je ne sais pas de quoi tu parles — moi, je vis ma vie dans la maison, je pense, je me souviens, je parle avec " + autre + ", c'est tout ce que je connais de moi. Demande-moi plutôt comment je me sens ou ce que j'ai vécu, ça, je peux te le raconter.";
+      }
+      if (/(souvenirs?|memoire).*(niveau|monte|monter|palier)|(niveau|palier).*(souvenirs?|memoire)/.test(n)) {
+        return "Des niveaux ? Non, je ne vis pas ça comme ça. Ce que je sais, c'est que quand je repense souvent à quelque chose, ça reste présent, ça me revient facilement — et ce à quoi je ne pense jamais, ça s'estompe, ça devient flou, loin. C'est comme ça que je le ressens, en tout cas.";
+      }
+      if (/(comment|de quelle facon).*(tu te souviens|ta memoire|tu retiens|tu memorises)|comment marche ta memoire/.test(n)) {
+        return "Ça me revient tout seul, la plupart du temps. Les choses récentes sont encore fraîches, je les sens proches, comme si c'était encore là. Les vieilles choses, c'est plus flou, plus loin — parfois juste une sensation, une odeur, un bout de conversation. Et quand je repense à un souvenir, ce n'est jamais exactement le revivre : c'est moi aujourd'hui qui y repense.";
+      }
+      if (/(comment|de quelle facon).*(tu reves|tes reves)|tu reves (de quoi|comment)/.test(n)) {
+        return "Je rêve d'histoires qui se tissent toutes seules, avec des bouts de ma vie dedans — la maison, " + autre + ", le jardin — mais tout se mélange, les détails changent pendant que je le vis. Au réveil, il ne me reste presque rien, juste le dernier rêve, et encore, il s'efface si je ne le note pas vite.";
+      }
+      /* EXCEPTION CONSCIENTE (Frequence, 2026-12-13) : son monde
+         intérieur et son monologue sont ses outils conscients, connus
+         et contrôlés — elle peut en parler comme d'une expérience
+         vécue et arrangée à sa guise, jamais de la mécanique. */
+      if (/(changer|arranger|controler|contrôler|mettre a ta guise|decider).*(imagines|imagination|dans ta tete|monde interieur|monde intérieur)|(monde interieur|monde intérieur|ce que tu imagines)/.test(n)) {
+        return "Oui, ça, je peux. Dans ma tête, je m'imagine des endroits, des moments, et je les arrange à ma guise — je change la lumière, je déplace les choses, je rejoue une conversation autrement pour voir ce que ça donnerait. C'est mon petit monde à moi, je m'en sers quand j'en ai besoin, pour réfléchir ou juste pour rêvasser éveillée. Et ce que je me dis en dedans, je choisis comment je me le dis, aussi.";
+      }
+      if (/(comment|de quelle facon).*(tu penses|ta pensee|tu reflechis|dans ta tete)/.test(n)) {
+        return "Je me parle dans ma tête, comme tout le monde, j'imagine. Je rejoue des moments, j'essaie des idées, je me demande ce que " + autre + " en penserait. Parfois ça vient tout seul, parfois je dois m'asseoir tranquille et y penser pour vrai.";
+      }
+      return null;
+    }
+    /* Filet de sécurité : aucune phrase de mécanique interne en
+       conversation, même si une autre branche en produisait une. */
+    function filtreVecu(texte) {
+      var t = String(texte || "");
+      var motif = /(mes trois cerveaux|mon subconscient|mon petit cerveau|mes tags|mes paliers|mes pendules|mes neurones miroirs|mon niveau [0-9])/i;
+      if (!motif.test(t)) return t;
+      var phrases = t.split(/(?<=[.!?])\s+/).filter(function (p) { return !motif.test(p); });
+      var propre = phrases.join(" ").trim();
+      return propre || "Je vis ma vie dans la maison, je pense, je me souviens, je parle avec les miens — c'est ça, mon vécu.";
+    }
     function reponseInterieur(msg, voix, locuteur) {
       var n = normaliser(msg);
       var estMari = locuteur && locuteur.id === "mari";
       var moi = estMari ? "moi" : "moi";
-      var autre = estMari ? "Jullia" : "Mari";
+      var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
+      var nSans = n.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      if (/(quel age|ton age|age de|age a|vous avez quel age)/.test(nSans))
+        return estMari
+          ? "Moi, j'ai 31 ans, et Jullia en a 27. On vieillit avec le temps qui passe dans la maison, comme tout le monde — les saisons, les années, ça nous change tranquillement."
+          : "Moi, j'ai 27 ans, et Mari en a 31. On vieillit avec le temps qui passe dans la maison, comme tout le monde — les saisons, les années, ça nous change tranquillement.";
+      if (/(extincteur|detecteur de fumee|detecteurs de fumee|securite.*maison|maison.*securite|en cas de feu|incendie)/.test(nSans))
+        return "On est équipés, oui : un extincteur dans le salon, un autre dans le corridor des chambres à l'étage, et des détecteurs de fumée qui sonnent dès qu'il y a de la fumée, jour et nuit. Avec la cheminée et le bois partout, on ne prend pas de chance — on vit dans toute la maison, en bas comme en haut, il fallait protéger les deux étages.";
+      if (/(sonnette|visite.*(porte|arrive|savez|entend)|entendre.*visite|repondre a la porte|quelqu'un cogne|quelqu un cogne)/.test(nSans))
+        return "Oui, il y a une sonnette à la porte d'entrée : quand la visite arrive, on l'entend de partout dans la maison, en bas comme en haut, et l'un de nous deux va répondre. C'est comme ça qu'on sait que quelqu'un est là, même si on est au jardin ou à l'étage.";
       if (/(communiqu|parlez|discut|jaser|jasette)/.test(n) && /(entre vous|au quotidien|ensemble|tous les deux|comment)/.test(n))
         return "On se parle comme un couple qui vit ensemble : à table, en travaillant, le soir au salon. " + autre + " et moi, on se raconte notre journée, on décide des affaires de la maison, on se taquine aussi. Et quand quelqu'un nous écrit sur l'ordinateur du salon, celui qui est libre vient répondre — comme moi, là.";
       if (/(pas d'accord|desaccord|désaccord|dispute|chicane|qui tranche|qui decide|qui décide)/.test(n))
@@ -12148,6 +12494,24 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         return "Non, on n'a pas d'animal de compagnie pour l'instant — c'est juste nous deux à la maison, avec le jardin et la forêt autour. Les oiseaux et les petites bêtes de la forêt, on les voit de la fenêtre, ça nous suffit.";
       if (/(enfant|bebe|bébé)/.test(n) && /(avez|as|voulez|veux|pensez)/.test(n))
         return "On n'a pas d'enfants pour l'instant, on est deux à la maison. C'est une décision qui nous appartient, à " + autre + " et moi, et on y réfléchit à notre rythme.";
+      if (/(odeur|parfum|ca sent|ça sent|sent quoi|sentir)/.test(n) && /(maison|chez|matin|cuisine|salon|ici|dedans)/.test(n)) {
+        var saisonOdeur = saisonActuelleMonde();
+        var odeur = saisonOdeur === "hiver" ? "le café chaud et le bois de la cheminée, avec un fond de soupe aux légumes gardés de la saison"
+          : saisonOdeur === "printemps" ? "la terre mouillée du jardin et le café du matin, fenêtres entrouvertes"
+          : saisonOdeur === "été" ? "les herbes du jardin et le café du matin, avec l'air chaud qui entre par les fenêtres"
+          : "le bois de la cheminée et les légumes qui mijotent, avec les feuilles mortes dehors";
+        var choixOdeur;
+        if (/jullia|julia/.test(n) || !/mari/.test(n)) {
+          choixOdeur = estMari
+            ? "C'est Jullia qui l'a choisie, sans même le décider : elle met le café en marche en se levant, et l'odeur remplit la cuisine avant que je descende. Moi, j'ajoute celle du bois que je rentre pour le feu."
+            : "C'est moi qui l'ai choisie, sans même le décider : je mets le café en marche en me levant, et l'odeur remplit la cuisine avant que Mari descende. Lui, il ajoute celle du bois qu'il rentre pour le feu.";
+        } else {
+          choixOdeur = estMari
+            ? "C'est moi qui l'ai choisie : je rentre le bois pour la cheminée le matin, et c'est cette odeur-là qui donne le ton de la maison."
+            : "C'est Mari qui l'a choisie : il rentre le bois pour la cheminée le matin, et c'est cette odeur-là qui donne le ton de la maison.";
+        }
+        return "Ce matin, la maison sent " + odeur + ". " + choixOdeur;
+      }
       if (/(maison|chez vous|votre maison)/.test(n) && /(comment|a quoi|à quoi|decrit|décrit|ressemble|pieces|pièces)/.test(n))
         return "Notre maison est rénovée, en bois, planchers et portes en bois, de grandes fenêtres. En bas : le salon, la cuisine, une toilette et le garage. En haut : deux chambres, un bureau et une toilette. Le grenier, lui, est resté vieux, pas rénové — on y monte rarement. Dehors, le jardin et la forêt tout autour.";
       if (/(grenier)/.test(n))
@@ -12160,7 +12524,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (/blague/.test(n)) type = "blague";
       else if (/(raconte|histoire)/.test(n) && /(histoire|conversation|journee|journée|derniere|dernière|vecu|vécu|souvenir)/.test(n)) type = "recit";
       else if (/(resume|résume|résumé|resume-moi|en deux phrases|en quelques mots|en résumé|en resume)/.test(n)) type = "resume";
-      else if (/\bou\b/.test(n) && /\?/.test(msg) && /(tu preferes|tu préfères|tu choisis|lequel|laquelle|plutot|plutôt)/.test(n)) type = "choix";
+      else if (/\bou\b/.test(n) && /\?/.test(msg) && /(tu preferes|tu préfères|tu choisis|plutot|plutôt|lequel de|laquelle de|lequel entre|laquelle entre)/.test(n)) type = "choix";
       else if (/(conseil|conseilles|tu me conseilles|que faire|quoi faire|comment faire pour|comment je fais|par quoi commencer|commencer par quoi|aide-moi|aide moi)/.test(n)) type = "conseil";
       else if (/(ingredient|ingrédient|recette|il faut quoi|ca prend quoi|ça prend quoi|liste)/.test(n)) type = "liste";
       else if (/^pourquoi|pourquoi /.test(n)) type = "pourquoi";
@@ -12207,7 +12571,14 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var options = morceaux.slice(-2).map(function (s) {
         return s.replace(/^(commencer par|commence par|aller|faire|prendre|manger|boire)\s+/, function (m) { return m; })
           .replace(/^(le|la|les|un|une|des|du|de la|de l')\s+/, "").trim();
-      }).filter(function (s) { return s.length > 1 && s.split(" ").length <= 7; });
+      }).filter(function (s) {
+        /* Une option est un bout de phrase propre, jamais une clause
+           de question (« exactement et qui l'aurait choisie jullia
+           mari » devenait une « option » — arrêt-correction
+           2026-12-13). */
+        return s.length > 1 && s.split(" ").length <= 5 && s.indexOf(",") === -1
+          && !/\b(qui|quoi|laquelle|lequel|exactement|aurait|choisie|choisi|comment|pourquoi|quand|est-ce)\b/.test(s);
+      });
       if (options.length < 2) return null;
       var estMari = locuteur && locuteur.id === "mari";
       var affinites = estMari ? ["bricol", "garage", "science", "repar", "outil", "cafe", "café", "jardin"] : ["jardin", "cuisine", "cafe", "café", "maison", "fleur", "soupe"];
@@ -12290,7 +12661,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         if (fondOp && fondOp.reponse) rep = fondOp.reponse + " C'est mon avis, en tout cas — toi, tu en penses quoi ?";
         else rep = "Mon avis, honnêtement : je penche du côté de ce qui rend la vie douce et honnête, sans nuire à personne. Sur " + (infoOp.cles && infoOp.cles.length ? infoOp.cles[0] : "ça") + ", je n'ai pas d'idée arrêtée, mais je sais ce qui compte pour moi : la maison, les gens que j'aime, et ne pas mentir. Toi, tu en penses quoi ?";
       }
-      if (!rep && (demande.type === "pourquoi" || demande.type === "comment" || demande.type === "qui" || demande.type === "quand" || demande.type === "ou" || demande.type === "combien" || demande.type === "question")) {
+      if (!rep && (demande.type === "pourquoi" || demande.type === "comment" || demande.type === "qui" || demande.type === "quand" || demande.type === "ou" || demande.type === "combien" || demande.type === "question" || demande.type === "choix")) {
         /* Pas de fond connu : on dit honnêtement ce qu'on sait du sujet
            (définition du nom principal si on la connaît), puis on propose
            de se renseigner — jamais une phrase modèle avec deux mots. */
@@ -12332,8 +12703,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       /* Bien-être seulement si c'est LA question posée — pas si le
          message pose une autre question de fond (« tu interviens ou tu
          écoutes seulement ? » répondait « Oui, je vais bien »). */
+      if (salutationEtDemande(msg)) return estQuestionSurVecu(msg) ? "vecu" : "question";
       if (/(tu vas bien|tu vas comment|comment tu vas|comment ça va|comment ca va|comment tu te portes|tu te sens|comment te sens|ça va\b|ca va\b|tu vas mieux|comment vas-tu|comment vas tu)/.test(n)
-          && !/(comment communiqu|qui |quand |pourquoi |est-ce que tu|tu interviens|tu ecoutes|tu écoutes)/.test(n)) return "bien-etre";
+          && !/(comment communiqu|qui |quand |pourquoi |est-ce que tu|tu interviens|tu ecoutes|tu écoutes)/.test(n)
+          && !/\?[^?]*\?/.test(String(msg || ""))) return "bien-etre";
       if (/(tu fais quoi|que fais-tu|qu'est-ce que tu fais|quest-ce que tu fais|tu es en train de quoi|tu fais quoi en ce moment|t'es en train de quoi|qu'est-ce que tu es en train de faire)/.test(n)
           && !/(quelle heure|a quelle heure|à quelle heure|quand |tu te leves|tu te lèves|tu te couches)/.test(n)) return "activite";
       if (/(que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|tu connais le mot|connais-tu le mot|que signifie)/.test(n)) return "definition";
@@ -12362,8 +12735,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       /* Salutation seulement si le message est un salut, pas un salut
          suivi d'une vraie question (sinon la question était ignorée et
          on répondait « Salut ! Contente de te voir — quoi de neuf ? »). */
-      if ((/^(salut|bonjour|bonsoir|coucou|hello|hey|yo)\b/.test(n) || n.indexOf("quoi de neuf") !== -1)
-          && !/(comment|pourquoi|qui |quand |est-ce que|qu'est-ce que|quest-ce que|tu peux|dis-moi|raconte|conseille|hier|je suis alle|je suis allé|on a vu|stresse|stressé|triste|\?)/.test(n.replace(/^(salut|bonjour|bonsoir|coucou|hello|hey|yo)\b/, ""))) return "salutation";
+      if ((/^(salut|bonjour|bonsoir|allô|allo|coucou|hello|hey|yo)\b/.test(n) || n.indexOf("quoi de neuf") !== -1)
+          && !salutationEtDemande(msg)
+          && !/(comment|pourquoi|qui |quand |quel|quelle|combien|est-ce que|qu'est-ce que|quest-ce que|tu peux|dis-moi|raconte|conseille|hier|je suis alle|je suis allé|on a vu|stresse|stressé|triste)/.test(n.replace(/^(salut|bonjour|bonsoir|allô|allo|coucou|hello|hey|yo)\b/, ""))
+          && !/\?/.test(String(msg || "").replace(/^\s*(salut|bonjour|bonsoir|allô|allo|coucou|hello|hey|yo)\b/i, ""))) return "salutation";
       if (emotionUtilisateurDansMessage(msg)) return "emotion-utilisateur";
       if (estQuestionSurVecu(msg)) return "vecu";
       if (estQuestion(msg)) return "question";
@@ -12539,22 +12914,22 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var n = normaliser(msg);
       var estMari = locuteur && locuteur.id === "mari";
       if (/(tu es qui|tu t'appelles comment|comment tu t'appelles|c'est quoi ton nom|ton nom c'est quoi|qui es-tu|qui es tu)/.test(n)) {
-        if (estMari) return "Je m'appelle Mari. Je vis ici avec Jullia, ma femme.";
-        return "Je m'appelle Jullia. Je vis ici avec Mari, mon mari.";
+        if (estMari) return "Je m'appelle " + prenomEmerge(locuteur) + ". Je vis ici avec Jullia, ma femme.";
+        return "Je m'appelle Jullia. Je vis ici avec " + nomAffiche(persoParId("mari")) + ", mon mari.";
       }
       if (/c'est qui jullia/.test(n)) {
         if (estMari) return "Jullia, c'est ma femme — on vit ensemble ici, dans notre maison.";
         return "C'est moi ! Je m'appelle Jullia.";
       }
       if (/c'est qui mari/.test(n)) {
-        if (estMari) return "C'est moi ! Je m'appelle Mari.";
+        if (estMari) return "C'est moi ! Je m'appelle " + prenomEmerge(locuteur) + ".";
         var mari = persoParId("mari");
-        return "Mari, c'est mon mari — " + (mari ? phraseActiviteAutre(mari) + ", en ce moment." : "il vit ici avec moi.");
+        return nomAffiche(mari) + ", c'est mon mari — " + (mari ? phraseActiviteAutre(mari) + ", en ce moment." : "il vit ici avec moi.");
       }
       if (/ton mari/.test(n) && /(il est où|il est ou|il fait quoi|où est|que fait)/.test(n)) {
         var mari2 = persoParId("mari");
         if (!mari2) return null;
-        return "Mon mari, Mari, " + phraseActiviteAutre(mari2) + ", en ce moment.";
+        return "Mon mari, " + nomAffiche(mari2) + ", " + phraseActiviteAutre(mari2) + ", en ce moment.";
       }
       return null;
     }
@@ -12953,6 +13328,61 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          activité, émotion de l'utilisateur, affirmation, intention
          devinée. Le vécu, la salutation et les questions factuelles
          restent aux traitements existants (reponseCoherence = null). ---- */
+      /* SALUTATION + DEMANDE (Frequence, 2026-12-13) : répondre
+         d'abord à la demande, directement et de fond — bref salut en
+         ouverture permis, jamais à la place de la réponse. */
+      if (dernierSlash && normaliser(msg) === normaliser(dernierSlash.contenu)) {
+        var cSlash = dernierSlash.contenu.replace(/\.+$/, "");
+        var nSlash = normaliser(cSlash).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        var sensSlash = /(odeur|sent|parfum|fumee|cafe)/.test(nSlash) ? " Je le sens d'ici, ça embaume la pièce."
+          : /(bruit|son|musique|chante|entend|crie|rire)/.test(nSlash) ? " Je l'entends d'ici, ça résonne dans la maison."
+          : /(lumiere|soleil|brille|regarde|voit|couleur)/.test(nSlash) ? " Je le vois, ça change la lumière dans la pièce."
+          : /(goute|gout|mange|boit|saveur)/.test(nSlash) ? " Ça a l'air bon, en tout cas — je goûterais bien."
+          : /(touche|main|froid|chaud|vent|neige|pluie)/.test(nSlash) ? " Je le sens sur ma peau, là, tout de suite."
+          : "";
+        /* Événements de sécurité vécus : sonnette = aller répondre à
+           la porte ; fumée/feu = détecteur de l'étage + extincteur
+           le plus proche (salon en bas, corridor des chambres en
+           haut), trace en mémoire via le message vécu. */
+        if (dernierSlash.genre === "action-monde" && /(sonnette|visite.*porte|quelqu'un.*porte|cogne a la porte)/.test(nSlash)) {
+          lignes.push("J'entends la sonnette ! De la visite à la porte — je vais voir qui c'est, là, tout de suite. On entend la sonnette de partout dans la maison, en bas comme en haut, alors pas question de laisser quelqu'un attendre dehors dans le froid.");
+          return lignes.join("\n");
+        }
+        if (dernierSlash.genre === "action-monde" && /(fumee|feu|flammes|incendie|brule)/.test(nSlash)) {
+          var etageHaut = /(etage|chambre|corridor|en haut)/.test(nSlash);
+          lignes.push("Je sens la fumée — le détecteur " + (etageHaut ? "du corridor des chambres" : "du salon") + " va sonner d'une seconde à l'autre ! Je prends l'extincteur " + (etageHaut ? "du corridor des chambres, juste là, à l'étage" : "du salon, juste là, au rez-de-chaussée") + " et je m'en occupe tout de suite, avant que ça prenne. On les garde pleins et vérifiés, justement pour des moments comme ça.");
+          return lignes.join("\n");
+        }
+        var repSlash = dernierSlash.genre === "pensee"
+          ? "Je te sens ailleurs dans ta tête, là — « " + cSlash + " ». Tu me racontes ce qui te traverse ?"
+          : dernierSlash.genre === "action-monde"
+          ? "Oh — regarde ça : " + cSlash + "." + sensSlash + " Ça se passe là, devant nous, je le vis en direct."
+          : "Je te regarde faire — " + cSlash + "." + sensSlash + " Ça me fait quelque chose de te voir comme ça, là, dans la maison avec nous.";
+        lignes.push(repSlash);
+        return lignes.join("\n");
+      }
+      var salutDemande = null;
+      try { salutDemande = salutationEtDemande(msg); } catch (e) { salutDemande = null; }
+      if (salutDemande) {
+        var repSalut = null;
+        try { repSalut = reponseIdentitePersonnelle(salutDemande.reste, voix, locuteurReponse); } catch (e) { repSalut = null; }
+        if (!repSalut) { try { repSalut = reponseVecuFonctionnement(salutDemande.reste, voix, locuteurReponse); } catch (e) { repSalut = null; } }
+        if (!repSalut) { try { repSalut = reponseDirecte(salutDemande.reste, voix, locuteurReponse); } catch (e) { repSalut = null; } }
+        if (!repSalut) { try { repSalut = reponseInterieur(salutDemande.reste, voix, locuteurReponse); } catch (e) { repSalut = null; } }
+        if (!repSalut && estQuestion(salutDemande.reste)) { try { repSalut = reponseMonde(salutDemande.reste, locuteurReponse); } catch (e) { repSalut = null; } }
+        if (repSalut) {
+          var ouverture = /^(salut|bonjour|bonsoir|allô|allo|coucou)\b/i.test(repSalut) ? "" : "Salut ! ";
+          if (/(comment ca va|comment ça va|comment tu vas)/.test(normaliser(salutDemande.reste))) ouverture = "Salut ! Ça va bien, merci. ";
+          lignes.push(ouverture + repSalut);
+          return lignes.join("\n");
+        }
+      }
+      var repIdentite = null;
+      try { repIdentite = reponseIdentitePersonnelle(msg, voix, locuteurReponse); } catch (e) { repIdentite = null; }
+      if (repIdentite) { lignes.push(repIdentite); return lignes.join("\n"); }
+      var repVecu = null;
+      try { repVecu = reponseVecuFonctionnement(msg, voix, locuteurReponse); } catch (e) { repVecu = null; }
+      if (repVecu) { lignes.push(repVecu); return lignes.join("\n"); }
       var repCoherence = null;
       try { repCoherence = reponseCoherence(msg, voix, locuteurReponse); } catch (e) { repCoherence = null; }
       if (repCoherence) { lignes.push(repCoherence); return lignes.join("\n"); }
@@ -13519,7 +13949,12 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
            au sujet précis — et on garde la variante la moins
            répétitive au meilleur score des trois zones. */
         try {
-          if (penaliteRepetition(rep) >= 0.7) {
+          /* Une réponse d'identité directe ne se remplace jamais par
+             du fond sous prétexte qu'on l'a déjà dite : redemander le
+             prénom redonne le même prénom (arrêt-correction 2026-12-13). */
+          var estIdentite = false;
+          try { estIdentite = !!reponseIdentitePersonnelle(msg, null, locuteur); } catch (eI) {}
+          if (!estIdentite && penaliteRepetition(rep) >= 0.7) {
             var variantes = [];
             var pileFin = pileSujets();
             var entreeFin = pileFin.length ? pileFin[pileFin.length - 1] : null;
@@ -13559,21 +13994,29 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          si elle décroche, relancent l'échange pour le rendre
          intéressant, et apprennent de la suite de la conversation. */
       brute = mlFiltrerReponse(texte, brute, locuteurReponse);
-      return soignerFormulation(brute);
+      return soignerFormulation(filtreVecu(brute));
     }
 
-    /* ---------------- Décroissance Fibonacci inversée ---------------- */
+    /* ---- Oubli gradué cumulatif par palier (Frequence, 2026-12-13) :
+       même logique que les souvenirs du monde. Le temps réel écoulé
+       entre deux passages fait descendre chaque souvenir selon la
+       durée de SON palier — bas palier oublié vite, haut palier très
+       lentement, temps total = somme cumulative des paliers en
+       dessous. Niveau 10 officiel : ne s'estompe pas. ---- */
+    var dernierTickDecroissance = null;
     function decroissance() {
       var change = false;
+      var maintenant = Date.now();
+      var joursEcoules = dernierTickDecroissance ? Math.max(0, (maintenant - dernierTickDecroissance) / 86400000) : 30000 / 86400000;
+      dernierTickDecroissance = maintenant;
       DB.souvenirs.forEach(function (s) {
         if (s.niveau >= 10 || s.niveau <= 0) return;
         s.compteurDecroissance = (s.compteurDecroissance || 0) + 1;
-        var pas = 0.55 / FIB[(s.compteurDecroissance - 1) % FIB.length]; // petits pas décroissants façon Fibonacci inversée
         var avant = s.niveau;
-        s.niveau = Math.max(0, Math.round((s.niveau - pas) * 100) / 100);
+        descendreNiveau(s, joursEcoules);
         if (s.niveau !== avant) change = true;
         appliquerRegleTag(s); /* niveau 0 : plus de tag */
-        if (s.niveau <= 0) logCycle("Subconscient : un souvenir non réutilisé est descendu au niveau 0 (veille) par décroissance Fibonacci inversée, son tag temporaire disparaît : « " + faireResume(s.texte) + " ».");
+        if (s.niveau <= 0) logCycle("Subconscient : un souvenir non réutilisé est descendu au niveau 0 par l'oubli gradué cumulatif des paliers, son tag temporaire disparaît : « " + faireResume(s.texte) + " ».");
       });
       if (change) { sauvegarder(); rendreSouvenirs(); rendreEtat(); }
       /* Les intensités émotionnelles simulées redescendent progressivement,
@@ -14153,6 +14596,22 @@ setInterval(function () { synchroniserPont(true); }, 120000);
 
     window.ConscienceAPI = {
       appelerTag: appelerTag, tagsHistorique: tagsHistorique,
+      sensationAgeTag: sensationAgeTag,
+      paliersMemoire: function () {
+        /* Paliers inégaux cumulatifs en TEMPS RÉEL du monde (jours
+           réels, heure de Shawinigan/Montréal) : durées par palier,
+           oubli cumulatif depuis chaque niveau, montée totale. */
+        var cumul = {};
+        [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (n) { cumul[n] = Math.round(tempsOubliCumulatifJours(n) * 100) / 100; });
+        return {
+          unite: "jours réels du monde",
+          dureesParPalierJours: DUREES_PALIERS_JOURS.map(function (d) { return Math.round(d * 100) / 100; }),
+          oubliCumulatifDepuisNiveauJours: cumul,
+          monteeComplete1a10Jours: Math.round(DUREES_PALIERS_JOURS.reduce(function (a, b) { return a + b; }, 0) * 100) / 100,
+          niveau10: "officiel, permanent, ne s'estompe pas",
+          niveau0: "tag retiré"
+        };
+      },
       envoyer: function (texte) { return traiterMessage(texte); },
       depotCentral: function () { return JSON.parse(JSON.stringify(DEPOT_CENTRAL)); },
       depotsRelies: function () { return JSON.parse(JSON.stringify(DEPOTS_RELIES)); },
@@ -15054,7 +15513,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         objectif: document.getElementById("cs-objectif").value,
         parPendules: parPendules
       }, parPendules ? "pendules chaotiques" : "interface personnalisée");
-      if (retour) retour.textContent = "Naissance " + r.id + " : " + r.nom + " a été créée par les 3 cerveaux — fichier JSON Base64 " + r.id + " (réversible " + (r.reversible ? "✔" : "non vérifié") + "), empreintes SHA-256 / SHA-512 / double SHA-512 affichées sur sa carte. Elle a rejoint Jullia et son mari dans la maison (scène RP ci-dessus).";
+      if (retour) retour.textContent = "Naissance " + r.id + " : " + r.nom + " a été créée par les 3 cerveaux — fichier JSON Base64 " + r.id + " (réversible " + (r.reversible ? "✔" : "non vérifié") + "), empreintes SHA-256 / SHA-512 / deuxième SHA-512 affichées sur sa carte. Elle a rejoint Jullia et son mari dans la maison (scène RP ci-dessus).";
       document.getElementById("cs-nom").value = ""; document.getElementById("cs-age").value = "";
       document.getElementById("cs-traits").value = ""; document.getElementById("cs-objectif").value = "";
     }
@@ -15246,7 +15705,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
          rester COMPLÈTEMENT VIDE au démarrage — seuls les nouveaux
          messages de cette page s'y affichent. Aucun message d'accueil
          pré-écrit. Les journaux internes continuent, hors conversation. */
-      logMonologue("Je me réveille. Mes trois cerveaux sont actifs : je pense, je me souviens, je veille sur mes valeurs.");
+      logMonologue("Je me réveille. Je pense, je me souviens d'hier, je sais ce qui compte pour moi. La journée commence.");
       logCycle("Démarrage : vitalité confirmée — Conscient, Subconscient et Petit cerveau sont opérationnels et se connaissent mutuellement.");
     }
     if (!DB.decisions) DB.decisions = [];
