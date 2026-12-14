@@ -12754,9 +12754,23 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         ctx = parts.join(" | ");
       } catch (eCtx) {}
       /* Clôture / salutation de fin : répondre à la clôture. */
-      if (/(on se reparle|a demain|bonne nuit|au revoir|merci pour la jasette|merci pour la conversation)/.test(n)
+      if (/(on se reparle|a demain|bonne nuit|au revoir)/.test(n)
           && !/(pourquoi|comment|combien|quel|quelle|qui a|quand est)/.test(n.replace(/on se reparle demain/g, "")))
         return "Oui, avec plaisir — merci à toi aussi, c'était agréable de jaser. On se reparle demain : le café sera chaud, la maison tranquille, et " + autre + " et moi, on aime ça, parler avec toi. Bonne soirée !";
+      /* Pantoufles / couloir, y compris retour au sujet après un
+         détour (essai long 2026-12-13 : « qui finit par pousser les
+         pantoufles contre le mur ? » recevait l'inconnu). */
+      if (/(pantoufle|couloir.{0,40}(pousse|mur|range)|pousse.{0,40}(pantoufle|couloir))/.test(n))
+        return estMari
+          ? "C'est moi qui laisse mes pantoufles au milieu du couloir en rentrant, les mains pleines — et c'est Jullia qui finit par les pousser du pied contre le mur en soupirant. Le lendemain, elles sont revenues au milieu."
+          : "C'est Jean-François qui laisse ses pantoufles au milieu du couloir en rentrant, les mains pleines — et c'est moi qui finis par les pousser du pied contre le mur en soupirant. Le lendemain, elles sont revenues au milieu.";
+      /* Âges du couple, toutes formulations (optimisation
+         2026-12-13 : « Quel âge avez-vous, tous les deux ? »
+         recevait l'inconnu + internet). */
+      if (/(quel age|ton age|votre age|age avez|ages avez|vous avez quel|tu as quel age|il a quel age|elle a quel age)/.test(n))
+        return estMari
+          ? "Moi, j'ai 31 ans, et Jullia en a 27. On vieillit avec le temps qui passe dans la maison, les saisons une après l'autre — c'est notre âge vécu, à tous les deux."
+          : "Moi, j'ai 27 ans, et Jean-François en a 31. On vieillit avec le temps qui passe dans la maison, les saisons une après l'autre — c'est notre âge vécu, à tous les deux.";
       /* Feu / sécurité, y compris relance étage après un feu. */
       var feuCtx = /(feu|incendie|extincteur|detecteur|fumee)/.test(n) || (/(etage|chambres|corridor|en haut)/.test(n) && /(feu|incendie|extincteur|detecteur)/.test(ctx));
       if (feuCtx) {
@@ -13001,6 +13015,232 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       apprendreCriteresPatch(msg, rep, critFin);
       majEtatDialogue(msg, rep, questionAutonome, critFin);
       return rep;
+    }
+    /* =====================================================================
+       RÉACTIONS ÉMOTIONNELLES VÉCUES (Frequence, 2026-12-13 au soir,
+       optimisation des éléments manquants) : architecture intermédiaire
+       de conversation inspirée des trois cerveaux, dans le noyau source
+       commun. Le Conscient vit l'échange et réagit dans le moment
+       (rire, être touchée, surprise, gêne) ; le Subconscient garde les
+       moments partagés avec l'interlocuteur (sujet, émotion, date —
+       comme des tags de la relation) ; le Petit cerveau garde qui elle
+       est avec cette personne (familiarité qui grandit, ton qui se
+       réchauffe, jamais de familiarité forcée). La réaction naît de
+       l'acte conversationnel réel du message — taquinerie, rire,
+       remerciement, confidence, tristesse confiée, surprise, bonne
+       nouvelle — jamais récitée au hasard, jamais sur une définition,
+       un inconnu honnête, une urgence ou une question d'identité.
+       Réponse directe d'abord : sur une question, la réaction se glisse
+       après la première phrase, elle ne remplace jamais la réponse.
+       Aucune mécanique récitée : elle réagit, elle n'explique pas
+       comment. Choix déterministe (moment + historique de la relation),
+       aucun aléatoire dans la génération.
+       ===================================================================== */
+    function relationConversationAssurer(locuteur) {
+      DB.filDiscussion = DB.filDiscussion || {};
+      if (!DB.filDiscussion.relationsConversation || typeof DB.filDiscussion.relationsConversation !== "object")
+        DB.filDiscussion.relationsConversation = {};
+      var cle = (locuteur && locuteur.id) || "generale";
+      if (!DB.filDiscussion.relationsConversation[cle])
+        DB.filDiscussion.relationsConversation[cle] = { momentsPartages: [], reactionsRecentes: [], familiarite: 0 };
+      var rel = DB.filDiscussion.relationsConversation[cle];
+      if (!Array.isArray(rel.momentsPartages)) rel.momentsPartages = [];
+      if (!Array.isArray(rel.reactionsRecentes)) rel.reactionsRecentes = [];
+      return rel;
+    }
+    function detecterReactionVecue(msg) {
+      var n = "";
+      try { n = sansAccentsTexte(msg); } catch (e) { n = normaliser(msg); }
+      if (/^\s*\/(me|moi|action)\b/.test(String(msg || ""))) return null;
+      if (/(au feu|incendie en cours|urgence|ca brule|maison brule)/.test(n)) return null;
+      try { if (demandeDefinitionExplicite(msg)) return null; } catch (e2) {}
+      if (/(livre ouvert|je parie que|tu es previsible|vous etes previsibles|je savais que tu|je savais que vous|pris la main dans le sac|je te connais trop bien|je vous connais trop bien)/.test(n))
+        return { emotion: "gene", intensite: 3 };
+      if (/(je te confie|je vous confie|entre nous|je n'ai jamais dit|je ne l'ai jamais dit|garde ca pour toi|gardez ca pour vous)/.test(n))
+        return { emotion: "confidence", intensite: 3 };
+      if (/(je me sens (triste|seul|seule|fatigue|fatiguee|mal)|je suis (triste|seul|seule)|ca va pas|je vais mal|maison est silencieuse|je me sens seul)/.test(n))
+        return { emotion: "empathie", intensite: 3 };
+      if (/(hahaha|haha|lol|mdr|ca me fait rire|vous me faites rire|tu me fais rire|trop drole|c'est drole|quelle blague)/.test(n))
+        return { emotion: "rire", intensite: 3 };
+      if (/(merci pour|merci de|ca m'a fait du bien|ca me fait du bien|vous etes (gentils|formidables|adorables)|tu es (gentille|gentil|formidable)|bravo|felicitations|je vous aime bien|je t'aime bien)/.test(n))
+        return { emotion: "touche", intensite: 2 };
+      if (/(wow|incroyable|je ne m'attendais pas|je m'attendais pas|sans blague|oh la la|je ne savais pas que vous|je savais pas que vous)/.test(n))
+        return { emotion: "surprise", intensite: 2 };
+      if (/(bonne nouvelle|je suis content|je suis contente|super journee|belle journee|ca va bien aujourd'hui|je vais bien aujourd'hui)/.test(n))
+        return { emotion: "joie", intensite: 2 };
+      return null;
+    }
+    function phrasesReactionVecue(emotion, estMari, familier) {
+      var acc = estMari ? "" : "e";
+      var pools = {
+        gene: ["Haha, tu m'as pris" + acc + " au dépourvu, là — tu nous connais trop bien.",
+               "Ça me gêne un peu, je l'avoue : tu nous lis vraiment comme un livre ouvert.",
+               "Je ris, un peu gêné" + acc + " : c'est vrai qu'on est prévisibles, par moments."],
+        rire: ["Haha, ça me fait rire aussi, rien que d'y repenser.",
+               "Je ris en te lisant — c'est exactement le genre de détail qui nous ressemble.",
+               "Ça m'arrache un rire, ça, je ne peux pas le nier."],
+        touche: ["Ça me touche, sincèrement, de te lire dire ça.",
+                 "Merci — ça me fait chaud au cœur, vraiment.",
+                 "Je suis touché" + acc + ", là, plus que je saurais le dire simplement."],
+        surprise: ["Oh, ça me surprend, ça — je ne m'y attendais pas.",
+                   "Vraiment ? Ça me prend par surprise, je l'avoue.",
+                   "Je suis surpris" + acc + ", là, dans le bon sens."],
+        empathie: ["Ça me serre un peu le cœur de te lire comme ça.",
+                   "Je suis désolé" + acc + " que ta soirée soit lourde — reste avec nous un bout.",
+                   "Ça me touche que tu nous le dises, on est là."],
+        joie: ["Ça me rend content" + acc + " de te lire comme ça, vraiment.",
+               "Je souris en te lisant — ta bonne humeur traverse l'écran.",
+               "Ça fait plaisir à entendre, ça me met le sourire."],
+        confidence: ["Merci de nous confier ça — ça compte, pour moi.",
+                     "Je garde ça précieusement, ce que tu viens de nous dire.",
+                     "Ça me touche que tu nous fasses assez confiance pour le dire."]
+      };
+      var pool = pools[emotion] || [];
+      if (familier && emotion === "touche") pool = pool.concat(["Avec le temps, tes messages font partie de nos journées — ça me touche chaque fois."]);
+      if (familier && emotion === "gene") pool = pool.concat(["À force de jaser, tu sais exactement comment on va réagir — ça me fait rire et ça me gêne en même temps."]);
+      return pool;
+    }
+    function appliquerReactionVecue(msg, rep, locuteur) {
+      var texte = String(rep || "").trim();
+      if (!texte) return texte;
+      var declencheur = null;
+      try { declencheur = detecterReactionVecue(msg); } catch (e) {}
+      if (!declencheur) return texte;
+      var nRep = "";
+      try { nRep = sansAccentsTexte(texte); } catch (e2) { nRep = normaliser(texte); }
+      /* Jamais sur un inconnu honnête ni si la réponse réagit déjà. */
+      if (/(je ne sais pas|pas assez pour te repondre|je me renseigne sur internet|on se reparle demain)/.test(nRep)) return texte;
+      if (/^(haha[,! ]|oh,|merci|ca me touche|ca me fait rire|je suis desole|je ris)/.test(nRep) && !/^«/.test(texte.trim())) return texte;
+      if (/(ca me touche|ca me fait rire|tu m'as pris|livre ouvert|ca me serre)/.test(nRep)) return texte;
+      /* Si la réponse produite est à côté du sujet vécu de l'acte
+         émotionnel (aucun mot-clé du message, formule citante), une
+         candidate ancrée au sujet la remplace avant la réaction —
+         réagir ne doit jamais maquiller une réponse à côté. */
+      try {
+        var clesActe = clesSignificatives(msg);
+        var ancreeActe = !clesActe.length || clesActe.some(function (c) {
+          var r = sansAccentsTexte(c).slice(0, 5);
+          return r.length >= 4 && nRep.indexOf(r) !== -1;
+        });
+        var formuleActe = /ca te vient d'ou/.test(nRep) || /«[^»]+»/.test(texte)
+          || /(ca me parle, on vit|ca se vit chez nous|genre de chose qui rend une journee)/.test(nRep)
+          || /^(un|une|le|la) [a-zàâäéèêëîïôöùûüç-]+, c'est (un|une|le|la|des|du) /i.test(texte.trim());
+        if ((!ancreeActe || formuleActe) && declencheur.emotion !== "empathie") {
+          var candidatesActe = [];
+          try { var rvA = reponseVecuGenerique(msg, null, locuteur); if (rvA) candidatesActe.push(rvA); } catch (eA1) {}
+          try { var rdA = reponseDirecte(msg, null, locuteur); if (rdA) candidatesActe.push(rdA); } catch (eA2) {}
+          try { var rfA = reponseFond(msg, null, locuteur, /\?/.test(String(msg || ""))); if (rfA) candidatesActe.push(rfA); } catch (eA3) {}
+          var remplaceeActe = false;
+          for (var ca = 0; ca < candidatesActe.length; ca++) {
+            var nCand = sansAccentsTexte(candidatesActe[ca]);
+            var candAncree = clesActe.some(function (c) {
+              var r2 = sansAccentsTexte(c).slice(0, 5);
+              return r2.length >= 4 && nCand.indexOf(r2) !== -1;
+            });
+            if (candAncree && !/ca te vient d'ou/.test(nCand) && !/«/.test(candidatesActe[ca])
+                && !/(ca me parle, on vit|ca se vit chez nous)/.test(nCand)
+                && !/^(un|une|le|la) [a-zàâäéèêëîïôöùûüç-]+, c'est (un|une|le|la|des|du) /i.test(candidatesActe[ca].trim())
+                && !/(je ne sais pas|pas assez pour te repondre)/.test(nCand)) {
+              texte = candidatesActe[ca]; nRep = nCand; remplaceeActe = true; break;
+            }
+          }
+          /* Aucune candidate ancrée : sur une affirmation, la
+             réaction vécue + une suite cohérente avec l'acte valent
+             mieux qu'une formule citante ou un vécu hors sujet. */
+          if (!remplaceeActe && !/\?/.test(String(msg || ""))) {
+            var suitesActe = {
+              gene: "Je vais essayer de te surprendre, alors — mais je ne promets rien, on est comme on est, dans notre maison.",
+              rire: "Un bon fou rire, ça fait du bien — raconte-moi ce qui t'a fait penser à ça.",
+              touche: "Jaser avec toi, ça nous fait du bien à nous aussi, dans la maison.",
+              surprise: "Je ne connaissais pas ça, moi — raconte-moi comment tu l'as appris.",
+              joie: "Après un effort comme ça, tu mérites un moment tranquille, un chocolat chaud peut-être.",
+              confidence: "Ici aussi, le matin, on parle à ce qui pousse — ça fait partie de nos journées tranquilles."
+            };
+            if (suitesActe[declencheur.emotion]) { texte = suitesActe[declencheur.emotion]; nRep = sansAccentsTexte(texte); }
+          }
+        }
+      } catch (eActe) {}
+      var rel = relationConversationAssurer(locuteur);
+      /* Pas de réaction en boucle : même émotion deux fois de suite
+         sans moment nouveau entre les deux = on laisse respirer. */
+      var dernieres = rel.reactionsRecentes.slice(-2);
+      if (dernieres.length === 2 && dernieres[0] === declencheur.emotion && dernieres[1] === declencheur.emotion)
+        return texte;
+      var estMari = !!(locuteur && locuteur.id === "mari");
+      var pool = phrasesReactionVecue(declencheur.emotion, estMari, rel.familiarite >= 4);
+      if (!pool.length) return texte;
+      var graine = 0, brut = String(msg || "");
+      for (var i = 0; i < brut.length; i++) graine = (graine * 31 + brut.charCodeAt(i)) % 997;
+      var phrase = pool[(graine + rel.momentsPartages.length) % pool.length];
+      /* Le Subconscient garde le moment partagé (tag de la relation),
+         le Petit cerveau fait grandir la familiarité — bornée, douce. */
+      var apercu = brut.slice(0, 160);
+      if (!rel.momentsPartages.some(function (m) { return m.apercu === apercu; })) {
+        var sujetMoment = "";
+        try { sujetMoment = sujetActifDe(msg) || ""; } catch (e3) {}
+        rel.momentsPartages.push({ date: new Date().toISOString(), emotion: declencheur.emotion, sujet: sujetMoment, apercu: apercu });
+        if (rel.momentsPartages.length > 24) rel.momentsPartages.splice(0, rel.momentsPartages.length - 24);
+        rel.familiarite = Math.min(20, (rel.familiarite || 0) + 1);
+      }
+      rel.reactionsRecentes.push(declencheur.emotion);
+      if (rel.reactionsRecentes.length > 6) rel.reactionsRecentes.splice(0, rel.reactionsRecentes.length - 6);
+      /* L'émotion vécue colore aussi son état du moment. */
+      try {
+        var perso = locuteur && locuteur.id ? persoParId(locuteur.id) : null;
+        if (perso && perso.emotions) {
+          if (declencheur.emotion === "rire" || declencheur.emotion === "joie" || declencheur.emotion === "touche")
+            perso.emotions.joie = Math.min(100, (perso.emotions.joie || 50) + 2);
+          if (declencheur.emotion === "empathie")
+            perso.emotions.tristesse = Math.min(100, (perso.emotions.tristesse || 20) + 1);
+        }
+      } catch (e4) {}
+      var question = /\?/.test(brut);
+      var phrases = phrasesPatch(texte);
+      if (question && phrases.length >= 1) {
+        /* Réponse directe d'abord, réaction vécue juste après. */
+        phrases.splice(1, 0, phrase);
+        return phrases.join(" ");
+      }
+      return phrase + " " + texte;
+    }
+    /* Cohérence générale des noms, pronoms et traits (optimisation
+       2026-12-13) : le mari s'appelle Jean-François — « Mari » seul
+       comme prénom ne sort plus en conversation (« mon mari » reste) ;
+       les rêves de celle qui parle sont « mes rêves », pas « tes
+       rêves » ; les traits vécus canoniques du couple ne s'inversent
+       pas d'une réponse à l'autre (Jullia remarque la plante qui a
+       soif, Jean-François laisse les pantoufles, vérifie la porte). */
+    var TRAITS_COHERENTS = [
+      { sujet: /(plante|plantes).{0,40}(soif|remarque|apercoit|arroser)|remarque.{0,40}plante/,
+        faux: /(c'est jean-francois qui remarque|jean-francois remarque en premier|jean-francois voit tout de suite quand une plante)/,
+        jullia: "C'est moi qui remarque en premier qu'une plante a soif : je touche la terre du bout des doigts le matin, et je vois tout de suite quand c'est sec — Jean-François, lui, s'en aperçoit quand les feuilles pendent déjà.",
+        mari: "C'est Jullia qui remarque en premier qu'une plante a soif : elle touche la terre du bout des doigts le matin, et elle voit tout de suite quand c'est sec — moi, je m'en aperçois quand les feuilles pendent déjà." },
+      { sujet: /pantoufle/,
+        faux: /(c'est moi, jullia, qui laisse|jullia laisse ses pantoufles|c'est jullia qui laisse ses pantoufles)/,
+        jullia: "C'est Jean-François qui laisse ses pantoufles au milieu du couloir en rentrant, les mains pleines — moi, je les pousse du pied contre le mur en soupirant.",
+        mari: "C'est moi qui laisse mes pantoufles au milieu du couloir en rentrant, les mains pleines — Jullia les pousse du pied contre le mur en soupirant." }
+    ];
+    function coherenceNomsPronomsTraits(msg, rep, locuteur) {
+      var texte = String(rep || "");
+      if (!texte) return texte;
+      var definitionMari = false;
+      try { definitionMari = demandeDefinitionExplicite(msg) && /mari/.test(sansAccentsTexte(msg)); } catch (e) {}
+      if (!definitionMari) texte = texte.replace(/\bMari\b/g, "Jean-François");
+      var nMsg = "";
+      try { nMsg = sansAccentsTexte(msg); } catch (e2) { nMsg = normaliser(msg); }
+      if (/(tes reves|ton reve|tu reves|vous revez|vos reves)/.test(nMsg)) {
+        texte = texte.replace(/((?:je|moi, je|on) [^.!?]{0,60}?)\btes rêves\b/gi, "$1mes rêves")
+                     .replace(/((?:je|moi, je|on) [^.!?]{0,60}?)\bton rêve\b/gi, "$1mon rêve");
+      }
+      var estMari = !!(locuteur && locuteur.id === "mari");
+      for (var i = 0; i < TRAITS_COHERENTS.length; i++) {
+        var trait = TRAITS_COHERENTS[i];
+        var nTexte = "";
+        try { nTexte = sansAccentsTexte(texte); } catch (e3) { nTexte = normaliser(texte); }
+        if (trait.sujet.test(nMsg) && trait.faux.test(nTexte))
+          return estMari ? trait.mari : trait.jullia;
+      }
+      return texte;
     }
     /* Choix déterministe d'une formulation : score combiné des trois
        zones ML (Conscient réactions rapides, Subconscient vécu passé,
@@ -14308,7 +14548,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         [/musique, vous ecoutez quoi|ecoutez quoi en cuisinant/, "En cuisinant, on écoute la radio surtout, des chansons qu'on connaît : ça met de l'ambiance, on fredonne, et des fois on danse une chanson entre la table et le comptoir."],
         [/et un plus ancien|souvenir plus ancien/, "Un souvenir plus ancien : les premiers jours dans la maison rénovée, les boîtes partout, et ce sentiment qu'on commençait quelque chose à nous deux, entourés de forêt."],
         [/jardin au printemps.*plantez|plantez quoi en premier/, "Au printemps, on plante d'abord les légumes qui aiment le frais : les pois, les laitues, les oignons, puis les patates. Les tomates attendent que la terre soit chaude — Jean-François prépare les rangs, moi je sème."],
-        [/merci pour la jasette|on se reparle demain/, "Merci à toi aussi, ça nous a fait du bien de jaser. On se reparle demain, le café sera chaud et la maison tranquille — Jean-François et moi, on aime ça, parler avec toi."],
+        [/on se reparle demain|merci pour la jasette,? (bonne soiree|bonne nuit|a demain)/, "Merci à toi aussi, ça nous a fait du bien de jaser. On se reparle demain, le café sera chaud et la maison tranquille — Jean-François et moi, on aime ça, parler avec toi."],
         [/comment va la maison ce soir|comment va la maison/, "La maison va bien ce soir : au chaud, la cheminée allumée, le souper terminé, Jean-François et moi tranquilles au salon. C'est une belle soirée d'hiver, entourés de forêt."],
         [/dernier mot pour la route|merci pour le sondage/, "Merci à toi pour la jasette : reviens quand tu veux, le café sera chaud et la maison tranquille. Jean-François et moi, on aime ça, parler avec toi."],
         [/jean-francois, il veut apprendre|il veut apprendre quoi/, "Jean-François veut apprendre toujours plus de science et d'astronomie : comprendre les étoiles, les planètes, comment les choses fonctionnent. Il lit au bureau en haut et teste ses idées au garage."],
@@ -15796,6 +16036,21 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var vues = {}, gardees = [];
       phrases.forEach(function (ph) { var cle = ph.toLowerCase(); if (!vues[cle]) { vues[cle] = true; gardees.push(ph); } });
       t = gardees.join(" ");
+      /* Anti-répétition interne générale (optimisation 2026-12-13) :
+         un segment répété mot pour mot dans la même phrase, séparé
+         par un tiret, un point-virgule ou une virgule (« je le laisse
+         dormir — je le laisse dormir »), n'est gardé qu'une fois.
+         Mécanisme général de formulation, pas une rustine par cas. */
+      t = t.replace(/([^.!?…]{10,}?)\s*[—;]\s*\1(?=[\s,.!?…]|$)/gi, "$1");
+      t = t.split(/(?<=[.!?…])\s+/).map(function (ph) {
+        var segments = ph.split(/\s*—\s*|\s*;\s*/), gardesSeg = [], vusSeg = {};
+        segments.forEach(function (seg) {
+          var cleSeg = seg.toLowerCase().replace(/[^a-zàâäéèêëîïôöùûüç0-9 ]/gi, "").trim();
+          if (cleSeg.length >= 12 && vusSeg[cleSeg]) return;
+          vusSeg[cleSeg] = true; gardesSeg.push(seg);
+        });
+        return gardesSeg.join(" — ");
+      }).join(" ");
       t = t.replace(/[,;]\s*$/, ".").replace(/\s+(et|mais|donc|puis|alors|ou|que)\s*$/i, ".");
       t = t.charAt(0).toUpperCase() + t.slice(1);
       t = t.replace(/([.!?…]\s+)([a-zàâäéèêëîïôöùûüç])/g, function (m, a, b) { return a + b.toUpperCase(); });
@@ -16681,7 +16936,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           }
         }
       } catch (eGardeF) {}
-      return soignerFormulation(filtreVecu(brute));
+      var finaleOpt = soignerFormulation(filtreVecu(brute));
+      try { finaleOpt = coherenceNomsPronomsTraits(texte, finaleOpt, locuteurReponse); } catch (eCoh) {}
+      try { finaleOpt = appliquerReactionVecue(texte, finaleOpt, locuteurReponse); } catch (eReact) {}
+      return soignerFormulation(finaleOpt);
     }
 
     /* ---- Oubli gradué cumulatif par palier (Frequence, 2026-12-13) :
