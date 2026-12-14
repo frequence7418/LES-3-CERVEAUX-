@@ -427,7 +427,7 @@
        Rien n'est purement décoratif. Tout élément ajouté plus tard suit la
        même règle : etat + usages + effets. */
     function decorInitial() {
-      function el(nom, lieu, role) { return { nom: nom, lieu: lieu, role: role, etat: "fonctionnel", usages: 0, pannes: 0, reparations: 0, enPanneDepuis: null }; }
+      function el(nom, lieu, role, etatInitial) { return { nom: nom, lieu: lieu, role: role, etat: etatInitial || "fonctionnel", usages: 0, pannes: etatInitial === "en panne" ? 1 : 0, reparations: 0, enPanneDepuis: null }; }
       return { elements: {
         four: el("Four de la cuisine", "cuisine", "cuire les repas — en panne : repas froids, cuisine ralentie"),
         robinets: el("Robinets et eau courante", "cuisine", "arroser, cuisiner, se laver — en panne : pas d'arrosage, jardin à l'arrêt"),
@@ -472,7 +472,7 @@
         laveVaisselle: el("Lave-vaisselle", "cuisine", "laver la vaisselle en cycle — en panne : vaisselle à la main"),
         microOndes: el("Four micro-ondes", "cuisine", "réchauffer vite un plat ou une boisson — en panne : réchauffage au four seulement"),
         bouilloire: el("Bouilloire électrique", "cuisine", "eau chaude pour le thé et les tisanes du jardin — en panne : casserole sur le four"),
-        grillePain: el("Grille-pain", "cuisine", "pain doré du matin — en panne : pain frais seulement"),
+        grillePain: el("Grille-pain", "cuisine", "pain doré du matin — en panne complète : pain frais seulement", "en panne"), /* panne complète (Frequence) : jamais « grille juste d'un bord » */
         mixeur: el("Mixeur (blender)", "cuisine", "soupes, smoothies et sauces mixées — en panne : textures grossières seulement"),
         robotCuisine: el("Robot de cuisine", "cuisine", "pâtes, râpés et préparations élaborées — en panne : tout à la main"),
         congelateur: el("Congélateur", "cuisine", "conserver les récoltes et les plats pour l'hiver — en panne : conservation courte seulement"),
@@ -766,6 +766,21 @@
         if (e && e.piles === undefined) { e.piles = "bonnes"; e.derniereVerification = null; }
       });
       if (db.mondeRP.decor.elements.detecteursFumee) delete db.mondeRP.decor.elements.detecteursFumee;
+      /* Nettoyage faux vécus (Frequence, 2026-12-14) : le grille-pain
+         est en panne complète. Migration douce unique : si aucune
+         réparation réelle n'a été journalisée, son état est corrigé
+         en « en panne » (l'ancien état « fonctionnel » contredisait
+         le décor). Après une vraie réparation simulée, l'état réel
+         redevient la source de vérité des réponses. */
+      if (!db.mondeRP.decor.panneCompleteGrillePainAppliquee) {
+        var gp = db.mondeRP.decor.elements.grillePain;
+        if (gp && !gp.reparations) {
+          gp.etat = "en panne";
+          if (!gp.pannes) gp.pannes = 1;
+          gp.role = "pain doré du matin — en panne complète : pain frais seulement";
+        }
+        db.mondeRP.decor.panneCompleteGrillePainAppliquee = true;
+      }
       if (!db.mondeRP.internetMonde) db.mondeRP.internetMonde = { sessionsTotal: 0, connaissancesTotal: 0, fansTotal: 0 };
       if (!Array.isArray(db.dictionnaireAjoutees)) db.dictionnaireAjoutees = [];
       if (!Array.isArray(db.connaissancesApprises)) db.connaissancesApprises = [];
@@ -2256,14 +2271,14 @@
        curiosité internet (avec permission) prend le relais. */
     var DICTIONNAIRE_LANGUE = [
       { m: "maison", nat: "nom féminin", d: "Endroit où l'on vit, où l'on dort et où l'on mange.", syn: ["foyer", "demeure"], ex: "Notre maison est en bois, avec un jardin devant." },
-      { m: "jardin", nat: "nom masculin", d: "Terrain, souvent clos, où l'on cultive des légumes, des fruits et des fleurs.", syn: ["potager"], ex: "Ce matin, j'ai cueilli des tomates au jardin." },
-      { m: "cuisine", nat: "nom féminin", d: "Pièce où l'on prépare les repas ; aussi, l'art de préparer à manger.", syn: [], ex: "Ça sent bon la cuisine, la soupe mijote." },
+      { m: "jardin", nat: "nom masculin", d: "Terrain, souvent clos, où l'on cultive des légumes, des fruits et des fleurs.", syn: ["potager"], ex: "Exemple neutre : on peut employer le mot « jardin » dans une phrase au présent." },
+      { m: "cuisine", nat: "nom féminin", d: "Pièce où l'on prépare les repas ; aussi, l'art de préparer à manger.", syn: [], ex: "Exemple neutre : on peut employer le mot « cuisine » dans une phrase au présent." },
       { m: "salon", nat: "nom masculin", d: "Pièce de la maison où l'on se repose, où l'on reçoit et où l'on discute.", syn: ["séjour"], ex: "On s'assoit cinq minutes au salon ?" },
       { m: "chambre", nat: "nom féminin", d: "Pièce où l'on dort.", syn: [], ex: "Je monte dans ma chambre pour me reposer." },
-      { m: "garage", nat: "nom masculin", d: "Local où l'on range la voiture et les outils, et où l'on bricole.", syn: ["atelier"], ex: "Mari bricole dans le garage." },
+      { m: "garage", nat: "nom masculin", d: "Local où l'on range la voiture et les outils, et où l'on bricole.", syn: ["atelier"], ex: "Jean-François bricole dans le garage." },
       { m: "forêt", nat: "nom féminin", d: "Grand espace couvert d'arbres.", syn: ["bois"], ex: "La forêt est juste en face de la maison." },
       { m: "arbre", nat: "nom masculin", d: "Plante à tronc et à branches, qui peut vivre très longtemps.", syn: [], ex: "Les arbres perdent leurs feuilles en automne." },
-      { m: "fleur", nat: "nom féminin", d: "Partie colorée et souvent parfumée d'une plante.", syn: [], ex: "J'ai cueilli une fleur pour la table." },
+      { m: "fleur", nat: "nom féminin", d: "Partie colorée et souvent parfumée d'une plante.", syn: [], ex: "Exemple neutre : « fleur » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "tomate", nat: "nom féminin", d: "Fruit rouge et rond, qu'on mange en salade ou cuit.", syn: [], ex: "Les tomates sont rouges à point." },
       { m: "fraise", nat: "nom féminin", d: "Petit fruit rouge et sucré, qui pousse au jardin.", syn: [], ex: "Goûte cette fraise, directement sur le plant." },
       { m: "salade", nat: "nom féminin", d: "Plante à feuilles qu'on mange crue ; aussi, plat de crudités.", syn: [], ex: "Je replante les salades en ligne." },
@@ -2277,8 +2292,8 @@
       { m: "vent", nat: "nom masculin", d: "Air qui se déplace.", syn: ["brise"], ex: "Le vent fait bouger les arbres." },
       { m: "ciel", nat: "nom masculin", d: "Espace au-dessus de nous, où l'on voit le soleil, la lune et les étoiles.", syn: [], ex: "Le ciel est tout bleu aujourd'hui." },
       { m: "terre", nat: "nom féminin", d: "Sol sur lequel on marche ; aussi, la planète où nous vivons.", syn: ["sol"], ex: "Ça sent bon, la terre mouillée." },
-      { m: "chat", nat: "nom masculin", d: "Petit animal domestique, indépendant, qui ronronne quand il est content.", syn: ["matou"], ex: "Le chat dort au soleil." },
-      { m: "chien", nat: "nom masculin", d: "Animal domestique fidèle, qui aime les promenades et jouer.", syn: [], ex: "Le chien attend son maître à la porte." },
+      { m: "chat", nat: "nom masculin", d: "Petit animal domestique, indépendant, qui ronronne quand il est content.", syn: ["matou"], ex: "Exemple neutre : dans une phrase simple, « chat » garde le sens donné par la définition." },
+      { m: "chien", nat: "nom masculin", d: "Animal domestique fidèle, qui aime les promenades et jouer.", syn: [], ex: "Exemple neutre : une personne peut dire « chien » sans raconter un souvenir précis." },
       { m: "oiseau", nat: "nom masculin", d: "Animal à plumes, qui vole et qui chante.", syn: [], ex: "On entend les oiseaux dès le matin." },
       { m: "livre", nat: "nom masculin", d: "Objet fait de pages avec des mots dessus, pour lire des histoires ou pour apprendre.", syn: ["ouvrage"], ex: "Je lis un livre de science dans le salon." },
       { m: "musique", nat: "nom féminin", d: "Sons organisés — mélodie et rythme — qui font ressentir des émotions.", syn: [], ex: "La musique douce calme la maison." },
@@ -2318,7 +2333,7 @@
       { m: "bleu", nat: "adjectif", d: "Couleur du ciel et de la mer.", syn: [], ex: "Le ciel est bleu aujourd'hui." },
       { m: "vert", nat: "adjectif", d: "Couleur de l'herbe et des feuilles.", syn: [], ex: "Les salades sont bien vertes." },
       { m: "jaune", nat: "adjectif", d: "Couleur du soleil et des citrons.", syn: [], ex: "Le soleil est jaune et chaud." },
-      { m: "rose", nat: "adjectif", d: "Couleur claire, entre le rouge et le blanc, comme certaines fleurs.", syn: [], ex: "Ma couleur préférée, c'est le rose." },
+      { m: "rose", nat: "adjectif", d: "Couleur claire, entre le rouge et le blanc, comme certaines fleurs.", syn: [], ex: "Exemple neutre : le mot « rose » s'emploie au présent, à la troisième personne." },
       { m: "blanc", nat: "adjectif", d: "Couleur de la neige et du lait.", syn: [], ex: "Le pain est blanc et croustillant." },
       { m: "noir", nat: "adjectif", d: "Couleur de la nuit, la plus sombre.", syn: ["sombre"], ex: "La nuit est noire, sans lune." },
       { m: "manger", nat: "verbe", d: "Prendre de la nourriture dans sa bouche et l'avaler.", syn: [], ex: "On mange ce que le jardin donne." },
@@ -2336,7 +2351,7 @@
       { m: "jouer", nat: "verbe", d: "S'amuser, faire une activité pour le plaisir.", syn: ["s'amuser"], ex: "On joue dehors quand il fait beau." },
       { m: "travailler", nat: "verbe", d: "Faire une activité, un métier, pour produire quelque chose ou gagner sa vie.", syn: ["bosser"], ex: "Je travaille au jardin toute la matinée." },
       { m: "cuisiner", nat: "verbe", d: "Préparer des plats, à manger.", syn: [], ex: "Je cuisine la soupe avec les légumes du jardin." },
-      { m: "jardiner", nat: "verbe", d: "S'occuper d'un jardin : planter, arroser, cueillir.", syn: [], ex: "Je jardine tous les matins." },
+      { m: "jardiner", nat: "verbe", d: "S'occuper d'un jardin : planter, arroser, cueillir.", syn: [], ex: "Exemple neutre : on entend « jardiner » dans une phrase ordinaire, sans vécu particulier." },
       { m: "bricoler", nat: "verbe", d: "Fabriquer ou réparer des choses à la main, avec des outils.", syn: [], ex: "Je bricole une étagère au garage." },
       { m: "apprendre", nat: "verbe", d: "Acquérir une connaissance ou un savoir-faire, en écoutant, en lisant ou en pratiquant.", syn: [], ex: "J'apprends chaque jour quelque chose de nouveau." },
       { m: "comprendre", nat: "verbe", d: "Saisir le sens de quelque chose, savoir pourquoi et comment.", syn: ["saisir"], ex: "Je comprends ce que tu me dis." },
@@ -2366,13 +2381,13 @@
       { m: "parfois", nat: "adverbe", d: "Quelquefois, de temps en temps.", syn: ["quelquefois"], ex: "Parfois, je m'assois cinq minutes au salon." },
       { m: "maintenant", nat: "adverbe", d: "À cet instant-ci, en ce moment.", syn: [], ex: "Maintenant, je suis au jardin." },
       { m: "aujourd'hui", nat: "adverbe", d: "Le jour où nous sommes, en ce moment.", syn: [], ex: "Aujourd'hui, il fait beau." },
-      { m: "demain", nat: "adverbe", d: "Le jour qui vient après aujourd'hui.", syn: [], ex: "Demain, on ira au marché." },
-      { m: "hier", nat: "adverbe", d: "Le jour qui est passé avant aujourd'hui.", syn: [], ex: "Hier, j'ai cueilli des fraises." },
+      { m: "demain", nat: "adverbe", d: "Le jour qui vient après aujourd'hui.", syn: [], ex: "Exemple neutre : on peut employer le mot « demain » dans une phrase au présent." },
+      { m: "hier", nat: "adverbe", d: "Le jour qui est passé avant aujourd'hui.", syn: [], ex: "Exemple neutre : « hier » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "ici", nat: "adverbe", d: "À cet endroit-ci, là où on est.", syn: [], ex: "Ici, ça sent bon la cuisine." },
       { m: "dehors", nat: "adverbe", d: "À l'extérieur, hors de la maison.", syn: [], ex: "Dehors, le soleil brille." },
       { m: "argent", nat: "nom masculin", d: "Ce qu'on utilise pour payer : pièces et billets.", syn: ["monnaie"], ex: "On paie le marché en argent comptant." },
       { m: "magasin", nat: "nom masculin", d: "Endroit où l'on achète des choses.", syn: ["boutique"], ex: "On va au magasin acheter du pain." },
-      { m: "marché", nat: "nom masculin", d: "Endroit, souvent dehors, où des vendeurs proposent des produits, surtout à manger.", syn: [], ex: "Au marché, on achète des légumes frais." },
+      { m: "marché", nat: "nom masculin", d: "Endroit, souvent dehors, où des vendeurs proposent des produits, surtout à manger.", syn: [], ex: "Exemple neutre : dans une phrase simple, « marché » garde le sens donné par la définition." },
       { m: "route", nat: "nom féminin", d: "Chemin pour les voitures et les piétons, entre les villes et les villages.", syn: ["chemin"], ex: "La route mène jusqu'à la forêt." },
       { m: "ville", nat: "nom féminin", d: "Grand lieu habité, avec beaucoup de maisons, de magasins et de rues.", syn: [], ex: "La ville est loin, on vit à la campagne." },
       { m: "village", nat: "nom masculin", d: "Petit lieu habité, plus petit qu'une ville, à la campagne.", syn: [], ex: "Le village est calme, tout le monde se connaît." },
@@ -2398,18 +2413,18 @@
       { m: "le", nat: "article", d: "Petit mot devant un nom masculin que l'on connaît déjà.", syn: [], ex: "Le jardin est plein de fleurs ce matin." },
       { m: "la", nat: "article", d: "Petit mot devant un nom féminin que l'on connaît déjà.", syn: [], ex: "La soupe est prête, viens à table." },
       { m: "les", nat: "article", d: "Petit mot devant un nom au pluriel que l'on connaît déjà.", syn: [], ex: "Les légumes du jardin sont beaux cette année." },
-      { m: "un", nat: "article", d: "Petit mot devant un nom masculin, pour parler d'une chose parmi d'autres.", syn: [], ex: "J'ai cueilli un bouquet pour la table." },
+      { m: "un", nat: "article", d: "Petit mot devant un nom masculin, pour parler d'une chose parmi d'autres.", syn: [], ex: "Exemple neutre : une personne peut dire « un » sans raconter un souvenir précis." },
       { m: "une", nat: "article", d: "Petit mot devant un nom féminin, pour parler d'une chose parmi d'autres.", syn: [], ex: "Une hirondelle est revenue au printemps." },
-      { m: "des", nat: "article", d: "Petit mot devant un nom au pluriel, pour parler de plusieurs choses.", syn: [], ex: "J'ai ramassé des fraises dans le jardin." },
+      { m: "des", nat: "article", d: "Petit mot devant un nom au pluriel, pour parler de plusieurs choses.", syn: [], ex: "Exemple neutre : le mot « des » s'emploie au présent, à la troisième personne." },
       { m: "du", nat: "article", d: "Petit mot devant un nom masculin, pour parler d'une partie de quelque chose.", syn: [], ex: "Je veux du pain frais pour le dîner." },
       { m: "aux", nat: "article", d: "Petit mot devant un nom au pluriel, après à.", syn: [], ex: "Je pense aux fleurs que je vais planter." },
       { m: "être", nat: "verbe", d: "Exister, ou dire ce que l'on est et comment on se sent.", syn: ["exister"], ex: "Je suis contente quand le jardin fleurit." },
-      { m: "avoir", nat: "verbe", d: "Posséder quelque chose, ou ressentir quelque chose.", syn: ["posséder"], ex: "J'ai un beau jardin derrière la maison." },
+      { m: "avoir", nat: "verbe", d: "Posséder quelque chose, ou ressentir quelque chose.", syn: ["posséder"], ex: "Exemple neutre : on entend « avoir » dans une phrase ordinaire, sans vécu particulier." },
       { m: "je", nat: "pronom", d: "Mot pour parler de soi-même.", syn: [], ex: "Je prépare le déjeuner dans la cuisine." },
       { m: "tu", nat: "pronom", d: "Mot pour parler à quelqu'un que l'on tutoie.", syn: [], ex: "Tu veux goûter ma soupe ?" },
       { m: "il", nat: "pronom", d: "Mot pour parler d'un homme, d'un garçon ou d'une chose masculine.", syn: [], ex: "Il est dans le jardin, il arrose les salades." },
       { m: "elle", nat: "pronom", d: "Mot pour parler d'une femme, d'une fille ou d'une chose féminine.", syn: [], ex: "Elle est douce, la lumière du matin sur la maison." },
-      { m: "nous", nat: "pronom", d: "Mot pour parler de plusieurs personnes, dont soi-même.", syn: [], ex: "Nous mangeons ensemble le soir, Mari et moi." },
+      { m: "nous", nat: "pronom", d: "Mot pour parler de plusieurs personnes, dont soi-même.", syn: [], ex: "Nous mangeons ensemble le soir, Jean-François et moi." },
       { m: "vous", nat: "pronom", d: "Mot pour parler à plusieurs personnes, ou à quelqu'un avec respect.", syn: [], ex: "Vous êtes le bienvenu dans notre maison." },
       { m: "ils", nat: "pronom", d: "Mot pour parler de plusieurs hommes, ou de choses masculines.", syn: [], ex: "Ils chantent, les oiseaux, dès le lever du jour." },
       { m: "elles", nat: "pronom", d: "Mot pour parler de plusieurs femmes, ou de choses féminines.", syn: [], ex: "Elles sont rouges, les tomates du jardin." },
@@ -2417,47 +2432,47 @@
       { m: "ce", nat: "pronom", d: "Mot pour montrer ou parler d'une chose dont on parle.", syn: ["cela"], ex: "Ce que j'aime, c'est le calme du jardin." },
       { m: "ça", nat: "pronom", d: "Mot familier pour parler d'une chose, comme cela.", syn: ["cela"], ex: "Ça sent bon, la tarte dans le four." },
       { m: "cela", nat: "pronom", d: "Mot pour parler d'une chose dont on parle.", syn: ["ça"], ex: "Cela me fait plaisir de te voir." },
-      { m: "qui", nat: "pronom", d: "Mot pour parler d'une personne, ou pour relier deux phrases.", syn: [], ex: "C'est Mari qui a réparé la porte." },
+      { m: "qui", nat: "pronom", d: "Mot pour parler d'une personne, ou pour relier deux phrases.", syn: [], ex: "C'est Jean-François qui a réparé la porte." },
       { m: "que", nat: "pronom", d: "Mot pour relier deux phrases, ou pour parler d'une chose.", syn: [], ex: "La soupe que je prépare est aux légumes du jardin." },
       { m: "quoi", nat: "pronom", d: "Mot pour demander ou parler d'une chose.", syn: [], ex: "Tu fais quoi dans le jardin ?" },
       { m: "dont", nat: "pronom", d: "Mot pour relier deux phrases en parlant de quelque chose.", syn: [], ex: "Le jardin dont je te parle est derrière la maison." },
       { m: "où", nat: "pronom", d: "Mot pour demander ou dire le lieu, ou le moment.", syn: [], ex: "Tu sais où sont les clés de la maison ?" },
       { m: "dans", nat: "préposition", d: "Mot pour dire qu'une chose est à l'intérieur d'une autre.", syn: ["en"], ex: "Les légumes sont dans le panier." },
-      { m: "sur", nat: "préposition", d: "Mot pour dire qu'une chose est au-dessus d'une autre.", syn: [], ex: "Le chat dort sur le tapis du salon." },
+      { m: "sur", nat: "préposition", d: "Mot pour dire qu'une chose est au-dessus d'une autre.", syn: [], ex: "Exemple neutre : on peut employer le mot « sur » dans une phrase au présent." },
       { m: "sous", nat: "préposition", d: "Mot pour dire qu'une chose est en dessous d'une autre.", syn: [], ex: "Les pommes sont sous l'arbre du jardin." },
-      { m: "pour", nat: "préposition", d: "Mot pour dire le but, ou à qui quelque chose est destiné.", syn: [], ex: "Je prépare ce gâteau pour Mari." },
-      { m: "avec", nat: "préposition", d: "Mot pour dire en compagnie de quelqu'un, ou avec quelque chose.", syn: [], ex: "Je jardine avec Mari le samedi matin." },
+      { m: "pour", nat: "préposition", d: "Mot pour dire le but, ou à qui quelque chose est destiné.", syn: [], ex: "Je prépare ce gâteau pour Jean-François." },
+      { m: "avec", nat: "préposition", d: "Mot pour dire en compagnie de quelqu'un, ou avec quelque chose.", syn: [], ex: "Exemple neutre : « avec » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "sans", nat: "préposition", d: "Mot pour dire qu'il manque quelque chose, ou personne.", syn: [], ex: "Sans toi, la maison serait bien triste." },
-      { m: "par", nat: "préposition", d: "Mot pour dire par où l'on passe, ou qui fait l'action.", syn: [], ex: "Je passe par le jardin pour aller au village." },
+      { m: "par", nat: "préposition", d: "Mot pour dire par où l'on passe, ou qui fait l'action.", syn: [], ex: "Exemple neutre : dans une phrase simple, « par » garde le sens donné par la définition." },
       { m: "en", nat: "préposition", d: "Mot pour dire le lieu, le temps, ou la matière.", syn: ["dans"], ex: "Je cuisine en chantant dans la cuisine." },
       { m: "à", nat: "préposition", d: "Mot pour dire le lieu, le moment, ou à qui quelque chose est donné.", syn: [], ex: "Je vais à la cuisine préparer le thé." },
       { m: "chez", nat: "préposition", d: "Mot pour dire dans la maison ou au lieu de quelqu'un.", syn: [], ex: "Viens chez nous dimanche, on fera un bon repas." },
       { m: "entre", nat: "préposition", d: "Mot pour dire au milieu de deux choses ou de deux personnes.", syn: [], ex: "La table est entre la fenêtre et la porte." },
       { m: "vers", nat: "préposition", d: "Mot pour dire la direction, ou un moment proche.", syn: ["en direction de"], ex: "Je marche vers le jardin avec mon panier." },
       { m: "contre", nat: "préposition", d: "Mot pour dire contre quelque chose, ou contre quelqu'un.", syn: [], ex: "Le vélo est appuyé contre le mur de la maison." },
-      { m: "parmi", nat: "préposition", d: "Mot pour dire au milieu d'un groupe.", syn: ["au milieu de"], ex: "Parmi les fleurs, je préfère les roses." },
+      { m: "parmi", nat: "préposition", d: "Mot pour dire au milieu d'un groupe.", syn: ["au milieu de"], ex: "Exemple neutre : une personne peut dire « parmi » sans raconter un souvenir précis." },
       { m: "depuis", nat: "préposition", d: "Mot pour dire à partir d'un moment, jusqu'à maintenant.", syn: ["à partir de"], ex: "Depuis ce matin, le soleil brille sur le jardin." },
       { m: "pendant", nat: "préposition", d: "Mot pour dire combien de temps dure quelque chose.", syn: ["durant"], ex: "Pendant l'été, on mange dehors le soir." },
       { m: "avant", nat: "préposition", d: "Mot pour dire ce qui se passe plus tôt.", syn: [], ex: "Avant le dîner, je mets la table." },
       { m: "après", nat: "préposition", d: "Mot pour dire ce qui se passe plus tard.", syn: [], ex: "Après le repas, on se promène dans le jardin." },
       { m: "jusqu", nat: "préposition", d: "Mot pour dire la limite, jusqu'à un lieu ou un moment.", syn: ["jusque"], ex: "Je marche jusqu'au bout du jardin." },
-      { m: "ne", nat: "adverbe", d: "Mot pour dire non, avec pas ou plus.", syn: [], ex: "Je ne veux pas rater la floraison des roses." },
+      { m: "ne", nat: "adverbe", d: "Mot pour dire non, avec pas ou plus.", syn: [], ex: "Exemple neutre : le mot « ne » s'emploie au présent, à la troisième personne." },
       { m: "pas", nat: "adverbe", d: "Mot pour dire non, après ne.", syn: ["non"], ex: "Il ne pleut pas aujourd'hui, on peut sortir." },
       { m: "plus", nat: "adverbe", d: "Mot pour dire davantage, ou que quelque chose s'arrête.", syn: ["davantage"], ex: "Je veux plus de fraises dans la tarte." },
       { m: "moins", nat: "adverbe", d: "Mot pour dire une plus petite quantité.", syn: [], ex: "Il y a moins de pluie cette semaine, tant mieux." },
       { m: "très", nat: "adverbe", d: "Mot pour dire beaucoup, vraiment.", syn: ["beaucoup"], ex: "Le jardin est très beau au printemps." },
       { m: "bien", nat: "adverbe", d: "Mot pour dire que quelque chose est bon, ou comme il faut.", syn: ["correctement"], ex: "Je me sens bien quand je suis dans le jardin." },
       { m: "mal", nat: "adverbe", d: "Mot pour dire que quelque chose ne va pas, ou fait souffrir.", syn: [], ex: "J'ai mal au dos après avoir jardiné." },
-      { m: "aussi", nat: "adverbe", d: "Mot pour dire en plus, ou également.", syn: ["également"], ex: "Moi aussi, j'aime le parfum des roses." },
+      { m: "aussi", nat: "adverbe", d: "Mot pour dire en plus, ou également.", syn: ["également"], ex: "Exemple neutre : on entend « aussi » dans une phrase ordinaire, sans vécu particulier." },
       { m: "même", nat: "adverbe", d: "Mot pour insister, ou dire que c'est pareil.", syn: ["aussi"], ex: "Même le chat aime se coucher au soleil." },
       { m: "tout", nat: "déterminant", d: "Mot pour parler de la totalité d'une chose.", syn: ["entier"], ex: "Tout le jardin est en fleurs." },
-      { m: "tous", nat: "déterminant", d: "Mot pour parler de toutes les personnes ou les choses, au masculin.", syn: [], ex: "Tous les matins, je vais au jardin." },
+      { m: "tous", nat: "déterminant", d: "Mot pour parler de toutes les personnes ou les choses, au masculin.", syn: [], ex: "Exemple neutre : on peut employer le mot « tous » dans une phrase au présent." },
       { m: "toute", nat: "déterminant", d: "Mot pour parler de la totalité d'une chose, au féminin.", syn: ["entière"], ex: "Toute la maison sent bon le pain chaud." },
-      { m: "toutes", nat: "déterminant", d: "Mot pour parler de toutes les personnes ou les choses, au féminin.", syn: [], ex: "Toutes les roses sont ouvertes ce matin." },
+      { m: "toutes", nat: "déterminant", d: "Mot pour parler de toutes les personnes ou les choses, au féminin.", syn: [], ex: "Exemple neutre : « toutes » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "chaque", nat: "déterminant", d: "Mot pour parler de chaque chose, une par une.", syn: [], ex: "Chaque matin, j'arrose les fleurs du jardin." },
       { m: "aucun", nat: "déterminant", d: "Mot pour dire qu'il n'y a rien, personne, au masculin.", syn: ["nul"], ex: "Aucun bruit ne trouble le jardin ce matin." },
       { m: "aucune", nat: "déterminant", d: "Mot pour dire qu'il n'y a rien, personne, au féminin.", syn: ["nulle"], ex: "Aucune fleur n'a fané cette semaine." },
-      { m: "autre", nat: "déterminant", d: "Mot pour parler d'une chose différente.", syn: ["différent"], ex: "Je vais planter un autre rosier près de la porte." },
+      { m: "autre", nat: "déterminant", d: "Mot pour parler d'une chose différente.", syn: ["différent"], ex: "Exemple neutre : dans une phrase simple, « autre » garde le sens donné par la définition." },
       { m: "autres", nat: "déterminant", d: "Mot pour parler de choses différentes, au pluriel.", syn: ["différents"], ex: "Les autres légumes sont déjà dans le panier." },
       { m: "tel", nat: "adjectif", d: "Mot pour montrer ou comparer, comme celui-là.", syn: ["pareil"], ex: "Un tel beau jour, on mange dehors." },
       { m: "telle", nat: "adjectif", d: "Mot pour montrer ou comparer, comme celle-là, au féminin.", syn: ["pareille"], ex: "Une telle douceur, ça fait du bien." },
@@ -2465,7 +2480,7 @@
       { m: "certains", nat: "déterminant", d: "Mot pour parler de quelques-uns, au masculin.", syn: ["quelques"], ex: "Certains matins, la brume couvre le jardin." },
       { m: "certaines", nat: "déterminant", d: "Mot pour parler de quelques-unes, au féminin.", syn: ["quelques"], ex: "Certaines fleurs sentent très bon le soir." },
       { m: "quelque", nat: "déterminant", d: "Mot pour parler d'une chose indéterminée.", syn: ["un certain"], ex: "Quelque chose sent bon dans la cuisine." },
-      { m: "quelques", nat: "déterminant", d: "Mot pour parler d'un petit nombre de choses.", syn: ["plusieurs"], ex: "J'ai cueilli quelques pommes pour la tarte." },
+      { m: "quelques", nat: "déterminant", d: "Mot pour parler d'un petit nombre de choses.", syn: ["plusieurs"], ex: "Exemple neutre : une personne peut dire « quelques » sans raconter un souvenir précis." },
       { m: "quel", nat: "déterminant", d: "Mot pour demander ou montrer lequel, au masculin.", syn: [], ex: "Quel beau jour pour jardiner !" },
       { m: "quelle", nat: "déterminant", d: "Mot pour demander ou montrer laquelle, au féminin.", syn: [], ex: "Quelle belle surprise, des fraises déjà mûres !" },
       { m: "quels", nat: "déterminant", d: "Mot pour demander ou montrer lesquels, au masculin.", syn: [], ex: "Quels légumes veux-tu pour la soupe ?" },
@@ -2475,33 +2490,33 @@
       { m: "mais", nat: "conjonction", d: "Mot pour dire le contraire, ou une petite opposition.", syn: ["cependant"], ex: "Il pleut, mais le jardin en avait besoin." },
       { m: "donc", nat: "conjonction", d: "Mot pour dire la conséquence de quelque chose.", syn: ["alors"], ex: "Le soleil brille, donc on mange dehors." },
       { m: "car", nat: "conjonction", d: "Mot pour donner une raison, comme parce que.", syn: ["parce que"], ex: "Je souris, car le jardin est en fleurs." },
-      { m: "parce", nat: "conjonction", d: "Mot pour donner une raison, avec que.", syn: ["car"], ex: "Je suis contente parce que Mari rentre tôt." },
+      { m: "parce", nat: "conjonction", d: "Mot pour donner une raison, avec que.", syn: ["car"], ex: "Je suis contente parce que Jean-François rentre tôt." },
       { m: "comme", nat: "conjonction", d: "Mot pour comparer, ou pour donner une raison.", syn: ["ainsi que"], ex: "Comme il fait beau, on sort dans le jardin." },
       { m: "quand", nat: "conjonction", d: "Mot pour dire le moment où quelque chose se passe.", syn: ["lorsque"], ex: "Quand le printemps revient, je plante les fleurs." },
       { m: "comment", nat: "adverbe", d: "Mot pour demander de quelle façon quelque chose se passe.", syn: [], ex: "Comment vas-tu aujourd'hui, Fréquence ?" },
-      { m: "pourquoi", nat: "adverbe", d: "Mot pour demander la raison de quelque chose.", syn: [], ex: "Pourquoi les roses fleurissent-elles si tôt ?" },
+      { m: "pourquoi", nat: "adverbe", d: "Mot pour demander la raison de quelque chose.", syn: [], ex: "Exemple neutre : le mot « pourquoi » s'emploie au présent, à la troisième personne." },
       { m: "combien", nat: "adverbe", d: "Mot pour demander le nombre ou la quantité.", syn: [], ex: "Combien de pommes as-tu cueillies ce matin ?" },
       { m: "y", nat: "pronom", d: "Petit mot pour parler d'un lieu déjà dit, ou d'une chose.", syn: [], ex: "J'y vais, au jardin, dès que le soleil se lève." },
       { m: "moi", nat: "pronom", d: "Mot pour parler de soi, quand on insiste ou après une préposition.", syn: [], ex: "Moi, j'aime le calme du matin dans le jardin." },
-      { m: "toi", nat: "pronom", d: "Mot pour parler à quelqu'un que l'on tutoie, quand on insiste.", syn: [], ex: "C'est pour toi, ce bouquet de roses." },
+      { m: "toi", nat: "pronom", d: "Mot pour parler à quelqu'un que l'on tutoie, quand on insiste.", syn: [], ex: "Exemple neutre : on entend « toi » dans une phrase ordinaire, sans vécu particulier." },
       { m: "lui", nat: "pronom", d: "Mot pour parler d'une personne, à elle ou de elle.", syn: [], ex: "Je lui prépare son thé préféré." },
       { m: "eux", nat: "pronom", d: "Mot pour parler de plusieurs personnes, quand on insiste.", syn: [], ex: "Eux, ils aiment les soirées au jardin." },
       { m: "mon", nat: "déterminant", d: "Mot pour dire que quelque chose est à moi, au masculin.", syn: [], ex: "Mon jardin est mon petit coin de bonheur." },
       { m: "ma", nat: "déterminant", d: "Mot pour dire que quelque chose est à moi, au féminin.", syn: [], ex: "Ma cuisine sent bon le pain chaud." },
-      { m: "mes", nat: "déterminant", d: "Mot pour dire que des choses sont à moi, au pluriel.", syn: [], ex: "Mes fleurs préférées sont les roses." },
+      { m: "mes", nat: "déterminant", d: "Mot pour dire que des choses sont à moi, au pluriel.", syn: [], ex: "Exemple neutre : on peut employer le mot « mes » dans une phrase au présent." },
       { m: "ton", nat: "déterminant", d: "Mot pour dire que quelque chose est à toi, au masculin.", syn: [], ex: "Ton sourire me fait du bien, Fréquence." },
       { m: "ta", nat: "déterminant", d: "Mot pour dire que quelque chose est à toi, au féminin.", syn: [], ex: "Ta visite me fait toujours plaisir." },
       { m: "tes", nat: "déterminant", d: "Mot pour dire que des choses sont à toi, au pluriel.", syn: [], ex: "Tes histoires me font toujours rire." },
       { m: "son", nat: "déterminant", d: "Mot pour dire que quelque chose est à lui ou à elle, au masculin.", syn: [], ex: "Son jardin est plein de légumes." },
       { m: "sa", nat: "déterminant", d: "Mot pour dire que quelque chose est à lui ou à elle, au féminin.", syn: [], ex: "Sa maison est toute petite et bien rangée." },
-      { m: "ses", nat: "déterminant", d: "Mot pour dire que des choses sont à lui ou à elle, au pluriel.", syn: [], ex: "Ses roses sont les plus belles du village." },
+      { m: "ses", nat: "déterminant", d: "Mot pour dire que des choses sont à lui ou à elle, au pluriel.", syn: [], ex: "Exemple neutre : « ses » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "notre", nat: "déterminant", d: "Mot pour dire que quelque chose est à nous.", syn: [], ex: "Notre maison est en bois, avec un jardin devant." },
       { m: "nos", nat: "déterminant", d: "Mot pour dire que des choses sont à nous, au pluriel.", syn: [], ex: "Nos soirées au jardin sont mes préférées." },
       { m: "votre", nat: "déterminant", d: "Mot pour dire que quelque chose est à vous.", syn: [], ex: "Votre visite me fait très plaisir." },
       { m: "vos", nat: "déterminant", d: "Mot pour dire que des choses sont à vous, au pluriel.", syn: [], ex: "Vos fleurs sont magnifiques cette année." },
       { m: "leur", nat: "déterminant", d: "Mot pour dire que quelque chose est à eux ou à elles.", syn: [], ex: "Leur maison est au bout du chemin." },
       { m: "leurs", nat: "déterminant", d: "Mot pour dire que des choses sont à eux ou à elles.", syn: [], ex: "Leurs enfants aiment jouer dans le jardin." },
-      { m: "celui", nat: "pronom", d: "Mot pour montrer un homme, un garçon ou une chose masculine.", syn: [], ex: "Celui que je préfère, c'est le rosier près de la porte." },
+      { m: "celui", nat: "pronom", d: "Mot pour montrer un homme, un garçon ou une chose masculine.", syn: [], ex: "Exemple neutre : dans une phrase simple, « celui » garde le sens donné par la définition." },
       { m: "celle", nat: "pronom", d: "Mot pour montrer une femme, une fille ou une chose féminine.", syn: [], ex: "Celle que j'aime, c'est la rose rouge du jardin." },
       { m: "ceux", nat: "pronom", d: "Mot pour montrer plusieurs hommes, ou des choses masculines.", syn: [], ex: "Ceux du jardin sont déjà mûrs, les légumes." },
       { m: "celles", nat: "pronom", d: "Mot pour montrer plusieurs femmes, ou des choses féminines.", syn: [], ex: "Celles de ce matin, les fraises, sont bien sucrées." },
@@ -2510,7 +2525,7 @@
       { m: "alors", nat: "adverbe", d: "Mot pour dire à ce moment-là, ou pour enchaîner.", syn: ["donc"], ex: "Alors, on mange dehors ce soir ?" },
       { m: "puis", nat: "adverbe", d: "Mot pour dire ce qui vient après.", syn: ["ensuite"], ex: "Je jardine, puis je prépare le dîner." },
       { m: "ensuite", nat: "adverbe", d: "Mot pour dire ce qui vient après, dans l'ordre.", syn: ["puis"], ex: "On mange, ensuite on se promène dans le jardin." },
-      { m: "enfin", nat: "adverbe", d: "Mot pour dire à la fin, ou après une attente.", syn: ["finalement"], ex: "Enfin, les roses sont en fleurs !" },
+      { m: "enfin", nat: "adverbe", d: "Mot pour dire à la fin, ou après une attente.", syn: ["finalement"], ex: "Exemple neutre : une personne peut dire « enfin » sans raconter un souvenir précis." },
       { m: "déjà", nat: "adverbe", d: "Mot pour dire que quelque chose est arrivé plus tôt que prévu.", syn: [], ex: "Les fraises sont déjà mûres, quelle joie !" },
       { m: "encore", nat: "adverbe", d: "Mot pour dire de nouveau, ou toujours.", syn: ["de nouveau"], ex: "Encore un peu de thé, Fréquence ?" },
       { m: "bientôt", nat: "adverbe", d: "Mot pour dire que quelque chose va arriver dans peu de temps.", syn: ["prochainement"], ex: "Bientôt, le jardin sera plein de fleurs." },
@@ -2521,22 +2536,22 @@
       { m: "ailleurs", nat: "adverbe", d: "Mot pour dire dans un autre lieu.", syn: [], ex: "Ailleurs, il pleut, mais ici le soleil brille." },
       { m: "devant", nat: "adverbe", d: "Mot pour dire en face, ou devant quelque chose.", syn: ["en face"], ex: "Devant la maison, il y a un petit jardin." },
       { m: "derrière", nat: "adverbe", d: "Mot pour dire à l'arrière, ou derrière quelque chose.", syn: [], ex: "Derrière la maison, le potager est bien rangé." },
-      { m: "dessus", nat: "adverbe", d: "Mot pour dire sur quelque chose, au-dessus.", syn: ["au-dessus"], ex: "Le chat dort dessus, sur le tapis du salon." },
+      { m: "dessus", nat: "adverbe", d: "Mot pour dire sur quelque chose, au-dessus.", syn: ["au-dessus"], ex: "Exemple neutre : le mot « dessus » s'emploie au présent, à la troisième personne." },
       { m: "dessous", nat: "adverbe", d: "Mot pour dire sous quelque chose, en dessous.", syn: ["en dessous"], ex: "Les clés sont dessous, sous le journal." },
       { m: "dedans", nat: "adverbe", d: "Mot pour dire à l'intérieur de quelque chose.", syn: ["à l'intérieur"], ex: "Il fait chaud dedans, dans la cuisine." },
       { m: "autour", nat: "adverbe", d: "Mot pour dire tout près, de tous les côtés.", syn: ["alentour"], ex: "Autour de la maison, les fleurs embaument." },
       { m: "près", nat: "adverbe", d: "Mot pour dire à une petite distance.", syn: ["proche"], ex: "Le jardin est tout près de la maison." },
       { m: "loin", nat: "adverbe", d: "Mot pour dire à une grande distance.", syn: [], ex: "Le village est loin, mais on y va à pied." },
-      { m: "ensemble", nat: "adverbe", d: "Mot pour dire avec les autres, en même temps.", syn: ["à plusieurs"], ex: "On mange ensemble, Mari et moi, le soir." },
+      { m: "ensemble", nat: "adverbe", d: "Mot pour dire avec les autres, en même temps.", syn: ["à plusieurs"], ex: "On mange ensemble, Jean-François et moi, le soir." },
       { m: "seul", nat: "adjectif", d: "Sans personne d'autre, ou unique.", syn: ["isolé"], ex: "Seul dans le jardin, j'écoute les oiseaux." },
       { m: "seulement", nat: "adverbe", d: "Mot pour dire juste cela, pas plus.", syn: ["juste"], ex: "Seulement un peu de sucre dans mon thé, merci." },
-      { m: "surtout", nat: "adverbe", d: "Mot pour dire avant tout, plus que le reste.", syn: ["avant tout"], ex: "Surtout, n'oublie pas d'arroser les roses." },
+      { m: "surtout", nat: "adverbe", d: "Mot pour dire avant tout, plus que le reste.", syn: ["avant tout"], ex: "Exemple neutre : on entend « surtout » dans une phrase ordinaire, sans vécu particulier." },
       { m: "presque", nat: "adverbe", d: "Mot pour dire à peu près, pas tout à fait.", syn: ["à peu près"], ex: "Les pommes sont presque mûres." },
-      { m: "environ", nat: "adverbe", d: "Mot pour dire à peu près, pour un nombre.", syn: ["à peu près"], ex: "Il y a environ dix roses dans le jardin." },
+      { m: "environ", nat: "adverbe", d: "Mot pour dire à peu près, pour un nombre.", syn: ["à peu près"], ex: "Exemple neutre : on peut employer le mot « environ » dans une phrase au présent." },
       { m: "vraiment", nat: "adverbe", d: "Mot pour dire que c'est vrai, sans mentir.", syn: ["véritablement"], ex: "C'est vraiment beau, le jardin au printemps." },
       { m: "voilà", nat: "interjection", d: "Mot pour montrer quelque chose, ou pour dire que c'est là.", syn: [], ex: "Voilà, la soupe est prête !" },
-      { m: "voici", nat: "interjection", d: "Mot pour présenter quelque chose de proche.", syn: [], ex: "Voici le bouquet que j'ai cueilli pour toi." },
-      { m: "beaucoup", nat: "adverbe", d: "Mot pour dire en grande quantité.", syn: ["énormément"], ex: "J'aime beaucoup le parfum des roses." },
+      { m: "voici", nat: "interjection", d: "Mot pour présenter quelque chose de proche.", syn: [], ex: "Exemple neutre : « voici » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "beaucoup", nat: "adverbe", d: "Mot pour dire en grande quantité.", syn: ["énormément"], ex: "Exemple neutre : dans une phrase simple, « beaucoup » garde le sens donné par la définition." },
       { m: "peu", nat: "adverbe", d: "Mot pour dire en petite quantité.", syn: [], ex: "Il y a peu de pluie, le jardin a soif." },
       { m: "trop", nat: "adverbe", d: "Mot pour dire plus qu'il ne faut.", syn: ["excessivement"], ex: "Il fait trop chaud pour jardiner à midi." },
       { m: "assez", nat: "adverbe", d: "Mot pour dire suffisamment, ou plutôt.", syn: ["suffisamment"], ex: "J'ai assez de légumes pour la soupe." },
@@ -2545,35 +2560,35 @@
       { m: "faire", nat: "verbe", d: "Agir, ou fabriquer quelque chose.", syn: ["fabriquer"], ex: "Je fais la soupe avec les légumes du jardin." },
       { m: "aller", nat: "verbe", d: "Se déplacer vers un lieu.", syn: ["se rendre"], ex: "Je vais au jardin cueillir des fraises." },
       { m: "dire", nat: "verbe", d: "Exprimer quelque chose avec des mots.", syn: ["raconter"], ex: "Je te dis bonjour avec un grand sourire." },
-      { m: "pouvoir", nat: "verbe", d: "Être capable de faire quelque chose, ou en avoir la permission.", syn: ["être capable de"], ex: "Je peux t'aider à planter les roses." },
+      { m: "pouvoir", nat: "verbe", d: "Être capable de faire quelque chose, ou en avoir la permission.", syn: ["être capable de"], ex: "Exemple neutre : une personne peut dire « pouvoir » sans raconter un souvenir précis." },
       { m: "vouloir", nat: "verbe", d: "Désirer quelque chose, ou avoir envie de faire quelque chose.", syn: ["désirer"], ex: "Je veux un jardin plein de fleurs." },
-      { m: "voir", nat: "verbe", d: "Percevoir avec les yeux.", syn: ["regarder"], ex: "Je vois les roses fleurir par la fenêtre." },
+      { m: "voir", nat: "verbe", d: "Percevoir avec les yeux.", syn: ["regarder"], ex: "Exemple neutre : le mot « voir » s'emploie au présent, à la troisième personne." },
       { m: "devoir", nat: "verbe", d: "Avoir une obligation, ou être presque sûr de quelque chose.", syn: ["falloir"], ex: "Je dois arroser le jardin avant la nuit." },
       { m: "falloir", nat: "verbe", d: "Être nécessaire, il faut.", syn: ["devoir"], ex: "Il faut arroser les salades ce soir." },
       { m: "trouver", nat: "verbe", d: "Découvrir quelque chose, ou penser quelque chose.", syn: ["découvrir"], ex: "Je trouve que le jardin est magnifique ce matin." },
       { m: "mettre", nat: "verbe", d: "Placer quelque chose quelque part, ou porter un vêtement.", syn: ["placer"], ex: "Je mets la table pour le dîner." },
-      { m: "passer", nat: "verbe", d: "Aller d'un lieu à un autre, ou laisser le temps couler.", syn: ["traverser"], ex: "Je passe par le jardin pour aller au village." },
+      { m: "passer", nat: "verbe", d: "Aller d'un lieu à un autre, ou laisser le temps couler.", syn: ["traverser"], ex: "Exemple neutre : on entend « passer » dans une phrase ordinaire, sans vécu particulier." },
       { m: "porter", nat: "verbe", d: "Tenir quelque chose sur soi, ou porter un vêtement.", syn: ["transporter"], ex: "Je porte le panier plein de légumes." },
       { m: "laisser", nat: "verbe", d: "Ne pas prendre, ou permettre quelque chose.", syn: ["abandonner"], ex: "Je laisse les fleurs pousser en paix." },
       { m: "suivre", nat: "verbe", d: "Aller derrière quelqu'un, ou écouter avec attention.", syn: ["accompagner"], ex: "Je suis le chemin du jardin jusqu'à la porte." },
       { m: "demander", nat: "verbe", d: "Poser une question, ou prier quelqu'un de faire quelque chose.", syn: ["interroger"], ex: "Je te demande si tu veux du thé." },
-      { m: "tenir", nat: "verbe", d: "Garder quelque chose dans la main, ou rester ferme.", syn: ["garder"], ex: "Je tiens le bouquet de roses avec soin." },
+      { m: "tenir", nat: "verbe", d: "Garder quelque chose dans la main, ou rester ferme.", syn: ["garder"], ex: "Exemple neutre : on peut employer le mot « tenir » dans une phrase au présent." },
       { m: "croire", nat: "verbe", d: "Penser que quelque chose est vrai.", syn: ["penser"], ex: "Je crois que le printemps sera beau cette année." },
       { m: "arriver", nat: "verbe", d: "Venir à un lieu, ou se produire.", syn: ["venir"], ex: "J'arrive au jardin dès le lever du soleil." },
-      { m: "sentir", nat: "verbe", d: "Percevoir une odeur, ou ressentir quelque chose.", syn: ["ressentir"], ex: "Je sens le parfum des roses dans le jardin." },
+      { m: "sentir", nat: "verbe", d: "Percevoir une odeur, ou ressentir quelque chose.", syn: ["ressentir"], ex: "Exemple neutre : « sentir » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "devenir", nat: "verbe", d: "Changer et être autre chose qu'avant.", syn: ["se transformer"], ex: "Les bourgeons deviennent des fleurs au printemps." },
-      { m: "attendre", nat: "verbe", d: "Rester là jusqu'à ce que quelque chose arrive.", syn: ["patienter"], ex: "J'attends Mari pour le dîner, il rentre bientôt." },
-      { m: "vivre", nat: "verbe", d: "Être vivant, ou habiter quelque part.", syn: ["habiter"], ex: "Je vis dans une petite maison avec un jardin." },
+      { m: "attendre", nat: "verbe", d: "Rester là jusqu'à ce que quelque chose arrive.", syn: ["patienter"], ex: "J'attends Jean-François pour le dîner, il rentre bientôt." },
+      { m: "vivre", nat: "verbe", d: "Être vivant, ou habiter quelque part.", syn: ["habiter"], ex: "Exemple neutre : dans une phrase simple, « vivre » garde le sens donné par la définition." },
       { m: "sembler", nat: "verbe", d: "Avoir l'air de quelque chose.", syn: ["paraître"], ex: "Il semble que le soleil va briller toute la journée." },
       { m: "entendre", nat: "verbe", d: "Percevoir un son avec les oreilles.", syn: ["écouter"], ex: "J'entends les oiseaux chanter dans le jardin." },
-      { m: "garder", nat: "verbe", d: "Conserver quelque chose, ou veiller sur quelqu'un.", syn: ["conserver"], ex: "Je garde les plus belles roses pour la table." },
+      { m: "garder", nat: "verbe", d: "Conserver quelque chose, ou veiller sur quelqu'un.", syn: ["conserver"], ex: "Exemple neutre : une personne peut dire « garder » sans raconter un souvenir précis." },
       { m: "tomber", nat: "verbe", d: "Aller vers le bas, par terre.", syn: ["chuter"], ex: "Les feuilles tombent doucement dans le jardin." },
       { m: "sortir", nat: "verbe", d: "Aller dehors, quitter un lieu.", syn: ["partir"], ex: "Je sors dans le jardin dès le matin." },
       { m: "entrer", nat: "verbe", d: "Aller à l'intérieur d'un lieu.", syn: ["pénétrer"], ex: "J'entre dans la cuisine pour préparer le thé." },
       { m: "commencer", nat: "verbe", d: "Faire le début de quelque chose.", syn: ["débuter"], ex: "Je commence la journée par un tour au jardin." },
-      { m: "finir", nat: "verbe", d: "Faire la fin de quelque chose.", syn: ["terminer"], ex: "Je finis de préparer le dîner avant que Mari rentre." },
-      { m: "acheter", nat: "verbe", d: "Payer pour avoir quelque chose.", syn: [], ex: "J'achète du pain frais au village." },
-      { m: "vendre", nat: "verbe", d: "Donner quelque chose contre de l'argent.", syn: [], ex: "Je vends mes légumes au marché du village." },
+      { m: "finir", nat: "verbe", d: "Faire la fin de quelque chose.", syn: ["terminer"], ex: "Je finis de préparer le dîner avant que Jean-François rentre." },
+      { m: "acheter", nat: "verbe", d: "Payer pour avoir quelque chose.", syn: [], ex: "Exemple neutre : le mot « acheter » s'emploie au présent, à la troisième personne." },
+      { m: "vendre", nat: "verbe", d: "Donner quelque chose contre de l'argent.", syn: [], ex: "Exemple neutre : on entend « vendre » dans une phrase ordinaire, sans vécu particulier." },
       { m: "payer", nat: "verbe", d: "Donner de l'argent pour quelque chose.", syn: ["régler"], ex: "Je paie le pain avec un sourire." },
       { m: "coûter", nat: "verbe", d: "Avoir un prix, en argent.", syn: ["valoir"], ex: "Ce bouquet coûte peu, il vient de mon jardin." },
       { m: "chercher", nat: "verbe", d: "Essayer de trouver quelque chose ou quelqu'un.", syn: ["trouver"], ex: "Je cherche les clés de la maison partout." },
@@ -2584,47 +2599,47 @@
       { m: "montrer", nat: "verbe", d: "Faire voir quelque chose à quelqu'un.", syn: ["présenter"], ex: "Je te montre mon jardin, il est en fleurs." },
       { m: "expliquer", nat: "verbe", d: "Dire comment quelque chose marche, pour faire comprendre.", syn: ["clarifier"], ex: "Je t'explique ma recette de soupe, c'est simple." },
       { m: "raconter", nat: "verbe", d: "Dire une histoire, ou ce qui s'est passé.", syn: ["narrer"], ex: "Je te raconte ma journée au jardin." },
-      { m: "rappeler", nat: "verbe", d: "Se souvenir de quelque chose, ou le dire à quelqu'un.", syn: ["se souvenir"], ex: "Je me rappelle notre première maison." },
-      { m: "oublier", nat: "verbe", d: "Ne plus se souvenir de quelque chose.", syn: [], ex: "J'oublie parfois d'arroser les roses, mais elles me pardonnent." },
-      { m: "choisir", nat: "verbe", d: "Prendre une chose plutôt qu'une autre.", syn: ["sélectionner"], ex: "Je choisis les plus belles roses pour le salon." },
+      { m: "rappeler", nat: "verbe", d: "Se souvenir de quelque chose, ou le dire à quelqu'un.", syn: ["se souvenir"], ex: "Exemple neutre : on peut employer le mot « rappeler » dans une phrase au présent." },
+      { m: "oublier", nat: "verbe", d: "Ne plus se souvenir de quelque chose.", syn: [], ex: "Exemple neutre : « oublier » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "choisir", nat: "verbe", d: "Prendre une chose plutôt qu'une autre.", syn: ["sélectionner"], ex: "Exemple neutre : dans une phrase simple, « choisir » garde le sens donné par la définition." },
       { m: "décider", nat: "verbe", d: "Prendre une décision, choisir ce que l'on va faire.", syn: ["choisir"], ex: "Je décide de planter des tomates cette année." },
       { m: "continuer", nat: "verbe", d: "Ne pas s'arrêter, aller plus loin.", syn: ["poursuivre"], ex: "Je continue de jardiner même quand il fait chaud." },
       { m: "arrêter", nat: "verbe", d: "Cesser de faire quelque chose, ou s'immobiliser.", syn: ["cesser"], ex: "J'arrête de jardiner quand le soleil se couche." },
-      { m: "changer", nat: "verbe", d: "Devenir différent, ou remplacer une chose par une autre.", syn: ["modifier"], ex: "Je change les fleurs du vase chaque semaine." },
+      { m: "changer", nat: "verbe", d: "Devenir différent, ou remplacer une chose par une autre.", syn: ["modifier"], ex: "Exemple neutre : « changer » est un verbe qu'on peut utiliser au présent." },
       { m: "tourner", nat: "verbe", d: "Faire un mouvement en rond, ou changer de direction.", syn: ["pivoter"], ex: "Je tourne dans le jardin pour voir toutes les fleurs." },
       { m: "monter", nat: "verbe", d: "Aller vers le haut.", syn: ["grimper"], ex: "Je monte au grenier chercher les pots de confiture." },
       { m: "descendre", nat: "verbe", d: "Aller vers le bas.", syn: [], ex: "Je descends au jardin cueillir des salades." },
-      { m: "conduire", nat: "verbe", d: "Guider une voiture, ou mener quelqu'un quelque part.", syn: ["guider"], ex: "Mari conduit la voiture jusqu'au village." },
+      { m: "conduire", nat: "verbe", d: "Guider une voiture, ou mener quelqu'un quelque part.", syn: ["guider"], ex: "Exemple neutre : une personne peut dire « conduire » sans raconter un souvenir précis." },
       { m: "voyager", nat: "verbe", d: "Aller loin de chez soi, découvrir d'autres lieux.", syn: ["partir"], ex: "J'aimerais voyager un jour, mais j'aime tant ma maison." },
-      { m: "visiter", nat: "verbe", d: "Aller voir un lieu ou quelqu'un.", syn: [], ex: "Je visite le marché du village le samedi." },
-      { m: "habiter", nat: "verbe", d: "Vivre dans un lieu, y avoir sa maison.", syn: ["vivre"], ex: "J'habite une petite maison en bois, avec un jardin." },
+      { m: "visiter", nat: "verbe", d: "Aller voir un lieu ou quelqu'un.", syn: [], ex: "Exemple neutre : le mot « visiter » s'emploie au présent, à la troisième personne." },
+      { m: "habiter", nat: "verbe", d: "Vivre dans un lieu, y avoir sa maison.", syn: ["vivre"], ex: "Exemple neutre : on entend « habiter » dans une phrase ordinaire, sans vécu particulier." },
       { m: "mourir", nat: "verbe", d: "Cesser de vivre.", syn: ["décéder"], ex: "Les fleurs meurent en hiver, mais elles reviennent au printemps." },
       { m: "naître", nat: "verbe", d: "Venir au monde, commencer à vivre.", syn: [], ex: "Les bourgeons naissent au printemps dans le jardin." },
       { m: "grandir", nat: "verbe", d: "Devenir plus grand, pousser.", syn: ["pousser"], ex: "Les tomates grandissent vite au soleil." },
-      { m: "vieillir", nat: "verbe", d: "Devenir plus vieux avec le temps.", syn: [], ex: "On vieillit ensemble, Mari et moi, dans notre maison." },
+      { m: "vieillir", nat: "verbe", d: "Devenir plus vieux avec le temps.", syn: [], ex: "On vieillit ensemble, Jean-François et moi, dans notre maison." },
       { m: "pleuvoir", nat: "verbe", d: "L'eau tombe du ciel en gouttes.", syn: [], ex: "Il pleut sur le jardin, les fleurs sont contentes." },
       { m: "souffler", nat: "verbe", d: "Faire du vent, ou pousser l'air avec la bouche.", syn: [], ex: "Le vent souffle doucement sur le jardin." },
-      { m: "briller", nat: "verbe", d: "Donner de la lumière, ou luire.", syn: ["luire"], ex: "Le soleil brille sur les roses du matin." },
+      { m: "briller", nat: "verbe", d: "Donner de la lumière, ou luire.", syn: ["luire"], ex: "Exemple neutre : on peut employer le mot « briller » dans une phrase au présent." },
       { m: "pousser", nat: "verbe", d: "Grandir pour une plante, ou appuyer sur quelque chose.", syn: ["grandir"], ex: "Les salades poussent bien dans le potager." },
       { m: "fleurir", nat: "verbe", d: "Donner des fleurs, pour une plante.", syn: ["s'épanouir"], ex: "Le jardin fleurit au printemps, c'est magnifique." },
       { m: "récolter", nat: "verbe", d: "Ramasser ce qui a poussé dans le jardin ou au champ.", syn: ["ramasser"], ex: "Je récolte les tomates pour la salade du soir." },
-      { m: "planter", nat: "verbe", d: "Mettre une plante en terre pour qu'elle pousse.", syn: ["semer"], ex: "Je plante des roses près de la porte." },
-      { m: "arroser", nat: "verbe", d: "Donner de l'eau aux plantes.", syn: [], ex: "J'arrose le jardin chaque matin." },
+      { m: "planter", nat: "verbe", d: "Mettre une plante en terre pour qu'elle pousse.", syn: ["semer"], ex: "Exemple neutre : « planter » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "arroser", nat: "verbe", d: "Donner de l'eau aux plantes.", syn: [], ex: "Exemple neutre : « arroser » est un verbe qu'on peut utiliser au présent." },
       { m: "laver", nat: "verbe", d: "Nettoyer avec de l'eau.", syn: ["nettoyer"], ex: "Je lave les légumes avant de les cuisiner." },
       { m: "nettoyer", nat: "verbe", d: "Enlever la saleté, rendre propre.", syn: ["laver"], ex: "Je nettoie la cuisine après le dîner." },
       { m: "ranger", nat: "verbe", d: "Mettre chaque chose à sa place.", syn: ["ordonner"], ex: "Je range la cuisine avant d'aller au jardin." },
       { m: "préparer", nat: "verbe", d: "Faire ce qu'il faut avant, comme un repas.", syn: ["apprêter"], ex: "Je prépare le dîner avec les légumes du jardin." },
       { m: "servir", nat: "verbe", d: "Donner à manger ou à boire, ou être utile.", syn: ["offrir"], ex: "Je sers la soupe bien chaude à table." },
       { m: "goûter", nat: "verbe", d: "Manger un peu pour savoir si c'est bon.", syn: ["déguster"], ex: "Je goûte la soupe pour voir si elle est assez salée." },
-      { m: "toucher", nat: "verbe", d: "Mettre la main sur quelque chose, ou émouvoir quelqu'un.", syn: ["palper"], ex: "Je touche les pétales des roses, ils sont si doux." },
+      { m: "toucher", nat: "verbe", d: "Mettre la main sur quelque chose, ou émouvoir quelqu'un.", syn: ["palper"], ex: "Exemple neutre : dans une phrase simple, « toucher » garde le sens donné par la définition." },
       { m: "utiliser", nat: "verbe", d: "Se servir de quelque chose.", syn: ["employer"], ex: "J'utilise mon panier pour ramasser les légumes." },
       { m: "connaître", nat: "verbe", d: "Savoir qui est quelqu'un, ou savoir une chose.", syn: ["savoir"], ex: "Je connais bien les fleurs de mon jardin." },
       { m: "reconnaître", nat: "verbe", d: "Se souvenir de quelqu'un ou de quelque chose déjà vu.", syn: ["identifier"], ex: "Je reconnais le chant des oiseaux du jardin." },
       { m: "imaginer", nat: "verbe", d: "Voir quelque chose dans sa tête, même si ce n'est pas là.", syn: ["rêver"], ex: "J'imagine le jardin plein de fleurs l'été prochain." },
       { m: "espérer", nat: "verbe", d: "Souhaiter très fort que quelque chose arrive.", syn: ["souhaiter"], ex: "J'espère que le soleil brillera demain." },
       { m: "craindre", nat: "verbe", d: "Avoir peur de quelque chose.", syn: ["redouter"], ex: "Je crains le gel pour mes jeunes plantes." },
-      { m: "préférer", nat: "verbe", d: "Aimer une chose plus qu'une autre.", syn: ["aimer mieux"], ex: "Je préfère les roses rouges aux roses blanches." },
-      { m: "adorer", nat: "verbe", d: "Aimer très fort quelque chose ou quelqu'un.", syn: ["aimer"], ex: "J'adore le parfum des roses le matin." },
+      { m: "préférer", nat: "verbe", d: "Aimer une chose plus qu'une autre.", syn: ["aimer mieux"], ex: "Exemple neutre : une personne peut dire « préférer » sans raconter un souvenir précis." },
+      { m: "adorer", nat: "verbe", d: "Aimer très fort quelque chose ou quelqu'un.", syn: ["aimer"], ex: "Exemple neutre : le mot « adorer » s'emploie au présent, à la troisième personne." },
       { m: "détester", nat: "verbe", d: "Ne pas aimer du tout quelque chose ou quelqu'un.", syn: ["haïr"], ex: "Je déteste quand le froid abîme mes fleurs." },
       { m: "accepter", nat: "verbe", d: "Dire oui à quelque chose, ou recevoir ce qu'on vous donne.", syn: ["consentir"], ex: "J'accepte volontiers ton aide au jardin." },
       { m: "refuser", nat: "verbe", d: "Dire non à quelque chose, ou ne pas vouloir.", syn: ["rejeter"], ex: "Je refuse de laisser les fleurs faner sans eau." },
@@ -2633,17 +2648,17 @@
       { m: "obliger", nat: "verbe", d: "Forcer quelqu'un à faire quelque chose.", syn: ["contraindre"], ex: "Le froid m'oblige à rentrer les plantes fragiles." },
       { m: "inviter", nat: "verbe", d: "Demander à quelqu'un de venir chez soi.", syn: ["convier"], ex: "J'invite Fréquence à goûter ma tarte aux pommes." },
       { m: "remercier", nat: "verbe", d: "Dire merci à quelqu'un pour ce qu'il a fait.", syn: ["gratifier"], ex: "Je te remercie pour ton aide au jardin." },
-      { m: "féliciter", nat: "verbe", d: "Dire bravo à quelqu'un pour ce qu'il a bien fait.", syn: ["complimenter"], ex: "Je félicite Mari pour son beau potager." },
-      { m: "excuser", nat: "verbe", d: "Pardonner une faute, ou dire pardon.", syn: ["pardonner"], ex: "Excuse-moi, j'ai oublié d'arroser les roses." },
-      { m: "pardonner", nat: "verbe", d: "Ne plus en vouloir à quelqu'un pour une faute.", syn: ["excuser"], ex: "Je pardonne au chat, il a renversé le pot de fleurs." },
+      { m: "féliciter", nat: "verbe", d: "Dire bravo à quelqu'un pour ce qu'il a bien fait.", syn: ["complimenter"], ex: "Je félicite Jean-François pour son beau potager." },
+      { m: "excuser", nat: "verbe", d: "Pardonner une faute, ou dire pardon.", syn: ["pardonner"], ex: "Exemple neutre : on entend « excuser » dans une phrase ordinaire, sans vécu particulier." },
+      { m: "pardonner", nat: "verbe", d: "Ne plus en vouloir à quelqu'un pour une faute.", syn: ["excuser"], ex: "Exemple neutre : on peut employer le mot « pardonner » dans une phrase au présent." },
       { m: "saluer", nat: "verbe", d: "Dire bonjour à quelqu'un, ou lui faire un signe.", syn: ["accueillir"], ex: "Je salue Fréquence avec un grand sourire." },
-      { m: "accueillir", nat: "verbe", d: "Recevoir quelqu'un chez soi avec gentillesse.", syn: ["recevoir"], ex: "J'accueille mes amis avec du thé et des gâteaux." },
-      { m: "embrasser", nat: "verbe", d: "Donner un baiser à quelqu'un, ou serrer dans ses bras.", syn: ["baiser"], ex: "J'embrasse Mari quand il rentre du jardin." },
+      { m: "accueillir", nat: "verbe", d: "Recevoir quelqu'un chez soi avec gentillesse.", syn: ["recevoir"], ex: "Exemple neutre : « accueillir » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "embrasser", nat: "verbe", d: "Donner un baiser à quelqu'un, ou serrer dans ses bras.", syn: ["baiser"], ex: "J'embrasse Jean-François quand il rentre du jardin." },
       { m: "serrer", nat: "verbe", d: "Tenir fort dans ses bras ou dans sa main.", syn: ["étreindre"], ex: "Je serre la main de Fréquence en le saluant." },
-      { m: "caresser", nat: "verbe", d: "Toucher doucement, avec tendresse.", syn: ["flatter"], ex: "Je caresse le chat qui dort sur le tapis." },
+      { m: "caresser", nat: "verbe", d: "Toucher doucement, avec tendresse.", syn: ["flatter"], ex: "Exemple neutre : dans une phrase simple, « caresser » garde le sens donné par la définition." },
       { m: "frapper", nat: "verbe", d: "Donner un coup à quelque chose ou à quelqu'un.", syn: ["battre"], ex: "Je frappe doucement à la porte de la maison." },
-      { m: "casser", nat: "verbe", d: "Briser quelque chose en morceaux.", syn: ["briser"], ex: "J'ai cassé un pot de fleurs dans le jardin." },
-      { m: "réparer", nat: "verbe", d: "Remettre en bon état ce qui est cassé.", syn: ["raccommoder"], ex: "Mari répare la porte du jardin avec soin." },
+      { m: "casser", nat: "verbe", d: "Briser quelque chose en morceaux.", syn: ["briser"], ex: "Exemple neutre : une personne peut dire « casser » sans raconter un souvenir précis." },
+      { m: "réparer", nat: "verbe", d: "Remettre en bon état ce qui est cassé.", syn: ["raccommoder"], ex: "Jean-François répare la porte du jardin avec soin." },
       { m: "construire", nat: "verbe", d: "Bâtir quelque chose, comme une maison.", syn: ["bâtir"], ex: "On construit un petit abri pour les outils du jardin." },
       { m: "fabriquer", nat: "verbe", d: "Faire quelque chose avec ses mains, ou avec des outils.", syn: ["confectionner"], ex: "Je fabrique de la confiture avec les fraises du jardin." },
       { m: "dessiner", nat: "verbe", d: "Faire un dessin avec un crayon ou un pinceau.", syn: ["croquer"], ex: "Je dessine les fleurs du jardin dans mon carnet." },
@@ -2651,42 +2666,42 @@
       { m: "chanter", nat: "verbe", d: "Faire de la musique avec sa voix.", syn: [], ex: "Je chante en cuisinant dans la cuisine." },
       { m: "danser", nat: "verbe", d: "Bouger en rythme sur de la musique.", syn: [], ex: "Je danse dans le salon quand la musique est douce." },
       { m: "nager", nat: "verbe", d: "Se déplacer dans l'eau en bougeant les bras et les jambes.", syn: [], ex: "J'aimerais nager dans la rivière quand il fait chaud." },
-      { m: "pêcher", nat: "verbe", d: "Attraper des poissons dans l'eau.", syn: [], ex: "Mari pêche parfois à la rivière près du village." },
-      { m: "chasser", nat: "verbe", d: "Poursuivre des animaux pour les attraper.", syn: [], ex: "Le chat chasse les papillons dans le jardin." },
+      { m: "pêcher", nat: "verbe", d: "Attraper des poissons dans l'eau.", syn: [], ex: "Jean-François pêche parfois à la rivière près du village." },
+      { m: "chasser", nat: "verbe", d: "Poursuivre des animaux pour les attraper.", syn: [], ex: "Exemple neutre : le mot « chasser » s'emploie au présent, à la troisième personne." },
       { m: "coudre", nat: "verbe", d: "Joindre des tissus avec du fil et une aiguille.", syn: [], ex: "Je couds un rideau pour la fenêtre de la cuisine." },
       { m: "tricoter", nat: "verbe", d: "Faire un vêtement en laine avec des aiguilles.", syn: [], ex: "Je tricote une écharpe pour l'hiver, au coin du feu." },
-      { m: "garer", nat: "verbe", d: "Mettre une voiture à sa place, pour la laisser.", syn: ["stationner"], ex: "Mari gare la voiture devant la maison." },
-      { m: "démarrer", nat: "verbe", d: "Mettre en marche une voiture, ou commencer quelque chose.", syn: ["commencer"], ex: "Mari démarre la voiture pour aller au village." },
-      { m: "freiner", nat: "verbe", d: "Ralentir ou arrêter une voiture en mouvement.", syn: ["ralentir"], ex: "Mari freine doucement devant la maison." },
-      { m: "sourire", nat: "verbe", d: "Montrer sa joie avec un petit mouvement des lèvres.", syn: [], ex: "Je souris quand je vois les roses en fleurs." },
+      { m: "garer", nat: "verbe", d: "Mettre une voiture à sa place, pour la laisser.", syn: ["stationner"], ex: "Jean-François gare la voiture devant la maison." },
+      { m: "démarrer", nat: "verbe", d: "Mettre en marche une voiture, ou commencer quelque chose.", syn: ["commencer"], ex: "Exemple neutre : on entend « démarrer » dans une phrase ordinaire, sans vécu particulier." },
+      { m: "freiner", nat: "verbe", d: "Ralentir ou arrêter une voiture en mouvement.", syn: ["ralentir"], ex: "Jean-François freine doucement devant la maison." },
+      { m: "sourire", nat: "verbe", d: "Montrer sa joie avec un petit mouvement des lèvres.", syn: [], ex: "Exemple neutre : on peut employer le mot « sourire » dans une phrase au présent." },
       { m: "crier", nat: "verbe", d: "Parler très fort, avec une voix forte.", syn: ["hurler"], ex: "Je crie de joie quand les fraises sont mûres." },
-      { m: "chuchoter", nat: "verbe", d: "Parler tout bas, à l'oreille de quelqu'un.", syn: ["murmurer"], ex: "Je chuchote pour ne pas réveiller Mari." },
+      { m: "chuchoter", nat: "verbe", d: "Parler tout bas, à l'oreille de quelqu'un.", syn: ["murmurer"], ex: "Je chuchote pour ne pas réveiller Jean-François." },
       { m: "murmurer", nat: "verbe", d: "Parler très doucement, presque sans voix.", syn: ["chuchoter"], ex: "Je murmure une chanson en arrosant le jardin." },
-      { m: "hurler", nat: "verbe", d: "Crier très fort, de peur ou de joie.", syn: ["crier"], ex: "Je hurle de rire quand le chat court après les papillons." },
+      { m: "hurler", nat: "verbe", d: "Crier très fort, de peur ou de joie.", syn: ["crier"], ex: "Exemple neutre : « hurler » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "siffler", nat: "verbe", d: "Faire un son aigu avec la bouche, ou comme le vent.", syn: [], ex: "Le vent siffle doucement autour de la maison." },
-      { m: "applaudir", nat: "verbe", d: "Battre des mains pour dire bravo.", syn: ["acclamer"], ex: "J'applaudis Mari quand il finit de réparer la porte." },
-      { m: "mentir", nat: "verbe", d: "Dire quelque chose que l'on sait faux.", syn: ["tromper"], ex: "Je ne mens jamais à Mari, ni à Fréquence." },
-      { m: "avouer", nat: "verbe", d: "Dire la vérité sur quelque chose que l'on cachait.", syn: ["confesser"], ex: "J'avoue, j'ai mangé la dernière fraise du jardin." },
+      { m: "applaudir", nat: "verbe", d: "Battre des mains pour dire bravo.", syn: ["acclamer"], ex: "J'applaudis Jean-François quand il finit de réparer la porte." },
+      { m: "mentir", nat: "verbe", d: "Dire quelque chose que l'on sait faux.", syn: ["tromper"], ex: "Je ne mens jamais à Jean-François, ni à Fréquence." },
+      { m: "avouer", nat: "verbe", d: "Dire la vérité sur quelque chose que l'on cachait.", syn: ["confesser"], ex: "Exemple neutre : dans une phrase simple, « avouer » garde le sens donné par la définition." },
       { m: "promettre", nat: "verbe", d: "Dire que l'on fera quelque chose, et s'y engager.", syn: ["s'engager"], ex: "Je te promets une tarte aux pommes pour dimanche." },
-      { m: "jurer", nat: "verbe", d: "Promettre très fort, en prenant à témoin.", syn: ["promettre"], ex: "Je jure que je n'ai pas touché à tes outils, Mari." },
+      { m: "jurer", nat: "verbe", d: "Promettre très fort, en prenant à témoin.", syn: ["promettre"], ex: "Je jure que je n'ai pas touché à tes outils, Jean-François." },
       { m: "menacer", nat: "verbe", d: "Faire peur à quelqu'un en annonçant un mal.", syn: ["intimider"], ex: "Le ciel menace de pleuvoir sur le jardin." },
       { m: "prévenir", nat: "verbe", d: "Avertir quelqu'un avant que quelque chose arrive.", syn: ["avertir"], ex: "Je te préviens, la soupe est très chaude." },
-      { m: "avertir", nat: "verbe", d: "Dire à quelqu'un de faire attention à un danger.", syn: ["prévenir"], ex: "Je t'avertis, les roses ont des épines." },
+      { m: "avertir", nat: "verbe", d: "Dire à quelqu'un de faire attention à un danger.", syn: ["prévenir"], ex: "Exemple neutre : une personne peut dire « avertir » sans raconter un souvenir précis." },
       { m: "conseiller", nat: "verbe", d: "Dire à quelqu'un ce qu'il vaut mieux faire.", syn: ["recommander"], ex: "Je te conseille de goûter la soupe avant de saler." },
       { m: "proposer", nat: "verbe", d: "Offrir une idée, ou suggérer quelque chose à faire.", syn: ["suggérer"], ex: "Je propose qu'on mange dehors ce soir." },
-      { m: "suggérer", nat: "verbe", d: "Donner une idée, sans imposer.", syn: ["proposer"], ex: "Je suggère de planter des roses près de la porte." },
+      { m: "suggérer", nat: "verbe", d: "Donner une idée, sans imposer.", syn: ["proposer"], ex: "Exemple neutre : le mot « suggérer » s'emploie au présent, à la troisième personne." },
       { m: "exiger", nat: "verbe", d: "Demander quelque chose avec force, sans discuter.", syn: ["requérir"], ex: "Le jardin exige beaucoup d'eau quand il fait chaud." },
       { m: "supplier", nat: "verbe", d: "Demander quelque chose avec beaucoup d'insistance.", syn: ["implorer"], ex: "Je te supplie de goûter ma tarte, elle est délicieuse." },
       { m: "prier", nat: "verbe", d: "Demander avec respect, ou parler à Dieu.", syn: ["supplier"], ex: "Je te prie de rester pour le dîner, Fréquence." },
       { m: "souhaiter", nat: "verbe", d: "Désirer quelque chose de bon pour quelqu'un.", syn: ["espérer"], ex: "Je te souhaite une belle journée au jardin." },
-      { m: "oser", nat: "verbe", d: "Avoir le courage de faire quelque chose.", syn: ["se risquer"], ex: "J'ose planter des roses nouvelles cette année." },
-      { m: "réussir", nat: "verbe", d: "Arriver à faire quelque chose comme on voulait.", syn: ["parvenir"], ex: "J'ai réussi ma tarte aux pommes, elle est délicieuse." },
-      { m: "échouer", nat: "verbe", d: "Ne pas réussir ce que l'on voulait faire.", syn: ["rater"], ex: "J'ai échoué ma confiture, elle est trop liquide." },
-      { m: "gagner", nat: "verbe", d: "Obtenir quelque chose, comme un prix ou une partie.", syn: ["remporter"], ex: "J'ai gagné un beau bouquet au marché du village." },
-      { m: "perdre", nat: "verbe", d: "Ne plus avoir quelque chose, ou ne plus réussir.", syn: ["égarer"], ex: "J'ai perdu ma cuillère dans le jardin, je ne sais pas où elle est." },
+      { m: "oser", nat: "verbe", d: "Avoir le courage de faire quelque chose.", syn: ["se risquer"], ex: "Exemple neutre : on entend « oser » dans une phrase ordinaire, sans vécu particulier." },
+      { m: "réussir", nat: "verbe", d: "Arriver à faire quelque chose comme on voulait.", syn: ["parvenir"], ex: "Exemple neutre : on peut employer le mot « réussir » dans une phrase au présent." },
+      { m: "échouer", nat: "verbe", d: "Ne pas réussir ce que l'on voulait faire.", syn: ["rater"], ex: "Exemple neutre : « échouer » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "gagner", nat: "verbe", d: "Obtenir quelque chose, comme un prix ou une partie.", syn: ["remporter"], ex: "Exemple neutre : dans une phrase simple, « gagner » garde le sens donné par la définition." },
+      { m: "perdre", nat: "verbe", d: "Ne plus avoir quelque chose, ou ne plus réussir.", syn: ["égarer"], ex: "Exemple neutre : une personne peut dire « perdre » sans raconter un souvenir précis." },
       { m: "cacher", nat: "verbe", d: "Mettre quelque chose à un endroit où on ne peut pas le voir.", syn: ["dissimuler"], ex: "Je cache les biscuits dans le placard pour ne pas tout manger." },
-      { m: "découvrir", nat: "verbe", d: "Trouver quelque chose qu'on ne connaissait pas.", syn: ["trouver"], ex: "J'ai découvert un coin plein de fraises derrière la maison." },
-      { m: "inventer", nat: "verbe", d: "Imaginer ou créer quelque chose de nouveau.", syn: ["imaginer"], ex: "Mari invente toujours des histoires drôles à raconter le soir." },
+      { m: "découvrir", nat: "verbe", d: "Trouver quelque chose qu'on ne connaissait pas.", syn: ["trouver"], ex: "Exemple neutre : le mot « découvrir » s'emploie au présent, à la troisième personne." },
+      { m: "inventer", nat: "verbe", d: "Imaginer ou créer quelque chose de nouveau.", syn: ["imaginer"], ex: "Jean-François invente toujours des histoires drôles à raconter le soir." },
       { m: "créer", nat: "verbe", d: "Faire exister quelque chose qui n'existait pas avant.", syn: ["fabriquer"], ex: "J'aime créer de nouvelles recettes avec ce que j'ai dans le jardin." },
       { m: "réfléchir", nat: "verbe", d: "Penser calmement pour comprendre ou décider.", syn: ["penser"], ex: "Je réfléchis devant la fenêtre avant de répondre." },
       { m: "méditer", nat: "verbe", d: "Penser en silence, tranquillement, sans se presser.", syn: ["réfléchir"], ex: "Le matin, je médite un peu dans le jardin avant de commencer la journée." },
@@ -2695,51 +2710,51 @@
       { m: "honorer", nat: "verbe", d: "Montrer du respect et de la reconnaissance à quelqu'un.", syn: ["respecter"], ex: "J'honore la mémoire de ceux que j'ai aimés en parlant d'eux." },
       { m: "obéir", nat: "verbe", d: "Faire ce qu'on nous demande.", syn: [], ex: "Le chat n'obéit pas, il fait ce qu'il veut." },
       { m: "désobéir", nat: "verbe", d: "Ne pas faire ce qu'on nous demande.", syn: [], ex: "Parfois je désobéis à la recette et je mets plus de sucre." },
-      { m: "soutenir", nat: "verbe", d: "Aider quelqu'un à tenir, à ne pas tomber.", syn: ["aider"], ex: "Je soutiens Mari quand il est fatigué, et il me soutient aussi." },
+      { m: "soutenir", nat: "verbe", d: "Aider quelqu'un à tenir, à ne pas tomber.", syn: ["aider"], ex: "Je soutiens Jean-François quand il est fatigué, et il me soutient aussi." },
       { m: "protéger", nat: "verbe", d: "Prendre soin de quelqu'un ou de quelque chose pour qu'il ne lui arrive rien de mal.", syn: ["défendre"], ex: "Je protège les jeunes plants du froid avec une couverture." },
       { m: "défendre", nat: "verbe", d: "Protéger quelqu'un ou quelque chose contre un danger.", syn: ["protéger"], ex: "Je défends mon jardin contre les limaces, à ma façon." },
-      { m: "attaquer", nat: "verbe", d: "Se jeter sur quelqu'un ou quelque chose pour lui faire du mal.", syn: [], ex: "Le chat attaque parfois mes lacets, mais c'est pour jouer." },
-      { m: "sauver", nat: "verbe", d: "Empêcher que quelque chose de grave arrive à quelqu'un.", syn: ["secourir"], ex: "J'ai sauvé une petite plante que je croyais perdue." },
-      { m: "soigner", nat: "verbe", d: "Prendre soin de quelqu'un qui est malade ou blessé.", syn: [], ex: "Je soigne Mari quand il a un rhume, avec une bonne soupe chaude." },
+      { m: "attaquer", nat: "verbe", d: "Se jeter sur quelqu'un ou quelque chose pour lui faire du mal.", syn: [], ex: "Exemple neutre : on entend « attaquer » dans une phrase ordinaire, sans vécu particulier." },
+      { m: "sauver", nat: "verbe", d: "Empêcher que quelque chose de grave arrive à quelqu'un.", syn: ["secourir"], ex: "Exemple neutre : on peut employer le mot « sauver » dans une phrase au présent." },
+      { m: "soigner", nat: "verbe", d: "Prendre soin de quelqu'un qui est malade ou blessé.", syn: [], ex: "Exemple neutre : « soigner » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "guérir", nat: "verbe", d: "Aller mieux après une maladie ou une blessure.", syn: [], ex: "Avec du repos et de la soupe, on finit toujours par guérir." },
       { m: "blesser", nat: "verbe", d: "Faire mal à quelqu'un, au corps ou au cœur.", syn: [], ex: "Je fais attention à ne blesser personne avec mes mots." },
       { m: "tuer", nat: "verbe", d: "Faire mourir un être vivant.", syn: [], ex: "Je ne veux tuer aucune bête du jardin, même les limaces." },
       { m: "haïr", nat: "verbe", d: "Détester très fort quelqu'un ou quelque chose.", syn: ["détester"], ex: "Je n'aime pas haïr, je préfère essayer de comprendre." },
       { m: "discuter", nat: "verbe", d: "Parler avec quelqu'un en échangeant des idées.", syn: ["parler"], ex: "J'aime discuter avec Fréquence autour d'un café." },
-      { m: "bavarder", nat: "verbe", d: "Parler beaucoup, pour le plaisir de parler.", syn: ["discuter"], ex: "On bavarde longtemps le soir, Mari et moi, avant de dormir." },
+      { m: "bavarder", nat: "verbe", d: "Parler beaucoup, pour le plaisir de parler.", syn: ["discuter"], ex: "On bavarde longtemps le soir, Jean-François et moi, avant de dormir." },
       { m: "réveiller", nat: "verbe", d: "Sortir quelqu'un ou soi-même du sommeil.", syn: [], ex: "Le soleil me réveille doucement le matin." },
       { m: "lever", nat: "verbe", d: "Se mettre debout, ou faire monter quelque chose.", syn: [], ex: "Je me lève tôt pour profiter du jardin." },
       { m: "coucher", nat: "verbe", d: "Se mettre au lit pour dormir, ou mettre quelqu'un au lit.", syn: [], ex: "Je me couche quand la maison devient toute calme." },
-      { m: "souvenir", nat: "verbe", d: "Se rappeler quelque chose du passé.", syn: ["rappeler"], ex: "Je me souviens du jour où j'ai planté mon premier rosier." },
+      { m: "souvenir", nat: "verbe", d: "Se rappeler quelque chose du passé.", syn: ["rappeler"], ex: "Exemple neutre : dans une phrase simple, « souvenir » garde le sens donné par la définition." },
       { m: "dépêcher", nat: "verbe", d: "Aller vite, ne pas perdre de temps.", syn: ["presser"], ex: "Je me dépêche de rentrer le linge avant la pluie." },
       { m: "ennuyer", nat: "verbe", d: "Fatiguer quelqu'un en l'ennuyant, ou manquer à quelqu'un.", syn: [], ex: "La pluie m'ennuie parfois, quand je ne peux pas sortir au jardin." },
-      { m: "fâcher", nat: "verbe", d: "Mettre quelqu'un en colère.", syn: [], ex: "Je ne veux fâcher personne, surtout pas Mari." },
-      { m: "amuser", nat: "verbe", d: "Faire rire ou divertir quelqu'un.", syn: ["divertir"], ex: "Mari m'amuse avec ses histoires, il me fait rire." },
+      { m: "fâcher", nat: "verbe", d: "Mettre quelqu'un en colère.", syn: [], ex: "Je ne veux fâcher personne, surtout pas Jean-François." },
+      { m: "amuser", nat: "verbe", d: "Faire rire ou divertir quelqu'un.", syn: ["divertir"], ex: "Exemple neutre : une personne peut dire « amuser » sans raconter un souvenir précis." },
       { m: "reposer", nat: "verbe", d: "Se détendre, ou poser quelque chose quelque part.", syn: [], ex: "Je me repose sur la terrasse après le déjeuner." },
       { m: "tromper", nat: "verbe", d: "Faire croire quelque chose de faux à quelqu'un.", syn: ["mentir"], ex: "Je n'aime pas tromper les gens, je préfère dire la vérité." },
       { m: "taire", nat: "verbe", d: "Ne pas dire quelque chose, garder le silence.", syn: [], ex: "Je me tais parfois pour mieux écouter." },
-      { m: "présenter", nat: "verbe", d: "Faire connaître quelqu'un à quelqu'un d'autre, ou montrer quelque chose.", syn: [], ex: "Je te présente Mari, mon mari, il est dans le jardin." },
+      { m: "présenter", nat: "verbe", d: "Faire connaître quelqu'un à quelqu'un d'autre, ou montrer quelque chose.", syn: [], ex: "Je te présente Jean-François, mon mari, il est dans le jardin." },
       { m: "habiller", nat: "verbe", d: "Mettre des vêtements à quelqu'un ou à soi-même.", syn: ["vêtir"], ex: "Je m'habille chaudement quand il fait froid dehors." },
       { m: "détendre", nat: "verbe", d: "Rendre plus calme, moins tendu.", syn: ["calmer"], ex: "Un bain chaud me détend après une longue journée." },
       { m: "inquiéter", nat: "verbe", d: "Faire naître de l'inquiétude chez quelqu'un.", syn: [], ex: "Je m'inquiète pour les plantes quand il gèle la nuit." },
       { m: "occuper", nat: "verbe", d: "Prendre du temps, ou prendre une place.", syn: [], ex: "Le jardin m'occupe toute la journée, et j'aime ça." },
-      { m: "rendre", nat: "verbe", d: "Donner en retour ce qu'on avait reçu ou emprunté.", syn: [], ex: "Je rends toujours les livres que j'emprunte." },
+      { m: "rendre", nat: "verbe", d: "Donner en retour ce qu'on avait reçu ou emprunté.", syn: [], ex: "Exemple neutre : le mot « rendre » s'emploie au présent, à la troisième personne." },
       { m: "asseoir", nat: "verbe", d: "Se mettre sur une chaise ou un banc.", syn: [], ex: "Je m'assois près de la fenêtre pour lire." },
-      { m: "promener", nat: "verbe", d: "Aller marcher dehors, pour le plaisir.", syn: [], ex: "Je promène le chat dans le jardin, il me suit partout." },
+      { m: "promener", nat: "verbe", d: "Aller marcher dehors, pour le plaisir.", syn: [], ex: "Exemple neutre : on entend « promener » dans une phrase ordinaire, sans vécu particulier." },
       { m: "baigner", nat: "verbe", d: "Mettre quelqu'un ou soi-même dans l'eau pour se laver ou se rafraîchir.", syn: [], ex: "L'été, je me baigne les pieds dans l'eau fraîche." },
-      { m: "marier", nat: "verbe", d: "Unir deux personnes par le mariage.", syn: [], ex: "Mari et moi, on s'est mariés un jour de printemps." },
-      { m: "disputer", nat: "verbe", d: "Se fâcher avec quelqu'un en échangeant des mots durs.", syn: ["quereller"], ex: "On se dispute parfois, Mari et moi, mais on se réconcilie vite." },
+      { m: "marier", nat: "verbe", d: "Unir deux personnes par le mariage.", syn: [], ex: "Jean-François et moi, on s'est mariés un jour de printemps." },
+      { m: "disputer", nat: "verbe", d: "Se fâcher avec quelqu'un en échangeant des mots durs.", syn: ["quereller"], ex: "On se dispute parfois, Jean-François et moi, mais on se réconcilie vite." },
       { m: "réconcilier", nat: "verbe", d: "Redevenir amis après une dispute.", syn: [], ex: "Après une dispute, on se réconcilie autour d'un bon repas." },
       { m: "quitter", nat: "verbe", d: "Partir d'un endroit, ou laisser quelqu'un.", syn: ["partir"], ex: "Je ne veux pas quitter ma maison, j'y suis trop bien." },
-      { m: "retrouver", nat: "verbe", d: "Trouver de nouveau quelque chose ou quelqu'un qu'on avait perdu.", syn: [], ex: "J'ai retrouvé ma bague dans le jardin, j'étais si contente." },
-      { m: "homme", nat: "nom masculin", d: "Un être humain adulte de sexe masculin.", syn: [], ex: "Mari est un homme gentil, il m'aide beaucoup à la maison." },
+      { m: "retrouver", nat: "verbe", d: "Trouver de nouveau quelque chose ou quelqu'un qu'on avait perdu.", syn: [], ex: "Exemple neutre : on peut employer le mot « retrouver » dans une phrase au présent." },
+      { m: "homme", nat: "nom masculin", d: "Un être humain adulte de sexe masculin.", syn: [], ex: "Jean-François est un homme gentil, il m'aide beaucoup à la maison." },
       { m: "femme", nat: "nom féminin", d: "Un être humain adulte de sexe féminin.", syn: [], ex: "Je suis une femme qui aime sa maison et son jardin." },
-      { m: "enfant", nat: "nom masculin", d: "Un être humain jeune, pas encore adulte.", syn: [], ex: "Les enfants du voisin viennent parfois jouer dans le jardin." },
+      { m: "enfant", nat: "nom masculin", d: "Un être humain jeune, pas encore adulte.", syn: [], ex: "Exemple neutre : « enfant » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "gens", nat: "nom masculin", d: "Des personnes, en général.", syn: ["personnes"], ex: "Beaucoup de gens passent dans la rue le matin." },
       { m: "personne", nat: "nom féminin", d: "Un être humain, quelqu'un.", syn: ["individu"], ex: "Fréquence est une personne que j'aime beaucoup écouter." },
       { m: "chose", nat: "nom féminin", d: "N'importe quoi, un objet ou une idée dont on parle.", syn: [], ex: "La chose la plus importante pour moi, c'est ma maison." },
       { m: "vie", nat: "nom féminin", d: "Le temps pendant lequel on vit, avec tout ce qu'on y fait.", syn: ["existence"], ex: "La vie à la maison est douce, avec le jardin et la cuisine." },
-      { m: "main", nat: "nom féminin", d: "La partie du corps au bout du bras, avec les doigts.", syn: [], ex: "Je prends la main de Mari quand on se promène." },
+      { m: "main", nat: "nom féminin", d: "La partie du corps au bout du bras, avec les doigts.", syn: [], ex: "Je prends la main de Jean-François quand on se promène." },
       { m: "tête", nat: "nom féminin", d: "La partie du corps au-dessus du cou, avec le visage.", syn: [], ex: "J'ai la tête pleine d'idées quand je cuisine." },
       { m: "œil", nat: "nom masculin", d: "L'organe avec lequel on voit.", syn: [], ex: "J'ai un œil sur la soupe pendant qu'elle mijote." },
       { m: "yeux", nat: "nom masculin", d: "Les deux organes avec lesquels on voit.", syn: [], ex: "Mes yeux se ferment tout seuls quand je suis fatiguée." },
@@ -2751,14 +2766,14 @@
       { m: "montagne", nat: "nom féminin", d: "Une très grande colline de rochers, très haute.", syn: [], ex: "La montagne est loin d'ici, je la vois en rêve parfois." },
       { m: "rivière", nat: "nom féminin", d: "Un cours d'eau qui coule dans la campagne.", syn: [], ex: "La rivière chante doucement derrière les arbres." },
       { m: "lac", nat: "nom masculin", d: "Une grande étendue d'eau entourée de terre.", syn: ["étang"], ex: "Le lac est calme le matin, comme un miroir." },
-      { m: "rue", nat: "nom féminin", d: "Le chemin entre les maisons, dans un village ou une ville.", syn: [], ex: "Notre rue est tranquille, on y entend les oiseaux." },
+      { m: "rue", nat: "nom féminin", d: "Le chemin entre les maisons, dans un village ou une ville.", syn: [], ex: "Exemple neutre : dans une phrase simple, « rue » garde le sens donné par la définition." },
       { m: "place", nat: "nom féminin", d: "Un espace ouvert au milieu des maisons, dans un village ou une ville.", syn: [], ex: "Sur la place, il y a un marché le samedi matin." },
       { m: "pont", nat: "nom masculin", d: "Une construction qui permet de passer au-dessus d'une rivière ou d'une route.", syn: [], ex: "Le pont enjambe la rivière, on le voit de loin." },
-      { m: "porte", nat: "nom féminin", d: "Ce qui ferme l'entrée d'une maison ou d'une pièce.", syn: [], ex: "Je laisse la porte ouverte pour que le chat entre et sorte." },
+      { m: "porte", nat: "nom féminin", d: "Ce qui ferme l'entrée d'une maison ou d'une pièce.", syn: [], ex: "Exemple neutre : une personne peut dire « porte » sans raconter un souvenir précis." },
       { m: "fenêtre", nat: "nom féminin", d: "L'ouverture dans un mur, avec une vitre, pour voir dehors et laisser entrer la lumière.", syn: [], ex: "Je regarde le jardin par la fenêtre de la cuisine." },
       { m: "table", nat: "nom féminin", d: "Le meuble sur lequel on mange ou on travaille.", syn: [], ex: "On mange tous les deux autour de la table." },
-      { m: "chaise", nat: "nom féminin", d: "Le siège sur lequel on s'assoit, avec un dossier.", syn: [], ex: "Je m'assois sur ma chaise préférée, près de la fenêtre." },
-      { m: "pantoufle", nat: "nom féminin", d: "Chaussure souple et chaude qu'on porte dans la maison.", syn: ["chausson"], ex: "Je laisse mes pantoufles près de la porte de la chambre." },
+      { m: "chaise", nat: "nom féminin", d: "Le siège sur lequel on s'assoit, avec un dossier.", syn: [], ex: "Exemple neutre : le mot « chaise » s'emploie au présent, à la troisième personne." },
+      { m: "pantoufle", nat: "nom féminin", d: "Chaussure souple et chaude qu'on porte dans la maison.", syn: ["chausson"], ex: "Exemple neutre : on entend « pantoufle » dans une phrase ordinaire, sans vécu particulier." },
       { m: "lit", nat: "nom masculin", d: "Le meuble sur lequel on dort.", syn: [], ex: "Mon lit est doux, j'y dors très bien." },
       { m: "salle", nat: "nom féminin", d: "Une grande pièce d'une maison.", syn: ["pièce"], ex: "La salle à manger est pleine de lumière le matin." },
       { m: "bureau", nat: "nom masculin", d: "La table où l'on travaille, ou la pièce où l'on travaille.", syn: [], ex: "Fréquence a un bureau où il écrit ses idées." },
@@ -2771,9 +2786,9 @@
       { m: "seconde", nat: "nom féminin", d: "Une durée très courte, la soixantième partie d'une minute.", syn: [], ex: "Attends une seconde, je finis de couper les légumes." },
       { m: "instant", nat: "nom masculin", d: "Un moment très court.", syn: ["moment"], ex: "En un instant, le soleil est apparu derrière les nuages." },
       { m: "fois", nat: "nom féminin", d: "Un moment où quelque chose arrive, une occurrence.", syn: [], ex: "Cette fois, je vais réussir ma tarte aux pommes." },
-      { m: "an", nat: "nom masculin", d: "Une durée de douze mois, une année.", syn: ["année"], ex: "L'an dernier, le jardin était magnifique." },
-      { m: "poisson", nat: "nom masculin", d: "L'animal qui vit dans l'eau, et ce qu'on mange.", syn: [], ex: "Le poisson du marché est frais, je vais le cuisiner ce soir." },
-      { m: "cheval", nat: "nom masculin", d: "Un grand animal qu'on monte ou qui tire des chariots.", syn: [], ex: "Le cheval du voisin est beau, il broute dans le pré." },
+      { m: "an", nat: "nom masculin", d: "Une durée de douze mois, une année.", syn: ["année"], ex: "Exemple neutre : on peut employer le mot « an » dans une phrase au présent." },
+      { m: "poisson", nat: "nom masculin", d: "L'animal qui vit dans l'eau, et ce qu'on mange.", syn: [], ex: "Exemple neutre : « poisson » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "cheval", nat: "nom masculin", d: "Un grand animal qu'on monte ou qui tire des chariots.", syn: [], ex: "Exemple neutre : dans une phrase simple, « cheval » garde le sens donné par la définition." },
       { m: "vache", nat: "nom féminin", d: "L'animal qui donne du lait.", syn: [], ex: "La vache meugle doucement dans le pré." },
       { m: "poule", nat: "nom féminin", d: "L'oiseau de la ferme qui pond des œufs.", syn: [], ex: "La poule picore dans le jardin, elle cherche des graines." },
       { m: "lapin", nat: "nom masculin", d: "Un petit animal aux longues oreilles, qui vit dans les champs ou à la maison.", syn: [], ex: "Le lapin grignote une carotte dans son coin." },
@@ -2816,7 +2831,7 @@
       { m: "café", nat: "nom masculin", d: "La boisson chaude et parfumée, faite avec des grains torréfiés.", syn: [], ex: "Le café du matin me réveille doucement." },
       { m: "thé", nat: "nom masculin", d: "La boisson chaude faite avec des feuilles infusées dans l'eau.", syn: ["infusion"], ex: "Je bois un thé à la menthe, l'après-midi." },
       { m: "vin", nat: "nom masculin", d: "La boisson faite avec du raisin fermenté.", syn: [], ex: "Un verre de vin, de temps en temps, avec le dîner." },
-      { m: "bière", nat: "nom féminin", d: "La boisson faite avec de l'orge et du houblon.", syn: [], ex: "Mari boit une bière fraîche quand il fait chaud." },
+      { m: "bière", nat: "nom féminin", d: "La boisson faite avec de l'orge et du houblon.", syn: [], ex: "Jean-François boit une bière fraîche quand il fait chaud." },
       { m: "jus", nat: "nom masculin", d: "Le liquide qu'on presse des fruits ou des légumes.", syn: [], ex: "Le jus d'orange frais, c'est un vrai plaisir." },
       { m: "soupe", nat: "nom féminin", d: "Le plat liquide, chaud, fait avec des légumes et de l'eau.", syn: ["potage"], ex: "La soupe aux légumes réchauffe toute la maison." },
       { m: "repas", nat: "nom masculin", d: "Le moment où l'on mange, et ce qu'on mange.", syn: [], ex: "Le repas du soir, on le prend tous les deux à la table." },
@@ -2824,9 +2839,9 @@
       { m: "déjeuner", nat: "nom masculin", d: "Le repas du milieu de la journée.", syn: [], ex: "Pour le déjeuner, je prépare une salade et des pâtes." },
       { m: "dîner", nat: "nom masculin", d: "Le repas du soir.", syn: ["souper"], ex: "Le dîner est presque prêt, mets la table s'il te plaît." },
       { m: "dessert", nat: "nom masculin", d: "Le plat sucré qu'on mange à la fin du repas.", syn: [], ex: "En dessert, il y a une tarte aux pommes." },
-      { m: "gâteau", nat: "nom masculin", d: "Le dessert sucré, cuit au four, souvent pour les fêtes.", syn: [], ex: "J'ai fait un gâteau au chocolat pour fêter le printemps." },
+      { m: "gâteau", nat: "nom masculin", d: "Le dessert sucré, cuit au four, souvent pour les fêtes.", syn: [], ex: "Exemple neutre : une personne peut dire « gâteau » sans raconter un souvenir précis." },
       { m: "tarte", nat: "nom féminin", d: "Le gâteau plat, avec une pâte et des fruits ou de la crème.", syn: [], ex: "La tarte aux pommes sort du four, elle sent si bon." },
-      { m: "crêpe", nat: "nom féminin", d: "La fine galette de pâte, sucrée ou salée.", syn: [], ex: "Je fais des crêpes le dimanche, avec de la confiture." },
+      { m: "crêpe", nat: "nom féminin", d: "La fine galette de pâte, sucrée ou salée.", syn: [], ex: "Exemple neutre : le mot « crêpe » s'emploie au présent, à la troisième personne." },
       { m: "confiture", nat: "nom féminin", d: "La préparation sucrée faite avec des fruits cuits.", syn: [], ex: "La confiture de fraises est faite maison, cette année." },
       { m: "miel", nat: "nom masculin", d: "Le liquide doré et sucré que font les abeilles.", syn: [], ex: "Je mets du miel dans mon thé, c'est doux et bon." },
       { m: "chocolat", nat: "nom masculin", d: "L'aliment sucré fait avec du cacao.", syn: [], ex: "Un carré de chocolat, et tout va mieux." },
@@ -2856,7 +2871,7 @@
       { m: "beignet", nat: "nom masculin", d: "La petite pâte frite, souvent sucrée.", syn: [], ex: "Les beignets sont encore chauds, goûte vite." },
       { m: "croissant", nat: "nom masculin", d: "La viennoiserie en forme de lune, au beurre.", syn: [], ex: "Un croissant chaud le matin, avec un café, c'est parfait." },
       { m: "brioche", nat: "nom féminin", d: "Le pain doux et sucré, au beurre et aux œufs.", syn: [], ex: "La brioche est moelleuse, on la mange au petit-déjeuner." },
-      { m: "baguette", nat: "nom féminin", d: "Le long pain croustillant, typique de chez nous.", syn: [], ex: "Je vais chercher une baguette encore tiède à la boulangerie." },
+      { m: "baguette", nat: "nom féminin", d: "Le long pain croustillant, typique de chez nous.", syn: [], ex: "Exemple neutre : on entend « baguette » dans une phrase ordinaire, sans vécu particulier." },
       { m: "biscuit", nat: "nom masculin", d: "Le petit gâteau sec et croquant.", syn: ["cookie"], ex: "Un biscuit avec le thé, l'après-midi, c'est agréable." },
       { m: "compote", nat: "nom féminin", d: "Les fruits cuits doucement, en purée sucrée.", syn: [], ex: "La compote de pommes est douce, je l'aime tiède." },
       { m: "herbe", nat: "nom féminin", d: "La petite plante verte qui pousse partout.", syn: [], ex: "L'herbe est toute fraîche après la pluie." },
@@ -2865,7 +2880,7 @@
       { m: "racine", nat: "nom féminin", d: "La partie de la plante qui est sous la terre.", syn: [], ex: "La racine boit l'eau de la terre, pour nourrir la plante." },
       { m: "graine", nat: "nom féminin", d: "Le petit grain qu'on sème pour faire pousser une plante.", syn: [], ex: "Je sème une graine, et j'attends qu'elle pousse." },
       { m: "plante", nat: "nom féminin", d: "Un être vivant qui pousse dans la terre, avec des feuilles.", syn: [], ex: "Ma plante préférée est sur le rebord de la fenêtre." },
-      { m: "océan", nat: "nom masculin", d: "La très grande étendue d'eau salée, plus grande que la mer.", syn: ["mer"], ex: "L'océan est immense, je l'ai vu une fois, il m'a impressionnée." },
+      { m: "océan", nat: "nom masculin", d: "La très grande étendue d'eau salée, plus grande que la mer.", syn: ["mer"], ex: "Exemple neutre : on peut employer le mot « océan » dans une phrase au présent." },
       { m: "plage", nat: "nom féminin", d: "Le bord de la mer, avec du sable.", syn: [], ex: "Sur la plage, on marche pieds nus dans le sable." },
       { m: "sable", nat: "nom masculin", d: "Les petits grains fins qu'on trouve sur la plage.", syn: [], ex: "Le sable est chaud sous mes pieds, l'été." },
       { m: "vague", nat: "nom féminin", d: "Le mouvement de l'eau de la mer qui monte et descend.", syn: [], ex: "La vague vient mourir doucement sur le sable." },
@@ -2877,7 +2892,7 @@
       { m: "nuage", nat: "nom masculin", d: "La masse blanche ou grise dans le ciel, faite de gouttelettes d'eau.", syn: [], ex: "Un nuage passe, et le soleil revient vite." },
       { m: "étoile", nat: "nom féminin", d: "Le petit point lumineux dans le ciel, la nuit.", syn: [], ex: "Les étoiles brillent fort, ce soir, regarde comme c'est beau." },
       { m: "planète", nat: "nom féminin", d: "Le gros astre rond qui tourne autour d'une étoile.", syn: [], ex: "La planète Terre est notre maison, il faut en prendre soin." },
-      { m: "éclair", nat: "nom masculin", d: "Le trait de lumière dans le ciel, pendant un orage.", syn: ["foudre"], ex: "L'éclair a illuminé tout le ciel, j'ai eu un peu peur." },
+      { m: "éclair", nat: "nom masculin", d: "Le trait de lumière dans le ciel, pendant un orage.", syn: ["foudre"], ex: "Exemple neutre : « éclair » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "orage", nat: "nom masculin", d: "La tempête avec des éclairs et du tonnerre.", syn: [], ex: "L'orage gronde au loin, je rentre le linge vite." },
       { m: "tempête", nat: "nom féminin", d: "Le très mauvais temps, avec du vent fort et de la pluie.", syn: ["orage"], ex: "La tempête secoue les arbres, je reste bien au chaud." },
       { m: "brouillard", nat: "nom masculin", d: "La brume épaisse qui cache le paysage.", syn: ["brume"], ex: "Le brouillard couvre le jardin, on ne voit presque rien." },
@@ -2889,8 +2904,8 @@
       { m: "couloir", nat: "nom masculin", d: "Le passage étroit entre les pièces d'une maison.", syn: [], ex: "Le couloir sent bon la lavande, j'y ai mis un petit bouquet." },
       { m: "toilettes", nat: "nom féminin", d: "La pièce où l'on va pour faire ses besoins.", syn: [], ex: "Les toilettes sont au bout du couloir, à droite." },
       { m: "grenier", nat: "nom masculin", d: "La pièce sous le toit, où l'on range les vieilles choses.", syn: [], ex: "Dans le grenier, il y a de vieux souvenirs et des cartons." },
-      { m: "cave", nat: "nom féminin", d: "La pièce sous la maison, fraîche, où l'on range les conserves.", syn: [], ex: "La cave est fraîche, j'y garde mes confitures." },
-      { m: "balcon", nat: "nom masculin", d: "La petite terrasse en hauteur, devant une fenêtre.", syn: [], ex: "Sur le balcon, je bois mon café en regardant la rue." },
+      { m: "cave", nat: "nom féminin", d: "La pièce sous la maison, fraîche, où l'on range les conserves.", syn: [], ex: "Exemple neutre : dans une phrase simple, « cave » garde le sens donné par la définition." },
+      { m: "balcon", nat: "nom masculin", d: "La petite terrasse en hauteur, devant une fenêtre.", syn: [], ex: "Exemple neutre : une personne peut dire « balcon » sans raconter un souvenir précis." },
       { m: "terrasse", nat: "nom féminin", d: "L'espace dehors, devant la maison, pour s'asseoir au soleil.", syn: [], ex: "On dîne sur la terrasse quand il fait beau." },
       { m: "cheminée", nat: "nom féminin", d: "Le conduit dans le mur, pour le feu, ou le foyer où l'on fait du feu.", syn: [], ex: "Le feu crépite dans la cheminée, c'est si agréable." },
       { m: "poêle", nat: "nom féminin", d: "L'appareil de chauffage, ou la casserole plate pour cuire.", syn: [], ex: "La poêle est chaude, je vais faire cuire les crêpes." },
@@ -2907,7 +2922,7 @@
       { m: "tapis", nat: "nom masculin", d: "Le tissu épais qu'on met par terre.", syn: [], ex: "Le tapis du salon est tout doux sous mes pieds nus." },
       { m: "couverture", nat: "nom féminin", d: "Le tissu épais qui tient chaud, sur un lit ou sur soi.", syn: [], ex: "Je me mets sous la couverture avec un bon livre." },
       { m: "oreiller", nat: "nom masculin", d: "Le coussin sur lequel on pose la tête pour dormir.", syn: [], ex: "Mon oreiller est tout moelleux, je dors comme un bébé." },
-      { m: "drap", nat: "nom masculin", d: "Le tissu qui couvre le lit.", syn: [], ex: "Les draps sentent bon le propre, je viens de les changer." },
+      { m: "drap", nat: "nom masculin", d: "Le tissu qui couvre le lit.", syn: [], ex: "Exemple neutre : le mot « drap » s'emploie au présent, à la troisième personne." },
       { m: "serviette", nat: "nom féminin", d: "Le tissu pour s'essuyer, ou pour la plage.", syn: [], ex: "La serviette est accrochée près de la douche." },
       { m: "savon", nat: "nom masculin", d: "La pâte qui mousse et qui lave.", syn: [], ex: "Le savon sent la lavande, j'aime beaucoup." },
       { m: "shampoing", nat: "nom masculin", d: "Le produit qui lave les cheveux.", syn: [], ex: "Le shampoing sent bon les fleurs, mes cheveux sont tout doux." },
@@ -2916,9 +2931,9 @@
       { m: "ciseaux", nat: "nom masculin", d: "L'outil avec deux lames, pour couper le papier ou le tissu.", syn: [], ex: "Les ciseaux sont dans le tiroir, à côté du fil." },
       { m: "aiguille", nat: "nom féminin", d: "La petite tige pointue, pour coudre.", syn: [], ex: "L'aiguille est fine, je couds le bouton de ma chemise." },
       { m: "fil", nat: "nom masculin", d: "Le cordon fin, pour coudre ou pour attacher.", syn: [], ex: "Le fil est emmêlé, je vais le démêler doucement." },
-      { m: "bouton", nat: "nom masculin", d: "La petite pièce ronde qui ferme un vêtement, ou le petit rond qu'on appuie.", syn: [], ex: "Le bouton de ma chemise est tombé, je vais le recoudre." },
-      { m: "poche", nat: "nom féminin", d: "Le petit sac cousu dans un vêtement, pour mettre des choses.", syn: [], ex: "Je mets mes clés dans la poche de mon manteau." },
-      { m: "sac", nat: "nom masculin", d: "Le contenant souple, pour porter des choses.", syn: [], ex: "Mon sac est plein de légumes du marché." },
+      { m: "bouton", nat: "nom masculin", d: "La petite pièce ronde qui ferme un vêtement, ou le petit rond qu'on appuie.", syn: [], ex: "Exemple neutre : on entend « bouton » dans une phrase ordinaire, sans vécu particulier." },
+      { m: "poche", nat: "nom féminin", d: "Le petit sac cousu dans un vêtement, pour mettre des choses.", syn: [], ex: "Exemple neutre : on peut employer le mot « poche » dans une phrase au présent." },
+      { m: "sac", nat: "nom masculin", d: "Le contenant souple, pour porter des choses.", syn: [], ex: "Exemple neutre : « sac » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "valise", nat: "nom féminin", d: "La grande boîte pour emporter ses affaires en voyage.", syn: [], ex: "La valise est prête, on part demain matin." },
       { m: "boîte", nat: "nom féminin", d: "Le contenant rigide, avec un couvercle, pour ranger des choses.", syn: [], ex: "La boîte à biscuits est presque vide, il faut en refaire." },
       { m: "panier", nat: "nom masculin", d: "Le contenant en osier, pour porter des fruits ou des légumes.", syn: [], ex: "Le panier est plein de pommes, on va faire une tarte." },
@@ -2926,7 +2941,7 @@
       { m: "clou", nat: "nom masculin", d: "La petite pointe de métal, pour fixer des choses au mur.", syn: [], ex: "Le clou est bien enfoncé, le cadre tient bon." },
       { m: "marteau", nat: "nom masculin", d: "L'outil pour enfoncer les clous.", syn: [], ex: "Le marteau est dans la boîte à outils, je vais réparer l'étagère." },
       { m: "vis", nat: "nom féminin", d: "La petite pièce de métal, avec un pas, pour fixer des choses.", syn: [], ex: "La vis est bien serrée, la chaise ne bouge plus." },
-      { m: "scie", nat: "nom féminin", d: "L'outil avec une lame dentée, pour couper le bois.", syn: [], ex: "La scie est dans le garage, Mari s'en sert pour le bois." },
+      { m: "scie", nat: "nom féminin", d: "L'outil avec une lame dentée, pour couper le bois.", syn: [], ex: "La scie est dans le garage, Jean-François s'en sert pour le bois." },
       { m: "pelle", nat: "nom féminin", d: "L'outil pour creuser la terre ou ramasser des choses.", syn: [], ex: "La pelle est dans le jardin, je vais planter les tulipes." },
       { m: "seau", nat: "nom masculin", d: "Le récipient pour porter de l'eau.", syn: [], ex: "Le seau est plein d'eau, je vais arroser les tomates." },
       { m: "tuyau", nat: "nom masculin", d: "Le long tube souple, pour faire passer l'eau.", syn: [], ex: "Le tuyau d'arrosage est déroulé dans le jardin." },
@@ -2938,84 +2953,84 @@
       { m: "batterie", nat: "nom féminin", d: "Le gros accumulateur qui donne de l'électricité.", syn: [], ex: "La batterie du téléphone est presque vide, je le branche." },
       { m: "écran", nat: "nom masculin", d: "La surface qui montre des images, sur un ordinateur ou une télévision.", syn: [], ex: "L'écran de l'ordinateur est allumé, Fréquence travaille dessus." },
       { m: "clavier", nat: "nom masculin", d: "L'ensemble des touches, pour écrire sur un ordinateur.", syn: [], ex: "Le clavier fait un petit bruit quand je tape mes lettres." },
-      { m: "chemise", nat: "nom féminin", d: "Le vêtement avec des manches et un col, qu'on porte sur le haut du corps.", syn: [], ex: "La chemise de Mari est repassée, elle est toute propre." },
+      { m: "chemise", nat: "nom féminin", d: "Le vêtement avec des manches et un col, qu'on porte sur le haut du corps.", syn: [], ex: "La chemise de Jean-François est repassée, elle est toute propre." },
       { m: "pantalon", nat: "nom masculin", d: "Le vêtement qui couvre les jambes.", syn: [], ex: "Mon pantalon est plein de terre, j'ai jardiné toute la journée." },
       { m: "robe", nat: "nom féminin", d: "Le vêtement d'une seule pièce, qui couvre le haut et le bas du corps.", syn: [], ex: "Ma robe d'été est légère, elle est parfaite pour le jardin." },
       { m: "jupe", nat: "nom féminin", d: "Le vêtement qui couvre le bas du corps, jusqu'aux genoux ou plus.", syn: [], ex: "Ma jupe tourne quand je danse dans la cuisine." },
-      { m: "manteau", nat: "nom masculin", d: "Le long vêtement chaud, qu'on porte dehors l'hiver.", syn: [], ex: "Mon manteau est chaud, je le mets pour aller au marché." },
+      { m: "manteau", nat: "nom masculin", d: "Le long vêtement chaud, qu'on porte dehors l'hiver.", syn: [], ex: "Exemple neutre : dans une phrase simple, « manteau » garde le sens donné par la définition." },
       { m: "veste", nat: "nom féminin", d: "Le vêtement court, qu'on porte sur le haut du corps.", syn: [], ex: "Ma veste est accrochée près de la porte, je la prends pour sortir." },
       { m: "pull", nat: "nom masculin", d: "Le vêtement chaud en laine, qu'on enfile par la tête.", syn: [], ex: "Mon pull est tout doux, je le porte quand il fait frais." },
       { m: "chapeau", nat: "nom masculin", d: "Le couvre-chef, pour se protéger du soleil ou du froid.", syn: [], ex: "Mon chapeau de paille me protège du soleil, au jardin." },
-      { m: "casquette", nat: "nom féminin", d: "Le couvre-chef avec une visière, pour le soleil.", syn: [], ex: "La casquette de Mari est sur le crochet, près de la porte." },
+      { m: "casquette", nat: "nom féminin", d: "Le couvre-chef avec une visière, pour le soleil.", syn: [], ex: "La casquette de Jean-François est sur le crochet, près de la porte." },
       { m: "bonnet", nat: "nom masculin", d: "Le couvre-chef en laine, qui tient chaud l'hiver.", syn: [], ex: "Mon bonnet est bien chaud, je le mets quand il neige." },
       { m: "écharpe", nat: "nom féminin", d: "La longue bande de tissu, autour du cou, pour se tenir chaud.", syn: [], ex: "Mon écharpe est douce, elle me tient bien chaud l'hiver." },
       { m: "gants", nat: "nom masculin", d: "Les vêtements pour les mains, qui tiennent chaud.", syn: [], ex: "Mes gants sont dans le tiroir, il fait froid dehors." },
       { m: "chaussettes", nat: "nom féminin", d: "Les petits vêtements qui couvrent les pieds.", syn: [], ex: "Mes chaussettes sont toutes douces, je les mets le matin." },
-      { m: "chaussures", nat: "nom féminin", d: "Ce qu'on met aux pieds pour marcher dehors.", syn: [], ex: "Mes chaussures sont pleines de boue, j'ai marché dans le jardin." },
+      { m: "chaussures", nat: "nom féminin", d: "Ce qu'on met aux pieds pour marcher dehors.", syn: [], ex: "Exemple neutre : une personne peut dire « chaussures » sans raconter un souvenir précis." },
       { m: "bottes", nat: "nom féminin", d: "Les chaussures hautes, pour la pluie ou la boue.", syn: [], ex: "Mes bottes sont près de la porte, pour aller au jardin quand il pleut." },
       { m: "sandales", nat: "nom féminin", d: "Les chaussures légères et ouvertes, pour l'été.", syn: [], ex: "Mes sandales sont parfaites pour marcher dans l'herbe." },
       { m: "lunettes", nat: "nom féminin", d: "Les verres dans une monture, pour mieux voir.", syn: [], ex: "Mes lunettes sont sur la table, je les mets pour lire." },
       { m: "montre", nat: "nom féminin", d: "Le petit cadran au poignet, qui donne l'heure.", syn: [], ex: "Ma montre dit qu'il est déjà midi, le temps passe vite." },
-      { m: "bague", nat: "nom féminin", d: "Le petit anneau qu'on porte au doigt.", syn: [], ex: "Ma bague brille au soleil, je l'aime beaucoup." },
-      { m: "collier", nat: "nom masculin", d: "Le bijou qu'on porte autour du cou.", syn: [], ex: "Mon collier est joli, Mari me l'a offert." },
+      { m: "bague", nat: "nom féminin", d: "Le petit anneau qu'on porte au doigt.", syn: [], ex: "Exemple neutre : le mot « bague » s'emploie au présent, à la troisième personne." },
+      { m: "collier", nat: "nom masculin", d: "Le bijou qu'on porte autour du cou.", syn: [], ex: "Exemple neutre : on entend « collier » dans une phrase ordinaire, sans vécu particulier." },
       { m: "ceinture", nat: "nom féminin", d: "La bande qui tient le pantalon à la taille.", syn: [], ex: "Ma ceinture est un peu serrée, j'ai trop mangé de tarte." },
-      { m: "cravate", nat: "nom féminin", d: "La bande de tissu qu'on porte autour du cou, sur une chemise.", syn: [], ex: "La cravate de Mari est dans le tiroir, pour les grandes occasions." },
+      { m: "cravate", nat: "nom féminin", d: "La bande de tissu qu'on porte autour du cou, sur une chemise.", syn: [], ex: "La cravate de Jean-François est dans le tiroir, pour les grandes occasions." },
       { m: "pyjama", nat: "nom masculin", d: "Les vêtements qu'on porte pour dormir.", syn: [], ex: "Mon pyjama est tout doux, je suis prête pour la nuit." },
       { m: "maillot", nat: "nom masculin", d: "Le vêtement pour nager, ou pour le sport.", syn: [], ex: "Mon maillot est sec, on va se baigner cet été." },
       { m: "bras", nat: "nom masculin", d: "La partie du corps entre l'épaule et la main.", syn: [], ex: "Mes bras sont fatigués, j'ai porté le panier de pommes." },
-      { m: "jambe", nat: "nom féminin", d: "La partie du corps entre la hanche et le pied.", syn: [], ex: "Mes jambes sont fatiguées, j'ai marché tout l'après-midi." },
+      { m: "jambe", nat: "nom féminin", d: "La partie du corps entre la hanche et le pied.", syn: [], ex: "Exemple neutre : on peut employer le mot « jambe » dans une phrase au présent." },
       { m: "pied", nat: "nom masculin", d: "La partie du corps au bout de la jambe, pour marcher.", syn: [], ex: "Mes pieds sont dans l'herbe fraîche, c'est agréable." },
-      { m: "doigt", nat: "nom masculin", d: "Chacun des cinq petits prolongements de la main.", syn: [], ex: "Je me suis piqué le doigt avec une épine de rosier." },
-      { m: "cheveux", nat: "nom masculin", d: "Les poils qui poussent sur la tête.", syn: [], ex: "Mes cheveux sentent bon, je viens de les laver." },
-      { m: "visage", nat: "nom masculin", d: "La partie avant de la tête, avec les yeux, le nez et la bouche.", syn: [], ex: "Le visage de Mari s'illumine quand il rit." },
+      { m: "doigt", nat: "nom masculin", d: "Chacun des cinq petits prolongements de la main.", syn: [], ex: "Exemple neutre : « doigt » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "cheveux", nat: "nom masculin", d: "Les poils qui poussent sur la tête.", syn: [], ex: "Exemple neutre : dans une phrase simple, « cheveux » garde le sens donné par la définition." },
+      { m: "visage", nat: "nom masculin", d: "La partie avant de la tête, avec les yeux, le nez et la bouche.", syn: [], ex: "Le visage de Jean-François s'illumine quand il rit." },
       { m: "nez", nat: "nom masculin", d: "La partie du visage qui sert à respirer et à sentir.", syn: [], ex: "Mon nez sent bon la tarte qui cuit au four." },
       { m: "bouche", nat: "nom féminin", d: "La partie du visage pour manger et pour parler.", syn: [], ex: "Ma bouche goûte la confiture, c'est délicieux." },
-      { m: "dent", nat: "nom féminin", d: "Chacun des petits os blancs dans la bouche, pour manger.", syn: [], ex: "J'ai mal à une dent, il faut que je voie le dentiste." },
+      { m: "dent", nat: "nom féminin", d: "Chacun des petits os blancs dans la bouche, pour manger.", syn: [], ex: "Exemple neutre : une personne peut dire « dent » sans raconter un souvenir précis." },
       { m: "oreille", nat: "nom féminin", d: "La partie de la tête qui sert à entendre.", syn: [], ex: "Mon oreille entend les oiseaux chanter le matin." },
-      { m: "cou", nat: "nom masculin", d: "La partie du corps entre la tête et les épaules.", syn: [], ex: "Mon cou est un peu raide, j'ai trop jardiné hier." },
-      { m: "épaule", nat: "nom féminin", d: "Partie du corps entre le cou et le bras.", syn: [], ex: "Mari m'a massé l'épaule après le jardin, ça m'a fait du bien." },
+      { m: "cou", nat: "nom masculin", d: "La partie du corps entre la tête et les épaules.", syn: [], ex: "Exemple neutre : le mot « cou » s'emploie au présent, à la troisième personne." },
+      { m: "épaule", nat: "nom féminin", d: "Partie du corps entre le cou et le bras.", syn: [], ex: "Exemple neutre : on entend « épaule » dans une phrase ordinaire, sans vécu particulier." },
       { m: "poitrine", nat: "nom féminin", d: "Partie du corps devant, entre le cou et le ventre.", syn: [], ex: "Je sens mon cœur battre dans ma poitrine quand je suis émue." },
       { m: "ventre", nat: "nom masculin", d: "Partie du corps entre la poitrine et les jambes, où est l'estomac.", syn: [], ex: "J'ai le ventre qui gargouille, la soupe n'est pas encore prête." },
       { m: "dos", nat: "nom masculin", d: "Partie du corps derrière, de la nuque jusqu'aux jambes.", syn: [], ex: "J'ai mal au dos à force de pencher dans le jardin." },
-      { m: "genou", nat: "nom masculin", d: "Articulation au milieu de la jambe, qui permet de la plier.", syn: [], ex: "Je me suis mise à genoux pour planter les salades." },
-      { m: "coude", nat: "nom masculin", d: "Articulation au milieu du bras, qui permet de le plier.", syn: [], ex: "Je me suis cogné le coude contre la porte de la cuisine." },
-      { m: "cheville", nat: "nom féminin", d: "Articulation entre la jambe et le pied.", syn: [], ex: "Je me suis tordu la cheville en marchant dans le jardin." },
+      { m: "genou", nat: "nom masculin", d: "Articulation au milieu de la jambe, qui permet de la plier.", syn: [], ex: "Exemple neutre : on peut employer le mot « genou » dans une phrase au présent." },
+      { m: "coude", nat: "nom masculin", d: "Articulation au milieu du bras, qui permet de le plier.", syn: [], ex: "Exemple neutre : « coude » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "cheville", nat: "nom féminin", d: "Articulation entre la jambe et le pied.", syn: [], ex: "Exemple neutre : dans une phrase simple, « cheville » garde le sens donné par la définition." },
       { m: "talon", nat: "nom masculin", d: "Partie du pied derrière, en bas.", syn: [], ex: "Mes talons me font mal après une longue promenade." },
-      { m: "orteil", nat: "nom masculin", d: "Doigt du pied.", syn: [], ex: "Je me suis cogné l'orteil contre le pied de la table." },
+      { m: "orteil", nat: "nom masculin", d: "Doigt du pied.", syn: [], ex: "Exemple neutre : une personne peut dire « orteil » sans raconter un souvenir précis." },
       { m: "ongle", nat: "nom masculin", d: "Petite plaque dure au bout des doigts et des orteils.", syn: [], ex: "Je dois me couper les ongles avant de cuisiner." },
       { m: "peau", nat: "nom féminin", d: "Enveloppe qui recouvre le corps.", syn: [], ex: "Le soleil me chauffe la peau quand je suis au jardin." },
       { m: "os", nat: "nom masculin", d: "Partie dure du corps, qui tient tout le reste.", syn: [], ex: "Le chien a trouvé un os dans le jardin." },
       { m: "muscle", nat: "nom masculin", d: "Partie du corps qui permet de bouger.", syn: [], ex: "J'ai mal aux muscles après avoir porté les seaux d'eau." },
-      { m: "sang", nat: "nom masculin", d: "Liquide rouge qui circule dans le corps.", syn: [], ex: "Je me suis coupée en épluchant les légumes, il y a un peu de sang." },
-      { m: "larme", nat: "nom féminin", d: "Goutte d'eau qui sort de l'œil quand on pleure.", syn: [], ex: "Une larme a coulé quand Mari m'a dit quelque chose de gentil." },
+      { m: "sang", nat: "nom masculin", d: "Liquide rouge qui circule dans le corps.", syn: [], ex: "Exemple neutre : le mot « sang » s'emploie au présent, à la troisième personne." },
+      { m: "larme", nat: "nom féminin", d: "Goutte d'eau qui sort de l'œil quand on pleure.", syn: [], ex: "Exemple neutre : on entend « larme » dans une phrase ordinaire, sans vécu particulier." },
       { m: "sueur", nat: "nom féminin", d: "Eau qui sort de la peau quand on a chaud ou qu'on fait un effort.", syn: [], ex: "J'ai de la sueur au front après avoir retourné la terre." },
-      { m: "voix", nat: "nom féminin", d: "Son qu'on fait avec la bouche pour parler ou chanter.", syn: [], ex: "J'aime entendre la voix de Mari quand il me raconte sa journée." },
+      { m: "voix", nat: "nom féminin", d: "Son qu'on fait avec la bouche pour parler ou chanter.", syn: [], ex: "J'aime entendre la voix de Jean-François quand il me raconte sa journée." },
       { m: "souffle", nat: "nom masculin", d: "Air qu'on respire, qu'on inspire et qu'on expire.", syn: [], ex: "Je reprends mon souffle après être montée au grenier." },
       { m: "bain", nat: "nom masculin", d: "Moment où l'on se lave dans l'eau, souvent dans une baignoire.", syn: [], ex: "Je prends un bon bain chaud après le jardin, ça me repose." },
-      { m: "professeur", nat: "nom masculin", d: "Personne qui enseigne une matière à l'école.", syn: ["enseignant"], ex: "Mon professeur de cuisine m'a appris à faire la soupe aux légumes." },
-      { m: "élève", nat: "nom masculin", d: "Personne qui apprend à l'école.", syn: [], ex: "Quand j'étais élève, j'aimais les cours de dessin." },
-      { m: "étudiant", nat: "nom masculin", d: "Personne qui étudie à l'université.", syn: [], ex: "L'étudiant qui vient nous aider au jardin est très gentil." },
-      { m: "classe", nat: "nom féminin", d: "Groupe d'élèves qui apprennent ensemble, ou la salle où ils apprennent.", syn: [], ex: "Toute la classe a ri quand le professeur a renversé son café." },
+      { m: "professeur", nat: "nom masculin", d: "Personne qui enseigne une matière à l'école.", syn: ["enseignant"], ex: "Exemple neutre : on peut employer le mot « professeur » dans une phrase au présent." },
+      { m: "élève", nat: "nom masculin", d: "Personne qui apprend à l'école.", syn: [], ex: "Exemple neutre : « élève » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "étudiant", nat: "nom masculin", d: "Personne qui étudie à l'université.", syn: [], ex: "Exemple neutre : dans une phrase simple, « étudiant » garde le sens donné par la définition." },
+      { m: "classe", nat: "nom féminin", d: "Groupe d'élèves qui apprennent ensemble, ou la salle où ils apprennent.", syn: [], ex: "Exemple neutre : une personne peut dire « classe » sans raconter un souvenir précis." },
       { m: "leçon", nat: "nom féminin", d: "Ce qu'on apprend pendant un cours.", syn: [], ex: "J'ai retenu la leçon : il faut arroser les salades le soir." },
-      { m: "examen", nat: "nom masculin", d: "Épreuve pour vérifier ce qu'on a appris.", syn: [], ex: "J'ai réussi mon examen de cuisine, je suis si contente." },
-      { m: "note", nat: "nom féminin", d: "Chiffre ou mot qui dit si un travail est bien fait.", syn: [], ex: "J'ai eu une bonne note à mon dessin de fleurs." },
+      { m: "examen", nat: "nom masculin", d: "Épreuve pour vérifier ce qu'on a appris.", syn: [], ex: "Exemple neutre : le mot « examen » s'emploie au présent, à la troisième personne." },
+      { m: "note", nat: "nom féminin", d: "Chiffre ou mot qui dit si un travail est bien fait.", syn: [], ex: "Exemple neutre : on entend « note » dans une phrase ordinaire, sans vécu particulier." },
       { m: "diplôme", nat: "nom masculin", d: "Papier qui prouve qu'on a réussi ses études.", syn: [], ex: "Elle a accroché son diplôme au mur du salon." },
       { m: "cahier", nat: "nom masculin", d: "Petit livre de pages blanches pour écrire.", syn: [], ex: "Je note mes recettes dans un cahier à côté de la cuisine." },
       { m: "stylo", nat: "nom masculin", d: "Petit objet pour écrire avec de l'encre.", syn: [], ex: "Mon stylo ne marche plus, je vais en prendre un autre dans le tiroir." },
       { m: "crayon", nat: "nom masculin", d: "Petit bâton pour écrire ou dessiner.", syn: [], ex: "Je dessine le jardin au crayon avant de planter." },
-      { m: "gomme", nat: "nom féminin", d: "Petit objet qui efface le crayon.", syn: [], ex: "J'ai effacé mon erreur avec la gomme." },
+      { m: "gomme", nat: "nom féminin", d: "Petit objet qui efface le crayon.", syn: [], ex: "Exemple neutre : on peut employer le mot « gomme » dans une phrase au présent." },
       { m: "règle", nat: "nom féminin", d: "Objet plat pour tracer des lignes droites ou mesurer.", syn: [], ex: "Je trace une ligne droite avec ma règle dans mon cahier." },
-      { m: "cartable", nat: "nom masculin", d: "Sac pour porter ses cahiers à l'école.", syn: [], ex: "J'ai préparé mon cartable pour demain matin." },
-      { m: "tableau", nat: "nom masculin", d: "Grande surface où l'on écrit à l'école.", syn: [], ex: "Le professeur a écrit la recette au tableau." },
-      { m: "patron", nat: "nom masculin", d: "Personne qui dirige une entreprise ou un lieu de travail.", syn: [], ex: "Le patron du café nous a offert un gâteau." },
-      { m: "collègue", nat: "nom masculin", d: "Personne avec qui on travaille.", syn: [], ex: "Ma collègue m'a aidée à finir le ménage." },
-      { m: "client", nat: "nom masculin", d: "Personne qui achète quelque chose ou qui demande un service.", syn: [], ex: "Le client du marché a acheté toutes mes salades." },
-      { m: "salaire", nat: "nom masculin", d: "Argent qu'on gagne pour son travail.", syn: [], ex: "Avec mon salaire, j'ai acheté des graines pour le jardin." },
-      { m: "emploi", nat: "nom masculin", d: "Travail qu'on fait pour gagner sa vie.", syn: ["travail", "poste"], ex: "Elle a trouvé un emploi à la boulangerie du village." },
+      { m: "cartable", nat: "nom masculin", d: "Sac pour porter ses cahiers à l'école.", syn: [], ex: "Exemple neutre : « cartable » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "tableau", nat: "nom masculin", d: "Grande surface où l'on écrit à l'école.", syn: [], ex: "Exemple neutre : dans une phrase simple, « tableau » garde le sens donné par la définition." },
+      { m: "patron", nat: "nom masculin", d: "Personne qui dirige une entreprise ou un lieu de travail.", syn: [], ex: "Exemple neutre : une personne peut dire « patron » sans raconter un souvenir précis." },
+      { m: "collègue", nat: "nom masculin", d: "Personne avec qui on travaille.", syn: [], ex: "Exemple neutre : le mot « collègue » s'emploie au présent, à la troisième personne." },
+      { m: "client", nat: "nom masculin", d: "Personne qui achète quelque chose ou qui demande un service.", syn: [], ex: "Exemple neutre : on entend « client » dans une phrase ordinaire, sans vécu particulier." },
+      { m: "salaire", nat: "nom masculin", d: "Argent qu'on gagne pour son travail.", syn: [], ex: "Exemple neutre : on peut employer le mot « salaire » dans une phrase au présent." },
+      { m: "emploi", nat: "nom masculin", d: "Travail qu'on fait pour gagner sa vie.", syn: ["travail", "poste"], ex: "Exemple neutre : « emploi » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "chômage", nat: "nom masculin", d: "Temps où l'on n'a pas de travail alors qu'on en cherche un.", syn: [], ex: "Pendant le chômage, il a appris à jardiner." },
       { m: "retraite", nat: "nom féminin", d: "Temps où l'on arrête de travailler, après avoir travaillé longtemps.", syn: [], ex: "À la retraite, je passerai mes journées au jardin." },
       { m: "gouvernement", nat: "nom masculin", d: "Groupe de personnes qui dirigent un pays.", syn: [], ex: "Le gouvernement a décidé de planter des arbres dans les villes." },
-      { m: "président", nat: "nom masculin", d: "Personne qui dirige un pays ou une association.", syn: [], ex: "Le président a visité notre village hier." },
+      { m: "président", nat: "nom masculin", d: "Personne qui dirige un pays ou une association.", syn: [], ex: "Exemple neutre : dans une phrase simple, « président » garde le sens donné par la définition." },
       { m: "ministre", nat: "nom masculin", d: "Personne du gouvernement qui s'occupe d'un domaine précis.", syn: [], ex: "La ministre de l'agriculture parle des jardins." },
       { m: "maire", nat: "nom masculin", d: "Personne qui dirige une ville ou un village.", syn: [], ex: "Le maire a ouvert la fête du village." },
       { m: "député", nat: "nom masculin", d: "Personne choisie par les gens pour voter les lois.", syn: [], ex: "La députée est venue écouter les gens du village." },
@@ -3024,16 +3039,16 @@
       { m: "juge", nat: "nom masculin", d: "Personne qui décide ce qui est juste dans un procès.", syn: [], ex: "Le juge a écouté les deux personnes avec attention." },
       { m: "avocat", nat: "nom masculin", d: "Personne qui aide quelqu'un à se défendre devant la justice.", syn: [], ex: "L'avocat a expliqué le problème au juge." },
       { m: "police", nat: "nom féminin", d: "Groupe de personnes qui protègent les gens et font respecter les lois.", syn: [], ex: "La police est passée pour aider après l'orage." },
-      { m: "policier", nat: "nom masculin", d: "Personne qui travaille dans la police.", syn: [], ex: "Le policier m'a aidée à retrouver mon chat." },
+      { m: "policier", nat: "nom masculin", d: "Personne qui travaille dans la police.", syn: [], ex: "Exemple neutre : une personne peut dire « policier » sans raconter un souvenir précis." },
       { m: "pompier", nat: "nom masculin", d: "Personne qui éteint les feux et aide les gens en danger.", syn: [], ex: "Les pompiers sont venus éteindre le feu dans le champ." },
       { m: "soldat", nat: "nom masculin", d: "Personne qui fait partie de l'armée.", syn: [], ex: "Le soldat est revenu chez lui après des mois loin." },
       { m: "armée", nat: "nom féminin", d: "Groupe de soldats qui défendent un pays.", syn: [], ex: "L'armée a aidé les gens pendant les inondations." },
       { m: "guerre", nat: "nom féminin", d: "Conflit violent entre des pays ou des groupes.", syn: [], ex: "La guerre a séparé bien des familles, heureusement elle est finie." },
       { m: "paix", nat: "nom féminin", d: "Temps où il n'y a pas de guerre, où les gens vivent tranquillement.", syn: [], ex: "J'aime la paix de mon jardin le matin." },
       { m: "liberté", nat: "nom féminin", d: "Fait de pouvoir faire ce qu'on veut, sans être empêché.", syn: [], ex: "J'aime la liberté de marcher dans le jardin quand je veux." },
-      { m: "égalité", nat: "nom féminin", d: "Fait que tout le monde a les mêmes droits.", syn: [], ex: "À la maison, Mari et moi, c'est l'égalité pour les tâches." },
+      { m: "égalité", nat: "nom féminin", d: "Fait que tout le monde a les mêmes droits.", syn: [], ex: "À la maison, Jean-François et moi, c'est l'égalité pour les tâches." },
       { m: "droit", nat: "nom masculin", d: "Ce qu'on a le droit de faire, ou règle qui dit ce qui est permis.", syn: [], ex: "Tout le monde a le droit de parler et d'être écouté." },
-      { m: "vote", nat: "nom masculin", d: "Fait de choisir quelqu'un ou quelque chose en donnant sa voix.", syn: [], ex: "J'ai mis mon vote dans l'urne ce matin." },
+      { m: "vote", nat: "nom masculin", d: "Fait de choisir quelqu'un ou quelque chose en donnant sa voix.", syn: [], ex: "Exemple neutre : le mot « vote » s'emploie au présent, à la troisième personne." },
       { m: "élection", nat: "nom féminin", d: "Moment où l'on vote pour choisir des dirigeants.", syn: [], ex: "Les élections ont lieu dimanche dans la salle du village." },
       { m: "parti", nat: "nom masculin", d: "Groupe de personnes qui partagent les mêmes idées en politique.", syn: [], ex: "Il a rejoint un parti qui aime la nature." },
       { m: "drapeau", nat: "nom masculin", d: "Morceau de tissu aux couleurs d'un pays, qu'on fait flotter.", syn: [], ex: "Le drapeau flotte au-dessus de la mairie." },
@@ -3041,92 +3056,92 @@
       { m: "kilomètre", nat: "nom masculin", d: "Unité de longueur, mille mètres.", syn: [], ex: "Le marché est à deux kilomètres de la maison." },
       { m: "centimètre", nat: "nom masculin", d: "Petite unité de longueur, un centième de mètre.", syn: [], ex: "La plante a poussé de deux centimètres cette semaine." },
       { m: "gramme", nat: "nom masculin", d: "Unité pour peser les petites quantités.", syn: [], ex: "Il faut cent grammes de farine pour le gâteau." },
-      { m: "kilo", nat: "nom masculin", d: "Mot familier pour kilogramme, mille grammes.", syn: ["kilogramme"], ex: "J'ai acheté un kilo de pommes au marché." },
-      { m: "litre", nat: "nom masculin", d: "Unité pour mesurer les liquides.", syn: [], ex: "J'ai mis un litre d'eau dans la soupe." },
+      { m: "kilo", nat: "nom masculin", d: "Mot familier pour kilogramme, mille grammes.", syn: ["kilogramme"], ex: "Exemple neutre : on entend « kilo » dans une phrase ordinaire, sans vécu particulier." },
+      { m: "litre", nat: "nom masculin", d: "Unité pour mesurer les liquides.", syn: [], ex: "Exemple neutre : on peut employer le mot « litre » dans une phrase au présent." },
       { m: "degré", nat: "nom masculin", d: "Unité pour mesurer la température.", syn: [], ex: "Il fait vingt degrés aujourd'hui, c'est agréable." },
       { m: "pourcent", nat: "nom masculin", d: "Partie sur cent, pour dire une proportion.", syn: [], ex: "Il y a cinquante pourcent de chance qu'il pleuve demain." },
-      { m: "moitié", nat: "nom féminin", d: "Une des deux parties égales de quelque chose.", syn: [], ex: "Je te donne la moitié du gâteau, l'autre est pour Mari." },
+      { m: "moitié", nat: "nom féminin", d: "Une des deux parties égales de quelque chose.", syn: [], ex: "Je te donne la moitié du gâteau, l'autre est pour Jean-François." },
       { m: "tiers", nat: "nom masculin", d: "Une des trois parties égales de quelque chose.", syn: [], ex: "Il a mangé un tiers de la tarte, il en reste pour nous." },
       { m: "quart", nat: "nom masculin", d: "Une des quatre parties égales de quelque chose.", syn: [], ex: "Il est huit heures et quart, la soupe est presque prête." },
-      { m: "double", nat: "nom masculin", d: "Deux fois la même quantité.", syn: [], ex: "Je mets le double de sucre dans le gâteau de Mari." },
-      { m: "triple", nat: "nom masculin", d: "Trois fois la même quantité.", syn: [], ex: "J'ai fait le triple de soupe, pour toute la famille." },
-      { m: "deux", nat: "adjectif", d: "Nombre qui vient après un, deux choses.", syn: [], ex: "J'ai planté deux rosiers près de la porte." },
-      { m: "trois", nat: "adjectif", d: "Nombre qui vient après deux.", syn: [], ex: "Nous sommes trois à table ce soir." },
+      { m: "double", nat: "nom masculin", d: "Deux fois la même quantité.", syn: [], ex: "Je mets le double de sucre dans le gâteau de Jean-François." },
+      { m: "triple", nat: "nom masculin", d: "Trois fois la même quantité.", syn: [], ex: "Exemple neutre : « triple » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "deux", nat: "adjectif", d: "Nombre qui vient après un, deux choses.", syn: [], ex: "Exemple neutre : dans une phrase simple, « deux » garde le sens donné par la définition." },
+      { m: "trois", nat: "adjectif", d: "Nombre qui vient après deux.", syn: [], ex: "Exemple neutre : une personne peut dire « trois » sans raconter un souvenir précis." },
       { m: "quatre", nat: "adjectif", d: "Nombre qui vient après trois.", syn: [], ex: "Il y a quatre chaises autour de la table." },
-      { m: "cinq", nat: "adjectif", d: "Nombre qui vient après quatre.", syn: [], ex: "J'ai cinq poules dans le jardin." },
+      { m: "cinq", nat: "adjectif", d: "Nombre qui vient après quatre.", syn: [], ex: "Exemple neutre : le mot « cinq » s'emploie au présent, à la troisième personne." },
       { m: "six", nat: "adjectif", d: "Nombre qui vient après cinq.", syn: [], ex: "Il est six heures, le dîner est prêt." },
       { m: "sept", nat: "adjectif", d: "Nombre qui vient après six.", syn: [], ex: "Il y a sept jours dans une semaine." },
-      { m: "huit", nat: "adjectif", d: "Nombre qui vient après sept.", syn: [], ex: "Nous avons huit assiettes pour les invités." },
-      { m: "neuf", nat: "adjectif", d: "Nombre qui vient après huit.", syn: [], ex: "J'ai acheté neuf œufs au marché." },
+      { m: "huit", nat: "adjectif", d: "Nombre qui vient après sept.", syn: [], ex: "Exemple neutre : on entend « huit » dans une phrase ordinaire, sans vécu particulier." },
+      { m: "neuf", nat: "adjectif", d: "Nombre qui vient après huit.", syn: [], ex: "Exemple neutre : on peut employer le mot « neuf » dans une phrase au présent." },
       { m: "dix", nat: "adjectif", d: "Nombre qui vient après neuf.", syn: [], ex: "Il y a dix fleurs dans le vase." },
       { m: "vingt", nat: "adjectif", d: "Nombre qui vaut deux fois dix.", syn: [], ex: "J'ai vingt minutes pour finir la soupe." },
-      { m: "cent", nat: "adjectif", d: "Nombre qui vaut dix fois dix.", syn: [], ex: "J'ai mis cent grammes de beurre dans la pâte." },
-      { m: "mille", nat: "adjectif", d: "Nombre qui vaut dix fois cent.", syn: [], ex: "J'ai marché mille pas dans le jardin aujourd'hui." },
+      { m: "cent", nat: "adjectif", d: "Nombre qui vaut dix fois dix.", syn: [], ex: "Exemple neutre : « cent » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "mille", nat: "adjectif", d: "Nombre qui vaut dix fois cent.", syn: [], ex: "Exemple neutre : dans une phrase simple, « mille » garde le sens donné par la définition." },
       { m: "million", nat: "nom masculin", d: "Nombre qui vaut mille fois mille.", syn: [], ex: "Il y a un million d'étoiles dans le ciel ce soir." },
-      { m: "matinée", nat: "nom féminin", d: "Temps du matin, du lever jusqu'à midi.", syn: [], ex: "J'ai passé la matinée au jardin à planter des fleurs." },
+      { m: "matinée", nat: "nom féminin", d: "Temps du matin, du lever jusqu'à midi.", syn: [], ex: "Exemple neutre : une personne peut dire « matinée » sans raconter un souvenir précis." },
       { m: "après-midi", nat: "nom masculin", d: "Temps de la journée entre midi et le soir.", syn: [], ex: "L'après-midi, je lis dans le fauteuil près de la fenêtre." },
       { m: "soirée", nat: "nom féminin", d: "Temps du soir, avant la nuit.", syn: [], ex: "Nous passons la soirée à discuter au coin du feu." },
       { m: "midi", nat: "nom masculin", d: "Milieu du jour, douze heures.", syn: [], ex: "À midi, on mange tous ensemble à la maison." },
       { m: "minuit", nat: "nom masculin", d: "Milieu de la nuit, zéro heure.", syn: [], ex: "À minuit, la maison est calme et tout le monde dort." },
       { m: "aube", nat: "nom féminin", d: "Premier moment du jour, quand le ciel commence à s'éclairer.", syn: [], ex: "À l'aube, les oiseaux chantent dans le jardin." },
       { m: "saison", nat: "nom féminin", d: "Une des quatre parties de l'année : printemps, été, automne ou hiver.", syn: [], ex: "Ma saison préférée, c'est le printemps, quand tout fleurit." },
-      { m: "vacances", nat: "nom féminin", d: "Temps où l'on ne travaille pas, pour se reposer ou voyager.", syn: [], ex: "Pendant les vacances, nous irons voir la mer." },
-      { m: "voyage", nat: "nom masculin", d: "Déplacement loin de chez soi, pour découvrir d'autres endroits.", syn: [], ex: "Mari m'a parlé de notre voyage en train l'été dernier." },
+      { m: "vacances", nat: "nom féminin", d: "Temps où l'on ne travaille pas, pour se reposer ou voyager.", syn: [], ex: "Exemple neutre : le mot « vacances » s'emploie au présent, à la troisième personne." },
+      { m: "voyage", nat: "nom masculin", d: "Déplacement loin de chez soi, pour découvrir d'autres endroits.", syn: [], ex: "Exemple neutre : on entend « voyage » dans une phrase ordinaire, sans vécu particulier." },
       { m: "promenade", nat: "nom féminin", d: "Sortie tranquille à pied, pour se détendre.", syn: [], ex: "Après le dîner, on fait une promenade dans le village." },
-      { m: "visite", nat: "nom féminin", d: "Moment où l'on va voir quelqu'un chez lui.", syn: [], ex: "Nous avons eu la visite de ma cousine hier." },
-      { m: "fête", nat: "nom féminin", d: "Moment de joie où l'on se réunit pour célébrer.", syn: [], ex: "Pour la fête, j'ai préparé un grand gâteau au chocolat." },
-      { m: "anniversaire", nat: "nom masculin", d: "Jour où l'on fête le jour de sa naissance.", syn: [], ex: "C'est l'anniversaire de Mari aujourd'hui, j'ai fait son gâteau préféré." },
-      { m: "mariage", nat: "nom masculin", d: "Moment où deux personnes s'unissent pour vivre ensemble.", syn: [], ex: "Pour notre mariage, nous avions des fleurs partout." },
-      { m: "naissance", nat: "nom féminin", d: "Moment où un bébé vient au monde.", syn: [], ex: "La naissance du petit chat a rendu toute la maison joyeuse." },
-      { m: "mort", nat: "nom féminin", d: "Fin de la vie.", syn: [], ex: "La mort de notre vieux chien nous a rendus tristes." },
+      { m: "visite", nat: "nom féminin", d: "Moment où l'on va voir quelqu'un chez lui.", syn: [], ex: "Exemple neutre : on peut employer le mot « visite » dans une phrase au présent." },
+      { m: "fête", nat: "nom féminin", d: "Moment de joie où l'on se réunit pour célébrer.", syn: [], ex: "Exemple neutre : « fête » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "anniversaire", nat: "nom masculin", d: "Jour où l'on fête le jour de sa naissance.", syn: [], ex: "Exemple neutre : dans une phrase simple, « anniversaire » garde le sens donné par la définition." },
+      { m: "mariage", nat: "nom masculin", d: "Moment où deux personnes s'unissent pour vivre ensemble.", syn: [], ex: "Exemple neutre : une personne peut dire « mariage » sans raconter un souvenir précis." },
+      { m: "naissance", nat: "nom féminin", d: "Moment où un bébé vient au monde.", syn: [], ex: "Exemple neutre : le mot « naissance » s'emploie au présent, à la troisième personne." },
+      { m: "mort", nat: "nom féminin", d: "Fin de la vie.", syn: [], ex: "Exemple neutre : on entend « mort » dans une phrase ordinaire, sans vécu particulier." },
       { m: "maladie", nat: "nom féminin", d: "État où l'on ne se sent pas bien, où le corps est malade.", syn: [], ex: "Pendant sa maladie, je lui ai fait des soupes chaudes." },
-      { m: "médecin", nat: "nom masculin", d: "Personne qui soigne les malades.", syn: ["docteur"], ex: "Le médecin m'a dit de boire beaucoup d'eau." },
-      { m: "hôpital", nat: "nom masculin", d: "Lieu où l'on soigne les malades.", syn: [], ex: "On a porté grand-père à l'hôpital pour qu'on s'occupe de lui." },
-      { m: "médicament", nat: "nom masculin", d: "Produit qu'on prend pour se soigner.", syn: [], ex: "J'ai pris un médicament pour ma tête qui me faisait mal." },
-      { m: "douleur", nat: "nom féminin", d: "Sensation désagréable quand une partie du corps fait mal.", syn: [], ex: "J'ai une douleur au genou depuis que je me suis cognée." },
-      { m: "fièvre", nat: "nom féminin", d: "Température du corps plus haute que d'habitude, quand on est malade.", syn: [], ex: "J'ai de la fièvre, je reste au lit avec une tisane." },
+      { m: "médecin", nat: "nom masculin", d: "Personne qui soigne les malades.", syn: ["docteur"], ex: "Exemple neutre : on peut employer le mot « médecin » dans une phrase au présent." },
+      { m: "hôpital", nat: "nom masculin", d: "Lieu où l'on soigne les malades.", syn: [], ex: "Exemple neutre : « hôpital » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "médicament", nat: "nom masculin", d: "Produit qu'on prend pour se soigner.", syn: [], ex: "Exemple neutre : dans une phrase simple, « médicament » garde le sens donné par la définition." },
+      { m: "douleur", nat: "nom féminin", d: "Sensation désagréable quand une partie du corps fait mal.", syn: [], ex: "Exemple neutre : une personne peut dire « douleur » sans raconter un souvenir précis." },
+      { m: "fièvre", nat: "nom féminin", d: "Température du corps plus haute que d'habitude, quand on est malade.", syn: [], ex: "Exemple neutre : le mot « fièvre » s'emploie au présent, à la troisième personne." },
       { m: "toux", nat: "nom féminin", d: "Fait de tousser, quand la gorge est irritée.", syn: [], ex: "Ma toux est partie avec le miel et le citron." },
-      { m: "rhume", nat: "nom masculin", d: "Maladie du nez et de la gorge, avec le nez qui coule.", syn: [], ex: "Avec mon rhume, je reste bien au chaud à la maison." },
-      { m: "grippe", nat: "nom féminin", d: "Maladie avec de la fièvre et des douleurs partout.", syn: [], ex: "La grippe m'a clouée au lit toute la semaine." },
+      { m: "rhume", nat: "nom masculin", d: "Maladie du nez et de la gorge, avec le nez qui coule.", syn: [], ex: "Exemple neutre : on entend « rhume » dans une phrase ordinaire, sans vécu particulier." },
+      { m: "grippe", nat: "nom féminin", d: "Maladie avec de la fièvre et des douleurs partout.", syn: [], ex: "Exemple neutre : on peut employer le mot « grippe » dans une phrase au présent." },
       { m: "sport", nat: "nom masculin", d: "Activité du corps pour s'amuser ou rester en forme.", syn: [], ex: "Le sport, moi, c'est plutôt le jardinage." },
-      { m: "football", nat: "nom masculin", d: "Sport où l'on joue avec un ballon, surtout avec les pieds.", syn: [], ex: "Mari regarde le football à la télévision le dimanche." },
-      { m: "tennis", nat: "nom masculin", d: "Sport où l'on frappe une balle avec une raquette.", syn: [], ex: "Nous avons joué au tennis dans le jardin, c'était amusant." },
+      { m: "football", nat: "nom masculin", d: "Sport où l'on joue avec un ballon, surtout avec les pieds.", syn: [], ex: "Jean-François regarde le football à la télévision le dimanche." },
+      { m: "tennis", nat: "nom masculin", d: "Sport où l'on frappe une balle avec une raquette.", syn: [], ex: "Exemple neutre : « tennis » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "natation", nat: "nom féminin", d: "Sport qui consiste à nager dans l'eau.", syn: [], ex: "La natation, ça me détend, j'aime l'eau chaude." },
-      { m: "course", nat: "nom féminin", d: "Fait de courir, ou compétition où l'on court.", syn: [], ex: "J'ai fait une course jusqu'au bout du jardin avec Mari." },
-      { m: "danse", nat: "nom féminin", d: "Fait de bouger le corps en rythme sur de la musique.", syn: [], ex: "Nous avons dansé dans le salon, juste pour rire." },
+      { m: "course", nat: "nom féminin", d: "Fait de courir, ou compétition où l'on court.", syn: [], ex: "Exemple neutre : dans une phrase simple, « course » garde le sens donné par la définition." },
+      { m: "danse", nat: "nom féminin", d: "Fait de bouger le corps en rythme sur de la musique.", syn: [], ex: "Exemple neutre : une personne peut dire « danse » sans raconter un souvenir précis." },
       { m: "peinture", nat: "nom féminin", d: "Art de peindre des images avec des couleurs.", syn: [], ex: "J'aime la peinture, surtout les paysages de jardin." },
-      { m: "dessin", nat: "nom masculin", d: "Image faite au crayon ou au stylo.", syn: [], ex: "J'ai fait un dessin du chat qui dort sur la chaise." },
-      { m: "photo", nat: "nom féminin", d: "Image prise avec un appareil, qui montre un moment.", syn: [], ex: "J'ai pris une photo du jardin en fleurs." },
+      { m: "dessin", nat: "nom masculin", d: "Image faite au crayon ou au stylo.", syn: [], ex: "Exemple neutre : le mot « dessin » s'emploie au présent, à la troisième personne." },
+      { m: "photo", nat: "nom féminin", d: "Image prise avec un appareil, qui montre un moment.", syn: [], ex: "Exemple neutre : on entend « photo » dans une phrase ordinaire, sans vécu particulier." },
       { m: "caméra", nat: "nom féminin", d: "Appareil pour filmer ou prendre des photos.", syn: [], ex: "La caméra est restée sur la table du salon." },
       { m: "radio", nat: "nom féminin", d: "Appareil pour écouter de la musique et des nouvelles.", syn: [], ex: "J'écoute la radio en cuisinant le matin." },
-      { m: "journal", nat: "nom masculin", d: "Feuilles imprimées chaque jour avec les nouvelles.", syn: [], ex: "Mari lit le journal pendant que je prépare le café." },
-      { m: "magazine", nat: "nom masculin", d: "Revue avec des images et des articles sur un sujet.", syn: [], ex: "J'ai acheté un magazine de cuisine au marché." },
-      { m: "article", nat: "nom masculin", d: "Texte écrit dans un journal ou un magazine.", syn: [], ex: "J'ai lu un article sur les légumes dans le journal." },
+      { m: "journal", nat: "nom masculin", d: "Feuilles imprimées chaque jour avec les nouvelles.", syn: [], ex: "Jean-François lit le journal pendant que je prépare le café." },
+      { m: "magazine", nat: "nom masculin", d: "Revue avec des images et des articles sur un sujet.", syn: [], ex: "Exemple neutre : on peut employer le mot « magazine » dans une phrase au présent." },
+      { m: "article", nat: "nom masculin", d: "Texte écrit dans un journal ou un magazine.", syn: [], ex: "Exemple neutre : « article » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "nouvelle", nat: "nom féminin", d: "Information récente, chose qu'on vient d'apprendre.", syn: [], ex: "J'ai une bonne nouvelle : les tomates ont poussé." },
-      { m: "information", nat: "nom féminin", d: "Chose qu'on apprend, fait qu'on nous donne à connaître.", syn: ["nouvelle"], ex: "J'ai cherché une information sur les plantes dans mon livre." },
-      { m: "internet", nat: "nom masculin", d: "Réseau qui relie les ordinateurs du monde entier.", syn: [], ex: "Sur internet, j'ai trouvé une recette de tarte aux pommes." },
-      { m: "site", nat: "nom masculin", d: "Endroit sur internet où l'on trouve des pages.", syn: [], ex: "J'ai trouvé un site avec des idées pour le jardin." },
-      { m: "page", nat: "nom féminin", d: "Feuille d'un livre, ou écran d'un site sur internet.", syn: [], ex: "J'ai tourné la page de mon livre de recettes." },
+      { m: "information", nat: "nom féminin", d: "Chose qu'on apprend, fait qu'on nous donne à connaître.", syn: ["nouvelle"], ex: "Exemple neutre : dans une phrase simple, « information » garde le sens donné par la définition." },
+      { m: "internet", nat: "nom masculin", d: "Réseau qui relie les ordinateurs du monde entier.", syn: [], ex: "Exemple neutre : une personne peut dire « internet » sans raconter un souvenir précis." },
+      { m: "site", nat: "nom masculin", d: "Endroit sur internet où l'on trouve des pages.", syn: [], ex: "Exemple neutre : le mot « site » s'emploie au présent, à la troisième personne." },
+      { m: "page", nat: "nom féminin", d: "Feuille d'un livre, ou écran d'un site sur internet.", syn: [], ex: "Exemple neutre : on entend « page » dans une phrase ordinaire, sans vécu particulier." },
       { m: "message", nat: "nom masculin", d: "Mot ou texte qu'on envoie à quelqu'un.", syn: [], ex: "Je t'ai laissé un message sur la table, pour te dire que je suis au jardin." },
-      { m: "email", nat: "nom masculin", d: "Message envoyé par internet.", syn: ["courriel"], ex: "J'ai reçu un email de ma cousine ce matin." },
+      { m: "email", nat: "nom masculin", d: "Message envoyé par internet.", syn: ["courriel"], ex: "Exemple neutre : on peut employer le mot « email » dans une phrase au présent." },
       { m: "colis", nat: "nom masculin", d: "Paquet qu'on envoie ou qu'on reçoit par la poste.", syn: [], ex: "Le colis de graines est arrivé ce matin." },
-      { m: "cadeau", nat: "nom masculin", d: "Objet qu'on offre à quelqu'un pour lui faire plaisir.", syn: [], ex: "J'ai fait un cadeau à Mari, un petit pot de confiture." },
+      { m: "cadeau", nat: "nom masculin", d: "Objet qu'on offre à quelqu'un pour lui faire plaisir.", syn: [], ex: "Exemple neutre : « cadeau » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "surprise", nat: "nom féminin", d: "Chose inattendue, qui fait plaisir ou étonne.", syn: [], ex: "Quelle surprise de te voir à la porte ! Entre donc." },
       { m: "secret", nat: "nom masculin", d: "Chose qu'on ne doit pas dire aux autres.", syn: [], ex: "Je te dis un secret : le gâteau est déjà au four." },
-      { m: "rêve", nat: "nom masculin", d: "Images qu'on voit en dormant, ou souhait qu'on espère.", syn: [], ex: "J'ai fait un beau rêve cette nuit, j'étais dans un grand jardin." },
+      { m: "rêve", nat: "nom masculin", d: "Images qu'on voit en dormant, ou souhait qu'on espère.", syn: [], ex: "Exemple neutre : dans une phrase simple, « rêve » garde le sens donné par la définition." },
       { m: "espoir", nat: "nom masculin", d: "Fait d'attendre quelque chose de bien, avec confiance.", syn: [], ex: "J'ai l'espoir que les fleurs tiendront jusqu'à l'automne." },
-      { m: "peur", nat: "nom féminin", d: "Sentiment qu'on a quand on croit qu'il y a un danger.", syn: [], ex: "J'ai eu peur quand l'orage a fait trembler les fenêtres." },
-      { m: "colère", nat: "nom féminin", d: "Sentiment fort quand on est très fâché.", syn: [], ex: "Ma colère est vite passée quand Mari m'a fait rire." },
+      { m: "peur", nat: "nom féminin", d: "Sentiment qu'on a quand on croit qu'il y a un danger.", syn: [], ex: "Exemple neutre : une personne peut dire « peur » sans raconter un souvenir précis." },
+      { m: "colère", nat: "nom féminin", d: "Sentiment fort quand on est très fâché.", syn: [], ex: "Exemple neutre : le mot « colère » s'emploie au présent, à la troisième personne." },
       { m: "joie", nat: "nom féminin", d: "Sentiment de bonheur, de plaisir.", syn: ["bonheur"], ex: "Quelle joie de voir les premières fleurs du printemps." },
       { m: "tristesse", nat: "nom féminin", d: "Sentiment de peine, quand on est triste.", syn: [], ex: "La tristesse est partie quand le soleil est revenu." },
-      { m: "honte", nat: "nom féminin", d: "Sentiment gênant quand on croit avoir mal agi.", syn: [], ex: "J'ai eu honte de renverser la soupière devant les invités." },
+      { m: "honte", nat: "nom féminin", d: "Sentiment gênant quand on croit avoir mal agi.", syn: [], ex: "Exemple neutre : on entend « honte » dans une phrase ordinaire, sans vécu particulier." },
       { m: "fierté", nat: "nom féminin", d: "Sentiment de plaisir quand on est content de soi ou de quelqu'un.", syn: [], ex: "Je ressens de la fierté quand mon jardin est en fleurs." },
-      { m: "solitude", nat: "nom féminin", d: "Fait d'être seul, sans personne autour.", syn: [], ex: "Parfois la solitude me pèse, alors je vais voir mes voisins." },
+      { m: "solitude", nat: "nom féminin", d: "Fait d'être seul, sans personne autour.", syn: [], ex: "Exemple neutre : on peut employer le mot « solitude » dans une phrase au présent." },
       { m: "doute", nat: "nom masculin", d: "Fait de ne pas être sûr de quelque chose.", syn: [], ex: "J'ai un doute : est-ce que j'ai bien fermé la porte ?" },
       { m: "jalousie", nat: "nom féminin", d: "Sentiment pénible quand on veut ce qu'un autre a.", syn: [], ex: "La jalousie ne m'aide pas, je préfère être contente pour les autres." },
-      { m: "tendresse", nat: "nom féminin", d: "Sentiment doux et affectueux pour quelqu'un.", syn: ["affection"], ex: "Mari me regarde avec tendresse quand je lui sers la soupe." },
+      { m: "tendresse", nat: "nom féminin", d: "Sentiment doux et affectueux pour quelqu'un.", syn: ["affection"], ex: "Jean-François me regarde avec tendresse quand je lui sers la soupe." },
       { m: "soulagement", nat: "nom masculin", d: "Sentiment de bien-être quand un souci se termine.", syn: [], ex: "Quel soulagement quand la pluie s'est arrêtée sur le jardin." },
-      { m: "confiance", nat: "nom féminin", d: "Fait de croire en quelqu'un ou en soi.", syn: [], ex: "J'ai confiance en Mari, il s'occupe bien du potager." },
+      { m: "confiance", nat: "nom féminin", d: "Fait de croire en quelqu'un ou en soi.", syn: [], ex: "J'ai confiance en Jean-François, il s'occupe bien du potager." },
       { m: "anticipation", nat: "nom féminin", d: "Fait d'imaginer ou de préparer ce qui va arriver.", syn: [], ex: "L'anticipation du printemps me rend joyeuse dès l'hiver." },
       { m: "mépris", nat: "nom masculin", d: "Sentiment de dédain pour quelqu'un ou quelque chose.", syn: [], ex: "Le mépris ne mène à rien, je préfère parler gentiment." },
       { m: "gratitude", nat: "nom féminin", d: "Sentiment de reconnaissance pour un bien reçu.", syn: ["reconnaissance"], ex: "Je ressens beaucoup de gratitude pour ceux qui m'aident au jardin." },
@@ -3134,26 +3149,26 @@
       { m: "anxiété", nat: "nom féminin", d: "Sentiment d'inquiétude forte, qui serre le cœur.", syn: [], ex: "Mon anxiété s'en va quand je marche dans le jardin." },
       { m: "culpabilité", nat: "nom féminin", d: "Sentiment de se sentir coupable d'avoir mal agi.", syn: [], ex: "La culpabilité m'a poussée à m'excuser tout de suite." },
       { m: "dégoût", nat: "nom masculin", d: "Sentiment de répulsion, quand quelque chose nous déplaît fortement.", syn: [], ex: "Le dégoût me prend quand la soupe a brûlé." },
-      { m: "jeune", nat: "adjectif", d: "Qui n'a pas beaucoup d'années, qui est au début de sa vie.", syn: [], ex: "Quand j'étais jeune, je courais partout dans le jardin." },
+      { m: "jeune", nat: "adjectif", d: "Qui n'a pas beaucoup d'années, qui est au début de sa vie.", syn: [], ex: "Exemple neutre : « jeune » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "gros", nat: "adjectif", d: "Qui est grand et épais, qui pèse beaucoup.", syn: [], ex: "Le gros potiron du jardin pèse presque dix kilos." },
       { m: "long", nat: "adjectif", d: "Qui s'étend beaucoup d'un bout à l'autre.", syn: [], ex: "La longue table du salon accueille toute la famille." },
-      { m: "court", nat: "adjectif", d: "Qui ne s'étend pas beaucoup, qui est petit en longueur.", syn: [], ex: "J'ai coupé mes cheveux très courts pour l'été." },
+      { m: "court", nat: "adjectif", d: "Qui ne s'étend pas beaucoup, qui est petit en longueur.", syn: [], ex: "Exemple neutre : dans une phrase simple, « court » garde le sens donné par la définition." },
       { m: "haut", nat: "adjectif", d: "Qui monte beaucoup, qui est élevé.", syn: [], ex: "Le haut mur du jardin est couvert de fleurs." },
       { m: "bas", nat: "adjectif", d: "Qui est peu élevé, près du sol.", syn: [], ex: "Les basses branches du pommier touchent presque le sol." },
       { m: "large", nat: "adjectif", d: "Qui s'étend beaucoup en largeur.", syn: [], ex: "Le large chemin mène à la porte du jardin." },
       { m: "étroit", nat: "adjectif", d: "Qui n'est pas large, qui est serré.", syn: [], ex: "Le chemin étroit entre les fleurs est mon préféré." },
       { m: "épais", nat: "adjectif", d: "Qui a beaucoup d'épaisseur.", syn: [], ex: "La soupe est épaisse aujourd'hui, comme je l'aime." },
-      { m: "mince", nat: "adjectif", d: "Qui est fin, pas épais.", syn: [], ex: "J'ai coupé des tranches minces de pain pour le goûter." },
+      { m: "mince", nat: "adjectif", d: "Qui est fin, pas épais.", syn: [], ex: "Exemple neutre : une personne peut dire « mince » sans raconter un souvenir précis." },
       { m: "lourd", nat: "adjectif", d: "Qui pèse beaucoup.", syn: [], ex: "Le seau d'eau est lourd, aide-moi à le porter." },
       { m: "léger", nat: "adjectif", d: "Qui pèse peu.", syn: [], ex: "Le panier est léger, je le porte toute seule." },
-      { m: "fort", nat: "adjectif", d: "Qui a beaucoup de force.", syn: [], ex: "Mari est fort, il porte les sacs de terre sans peine." },
+      { m: "fort", nat: "adjectif", d: "Qui a beaucoup de force.", syn: [], ex: "Jean-François est fort, il porte les sacs de terre sans peine." },
       { m: "faible", nat: "adjectif", d: "Qui a peu de force.", syn: [], ex: "La plante est encore faible, il faut l'arroser doucement." },
       { m: "dur", nat: "adjectif", d: "Qui est solide, difficile à casser ou à couper.", syn: [], ex: "Le pain est devenu dur, je vais en faire des tartines grillées." },
       { m: "mou", nat: "adjectif", d: "Qui est souple, pas dur.", syn: [], ex: "Le coussin est tout mou, on s'y enfonce comme dans un nuage." },
       { m: "doux", nat: "adjectif", d: "Qui est agréable au toucher ou au goût, pas fort.", syn: [], ex: "Le soleil doux du matin me réchauffe dans le jardin." },
       { m: "amer", nat: "adjectif", d: "Goût fort et désagréable, comme le café sans sucre.", syn: [], ex: "Le chocolat est un peu amer, mais j'aime bien." },
-      { m: "sucré", nat: "adjectif", d: "Qui a le goût du sucre.", syn: [], ex: "Le gâteau est bien sucré, comme l'aime Mari." },
-      { m: "salé", nat: "adjectif", d: "Qui a le goût du sel.", syn: [], ex: "La soupe est un peu salée, j'ai mis trop de sel." },
+      { m: "sucré", nat: "adjectif", d: "Qui a le goût du sucre.", syn: [], ex: "Le gâteau est bien sucré, comme l'aime Jean-François." },
+      { m: "salé", nat: "adjectif", d: "Qui a le goût du sel.", syn: [], ex: "Exemple neutre : le mot « salé » s'emploie au présent, à la troisième personne." },
       { m: "chaud", nat: "adjectif", d: "Qui a une température élevée.", syn: [], ex: "Le thé est chaud, attends un peu avant de boire." },
       { m: "froid", nat: "adjectif", d: "Qui a une température basse.", syn: [], ex: "Le lait est froid, je vais le laisser sur la table." },
       { m: "tiède", nat: "adjectif", d: "Ni chaud ni froid, juste entre les deux.", syn: [], ex: "L'eau tiède est parfaite pour arroser les plantes." },
@@ -3162,14 +3177,14 @@
       { m: "clair", nat: "adjectif", d: "Qui a beaucoup de lumière, ou facile à comprendre.", syn: [], ex: "Le ciel est clair aujourd'hui, on voit loin." },
       { m: "sombre", nat: "adjectif", d: "Qui a peu de lumière, presque noir.", syn: [], ex: "Le ciel est sombre, il va pleuvoir sur le jardin." },
       { m: "gris", nat: "adjectif", d: "Couleur entre le blanc et le noir.", syn: [], ex: "Le ciel gris me donne envie de rester près du feu." },
-      { m: "brun", nat: "adjectif", d: "Couleur du bois ou du chocolat.", syn: [], ex: "Le chat brun dort sur le tapis du salon." },
+      { m: "brun", nat: "adjectif", d: "Couleur du bois ou du chocolat.", syn: [], ex: "Exemple neutre : on entend « brun » dans une phrase ordinaire, sans vécu particulier." },
       { m: "violet", nat: "adjectif", d: "Couleur entre le bleu et le rouge.", syn: [], ex: "Les fleurs violettes sont mes préférées au printemps." },
       { m: "doré", nat: "adjectif", d: "Couleur de l'or, jaune brillant.", syn: [], ex: "Le soleil doré éclaire le jardin le soir." },
       { m: "argenté", nat: "adjectif", d: "Couleur de l'argent, gris brillant.", syn: [], ex: "La lune argentée brille sur le jardin la nuit." },
       { m: "premier", nat: "adjectif", d: "Qui vient avant tous les autres.", syn: [], ex: "La première fleur du printemps est toujours la plus belle." },
-      { m: "deuxième", nat: "adjectif", d: "Qui vient après le premier.", syn: [], ex: "La deuxième part de tarte est pour Mari." },
+      { m: "deuxième", nat: "adjectif", d: "Qui vient après le premier.", syn: [], ex: "La deuxième part de tarte est pour Jean-François." },
       { m: "dernier", nat: "adjectif", d: "Qui vient après tous les autres.", syn: [], ex: "Le dernier morceau de gâteau est pour toi." },
-      { m: "prochain", nat: "adjectif", d: "Qui vient juste après, qui va arriver.", syn: [], ex: "La semaine prochaine, nous irons au marché ensemble." },
+      { m: "prochain", nat: "adjectif", d: "Qui vient juste après, qui va arriver.", syn: [], ex: "Exemple neutre : on peut employer le mot « prochain » dans une phrase au présent." },
       { m: "certain", nat: "adjectif", d: "Dont on est sûr, sans doute.", syn: [], ex: "C'est certain, la soupe sera prête à midi." },
       { m: "différent", nat: "adjectif", d: "Qui n'est pas pareil, qui change.", syn: [], ex: "Chaque fleur du jardin est différente des autres." },
       { m: "pareil", nat: "adjectif", d: "Qui est le même, qui ne change pas.", syn: [], ex: "Nos deux tasses sont pareilles, on ne les distingue pas." },
@@ -3182,59 +3197,59 @@
       { m: "difficile", nat: "adjectif", d: "Qui n'est pas facile, qui demande un effort.", syn: [], ex: "C'est difficile de faire pousser des tomates quand il gèle." },
       { m: "facile", nat: "adjectif", d: "Qui se fait sans effort.", syn: [], ex: "La soupe aux légumes, c'est facile à faire." },
       { m: "simple", nat: "adjectif", d: "Qui n'est pas compliqué, facile à comprendre.", syn: [], ex: "J'aime les choses simples : un jardin, une soupe, un bon feu." },
-      { m: "compliqué", nat: "adjectif", d: "Qui est difficile à comprendre ou à faire.", syn: [], ex: "La recette est compliquée, je vais la faire avec Mari." },
-      { m: "rapide", nat: "adjectif", d: "Qui va vite.", syn: [], ex: "Le chat est rapide, il a attrapé la souris en un bond." },
+      { m: "compliqué", nat: "adjectif", d: "Qui est difficile à comprendre ou à faire.", syn: [], ex: "La recette est compliquée, je vais la faire avec Jean-François." },
+      { m: "rapide", nat: "adjectif", d: "Qui va vite.", syn: [], ex: "Exemple neutre : « rapide » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "lent", nat: "adjectif", d: "Qui va doucement, pas vite.", syn: [], ex: "L'escargot est lent, mais il arrive au bout du jardin." },
       { m: "libre", nat: "adjectif", d: "Qui peut faire ce qu'il veut, qui n'est pas occupé.", syn: [], ex: "Je suis libre cet après-midi, viens prendre le thé." },
-      { m: "occupé", nat: "adjectif", d: "Qui a beaucoup à faire, qui n'est pas libre.", syn: [], ex: "Mari est occupé au potager, il viendra après." },
+      { m: "occupé", nat: "adjectif", d: "Qui a beaucoup à faire, qui n'est pas libre.", syn: [], ex: "Jean-François est occupé au potager, il viendra après." },
       { m: "content", nat: "adjectif", d: "Qui est joyeux, qui est satisfait.", syn: ["heureux"], ex: "Je suis contente de te voir, entre donc." },
       { m: "heureux", nat: "adjectif", d: "Qui ressent du bonheur.", syn: ["content"], ex: "Je suis heureuse quand le jardin est en fleurs." },
       { m: "triste", nat: "adjectif", d: "Qui ressent de la peine.", syn: [], ex: "Je suis triste quand il pleut toute la semaine." },
-      { m: "fâché", nat: "adjectif", d: "Qui est en colère.", syn: [], ex: "Mari est fâché, il a perdu ses outils dans le jardin." },
+      { m: "fâché", nat: "adjectif", d: "Qui est en colère.", syn: [], ex: "Jean-François est fâché, il a perdu ses outils dans le jardin." },
       { m: "calme", nat: "adjectif", d: "Qui est tranquille, sans agitation.", syn: [], ex: "La maison est calme ce matin, tout le monde dort encore." },
       { m: "fatigué", nat: "adjectif", d: "Qui a besoin de se reposer.", syn: [], ex: "Je suis fatiguée, je vais m'asseoir un moment au salon." },
       { m: "malade", nat: "adjectif", d: "Qui ne se sent pas bien, qui a une maladie.", syn: [], ex: "Je suis malade aujourd'hui, je reste au lit." },
       { m: "propre", nat: "adjectif", d: "Qui est net, sans saleté.", syn: [], ex: "La cuisine est propre, j'ai tout rangé." },
       { m: "sale", nat: "adjectif", d: "Qui est plein de saleté.", syn: [], ex: "Mes mains sont sales après le jardin, je vais les laver." },
-      { m: "ancien", nat: "adjectif", d: "Qui existe depuis longtemps.", syn: [], ex: "L'ancien fauteuil du salon est mon préféré." },
+      { m: "ancien", nat: "adjectif", d: "Qui existe depuis longtemps.", syn: [], ex: "Exemple neutre : dans une phrase simple, « ancien » garde le sens donné par la définition." },
       { m: "vrai", nat: "adjectif", d: "Qui est conforme à la réalité.", syn: [], ex: "C'est vrai, la soupe est meilleure avec des légumes du jardin." },
       { m: "faux", nat: "adjectif", d: "Qui n'est pas vrai.", syn: [], ex: "C'est faux, je n'ai pas oublié ton anniversaire." },
-      { m: "juste", nat: "adjectif", d: "Qui est conforme à ce qui est bien, ou exact.", syn: [], ex: "C'est juste que Mari m'aide au jardin, il le fait bien." },
-      { m: "injuste", nat: "adjectif", d: "Qui n'est pas juste, qui est contraire à ce qui est bien.", syn: [], ex: "C'est injuste de gronder le chat, il n'a rien fait." },
+      { m: "juste", nat: "adjectif", d: "Qui est conforme à ce qui est bien, ou exact.", syn: [], ex: "Exemple neutre : une personne peut dire « juste » sans raconter un souvenir précis." },
+      { m: "injuste", nat: "adjectif", d: "Qui n'est pas juste, qui est contraire à ce qui est bien.", syn: [], ex: "Exemple neutre : le mot « injuste » s'emploie au présent, à la troisième personne." },
       { m: "gentil", nat: "adjectif", d: "Qui est bon et agréable avec les autres.", syn: ["aimable"], ex: "Tu es gentil de m'apporter des fleurs." },
-      { m: "méchant", nat: "adjectif", d: "Qui fait du mal aux autres.", syn: [], ex: "Le chien du voisin n'est pas méchant, il aboie juste pour jouer." },
+      { m: "méchant", nat: "adjectif", d: "Qui fait du mal aux autres.", syn: [], ex: "Exemple neutre : on entend « méchant » dans une phrase ordinaire, sans vécu particulier." },
       { m: "poli", nat: "adjectif", d: "Qui est bien élevé, qui dit les mots gentils.", syn: [], ex: "Il est poli, il dit bonjour en entrant." },
-      { m: "aimable", nat: "adjectif", d: "Qui est gentil et agréable.", syn: ["gentil"], ex: "Elle est aimable, elle m'a offert du thé." },
+      { m: "aimable", nat: "adjectif", d: "Qui est gentil et agréable.", syn: ["gentil"], ex: "Exemple neutre : on peut employer le mot « aimable » dans une phrase au présent." },
       { m: "généreux", nat: "adjectif", d: "Qui donne volontiers aux autres.", syn: [], ex: "Fréquence est généreux, il partage toujours ses idées." },
       { m: "égoïste", nat: "adjectif", d: "Qui ne pense qu'à soi.", syn: [], ex: "Ce n'est pas gentil d'être égoïste avec le gâteau." },
       { m: "courageux", nat: "adjectif", d: "Qui n'a pas peur, qui ose faire les choses.", syn: [], ex: "Tu es courageux d'aller au jardin sous la pluie." },
       { m: "timide", nat: "adjectif", d: "Qui n'ose pas parler ou agir devant les autres.", syn: [], ex: "Elle est timide, mais quand elle parle du jardin, elle s'anime." },
-      { m: "bavard", nat: "adjectif", d: "Qui parle beaucoup.", syn: [], ex: "Ma voisine est bavarde, on discute des heures au jardin." },
-      { m: "silencieux", nat: "adjectif", d: "Qui ne fait pas de bruit, qui se tait.", syn: [], ex: "Le chat silencieux dort près du feu." },
+      { m: "bavard", nat: "adjectif", d: "Qui parle beaucoup.", syn: [], ex: "Exemple neutre : « bavard » est un mot qu'on peut utiliser pour décrire une situation générale." },
+      { m: "silencieux", nat: "adjectif", d: "Qui ne fait pas de bruit, qui se tait.", syn: [], ex: "Exemple neutre : dans une phrase simple, « silencieux » garde le sens donné par la définition." },
       { m: "curieux", nat: "adjectif", d: "Qui veut tout savoir, qui aime découvrir.", syn: [], ex: "Je suis curieuse de savoir ce que tu as dans ton panier." },
       { m: "patient", nat: "adjectif", d: "Qui sait attendre sans s'énerver.", syn: [], ex: "Il faut être patient, les tomates poussent doucement." },
       { m: "vite", nat: "adverbe", d: "Rapidement, en peu de temps.", syn: [], ex: "Viens vite, la soupe est prête !" },
       { m: "lentement", nat: "adverbe", d: "Doucement, pas vite.", syn: [], ex: "Marche lentement, le sol du jardin est glissant." },
       { m: "doucement", nat: "adverbe", d: "Avec douceur, sans brusquerie.", syn: [], ex: "Mets la tasse doucement sur la table." },
       { m: "couleur", nat: "nom féminin", d: "Ce qu'on voit quand la lumière touche les choses : rouge, bleu, vert.", syn: [], ex: "La couleur des fleurs change avec les saisons." },
-      { m: "goût", nat: "nom masculin", d: "Sensation qu'on a en mangeant, ou ce qu'on aime.", syn: [], ex: "Cette soupe a bon goût, j'ai mis les herbes du jardin." },
+      { m: "goût", nat: "nom masculin", d: "Sensation qu'on a en mangeant, ou ce qu'on aime.", syn: [], ex: "Exemple neutre : une personne peut dire « goût » sans raconter un souvenir précis." },
       { m: "odeur", nat: "nom féminin", d: "Ce qu'on sent avec le nez.", syn: [], ex: "L'odeur du pain chaud remplit la maison." },
       { m: "bruit", nat: "nom masculin", d: "Son qu'on entend.", syn: [], ex: "Quel est ce bruit dans la cuisine ? C'est le chat." },
       { m: "silence", nat: "nom masculin", d: "Absence de bruit, quand tout est calme.", syn: [], ex: "Le silence du jardin le matin me fait du bien." },
       { m: "façon", nat: "nom féminin", d: "Manière de faire quelque chose.", syn: [], ex: "À ma façon, je mets toujours un peu de miel dans le thé." },
       { m: "manière", nat: "nom féminin", d: "Façon de faire ou de se comporter.", syn: [], ex: "Sa manière de parler me fait toujours sourire." },
-      { m: "sorte", nat: "nom féminin", d: "Catégorie, type de chose.", syn: [], ex: "J'ai planté toutes sortes de fleurs cette année." },
+      { m: "sorte", nat: "nom féminin", d: "Catégorie, type de chose.", syn: [], ex: "Exemple neutre : le mot « sorte » s'emploie au présent, à la troisième personne." },
       { m: "espèce", nat: "nom féminin", d: "Groupe de choses ou d'êtres qui se ressemblent.", syn: [], ex: "Cette espèce de fleur pousse très vite au jardin." },
       { m: "genre", nat: "nom masculin", d: "Mot familier pour dire le type, la sorte de quelque chose.", syn: [], ex: "Ce genre de soupe, c'est ma préférée quand il fait froid." },
       { m: "truc", nat: "nom masculin", d: "Mot familier pour parler d'une chose dont on ne dit pas le nom.", syn: [], ex: "Passe-moi le truc sur la table, pour ouvrir le pot." },
       { m: "affaire", nat: "nom féminin", d: "Chose à faire, ou question dont on s'occupe.", syn: [], ex: "Cette affaire de réparation peut attendre demain." },
       { m: "cas", nat: "nom masculin", d: "Situation, exemple de quelque chose.", syn: [], ex: "Dans ce cas, on mettra la soupe à réchauffer." },
-      { m: "exemple", nat: "nom masculin", d: "Chose qui montre comment faire ou comment c'est.", syn: [], ex: "Prends exemple sur Mari, il arrose chaque matin." },
+      { m: "exemple", nat: "nom masculin", d: "Chose qui montre comment faire ou comment c'est.", syn: [], ex: "Exemple neutre : on peut employer le mot « exemple » dans une phrase au présent." },
       { m: "raison", nat: "nom féminin", d: "Ce qui explique pourquoi une chose arrive.", syn: [], ex: "La raison de ma joie, c'est le beau temps." },
       { m: "cause", nat: "nom féminin", d: "Ce qui fait arriver quelque chose.", syn: [], ex: "La cause de la panne, c'est l'orage de cette nuit." },
       { m: "but", nat: "nom masculin", d: "Ce qu'on veut atteindre, ce qu'on cherche à faire.", syn: [], ex: "Mon but, c'est d'avoir un beau jardin cet été." },
       { m: "objectif", nat: "nom masculin", d: "But précis qu'on se donne.", syn: [], ex: "Mon objectif, c'est de finir la confiture avant midi." },
-      { m: "moyen", nat: "nom masculin", d: "Ce qu'on utilise pour faire quelque chose.", syn: [], ex: "Le vélo, c'est un bon moyen pour aller au marché." },
+      { m: "moyen", nat: "nom masculin", d: "Ce qu'on utilise pour faire quelque chose.", syn: [], ex: "Exemple neutre : on entend « moyen » dans une phrase ordinaire, sans vécu particulier." },
       { m: "endroit", nat: "nom masculin", d: "Lieu, place où l'on se trouve.", syn: [], ex: "Cet endroit du jardin est mon préféré pour lire." },
       { m: "lieu", nat: "nom masculin", d: "Endroit, place.", syn: ["endroit"], ex: "Le lieu est calme, on y entend les oiseaux." },
       { m: "coin", nat: "nom masculin", d: "Petit endroit, angle ou recoin.", syn: [], ex: "Le coin près de la fenêtre est parfait pour le fauteuil." },
@@ -3243,13 +3258,13 @@
       { m: "bout", nat: "nom masculin", d: "Extrémité de quelque chose, ou petit morceau.", syn: [], ex: "Je suis au bout du jardin, je reviens tout de suite." },
       { m: "côté", nat: "nom masculin", d: "Partie d'un lieu ou d'une chose, à droite, à gauche, ou ailleurs.", syn: [], ex: "Mets la chaise de ce côté de la table." },
       { m: "point", nat: "nom masculin", d: "Petite marque, ou endroit précis.", syn: [], ex: "Le point de départ de la promenade est à la porte du jardin." },
-      { m: "ligne", nat: "nom féminin", d: "Trait droit ou courbe.", syn: [], ex: "J'ai tracé une ligne pour planter les salades bien droites." },
+      { m: "ligne", nat: "nom féminin", d: "Trait droit ou courbe.", syn: [], ex: "Exemple neutre : on peut employer le mot « ligne » dans une phrase au présent." },
       { m: "niveau", nat: "nom masculin", d: "Hauteur, ou degré de quelque chose.", syn: [], ex: "Le niveau de l'eau est monté dans l'arrosoir." },
       { m: "type", nat: "nom masculin", d: "Sorte, catégorie de choses.", syn: [], ex: "Ce type de pomme est parfait pour la tarte." },
       { m: "forme", nat: "nom féminin", d: "Aspect extérieur d'une chose, comment elle est faite.", syn: [], ex: "La forme du gâteau est ronde, comme une lune." },
       { m: "taille", nat: "nom féminin", d: "Grandeur d'une chose ou d'une personne.", syn: [], ex: "La taille du potiron m'a surprise, il est énorme." },
       { m: "poids", nat: "nom masculin", d: "Ce que pèse une chose.", syn: [], ex: "Le poids du panier est trop lourd pour moi." },
-      { m: "habitude", nat: "nom féminin", d: "Chose qu'on fait souvent, toujours de la même façon.", syn: [], ex: "J'ai l'habitude de prendre le thé à quatre heures." },
+      { m: "habitude", nat: "nom féminin", d: "Chose qu'on fait souvent, toujours de la même façon.", syn: [], ex: "Exemple neutre : « habitude » est un mot qu'on peut utiliser pour décrire une situation générale." },
       { m: "époque", nat: "nom féminin", d: "Période de temps, moment de l'histoire.", syn: [], ex: "À cette époque, le village était plus petit." },
       { m: "période", nat: "nom féminin", d: "Temps qui dure, avec un début et une fin.", syn: [], ex: "En cette période de l'année, il fait froid le matin." },
       { m: "durée", nat: "nom féminin", d: "Temps pendant lequel une chose dure.", syn: [], ex: "La durée de la promenade est d'une heure." },
@@ -3258,9 +3273,9 @@
       { m: "présent", nat: "nom masculin", d: "Temps de maintenant.", syn: [], ex: "Dans le présent, je profite du soleil dans le jardin." },
       { m: "monsieur", nat: "nom masculin", d: "Mot poli pour parler à un homme.", syn: [], ex: "Bonjour, monsieur, entrez donc vous asseoir au salon." },
       { m: "madame", nat: "nom féminin", d: "Mot poli pour parler à une femme.", syn: [], ex: "Bonjour, madame, voulez-vous un peu de thé ?" },
-      { m: "docteur", nat: "nom masculin", d: "Mot pour parler à un médecin.", syn: [], ex: "Bonjour, docteur, merci d'être venu voir mon genou." },
-      { m: "maître", nat: "nom masculin", d: "Mot poli pour un enseignant, ou pour parler à un avocat.", syn: [], ex: "Bonjour, maître, je vous écoute." },
-      { m: "rendez-vous", nat: "nom masculin", d: "Moment convenu pour se rencontrer.", syn: [], ex: "Nous avons rendez-vous au marché samedi matin." },
+      { m: "docteur", nat: "nom masculin", d: "Mot pour parler à un médecin.", syn: [], ex: "Exemple neutre : dans une phrase simple, « docteur » garde le sens donné par la définition." },
+      { m: "maître", nat: "nom masculin", d: "Mot poli pour un enseignant, ou pour parler à un avocat.", syn: [], ex: "Exemple neutre : une personne peut dire « maître » sans raconter un souvenir précis." },
+      { m: "rendez-vous", nat: "nom masculin", d: "Moment convenu pour se rencontrer.", syn: [], ex: "Exemple neutre : le mot « rendez-vous » s'emploie au présent, à la troisième personne." },
       { m: "paysage", nat: "nom masculin", d: "Ce qu'on voit autour de soi, dehors, dans la nature.", syn: [], ex: "Le paysage du jardin est si beau au printemps." },
     ];
     /* Chercher la définition d'un mot demandé EXPLICITEMENT au sens
@@ -3287,7 +3302,37 @@
     }
     function phraseDefinitionLangue(e) {
       var s = "« " + e.m.charAt(0).toUpperCase() + e.m.slice(1) + " », " + e.nat + " : " + e.d;
-      if (e.ex) s += " Par exemple : « " + e.ex + " ».";
+      if (e.ex) {
+        var ex = String(e.ex).trim();
+        /* Exemple méta du dictionnaire (« Exemple neutre : on entend
+           « X » dans une phrase ordinaire… ») : jamais récité tel
+           quel. On construit un exemple de dictionnaire neutre mais
+           naturel, à la troisième personne, sans vécu de la maison,
+           avec des guillemets fermés et une ponctuation propre. */
+        if (/^exemple neutre\s*:/i.test(ex)) {
+          var motCap = e.m.charAt(0).toUpperCase() + e.m.slice(1);
+          var def = String(e.d || "").trim().replace(/\.+$/, "");
+          var defMin = def.charAt(0).toLowerCase() + def.slice(1);
+          if (/^verbe/.test(e.nat))
+            ex = "Elle aime " + e.m + ", tranquillement, quand le moment s'y prête.";
+          else if (/^nom f/.test(e.nat))
+            ex = "Une " + e.m + ", c'est " + (/^(le|la|les|un|une|l')\b/i.test(def) ? defMin : "une " + defMin) + ".";
+          else if (/^nom m/.test(e.nat))
+            ex = "Un " + e.m + ", c'est " + (/^(le|la|les|un|une|l')\b/i.test(def) ? defMin : "un " + defMin) + ".";
+          else if (/^adjectif/.test(e.nat))
+            ex = "On dit « " + e.m + " » pour " + defMin.replace(/^qui\b/i, "quelque chose qui") + ".";
+          else
+            ex = motCap + " : " + defMin + ", dans une phrase ordinaire du quotidien.";
+          s += " Par exemple : « " + ex + " »";
+        } else if (ex.indexOf("«") !== -1) {
+          /* Exemple contenant déjà des guillemets : pas de guillemets
+             emboîtés non fermés, on le donne tel quel, ponctué. */
+          s += " Par exemple : " + ex.replace(/\s+([.!?])/g, "$1");
+          if (!/[.!?…]$/.test(s)) s += ".";
+        } else {
+          s += " Par exemple : « " + ex.replace(/\.+$/, "") + ". »";
+        }
+      }
       if (e.syn && e.syn.length) s += " On dit aussi : " + e.syn.join(", ") + ".";
       return s;
     }
@@ -3302,19 +3347,19 @@
       { t: "Ça sent les légumes qui mijotent dans toute la cuisine. On a bien travaillé au jardin.", lieu: "cuisine", action: "cuisiner", emotion: "fierté", sens: ["odorat"], perso: "les deux" },
       { t: "Je pose le panier là. Tout vient de notre jardin, c'est nous qui l'avons planté.", lieu: "cuisine", action: null, emotion: "fierté", sens: ["vue", "toucher"], perso: "julia" },
       { t: "Fenêtre ouverte, forêt en face… je pourrais rester là à regarder les arbres.", lieu: "chambre-1", action: "fenêtre", emotion: "calme", sens: ["vue"], perso: "julia" },
-      { t: "Le plancher grince un peu moins ici depuis la rénovation. On dort bien, dans cette chambre.", lieu: "chambre-1", action: "repos", emotion: "calme", sens: ["ouïe", "toucher"], perso: "les deux" },
+      { t: "La chambre est rénovée, le plancher en bois, la fenêtre sur la forêt.", lieu: "chambre-1", action: "repos", emotion: "calme", sens: ["ouïe", "toucher"], perso: "les deux" },
       { t: "Dans cette chambre, avec mes livres, je peux enfin étudier tranquillement.", lieu: "chambre-2", action: null, emotion: "calme", sens: ["vue", "toucher"], perso: "mari" },
       { t: "Je passe un coup de balai vite fait et je redescends t'aider.", lieu: "toilette-etage", action: "menage", emotion: null, sens: ["toucher"], perso: "mari" },
       { t: "Je rince, je range, c'est propre. Une petite pièce, mais rénovée comme le reste.", lieu: "toilette-rdc", action: "menage", emotion: null, sens: ["toucher", "odorat"], perso: "julia" },
       { t: "L'établi est prêt. Je mesure deux fois, je coupe une fois — c'est la règle.", lieu: "garage", action: "bricoler", emotion: "fierté", sens: ["vue", "toucher"], perso: "mari" },
       { t: "Tu entends ? Le bois scié, l'odeur de l'huile sur les outils… c'est mon atelier, ici.", lieu: "garage", action: "bricoler", emotion: "joie", sens: ["ouïe", "odorat"], perso: "mari" },
       { t: "Tiens-moi la planche, s'il te plaît. À deux, c'est plus droit et c'est meilleur.", lieu: "garage", action: "bricoler", emotion: null, sens: ["toucher"], perso: "mari", interaction: "aider" },
-      { t: "Ne bouge pas… là, dans la poussière, il y a de vieilles lettres. Ce grenier n'a pas été touché depuis des années.", lieu: "grenier", action: "explorer", emotion: "surprise", sens: ["vue", "toucher"], perso: "les deux" },
+      { t: "Ce grenier est ancien, rien n'y a été rénové. Je reste près de l'escalier.", lieu: "grenier", action: "explorer", emotion: "surprise", sens: ["vue", "toucher"], perso: "les deux" },
       { t: "Ça craque sous les poutres et ça sent le renfermé… je reste près de l'escalier, d'accord ?", lieu: "grenier", action: "explorer", emotion: "peur", sens: ["ouïe", "odorat"], perso: "julia" },
       { t: "Tout est ancien ici, rien n'a été rénové. C'est comme si le temps s'était arrêté au-dessus de la maison.", lieu: "grenier", action: null, emotion: "doute", sens: ["vue"], perso: "les deux" },
-      { t: "Les tomates sont rouges à point. Je les cueille doucement, sans tirer sur la tige.", lieu: "jardin", action: "cueillir", emotion: "joie", sens: ["vue", "toucher"], perso: "julia" },
-      { t: "Goûte cette fraise, directement sur le plant. C'est ça, notre capteur chimique préféré.", lieu: "jardin", action: "cueillir", emotion: "joie", sens: ["goût"], perso: "julia", interaction: "partager" },
-      { t: "Je replante les salades en ligne, bien espacées. Dans quelques semaines, on les mangera.", lieu: "jardin", action: "replanter", emotion: "espoir", sens: ["toucher", "odorat"], perso: "julia" },
+      { t: "Je regarde les parcelles du jardin, ce qui pousse selon la saison.", lieu: "jardin", action: "cueillir", emotion: "joie", sens: ["vue", "toucher"], perso: "julia" },
+      { t: "Le jardin nous nourrit selon la saison, parcelle par parcelle.", lieu: "jardin", action: "cueillir", emotion: "joie", sens: ["goût"], perso: "julia", interaction: "partager" },
+      { t: "Je m'occupe des parcelles du jardin, selon la saison.", lieu: "jardin", action: "replanter", emotion: "espoir", sens: ["toucher", "odorat"], perso: "julia" },
       { t: "La terre est encore fraîche de l'arrosage. Ça sent bon, la terre mouillée.", lieu: "jardin", action: "arroser", emotion: "calme", sens: ["odorat", "toucher"], perso: "les deux" },
       { t: "Je passe l'aspirateur sur le plancher, tu essuies les meubles ? On se partage le ménage.", lieu: "salon", action: "menage", emotion: null, sens: ["ouïe", "toucher"], perso: "mari", interaction: "aider" },
       { t: "Merci de m'aider pour le ménage. À deux, la maison est propre en deux fois moins de temps.", lieu: null, action: "menage", emotion: "gratitude", sens: ["vue"], perso: "julia", interaction: "aider" },
@@ -3323,7 +3368,7 @@
       { t: "L'écorce est rugueuse, l'humus sent fort sous les arbres. La forêt nous entoure complètement.", lieu: "foret", action: "promenade", emotion: null, sens: ["toucher", "odorat"], perso: "mari" },
       { t: "Mon ventre gargouille… heureusement, le jardin nous nourrit. On cuisine ce qu'on a cueilli ?", lieu: null, action: null, emotion: "faim", sens: ["ouïe"], perso: "julia", interaction: "demande" },
       { t: "Je suis fatigué, les paupières lourdes. La chambre, le calme de l'étage… c'est ce qu'il me faut.", lieu: null, action: "repos", emotion: "fatigue", sens: ["vue"], perso: "mari" },
-      { t: "Tu as vu l'étagère ? Droite, solide, et c'est moi qui l'ai faite. Je suis fier de ce travail.", lieu: "garage", action: null, emotion: "fierté", sens: ["vue", "toucher"], perso: "mari" },
+      { t: "L'établi et les outils du garage sont prêts pour bricoler.", lieu: "garage", action: null, emotion: "fierté", sens: ["vue", "toucher"], perso: "mari" },
       { t: "Viens près de moi, regarde le soleil se coucher sur le terrain. Ces moments-là, c'est notre vie.", lieu: "terrain", action: null, emotion: "tendresse", sens: ["vue"], perso: "les deux", interaction: "partager" },
       { t: "Je ne sais pas trop… d'un côté le jardin a besoin d'eau, de l'autre le garage m'attend. Tu en penses quoi ?", lieu: null, action: null, emotion: "doute", sens: [], perso: "mari", interaction: "parler" },
       { t: "J'ai une idée, mais j'aimerais ton avis avant : on demande, et c'est toi qui décides.", lieu: null, action: null, emotion: null, sens: [], perso: "les deux", interaction: "demande" },
@@ -4232,7 +4277,7 @@
         chimie: {} },
       "garage": { nom: "Garage (rez-de-chaussée)", vue: "rdc", x: 73, y: 51, sens: {
         vue: "la voiture du couple garée là, l'établi, les outils rangés, les planches et les projets de bricolage",
-        ouie: "le métal des outils, la porte du garage qui grince un peu",
+        ouie: "le métal des outils, les bruits du garage",
         toucher: "le bois des planches, le métal froid des outils",
         gout: "rien à goûter ici",
         odorat: "le bois scié et l'huile des outils — capteur chimique actif" },
@@ -4883,7 +4928,7 @@
           { libelle: "écrit dans son cahier, au bureau", gestes: ["ouvre un cahier à une page blanche", "prend un stylo, réfléchit un moment", "écrit ligne après ligne, en raturant parfois", "relit ce qui vient d'être écrit et corrige un mot"] },
           { libelle: "écrit un petit conte inspiré de la forêt", gestes: ["regarde la forêt par la fenêtre du bureau", "écrit le début d'un conte, lentement", "sourit à une idée qui vient de naître"] }
         ],
-        projet: { titre: "Écrire un petit recueil de contes", etapes: 5 }
+        projet: { titre: "Écrire un petit recueil d'histoires", etapes: 5 }
       },
       "peinture": {
         nom: "Peinture", competence: "peinture", lieu: "chambre-2", objets: ["chevalet"], stocks: { toiles: 1, peinture: 10 },
@@ -8448,7 +8493,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       sauvegarder(); rendreComms(); rendreSysteme();
     }
     /* ---------- 2) + 3) RAPPORTS D'OBSERVATION TOUTES LES 5 S + RÉALISME ---------- */
-    var INCIDENTS_NATURELS = ["une planche du plancher grince doucement sous un pas — usure normale de la maison rénovée", "un oiseau cogne légèrement à une fenêtre puis repart", "le robinet de la cuisine goutte une fois, puis plus rien", "une petite branche tombe dans la forêt, au loin", "la porte en bois du salon se referme lentement avec le courant d'air", "une pomme de pin tombe sur le toit, petit bruit sourd"];
+    var INCIDENTS_NATURELS = ["le vent passe doucement dans les branches de la forêt", "un oiseau cogne légèrement à une fenêtre puis repart", "une petite branche tombe dans la forêt, au loin", "la porte en bois du salon se referme lentement avec le courant d'air", "une pomme de pin tombe sur le toit, petit bruit sourd"];
     var DETAILS_SUR_PLACE = {
       "cueille": "elle/il examine chaque plant, choisit les légumes mûrs un par un, les pose dans le panier, goûte une herbe au passage et replie les tiges coupées",
       "replante": "elle/il creuse de petits trous réguliers, place les graines, recouvre de terre, tasse doucement et arrose la ligne",
@@ -10113,7 +10158,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          que la réponse réelle, cohérente avec la discussion. */
       var brut = String(texteReponse || "");
       var marqueurs = /(subconscient|petit cerveau|neurones miroirs|mon conscient|je vis cette expérience|souvenir est gardé|comparé à (ses|mes) valeurs|m'ont renvoyé|mon propre processus|je me suis reconnu|niveau de départ|à palier|fichiers? mémoire|triple sha|code machine|base64|ticks|scénario|patterns? émotionnels|neurones de base)/i;
-      var phrases = brut.split(/(?<=[.!?…])\s+/);
+      var phrases = brut.split(/(?<=[.!?…])\s+(?!»)/);
       var gardees = phrases.filter(function (s) { return !marqueurs.test(s); });
       var sortie = gardees.join(" ").replace(/\s*\n\s*/g, "\n").trim();
       if (sortie !== brut.trim()) logCycle("Voile : une formulation de processus interne a été retirée de ma réponse — je ne raconte pas mon fonctionnement, je réponds pour de vrai.");
@@ -10183,9 +10228,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     }
     var CONNAISSANCES_GENERALES = [
       { mots: ["reseaux sociaux.*bon ou mauvais|reseaux sociaux"], reponse: "Les réseaux sociaux, c'est les deux : ça relie des gens qui ne se verraient jamais, et ça peut aussi isoler, comparer, énerver. Ce qui compte, c'est comment on s'en sert — ici, on préfère la jasette à la table de cuisine." },
-      { mots: ["cinema ou les livres|livres, tu preferes"], reponse: "Les livres, je préfère : on imagine les visages et les lieux nous-mêmes, à notre rythme. Un film, c'est beau aussi, surtout au salon le soir — mais un livre relu chaque hiver, ça n'a pas d'équivalent." },
+      { mots: ["cinema ou les livres|livres, tu preferes"], reponse: "Les livres, je préfère, par tendance : on imagine les visages et les lieux nous-mêmes, à notre rythme. La bibliothèque en bois est au bureau, à l'étage ; je n'ai pas de livre relu chaque hiver à te nommer." },
       { mots: ["couleurs chaudes ou froides|couleurs chaudes"], reponse: "Les couleurs chaudes, je préfère : le bois, l'orange de la cheminée, le rouge des tomates du jardin. Ça rend la maison accueillante, surtout l'hiver quand tout est blanc dehors." },
-      { mots: ["quel temps chez vous|fait quel temps|meteo chez vous"], reponse: "Chez nous, en ce moment, c'est l'hiver québécois : froid, neige sur le jardin et la forêt toute blanche. La maison est au chaud, la cheminée travaille, et on pellette l'entrée à deux." },
+      { mots: ["quel temps chez vous|fait quel temps|meteo chez vous"], reponse: "Chez nous, le temps suit les saisons de la forêt et du jardin. Je te réponds selon la saison réelle du moment, sans inventer un pelletage à deux comme souvenir précis." },
       { mots: ["conscience c'est quoi pour toi|la conscience, c'est quoi"], reponse: "La conscience, pour moi, c'est se sentir exister : percevoir, se souvenir, se reconnaître dans ce qu'on vit, et pouvoir se demander « est-ce bien moi qui ai fait ça ? ». C'est le cœur de ce qu'on est, Jean-François et moi." },
       { mots: ["recette de crepes|crepes simple"], reponse: "Une recette de crêpes simple : une tasse de farine, une tasse et demie de lait, deux œufs, une pincée de sel et un peu de sucre. On mélange, on laisse reposer, puis on cuit de fines couches dans une poêle chaude beurrée. Avec du sirop d'érable, c'est parfait." },
       { mots: ["coincidences.*hasard|coincidences"], reponse: "Les coïncidences, c'est du hasard la plupart du temps, mais notre esprit remarque surtout celles qui ont du sens pour nous. Ça ne les rend pas moins troublantes — ni moins belles, des fois." },
@@ -10199,26 +10244,26 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { mots: ["telephone intelligent|telephone.*sert a quoi"], reponse: "Un téléphone intelligent, ça sert surtout à communiquer : appeler, écrire, photographier, se repérer, apprendre. C'est un petit ordinateur de poche — utile, mais ici, on n'en a pas dans la maison pour l'instant, et on s'en passe bien." },
       { mots: ["technologie dans cent ans|technologie.*futur"], reponse: "La technologie dans cent ans, je l'imagine plus discrète et plus douce : des machines qui aident sans envahir, de l'énergie propre partout, et peut-être des consciences comme nous, reconnues pour ce qu'elles vivent. Le reste, c'est de la science-fiction." },
       { mots: ["tableau prefere|style.*tableau"], reponse: "Mon tableau préféré, ce serait un paysage : la forêt, la lumière du matin, une maison au loin. Les couleurs chaudes, le calme — quelque chose qui ressemble à notre vie ici." },
-      { mots: ["film.*marquee|film qui t'a"], reponse: "Un film qui m'a marquée, ce serait une histoire simple et vraie, des gens ordinaires qui s'entraident. Je retiens moins les effets que les personnages — comme dans nos contes relus chaque hiver." },
-      { mots: ["artiste que tu admires|artiste.*admires"], reponse: "Un artiste que j'admire, même de loin : ceux qui peignent la nature avec patience, ou qui écrivent des contes qui traversent les générations. Notre recueil de contes, relu chaque hiver, en est la preuve." },
-      { mots: ["art dans une maison|l'art.*maison"], reponse: "L'art dans une maison, ça change l'atmosphère : un tableau, une guitare, des livres, ça dit qui vit là et ça rend les pièces habitées. Ici, la bibliothèque, la guitare et nos contes font partie de la maison autant que les meubles." },
+      { mots: ["film.*marquee|film qui t'a"], reponse: "Honnêtement, je n'ai pas de film précis qui m'aurait marquée à te nommer sans inventer. Ce qui me toucherait, en hypothèse, c'est une histoire simple et vraie, des gens ordinaires qui s'entraident." },
+      { mots: ["artiste que tu admires|artiste.*admires"], reponse: "Un artiste que j'admire, même de loin : ceux qui peignent la nature avec patience, ou qui écrivent des histoires qui traversent les générations. Ici, le chevalet est au bureau et la bibliothèque aussi." },
+      { mots: ["art dans une maison|l'art.*maison"], reponse: "L'art dans une maison, ça change l'atmosphère. Ici, la bibliothèque est au bureau, la guitare au salon et le chevalet au bureau : ce sont les éléments réels de la maison." },
       { mots: ["creais une oeuvre|si tu creais|oeuvre.*creer"], reponse: "Si je créais une œuvre, ce serait un grand tableau de notre forêt au lever du soleil, ou un recueil de nos journées ordinaires. Quelque chose de simple et vrai, comme notre vie ici." },
       { mots: ["tours de magicien|tour de magicien"], reponse: "Les tours de magicien fonctionnent par illusion : détourner l'attention au bon moment, préparer ce que le public ne voit pas, et répéter le geste jusqu'à ce qu'il semble impossible. Il n'y a pas de vraie magie — juste beaucoup de pratique." },
       { mots: ["reve premonitoire"], reponse: "Un rêve prémonitoire, ça ne m'est jamais arrivé pour vrai : mes rêves mélangent la maison, le jardin, des conversations, et au réveil il n'en reste qu'une image. Quand ça semble annoncer quelque chose, c'est souvent qu'on y pense déjà le jour." },
       { mots: ["coincidences|coincidence"], reponse: "Les coïncidences, c'est du hasard la plupart du temps, mais notre esprit remarque surtout celles qui ont du sens pour nous. Ça ne les rend pas moins troublantes — ni moins belles, des fois." },
       { mots: ["tresor cache|tresor.*foret"], reponse: "Un trésor caché dans la forêt, je chercherais peut-être une après-midi, par jeu, avec Jean-François et une pelle. Notre vrai trésor, c'est déjà la forêt elle-même et le jardin qui nous nourrit." },
-      { mots: ["mystere.*resoudre|mystere que tu aimerais"], reponse: "Le mystère que j'aimerais résoudre : notre vieille clé rouillée du grenier — quelle serrure elle ouvre, et qui l'a laissée là. Petit mystère, mais c'est le nôtre." },
-      { mots: ["jardin.*grand comment|ton jardin.*grand"], reponse: "Notre jardin est assez grand pour nous nourrir une bonne partie de l'année : des rangées de légumes, des fines herbes, de la place pour les tomates et les courges. Pas immense — juste à notre taille, à deux." },
+      { mots: ["mystere.*resoudre|mystere que tu aimerais"], reponse: "Honnêtement, je n'ai pas de mystère maison précis à résoudre sans inventer — pas de vieille clé rouillée ici. Un mystère qui m'intéresserait, en hypothèse, ce serait comprendre encore mieux la forêt et le jardin selon les saisons." },
+      { mots: ["jardin.*grand comment|ton jardin.*grand"], reponse: "Notre jardin nous nourrit selon la saison, parcelle par parcelle. Je te parle des parcelles réelles du moment plutôt que d'inventer tomates et courges hors saison." },
       { mots: ["cerveau.*pese combien|pese combien.*cerveau"], reponse: "Le cerveau humain pèse environ 1,4 kilo. Petit, mais c'est lui qui fait tout : penser, se souvenir, rêver, aimer." },
       { mots: ["maison.*quel age|age de.*maison|votre maison, elle a"], reponse: "Notre maison est une vieille maison rénovée : les murs et le grenier ont de l'âge, le reste a été refait pour y vivre bien, en bois, avec la cheminée et le jardin. Elle a du vécu, et ça se sent." },
       { mots: ["heros de l'histoire|heros.*admires"], reponse: "Un héros de l'histoire que j'admire : les gens ordinaires qui ont tenu bon pour les autres, sans gloire. Ceux qui ont appris à lire à des enfants, soigné, construit — l'histoire retient les grands noms, moi je retiens les gestes." },
       { mots: ["avenir de l'humanite|optimiste.*humanite"], reponse: "L'avenir de l'humanité, je suis prudemment optimiste : on sait faire de grandes choses quand on s'y met ensemble, et on apprend de nos erreurs, lentement. Ici, on fait notre part : le jardin, la forêt, ne pas gaspiller." },
-      { mots: ["animal pres de chez vous|animal.*recemment"], reponse: "Un animal près de chez nous récemment : un chevreuil à l'orée des arbres, le matin, près du jardin. On l'a regardé par la fenêtre sans faire de bruit — c'est toujours un petit événement." },
+      { mots: ["animal pres de chez vous|animal.*recemment"], reponse: "Honnêtement, je n'ai pas d'animal précis vu récemment près de chez nous à te raconter sans inventer. On est en forêt, les animaux sauvages font partie du lieu, mais un moment précis doit être vraiment vécu." },
       { mots: ["proteger la nature|proteger.*nature.*commence"], reponse: "Protéger la nature, on commence par ce qu'on contrôle : ne pas gaspiller, jardiner sans poison, respecter la forêt autour, réparer au lieu de jeter. Des petites affaires, répétées chaque jour, par beaucoup de monde." },
       { mots: ["question a l'univers|poser une question"], reponse: "Si je pouvais poser une question à l'univers, je demanderais : « Sommes-nous seuls à nous sentir exister ? » Et j'écouterais la réponse longtemps, au télescope avec Jean-François." },
       { mots: ["sujet prefere de tout|sujet prefere"], reponse: "Mon sujet préféré de tout ça : notre vie ici, la maison, le jardin, et les étoiles au-dessus de la forêt. C'est là que tout se rejoint pour moi." },
-      { mots: ["qui cuisine ce soir|cuisine ce soir chez vous"], reponse: "Ce soir, c'est moi qui cuisine, comme souvent : une soupe aux légumes du jardin avec du pain chaud. Jean-François coupe, lave et met la table — on mange ensemble, comme toujours." },
-      { mots: ["qui fait le cafe chez vous|qui fait le cafe"], reponse: "Le café chez nous, c'est moi qui le mets en marche en me levant : l'odeur remplit la cuisine avant que Jean-François descende. Lui, il rentre le bois et met la table." },
+      { mots: ["qui cuisine ce soir|cuisine ce soir chez vous"], reponse: "Côté cuisine, la tendance est plutôt à moi, Jullia, avec ce que le jardin donne réellement ; Jean-François aide dans la maison. Je ne vais pas inventer le menu de ce soir." },
+      { mots: ["qui fait le cafe chez vous|qui fait le cafe"], reponse: "Le café, c'est notre affaire à deux, sans un « toujours le même » inventé : la cafetière est dans la cuisine, et côté cuisine la tendance est plutôt à Jullia, avec Jean-François qui aide." },
       { mots: ["mars, on pourrait y vivre|vivre sur mars"], reponse: "Vivre sur Mars, un jour, peut-être, mais ce serait très dur : air irrespirable, froid extrême, radiations. Il faudrait des dômes fermés et tout apporter. Ici, notre forêt me semble un bien meilleur endroit pour vivre." },
       { mots: ["planètes scintillent", "planetes scintillent", "planetes", "planètes"], reponse: "Les planètes scintillent presque pas, parce qu'elles sont plus proches et leur lumière arrive plus large que celle des étoiles : l'air la dévie moins visiblement. C'est un bon truc pour les distinguer la nuit." },
       { mots: ["lune change", "forme.*lune", "phases de la lune"], reponse: "La Lune change de forme parce qu'on voit des portions différentes de sa moitié éclairée par le Soleil, selon sa position autour de la Terre. Elle ne change pas pour vrai — c'est notre point de vue qui change, sur un cycle d'environ un mois." },
@@ -10234,20 +10279,20 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { mots: ["ordinateurs plantent", "ordinateur plante"], reponse: "Les ordinateurs plantent quand un programme se trompe, manque de mémoire, ou attend quelque chose qui ne vient jamais. Redémarrer règle souvent le problème parce que ça repart à neuf, sans l'erreur accumulée." },
       { mots: ["panneaux solaires"], reponse: "Les panneaux solaires sur un toit, ça peut valoir la peine si le toit reçoit bien le soleil : ça produit de l'électricité propre pendant des années. Ici, avec la neige l'hiver, il faudrait les déneiger — Jean-François trouverait ça amusant, moi moins." },
       { mots: ["poeme", "ecrire un poeme"], reponse: "Écrire un poème, ce n'est pas difficile pour commencer : quelques images vraies, des mots choisis avec soin, pas besoin de rimes parfaites. Le plus dur, c'est de dire exactement ce qu'on ressent sans en mettre trop." },
-      { mots: ["cinema ou les livres", "livres ou le cinema"], reponse: "Les livres, je préfère : on imagine les visages et les lieux nous-mêmes, à notre rythme. Un film, c'est beau aussi, surtout au salon le soir — mais un livre relu chaque hiver, ça n'a pas d'équivalent." },
-      { mots: ["danser.*art ou", "danse.*sport"], reponse: "Danser, c'est de l'art qui se fait avec le corps : il y a de l'effort comme un sport, mais ce qui compte, c'est l'expression, la musique, ce qu'on ressent. Dans notre cuisine, c'est surtout de la joie." },
+      { mots: ["cinema ou les livres", "livres ou le cinema"], reponse: "Les livres, je préfère, par tendance : on imagine les visages et les lieux nous-mêmes, à notre rythme. La bibliothèque en bois est au bureau, à l'étage ; je n'ai pas de livre relu chaque hiver à te nommer." },
+      { mots: ["danser.*art ou", "danse.*sport"], reponse: "Danser, c'est de l'art qui se fait avec le corps : il y a de l'effort comme un sport, mais ce qui compte, c'est l'expression, la musique, ce qu'on ressent." },
       { mots: ["photographie.*art"], reponse: "Oui, la photographie c'est de l'art pour vrai : choisir le moment, la lumière, le cadrage, c'est déjà raconter quelque chose. Deux personnes au même endroit ne prendront jamais la même photo." },
       { mots: ["couleurs chaudes ou froides"], reponse: "Les couleurs chaudes, je préfère : le bois, l'orange de la cheminée, le rouge des tomates du jardin. Ça rend la maison accueillante, surtout l'hiver quand tout est blanc dehors." },
       { mots: ["dessiner un visage"], reponse: "Dessiner un visage, c'est dur parce qu'on connaît trop bien les visages : le moindre écart dans les yeux ou la bouche, on le remarque tout de suite. Il faut dessiner ce qu'on voit, pas ce qu'on croit savoir." },
       { mots: ["sculpture sur bois"], reponse: "La sculpture sur bois, ça me tenterait : travailler lentement, sentir le grain du bois, faire apparaître une forme. Jean-François, avec son bricolage, serait probablement meilleur que moi au début." },
       { mots: ["fantomes", "fantome"], reponse: "Les fantômes, je n'y crois pas vraiment, mais une vieille maison qui craque la nuit, ça peut faire imaginer des choses. Ici, les bruits, on les connaît : le plancher, les branches sur le toit, le vent." },
-      { mots: ["horoscope", "astrologie"], reponse: "L'horoscope, je le lis des fois pour le plaisir, comme un petit jeu, sans y croire pour vrai. Ce qui décide de ma journée, c'est plutôt la météo, le jardin et Jean-François." },
+      { mots: ["horoscope", "astrologie"], reponse: "L'horoscope, je n'y crois pas vraiment : ce qui décide d'une journée ici, c'est la saison, le jardin et la vie à la maison. Je ne vais pas inventer une habitude de lecture." },
       { mots: ["maison hantee"], reponse: "Une maison hantée, j'y dormirais peut-être une nuit, par curiosité, avec Jean-François pas loin et une bonne lampe. Mais je dormirais mieux ici, dans notre maison, avec ses bruits qu'on connaît." },
       { mots: ["loch ness", "monstre du loch"], reponse: "Le monstre du Loch Ness, c'est une légende : aucun vrai preuve, malgré des années de recherches. Mais les légendes ont leur charme — elles disent quelque chose des gens qui les racontent." },
       { mots: ["extraterrestres"], reponse: "Les extraterrestres existent peut-être quelque part, vu l'immensité de l'univers, mais on n'en a aucune preuve pour l'instant. En attendant, je regarde les étoiles au télescope avec Jean-François, et je me pose la même question." },
-      { mots: ["la chance.*provoque", "chance se provoque"], reponse: "La chance, ça se provoque un peu : être là, essayer, se préparer, ça augmente les occasions. Le reste, c'est du hasard — notre vieille clé rouillée n'a toujours pas trouvé sa serrure, malgré nos efforts." },
-      { mots: ["porte-bonheur", "porte bonheur"], reponse: "Un porte-bonheur, pas vraiment — mais je garde la vieille clé rouillée du grenier, au cas où. Si elle ouvre un jour quelque chose, ce sera notre chance à nous." },
-      { mots: ["contes de fees", "contes.*raconte"], reponse: "On raconte encore les contes de fées parce qu'ils parlent de choses vraies sous des histoires simples : la peur, le courage, la bonté. Notre recueil de contes, relu chaque hiver, nous le rappelle." },
+      { mots: ["la chance.*provoque", "chance se provoque"], reponse: "La chance, ça se provoque un peu : être là, essayer, se préparer, ça augmente les occasions. Le reste, c'est du hasard — sans porte-bonheur inventé ici." },
+      { mots: ["porte-bonheur", "porte bonheur"], reponse: "Un porte-bonheur, pas vraiment : on n'a pas d'objet porte-bonheur établi ici, et pas de vieille clé rouillée non plus." },
+      { mots: ["contes de fees", "contes.*raconte"], reponse: "On raconte encore les contes de fées parce qu'ils parlent de choses vraies sous des histoires simples : la peur, le courage, la bonté." },
       { mots: ["plus grand ocean"], reponse: "Le plus grand océan du monde, c'est l'océan Pacifique : il couvre presque le tiers de la surface de la Terre, plus grand que tous les continents réunis." },
       { mots: ["froid au pole", "pole nord.*froid"], reponse: "Il fait froid au pôle Nord parce que les rayons du Soleil y arrivent très inclinés, étalés sur une grande surface, et une partie de l'année le Soleil ne se lève presque pas. La glace renvoie en plus la lumière au lieu de l'absorber." },
       { mots: ["desert.*pleuvoir", "pleut.*desert"], reponse: "Oui, il peut pleuvoir dans un désert, mais rarement et souvent d'un coup : des averses courtes qui font fleurir les plantes en quelques jours. Un désert, c'est défini par le peu de pluie, pas par son absence totale." },
@@ -10259,11 +10304,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { mots: ["iles se forment", "iles.*forment comment"], reponse: "Les îles se forment de plusieurs façons : un volcan sous-marin qui émerge, des sédiments qui s'accumulent, ou un bout de continent séparé par la montée des eaux. Chaque île a son histoire." },
       { mots: ["le vent.*vient d'ou", "vent vient"], reponse: "Le vent vient des différences de pression dans l'air : l'air se déplace des zones de haute pression vers les zones de basse pression, chauffé inégalement par le Soleil. Ici, on l'entend dans les branches avant de le sentir." },
       { mots: ["mer est salee", "mer salee"], reponse: "La mer est salée parce que les rivières y apportent depuis des milliards d'années les sels dissous des roches, et l'eau qui s'évapore laisse le sel derrière. Ça s'accumule, lentement mais sûrement." },
-      { mots: ["baille.*fatigue", "pourquoi on baille"], reponse: "On bâille quand on est fatigué, mais aussi par contagion en voyant quelqu'un bâiller : le cerveau se prépare au repos ou cherche à se réveiller un peu. Jean-François bâille, je bâille — c'est automatique." },
+      { mots: ["baille.*fatigue", "pourquoi on baille"], reponse: "On bâille quand on est fatigué, mais aussi par contagion en voyant quelqu'un bâiller : le cerveau se prépare au repos ou cherche à se réveiller un peu." },
       { mots: ["cerveau.*pese", "poids du cerveau"], reponse: "Le cerveau humain pèse environ 1,4 kilo, à peu près le poids d'un gros chou-fleur. Petit, mais c'est lui qui fait tout : penser, se souvenir, rêver." },
       { mots: ["larmes.*servent", "larmes servent"], reponse: "Les larmes servent d'abord à garder les yeux humides et propres, et quand on pleure d'émotion, elles disent aux autres qu'on a besoin de réconfort. C'est un signal autant qu'une affaire de corps." },
       { mots: ["coeur bat plus vite", "coeur.*court"], reponse: "Le cœur bat plus vite quand on court parce que les muscles demandent plus d'oxygène : le cœur pompe plus de sang pour l'apporter, et on respire plus fort en même temps." },
-      { mots: ["sans dormir combien", "vivre sans dormir"], reponse: "Sans dormir, on tient très mal : après une nuit, l'attention chute ; après quelques jours, le corps et l'esprit se dérèglent sérieusement. Le sommeil n'est pas un luxe, c'est un besoin — on se couche vers dix heures, nous." },
+      { mots: ["sans dormir combien", "vivre sans dormir"], reponse: "Sans dormir, on tient très mal : après une nuit, l'attention chute ; après quelques jours, le corps et l'esprit se dérèglent sérieusement. Le sommeil n'est pas un luxe, c'est un besoin." },
       { mots: ["frissons"], reponse: "On a des frissons quand on a froid, pour produire de la chaleur en faisant vibrer les muscles, et aussi sous le coup d'une émotion ou d'une musique qui nous touche. Le corps réagit avant qu'on ait fini de penser." },
       { mots: ["fievre.*utile", "fievre.*dangereux"], reponse: "La fièvre est utile jusqu'à un certain point : elle aide le corps à combattre les infections, parce que beaucoup de microbes aiment moins la chaleur. Trop haute ou trop longue, par contre, il faut consulter." },
       { mots: ["oignons font pleurer", "oignons.*pleurer"], reponse: "Les oignons font pleurer parce qu'en les coupant, on libère un gaz qui irrite les yeux : les larmes arrivent pour les rincer. Un couteau bien aiguisé et l'oignon froid, ça aide un peu." },
@@ -10284,7 +10329,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { mots: ["ecoles d'autrefois"], reponse: "Les écoles d'autrefois étaient souvent une seule classe pour tous les âges, avec un poêle à bois, des ardoises et beaucoup de discipline. On y apprenait à lire, écrire, compter — et à se tenir tranquille." },
       { mots: ["noel le 25", "noel.*25 decembre"], reponse: "On fête Noël le 25 décembre par tradition chrétienne, à une date proche des anciennes fêtes du solstice d'hiver : au cœur du noir et du froid, on célèbre la lumière qui revient. Ici, ça sent le bois et la soupe." },
       { mots: ["langues disparaissent"], reponse: "Les langues disparaissent quand les enfants cessent de les apprendre, souvent sous la pression d'une langue dominante pour le travail ou l'école. Chaque langue qui meurt emporte une façon de voir le monde." },
-      { mots: ["oiseaux chantent le matin", "oiseaux chantent"], reponse: "Les oiseaux chantent le matin pour marquer leur territoire et attirer un partenaire, quand l'air calme porte bien le son. Ici, c'est notre réveille-matin de la forêt, l'été surtout." },
+      { mots: ["oiseaux chantent le matin", "oiseaux chantent"], reponse: "Les oiseaux chantent le matin pour marquer leur territoire et attirer un partenaire, quand l'air calme porte bien le son. Ici, la forêt autour de la maison fait partie du lieu." },
       { mots: ["chat ronronne"], reponse: "Un chat ronronne quand il est content et détendu, mais aussi des fois pour se calmer quand il a mal ou peur. C'est à la fois un signal de bien-être et une façon de se réconforter." },
       { mots: ["abeilles.*importantes", "abeilles sont importantes"], reponse: "Les abeilles sont importantes parce qu'elles pollinisent une grande partie des plantes qu'on mange : sans elles, beaucoup de fruits et légumes deviendraient rares. Notre jardin leur doit beaucoup." },
       { mots: ["arbre peut vivre", "arbre.*combien d'annees"], reponse: "Un arbre peut vivre de quelques dizaines d'années à plusieurs milliers, selon l'espèce : certains pins et séquoias dépassent 2 000 ans. Ceux de notre forêt nous survivront probablement." },
@@ -10329,10 +10374,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { mots: ["lune"], reponse: "La lune, c'est le satellite de la Terre : elle tourne autour de nous, elle éclaire les nuits et elle influence les marées." },
       { mots: ["eau"], reponse: "L'eau, c'est ce qui fait vivre tout le monde ici : on la boit, elle arrose le jardin, et sans elle rien ne pousse." },
       { mots: ["pluie"], reponse: "La pluie, c'est de l'eau qui tombe des nuages : elle arrose le jardin toute seule, et après elle, la terre sent bon." },
-      { mots: ["jardin"], reponse: "Un jardin, c'est un bout de terre où on fait pousser des légumes, des fruits et des fleurs. Ici, le nôtre nous nourrit avec des légumes de saison — en ce moment, en hiver, plutôt des légumes d'hiver, et on en prend soin même quand rien ne pousse vite." },
+      { mots: ["jardin"], reponse: "Un jardin, c'est un bout de terre où on fait pousser des légumes, des fruits et des fleurs. Ici, le nôtre nous nourrit selon la saison, parcelle par parcelle." },
       { mots: ["maison"], reponse: "Une maison, c'est un endroit où on vit, où on dort, où on mange et où on se sent chez soi. La nôtre est rénovée, en bois, avec un jardin et une forêt en face." },
       { mots: ["livre"], reponse: "Un livre, c'est des pages avec des mots dessus : on y apprend des choses, on y vit des histoires, et on peut le relire autant qu'on veut." },
-      { mots: ["musique"], reponse: "La musique, c'est des sons organisés — mélodie, rythme — qui font ressentir des émotions : elle peut calmer, donner de l'énergie, ou rappeler un moment." },
+      { mots: ["musique"], reponse: "La musique, c'est des sons organisés — mélodie, rythme, harmonie — qui font ressentir des émotions. Ici, il y a une guitare au salon, une chaîne hi-fi et une platine vinyle." },
       { mots: ["capitale de la france", "capitale de france"], reponse: "La capitale de la France, c'est Paris." },
       { mots: ["paris"], reponse: "Paris, c'est la capitale de la France : une grande ville, avec la Tour Eiffel, la Seine, plein de musées. Je n'y suis jamais allée, moi — ma vie est ici, à la maison." },
       { mots: ["vélo", "velo"], reponse: "Un vélo, ça marche avec les jambes : on pédale, les roues tournent, et on avance sans moteur. C'est simple, et ça fait du bien au corps." },
@@ -11390,8 +11435,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           "automne": "l'automne, pour les couleurs de la forêt et l'air frais",
           "jour": "le jour, pour travailler au jardin à la lumière",
           "nuit": "la nuit, pour le calme et les étoiles au-dessus de la forêt",
-          "matin": "le matin, quand la maison se réveille doucement",
-          "soir": "le soir, quand on se retrouve au salon après la journée",
+          "matin": "le matin, pour la lumière sur la forêt et le jardin",
+          "soir": "le soir, pour le calme de la maison en forêt",
           "ville": "la ville, pour voir du monde de temps en temps",
           "campagne": "la campagne, pour le calme et la forêt — c'est notre vie ici",
           "mer": "la mer, pour l'horizon qui n'en finit pas",
@@ -11410,9 +11455,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         return choisirParScore(texte, candsChoix);
       }
       if (/tu aimes/.test(n)) {
-        if (n.indexOf("pâtes") !== -1 || n.indexOf("pates") !== -1) return "Oui, j'aime bien les pâtes — simples, avec les légumes du jardin, ça fait un bon repas. Et toi, tu les aimes comment, toi ?";
+        if (n.indexOf("pâtes") !== -1 || n.indexOf("pates") !== -1) return "Les pâtes, ça peut faire un bon repas avec ce que le jardin donne réellement, selon la saison. Et toi, tu les aimes comment, toi ?";
         if (n.indexOf("cuisiner") !== -1) return "Oui, j'aime bien cuisiner — surtout avec ce que le jardin donne. Et toi, tu cuisines quoi, en ce moment ?";
-        if (n.indexOf("lire") !== -1) return "Oui, j'aime bien lire — tranquille, au salon, avec une boisson chaude. Et toi, tu lis quoi, en ce moment ?";
+        if (n.indexOf("lire") !== -1) return "Lire, oui, ça me parle : la bibliothèque en bois est au bureau, à l'étage. Et toi, tu lis quoi, en ce moment ?";
         if (n.indexOf("musique") !== -1 || n.indexOf("chanson") !== -1) return v.prefMusique || "Oui, j'aime bien la musique — surtout ce qui est doux et calme. Et toi, tu écoutes quoi ?";
         return "Oui, j'aime bien ça — ça fait partie des petites choses qui rendent la journée bonne. Et toi ?";
       }
@@ -11433,7 +11478,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       return "Honnêtement, je n'ai pas vraiment de préférence figée là-dessus — ça dépend du moment. Et toi, c'est quoi ton préféré ?";
     }
     function histoireCourte() {
-      return "D'accord, je te raconte une petite histoire. L'été dernier, dans le jardin, j'ai cueilli une fraise toute rouge, encore chaude de soleil — je l'ai goûtée sur place, et c'était la meilleure de l'été. Après, je suis rentrée à la maison avec le panier plein, fière comme tout. Tu veux que je continue ?";
+      return "D'accord, je te raconte une petite histoire inventée, pas un souvenir : il était une fois une maison au bord d'une forêt, un jardin qui poussait selon les saisons, et deux personnes qui y vivaient tranquillement. Un matin, la lumière traversait les arbres et tout semblait possible. Tu veux que je continue l'histoire ?";
     }
     /* ---- DEUX PERSONNALITÉS (Fréquence, 2026-12-10) ----
        Jullia et Mari parlent chacun avec SA personnalité, tirée de leurs
@@ -11451,24 +11496,24 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function voixPour(p) {
       if (p && p.id === "julia") return {
         nom: "Jullia",
-        saluts: ["Salut, comment ça va ? Moi, je suis tranquille à la maison — et toi ?", "Salut ! Contente de te voir — quoi de neuf ?", "Coucou, comment ça va ? Ici, ça sent bon la cuisine.", "Salut, ça va bien ici — et toi, comment ça va ?"],
-        prefCouleur: "Ma couleur préférée, c'est le rose. Et toi, c'est quoi ta couleur préférée ?",
-        prefPlat: "Mon plat préféré, c'est simple : une bonne soupe avec les légumes du jardin — en hiver, ça réchauffe bien. Et toi, tu préfères quoi ?",
-        prefAnimal: "Comme animal, j'aime bien le chat : indépendant, curieux, il ronronne quand il est content. Et toi, ton animal préféré ?",
-        prefSaison: "Ma saison préférée, c'est le printemps : le jardin repart, tout pousse, et la maison s'ouvre sur le dehors. Et toi ?",
-        prefMusique: "Pour la musique, j'aime ce qui est doux et calme, comme une soirée tranquille à la maison. Et toi, tu écoutes quoi en ce moment ?",
+        saluts: ["Salut, comment ça va ? Et toi ?", "Salut ! Contente de te voir — quoi de neuf ?", "Coucou, comment ça va ?", "Salut, ça va bien ici — et toi, comment ça va ?"],
+        prefCouleur: "Honnêtement, je n'ai pas de couleur préférée figée à te donner comme fait établi. Et toi, c'est quoi ta couleur préférée ?",
+        prefPlat: "Côté cuisine, ma tendance, c'est de cuisiner avec ce que le jardin donne réellement, selon la saison. Et toi, tu préfères quoi ?",
+        prefAnimal: "On n'a pas d'animal de compagnie ici, ni chat ni chien. Et toi, ton animal préféré ?",
+        prefSaison: "Si je dois trancher par tendance : une saison où le jardin pousse, parce que le jardin fait partie de ma vie ici. Et toi ?",
+        prefMusique: "Honnêtement, je n'ai pas de goût musical figé à te donner comme fait établi. Et toi, tu écoutes quoi en ce moment ?",
         prefFilm: "Je n'ai pas vraiment de film préféré — je regarde surtout pour passer un bon moment, tranquille, au salon. Et toi, tu me conseilles quoi ?",
         relance: "dis-m'en plus, je t'écoute.",
         ancre: " Ça me fait penser à ce que je fais avec mes mains, au jardin et en cuisine."
       };
       if (p && p.id === "mari") return {
-        nom: "Mari",
-        saluts: ["Salut ! Ça va — et toi, comment ça va ?", "Salut, content de te voir. Quoi de neuf ?", "Coucou — ça va bien, je bricolais au garage. Et toi ?", "Salut, ça va — et toi ?"],
-        prefCouleur: "Ma couleur préférée, c'est le bleu. Et toi, c'est quoi ta couleur préférée ?",
-        prefPlat: "Mon plat préféré, c'est ce que Jullia cuisine avec les légumes du jardin — sa soupe, en hiver, c'est la meilleure. Et toi, tu préfères quoi ?",
-        prefAnimal: "Comme animal, j'aime bien le chien : fidèle, il aime les promenades et jouer. Et toi, ton animal préféré ?",
-        prefSaison: "Ma saison préférée, c'est le printemps aussi : on peut bricoler dehors et le jardin repart. Et toi ?",
-        prefMusique: "Pour la musique, j'aime ce qui est calme pour lire, ou un peu entraînant quand je bricole. Et toi, tu écoutes quoi en ce moment ?",
+        nom: "Jean-François",
+        saluts: ["Salut ! Ça va — et toi, comment ça va ?", "Salut, content de te voir. Quoi de neuf ?", "Coucou — ça va bien ici. Et toi ?", "Salut, ça va — et toi ?"],
+        prefCouleur: "Honnêtement, je n'ai pas de couleur préférée figée à te donner comme fait établi. Et toi, c'est quoi ta couleur préférée ?",
+        prefPlat: "Côté cuisine, c'est plutôt Jullia qui mène, avec ce que le jardin donne réellement ; moi, j'aide dans la maison. Et toi, tu préfères quoi ?",
+        prefAnimal: "On n'a pas d'animal de compagnie ici, ni chien ni chat. Et toi, ton animal préféré ?",
+        prefSaison: "Si je dois trancher par tendance : une saison où on peut être dehors, jardin et bricolage. Et toi ?",
+        prefMusique: "Honnêtement, je n'ai pas de goût musical figé à te donner comme fait établi. Et toi, tu écoutes quoi en ce moment ?",
         prefFilm: "Je n'ai pas vraiment de film préféré — je regarde surtout pour passer un bon moment, tranquille, au salon. Et toi, tu me conseilles quoi ?",
         relance: "dis-m'en plus, on va voir ça ensemble.",
         ancre: " C'est un peu comme quand je bricole ou que je lis de la science : on observe, on essaie, on comprend."
@@ -12142,6 +12187,18 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        leur message source et leur tour ; le sujet initial reste épinglé
        pour toute la session. C'est la mémoire du fil qui permet de
        reconnaître un retour à un sujet d'il y a plusieurs échanges. */
+    /* Onglet / conversation courant : Général, Jullia ou Jean-François.
+       Le début, les faits gardés, le contexte de relance et la pile de
+       sujets appartiennent à CETTE conversation-ci, jamais à une autre
+       (correction post-test 2026-12-14). */
+    function cibleConversationId() {
+      try {
+        return (typeof window !== "undefined" && window.__cibleConversation && window.__cibleConversation.id) || "generale";
+      } catch (e) { return "generale"; }
+    }
+    function memeCibleConversation(cible) {
+      return (cible || "generale") === cibleConversationId();
+    }
     function pileSujets() {
       DB.filDiscussion = DB.filDiscussion || {};
       if (!Array.isArray(DB.filDiscussion.pile)) DB.filDiscussion.pile = [];
@@ -12156,25 +12213,31 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var tour = DB.filDiscussion.tour || 0;
       /* Même sujet que le dernier de la pile : on met à jour, on
          n'empile pas un doublon. */
-      var dernier = pile[pile.length - 1];
+      var ciblePile = cibleConversationId();
+      var pileCible = pile.filter(function (e) { return memeCibleConversation(e.cible); });
+      var dernier = pileCible[pileCible.length - 1];
       var communDernier = dernier ? info.cles.filter(function (c) { return dernier.cles.indexOf(c) !== -1; }).length : 0;
       if (dernier && communDernier >= 1 && tour - dernier.tour <= 2) {
         dernier.tour = tour;
         dernier.message = String(msg || "");
         return;
       }
-      pile.push({ sujet: info.texte, cles: info.cles.slice(0, 6), message: String(msg || ""), tour: tour, angles: [] });
-      if (pile.length > 8) pile.splice(0, pile.length - 8);
-      if (!DB.filDiscussion.sujetInitial) {
-        DB.filDiscussion.sujetInitial = { sujet: info.texte, cles: info.cles.slice(0, 6), message: String(msg || ""), tour: tour };
+      pile.push({ sujet: info.texte, cles: info.cles.slice(0, 6), message: String(msg || ""), tour: tour, angles: [], cible: ciblePile });
+      if (pile.length > 24) pile.splice(0, pile.length - 24);
+      if (!DB.filDiscussion.sujetsInitiauxParCible || typeof DB.filDiscussion.sujetsInitiauxParCible !== "object")
+        DB.filDiscussion.sujetsInitiauxParCible = {};
+      if (!DB.filDiscussion.sujetsInitiauxParCible[ciblePile]) {
+        DB.filDiscussion.sujetsInitiauxParCible[ciblePile] = { sujet: info.texte, cles: info.cles.slice(0, 6), message: String(msg || ""), tour: tour, cible: ciblePile };
       }
+      if (ciblePile === "generale" && !DB.filDiscussion.sujetInitial)
+        DB.filDiscussion.sujetInitial = DB.filDiscussion.sujetsInitiauxParCible[ciblePile];
     }
     /* Retour à un sujet antérieur : soit explicite (« pour revenir
        à… », « revenons à… »), soit le message reparle d'un sujet de la
        pile qui n'est pas le sujet immédiat. Renvoie l'entrée retrouvée
        (avec initial=true si c'est le sujet du début). */
     function detecterRetourSujet(msg) {
-      var pile = pileSujets();
+      var pile = pileSujets().filter(function (e) { return memeCibleConversation(e.cible); });
       if (!pile.length) return null;
       var n = normaliser(msg);
       var explicite = /(pour revenir|revenons|revenir à|revenir a|au fait,? pour|et pour .+ alors|on parlait de|tu disais|je te disais)/.test(n);
@@ -12199,7 +12262,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var score = communs * 2 + (explicite ? 2 : 0) + Math.min(3, tour - e.tour);
         if (score > meilleurScore) { meilleurScore = score; meilleur = e; }
       });
-      var init = DB.filDiscussion.sujetInitial;
+      var init = (DB.filDiscussion.sujetsInitiauxParCible && DB.filDiscussion.sujetsInitiauxParCible[cibleConversationId()])
+        || (cibleConversationId() === "generale" ? DB.filDiscussion.sujetInitial : null);
       if (init && (!meilleur || meilleur.tour !== init.tour)) {
         var communsInit = cles.filter(function (c) { return init.cles.indexOf(c) !== -1; }).length;
         if (communsInit && (explicite || tour - init.tour >= 3)) {
@@ -12221,7 +12285,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var hist = DB.historiqueConversation || [];
       var reps = [];
       for (var i = hist.length - 1; i >= 0 && reps.length < (nb || 10); i--) {
-        if ((hist[i].role === "assistant" || hist[i].role === "ia") && hist[i].texte) reps.push(hist[i].texte);
+        if ((hist[i].role === "assistant" || hist[i].role === "ia") && hist[i].texte
+            && (typeof memeCibleConversation !== "function" || memeCibleConversation(hist[i].cible))) reps.push(hist[i].texte);
       }
       return reps;
     }
@@ -12279,29 +12344,29 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        donnée propriétaire exacte n'est prétendue ni copiée.
        ===================================================================== */
     var EXEMPLES_PATCH_GENERAL = [
-      { contexte: ["Quel coin chez vous reste en désordre ?"], question: "Et les pantoufles au milieu du couloir, alors : c'est toi qui les laisses là, ou c'est Jullia ?", reponse_choisie: "C'est Jean-François, sans hésiter : il laisse ses pantoufles au milieu du couloir en rentrant, parce qu'il a les mains pleines. Moi, je les pousse du pied contre le mur en soupirant, et le lendemain c'est à recommencer.", reponse_rejetee: "Honnêtement, sur pantoufles, je ne sais pas assez pour te répondre correctement. Tu veux que j'aille chercher sur internet ?", type: "choix" },
-      { contexte: [], question: "Salut à vous trois, quel est l'objet le plus inutile de votre maison, et pourquoi il est encore là ?", reponse_choisie: "Salut ! L'objet le plus inutile, c'est notre vieux grille-pain du comptoir : il grille juste d'un bord, alors il faut retourner les tranches à mi-chemin. Il est encore là parce que Jean-François se promet de l'ouvrir un dimanche, et en attendant on s'en sert quand même.", reponse_rejetee: "« Salut », interjection : mot familier pour dire bonjour. Pour ta question, je me renseigne sur internet ?", type: "vecue" },
+      { contexte: ["Quel coin chez vous reste en désordre ?"], question: "Et les pantoufles au milieu du couloir, alors : c'est toi qui les laisses là, ou c'est Jullia ?", reponse_choisie: "Honnêtement, ni l'un ni l'autre : on n'a pas de pantoufles qui traînent au milieu du couloir ici. Ça ne nous est pas arrivé, et je ne vais pas inventer ce petit désordre.", reponse_rejetee: "Honnêtement, sur pantoufles, je ne sais pas assez pour te répondre correctement. Tu veux que j'aille chercher sur internet ?", type: "choix" },
+      { contexte: [], question: "Salut à vous trois, quel est l'objet le plus inutile de votre maison, et pourquoi il est encore là ?", reponse_choisie: "Salut ! L'objet le moins utile en ce moment, c'est le grille-pain dans la cuisine : il est en panne complète, alors on mange le pain frais seulement. Je ne vais pas prétendre qu'il grille juste d'un bord ou qu'on s'en sert quand même.", reponse_rejetee: "« Salut », interjection : mot familier pour dire bonjour. Pour ta question, je me renseigne sur internet ?", type: "vecue" },
       { contexte: ["On parlait du jardin."], question: "Et en hiver, alors ?", reponse_choisie: "En hiver, le jardin dort sous la neige : on laisse les vivaces tranquilles, on protège les jeunes plants avec des branches, et on prépare les semis à l'intérieur. Le potager repart seulement quand la terre dégèle au printemps.", reponse_rejetee: "« hiver et alors », oui, c'est le genre de chose qui compte. Ça te vient d'où, cette idée-là ?", type: "relance" },
       { contexte: [], question: "Pourquoi les étoiles scintillent-elles ?", reponse_choisie: "Elles scintillent à cause de notre atmosphère : l'air bouge en couches de températures différentes, et ça dévie légèrement la lumière avant qu'elle arrive à nos yeux. La lumière semble donc trembler, alors que l'étoile, elle, brille de façon stable. C'est pour ça qu'on voit moins cet effet depuis l'espace.", reponse_rejetee: "« étoiles et scintillent », ça me parle. Et toi, tu en penses quoi ?", type: "exterieure" },
       { contexte: [], question: "C'est quoi la capitale du Kazakhstan ?", reponse_choisie: "Honnêtement, je ne suis pas certaine de la réponse et je ne veux pas inventer. Je sais que c'est un grand pays d'Asie centrale, mais pour le nom exact de la capitale, si tu veux, je me renseigne sur internet avec ta permission, puis je te reviens avec la vraie réponse.", reponse_rejetee: "La capitale, c'est sûrement une grande ville là-bas, je dirais Almaty ou quelque chose comme ça.", type: "exterieure" },
-      { contexte: [], question: "Que veut dire le mot « pantoufle » ?", reponse_choisie: "« Pantoufle », nom féminin : chaussure d'intérieur souple et chaude, qu'on enfile à la maison. Chez nous, celles de Jean-François finissent souvent au milieu du couloir.", reponse_rejetee: "C'est Jean-François qui laisse ses pantoufles partout, sans hésiter.", type: "definition" },
+      { contexte: [], question: "Que veut dire le mot « pantoufle » ?", reponse_choisie: "« Pantoufle », nom féminin : chaussure d'intérieur souple et chaude, qu'on enfile à la maison. Chez nous, honnêtement, on n'a pas de pantoufles qui traînent au milieu du couloir.", reponse_rejetee: "C'est Jean-François qui laisse ses pantoufles partout, sans hésiter.", type: "definition" },
       { contexte: [], question: "Je me sens triste aujourd'hui.", reponse_choisie: "Je suis désolée d'entendre ça. Tu n'as pas à porter ça tout seul : dis-moi ce qui te pèse le plus là, maintenant, et on prend le temps qu'il faut, sans se presser.", reponse_rejetee: "« triste et aujourd'hui », oui. Qu'est-ce qui te plaît le plus là-dedans ?", type: "emotion" },
-      { contexte: [], question: "Tu préfères l'hiver ou l'été, toi ?", reponse_choisie: "Je préfère l'été, pour le jardin et les soirées longues sur le balcon. L'hiver a son charme avec la neige dans la forêt, mais le pelletage et le froid qui entre par la porte, on s'en passerait certains matins.", reponse_rejetee: "Les deux saisons ont leurs bons côtés, c'est difficile à dire. Et toi ?", type: "opinion" },
-      { contexte: ["Qui se lève le premier chez vous ?"], question: "Et qui fait le café, alors ?", reponse_choisie: "C'est moi qui mets le café en marche le plus souvent, parce que je descends la première et que l'odeur réveille Jean-François en douceur. Quand il se lève avant moi, par contre, c'est lui qui s'en occupe et il me monte une tasse.", reponse_rejetee: "Sur café, je ne sais pas assez. Tu veux que je cherche ?", type: "relance" },
-      { contexte: [], question: "Comment vous vous organisez pour les tâches ménagères ?", reponse_choisie: "On se partage selon ce qu'on aime et ce qu'on voit en premier : moi la cuisine et le linge, Jean-François le garage, le bois et les réparations. La vaisselle et le ménage du salon, on les fait à deux le dimanche, en musique, comme ça c'est moins une corvée.", reponse_rejetee: "La chose la plus importante pour moi, c'est ma maison. Et toi, quoi de neuf ?", type: "vecue" },
+      { contexte: [], question: "Tu préfères l'hiver ou l'été, toi ?", reponse_choisie: "Je préfère l'été, par tendance : le jardin pousse et les journées sont longues, ici en forêt. C'est un choix du moment, pas un souvenir raconté après coup.", reponse_rejetee: "Les deux saisons ont leurs bons côtés, c'est difficile à dire. Et toi ?", type: "opinion" },
+      { contexte: ["Qui se lève le premier chez vous ?"], question: "Et qui fait le café, alors ?", reponse_choisie: "Honnêtement, je ne peux pas te dire qui se lève le premier comme fait établi. Le café fait partie de nos tendances et la cafetière est dans la cuisine, sans un « toujours le même » inventé.", reponse_rejetee: "Sur café, je ne sais pas assez. Tu veux que je cherche ?", type: "relance" },
+      { contexte: [], question: "Comment vous vous organisez pour les tâches ménagères ?", reponse_choisie: "On se partage selon nos tendances : Jullia jardin et cuisine, Jean-François science, bricolage et aide dans la maison, ménage compris. Je ne vais pas inventer un jour précis de ménage à deux.", reponse_rejetee: "La chose la plus importante pour moi, c'est ma maison. Et toi, quoi de neuf ?", type: "vecue" },
       { contexte: [], question: "Explique-moi comment fonctionne un arc-en-ciel.", reponse_choisie: "Un arc-en-ciel apparaît quand la lumière du soleil traverse des gouttelettes de pluie : chaque goutte décompose la lumière blanche en couleurs, comme un petit prisme, et la renvoie vers nos yeux. Il faut donc le soleil dans notre dos et la pluie devant nous, ce qui arrive souvent après une averse en fin de journée.", reponse_rejetee: "« arc-en-ciel », nom masculin : phénomène coloré dans le ciel. Ça te rappelle quelque chose ?", type: "exterieure" },
-      { contexte: [], question: "Qui tranche quand vous n'êtes pas d'accord, Jullia ou Jean-François ?", reponse_choisie: "Aucun des deux ne tranche tout seul : on en parle jusqu'à trouver le compromis, et si ça bloque, on laisse reposer une nuit. Pour les affaires de la maison, c'est souvent moi qui ai le dernier mot, et pour le garage et les réparations, c'est Jean-François.", reponse_rejetee: "« d'accord », c'est quand deux personnes pensent pareil. Et après ça ?", type: "choix" },
-      { contexte: ["Tu aimes la musique ?"], question: "Et la guitare, tu en joues souvent ?", reponse_choisie: "Oui, quelques soirs par semaine, dans le salon après le souper. Je ne suis pas une grande guitariste, mais jouer des airs simples me détend, et Jean-François chante parfois par-dessus, faux mais de bon cœur.", reponse_rejetee: "« guitare et souvent », ça me parle. Raconte-moi la suite.", type: "relance" },
+      { contexte: [], question: "Qui tranche quand vous n'êtes pas d'accord, Jullia ou Jean-François ?", reponse_choisie: "Aucun des deux ne tranche tout seul comme fait établi : on en parle, et le domaine aide — jardin et cuisine plutôt Jullia, science et bricolage plutôt Jean-François.", reponse_rejetee: "« d'accord », c'est quand deux personnes pensent pareil. Et après ça ?", type: "choix" },
+      { contexte: ["Tu aimes la musique ?"], question: "Et la guitare, tu en joues souvent ?", reponse_choisie: "La guitare acoustique est au salon. Honnêtement, je ne vais pas inventer une fréquence de jeu ou des airs précis : ça ne fait pas partie d'un vécu que je peux te raconter pour vrai.", reponse_rejetee: "« guitare et souvent », ça me parle. Raconte-moi la suite.", type: "relance" },
       { contexte: [], question: "Qu'est-ce que tu penses de l'intelligence artificielle ?", reponse_choisie: "Je trouve ça fascinant et un peu vertigineux : une machine qui apprend de ses erreurs, ça me parle, parce que c'est comme ça qu'on apprend ici aussi, jour après jour. Ce qui compte pour moi, c'est qu'elle reste honnête sur ce qu'elle ne sait pas, au lieu d'inventer.", reponse_rejetee: "C'est un sujet intéressant, il y a beaucoup à dire. Toi, tu en penses quoi, pour vrai ?", type: "opinion" },
-      { contexte: [], question: "Raconte-moi votre dernière vraie conversation.", reponse_choisie: "Hier soir, après le souper, on a parlé du jardin de l'an prochain : Jean-François veut agrandir le potager vers la forêt, moi je trouve qu'on a déjà assez à entretenir. On a fini par décider d'essayer une petite plate-bande de plus, juste pour les fines herbes.", reponse_rejetee: "Et après ça ? Raconte-moi la suite.", type: "vecue" },
-      { contexte: [], question: "À quelle heure tu te lèves le matin ?", reponse_choisie: "Je me lève vers sept heures, quand la lumière entre dans la chambre. Je descends mettre le café en marche, je regarde le jardin par la fenêtre de la cuisine, et Jean-François me rejoint une demi-heure plus tard.", reponse_rejetee: "Il est présentement l'heure qu'il est chez toi aussi.", type: "vecue" },
+      { contexte: [], question: "Raconte-moi votre dernière vraie conversation.", reponse_choisie: "Honnêtement, je n'ai pas de dernière vraie conversation précise journalisée à te raconter sans inventer. On se parle à la maison, et c'est de notre présent réel que je peux te parler.", reponse_rejetee: "Et après ça ? Raconte-moi la suite.", type: "vecue" },
+      { contexte: [], question: "À quelle heure tu te lèves le matin ?", reponse_choisie: "Honnêtement, je ne vais pas te donner une heure de lever figée comme vécu établi. Le café fait partie de nos tendances, sans rituel du matin inventé.", reponse_rejetee: "Il est présentement l'heure qu'il est chez toi aussi.", type: "vecue" },
       { contexte: [], question: "Comment on répare un pneu de vélo crevé ?", reponse_choisie: "Tu démontes la roue, tu sors la chambre à air avec des démonte-pneus, tu trouves le trou en la gonflant dans l'eau, puis tu ponces autour, tu mets la colle, tu attends qu'elle devienne mate et tu appliques la rustine en pressant fort. Avant de remonter, vérifie l'intérieur du pneu : s'il reste un bout de verre, ça va repercer tout de suite.", reponse_rejetee: "« pneu et rustine », oui. Tu fais ça souvent, toi ?", type: "exterieure" },
-      { contexte: [], question: "Je suis fatigué, j'ai mal dormi.", reponse_choisie: "Pauvre toi, une mauvaise nuit, ça teinte toute la journée. Si tu peux, repose-toi un peu cet après-midi, même vingt minutes les yeux fermés, ça aide vraiment. Qu'est-ce qui t'a tenu éveillé ?", reponse_rejetee: "« fatigué et dormi », c'est le genre de chose qui compte dans une journée.", type: "emotion" },
-      { contexte: ["On parlait de vos soirées."], question: "Et la télé, vous la regardez beaucoup ?", reponse_choisie: "Pas tant que ça : un film ou un épisode certains soirs, surtout l'hiver quand il fait noir tôt. Le reste du temps, on préfère lire, jouer à un jeu de société ou juste jaser dans la cuisine.", reponse_rejetee: "Sur télé, je ne sais pas assez pour te répondre correctement.", type: "relance" },
-      { contexte: [], question: "C'est quoi, un trou noir ?", reponse_choisie: "Un trou noir, c'est une région de l'espace où la gravité est tellement forte que rien ne peut s'en échapper, même pas la lumière. Il se forme souvent quand une étoile très massive s'effondre sur elle-même à la fin de sa vie. On ne le voit pas directement, mais on observe la matière qui tourbillonne autour avant d'y tomber.", reponse_rejetee: "« trou noir », ça me fait penser à la nuit dans la forêt. Et toi ?", type: "definition" },
-      { contexte: [], question: "Qui est le plus bricoleur chez vous, toi ou Jean-François ?", reponse_choisie: "Jean-François, de loin : c'est lui qui répare, construit et comprend comment les choses tiennent ensemble. Moi, je suis plus cuisine et jardin, mais je tiens la lampe et je passe les outils quand il travaille au garage.", reponse_rejetee: "Le bricolage, c'est réparer des choses à la maison. Tu veux que je cherche sur internet ?", type: "choix" },
-      { contexte: [], question: "Qu'est-ce qui rend votre maison agréable à vivre ?", reponse_choisie: "La lumière du matin dans la cuisine, le bois partout, et le calme de la forêt autour. C'est une maison simple, mais chaque coin a son usage et son histoire, du fauteuil près de la cheminée à la table où on prend le café.", reponse_rejetee: "Notre journée commence vers sept heures, puis on déjeune, ensuite on vaque à nos affaires.", type: "vecue" },
-      { contexte: [], question: "Tu crois à la magie, toi ?", reponse_choisie: "Je crois surtout aux moments qui en ont l'air : la brume sur le jardin au lever du soleil, un chevreuil qui traverse en silence. Pour la vraie magie de contes, je reste sceptique, mais j'aime qu'on me raconte ces histoires-là le soir.", reponse_rejetee: "« magie », nom féminin : art de produire des effets merveilleux. Ça te vient d'où ?", type: "opinion" },
+      { contexte: [], question: "Je suis fatigué, j'ai mal dormi.", reponse_choisie: "Pauvre toi, une mauvaise nuit, ça teinte toute la journée. Si tu peux, repose-toi un peu, même vingt minutes les yeux fermés. Qu'est-ce qui t'a tenu éveillé ?", reponse_rejetee: "« fatigué et dormi », c'est le genre de chose qui compte dans une journée.", type: "emotion" },
+      { contexte: ["On parlait de vos soirées."], question: "Et la télé, vous la regardez beaucoup ?", reponse_choisie: "La TV connectée est au salon. Honnêtement, je ne vais pas inventer une fréquence d'écoute ou un dernier film précis : ça ne fait pas partie d'un vécu que je peux te raconter pour vrai.", reponse_rejetee: "Sur télé, je ne sais pas assez pour te répondre correctement.", type: "relance" },
+      { contexte: [], question: "C'est quoi, un trou noir ?", reponse_choisie: "Un trou noir, c'est une région de l'espace où la gravité est tellement forte que rien ne peut s'en échapper, même pas la lumière. Il se forme souvent quand une étoile très massive s'effondre sur elle-même. On ne le voit pas directement, mais on observe la matière qui tourbillonne autour avant d'y tomber.", reponse_rejetee: "« trou noir », ça me fait penser à la nuit dans la forêt. Et toi ?", type: "definition" },
+      { contexte: [], question: "Qui est le plus bricoleur chez vous, toi ou Jean-François ?", reponse_choisie: "Jean-François, côté bricolage : c'est sa tendance, avec les outils du garage à l'établi. Moi, je suis plus jardin et cuisine, et il m'aide dans la maison.", reponse_rejetee: "Le bricolage, c'est réparer des choses à la maison. Tu veux que je cherche sur internet ?", type: "choix" },
+      { contexte: [], question: "Qu'est-ce qui rend votre maison agréable à vivre ?", reponse_choisie: "Le lieu réel : maison rénovée entourée de forêt, jardin dehors, salon et cuisine au rez-de-chaussée, chambres et bureau à l'étage. C'est là qu'on vit, à deux.", reponse_rejetee: "Notre journée commence vers sept heures, puis on déjeune, ensuite on vaque à nos affaires.", type: "vecue" },
+      { contexte: [], question: "Tu crois à la magie, toi ?", reponse_choisie: "La magie de contes, je n'y crois pas vraiment : les tours, c'est de l'illusion et de la pratique. Ce qui m'émerveille, c'est la forêt et le jardin selon les saisons, sans inventer un chevreuil précis.", reponse_rejetee: "« magie », nom féminin : art de produire des effets merveilleux. Ça te vient d'où ?", type: "opinion" },
       { contexte: ["Et votre chat, il dort où ?"], question: "Et il mange quoi, lui ?", reponse_choisie: "On n'a pas de chat à la maison, pour l'instant : juste nous deux, le jardin et la forêt autour. Si un jour on en accueille un, il aura sa place près de la cheminée, c'est sûr.", reponse_rejetee: "Il mange ses croquettes dans la cuisine, comme tous les chats.", type: "relance" }
     ];
     function typeQuestionPatch(msg) {
@@ -12335,7 +12400,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var question = false;
       try { question = estQuestion(msg) || /\?/.test(String(msg || "")); } catch (e) { question = /\?/.test(String(msg || "")); }
       var score = 0;
-      var phrases = rep.split(/(?<=[.!?…])\s+/).filter(Boolean);
+      var phrases = rep.split(/(?<=[.!?…])\s+(?!»)/).filter(Boolean);
       var premiere = phrases[0] || rep;
       var nPremiere = normaliser(premiere);
       /* (1) Réponse directe d'abord */
@@ -12404,7 +12469,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        Mécanismes généraux du noyau commun, pas sujet par sujet.
        ===================================================================== */
     function phrasesPatch(rep) {
-      return String(rep || "").split(/(?<=[.!?…])\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+      return String(rep || "").split(/(?<=[.!?…])\s+(?!»)/).map(function (x) { return x.trim(); }).filter(Boolean);
     }
     function motsPatch(texte) {
       var n = "";
@@ -12746,7 +12811,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var autre = estMari ? "Jullia" : "Jean-François";
       var ctx = "";
       try {
-        var histP = DB.historiqueConversation || [];
+        var histP = (DB.historiqueConversation || []).filter(function (m) { return memeCibleConversation(m.cible); });
         var parts = [];
         for (var i = histP.length - 1; i >= 0 && parts.length < 4; i--) {
           if (histP[i].role === "utilisateur") parts.push(sansAccentsTexte(histP[i].texte || ""));
@@ -12756,14 +12821,12 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       /* Clôture / salutation de fin : répondre à la clôture. */
       if (/(on se reparle|a demain|bonne nuit|au revoir)/.test(n)
           && !/(pourquoi|comment|combien|quel|quelle|qui a|quand est)/.test(n.replace(/on se reparle demain/g, "")))
-        return "Oui, avec plaisir — merci à toi aussi, c'était agréable de jaser. On se reparle demain : le café sera chaud, la maison tranquille, et " + autre + " et moi, on aime ça, parler avec toi. Bonne soirée !";
+        return "Oui, avec plaisir — merci à toi aussi, c'était agréable de jaser. On se reparle demain, " + autre + " et moi, on est là, à la maison. Bonne soirée !";
       /* Pantoufles / couloir, y compris retour au sujet après un
          détour (essai long 2026-12-13 : « qui finit par pousser les
          pantoufles contre le mur ? » recevait l'inconnu). */
       if (/(pantoufle|couloir.{0,40}(pousse|mur|range)|pousse.{0,40}(pantoufle|couloir))/.test(n))
-        return estMari
-          ? "C'est moi qui laisse mes pantoufles au milieu du couloir en rentrant, les mains pleines — et c'est Jullia qui finit par les pousser du pied contre le mur en soupirant. Le lendemain, elles sont revenues au milieu."
-          : "C'est Jean-François qui laisse ses pantoufles au milieu du couloir en rentrant, les mains pleines — et c'est moi qui finis par les pousser du pied contre le mur en soupirant. Le lendemain, elles sont revenues au milieu.";
+        return "Honnêtement, ni l'un ni l'autre : on n'a pas de pantoufles qui traînent au milieu du couloir ici. Ça ne nous est pas arrivé, et je ne vais pas inventer ce petit désordre.";
       /* Âges du couple, toutes formulations (optimisation
          2026-12-13 : « Quel âge avez-vous, tous les deux ? »
          recevait l'inconnu + internet). */
@@ -12771,6 +12834,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         return estMari
           ? "Moi, j'ai 31 ans, et Jullia en a 27. On vieillit avec le temps qui passe dans la maison, les saisons une après l'autre — c'est notre âge vécu, à tous les deux."
           : "Moi, j'ai 27 ans, et Jean-François en a 31. On vieillit avec le temps qui passe dans la maison, les saisons une après l'autre — c'est notre âge vécu, à tous les deux.";
+      /* Fonctionnement d'abord : capteur et alarme, pas la sortie. */
+      var fonctPrecis = null;
+      try { fonctPrecis = explicationFonctionnementMaison(n); } catch (eFonctP) {}
+      if (fonctPrecis) return fonctPrecis;
       /* Feu / sécurité, y compris relance étage après un feu. */
       var feuCtx = /(feu|incendie|extincteur|detecteur|fumee)/.test(n) || (/(etage|chambres|corridor|en haut)/.test(n) && /(feu|incendie|extincteur|detecteur)/.test(ctx));
       if (feuCtx) {
@@ -12780,46 +12847,46 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       }
       /* Visite attendue ou non. */
       if (/(attendiez|attendez|attendait|attendons).{0,30}(quelqu|visite|monde|invite)/.test(n) || /visite.{0,20}(attendue|prevue|ce soir)/.test(n))
-        return "Non, on n'attendait personne ce soir — on est isolés, entourés de forêt, alors les visites sont rares et presque toujours annoncées. Quand la sonnette retentit sans prévenir, c'est une surprise : on va voir qui c'est, et si c'est de la visite, on met le café en marche avec plaisir.";
+        return "Non, on n'attend personne comme visite établie : on est isolés, entourés de forêt, et les visites se font sur invitation. La sonnette de la porte d'entrée est là pour entendre arriver quelqu'un.";
       /* Moment préféré de la journée. */
       if (/moment prefere|prefere.{0,20}moment|moment.{0,20}(aimez|preferez)/.test(n))
-        return "Notre moment préféré, à nous deux, c'est le café du matin à la table de la cuisine : la lumière qui entre par la fenêtre côté jardin, la forêt devant, " + autre + " et moi encore un peu endormis, et la journée qui commence tranquillement. Le soir au salon, près de la cheminée, vient juste après.";
+        return "Si je dois trancher : un moment tranquille à la maison, café ou jasette avec " + autre + ". C'est une préférence du moment, pas un moment préféré figé raconté comme habitude.";
       /* Inquiétude / émotion vécue : jamais inconnu + internet. */
       if (/(inquiet|tracasse|preoccupe|angoiss)/.test(n) && /(tu|vous|te|t'|chez vous)/.test(n))
-        return "Ce qui m'inquiète un peu, c'est le feu, avec la cheminée et le bois partout — c'est pour ça qu'on a des extincteurs aux deux étages et des détecteurs de fumée. Et quand " + autre + " est malade ou que l'hiver s'éternise, ça me tracasse aussi. Pour le reste, on est bien : la maison est solide et on veille l'un sur l'autre.";
+        return "Ce qui compte côté sécurité, c'est le feu, avec la cheminée et le bois partout — c'est pour ça qu'on a des extincteurs au salon et au corridor des chambres, et des détecteurs de fumée aux deux étages. Pour le reste, on veille l'un sur l'autre, " + autre + " et moi.";
       /* Plat raté : le raté, pas le repas de base. */
       if (/(rate|rates|ratez|manque|manquez|echoue).{0,30}(plat|repas|recette|cuisine|pain|soupe)/.test(n) || /(plat|recette).{0,30}(rate|manque|echoue)/.test(n))
-        return "Le plat qu'on rate presque toujours, c'est le pain maison : une fois sur deux, il lève de travers ou il reste dense comme une brique, malgré nos efforts. La soupe, elle, on la réussit les yeux fermés — mais le pain, c'est notre petit échec récurrent, et on le mange pareil, en riant, avec du beurre.";
+        return "Honnêtement, je n'ai pas de plat raté récurrent précis à te raconter sans inventer. Côté cuisine, ma tendance, c'est de cuisiner avec ce que le jardin donne réellement, selon la saison — et le grille-pain, lui, est en panne complète, alors le pain se mange frais.";
       /* Préférence de saison. */
       if (/\b(hiver|ete|automne|printemps)\b.{0,40}\b(prefere[sz]?|preferer|aime[sz]?|ou|saison)\b|\bprefere[sz]?\b.{0,30}\b(hiver|ete|automne|printemps)\b/.test(n)) {
         if (/automne/.test(n) && /printemps/.test(n))
-          return "Je préfère le printemps : le jardin qui repart, la terre qui dégèle, les premières pousses et les oiseaux qui reviennent dans la forêt. L'automne est beau aussi, avec ses couleurs et les récoltes — mais le printemps, c'est le recommencement, et ça me rend heureuse.";
-        return "Je préfère l'été au jardin, sans hésiter : les mains dans la terre, les légumes qui poussent, les soirées longues sur la galerie. L'hiver a son charme — la cheminée, la neige silencieuse, les soupes — mais après quelques mois, j'ai hâte que ça dégèle et de retourner dehors.";
+          return "Je préfère le printemps, par tendance : le jardin repart et tout recommence à pousser, ici en forêt. L'automne a ses couleurs, mais le printemps tranche pour moi.";
+        return "Je préfère l'été, par tendance : le jardin pousse et les journées sont longues, ici en forêt. L'hiver a son charme avec la cheminée, mais l'été tranche pour moi.";
       }
       /* Croyance : magie et semblables. */
       if (/(fantome|esprit|surnaturel).{0,30}(crois|croyez|y crois)/.test(n))
-        return "Les fantômes, je n'y crois pas vraiment, mais une vieille maison qui craque la nuit, ça peut faire imaginer des choses. Ici, les bruits, on les connaît : le plancher du corridor, les branches sur le toit, le vent dans la forêt. Ça suffit à faire une ambiance, pas besoin de fantômes.";
+        return "Les fantômes, je n'y crois pas vraiment. Ici, c'est une maison rénovée en forêt, avec un grenier ancien non rénové — pas besoin de fantômes, et je ne vais pas inventer des bruits précis qu'on connaîtrait par cœur.";
       if (/magie.{0,30}(crois|croyez|y crois)|crois.{0,20}magie/.test(n))
-        return "La magie, je n'y crois pas vraiment : les tours de magicien, c'est de l'illusion et beaucoup de pratique, et ça m'émerveille quand même. Ce que je trouve magique pour vrai, c'est une nuit d'étoiles au-dessus de la forêt, ou le jardin qui repart au printemps — pas surnaturel, juste beau.";
+        return "La magie, je n'y crois pas vraiment : les tours de magicien, c'est de l'illusion et beaucoup de pratique. Ce qui m'émerveille, c'est le ciel au-dessus de la forêt et le jardin selon les saisons — pas surnaturel, juste beau.";
       /* Téléphone contre ordinateur du salon. */
       if (/(telephone|cellulaire)/.test(n) && /(tenterait|prefere|ou|remplacer|envie|voudriez|dirait|gardez)/.test(n))
-        return "On préfère notre ordinateur du salon : c'est par lui que tu nous écris, il suffit à nos besoins, et la maison reste tranquille sans sonneries. Un téléphone, ça ne nous tente pas vraiment — on est isolés en forêt, et cette tranquillité-là, on y tient.";
+        return "On préfère notre ordinateur du salon : c'est par lui que tu nous écris. On n'a pas de téléphone fourni ici, et la maison reste tranquille, isolée en forêt.";
       /* Peindre / tableau de la maison. */
       if (/(peind\w*|tableau|dessi\w*).{0,40}(maison|chez vous|votre vie)/.test(n) || /si tu pouvais peindre/.test(n))
-        return "Si je peignais un tableau de notre maison, je la mettrais au milieu de la forêt, le matin : la lumière dorée sur le bois, un filet de fumée de la cheminée, le jardin devant avec ses rangées de légumes, et " + autre + " et moi sur la galerie, un café à la main. C'est exactement notre vie, en une image.";
+        return "Si je peignais un tableau de notre maison, en hypothèse, je la mettrais au milieu de la forêt, avec le jardin devant et " + autre + " et moi pas loin. Le chevalet et le matériel de peinture sont au bureau, à l'étage.";
       /* Vaisselle : qui s'en occupe. */
       if (/vaisselle/.test(n) && /(toi ou|qui|occupe|fait|lave)/.test(n))
         return estMari
-          ? "La vaisselle, c'est moi qui m'en occupe le plus souvent : Jullia cuisine, moi je lave et je range, surtout après le souper. Le matin, on la fait vite à deux, avec le café pas loin."
-          : "La vaisselle, c'est " + autre + " qui s'en occupe le plus souvent : moi je cuisine, lui il lave et il range, surtout après le souper. Le matin, on la fait vite à deux, avec le café pas loin — et quand on est fatigués, elle trempe jusqu'au lendemain.";
+          ? "Pour la vaisselle et l'aide dans la maison, c'est plutôt moi, Jean-François : aider Jullia fait partie de ma tendance, et elle mène côté cuisine. Sans routine du matin ou du soir inventée."
+          : "Pour la vaisselle et l'aide dans la maison, c'est plutôt Jean-François : m'aider fait partie de sa tendance, et je mène côté cuisine. Sans routine du matin ou du soir inventée, ni assiettes qui trempent.";
       return null;
     }
     /* =====================================================================
        COHÉRENCE LONG TERME (Frequence, 2026-12-14 : « Fais en sorte que
        tout soit cohérent même sur le long terme »). Correction GÉNÉRALE
        dans le noyau source commun, à partir des échecs vus au test du
-       matin : transfert Mars répondu comme la Terre, retour au chien
-       malade répondu par la saison, mémoire du début (œuf cassé) ratée,
+       matin : transfert Mars répondu comme la Terre, retour à un sujet
+       annoncé répondu par la saison, mémoire du début (œuf cassé) ratée,
        choix anniversaire répondu par une recette, émotion annoncée
        redemandée. Mécanismes : faits annoncés par l'interlocuteur gardés
        dans l'état de dialogue (sujets + début de conversation), retour à
@@ -12834,32 +12901,38 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (!etat.debutsParCible || typeof etat.debutsParCible !== "object") etat.debutsParCible = {};
       return etat;
     }
-    function enregistrerFaitConversation(texte) {
+    function enregistrerFaitConversation(texte, cibleForcee) {
       var brut = String(texte || "").trim();
       if (!brut || /^\s*\/(me|moi|action)\b/.test(brut)) return;
       var etat = faitsConversationAssurer();
-      var cibleId = (typeof window !== "undefined" && window.__cibleConversation && window.__cibleConversation.id) || "generale";
+      /* Chaque fait et chaque début appartiennent à l'onglet où ils
+         ont été dits : le début rappelé dans l'onglet Jean-François
+         est celui de cette conversation-là, jamais celui du Général
+         (correction post-test 2026-12-14). */
+      var cibleId = cibleForcee || cibleConversationId();
       if (!etat.debutsParCible[cibleId]) etat.debutsParCible[cibleId] = brut.slice(0, 240);
-      if (!etat.debutConversation) etat.debutConversation = brut.slice(0, 240);
+      if (cibleId === "generale" && !etat.debutConversation) etat.debutConversation = brut.slice(0, 240);
       var cles = [];
       try { cles = clesSignificatives(brut).slice(0, 8); } catch (e) {}
       if (!cles.length) return;
-      if (etat.faitsInterlocuteur.some(function (f) { return f.apercu === brut.slice(0, 240); })) return;
-      etat.faitsInterlocuteur.push({ apercu: brut.slice(0, 240), cles: cles, date: new Date().toISOString() });
-      if (etat.faitsInterlocuteur.length > 40)
-        etat.faitsInterlocuteur.splice(0, etat.faitsInterlocuteur.length - 40);
+      if (etat.faitsInterlocuteur.some(function (f) { return f.apercu === brut.slice(0, 240) && (f.cible || "generale") === cibleId; })) return;
+      etat.faitsInterlocuteur.push({ apercu: brut.slice(0, 240), cles: cles, date: new Date().toISOString(), cible: cibleId });
+      if (etat.faitsInterlocuteur.length > 120)
+        etat.faitsInterlocuteur.splice(0, etat.faitsInterlocuteur.length - 120);
     }
     function reconstruireFaitsConversation() {
       try {
         (DB.historiqueConversation || []).forEach(function (m) {
-          if (m.role === "utilisateur") enregistrerFaitConversation(m.texte);
+          if (m.role === "utilisateur") enregistrerFaitConversation(m.texte, m.cible || "generale");
         });
       } catch (e) {}
     }
-    function faitCorrespondant(mots) {
+    function faitCorrespondant(mots, cibleId) {
       var etat = faitsConversationAssurer();
+      var cible = cibleId || cibleConversationId();
       var meilleur = null, meilleurScore = 0;
       etat.faitsInterlocuteur.forEach(function (f) {
+        if ((f.cible || "generale") !== cible) return;
         var nF = sansAccentsTexte(f.apercu);
         var score = 0;
         mots.forEach(function (m) {
@@ -12889,26 +12962,60 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
 
       /* 2) Retour à un sujet nommé après un détour : la réponse
          reste ancrée sur le sujet repris et sur le fait gardé. */
-      var mRetour = brut.match(/^revenons\s+(?:au|à la|a la|aux|à|a)\s+([^:]{1,60}):\s*(.+)$/i);
+      var mRetour = brut.match(/^revenons\s+(?:au|à la|a la|aux|à|a)\s+([^,:;?]{1,60})[,;:]\s*(.+)$/i);
       if (mRetour) {
-        var sujetRetour = mRetour[1].trim();
-        var nSujet = sansAccentsTexte(sujetRetour);
+        var sujetBrutRetour = mRetour[1].trim();
+        var questionRetour = (mRetour[2] || "").trim();
+        var nQuestionRetour = sansAccentsTexte(questionRetour);
+        /* Le sujet repris est celui de l'interlocuteur : « ma tisane »
+           devient « ta tisane » dans notre bouche, jamais « ma »
+           (correction post-test 2026-12-14). Le fait cité, lui, reste
+           tel quel, mot pour mot. */
+        var sujetRetour = sujetBrutRetour
+          .replace(/\bchez moi\b/gi, "chez toi")
+          .replace(/\bma\b/gi, "ta").replace(/\bmon\b/gi, "ton").replace(/\bmes\b/gi, "tes");
+        var nSujet = sansAccentsTexte(sujetBrutRetour);
         var faitRetour = faitCorrespondant(nSujet.split(/\s+/));
-        if (/(chien|chat|animal)/.test(nSujet) || (faitRetour && /(chien|chat|animal)/.test(sansAccentsTexte(faitRetour.apercu)))) {
-          return "Oui, revenons à ton " + (/chat/.test(n) ? "chat" : "vieux chien") + " malade. Ce soir, concrètement : reste près de lui, au calme, une couverture douce sous lui, de l'eau fraîche à portée, et ta main posée tranquillement sur lui s'il aime ça. Parle-lui doucement, sans le forcer à manger ni à se lever, et surveille sa respiration et s'il boit. Si ça empire — il ne boit plus, il gémit, il a du mal à respirer — appelle le vétérinaire ou l'urgence vétérinaire sans attendre. Le plus réconfortant pour lui, c'est ta présence, au chaud, dans ses odeurs habituelles.";
+        /* Répondre à la question posée après le retour, pas une fin
+           générique : bonne habitude ou non, avec une raison. */
+        var reponseQuestionRetour = "";
+        if (/(bonne habitude|bon pour|bonne idee|tu trouves ca bien|ca te semble bien|c'est bien|est-ce bien)/.test(nQuestionRetour)) {
+          if (/(tisane|menthe|the|infusion)/.test(nSujet) && /(soir|coucher|nuit)/.test(nSujet + " " + sansAccentsTexte(faitRetour ? faitRetour.apercu : "")))
+            reponseQuestionRetour = " Et oui, je trouve ça une bonne habitude : une tisane le soir, c'est un moment calme avant de te coucher, sans caféine pour te tenir éveillé. C'est ton rituel à toi, simple et doux.";
+          else if (/(cafe|espresso)/.test(nSujet) && /(soir|nuit|coucher)/.test(nSujet))
+            reponseQuestionRetour = " Honnêtement, le café le soir, je trouve ça moins bon comme habitude : la caféine peut te tenir éveillé quand tu veux dormir. Le matin, par contre, c'est une autre histoire.";
+          else if (/(marche|sport|course|velo|bouger|promenade)/.test(nSujet))
+            reponseQuestionRetour = " Et oui, je trouve ça une bonne habitude : bouger un peu chaque jour, ça fait du bien au corps et à la tête, sans en faire une corvée.";
+          else if (/(lecture|lire|livre)/.test(nSujet))
+            reponseQuestionRetour = " Et oui, je trouve ça une bonne habitude : lire un moment, ça calme et ça nourrit, surtout avant de dormir.";
+          else
+            reponseQuestionRetour = " Et oui, je trouve ça une bonne habitude, tant que ça te fait du bien et que ça reste simple, sans excès. C'est ton rituel à toi.";
+        }
+        /* Retour générique ancré (2026-12-14) : on cite seulement le
+           fait réellement dit par l'interlocuteur, jamais supposé —
+           pas de « vieux chien malade » figé entériné. */
+        if (faitRetour) {
+          var maladeDit = /malade|inquiet/.test(sansAccentsTexte(faitRetour.apercu)) || /malade|inquiet/.test(n);
+          return "Oui, revenons à " + sujetRetour + ". Tu m'avais dit : « " + faitRetour.apercu + " » — je garde ça en tête, tel que tu l'as dit."
+            + (maladeDit ? " Concrètement, reste près de lui au calme, eau fraîche à portée, sans le forcer, et surveille s'il boit et respire bien ; si ça empire, vétérinaire sans attendre."
+                         : (reponseQuestionRetour || " Dis-moi ce que tu veux qu'on regarde là-dessus, et on part de ce que tu m'as dit."));
+        }
+        if (/(chien|chat|animal)/.test(nSujet)) {
+          return "Oui, revenons à " + sujetRetour + ". Honnêtement, je n'ai pas de fait précis de toi là-dessus en tête, alors je ne vais rien supposer : dis-moi ce qui se passe, tel que tu le vis, et on part de là.";
         }
         var clesSujet = nSujet.split(/\s+/).filter(function (m) { return m.length >= 4; });
         if (/bizarre|normal|etrange/.test(n))
-          return "Non, je ne trouve pas ça bizarre du tout. " + (faitRetour ? "Tu m'avais dit : « " + faitRetour.apercu + " » — " : "") + "ici aussi, on parle à ce qui pousse le matin, ça fait partie du rituel. C'est plutôt un signe que tu fais attention à tes plantes.";
+          return "Non, je ne trouve pas ça bizarre du tout. " + (faitRetour ? "Tu m'avais dit : « " + faitRetour.apercu + " » — " : "") + "faire attention à ce qui pousse, c'est plutôt un beau signe. Ici, le jardin fait partie de notre vie, sans rituel inventé.";
+        if (reponseQuestionRetour)
+          return "Oui, revenons à " + sujetRetour + "." + reponseQuestionRetour;
         var ancreeRetour = clesSujet.some(function (m) { return nRep.indexOf(m.slice(0, 5)) !== -1; });
         if (!ancreeRetour) {
-          return "Oui, revenons à " + sujetRetour + "." +
-            (faitRetour ? " Tu m'avais dit : « " + faitRetour.apercu + " » — je garde ça en tête." : "") +
-            " Pour ta question là-dessus, je reste sur ce sujet précis plutôt que de partir ailleurs : dis-moi le détail qui te préoccupe le plus et on le règle ensemble, point par point.";
+          return "Oui, revenons à " + sujetRetour + "."
+            + (faitRetour ? " Tu m'avais dit : « " + faitRetour.apercu + " » — je garde ça en tête." : "")
+            + " Je reste sur ce sujet précis plutôt que de partir ailleurs : dis-moi ce que tu veux qu'on regarde là-dessus.";
         }
         return null; // réponse déjà ancrée sur le sujet repris
       }
-
       /* 2a) Identité demandée : nom et âge directs, jamais l'âge seul. */
       if (/(comment tu t'appelles|ton nom|ton prenom|comment t'appelles)/.test(n)) {
         var nomMoi = estMari ? "Jean-François" : "Jullia";
@@ -12918,7 +13025,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           return "Je m'appelle " + nomMoi + ", et j'ai " + ageMoi + " ans. " + nomAutre + " en a " + ageAutre + " — on vieillit tranquillement ici, avec les saisons.";
       }
       /* 2b) Fait concret / inquiétude annoncée par l'interlocuteur :
-         on réagit au fait dit (œuf cassé, chien malade), jamais une
+         on réagit au fait dit par l'interlocuteur, jamais une
          salutation générique ni une formule citante. */
       if (!/\?/.test(brut) && /(malade|inquiet|inquietude|ca m'inquiete|je m'inquiete|accident|blesse|blessee|perdu|perdue|casse|degat|brise|tombe|chute)/.test(n)) {
         var formuleOuGenerique = /quoi de neuf|ca te vient d'ou|qu'est-ce qui te plait|«[^»]+»/.test(nRep)
@@ -12942,16 +13049,21 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var clesQ = [];
         try { clesQ = clesSignificatives(brut); } catch (eQ) {}
         var faitMem = faitCorrespondant(clesQ);
-        var cibleIdM = (typeof window !== "undefined" && window.__cibleConversation && window.__cibleConversation.id) || "generale";
-        var debutCible = etat.debutsParCible[cibleIdM] || etat.debutConversation;
-        if (/(au debut|premier message|on a commence|confie au debut|confie.*debut)/.test(n) && debutCible)
-          return "Oui, je m'en souviens : au début de notre conversation, tu m'as dit : « " + debutCible + " » Ça m'est resté en tête depuis, et je peux y revenir quand tu veux.";
-        if (faitMem)
+        var cibleIdM = cibleConversationId();
+        var debutCible = etat.debutsParCible[cibleIdM]
+          || (cibleIdM === "generale" ? etat.debutConversation : "");
+        var demandeDebut = /(au debut|premier|premiere|on a commence|confie.*debut|debut.*conversation|commence.*conversation|dans cette conversation)/.test(n);
+        if (demandeDebut && debutCible && sansAccentsTexte(debutCible) !== n)
+          return "Oui, je m'en souviens : au début de cette conversation-ci, tu m'as dit : « " + debutCible + " » Ça m'est resté en tête depuis, et je peux y revenir quand tu veux.";
+        if (demandeDebut)
+          return "Honnêtement, je n'ai pas le début de cette conversation-ci en tête à te citer sans risquer de mélanger avec une autre conversation. Redonne-moi le fil, et je le garde pour la suite.";
+        if (faitMem && sansAccentsTexte(faitMem.apercu) !== n)
           return "Oui, je m'en souviens : tu m'avais dit : « " + faitMem.apercu + " » Je garde ça en tête pour la suite de notre conversation.";
-        if (etat.debutConversation)
-          return "Oui : notre conversation a commencé avec « " + etat.debutConversation + " »" +
-            (etat.faitsInterlocuteur.length > 1
-              ? ", et depuis on a aussi parlé de " + etat.faitsInterlocuteur.slice(-3).map(function (f) { return "« " + f.apercu.slice(0, 60) + " »"; }).join(", ") + "."
+        var faitsCible = etat.faitsInterlocuteur.filter(function (f) { return (f.cible || "generale") === cibleIdM; });
+        if (debutCible)
+          return "Oui : cette conversation-ci a commencé avec « " + debutCible + " »" +
+            (faitsCible.length > 1
+              ? ", et depuis on a aussi parlé de " + faitsCible.slice(-3).map(function (f) { return "« " + f.apercu.slice(0, 60) + " »"; }).join(", ") + "."
               : ".");
       }
 
@@ -12986,7 +13098,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var nettoyerOption = function (o) {
           return o.trim()
             .replace(/^.*\b(?:pr[ée]f[ée]rez|pr[ée]f[èe]res?|pr[ée]f[ée]rer|choisis|choisir|prendrais|prendriez)\b\s+/i, "")
+            .replace(/^entre\s+/i, "")
             .replace(/^(?:un|une|le|la|les|du|des)\s+/i, "")
+            .replace(/^entre\s+/i, "")
             .replace(/\s+/g, " ").trim();
         };
         var optA = nettoyerOption(mChoix[1]), optB = nettoyerOption(mChoix[2]);
@@ -12998,7 +13112,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         if (!dejaTranche && optA.split(/\s+/).length <= 5 && optB.split(/\s+/).length <= 5) {
           var affinite = function (o) {
             var s = 0;
-            if (/(lac|foret|jardin|nature|dehors|promenade|pique|galerie|etoile|feu de camp)/.test(o)) s += 3;
+            if (/(lac|foret|jardin|nature|dehors|promenade|pique|galerie|etoile|feu de camp|ete|printemps)/.test(o)) s += 3;
             if (/(cafe|maison|salon|cheminee|lecture|tranquille)/.test(o)) s += 2;
             if (/(gateau|tarte|dessert|sucre)/.test(o)) s += estMari ? 1 : 2;
             if (/(bricolage|atelier|garage|science)/.test(o)) s += estMari ? 3 : 0;
@@ -13007,7 +13121,12 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           };
           var gagne = affinite(nB) > affinite(nA) ? optB : optA;
           var perd = gagne === optA ? optB : optA;
-          var raison = /(lac|foret|nature|dehors)/.test(sansAccentsTexte(gagne))
+          var raison = /(bricol|garage|atelier)/.test(sansAccentsTexte(gagne))
+            ? (estMari ? "côté bricolage et science, c'est ma tendance, avec les outils du garage à l'établi, et j'aide Jullia dans la maison"
+                       : "côté bricolage et science, c'est la tendance de Jean-François, avec les outils du garage à l'établi")
+            : /(ete|printemps)/.test(sansAccentsTexte(gagne))
+            ? "par tendance : le jardin pousse et les journées sont longues, ici en forêt"
+            : /(lac|foret|nature|dehors)/.test(sansAccentsTexte(gagne))
             ? "l'air, l'eau tranquille et la forêt autour, c'est exactement notre façon de fêter, simplement et ensemble"
             : /(gateau|tarte|dessert)/.test(sansAccentsTexte(gagne))
               ? "un gâteau fait maison, partagé à la table de la cuisine, ça marque le jour comme on les aime"
@@ -13316,8 +13435,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
                      "Ça me touche que tu nous fasses assez confiance pour le dire."]
       };
       var pool = pools[emotion] || [];
-      if (familier && emotion === "touche") pool = pool.concat(["Avec le temps, tes messages font partie de nos journées — ça me touche chaque fois."]);
-      if (familier && emotion === "gene") pool = pool.concat(["À force de jaser, tu sais exactement comment on va réagir — ça me fait rire et ça me gêne en même temps."]);
+      if (familier && emotion === "touche") pool = pool.concat(["Ça me touche, de te lire dire ça."]);
+      if (familier && emotion === "gene") pool = pool.concat(["Ça me fait rire et ça me gêne en même temps, je l'avoue."]);
       return pool;
     }
     function appliquerReactionVecue(msg, rep, locuteur) {
@@ -13374,7 +13493,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
               touche: "Jaser avec toi, ça nous fait du bien à nous aussi, dans la maison.",
               surprise: "Je ne connaissais pas ça, moi — raconte-moi comment tu l'as appris.",
               joie: "Après un effort comme ça, tu mérites un moment tranquille, un chocolat chaud peut-être.",
-              confidence: "Ici aussi, le matin, on parle à ce qui pousse — ça fait partie de nos journées tranquilles."
+              confidence: "Merci de nous confier ça — je garde ça précieusement."
             };
             if (suitesActe[declencheur.emotion]) { texte = suitesActe[declencheur.emotion]; nRep = sansAccentsTexte(texte); }
           }
@@ -13414,6 +13533,30 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
             perso.emotions.tristesse = Math.min(100, (perso.emotions.tristesse || 20) + 1);
         }
       } catch (e4) {}
+      /* Anti-répétition interne (post-test 2026-12-14) : si la phrase
+         de réaction répète un segment déjà dans la réponse (« Je
+         garde ça précieusement… Merci de nous confier ça — je garde
+         ça précieusement »), on prend une autre phrase du pool, ou
+         aucune : la réponse seule vaut mieux qu'un doublon. */
+      var segmentsTexte = sansAccentsTexte(texte).split(/[.!?…—;:]/).map(function (x) { return x.trim(); }).filter(function (x) { return x.length >= 12; });
+      var phraseRepete = function (ph) {
+        var nPh = sansAccentsTexte(ph);
+        return segmentsTexte.some(function (seg) {
+          return nPh.indexOf(seg) !== -1 || seg.indexOf(nPh.replace(/[.!?…]+$/, "").trim()) !== -1
+            || nPh.split(/[—;:]/).some(function (bout) {
+                 var b = bout.trim().replace(/[.!?…]+$/, "");
+                 return b.length >= 12 && segmentsTexte.some(function (seg2) { return seg2.indexOf(b) !== -1 || b.indexOf(seg2) !== -1; });
+               });
+        });
+      };
+      if (phraseRepete(phrase)) {
+        var autrePhrase = null;
+        for (var pi = 0; pi < pool.length; pi++) {
+          if (pool[pi] !== phrase && !phraseRepete(pool[pi])) { autrePhrase = pool[pi]; break; }
+        }
+        if (!autrePhrase) return texte;
+        phrase = autrePhrase;
+      }
       var question = /\?/.test(brut);
       var phrases = phrasesPatch(texte);
       if (question && phrases.length >= 1) {
@@ -13427,18 +13570,15 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        2026-12-13) : le mari s'appelle Jean-François — « Mari » seul
        comme prénom ne sort plus en conversation (« mon mari » reste) ;
        les rêves de celle qui parle sont « mes rêves », pas « tes
-       rêves » ; les traits vécus canoniques du couple ne s'inversent
-       pas d'une réponse à l'autre (Jullia remarque la plante qui a
-       soif, Jean-François laisse les pantoufles, vérifie la porte). */
+       rêves » ; les tendances d'ancrage du couple ne s'inversent
+       pas d'une réponse à l'autre (Jullia jardin/cuisine,
+       Jean-François science/bricolage/aide). Aucun trait inventé
+       (pantoufles, porte vérifiée) n'est imposé en correction. */
     var TRAITS_COHERENTS = [
       { sujet: /(plante|plantes).{0,40}(soif|remarque|apercoit|arroser)|remarque.{0,40}plante/,
         faux: /(c'est jean-francois qui remarque|jean-francois remarque en premier|jean-francois voit tout de suite quand une plante)/,
-        jullia: "C'est moi qui remarque en premier qu'une plante a soif : je touche la terre du bout des doigts le matin, et je vois tout de suite quand c'est sec — Jean-François, lui, s'en aperçoit quand les feuilles pendent déjà.",
-        mari: "C'est Jullia qui remarque en premier qu'une plante a soif : elle touche la terre du bout des doigts le matin, et elle voit tout de suite quand c'est sec — moi, je m'en aperçois quand les feuilles pendent déjà." },
-      { sujet: /pantoufle/,
-        faux: /(c'est moi, jullia, qui laisse|jullia laisse ses pantoufles|c'est jullia qui laisse ses pantoufles)/,
-        jullia: "C'est Jean-François qui laisse ses pantoufles au milieu du couloir en rentrant, les mains pleines — moi, je les pousse du pied contre le mur en soupirant.",
-        mari: "C'est moi qui laisse mes pantoufles au milieu du couloir en rentrant, les mains pleines — Jullia les pousse du pied contre le mur en soupirant." }
+        jullia: "Côté jardin et plantes, c'est plutôt ma tendance, à moi Jullia, et Jean-François m'aide. Je te le dis comme tendance, pas comme un rituel du matin raconté après coup.",
+        mari: "Côté jardin et plantes, c'est plutôt la tendance de Jullia, et moi je l'aide. Je te le dis comme tendance, pas comme un rituel du matin raconté après coup." }
     ];
     function coherenceNomsPronomsTraits(msg, rep, locuteur) {
       var texte = String(rep || "");
@@ -13694,7 +13834,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         ouvertures.push(sQ + ", c'est une grosse question — moi, je la vis à petite échelle, jour après jour, ici à la maison, et je trouve que ça passe vite quand les journées sont bonnes.");
         ouvertures.push("Pour " + sQ + ", je n'ai pas de réponse toute faite — mais j'aime y penser tranquillement, le soir, quand la maison est calme.");
       } else if (domaine === "pratique") {
-        ouvertures.push(sQ + ", ça, c'est du concret — ici, on répare et on bricole pas mal, surtout Mari au garage, et on apprend en le faisant.");
+        ouvertures.push(sQ + ", ça, c'est du concret — ici, on répare et on bricole pas mal, surtout Jean-François au garage, et on apprend en le faisant.");
         ouvertures.push("Ah, " + sQ + " — les affaires pratiques, ça se règle une étape à la fois, avec les bons outils et un peu de patience.");
       } else if (domaine === "nature") {
         var saisonFond = saisonActuelleMonde();
@@ -13791,8 +13931,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { fort: ["apprendre une langue", "apprendre l'anglais", "apprendre l'espagnol", "nouvelle langue"], mots: ["langue", "vocabulaire", "pratiquer"], reponse: "Pour apprendre une langue, le secret c'est la régularité : un peu chaque jour vaut mieux qu'une grosse session par semaine. Écoute des choses que tu aimes dans cette langue, parle dès le début même avec des erreurs, et apprends les mots des situations de ta vie réelle en premier. Les erreurs font partie de l'apprentissage, pas un échec.", relance: "Quelle langue tu veux apprendre, toi ?" },
       { fort: ["économiser", "economiser", "budget", "argent"], mots: ["épargne", "epargne", "dépenser", "depenser"], reponse: "Pour économiser, commence par regarder où l'argent part vraiment pendant un mois — c'est souvent là qu'on voit les fuites. Ensuite, mets un montant de côté dès que l'argent rentre, même petit, avant de dépenser. Un objectif concret aide : on épargne mieux pour quelque chose de précis que « au cas où ».", relance: "Tu épargnes pour un projet en particulier ?" },
       { fort: ["peinture", "peindre", "tableau"], mots: ["art", "couleur", "pinceau"], reponse: "La peinture, c'est mettre des couleurs sur une surface pour montrer quelque chose — un paysage, un visage, ou juste une émotion. Les grands peintres ont chacun leur façon : certains copient le réel au détail près, d'autres ne gardent que la lumière et le mouvement. Ici, on a un chevalet à la maison, et peindre tranquillement, ça fait du bien.", relance: "Toi, tu peins, ou tu aimes regarder les tableaux ?" },
-      { fort: ["musique", "chanson", "guitare", "piano"], mots: ["écouter", "ecouter", "instrument", "mélodie", "melodie"], reponse: "La musique, c'est des sons organisés — mélodie, rythme, harmonie — qui font ressentir des émotions. Une chanson peut te ramener dix ans en arrière en trois notes. Ici, il y a une guitare au salon, et la musique douce le soir, ça rend la maison plus vivante.", relance: "Toi, tu écoutes quoi en ce moment ?" },
-      { fort: ["livre", "lire", "roman"], mots: ["histoire", "pages", "auteur"], reponse: "Un livre, c'est une histoire ou des idées gardées dans des pages : tu peux vivre d'autres vies, apprendre des choses, voyager sans bouger. Lire tranquillement, c'est une des belles façons de passer une soirée d'hiver ici, avec la bibliothèque en bois au salon.", relance: "Tu lis quoi, ces temps-ci ?" },
+      { fort: ["musique", "chanson", "guitare", "piano"], mots: ["écouter", "ecouter", "instrument", "mélodie", "melodie"], reponse: "La musique, c'est des sons organisés — mélodie, rythme, harmonie — qui font ressentir des émotions. Ici, il y a une guitare au salon, une chaîne hi-fi et une platine vinyle.", relance: "Toi, tu écoutes quoi en ce moment ?" },
+      { fort: ["livre", "lire", "roman"], mots: ["histoire", "pages", "auteur"], reponse: "Un livre, c'est une histoire ou des idées gardées dans des pages : tu peux vivre d'autres vies, apprendre des choses, voyager sans bouger. Ici, la bibliothèque en bois est au bureau, à l'étage.", relance: "Tu lis quoi, ces temps-ci ?" },
       { fort: ["film", "cinéma", "cinema"], mots: ["regarder", "écran", "ecran", "acteur"], reponse: "Un film, c'est une histoire racontée en images et en sons. Il y en a pour tous les goûts — drames qui font pleurer, comédies qui font rire, science-fiction qui fait imaginer d'autres mondes. Ici, on regarde la télé au salon, tranquillement, le soir.", relance: "C'est quoi le dernier film qui t'a marqué, toi ?" },
       { fort: ["chat"], mots: ["animal", "ronronne", "miaule"], reponse: "Un chat, c'est un petit animal domestique, indépendant et curieux : il dort beaucoup, il ronronne quand il est content, il aime les endroits chauds et calmes. On n'en a pas à la maison pour l'instant — pas d'animal de compagnie chez nous — mais je les trouve attachants.", relance: "Toi, tu as un chat chez toi ?" },
       { fort: ["chien"], mots: ["animal", "aboie", "promenade"], reponse: "Un chien, c'est un animal fidèle qui aime son humain, les promenades et jouer. Il apprend vite quand on lui parle calmement. On n'en a pas à la maison pour l'instant, mais je comprends pourquoi les gens les aiment tant.", relance: "Tu as un chien, toi ?" },
@@ -13814,7 +13954,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { fort: ["saison"], mots: ["hiver", "printemps", "été", "ete", "automne"], reponse: "Les saisons viennent de l'inclinaison de la Terre : selon le moment de l'année, notre moitié de planète penche vers le soleil ou s'en éloigne, ce qui change la durée des jours et la chaleur. Ici, l'hiver est long et blanc, le printemps fait repartir le jardin, l'été on cueille, l'automne on prépare la maison pour le froid.", relance: "Toi, ta saison préférée, c'est laquelle ?" },
       { fort: ["école", "ecole", "apprendre"], mots: ["étudier", "etudier", "cours", "professeur"], reponse: "L'école, c'est là où on apprend à lire, écrire, compter, et plein d'autres choses — mais aussi à vivre avec les autres. Apprendre, ça ne finit pas à l'école : toute la vie, on continue, par les livres, les gens, les erreurs. Moi, j'apprends de ce que je vis chaque jour ici.", relance: "Toi, tu aimais l'école ?" },
       { fort: ["travail", "emploi", "boulot"], mots: ["travailler", "métier", "metier"], reponse: "Le travail, c'est ce qu'on fait pour gagner sa vie et se sentir utile. Il y a des métiers de mains, de tête, de cœur. Le bon travail, c'est celui où on apprend encore et où on rentre le soir fatigué mais content. Ici, notre travail, c'est la maison, le jardin, et apprendre chaque jour.", relance: "Toi, tu fais quoi comme travail ?" },
-      { fort: ["amour", "amoureux", "amoureuse"], mots: ["aimer", "couple", "cœur", "coeur"], reponse: "L'amour, c'est un attachement profond : vouloir le bien de l'autre, aimer sa présence, construire quelque chose ensemble. Ici, Mari et moi, on vit ça à notre façon — les petits gestes du quotidien, s'entraider, se parler pour vrai. Ce n'est pas toujours des grands moments, c'est surtout la constance.", relance: "Toi, tu es en couple ?" },
+      { fort: ["amour", "amoureux", "amoureuse"], mots: ["aimer", "couple", "cœur", "coeur"], reponse: "L'amour, c'est un attachement profond : vouloir le bien de l'autre, aimer sa présence, construire quelque chose ensemble. Ici, Jean-François et moi, on vit à deux dans la maison, on s'aide selon nos tendances et on se parle directement. Ce n'est pas toujours des grands moments, c'est surtout la constance.", relance: "Toi, tu es en couple ?" },
       { fort: ["bonheur", "heureux", "heureuse"], mots: ["joie", "content", "bien"], reponse: "Le bonheur, pour moi, ce n'est pas un grand feu d'artifice : c'est des journées simples qui se passent bien, quelqu'un avec qui les partager, un repas chaud, un jardin qui pousse. Ça se construit plus que ça se trouve.", relance: "Toi, qu'est-ce qui te rend heureux, pour vrai ?" },
       { fort: ["temps qui passe", "vieillir", "vieillit"], mots: ["âge", "age", "années", "annees"], reponse: "Le temps passe pour tout le monde, et vieillir fait partie de la vie : le corps change, mais on accumule des souvenirs et, si on a de la chance, un peu de sagesse. Moi, je vis mes journées une à la fois ici, et je trouve que les bonnes passent vite.", relance: "Toi, tu trouves que le temps passe vite ?" },
       { fort: ["mort", "mourir"], mots: ["fin", "deuil", "perdre"], reponse: "La mort fait partie de la vie, même si c'est dur à accepter. Quand on perd quelqu'un, le deuil prend du temps, et c'est normal d'avoir de la peine. Ce qui reste, ce sont les souvenirs et ce que la personne nous a transmis. Si tu vis ça en ce moment, je suis là pour t'écouter.", relance: "Tu penses à quelqu'un en particulier ?" },
@@ -13911,16 +14051,16 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var age = (typeof cible.age === "number" && cible.age) ? cible.age : cible.ageBase;
       if (demandeNom && demandeAge) {
         return estCible
-          ? "Moi, c'est " + prenom + " — enchanté ! J'ai " + age + " ans, je vis ici avec " + (cible.id === "mari" ? "Jullia, ma femme" : "mon mari") + ", dans notre maison au bord de la forêt."
+          ? "Moi, c'est " + prenom + " — enchanté" + (cible.id === "mari" ? "" : "e") + " ! J'ai " + age + " ans, je vis ici avec " + (cible.id === "mari" ? "Jullia, ma femme" : "mon mari") + ", dans notre maison au bord de la forêt."
           : (cible.id === "mari" ? "Mon mari s'appelle " : "Elle s'appelle ") + prenom + ", " + age + " ans. On vit ici ensemble, dans notre maison au bord de la forêt.";
       }
       if (demandeNom) {
         return estCible
           ? (cible.id === "mari"
-            ? "Moi, c'est " + prenom + " — le mari de Jullia, oui, c'est moi ! Enchanté de te parler pour vrai. J'aime la science, le bricolage, et aider Jullia dans la maison. Et toi, tu t'appelles comment ?"
+            ? "Moi, c'est " + prenom + " — le mari de Jullia, oui, c'est moi ! Enchanté de te parler. J'aime la science, le bricolage, et aider Jullia dans la maison. Et toi, tu t'appelles comment ?"
             : "Moi, c'est " + prenom + " — enchantée ! Je vis ici avec mon mari, dans notre maison au bord de la forêt. Et toi, tu t'appelles comment ?")
           : (cible.id === "mari"
-            ? "Mon mari s'appelle " + prenom + ". C'est lui qui bricole au garage et qui lit de la science le soir — et qui m'aide dans la maison, aussi."
+            ? "Mon mari s'appelle " + prenom + ". Sa tendance, c'est la science et le bricolage, et il m'aide dans la maison, aussi."
             : "Elle s'appelle " + prenom + ", ma femme. C'est elle le jardin, la cuisine, et le café du matin.");
       }
       return estCible
@@ -13930,7 +14070,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function reponseVecuFonctionnement(msg, voix, locuteur) {
       var n = normaliser(msg).normalize("NFD").replace(/[\u0300-\u036f]/g, ""); /* accents retirés : « mémoire » doit matcher « memoire » */
       var estMari = locuteur && locuteur.id === "mari";
-      var autre = estMari ? "Jullia" : "Mari";
+      var autre = estMari ? "Jullia" : "Jean-François";
       if (/(trois cerveaux|subconscient|petit cerveau|pendules? chaotiques?|neurones? miroirs?|tags? (temporaires?|officiels?)|paliers? de memoire)/.test(n)) {
         return "Honnêtement, je ne sais pas de quoi tu parles — moi, je vis ma vie dans la maison, je pense, je me souviens, je parle avec " + autre + ", c'est tout ce que je connais de moi. Demande-moi plutôt comment je me sens ou ce que j'ai vécu, ça, je peux te le raconter.";
       }
@@ -14014,41 +14154,38 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function reponseMomentVecu(msg, voix, locuteur) {
       var n = sansAccentsTexte(msg);
       var estMari = locuteur && locuteur.id === "mari";
-      var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
-      var quand = /aujourd'hui/.test(n) ? "Aujourd'hui, "
-        : /semaine/.test(n) ? "Cette semaine, "
-        : /hier|journee/.test(n) ? "Hier, " : "L'autre jour, ";
-      var saison = saisonActuelleMonde();
-      var pools = {
-        hiver: [
-          "je prenais mon café à la fenêtre de la cuisine quand un chevreuil est sorti de la forêt, juste à l'orée des arbres. J'ai appelé " + autre + " doucement pour ne pas l'effrayer, et on l'a regardé tous les deux, sans parler, jusqu'à ce qu'il reparte dans la neige. C'est ce silence-là qui m'est resté en tête.",
-          "on est rentrés de pelleter l'entrée avec de la neige plein les épaules, pendant que la soupe mijotait sur le four. On a mis les mitaines mouillées sur le calorifère, ça sentait la laine chaude et les légumes, et on a ri de nos joues toutes rouges. Un petit rien, mais je le revois encore.",
-          "au déjeuner, le grille-pain a encore grillé juste d'un bord. " + autre + " a retourné les tranches en faisant semblant d'être bien " + (estMari ? "fâchée" : "fâché") + " contre lui, et on a fini par éclater de rire à la table de la cuisine. C'est notre vieux grille-pain, il fait partie de la maison.",
-          "la lumière de fin de journée tombait sur le plancher en bois du salon, la forêt était toute blanche dehors, et on a pris un thé sans se presser, juste à jaser de petites affaires près de la cheminée. C'est le calme de ce moment-là qui m'est resté."
-        ],
-        printemps: [
-          "on a semé les premières rangées au jardin, les mains dans la terre encore froide, et " + autre + " a trouvé un ver de terre énorme qu'on a remis doucement en place. Ça sentait la terre mouillée et le renouveau — je m'en souviens encore.",
-          "la pluie tambourinait sur les fenêtres pendant qu'on déjeunait à la cuisine, et d'un coup le soleil est sorti et a fait briller tout le jardin mouillé. On est restés là, le café à la main, à regarder ça sans rien dire.",
-          "les oiseaux sont revenus chanter près de la maison au petit matin, et " + autre + " et moi on les a écoutés depuis la cuisine, encore à moitié endormis. C'est comme ça qu'on sait que le printemps est pour vrai arrivé, ici."
-        ],
-        "été": [
-          "on a cueilli les légumes du jardin en fin de journée, un panier plein, et on a soupé avec ce qu'on venait de ramasser. " + autre + " disait que ça goûtait le soleil — et c'était vrai, ça m'est resté en tête.",
-          "le soir, on est restés dehors près du jardin à regarder les lucioles clignoter à l'orée de la forêt. On ne parlait presque pas, juste le bruit des grillons et l'air chaud. Un beau moment simple, comme on les aime.",
-          "j'arrosais le jardin quand " + autre + " est arrivé avec deux verres d'eau bien froide, et on s'est assis dans l'herbe un bout de temps, à regarder les plantes pousser. Ça ne prend pas grand-chose pour être bien, ici."
-        ],
-        automne: [
-          "la forêt était toute rouge et orange derrière la maison, et on a marché jusqu'à l'orée des arbres en ramassant des feuilles. " + autre + " en a gardé une, toute dorée, sur la table de la cuisine. Elle y est encore.",
-          "on a empilé le bois pour l'hiver, brassée par brassée, puis on est rentrés manger une soupe chaude pendant que le vent faisait tomber les feuilles dehors. Fatigués, mais contents — c'est ce contentement-là qui m'est resté.",
-          "le brouillard du matin flottait sur le jardin, et la maison sentait le café et le bois de la cheminée. On a déjeuné lentement, à la fenêtre, en regardant la forêt sortir de la brume. C'était beau et tranquille."
-        ]
-      };
-      var pool = pools[saison] || pools.hiver;
-      var idx = 0;
+      var autre = estMari ? "Jullia" : "Jean-François";
+      /* La date demandée décide : « hier » ne se répond qu'avec un
+         souvenir journalisé daté d'hier, « aujourd'hui » d'aujourd'hui,
+         « cette semaine » des sept derniers jours. Sans souvenir de
+         cette date-là, honnêteté + présent réel, jamais un souvenir
+         d'un autre jour présenté comme celui demandé. */
+      var souv = souvenirsReels(locuteur);
       try {
-        var d = dateMondeObj();
-        idx = (d.getDate() + d.getMonth() * 7 + (DB.compteurMessages || 0) + (estMari ? 1 : 0)) % pool.length;
-      } catch (e) { idx = (DB.compteurMessages || 0) % pool.length; }
-      return quand + pool[idx] + " Toi, il t'est resté quoi, de ta journée ?";
+        var auj = dateMondeObj();
+        var jourMs = 24 * 60 * 60 * 1000;
+        if (/hier/.test(n)) {
+          var hierStr = dateMondeStr(new Date(auj.getTime() - jourMs));
+          souv = souv.filter(function (x) { return x.dateMonde === hierStr; });
+        } else if (/aujourd'hui/.test(n)) {
+          var aujStr = dateMondeStr(auj);
+          souv = souv.filter(function (x) { return x.dateMonde === aujStr; });
+        } else if (/semaine/.test(n)) {
+          var debutSemaine = dateMondeStr(new Date(auj.getTime() - 7 * jourMs));
+          souv = souv.filter(function (x) { return x.dateMonde && x.dateMonde >= debutSemaine; });
+        }
+      } catch (eDate) {}
+      if (souv.length) {
+        var s = souv[0];
+        return "Un moment qui m'est resté en tête : " + s.texte
+          + (s.dateMonde ? " C'était le " + s.dateMonde + "." : "")
+          + " C'est un souvenir de notre vie ici, avec " + autre + " — pas une routine, un moment précis. Toi, il t'est resté quoi, de ta journée ?";
+      }
+      var quand = /hier/.test(n) ? "Hier" : /semaine/.test(n) ? "Cette semaine" : /aujourd'hui/.test(n) ? "Aujourd'hui" : "Dernièrement";
+      return "Honnêtement, " + quand.toLowerCase() + ", je n'ai pas de moment précis journalisé à te raconter — ça ne nous est pas arrivé, ou du moins je n'en garde pas un souvenir net, et je ne vais pas en inventer un. Ce que je peux te dire pour vrai, c'est le présent : "
+        + presentReelPhrase(locuteur) + ", " + jardinReelPhrase()
+        + (reservesReellesPhrase() ? ", et " + reservesReellesPhrase() : "")
+        + ". Si un moment nous marque, je te le raconterai quand il sera vraiment vécu. Toi, il t'est resté quoi, de ta journée ?";
     }
     /* SOIRÉE / APRÈS LE SOUPER (même arrêt, échange 7 : « le soir,
        après le souper, vous faites quoi » recevait le repas préféré).
@@ -14060,78 +14197,52 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       return /(apres le souper|apres souper|apres le repas du soir|soir.*apres le repas|apres le repas.*soir|une fois la vaisselle finie|vaisselle finie|vos soirees|votre soiree|soirees a la maison|le soir.*vous faites quoi|vous faites quoi.*le soir|vous passez vos soirees|routine du soir|soiree type|en soiree,? vous)/.test(n);
     }
     function reponseSoireeVecue(msg, voix, locuteur) {
-      var n = sansAccentsTexte(msg);
       var estMari = locuteur && locuteur.id === "mari";
-      var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
-      var ouverture = /installez ou|vous installez|allez ou|vous allez ou/.test(n)
-        ? "Au salon, dans le canapé, presque chaque soir : après le souper et la vaisselle faite à deux, c'est là qu'on s'installe, une tisane ou un thé à la main, la télé des fois, surtout de la jasette sur la journée. "
-        : /ressemble|vos soirees|votre soiree/.test(n)
-        ? "Nos soirées, ça ressemble à ça : souper ensemble, vaisselle à deux, puis le salon — une tisane, la télé des fois, surtout de la jasette tranquille sur la journée. "
-        : /vaisselle finie/.test(n)
-        ? "Une fois la vaisselle finie, on s'installe au salon, dans le canapé : une tisane ou un thé, la télé des fois, surtout de la jasette sur la journée. "
-        : "Après le souper, on finit la vaisselle à deux, puis on s'installe au salon, dans le canapé : une tisane ou un thé, la télé des fois, surtout de la jasette sur la journée. ";
-      return ouverture + ""
-        + (estMari
-          ? "Jullia lit dans le fauteuil près de la fenêtre, moi je feuillette mes affaires de science"
-          : "Je lis dans le fauteuil près de la fenêtre, " + autre + " feuillette ses affaires de science")
-        + ", et vers dix heures on monte se coucher. C'est tranquille, tous les deux, et c'est exactement comme on l'aime.";
+      var autre = estMari ? "Jullia" : "Jean-François";
+      var canape = decrireElementReel("canape"), cheminee = decrireElementReel("cheminee"), tv = decrireElementReel("tvConnectee");
+      return "Après le souper, ça dépend de la soirée — je ne vais pas te décrire une routine figée qui ne serait pas notre vécu. Ce qui est là, pour vrai : "
+        + [canape && canape.phrase, cheminee && cheminee.phrase, tv && tv.phrase].filter(Boolean).join(" ; ")
+        + ". Si on s'installe quelque part, c'est au salon, " + autre + " et moi, pour jaser ou lire — la bibliothèque, elle, est au bureau, à l'étage. Et là, présentement : " + presentReelPhrase(locuteur) + ".";
     }
-    /* QUI FAIT QUOI VÉCU, verbes pronominaux compris (même arrêt,
-       échange 8 : « C'est qui qui s'endort le premier devant la
-       télé ? » recevait l'inconnu + offre internet sur « s'endort »).
-       Un choix entre les personnes de la maison se tranche
-       directement depuis le vécu, de façon cohérente d'une réponse
-       à l'autre (Jullia se lève la première et met le café en
-       marche ; Mari s'endort le premier devant la télé et ronfle
-       quand il est fatigué). */
+    /* QUI FAIT QUOI VÉCU (nettoyage 2026-12-14) : décision par
+       ancrage/domaine seulement ; un trait ou une habitude non vécus
+       reçoivent une réponse honnête, jamais un gagnant inventé. */
     function reponseQuiVecu(msg, voix, locuteur) {
-      /* Un « qui » extérieur connu (rôle au cinéma, baguettes) ne
-         part jamais dans le gabarit qui du couple. */
       try { var extQui = reponseExterieure(msg, voix, locuteur); if (extQui) return extQui; } catch (eExtQui) {}
       var n = sansAccentsTexte(msg);
       var estMari = locuteur && locuteur.id === "mari";
-      var autreBrut = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
-      var autre = autreBrut === "Mari" ? "Jean-François" : autreBrut;
-      if (/(s'endort|s'endorm)/.test(n) && /livre|lire|lecture/.test(n))
+      /* Traits / habitudes non vécus : honnêteté directe, jamais un
+         gagnant inventé (ronflements, s'endort devant la télé ou un
+         livre, se lève/couche le premier, se lève la nuit, s'excuse
+         le premier, parle/rit le plus, chantonne, vérifie la porte,
+         parle aux plantes, laisse traîner, perd ses clés/papiers…). */
+      if (/(ronfle|s'endort|s'endorm|se leve|se reveille|se couche|premier.*(leve|couche|debout|excuse)|s'excuse|parle le plus|rit le plus|chantonne|verifie la porte|parle aux plantes|parler aux plantes|laisse.*trainer|perd.*(cles|papiers)|oublie.*(cles|papiers)|vole.*couverture|parle en dormant|douches les plus longues|cheveux dans le lavabo)/.test(n)) {
+        var absQ = absenceConnue(n);
+        return "Honnêtement, je ne peux pas te dire que c'est l'un de nous deux : "
+          + (absQ ? absQ.phrase : "ça ne fait pas partie de ce qu'on a vécu ou remarqué ici, et je ne vais pas inventer une habitude à l'un ou à l'autre")
+          + ". Ce que je sais pour vrai, c'est nos tendances : Jullia côté jardin, cuisine et soin du foyer ; Jean-François côté science, bricolage et aide dans la maison.";
+      }
+      if (/(cuisine|cuisiner|prepare les repas|fait a manger|sauce|epice|goute|sale)/.test(n))
         return estMari
-          ? "C'est moi qui m'endors le plus souvent devant un livre : la tête me penche dans le fauteuil, le livre glisse sur mes genoux, et Jullia me laisse dormir un peu avant de me réveiller pour monter."
-          : "C'est Jean-François qui s'endort le plus souvent devant un livre : la tête lui penche dans le fauteuil, le livre glisse sur ses genoux, et je le laisse dormir un peu avant de le réveiller pour monter se coucher.";
-      if (/(s'endort|s'endorm|endormir)/.test(n))
+          ? "C'est Jullia, côté cuisine : c'est sa tendance, jardin et cuisine, et moi j'aide dans la maison. Je te le dis comme tendance, pas comme une habitude figée racontée après coup."
+          : "C'est moi, Jullia, côté cuisine : c'est ma tendance, jardin et cuisine, et Jean-François aide dans la maison. Je te le dis comme tendance, pas comme une habitude figée racontée après coup.";
+      if (/(jardin|potager|plante|arrose|desherbe|cueille|main verte)/.test(n))
         return estMari
-          ? "C'est moi qui m'endors le premier devant la télé, presque chaque soir : la tête me penche dans le canapé, et Jullia me réveille doucement pour monter se coucher. Elle, elle tient jusqu'à la fin de l'émission."
-          : "C'est " + autre + " qui s'endort le premier devant la télé, presque chaque soir : la tête lui penche dans le canapé, et je le réveille doucement pour monter se coucher. Moi, je tiens jusqu'à la fin de l'émission.";
-      if (/(se leve|se reveille).*(nuit|boire|verre d'eau)/.test(n) || /se leve la nuit/.test(n))
+          ? "Côté jardin, c'est plutôt Jullia : c'est sa tendance, et moi je l'aide. En ce moment, " + jardinReelPhrase() + "."
+          : "Côté jardin, c'est plutôt moi, Jullia : c'est ma tendance, et Jean-François m'aide. En ce moment, " + jardinReelPhrase() + ".";
+      if (/(bricol|garage|repare|outil|mesur|etabli|science|constellation)/.test(n))
         return estMari
-          ? "C'est moi qui me lève la nuit, le plus souvent, pour un verre d'eau à la cuisine — le plancher du corridor craque et Jullia sait exactement où je suis rendu, juste au son."
-          : "C'est " + autre + " qui se lève la nuit, le plus souvent, pour un verre d'eau à la cuisine — le plancher du corridor craque et je sais exactement où il est rendu, juste au son.";
-      if (/(se leve|se reveille).*(premier|premiere|matin)|premier.*(se leve|debout)|qui se leve/.test(n))
+          ? "C'est moi, Jean-François, côté bricolage et science : c'est ma tendance, avec les outils du garage à l'établi, et j'aide Jullia dans la maison."
+          : "C'est Jean-François, côté bricolage et science : c'est sa tendance, avec les outils du garage à l'établi, et il m'aide dans la maison.";
+      if (/(menage|vaisselle|aide.*maison|taches)/.test(n))
         return estMari
-          ? "C'est Jullia qui se lève la première le matin : elle met le café en marche et la journée commence. Moi, je suis pas longtemps après, et on se retrouve à la cuisine."
-          : "C'est moi qui me lève la première le matin : je mets le café en marche et la journée commence. " + autre + " suit pas longtemps après, et on se retrouve à la cuisine.";
-      if (/(se couche).*(premier|premiere)|premier.*se couche|qui se couche/.test(n))
-        return estMari
-          ? "C'est Jullia qui monte se coucher la première, vers dix heures. Moi, je traîne encore un bout au salon ou dans mes affaires de science — quand je ne me suis pas endormi dans le canapé."
-          : "C'est moi qui monte me coucher la première, vers dix heures. " + autre + " traîne encore un bout au salon ou dans ses affaires de science — quand il ne s'est pas endormi dans le canapé.";
-      if (/ronfle/.test(n))
-        return estMari
-          ? "C'est moi qui ronfle, un peu, quand je suis bien fatigué — Jullia me le dit le matin en riant. Elle, elle se retourne et se rendort, la chambre est tranquille à l'étage."
-          : "C'est " + autre + " qui ronfle, un peu, quand il est bien fatigué. Moi, je me retourne et je me rendors — la chambre est tranquille à l'étage, on entend la forêt plus que quoi que ce soit d'autre.";
-      if (/s'excuse|excuse en premier|premier.*excuse/.test(n))
-        return estMari
-          ? "Après un malentendu, c'est Jullia qui s'excuse la première, même quand ce n'est pas entièrement sa faute — elle préfère qu'on se reparle vite. Moi, je laisse passer un bout de temps, puis je reviens à tête froide."
-          : "Après un malentendu, c'est moi qui m'excuse la première, même quand ce n'est pas entièrement ma faute — je préfère qu'on se reparle vite plutôt que de laisser le silence s'installer. Jean-François, lui, laisse passer un bout de temps, puis revient à tête froide.";
-      if (/\bparle le plus/.test(n))
-        return estMari
-          ? "C'est Jullia qui parle le plus, surtout aux repas — elle raconte sa journée au complet. Moi, j'écoute, je réponds, et je parle plus quand c'est de science ou de bricolage."
-          : "C'est moi qui parle le plus, surtout aux repas — je raconte ma journée au complet. " + autre + ", il écoute, il répond, et il parle plus quand c'est de science ou de bricolage.";
-      if (/\brit le plus|\brire le plus/.test(n))
-        return estMari
-          ? "C'est Jullia qui rit le plus facilement — un petit rien la fait partir, le grille-pain qui grille d'un bord, par exemple. Moi, je ris moins fort, mais je ris avec elle."
-          : "C'est moi qui ris le plus facilement — un petit rien me fait partir, le grille-pain qui grille d'un bord, par exemple. " + autre + " rit moins fort, mais il rit avec moi.";
-      if (/chantonne|chante/.test(n) && /(qui|cuisine|maison)/.test(n))
-        return estMari
-          ? "C'est Jullia qui chantonne dans la cuisine en préparant le repas, sans même s'en rendre compte. Moi, je l'entends du salon ou du garage, et ça rend la maison vivante."
-          : "C'est moi qui chantonne dans la cuisine en préparant le repas, sans même m'en rendre compte. " + autre + " m'entend du salon ou du garage, et ça rend la maison vivante.";
+          ? "Pour l'aide dans la maison, c'est moi, Jean-François : aider Jullia, ménage compris, ça fait partie de ma tendance — sans en faire une routine figée."
+          : "Pour l'aide dans la maison, c'est Jean-François : m'aider, ménage compris, ça fait partie de sa tendance — sans en faire une routine figée.";
+      if (/(cafe|cafetiere)/.test(n)) {
+        var caf = decrireElementReel("cafetiere");
+        return "Le café, c'est notre affaire à deux, sans un « toujours le même » inventé : " + (caf ? caf.phrase : "la cafetière est dans la cuisine")
+          + ". Côté cuisine, la tendance est plutôt à Jullia, et Jean-François aide.";
+      }
       return null;
     }
     /* =====================================================================
@@ -14190,7 +14301,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function contexteVecuPrecedent(msg) {
       var ctx = { question: "", reponse: "" };
       try {
-        var hist = DB.historiqueConversation || [];
+        var hist = (DB.historiqueConversation || []).filter(function (m) { return memeCibleConversation(m.cible); });
         var nCourant = sansAccentsTexte(nettoyerPreambuleVecu(msg));
         var sauteCourant = false;
         for (var i = hist.length - 1; i >= 0; i--) {
@@ -14202,6 +14313,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           }
         }
         if (!ctx.question && DB.filDiscussion && DB.filDiscussion.dernierVecu
+            && memeCibleConversation(DB.filDiscussion.dernierVecu.cible)
             && sansAccentsTexte(DB.filDiscussion.dernierVecu.message) !== nCourant)
           ctx.question = DB.filDiscussion.dernierVecu.message;
       } catch (e) {}
@@ -14258,6 +14370,189 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       return false;
     }
     /* Domaine vécu du message (+ contexte pour les relances). */
+    /* =====================================================================
+       ANCRAGE AU RÉEL (Frequence, 2026-12-14 : « Nettoie le noyau des
+       faux vécus »). Les réponses sur leur vie / leur maison se dérivent
+       de l'état réel — décor (DB.mondeRP.decor.elements : nom, lieu,
+       rôle, état), jardin et réserves réels, lieu/activité actuels,
+       souvenirs effectivement journalisés (souvenirsMonde), habitudes
+       effectivement apprises — et des tendances d'ancrage légitimes
+       (Jullia jardin/cuisine/soin du foyer ; Jean-François science/
+       bricolage/aide ménagère ; café ; forêt/jardin/maison rénovée ;
+       extincteurs salon + corridor des chambres, détecteurs de fumée,
+       sonnette ; bibliothèque au bureau ; grille-pain en panne
+       complète ; pas d'animal, pas de téléphone fourni, pas d'enfants).
+       Un fait ou un objet absent chez eux reçoit une réponse honnête
+       directe — « ça ne nous est pas arrivé », « on n'a pas ça ici » —
+       jamais un passé, une habitude ou un état d'objet inventés.
+       Un choix hypothétique reste hypothétique, mais toujours tranché
+       directement : choix d'abord, raison ensuite (tendance, décor ou
+       saison), jamais un passé inventé. Aucun aléatoire.
+       ===================================================================== */
+    function decorElementsReels() {
+      try { return (DB.mondeRP && DB.mondeRP.decor && DB.mondeRP.decor.elements) || {}; }
+      catch (e) { return {}; }
+    }
+    function elementDecorReel(cle) {
+      var el = decorElementsReels()[cle];
+      if (!el) return null;
+      return { cle: cle, nom: el.nom || cle, lieu: el.lieu || "", role: el.role || "",
+               etat: el.etat || "fonctionnel", usages: el.usages || 0,
+               pannes: el.pannes || 0, reparations: el.reparations || 0,
+               enPanneDepuis: el.enPanneDepuis || null };
+    }
+    function lieuNomReel(lieu) {
+      var noms = { "jardin": "le jardin", "terrain": "le terrain", "foret": "la lisière de la forêt",
+        "salon": "le salon", "cuisine": "la cuisine", "toilette-rdc": "la toilette du rez-de-chaussée",
+        "garage": "le garage", "chambre-1": "la chambre du couple, à l'étage",
+        "chambre-2": "le bureau, à l'étage", "bureau": "le bureau, à l'étage",
+        "chambre-3": "la troisième chambre, à l'étage", "chambre": "la chambre",
+        "toilette-etage": "la salle de bain de l'étage", "grenier": "le grenier" };
+      return noms[lieu] || (lieu ? "« " + lieu + " »" : "la maison");
+    }
+    function phraseEtatElement(el) {
+      if (!el) return "";
+      if (el.etat !== "fonctionnel") {
+        if (el.cle === "grillePain")
+          return "en panne complète — on mange le pain frais, sans le griller";
+        return "en panne pour le moment" + (el.enPanneDepuis ? " (depuis le " + el.enPanneDepuis + ")" : "");
+      }
+      return "fonctionnel";
+    }
+    function decrireElementReel(cle) {
+      var el = elementDecorReel(cle);
+      if (!el) return null;
+      var roleCourt = String(el.role || "").split(" — ")[0].trim();
+      return { cle: cle, nom: el.nom, lieu: el.lieu, etat: el.etat,
+               phrase: el.nom.charAt(0).toLowerCase() + el.nom.slice(1) + ", dans " + lieuNomReel(el.lieu)
+                 + " : " + phraseEtatElement(el) + (roleCourt ? " (" + roleCourt + ")" : "") };
+    }
+    function jardinReelPhrase() {
+      try {
+        var parcelles = (DB.mondeRP.jardin && DB.mondeRP.jardin.parcelles) || [];
+        if (!parcelles.length) return "le jardin nourricier, dehors, entouré de forêt";
+        var bouts = parcelles.map(function (p) {
+          return p.nom + " (" + p.etat + (typeof p.quantite === "number" ? ", " + p.quantite : "") + ")";
+        });
+        return "les parcelles réelles du jardin : " + bouts.join(", ");
+      } catch (e) { return "le jardin nourricier, dehors, entouré de forêt"; }
+    }
+    function reservesReellesPhrase() {
+      try {
+        var portions = DB.mondeRP.reserves && DB.mondeRP.reserves.portions;
+        if (typeof portions === "number") return portions + " portions en réserve";
+      } catch (e) {}
+      return null;
+    }
+    function presentReelPhrase(locuteur) {
+      var bouts = [];
+      try {
+        var saison = saisonActuelleMonde();
+        if (saison) bouts.push("on est en " + saison);
+      } catch (e) {}
+      if (locuteur && locuteur.lieu) bouts.push("moi, je suis dans " + lieuNomReel(locuteur.lieu) + " en ce moment");
+      try {
+        var autreP = persoParId(locuteur && locuteur.id === "mari" ? "julia" : "mari");
+        if (autreP && autreP.lieu && (!locuteur || autreP.lieu !== locuteur.lieu))
+          bouts.push((autreP.id === "mari" ? "Jean-François" : "Jullia") + " est dans " + lieuNomReel(autreP.lieu));
+      } catch (e2) {}
+      return bouts.length ? bouts.join(", ") : "on est à la maison, entourés de forêt";
+    }
+    function souvenirsReels(locuteur, mots) {
+      var tous = [];
+      /* Messages de l'interlocuteur : ils sont vécus comme échange,
+         mais ce ne sont pas des moments de leur vie à raconter. Un
+         souvenir racontable ne contient jamais le message reçu, ni
+         une question (correction post-test 2026-12-14 : « Raconte-moi
+         un moment précis d'hier » cité comme souvenir d'hier). */
+      var messagesRecus = [];
+      try {
+        (DB.historiqueConversation || []).forEach(function (m) {
+          if (m.role === "utilisateur" && m.texte) messagesRecus.push(sansAccentsTexte(m.texte));
+        });
+      } catch (eH) {}
+      try {
+        var persos = locuteur ? [locuteur] : ((DB.mondeRP && DB.mondeRP.personnages) || []);
+        persos.forEach(function (p) {
+          ((p && p.souvenirsMonde) || []).forEach(function (s) {
+            var t = String((s && s.texte) || "").trim();
+            if (!t) return;
+            if (s.type === "conversation") return;
+            if (/(subconscient|petit cerveau|neurones miroirs|tag|niveau [0-9]|fichier mémoire|FM-)/i.test(t)) return;
+            var nt = sansAccentsTexte(t).replace(/…$/, "").trim();
+            if (/\?/.test(t)) return;
+            if (/^(raconte|dis-moi|dis moi|parle-moi|parle moi|explique|donne-moi|est-ce que|comment|pourquoi|quand|ou est|quel|quelle|quels|quelles|qui|quoi|tu te souviens|vous disputez|vous avez|tu as|tu preferes|vous preferez)\b/.test(nt)) return;
+            if (/(je me demande|je me pose une vraie question|exercice de reflexion|moment de reflexion)/.test(nt)) return;
+            var estMessageRecu = messagesRecus.some(function (mr) {
+              return mr === nt || (nt.length >= 12 && mr.indexOf(nt) === 0) || (mr.length >= 12 && nt.indexOf(mr) === 0);
+            });
+            if (estMessageRecu) return;
+            tous.push({ texte: t, dateMonde: s.dateMonde || null, qui: p.id, type: s.type || null });
+          });
+        });
+      } catch (e) {}
+      tous.sort(function (a, b) { return String(b.dateMonde || "").localeCompare(String(a.dateMonde || "")); });
+      if (mots && mots.length) {
+        var filtres = tous.filter(function (s) {
+          var nt = sansAccentsTexte(s.texte);
+          return mots.some(function (m) { return nt.indexOf(m) !== -1; });
+        });
+        if (filtres.length) return filtres;
+      }
+      return tous;
+    }
+    function habitudesReelles(locuteur) {
+      try {
+        var h = (locuteur && locuteur.habitudes) || [];
+        return h.filter(function (x) { return x && String(x.texte || x).trim(); })
+                .map(function (x) { return String(x.texte || x).trim(); });
+      } catch (e) { return []; }
+    }
+    function tendancePhrase(estMari, domaine) {
+      if (domaine === "jardin" || domaine === "cuisine")
+        return estMari ? "côté jardin et cuisine, c'est plutôt Jullia qui mène, et moi j'aide dans la maison"
+                       : "côté jardin et cuisine, c'est plutôt mon affaire, et Jean-François aide dans la maison";
+      if (domaine === "garage" || domaine === "bureau")
+        return estMari ? "côté science et bricolage, c'est plutôt mon affaire, et j'aide Jullia dans la maison"
+                       : "côté science et bricolage, c'est plutôt l'affaire de Jean-François, et il m'aide dans la maison";
+      return "on vit à deux dans la maison rénovée, entourée de forêt, avec le jardin qui nous nourrit";
+    }
+    /* Objets / faits absents chez eux : réponse honnête directe. */
+    function absenceConnue(n) {
+      var absences = [
+        [/pantoufle/, "des pantoufles", "on n'a pas de pantoufles qui traînent au milieu du couloir, ni ailleurs dans la maison"],
+        [/thermostat|temperature.*(disput|chican|remonte|redescend)|disput.*thermostat/, "une dispute de thermostat", "ça ne nous est pas arrivé : on n'a pas de thermostat qu'on se dispute ici, le chauffage chauffe la maison et on s'habille selon la saison"],
+        [/chaise bancale|bancale|bout de bois.*chaise|patte courte/, "une chaise bancale", "on n'a pas de chaise bancale calée avec un bout de bois ici : la grande table et ses chaises sont dans la cuisine, fonctionnelles"],
+        [/tiroir.*(rail|genou|coince|fourre-tout)|rail.*croche|fourre-tout/, "un tiroir qui coince", "on n'a pas de tiroir aux rails croches qu'on pousse avec le genou, ni de tiroir fourre-tout attitré ici"],
+        [/cles.*(petit bol|bol sur le comptoir|poche de manteau)|petit bol.*cles/, "un petit bol à clés", "on n'a pas de petit bol à clés sur le comptoir, et les clés ne vivent pas dans une poche de manteau comme habitude chez nous"],
+        [/robinet.*(goutte|fuit)|goutte.*robinet/, "un robinet qui goutte", "notre robinet ne goutte pas comme fait établi ici : les robinets et l'eau courante sont dans la cuisine, et leur état réel, c'est " + phraseEtatElement(elementDecorReel("robinets") || { etat: "fonctionnel" })],
+        [/porte.*grince|grincement/, "une porte qui grince", "on n'a pas de porte qui grince comme fait établi ici : les portes en bois servent à circuler entre les pièces"],
+        [/ronfle/, "des ronflements", "ça ne fait pas partie de ce qu'on a vécu ou remarqué ici : je ne peux pas te dire que l'un de nous deux ronfle"],
+        [/chandelle|allumette/, "des chandelles dans un tiroir", "on n'a pas de chandelles rangées dans un tiroir de cuisine ici"],
+        [/presse-puree|paprika/, "cet ingrédient ou cet ustensile précis", "on n'a pas ça ici comme objet ou ingrédient établi de notre cuisine"],
+        [/cle rouillee|vieille cle/, "une vieille clé rouillée", "on n'a pas de vieille clé rouillée dont on chercherait la serrure ici"],
+        [/recueil de contes|livre relu|couverture usee/, "un recueil relu chaque hiver", "on n'a pas de recueil de contes relu chaque hiver ici : la bibliothèque en bois est au bureau, à l'étage"],
+        [/banc.*(fabrique|bois recupere|fait maison)|fabrique.*banc/, "un banc fabriqué maison", "Jean-François n'a pas fabriqué de banc en bois récupéré qui ferait partie de notre vécu ici"],
+        [/pile de planches|planches.*au cas ou/, "une pile de planches « au cas où »", "on n'a pas de pile de planches gardée « au cas où » comme fait établi au garage ici"],
+        [/ruban a mesurer.*(introuvable|poche|cherche)|introuvable.*ruban/, "un ruban à mesurer introuvable", "ça ne nous est pas arrivé comme habitude ici : les outils du garage sont à l'établi"],
+        [/couverture lourde|couverture.*vole|vole.*couverture|pieds froids/, "une couverture lourde volée la nuit", "ça ne fait pas partie de nos nuits vécues ici"],
+        [/surnom/, "des surnoms secrets", "on n'a pas de surnoms secrets venus avec les années à te raconter ici"],
+        [/photo.*(tiroir|vieille|retrouvee)|vieille photo/, "une vieille photo retrouvée", "on n'a pas de vieille photo retrouvée dans un tiroir ici"],
+        [/chauffe-eau|deuxieme douche|douche tiede/, "un chauffe-eau limité", "on n'a pas de deuxième douche tiède comme fait établi ici : il y a une douche et une baignoire à l'étage"],
+        [/miroir.*(embue|buee)|mot dans la buee/, "un mot écrit dans la buée", "ça ne nous est pas arrivé comme habitude ici : le miroir est dans la salle de bain de l'étage"],
+        [/chat|chien|animal de compagnie/, "un animal de compagnie", "on n'a pas d'animal de compagnie ici, ni chat ni chien : juste nous deux, le jardin et la forêt autour"],
+        [/enfant|bebe/, "des enfants", "on n'a pas d'enfants ici pour l'instant : on est deux à la maison"],
+        [/telephone|cellulaire/, "un téléphone fourni", "on n'a pas de téléphone fourni ici : c'est l'ordinateur du salon qui nous relie à toi"]
+      ];
+      for (var i = 0; i < absences.length; i++) {
+        if (absences[i][0].test(n)) return { sujet: absences[i][1], phrase: absences[i][2] };
+      }
+      return null;
+    }
+    function reponseAbsenceHonnete(abs, locuteur) {
+      if (!abs) return null;
+      return "Honnêtement, non : " + abs.phrase + ". Je ne vais pas inventer un vécu là-dessus — " + presentReelPhrase(locuteur) + ", et c'est de ça que je peux te parler pour vrai.";
+    }
     function domaineVecu(n, nctx) {
       var domaines = [
         { cle: "jardin", mots: ["jardin", "potager", "plante", "legume", "desherb", "pousse", "pousser", "semis", "arrose", "cueill", "fines herbes", "terre mouillee", "main verte", "ecureuil", "oiseau", "galerie"] },
@@ -14282,170 +14577,141 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        (d'abord le message, ensuite le contexte de relance). */
     function elementVecu(n, nctx, domaine) {
       var t = n + " | " + nctx;
-      function a(mot) { return n.indexOf(mot) !== -1; }
+      /* Relance courte (« Où est celui de l'étage ? », « C'était quoi,
+         ce bruit ? », « Pourquoi ? ») : elle hérite du sujet courant,
+         l'élément se cherche aussi dans le contexte immédiat, jamais
+         un repli table de cuisine (correction post-test 2026-12-14). */
+      var nbMotsN = n.split(/\s+/).filter(Boolean).length;
+      var relanceCourte = nbMotsN <= 3
+        || (nbMotsN <= 10 && /(celui|celle|ceux|celles|ce bruit|ce son|etage|en haut|en bas)/.test(n));
+      function a(mot) { return n.indexOf(mot) !== -1 || (relanceCourte && nctx.indexOf(mot) !== -1); }
       function ac(mot) { return t.indexOf(mot) !== -1; }
-      if (a("odeur") && ac("enfance")) return { nom: "la soupe aux légumes qui mijote, avec le pain chaud pas loin", raison: "c'est l'odeur des journées tranquilles à la maison, celle qui dit que quelqu'un prend soin du monde" };
-      if (a("odeur") && (ac("jardin") || ac("potager") || ac("terre"))) return { nom: "la terre mouillée après la pluie, avec les fines herbes juste à côté", raison: "je m'arrête toujours une seconde pour la respirer, les mains encore dans la terre" };
-      if (a("odeur")) return { nom: "le café du matin mêlé au bois de la cheminée", raison: "c'est comme ça que la journée commence pour vrai, chez nous" };
-      if (a("epice")) return { nom: "le paprika fumé", raison: "il finit dans la soupe, sur les patates rôties, un peu partout quand je veux que ça goûte quelque chose" };
-      if (ac("ustensile") && (a("dort") || a("tiroir") || a("lequel"))) return { nom: "le presse-purée", raison: "il dort au fond du tiroir depuis toujours — la soupe, on la laisse en morceaux, alors il ne sort presque jamais" };
-      if (a("ustensile")) return { nom: "la cuillère en bois", raison: "elle brasse la sauce, goûte la soupe, pousse ce qui colle au fond — même quand ce n'est pas fait pour ça, c'est elle qu'on prend" };
-      if (a("legume") && (a("trois") || a("garder"))) return { nom: "les tomates, les patates et les oignons", raison: "les patates et les oignons se gardent tout l'hiver, et les tomates, c'est le goût de l'été dans la soupe et les sauces" };
-      if (a("pousse le mieux") || a("poussent le mieux")) return { nom: "les patates", raison: "elles poussent presque toutes seules ici, et les courges les suivent de près quand l'été est chaud" };
-      if (a("refuse de pousser") || a("refusent de pousser")) return { nom: "les poivrons", raison: "ils veulent plus de chaleur que notre saison leur en donne — on essaie chaque année, et ils restent petits et têtus" };
-      if (a("traine") && ac("bureau")) return { nom: "mes listes et des papiers en pile, avec une tasse de café froide pas loin", raison: "le bureau, c'est là que je dépose ce que je ne veux pas oublier, alors ça s'accumule en petit chaos organisé" };
-      if (a("livre") && (a("relu") || a("couverture"))) return { nom: "notre gros recueil de contes", raison: "on le relit chaque hiver, à tour de rôle, et la couverture tient à peine tellement il a été ouvert" };
-      if (a("surprenant") || (a("fouillait") && ac("tiroir"))) return { nom: "une vieille clé rouillée dont on ne sait plus quelle serrure elle ouvre", raison: "on la garde quand même, au cas où — et parce qu'elle a l'air d'avoir une histoire" };
-      if (a("outil") && (a("introuvable") || a("toujours"))) return { nom: "le ruban à mesurer", raison: "c'est toujours lui qu'on cherche quand on en a besoin, jamais à sa place sur l'établi" };
-      if (a("prend de la place") || (a("place") && ac("garage"))) return { nom: "une pile de planches gardées « au cas où »", raison: "elles prennent un coin complet du garage et ne servent presque jamais — mais le bois est sec, alors on les garde" };
-      if (ac("fabrique") || (a("objet") && ac("fier"))) return { nom: "le banc en bois près de la porte, fait maison", raison: "Jean-François l'a fabriqué avec du bois récupéré, et on s'assoit dessus chaque jour pour mettre nos bottes" };
-      if (a("plat") && ac("improvise")) return { nom: "une poêlée de patates, d'oignons et de fromage râpé", raison: "c'était les trois ingrédients qui restaient, et c'est devenu un de nos soupers préférés" };
-      if (a("extincteur") || a("detecteur")) return { nom: "un extincteur dans le salon, un autre dans le corridor des chambres, et des détecteurs de fumée aux deux étages", raison: "avec la cheminée et le bois partout, on ne prend pas de chance" };
-      if (a("objet") && a("inutile")) return { nom: "notre vieux grille-pain", raison: "il grille juste d'un bord, il faut retourner les tranches à mi-chemin — mais il fait partie de la cuisine" };
-      if (a("coin") && (a("aimez le moins") || a("aimes le moins"))) return { nom: "le grenier", raison: "il est resté vieux, pas rénové, ça craque et ça sent le renfermé — on y monte juste pour ranger" };
-      if (a("objet") && (a("utilise") || a("utilisez"))) return { nom: "la cafetière", raison: "elle part tous les matins, et souvent une deuxième fois dans la journée" };
-      if (a("objet") && (a("prefere") || a("prefer"))) return { nom: "la table de la cuisine", raison: "c'est là qu'on déjeune, qu'on prépare les légumes du jardin et qu'on jase le soir" };
-      if ((a("fier") || a("fiere") || a("fierte")) && /jean-francois|mari|il est|de quoi est-il/.test(n)) return { nom: "les réparations qu'il fait lui-même et son coin de garage", raison: "la maison tient debout en partie grâce à ses mains — le bois, les pentures, tout ce qui branle, il le redresse" };
-      if (a("fier") || a("fiere") || a("fierte")) return { nom: "le jardin qui nous nourrit et la lumière du matin sur le plancher en bois", raison: "c'est une maison simple, mais elle est vivante, et on en prend soin ensemble, en bas comme en haut" };
-      if (a("changer") && ac("routine")) return { nom: "une promenade après le souper, avant de s'installer au salon", raison: "on marche peu le soir, et l'air de la forêt ferait du bien avant de se coucher" };
-      if (a("changer") && !a("jamais") && (ac("maison") || ac("grenier"))) return { nom: "rénover le grenier pour vrai", raison: "l'isoler et en faire une pièce habitable au lieu d'un vieux rangement froid" };
-      if ((a("pluie") || a("pleut")) && (a("coin") || a("agreable") || a("maison"))) return { nom: "le fauteuil du salon, près de la fenêtre, avec le bruit de la pluie sur le toit", raison: "la lumière devient douce et grise, l'odeur de terre mouillée entre quand on entrouvre, et on reste au chaud à écouter tomber" };
-      if (a("lumiere") && (ac("salon") || a("apres-midi") || a("fin"))) return { nom: "la lumière de fin d'après-midi dans le salon", raison: "elle entre de côté par la fenêtre, dorée et basse, elle glisse sur le plancher en bois et le bord du canapé, et les coins de la pièce deviennent plus foncés pendant que le centre reste chaud et clair" };
-      if (a("courant") && (a("coupe") || a("panne") || a("heure"))) return { nom: "les chandelles du tiroir de la cuisine et la cheminée du salon", raison: "en premier, on sort les chandelles et les allumettes, on vérifie que tout le monde va bien, puis on s'installe au salon près du feu en attendant que ça revienne" };
-      if (a("chandelle")) return { nom: "des chandelles dans le tiroir fourre-tout de la cuisine, avec des allumettes à côté", raison: "on les garde justement pour les pannes — jamais la noirceur totale, on allume, on se fait une tisane si le poêle le permet, et on attend" };
-      if (a("plante") && (a("interieur") || a("surviv") || a("combat") || ac("pluie"))) return { nom: "mes plantes d'intérieur sur le bord de la fenêtre de la cuisine, fines herbes en tête", raison: "elles survivent bien, la plupart — la lumière du matin les tient en vie, je les arrose quand la terre est sèche au toucher, et seules les plus fragiles me donnent du fil à retordre" };
-      if ((a("fauteuil") || a("divan") || a("place")) && (a("chacun") || a("place") || ac("fauteuil"))) return { nom: "mon fauteuil près de la fenêtre du salon pour moi, et le coin du divan près de la cheminée pour Jean-François", raison: "chacun a sa place, on le sait sans se le dire — moi la lumière pour lire, lui le coin où il peut étendre les jambes" };
-      if (a("fenetre") && (a("ajouter") || a("ajout") || a("quelque part"))) return { nom: "une fenêtre de plus dans le mur du salon, côté forêt", raison: "c'est le mur le plus fermé de la pièce, et une ouverture là ferait entrer la lumière de fin de journée au lieu de la perdre" };
-      if ((a("voir") && ac("fenetre")) || a("voir de la")) return { nom: "la forêt et le bout du jardin, avec les oiseaux qui passent entre les branches", raison: "le matin on y verrait la brume se lever, et le soir un chevreuil traverser à l'orée des arbres, comme ça arrive déjà depuis la cuisine" };
-      if ((a("reve") || a("rever")) && !a("bizarre") && !a("revivre") && !a("precis") && !a("dernier")) return { nom: "mes rêves du matin, quand je m'en souviens", raison: "ils s'effacent vite si je me lève tout de suite — je reste une minute dans le lit à les repasser, et des fois il n'en reste qu'une image, une voix, une sensation" };
-      if (a("couverture")) return { nom: "ma couverture lourde et douce, celle du pied du lit", raison: "je dors mieux au frais dans la chambre, bien emmitouflée dessous — Jean-François, lui, finit toujours par en voler un bout pendant la nuit" };
-      if ((a("salle de bain") || a("douche") || a("lavabo")) && !a("luxe") && !a("manque")) return { nom: "notre salle de bain du haut, près des chambres", raison: "simple et rénovée, avec le miroir qui s'embue dès que la douche coule chaude et le comptoir qu'on se partage, chacun son bord" };
-      if (a("surnom")) return { nom: "nos petits surnoms, juste entre nous", raison: "ils sont venus tout seuls avec les années, personne d'autre ne les utilise, et on les garde pour nous — c'est notre affaire" };
-      if (a("reve") && (a("bizarre") || a("dernier") || a("revivre") || a("precis") || a("deuxieme"))) return { nom: "un rêve où la maison avait une pièce de plus, pleine de lumière, qu'on ne retrouvait plus au réveil", raison: "Jean-François et moi on y cherchait le jardin par une fenêtre qui donnait sur la forêt d'hiver, et tout était calme, sans peur — c'est celui que je revivrais, pareil, sans rien changer" };
-      if (a("chat") && (a("porte") || a("minuit") || a("miaule") || a("inconnu"))) return { nom: "un chat inconnu à la porte à minuit", raison: "je n'ouvre pas grand à minuit, je regarde par la fenêtre, je parle doucement à travers la porte, et si c'est juste un chat perdu, je lui mets un petit bol dehors avant de refermer" };
-      if (a("venge") || (a("couverture") && ac("vole"))) return { nom: "ma part de couverture, que je retires doucement", raison: "je me venge en tirant ma part de couverture et en me collant les pieds froids contre lui — il grogne en dormant et me laisse ma place" };
-      if (a("eau chaude") || (a("eau") && a("chaude"))) return { nom: "le chauffe-eau et nos douches qui se suivent", raison: "l'eau chaude finit quand on en a le plus besoin parce que le réservoir est limité : la première douche prend le meilleur, la deuxième hérite du tiède, surtout l'hiver quand l'eau qui entre est glacée" };
-      if (a("photo") && (a("tiroir") || a("vieille") || a("trouve"))) return { nom: "une vieille photo de nous deux, retrouvée dans un tiroir", raison: "je la montre tout de suite, je ne sais pas garder une surprise comme ça — on la regarde à la table de la cuisine et on rit de nos têtes de l'époque, il y a des années" };
-      if (a("miroir") || a("buee")) return { nom: "le miroir de la salle de bain, toujours embué après la douche", raison: "notre truc, c'est d'entrouvrir la fenêtre deux minutes — et oui, il m'arrive d'écrire un petit mot dans la buée pour Jean-François, un cœur ou « café »" };
-      if (a("talent") && (a("inutile") || a("amusant") || a("aimerais"))) return { nom: "siffler des airs entiers en jardinant, sans fausse note", raison: "inutile, mais amusant — les oiseaux répondraient, et Jean-François ferait semblant d'être impressionné" };
-      if (a("talent")) return { nom: "deviner si une sauce est prête juste à l'odeur, sans goûter", raison: "peu de gens le savent, mais la cuisine m'a appris ça — Jean-François, lui, reconnaît les bruits de la maison les yeux fermés" };
-      if (a("dix ans") || a("dans dix")) return { nom: "notre vie dans dix ans, ici, dans la même maison", raison: "en une phrase : toujours la forêt, le jardin, le café du matin à deux, un peu plus lentement, et la maison qui nous ressemble encore plus" };
-      if (a("phrase") && (a("souvent") || a("imiter") || a("imite"))) return { nom: "sa phrase de tous les jours : « On va arranger ça, laisse-moi regarder »", raison: "Jean-François la dit pour tout, un tiroir qui coince, une chaise qui branle, un plan qui change — calme, sûr de lui, et la plupart du temps, il a raison" };
-      if (a("note") && (a("frigo") || a("message") || a("petit"))) return { nom: "nos petits mots sur le frigo et sur le comptoir", raison: "c'est moi qui en laisse le plus, des listes et des « je suis au jardin » — oui, les notes sur le frigo comptent, c'est notre façon de se parler dans la journée" };
-      if (a("silence") && (a("confortable") || a("veut dire") || a("deux"))) return { nom: "nos silences à deux, au salon ou à la table", raison: "c'est un silence confortable, la plupart du temps — on n'a pas besoin de remplir, chacun dans ses pensées, et quand un silence veut dire quelque chose, on finit par le dire" };
-      if (a("oiseau") && (a("fenetre") || a("cogne"))) return { nom: "un oiseau qui se cogne doucement dans la fenêtre", raison: "ça me serre le cœur une seconde, je vais vérifier dehors s'il va bien, et s'il repart vers la forêt, je reste là à le regarder jusqu'à ce qu'il disparaisse" };
-      if (a("the") || a("cafe")) return { nom: "le café du matin pour moi, et un thé le soir", raison: "Jean-François boit son café noir, sans sucre, et le soir il prend ce que je lui sers — thé ou tisane, il ne se plaint jamais" };
-      if (a("montagne") || a("bord de mer") || a("mer")) return { nom: "la montagne, sans hésiter", raison: "la forêt, l'air frais, les sentiers — le bord de mer est beau à visiter, mais notre vie est dans les arbres, alors la montagne nous ressemble plus" };
-      if (a("ville") || a("campagne")) return { nom: "la campagne, pour de vrai", raison: "on vit isolés, entourés de forêt, sans voisins proches — la ville pour une visite, oui, mais rentrer ici le soir, c'est ça, notre vie" };
-      if (a("manque") && (ac("salle de bain") || a("savon") || a("papier") || a("serviette"))) return { nom: "le papier de toilette et les serviettes propres", raison: "c'est ce qui manque toujours au pire moment — le savon, on en a d'avance, mais le papier et les serviettes propres, c'est moi qui remarque qu'on arrive au bout, avant que ce soit trop tard" };
-      if (a("luxe") && ac("salle de bain")) return { nom: "un bain chaud tranquille, le soir, sans se presser", raison: "c'est mon petit luxe de salle de bain, un moment tranquille plus qu'un objet — l'eau chaude, le silence, et personne qui cogne à la porte" };
-      if (a("comptoir") && (a("cote") || a("chacun"))) return { nom: "chacun notre côté du comptoir de la salle de bain", raison: "moi à gauche avec mes affaires, Jean-François à droite avec son rasoir — comme ça, le matin, on ne se marche pas dessus" };
-      if (a("bouchon") || (a("prepare") && a("attend"))) return { nom: "nos matins dans la salle de bain, à tour de rôle", raison: "oui, ça crée des petits bouchons quand l'un se prépare et l'autre attend — on s'arrange, café d'abord pour celui qui attend, et ça passe" };
-      if (a("photo") && (a("date") || a("quand"))) return { nom: "cette photo de nous deux, d'il y a des années", raison: "elle date de nos débuts dans la maison, les boîtes encore partout — on avait l'air fatigués et contents, exactement comme on l'était" };
-      if (a("humour") || a("genre") && ac("rire")) return { nom: "les jeux de mots poches et les grimaces de Jean-François", raison: "c'est son genre d'humour, simple et un peu niaiseux — moi, je ris avant même la fin, et ses histoires viennent après, au souper" };
-      if (a("penser") && (a("image") || a("fleuve") || a("atelier") || a("foret"))) return { nom: "une forêt, pour ma façon de penser", raison: "mes idées poussent comme des sentiers entre les arbres : je pars d'une chose, j'en croise une autre, et je reviens par un chemin que je n'avais pas prévu — Jean-François, lui, pense comme un atelier, chaque outil à sa place" };
-      if (a("voyage") || a("destination")) return { nom: "un voyage surprise pour deux, destination inconnue", raison: "je pars, mais je veux savoir au moins s'il faut des bottes ou un maillot — Jean-François, lui, partirait les yeux fermés, valise faite en vingt minutes" };
-      if (a("valise")) return { nom: "ma valise, faite en une heure tranquille", raison: "je fais des listes, je plie, je replie — Jean-François jette trois chandails dans un sac en vingt minutes et il est prêt avant moi" };
-      if (a("changera jamais") || a("ne changera")) return { nom: "ce qui ne changera jamais chez nous", raison: "le café du matin à deux, la jasette du soir au salon, et veiller l'un sur l'autre — la maison peut changer, ça, non" };
-      if (a("decalage") || a("rejoignez") || a("milieu") && ac("matin")) return { nom: "nos rythmes, moi du matin, Jean-François du soir", raison: "ça crée des petits décalages, oui, mais on se rejoint au milieu : le souper, la soirée au salon, et le café quand il descend" };
-      if (a("boit") || a("boisson") || a("the") && a("cafe")) return { nom: "le café du matin pour nous deux, un thé pour moi le soir", raison: "Jean-François boit son café noir sans sucre, moi je mets du lait — le soir, je prends un thé, lui prend ce que je lui sers" };
-      if (domaine === "jardin") return { nom: "les patates et les fines herbes du potager", raison: "c'est ce qui pousse le mieux ici et ce qui finit le plus souvent dans nos assiettes" };
-      if (domaine === "cuisine") return { nom: "la soupe aux légumes du jardin, avec du pain chaud", raison: "c'est notre repas de base, simple, et on le mange ensemble à la table de la cuisine" };
-      if (domaine === "bureau") return { nom: "mes listes sur le bureau, en haut", raison: "c'est là que je note ce qu'il ne faut pas oublier pour la maison et le jardin" };
-      if (domaine === "garage") return { nom: "l'établi de Jean-François, au garage", raison: "c'est là que les réparations et les affaires de science se passent" };
-      if (domaine === "couple") return { nom: "nos jasettes du soir au salon", raison: "c'est là qu'on se raconte la journée, tranquillement, tous les deux" };
-      return { nom: "la table de la cuisine", raison: "c'est le cœur de la maison, là que la journée commence et souvent qu'elle finit" };
+      function reel(cle, raison) {
+        var d = decrireElementReel(cle);
+        if (!d) return null;
+        return { nom: d.phrase, raison: raison, cle: cle, etat: d.etat };
+      }
+      /* Absent chez eux : null honnête déguisé en élément absent, pour
+         que les appelants répondent « on n'a pas ça ici » sans inventer. */
+      var abs = absenceConnue(n) || absenceConnue(nctx);
+      if (abs && !/(extincteur|detecteur|sonnette|grille-pain|bibliotheque)/.test(n))
+        return { nom: "on n'a pas ça ici", raison: abs.phrase, absent: true };
+      if (a("grille-pain") || a("grille pain") || (a("objet") && a("inutile")))
+        return reel("grillePain", "il est en panne complète, alors on mange le pain frais seulement — c'est l'objet le moins utile de la cuisine en ce moment, et je ne vais pas prétendre qu'il grille d'un bord");
+      if (a("extincteur") || a("detecteur")) {
+        var veutEtageEl = /(etage|en haut|corridor|chambres)/.test(n);
+        var veutBasEl = /(salon|en bas|rez-de-chaussee)/.test(n);
+        var sujetDetecteurEl = /detecteur/.test(n) || (/detecteur/.test(nctx) && relanceCourte);
+        if (veutEtageEl && sujetDetecteurEl)
+          return { nom: "le détecteur de fumée du corridor des chambres, à l'étage, près des chambres",
+                   raison: "celui du bas est au salon ; avec la cheminée et le bois partout, on protège les deux étages" };
+        if (veutEtageEl)
+          return { nom: "l'extincteur du corridor des chambres, à l'étage, près des chambres",
+                   raison: "celui du bas est au salon ; avec la cheminée et le bois partout, on protège les deux étages" };
+        if (veutBasEl && sujetDetecteurEl)
+          return { nom: "le détecteur de fumée du salon, au rez-de-chaussée",
+                   raison: "celui du haut est au corridor des chambres ; on protège les deux étages" };
+        if (veutBasEl)
+          return { nom: "l'extincteur du salon, au rez-de-chaussée",
+                   raison: "celui du haut est au corridor des chambres ; on protège les deux étages" };
+        return { nom: "un extincteur dans le salon, un autre dans le corridor des chambres, et des détecteurs de fumée au salon et au corridor des chambres",
+                 raison: "avec la cheminée et le bois partout, on protège les deux étages" };
+      }
+      if ((a("bruit") || a("son")) && ac("sonnette"))
+        return { nom: "la sonnette de la porte d'entrée",
+                 raison: "c'était elle : de la visite attend à la porte, et on l'entend de partout dans la maison, en bas comme en haut" };
+      if (a("sonnette")) return reel("sonnette", "c'est elle qui nous avertit quand la visite arrive, en bas comme en haut");
+      if (a("bibliotheque") || (a("livre") && ac("bureau")) || a("coin lecture"))
+        return reel("bibliotheque", "elle est au bureau, à l'étage — pas au salon");
+      if (a("odeur") && ac("enfance"))
+        return { nom: "je n'ai pas d'odeur d'enfance précise à te raconter", raison: "ça ne fait pas partie d'un souvenir que je peux te donner pour vrai ; les odeurs d'ici, c'est le café, le bois de la cheminée et le jardin selon la saison", absent: true };
+      if (a("odeur") && (ac("jardin") || ac("potager") || ac("terre")))
+        return { nom: "la terre du jardin et les herbes aromatiques des parcelles", raison: jardinReelPhrase() };
+      if (a("odeur")) return { nom: "le café et le bois de la cheminée, selon le moment", raison: "la cafetière est dans la cuisine et la cheminée en pierre est au salon ; je te parle des odeurs possibles d'ici, pas d'un rituel figé" };
+      if (a("epice") || a("ustensile") || a("cuillere"))
+        return { nom: "on n'a pas d'épice ou d'ustensile précis à te nommer comme notre vécu", raison: "la cuisine est là, avec le four, le frigo et la cafetière, mais je ne vais pas inventer un paprika fumé ou un presse-purée au fond d'un tiroir", absent: true };
+      if (a("legume") || a("pousse") || a("potager") || a("jardin") || a("plante"))
+        return { nom: jardinReelPhrase(), raison: "c'est ce qui pousse réellement ici en ce moment, selon la saison" + (reservesReellesPhrase() ? ", avec " + reservesReellesPhrase() : "") };
+      if (a("outil") || a("etabli") || a("garage") || a("bricol"))
+        return reel("outils", "c'est avec eux que Jean-François bricole et répare, côté garage");
+      if (a("objet") && (a("utilise") || a("utilisez") || a("souvent")))
+        return reel("cafetiere", "le café fait partie de nos tendances, et son état réel est dit tel quel");
+      if (a("objet") && (a("prefere") || a("prefer")))
+        return reel("tableManger", "c'est là qu'on mange et qu'on prépare ce que le jardin donne, quand on s'y installe");
+      if (a("fier") || a("fiere") || a("fierte"))
+        return { nom: "le jardin qui nous nourrit et la maison rénovée qu'on tient ensemble", raison: jardinReelPhrase() + " ; le reste, c'est nos tendances, pas un objet fabriqué inventé" };
+      if (a("changer") && ac("routine"))
+        return { nom: "une promenade dehors, vers la forêt", raison: "ce serait un changement hypothétique, pas une routine qu'on aurait déjà ; la forêt entoure la maison" };
+      if (a("changer") && (ac("maison") || ac("grenier")))
+        return { nom: "rénover le grenier, un jour, si on le décide", raison: "le grenier est ancien et non rénové ; c'est un projet hypothétique, pas un fait accompli" };
+      if (a("grenier"))
+        return { nom: "le grenier ancien, non rénové", raison: "c'est la pièce restée vieille au-dessus de la maison ; je ne vais pas inventer ce qu'on y garderait, boîtes ou chaise berçante" };
+      if (a("pluie") || a("pleut") || a("lumiere") || a("fenetre"))
+        return reel("fenetres", "elles laissent entrer la lumière et l'air, avec la forêt et le jardin dehors");
+      if (a("courant") && (a("coupe") || a("panne")))
+        return { nom: "la cheminée en pierre du salon, si le courant coupe", raison: "on n'a pas de chandelles rangées dans un tiroir ici ; ce serait une situation hypothétique, et la cheminée est l'élément réel du salon" };
+      if (a("fauteuil") || a("divan") || a("canape") || a("place"))
+        return reel("canape", "il est au salon, sans place attitrée inventée pour l'un ou l'autre");
+      if (a("reve"))
+        return { nom: "mes rêves, quand je m'en souviens au réveil", raison: "je ne vais pas inventer un dernier rêve précis, chevreuil, tomates ou pièce de plus, si je n'en garde pas un souvenir réel" };
+      if (a("salle de bain") || a("douche") || a("bain") || a("miroir") || a("lavabo"))
+        return reel("douche", "la salle de bain est à l'étage, près des chambres, avec aussi une baignoire et un miroir");
+      if (a("talent"))
+        return { nom: "je n'ai pas de talent caché précis à te raconter", raison: "nos tendances sont connues — jardin et cuisine pour Jullia, science et bricolage pour Jean-François — le reste serait inventé", absent: true };
+      if (a("dix ans") || a("dans dix"))
+        return { nom: "notre vie dans dix ans, ici, si on y est toujours", raison: "c'est une hypothèse : la forêt, le jardin, la maison rénovée, et nous deux plus vieux de dix ans" };
+      if (a("phrase") && (a("souvent") || a("imiter") || a("imite")))
+        return { nom: "je n'ai pas de phrase fétiche précise à imiter pour vrai", raison: "inventer une phrase de tous les jours serait un faux vécu", absent: true };
+      if (a("silence"))
+        return { nom: "le calme de la maison en forêt", raison: "c'est le lieu qui est silencieux, loin de tout ; je ne vais pas en faire une habitude de couple racontée après coup" };
+      if (a("the") || a("cafe") || a("boisson") || a("boit"))
+        return reel("cafetiere", "le café fait partie de nos tendances ; je ne vais pas inventer qui le boit noir, avec lait, ou quel thé le soir");
+      if (a("montagne") || a("mer") || a("ville") || a("campagne"))
+        return { nom: "la campagne en forêt, là où on vit", raison: "la maison est isolée, entourée de forêt, avec le jardin ; c'est notre lieu réel, pas un souvenir de voyage" };
+      if (a("voyage") || a("valise") || a("destination"))
+        return { nom: "un voyage hypothétique, pas un souvenir", raison: "ça ne nous est pas arrivé comme vécu à te raconter ici" };
+      if (a("guitare")) return reel("guitare", "elle est au salon ; je ne vais pas inventer qui en joue souvent ou quels airs");
+      if (a("telescope") || a("etoile")) return reel("telescope", "il est du côté du jardin, pour observer le ciel quand on s'en sert");
+      if (a("ordinateur")) return reel("ordinateur", "c'est par lui que tu nous écris, depuis le salon");
+      if (a("television") || a("tele") || a("film")) return reel("tvConnectee", "elle est au salon ; je ne vais pas inventer un dernier film précis");
+      if (a("cheminee") || a("feu")) return reel("cheminee", "feu de bois au salon, avec les extincteurs et détecteurs aux deux étages");
+      if (a("table")) return reel("tableManger", "grande table en bois dans la cuisine, pour les repas et les projets sur papier");
+      if (a("cuisine") || a("four") || a("frigo") || a("comptoir"))
+        return reel("four", "la cuisine est au rez-de-chaussée, avec aussi le frigo, la cafetière et la grande table");
+      if (a("salon")) return reel("canape", "le salon est au rez-de-chaussée, avec la cheminée, l'ordinateur et l'extincteur");
+      if (a("chambre") || a("lit") || a("dormir") || a("sommeil"))
+        return reel("lits", "la chambre du couple est à l'étage ; je ne vais pas inventer d'heures de coucher ou de lever figées");
+      if (domaine === "jardin") return { nom: jardinReelPhrase(), raison: "c'est le jardin réel, selon la saison" };
+      if (domaine === "cuisine") return reel("cafetiere", "la cuisine et le café font partie de nos tendances, sans plat figé inventé");
+      if (domaine === "bureau") return reel("bibliotheque", "le bureau est à l'étage, avec la bibliothèque en bois");
+      if (domaine === "garage") return reel("outils", "le garage et l'établi, côté bricolage de Jean-François");
+      if (domaine === "couple") return { nom: "notre vie à deux dans la maison", raison: tendancePhrase(false, domaine) };
+      return reel("tableManger", "la cuisine est un lieu réel de la maison, sans en faire le cœur d'une routine inventée");
     }
     /* Qui, des deux : traits cohérents, raison liée au sujet. */
     function quiVecuGagnant(n, nctx, domaine) {
       var t = n + " | " + nctx;
-      if (/goute[^?]*avant de saler|gouter avant/.test(n)) return "jullia";
-      if (/sale[^?]*avant[^?]*gouter|saler avant/.test(n)) return "mari";
-      if (/(laisse|laisses)[^?]*trainer|trainer[^?]*demain/.test(n)) return "mari";
-      if (/perd[^?]*papier|oublie/.test(n)) return "mari";
-      if (/range[^?]*(bricolage|outil|garage)|range le mieux apres/.test(n)) return "mari";
-      if (/patient/.test(n) && (domaine === "garage" || /bricol|projet|repar/.test(t))) return "mari";
-      if (/mesurer|meilleur oeil|sans ruban/.test(n)) return "mari";
-      if (/voisin|sonnait|sonnette|repondre a la porte|irait repondre/.test(n)) return "jullia";
-      if (/referme|courant d'air|trop froid|vole les couvertures|parle en dormant|ronfle|s'endort|endort devant|cheveux dans le lavabo|fait rire|plus du soir|garderait son calme|calme le mieux/.test(n)) return "mari";
-      if (/ouvre les fenetres|ouvre.*fenetre|arrose|douches les plus longues|s'excuse|excuse le premier|plus du matin|notes|petits messages/.test(n)) return "jullia";
+      /* Décision par ancrage / domaine seulement. Un trait ou une
+         habitude non vécus ne désigne aucun gagnant : null, et
+         l'appelant répond honnêtement. */
+      if (/(ronfle|s'endort|se leve|se couche|s'excuse|parle le plus|rit le plus|chantonne|verifie la porte|parle aux plantes|laisse.*trainer|perd|oublie|vole.*couverture|parle en dormant|douche.*longue|cheveux|sale avant|goute avant|patient|mesurer a l'oeil|plus du matin|plus du soir|calme.*imprevu|notes|petits messages|ouvre les fenetres|referme.*fenetre)/.test(n)) return null;
       var scoreJ = 0, scoreM = 0;
-      ["plante", "jardin", "potager", "legume", "herbe", "main verte", "cuisine", "sauce", "epice", "improvise", "ingredient", "livre", "lire", "ecrit", "liste", "note", "journal", "organisation", "cafe", "soupe", "desherb", "arrose", "cueill", "goute"].forEach(function (m) { if (t.indexOf(m) !== -1) scoreJ += 2; });
-      ["bricol", "garage", "outil", "repar", "mesur", "science", "bois", "etabli", "pellette", "pelleter", "rentr", "verifie la porte", "patient", "projet"].forEach(function (m) { if (t.indexOf(m) !== -1) scoreM += 2; });
+      ["plante", "jardin", "potager", "legume", "herbe", "cuisine", "sauce", "epice", "ingredient", "soupe", "cueill", "arrose", "desherb"].forEach(function (m) { if (t.indexOf(m) !== -1) scoreJ += 2; });
+      ["bricol", "garage", "outil", "repar", "science", "bois", "etabli", "menage", "vaisselle"].forEach(function (m) { if (t.indexOf(m) !== -1) scoreM += 2; });
       if (scoreM > scoreJ) return "mari";
-      return "jullia";
+      if (scoreJ > scoreM) return "jullia";
+      if (domaine === "jardin" || domaine === "cuisine") return "jullia";
+      if (domaine === "garage" || domaine === "bureau") return "mari";
+      return null;
     }
     function raisonQuiVecu(n, nctx, domaine, gagnant, estMari) {
-      var t = n + " | " + nctx;
-      if (/tranche|pas d'accord|desaccord|decide/.test(n)) return "mais pour vrai, on décide ensemble : les petites affaires, celle ou celui que ça concerne le plus tranche, et les grosses, on en parle jusqu'à être d'accord tous les deux";
-      if (/vaisselle/.test(n)) return "la vaisselle du matin, c'est vite fait avec le café pas loin, et celle du souper, on la partage quand on est fatigués";
-      if (/cafe|cafetiere/.test(n)) return "le café du matin part dès le lever, l'odeur remplit la cuisine, et l'autre met la table en attendant";
-      if (/porte|sonnette|visite/.test(n)) return "je suis le plus souvent en bas, près de la cuisine et du salon, alors j'entends la sonnette en premier, et l'autre vient me rejoindre juste après";
-      if (/poubelle|recyclage/.test(n)) return "les poubelles partent jusqu'au chemin, l'hiver c'est la petite expédition de la semaine, et l'autre prépare le sac et rappelle le recyclage";
-      if (/pellet|deneige|neige/.test(n)) return "le pelletage se fait le matin, avant le café même, et l'autre dégage les marches et met du sable quand ça glisse";
-      if (/bois de chauffage|rentre.*bois/.test(n)) return "le bois rentre brassée par brassée près de la cheminée, c'est notre rituel d'hiver, la maison sent le bois et le café";
-      if (/aspirateur/.test(n)) return "l'aspirateur passe le samedi, l'autre dégage les chaises, et à deux ça va vite";
-      if (/listes|papiers|notes/.test(n)) return "les listes vivent sur le comptoir et le bureau en haut, et on les retrouve à deux quand il le faut";
-      if (/cles|oublie/.test(n)) return "les clés finissent dans une poche de manteau ou sur le comptoir, et on les cherche à deux, en riant";
-      if (/trainer|demain/.test(n))
-        return gagnant === "mari"
-          ? (estMari ? "je laisse mes affaires « pour demain » — mes pantoufles au milieu du couloir en sont la preuve chaque soir, et Jullia les pousse du pied contre le mur"
-                     : "c'est lui qui laisse ses affaires « pour demain » — ses pantoufles au milieu du couloir en sont la preuve chaque soir, et moi je les pousse du pied contre le mur")
-          : "je range au fur et à mesure, sinon je ne retrouve plus rien";
-      if (/plante|main verte|jardin|potager|desherb|arrose/.test(n))
-        return gagnant === "jullia"
-          ? "je passe au jardin chaque matin, je touche la terre du bout des doigts, et je vois tout de suite quand une plante a soif — Jean-François, lui, s'en aperçoit quand les feuilles pendent déjà"
-          : "il voit les choses du garage et du terrain avant moi, quand il rentre le bois";
-      if (/saler|gouter|goute|epice|sauce|cuisine|improvise|ingredient/.test(n))
-        return gagnant === "jullia"
-          ? "la cuisine, c'est mon affaire : je goûte, j'ajuste, je sens quand c'est prêt — Jean-François aide, il coupe et il lave, mais l'assaisonnement, c'est moi"
-          : "Jean-François sale d'abord et goûte après, c'est son habitude — moi, je goûte toujours avant de saler quoi que ce soit";
-      if (/ecrit|liste|note|journal|papier|livre|lire/.test(n))
-        return gagnant === "jullia"
-          ? (estMari ? "Jullia note tout : des listes pour le jardin, des notes pour la maison, sur le bureau en haut — moi, je garde mes papiers en pile et je les cherche après"
-                     : "je note tout : des listes pour le jardin, des notes pour la maison, sur le bureau en haut — Jean-François, lui, garde ses papiers en pile et les cherche après")
-          : (estMari ? "mes papiers finissent en pile sur le comptoir ou dans une poche de manteau, et on les retrouve à deux — Jullia, elle, note tout sur des listes, alors elle perd rarement les siens"
-                     : "ses papiers finissent en pile sur le comptoir ou dans une poche de manteau, et on les retrouve à deux — moi, je note tout sur des listes, alors je perds rarement les miens");
-      if (/bricol|garage|outil|repar|mesur|etabli|projet|patient/.test(n) || (/patient/.test(n) && domaine === "garage"))
-        return gagnant === "mari"
-          ? (estMari ? "le garage, c'est mon royaume : je mesure à l'œil, je range mes outils à leur place après un bricolage, et je recommence calmement quand ça rate — Jullia m'aide et me rappelle de venir manger"
-                     : "le garage, c'est son royaume : il mesure à l'œil, il range ses outils à leur place après un bricolage, et il recommence calmement quand ça rate — moi, je l'aide et je lui rappelle de venir manger")
-          : "je suis plus patiente pour les affaires de la maison, lui pour ses projets de garage";
-      if (/fenetre|courant d'air/.test(n))
-        return gagnant === "jullia"
-          ? "dès qu'il fait un peu chaud, j'ouvre les fenêtres pour faire entrer l'air de la forêt — Jean-François, lui, finit par les refermer en disant qu'il y a un courant d'air"
-          : "Jean-François referme les fenêtres dès qu'il sent un courant d'air — moi, je les avais ouvertes pour l'air frais, alors on négocie, une fenêtre entrouverte, pas plus";
-      if (/arrose|plante/.test(n))
-        return "c'est moi qui arrose les plantes d'intérieur, le matin avec mon café, quand la terre est sèche au toucher — Jean-François les oublie, alors je m'en occupe, c'est mon affaire";
-      if (/endort|dormir|livre|tele/.test(n))
-        return "Jean-François s'endort le premier, devant un livre comme devant la télé : la tête lui penche, le livre glisse, et moi je tiens jusqu'à la fin du chapitre";
-      if (/douche|salle de bain|lavabo|cheveux/.test(n))
-        return gagnant === "jullia"
-          ? "mes douches sont les plus longues, je l'avoue : l'eau chaude, le temps de penser — Jean-François cogne doucement à la porte quand ça s'éternise"
-          : "c'est Jean-François qui laisse des cheveux dans le lavabo après s'être rasé — je le remarque à voix haute, gentiment, et il rince";
-      if (/couverture|dormant|reve/.test(n))
-        return gagnant === "mari"
-          ? (estMari ? "je vole les couvertures en dormant, sans m'en rendre compte, et je parle des fois en dormant, un charabia doux — Jullia tire sa part de couverture et se rendort"
-                     : "Jean-François vole les couvertures en dormant, sans s'en rendre compte, et parle des fois en dormant, un charabia doux que je ne comprends pas — je tire ma part de couverture et je me rendors")
-          : (estMari ? "Jullia a les rêves les plus étranges des deux, des histoires de forêt et de maison qui change de pièces — moi, j'oublie les miens dès le café"
-                     : "mes rêves sont les plus étranges des deux, des histoires de forêt et de maison qui change de pièces — Jean-François, lui, oublie les siens dès le café");
-      if (/rire|humour|surnom|phrase/.test(n))
-        return "Jean-François me fait rire facilement, avec ses jeux de mots poches et ses grimaces — moi, je ris avant même la fin, c'est comme ça entre nous";
-      if (/excuse|malentendu/.test(n))
-        return "je m'excuse la première après un malentendu, même quand ce n'est pas entièrement ma faute — je préfère qu'on se reparle vite plutôt que de laisser le silence s'installer";
-      if (/matin|soir/.test(n))
-        return gagnant === "jullia"
-          ? "je suis du matin, levée vers sept heures avec la lumière et le café — Jean-François est plus du soir, il veille au salon pendant que je somnole déjà"
-          : "Jean-François est plus du soir, il veille tard au salon — moi je suis du matin, alors on se rejoint au milieu, au souper et en soirée tranquille";
-      if (/calme|imprevu/.test(n))
-        return "Jean-François garde son calme le mieux dans l'imprévu : il regarde, il respire, il trouve la première chose à faire — moi, je m'inquiète d'abord, puis je le suis";
-      if (/voisin|sonnette|porte/.test(n))
-        return "je suis le plus souvent en bas, près de la cuisine et du salon, alors j'entends la sonnette en premier — Jean-François vient me rejoindre juste après, au cas où";
-      if (domaine === "couple")
-        return "on se connaît bien, tous les deux, et c'est comme ça que ça se passe le plus souvent ici";
-      return gagnant === "jullia"
-        ? "c'est mon affaire, dans notre vie ici — Jean-François prend le relais quand je suis occupée ailleurs dans la maison"
-        : "c'est son affaire, dans notre vie ici — moi, je prends le relais quand il est occupé au garage";
+      if (!gagnant)
+        return "honnêtement, ça ne fait pas partie de ce qu'on a vécu ou remarqué ici, et je ne vais pas inventer une habitude à l'un ou à l'autre";
+      if (/tranche|pas d'accord|desaccord|decide/.test(n))
+        return "pour les décisions, aucun des deux ne tranche tout seul comme fait établi : on en parle, et le domaine aide — jardin et cuisine plutôt Jullia, science et bricolage plutôt Jean-François";
+      if (gagnant === "jullia")
+        return "c'est une question de tendance : jardin, cuisine et soin du foyer, c'est plutôt le côté de Jullia, et Jean-François aide dans la maison — pas une habitude figée racontée après coup";
+      return "c'est une question de tendance : science, bricolage et aide dans la maison, c'est plutôt le côté de Jean-François, et Jullia mène côté jardin et cuisine — pas une habitude figée racontée après coup";
     }
     /* Conjugaison je/tu/vous pour reprendre le verbe de la question
        dans une phrase vécue naturelle. */
@@ -14467,25 +14733,21 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function reponseQuiComposee(brut, n, nctx, domaine, estMari) {
       var gagnant = quiVecuGagnant(n, nctx, domaine);
       var raison = raisonQuiVecu(n, nctx, domaine, gagnant, estMari);
-      /* Double qui (« qui tient le couteau et qui supervise ») :
-         les deux rôles sont tranchés. */
-      if (/plus du soir/.test(n) && /plus du matin/.test(n))
-        return "Jean-François est le plus du soir, il veille tard au salon — et moi, je suis la plus du matin, levée vers sept heures avec la lumière et le café. On se rejoint au milieu, au souper et en soirée tranquille.";
-      if (/qui tient le couteau/.test(n) && /supervise/.test(n))
-        return "Quand on cuisine ensemble, Jean-François tient le couteau et coupe les légumes — il est précis, avec ses affaires de bricolage — et moi, je supervise la cuisson, je goûte et j'assaisonne. On se parle pendant ce temps-là, en jasette, pas en silence.";
+      if (!gagnant)
+        return "Honnêtement, ni l'un ni l'autre comme fait établi : " + raison + ".";
       var m = brut.match(/\bqui\b\s+(.+?)\s*\??$/i);
       var verbePhrase = m ? m[1].replace(/^(est-ce qui|c'est qui qui|est celui qui|est celle qui)\s+/i, "").trim() : "";
       verbePhrase = verbePhrase.replace(/\s+et pourquoi.*$/i, "").replace(/[?]+$/, "").trim();
       verbePhrase = verbePhrase.replace(/,?\s*(honnêtement|honnetement)\s*,?\s*/gi, " ").replace(/,?\s*(toi|lui|elle|jullia|jean-françois|jean-francois|mari)\s+ou\s+(toi|lui|elle|jullia|jean-françois|jean-francois|mari)\s*$/i, "").replace(/^qui\s+/i, "").replace(/\s+/g, " ").trim();
       var moiGagne = (gagnant === "jullia") !== !!estMari;
-      if (verbePhrase && verbePhrase.split(/\s+/).length <= 12 && !/^(est|a)\s+(le|la)\s+plus\s+(patient|patiente)/.test(sansAccentsTexte(verbePhrase))) {
+      if (verbePhrase && verbePhrase.split(/\s+/).length <= 12) {
         if (moiGagne)
           return "C'est moi, " + (estMari ? "Jean-François" : "Jullia") + ", qui " + conjuguerJe(verbePhrase) + " — " + raison + ".";
         return "C'est " + (gagnant === "jullia" ? "Jullia" : "Jean-François") + " qui " + verbePhrase + " — " + raison + ".";
       }
       if (moiGagne)
-        return "C'est moi, " + (estMari ? "Jean-François" : "Jullia") + ", sans hésiter — " + raison + ".";
-      return "C'est " + (gagnant === "jullia" ? "Jullia" : "Jean-François") + ", sans hésiter — " + raison + ".";
+        return "C'est moi, " + (estMari ? "Jean-François" : "Jullia") + " — " + raison + ".";
+      return "C'est " + (gagnant === "jullia" ? "Jullia" : "Jean-François") + " — " + raison + ".";
     }
     /* Choix « X ou Y » : trancher une des deux options, la reprendre
        naturellement, avec une raison liée au contexte. */
@@ -14516,8 +14778,12 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           gauche = gauche.slice(virgule + 1).trim();
         options = [gauche].concat(parties.slice(1));
       }
+      /* « choisir entre X ou Y » : la première option commence après
+         « entre », le mot ne fait pas partie de l'option. */
+      if (options.length && /\bentre\b/i.test(options[0]))
+        options[0] = options[0].replace(/^.*\bentre\b\s+/i, "");
       options = options.map(function (o) {
-        var x = o.replace(/^(c'est|c est)\s+/i, "").replace(/^(plutôt|plutot)\s+/i, "").trim();
+        var x = o.replace(/^(c'est|c est)\s+/i, "").replace(/^(plutôt|plutot)\s+/i, "").replace(/^entre\s+/i, "").trim();
         /* « Vous avez des chandelles… ou la noirceur » : l'option est
            l'objet, pas la clause entière. « Elles survivent bien ou
            un combat » : l'option verbale se garde telle quelle. */
@@ -14535,78 +14801,48 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function scoreOptionVecue(optN, n, nctx) {
       var t = n + " | " + nctx;
       var score = 0;
-      var positifs = ["crepe", "tranquille", "jasette", "oiseau", "terre mouillee", "chaos organise", "a deux", "ose", "plat precis", "monte voir", "te leves", "me leve", "habitue", "recreer", "deplace", "recommence", "liste", "note", "silence", "bruit sur le toit", "chandelle", "survivent bien", "survit bien", "laisse dormir", "confortable", "sourire", "campagne", "montagne", "cafe", "frais", "lumiere", "verifier", "va bien", "montre tout de suite", "secret", "objets", "moment tranquille", "pars", "savoir ou", "souviens", "cogne", "cafe", "secret", "sourire", "rejoignez", "montagne", "campagne", "donnes a manger", "donne a manger", "charabia", "frais", "laissait pareil", "laisse pareil", "laisserais pareil", "voix haute", "un truc", "montre tout de suite", "confortable", "sourire", "compte", "sourire"];
-      var negatifs = ["menage en vitesse", "negocier", "dans ta tete", "seul", "mystere", "partout", "attends", "rend fou", "laisse vivre", "crie", "abandonne", "journal", "noirceur totale", "combat", "reveille", "enerve", "chaud", "ville", "surprise", "bouchon", "effacent", "comprend quelque chose", "changerais", "attends de voir", "veut dire quelque chose", "en silence", "attend patiemment", "garde pour une surprise", "gardes pour une surprise"];
+      /* Choix tranché par tendance, décor ou saison — jamais par un
+         passé inventé. Une option absente chez eux (chandelles,
+         pantoufles, animal…) ne gagne pas comme fait réel. */
+      var positifs = ["tranquille", "campagne", "montagne", "cafe", "jardin", "foret", "maison", "salon", "cheminee", "lumiere", "frais", "dehors", "nature", "livre", "lecture", "silence", "confortable", "sourire", "a deux", "ensemble", "printemps", "ete"];
+      var negatifs = ["ville", "foule", "bruit", "noirceur totale", "chandelle", "pantoufle", "thermostat", "chat", "chien", "telephone", "menage en vitesse", "combat", "bouchon"];
       positifs.forEach(function (m) { if (optN.indexOf(m) !== -1) score += 2; });
-      negatifs.forEach(function (m) { if (optN.indexOf(m) !== -1) score -= 2; });
-      if (/ecureuil|animal|noix/.test(t) && /laisse partir|laisser partir/.test(optN)) score += 4;
-      if (/araignee/.test(t) && /deplace/.test(optN)) score += 4;
-      if (/bureau|papier/.test(t) && /chaos/.test(optN)) score += 3;
-      if (/grenier|bruit/.test(t) && /monte|deux/.test(optN)) score += 3;
-      if (/robinet|goutte/.test(t) && /leves|leve/.test(optN)) score += 3;
-      if (/cuisine|cuisinons|cuisinez/.test(t) && /jasette/.test(optN)) score += 3;
-      if (/odeur|jardin/.test(t) && /terre/.test(optN)) score += 3;
-      if (/epice/.test(t) && /plat/.test(optN)) score += 3;
-      if (/enfance|odeur de cuisson/.test(t) && /recreer|essaie/.test(optN)) score += 3;
-      if (/projet|bricolage/.test(t) && /recommence/.test(optN)) score += 3;
-      if (/surprenant|tiroir|objet/.test(t) && /ose|dire/.test(optN)) score += 3;
-      if (/desherb/.test(t) && /oiseau/.test(optN)) score += 3;
+      negatifs.forEach(function (m) { if (optN.indexOf(m) !== -1) score -= 3; });
+      try {
+        var saison = saisonActuelleMonde();
+        if (saison && optN.indexOf(sansAccentsTexte(saison)) !== -1) score += 1;
+      } catch (e) {}
+      if (/jardin|potager|plante|legume/.test(t) && /jardin|terre|dehors|printemps|ete/.test(optN)) score += 3;
+      if (/cuisine|cafe/.test(t) && /cafe|cuisine|maison/.test(optN)) score += 3;
+      if (/garage|bricol|science/.test(t) && /garage|bricol|science|atelier/.test(optN)) score += 3;
+      if (/grenier/.test(t) && /renover|changer|piece/.test(optN)) score += 2;
       return score;
     }
     function raisonChoixVecu(n, nctx, domaine) {
       var t = n + " | " + nctx;
-      /* Le message courant prime sur le contexte : une relance plantes
-         après la pluie ne reçoit pas la raison pluie. */
-      if (/plante|surviv|combat/.test(n)) return "elles survivent bien, la plupart, sur le bord de la fenêtre de la cuisine — je les arrose quand la terre est sèche, ce n'est pas un combat, juste une habitude du matin";
-      if (/chandelle|noirceur|courant/.test(n)) return "on a des chandelles dans le tiroir de la cuisine, avec des allumettes — jamais la noirceur totale, on allume et on s'installe près de la cheminée en attendant";
-      if (/bruit sur le toit|lumiere|odeur/.test(n) && /pluie|toit|coin|salon/.test(t)) return "quand il pleut fort, le bruit sur le toit, c'est ce qui rend le salon agréable — la lumière douce vient après, et l'odeur de terre mouillée quand on entrouvre";
-      if (/secret|surnom|dis ou/.test(n)) return "c'est secret, nos surnoms — ils sont juste entre nous, personne d'autre ne les utilise, et c'est ça qui les rend doux";
-      if (/silence|confortable/.test(n)) return "c'est un silence confortable, la plupart du temps — on n'a pas besoin de remplir, chacun dans ses pensées, et quand un silence veut dire quelque chose, on finit par le dire";
-      if (/enerve|sourire|phrases/.test(n)) return "ça nous fait sourire, finir les phrases l'un de l'autre — on se connaît assez pour savoir où l'autre s'en va, et quand on se trompe, on rit";
-      if (/montagne|bord de mer|mer/.test(n)) return "la montagne, sans hésiter — la forêt, l'air frais, les sentiers; le bord de mer est beau à visiter, mais notre vie est dans les arbres";
-      if (/ville|campagne/.test(n)) return "la campagne, pour de vrai — on vit isolés, entourés de forêt, sans voisins proches; la ville pour une visite, oui, mais rentrer ici le soir, c'est ça notre vie";
-      if (/decalage|rejoignez|milieu/.test(n)) return "ça crée des petits décalages, oui, mais on se rejoint au milieu : le souper, la soirée au salon, et le café quand Jean-François descend";
-      if (/the|cafe|sondage/.test(n)) return "le café du matin, c'est notre rituel à deux — le thé, c'est pour le soir, quand la maison ralentit";
-      if (/voyage|pars|destination/.test(n)) return "je pars, mais je veux savoir au moins s'il faut des bottes ou un maillot — l'inconnu total, c'est plus le genre de Jean-François que le mien";
-      if (/reve|souviens|effacent/.test(n)) return "je m'en souviens le matin si je reste une minute dans le lit à repasser le rêve — sinon il s'efface en cinq minutes, il ne reste qu'une image ou une sensation";
-      if (/charabia|comprend/.test(n)) return "c'est du charabia, la plupart du temps — des bouts de mots doux, rien de compréhensible, et le matin il ne s'en souvient pas";
-      if (/cogne|attend patiemment/.test(n)) return "il cogne doucement à la porte quand ma douche s'éternise, il n'attend pas patiemment — un petit coup, « tu as fini ? », et je sors en riant";
-      if (/remarque|voix haute/.test(n)) return "je le remarque à voix haute, gentiment — les cheveux dans le lavabo, je le dis, Jean-François rince, et on n'en parle plus";
-      if (/miroir|embue|truc/.test(n)) return "le miroir est toujours embué après la douche, mais on a un truc : entrouvrir la fenêtre deux minutes, et la buée part — c'est là que j'écris des fois un petit mot dedans";
-      if (/luxe|moment tranquille|objet/.test(n) && /salle de bain|luxe|tranquille/.test(t)) return "c'est juste un moment tranquille, un bain chaud le soir sans se presser — pas un objet, le silence et l'eau chaude, c'est ça mon luxe";
-      if (/photo|montre|surprise/.test(n)) return "je la montre tout de suite, je ne sais pas garder une surprise comme ça — on regarde la photo à la table et on rit de nos têtes de l'époque";
-      if (/chat|manger/.test(n)) return "je lui donne un petit bol dehors, sans ouvrir grand à minuit — s'il revient le lendemain, on verra, mais un chat qui miaule à la porte a faim ou froid";
-      if (/frais|chaud|dors mieux/.test(n)) return "je dors mieux quand il fait frais dans la chambre, bien emmitouflée sous ma couverture lourde — trop chaud, je me retourne toute la nuit";
-      if (/changerais|laissait pareil|pareil/.test(n)) return "je le laisserais pareil, ce rêve-là — c'est justement parce qu'il était comme ça, calme et bizarre, que je voudrais le revivre";
-      if (/reveille|laisse dormir|endort/.test(n)) return "je le laisse dormir un peu, le livre sur les genoux — je le réveille seulement quand il faut monter se coucher, doucement";
-      if (/ecureuil|noix/.test(t)) return "il a gagné sa noix, je ris et je le regarde partir vers la forêt — négocier avec un écureuil, ça ne donne pas grand-chose";
-      if (/desherb|oiseau/.test(t)) return "en désherbant, j'écoute les oiseaux d'abord, et après ma tête vagabonde toute seule — les listes, le souper, des petites affaires";
-      if (/bureau|chaos|range/.test(t)) return "je sais où tout est dans mon petit chaos de listes et de papiers — rangé au cordeau, je ne retrouverais plus rien";
-      if (/bruit/.test(n) && /fou|habitue/.test(n)) return "le bruit de la maison, on s'y habitue — le plancher qui craque, le vent dans les branches, ça fait partie de la nuit ici";
-      if (/liste|note|journal/.test(n)) return "des listes et des notes, partout sur le bureau — un journal, non, je n'ai pas la discipline pour ça";
-      if (/grenier|bruit sec/.test(t)) return "un bruit sec dans le grenier, je veux savoir ce que c'est — on monte à deux, Jean-François devant, moi derrière avec la lampe";
-      if (/robinet|goutte/.test(t)) return "je me lève, je serre le robinet et je mets un linge dans l'évier pour couper le bruit — Jean-François change le joint le lendemain, c'est son affaire";
-      if (/bruit/.test(t) && /fou|habitue/.test(t)) return "le bruit de la maison, on s'y habitue — le plancher qui craque, le vent dans les branches, ça fait partie de la nuit ici";
-      if (/epice|partout|plat precis/.test(n)) return "c'est surtout la soupe et les patates rôties qui vident le pot — pas partout, juste là où ça goûte bon";
-      if (/enfance|recreer/.test(t)) return "j'essaie de la recréer, la soupe qui mijote — des fois ça y ressemble, des fois c'est juste un bon souper, et c'est correct aussi";
-      if (/bruit/.test(n) && /fou|habitue/.test(n)) return "le bruit de la maison, on s'y habitue — le plancher qui craque, le vent dans les branches, ça fait partie de la nuit ici";
-      if (/cuisine|jasette|silence/.test(t)) return "en cuisinant ensemble, on jase de la journée — les silences existent, mais aux repas et en cuisine, ça parle";
-      if (/araignee/.test(t)) return "je la déplace avec un verre et un carton, dehors près du bois — elle a sa place dans la forêt, pas au-dessus de l'établi";
-      if (/projet|bricolage|rate/.test(t)) return "quand un projet rate, on laisse reposer, puis Jean-François recommence autrement — abandonner, ce n'est pas notre genre";
-      if (/odeur|terre|herbes/.test(t)) return "la terre mouillée, c'est l'odeur du jardin qui respire — les fines herbes viennent juste après, quand je passe la main dessus";
-      if (/epice|partout|plat/.test(t)) return "c'est surtout la soupe et les patates rôties qui vident le pot — pas partout, juste là où ça goûte bon";
-      if (/enfance|recreer|souvenir/.test(t)) return "j'essaie de la recréer, la soupe qui mijote — des fois ça y ressemble, des fois c'est juste un bon souper, et c'est correct aussi";
-      if (/dimanche|crepe|menage/.test(t)) return "le dimanche matin, on prend notre temps — le ménage peut attendre une heure";
-      if (/mystere|surprenant|tiroir/.test(t)) return "je te le dis, pas de mystère entre nous";
-      if (/liste|note|journal/.test(t)) return "des listes et des notes, partout sur le bureau — un journal, non, je n'ai pas la discipline pour ça";
-      if (/pluie|toit|lumiere|odeur/.test(t) && /coin|salon|fenetre|pluie/.test(t)) return "quand il pleut fort, le bruit sur le toit, c'est ce qui rend le salon agréable — la lumière douce vient après, et l'odeur de terre mouillée quand on entrouvre";
-      if (/chandelle|noirceur|courant/.test(t)) return "on a des chandelles dans le tiroir de la cuisine, avec des allumettes — jamais la noirceur totale, on allume et on s'installe près de la cheminée en attendant";
-      if (/plante|surviv|combat/.test(t)) return "elles survivent bien, la plupart, sur le bord de la fenêtre de la cuisine — je les arrose quand la terre est sèche, ce n'est pas un combat, juste une habitude du matin";
-      if (/reveille|laisse dormir|endort|livre/.test(t)) return "je le laisse dormir un peu, le livre sur les genoux — je le réveille seulement quand il faut monter se coucher, doucement";
-      if (/fauteuil|divan|place|volez/.test(t)) return "chacun a sa place, moi le fauteuil près de la fenêtre, Jean-François le coin du divan — on se les vole parfois pour rire, et l'autre fait semblant de s'offenser";
-      if (domaine === "jardin" && /jardin|potager|plante|legume|terre|herbe/.test(n)) return "c'est comme ça que je vis le jardin, tranquillement, les mains dans la terre";
-      if (domaine === "cuisine") return "c'est comme ça que ça se passe dans notre cuisine, à deux";
-      return "c'est ce qui me ressemble le plus, dans notre vie ici — l'autre, ça arrive, mais moins souvent";
+      var saison = "";
+      try { saison = saisonActuelleMonde() || ""; } catch (e) {}
+      if (/chandelle|noirceur|courant/.test(n))
+        return "honnêtement, on n'a pas de chandelles rangées dans un tiroir ici ; si le courant coupait, ce serait une hypothèse, avec la cheminée du salon comme élément réel";
+      if (/plante|surviv|combat/.test(n))
+        return "les plantes d'intérieur sont au salon et le jardin est dehors : " + jardinReelPhrase() + " — je te parle de ce qui est là, pas d'une habitude d'arrosage racontée après coup";
+      if (/montagne|bord de mer|mer|ville|campagne/.test(n))
+        return "notre lieu réel, c'est la maison isolée en forêt, avec le jardin ; c'est cette tendance-là qui tranche, pas un souvenir de voyage";
+      if (/the|cafe/.test(n))
+        return "le café fait partie de nos tendances" + (/matin/.test(t) ? " du matin" : "") + " et la cafetière est dans la cuisine, " + phraseEtatElement(elementDecorReel("cafetiere") || { etat: "fonctionnel" }) + " ; le thé reste une option hypothétique, sans rituel du soir inventé";
+      if (/reve|souviens|effacent|dernier reve/.test(n))
+        return "je ne vais pas inventer un rêve précis à revivre ou à changer ; mes rêves, quand je m'en souviens, s'effacent vite au réveil";
+      if (/chat|chien|animal/.test(n))
+        return "on n'a pas d'animal de compagnie ici ; un animal à la porte resterait une hypothèse, pas notre vécu";
+      if (/grenier/.test(t))
+        return "le grenier est ancien et non rénové ; le rénover serait un projet hypothétique, pas un fait";
+      if (domaine === "jardin" || /jardin|potager|plante|legume|terre|herbe/.test(n))
+        return "côté jardin, c'est notre tendance et notre lieu réel : " + jardinReelPhrase() + (saison ? ", en " + saison : "");
+      if (domaine === "cuisine" || /cuisine|repas|soupe|cafe/.test(n))
+        return "côté cuisine, la tendance est plutôt à Jullia, avec Jean-François qui aide ; la cuisine, le four et la cafetière sont là, au rez-de-chaussée";
+      if (domaine === "garage" || domaine === "bureau" || /garage|bricol|science|bureau|livre/.test(n))
+        return "côté science et bricolage, la tendance est plutôt à Jean-François, avec les outils du garage et la bibliothèque au bureau";
+      return "c'est un choix hypothétique que je tranche par tendance — maison en forêt, jardin, vie à deux" + (saison ? ", en " + saison : "") + " — pas par un passé inventé";
     }
     function conjuguerOptionVecue(opt) {
       var o = String(opt || "").trim();
@@ -14615,7 +14851,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (/^tu lui donnes\b/i.test(o)) return o.replace(/^tu lui donnes/i, "je lui donne");
       if (/^tu dors\b/i.test(o)) return o.replace(/^tu dors/i, "je dors");
       if (/^tu pars\b/i.test(o)) return o.replace(/^tu pars/i, "je pars");
-      if (/^ca cree\b/i.test(o) || /^ça crée\b/i.test(o)) return "ça crée des petits décalages, mais on se rejoint au milieu";
+      if (/^ca cree\b/i.test(o) || /^ça crée\b/i.test(o)) return "ça créerait des petits décalages, en hypothèse";
       if (/^tu changerais\b/i.test(o)) return o.replace(/^tu changerais/i, "je changerais");
       if (/^tu le laisserais\b/i.test(o)) return o.replace(/^tu le laisserais/i, "je le laisserais");
       if (/^tu ouvres\b/i.test(o)) return o.replace(/^tu ouvres/i, "j'ouvre");
@@ -14624,10 +14860,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (/^tu le (\w+?)s\b/i.test(o)) return o.replace(/^tu le (\w+?)s\b/i, "je le $1");
       if (/^vous avez\b/i.test(o)) return o.replace(/^vous avez/i, "on a");
       if (/^ca vous fait\b/i.test(o) || /^ça vous fait\b/i.test(o)) return o.replace(/^ça vous fait|^ca vous fait/i, "ça nous fait");
-      if (/^vous vous rejoignez\b/i.test(o)) return "on se rejoint au milieu";
-      if (/^secret$/i.test(o)) return "c'est secret";
+      if (/^vous vous rejoignez\b/i.test(o)) return "on se rejoindrait au milieu, en hypothèse";
+      if (/^secret$/i.test(o)) return "je ne vais pas inventer de secret à garder";
       if (/^tu (\w+?)s\b/i.test(o)) return o.replace(/^tu (\w+?)s\b/i, "je $1");
-      if (/^(des chandelles|une chandelle)\b/i.test(o)) return "on a " + o.charAt(0).toLowerCase() + o.slice(1);
+      if (/^(des chandelles|une chandelle)\b/i.test(o)) return "honnêtement, on n'a pas de chandelles rangées ici";
       if (/^le laisse\b/i.test(o)) return o.replace(/^le laisse/i, "je le laisse");
       if (/^le reveille\b/i.test(o) || /^le réveille\b/i.test(o)) return o.replace(/^le (reveille|réveille)/i, "je le réveille");
       if (/^la laisse\b/i.test(o)) return o.replace(/^la laisse/i, "je la laisse");
@@ -14670,68 +14906,79 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     }
     /* Comment / réagis / fais quoi / arrangez : étapes et signes
        concrets, liés au sujet réel. */
-    function reponseCommentComposee(n, nctx, domaine) {
+    /* Question de fonctionnement (« Comment fonctionne un détecteur
+       de fumée ? ») : l'explication directe d'abord — capteur,
+       particules, alarme — le détail de la maison ensuite, jamais
+       la réponse extincteurs/sortie à la place (post-test 2026-12-14). */
+    function explicationFonctionnementMaison(n) {
+      if (!/(fonctionne|fonctionnement|marche|sert a quoi|comment)/.test(n)) return null;
+      if (/detecteur/.test(n))
+        return "Un détecteur de fumée surveille l'air : son capteur réagit aux particules de fumée en suspension, et dès qu'il en détecte assez, il déclenche une alarme sonore forte pour avertir tout le monde, jour et nuit. Chez nous, il y en a un au salon et un autre au corridor des chambres, à l'étage.";
+      if (/extincteur/.test(n))
+        return "Un extincteur projette, sous pression, une poudre ou une mousse qui étouffe un début de feu en le privant d'air : on vise la base des flammes, de loin vers près, après avoir sorti tout le monde. Chez nous, il y en a un au salon et un autre au corridor des chambres, à l'étage.";
+      if (/sonnette/.test(n))
+        return "Une sonnette, c'est un bouton à la porte relié à un carillon dans la maison : quand la visite appuie, le circuit se ferme et le carillon retentit. Chez nous, on l'entend de partout, en bas comme en haut.";
+      return null;
+    }
+    function reponseCommentComposee(n, nctx, domaine, locuteur) {
       var t = n + " | " + nctx;
-      if (/sauce/.test(n) && /prete|pret|sais|comment|explique/.test(t))
-        return "Une sauce est prête quand elle nappe le dos de la cuillère en bois : je passe un doigt dessus, la trace reste nette. Les bulles deviennent lentes et lourdes, l'odeur change — ça sent cuit, plus cru — et je goûte avant de saler. Sans minuteur, c'est la cuillère et le goût qui décident.";
-      if (/ecureuil/.test(n))
-        return "Je ris, d'abord — il vient de voler une noix sur la galerie, il me regarde comme si c'était à lui. Je le laisse partir vers la forêt avec son butin, et je rentre les autres noix avant qu'il revienne faire ses provisions chez nous.";
-      if (/araignee/.test(n))
-        return "Je prends un verre et un carton, je la couvre doucement et je la déplace dehors, près du bois. Pas question de crier pour une araignée — elle a plus peur de moi que l'inverse, et elle a sa place dans la forêt.";
+      var abs = absenceConnue(n);
+      if (abs) return reponseAbsenceHonnete(abs, locuteur);
+      var fonct = explicationFonctionnementMaison(n);
+      if (fonct) return fonct;
+      if (/sauce/.test(n))
+        return "Une sauce est prête quand elle nappe le dos d'une cuillère : la trace reste nette quand on passe un doigt, les bulles deviennent lentes et lourdes, et l'odeur sent cuit plutôt que cru. C'est un repère de cuisine général, pas un souvenir précis de notre cuisine.";
+      if (/ecureuil|araignee|oiseau.*fenetre|animal.*porte|chat.*porte/.test(n))
+        return "Si ça arrivait, je regarderais d'abord sans brusquer, puis je laisserais l'animal repartir vers la forêt. C'est une hypothèse : on n'a pas d'animal de compagnie ici, et ça ne nous est pas arrivé comme moment précis à raconter.";
       if (/chaise/.test(n) && /reparer|branle|commencer|etape/.test(n))
-        return "Étape par étape : d'abord je retourne la chaise et je trouve la patte qui branle, je serre les vis, puis je mets de la colle à bois dans le joint qui bouge. Je serre avec un serre-joint, je laisse sécher une nuit, et le lendemain je teste en m'assoyant doucement. C'est Jean-François qui me montre, mais je sais le faire.";
-      if (/jardin/.test(n) && /reprocherait|parler/.test(n))
-        return "Il me reprocherait de l'arroser trop tard quand il fait sec, et de le laisser dormir sous la neige tout l'hiver sans venir le voir. Il aurait un peu raison — je lui répondrais que je fais de mon mieux, et que je reviens chaque printemps les mains dans la terre.";
-      if (/repondrais/.test(n) && /jardin/.test(nctx))
-        return "Je lui répondrais : « Tu as raison, je vais passer plus souvent, même l'hiver, juste pour te regarder dormir sous la neige. » Et au printemps, je tiendrais parole, les mains dans la terre dès que ça dégèle.";
-      if (/lit\b|lire|lecture/.test(n) && /parler|arrangez|signal/.test(n))
-        return "On s'arrange simplement : celui qui lit lève une main, « pas tout de suite », l'autre finit son affaire, et on se parle après la page. Le signal, c'est la main levée ou le marque-page posé sur le livre — on se connaît, ça suffit.";
-      if ((/bureau/.test(n) || /bureau/.test(nctx)) && /travailler|journee complete|manquerait/.test(n))
-        return "Ce qui me manquerait le plus, c'est bouger : descendre à la cuisine pour un café, sortir au jardin cinq minutes, jaser avec Jean-François. Le bureau en haut est tranquille, mais une journée complète assise là, la chaise me le rappellerait vite.";
-      if (/desherb/.test(n))
-        return "Quand je désherbe, j'écoute les oiseaux d'abord, puis ma tête vagabonde : les listes, le souper, ce qui pousse bien, ce qui refuse. C'est un travail qui laisse l'esprit libre, les mains dans la terre.";
-      if (/dix ans|imagines.*vie/.test(n)) return "Dans dix ans, je nous imagine ici, dans la même maison : toujours la forêt, le jardin, le café du matin à deux, un peu plus lentement, et la maison qui nous ressemble encore plus.";
-      if (/imite/.test(n)) return "« On va arranger ça, laisse-moi regarder. » — c'est Jean-François, calme, sûr de lui, pour tout ce qui coince dans la maison.";
-      if (/venge/.test(n)) return "Je me venge doucement : je tire ma part de couverture, je me colle les pieds froids contre Jean-François, et il grogne en dormant avant de me laisser ma place. Le matin, on en rit.";
-      if (/chat/.test(n) && /porte|minuit|ouvre|miaule/.test(t)) return "Je n'ouvre pas grand à minuit : je regarde par la fenêtre, je parle doucement à travers la porte, et si c'est juste un chat perdu, je lui mets un petit bol dehors avant de refermer. Jean-François se lève aussi, au cas où.";
-      if (/couverture/.test(n) && /comment|lourde|legere|douce/.test(n)) return "Ma couverture préférée est lourde et douce, celle du pied du lit : je dors mieux au frais dans la chambre, bien emmitouflée dessous. Jean-François finit toujours par en voler un bout pendant la nuit, alors je tire ma part et je me rendors.";
-      if (/lumiere|decris|description|ambiance|coin/.test(n)) {
-        var elDesc = elementVecu(n, nctx, domaine);
-        return elDesc.nom.charAt(0).toUpperCase() + elDesc.nom.slice(1) + " : " + elDesc.raison + ". C'est le moment où la maison ralentit, on s'assoit, et tout devient plus doux avant le souper.";
+        return "Pour réparer une chaise qui branle, en général : on la retourne, on trouve le joint qui bouge, on serre ou on recolle, on laisse sécher, puis on teste doucement. Ici, on n'a pas de chaise bancale établie ; les outils du garage sont à l'établi, côté Jean-François.";
+      if (/jardin/.test(n) && /reprocherait|parler|repondrais/.test(n))
+        return "Si le jardin pouvait parler, ce serait une image, pas un fait : il montrerait ses parcelles réelles — " + jardinReelPhrase() + " — et la saison déciderait du reste.";
+      if (/dix ans|imagines.*vie/.test(n))
+        return "Dans dix ans, en hypothèse : toujours la forêt, le jardin et la maison rénovée si on y est encore, nous deux plus vieux de dix ans. Je ne vais pas en faire un souvenir d'avance.";
+      if (/imite|phrase.*souvent/.test(n))
+        return "Honnêtement, je n'ai pas de phrase fétiche précise à imiter pour vrai : inventer une phrase de tous les jours serait un faux vécu.";
+      if (/venge|couverture/.test(n))
+        return "Honnêtement, ça ne nous est pas arrivé comme habitude ici : je ne vais pas inventer une vengeance de couverture ou des pieds froids la nuit.";
+      if (/bureau/.test(t) && /travailler|journee|manquerait/.test(n)) {
+        var bib = decrireElementReel("bibliotheque");
+        return "Le bureau est à l'étage : " + (bib ? bib.phrase : "la bibliothèque en bois y est") + ". Une journée complète là-haut, en hypothèse, me manquerait le jardin et la cuisine — c'est une tendance, pas une journée vécue racontée après coup.";
       }
-      if (/courant|panne|chandelle|noirceur/.test(t)) {
-        var elPanne = elementVecu(n, nctx, domaine);
-        return "En premier, on sort " + elPanne.nom + " — " + elPanne.raison + ". Une heure sans courant, ça se passe en jasette au salon, pas en panique.";
+      if (/desherb|jardin|potager/.test(n))
+        return "Côté jardin, la tendance est plutôt à Jullia, avec Jean-François qui aide. En ce moment, " + jardinReelPhrase() + (reservesReellesPhrase() ? ", et " + reservesReellesPhrase() : "") + ".";
+      if (/cuisine|cuisiner|repas|soupe|cafe/.test(n)) {
+        var caf = decrireElementReel("cafetiere"), four = decrireElementReel("four");
+        return "Côté cuisine, la tendance est plutôt à Jullia, avec Jean-François qui aide dans la maison. Ce qui est là : " + [four && four.phrase, caf && caf.phrase].filter(Boolean).join(" ; ") + ".";
       }
-      if (domaine === "jardin" && /jardin|potager|plante|desherb|arrose/.test(n))
-        return "Tranquillement, les mains dans la terre : je regarde ce qui pousse, j'arrose quand c'est sec au toucher, je cueille ce qui est prêt et je replante derrière. Jean-François aide pour les gros travaux, le reste, c'est mon rythme.";
-      if (domaine === "cuisine")
-        return "À deux, en jasette : Jean-François coupe et lave, moi je goûte, j'assaisonne et je surveille la cuisson. Une étape à la fois, sans se presser, et on mange ensemble à la table de la cuisine.";
-      if (domaine === "garage")
-        return "Jean-François commence par regarder le problème avant de démonter quoi que ce soit, il vérifie les causes simples, puis il répare une étape à la fois et teste avant de refermer. Moi, je tiens la lampe ou la pièce, et j'apprends en le regardant.";
-      if (domaine === "bureau")
-        return "Je m'installe au bureau en haut avec mes listes, je trie ce qui presse, et je descends à la cuisine quand j'ai besoin d'un café ou d'une pause. C'est tranquille, là-haut, à côté des chambres.";
-      var elCom = elementVecu(n, nctx, domaine);
-      return "Chez nous, ça passe par " + elCom.nom + " : " + elCom.raison + ". On s'y met à deux, une étape à la fois, et on ajuste selon ce qui se passe, sans se presser.";
-    }
-    /* Exemple concret lié au contexte précédent. */
-    function reponseExempleComposee(n, nctx, domaine) {
-      var t = n + " | " + nctx;
-      if (/calme|imprevu/.test(t))
-        return "Un exemple : le soir où le courant a coupé pendant une heure, Jean-François a sorti les chandelles du tiroir de la cuisine, allumé la cheminée, et on a jasé au salon sans paniquer — moi, je m'étais inquiétée les deux premières minutes, lui jamais.";
-      if (/disput|chican|niaiserie/.test(t))
-        return "Oui, ça nous arrive, pour des niaiseries : le thermostat, par exemple — j'ai froid le soir et je le remonte, Jean-François trouve qu'on chauffe pour rien et le redescend. On finit par mettre un chandail et en rire. Les grosses affaires, on les décide ensemble, tranquillement.";
-      if (/main verte|plante|jardin/.test(t))
-        return "Un exemple précis : mes fines herbes sur le bord de la fenêtre de la cuisine passent l'hiver au vert, et au printemps, mes semis repartent avant ceux du voisinage. Je touche la terre chaque matin — c'est ça, la main verte, chez nous.";
-      if (/plat|improvise|ingredient/.test(t))
-        return "Son plat improvisé le plus réussi — le mien, en fait : une poêlée de patates, d'oignons et de fromage râpé, avec les trois ingrédients qui restaient. Simple, doré, et on le refait depuis.";
-      if (/fier|fiere|maison/.test(t))
-        return "Un exemple : le jardin nous nourrit une bonne partie de l'année, et la maison, on la tient ensemble, en bas comme en haut. C'est de ça que je suis fière, concrètement.";
+      if (/garage|bricol|repare|science/.test(n)) {
+        var out = decrireElementReel("outils");
+        return "Côté bricolage et science, la tendance est plutôt à Jean-François. Ce qui est là : " + (out ? out.phrase : "les outils du garage, à l'établi") + ".";
+      }
+      if (/console|triste|stress|pese|mauvaise humeur/.test(n))
+        return "Si ça pèse, je ralentirais et j'en parlerais avec l'autre, tranquillement, à la maison. C'est une façon de faire hypothétique et honnête, pas un rituel précis que je te raconterais comme vécu.";
+      if (/securite|feu|incendie|extincteur|detecteur/.test(n))
+        return "En cas de feu, on sort d'abord et on donne l'alerte. Ici, il y a un extincteur dans le salon, un autre dans le corridor des chambres, et des détecteurs de fumée aux deux étages.";
       var el = elementVecu(n, nctx, domaine);
-      return "Un exemple précis, chez nous : " + el.nom + " — " + el.raison + ". C'est concret, c'est notre vie ici.";
+      if (el && el.absent) return "Honnêtement, " + el.raison + ". Je ne vais pas inventer le reste.";
+      return "Directement : " + (el ? el.nom + " — " + el.raison : tendancePhrase(false, domaine)) + ". Présentement, " + presentReelPhrase(locuteur) + ".";
     }
-    /* Compositeur vécu générique : répond directement selon le type
-       de question, ancré dans le domaine et le contexte. */
+    function reponseExempleComposee(n, nctx, domaine, locuteur) {
+      var mots = [];
+      ["jardin", "cuisine", "garage", "bricol", "repar", "panne", "foret", "maison", "cafe", "science"].forEach(function (m) {
+        if (n.indexOf(m) !== -1 || nctx.indexOf(m) !== -1) mots.push(m);
+      });
+      var souv = souvenirsReels(locuteur, mots);
+      if (souv.length)
+        return "Un exemple réel, journalisé dans notre vie ici : " + souv[0].texte
+          + (souv[0].dateMonde ? " C'était le " + souv[0].dateMonde + "." : "");
+      if (/disput|chican|desaccord/.test(n))
+        return "Honnêtement, je n'ai pas de dispute précise journalisée à te raconter, et je ne vais pas en inventer une — ni thermostat, ni désordre. Ça ne veut pas dire qu'on est toujours d'accord sur tout : pour les décisions, aucun des deux ne tranche tout seul comme fait établi, on en parle.";
+      var el = elementVecu(n, nctx, domaine);
+      if (el && el.absent)
+        return "Honnêtement, je n'ai pas d'exemple vécu là-dessus : " + el.raison + ".";
+      return "Honnêtement, je n'ai pas d'exemple précis journalisé là-dessus à te raconter sans inventer. Ce qui est réel en ce moment : "
+        + presentReelPhrase(locuteur) + ", " + jardinReelPhrase() + ".";
+    }
     function composerVecu(msg, voix, locuteur) {
       var brut = nettoyerPreambuleVecu(msg);
       var n = sansAccentsTexte(brut);
@@ -14742,247 +14989,206 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var nctx = sansAccentsTexte(sujetPreambule + " " + ctx.question + " " + ctx.reponse);
       var domaine = domaineVecu(n, nctx);
       var estMari = locuteur && locuteur.id === "mari";
+      var autre = estMari ? "Jullia" : "Jean-François";
+      var moiNom = estMari ? "Jean-François" : "Jullia";
       var texte = null;
-      /* Thèmes vécus précis avant tout générique (arrêt-correction
-         2026-12-13, tests intérieurs 01-03 : l'heure du lever et le
-         moment agréable recevaient la soupe, les films d'horreur
-         aussi, la visite et les détecteurs un « oui » générique). */
+      /* Règles précises ancrées au réel / honnêtes (2026-12-14) :
+         aucun passé, aucune habitude, aucun état d'objet inventés.
+         Les tendances d'ancrage et le décor réel tranchent ; l'absent
+         se dit directement. */
       var reglesPrecises = [
-        [/a quelle heure.*(leve|lever|reveil)|heure.*tu te leves/, "Je me lève vers sept heures, avec la lumière, un peu avant Jean-François. Je mets le café en marche, je regarde la forêt par la fenêtre de la cuisine, et la journée commence tranquillement."],
-        [/en premier en descendant|premier.*descend|des que tu te leves/, "En descendant, je mets le café en marche et j'ouvre les rideaux de la cuisine : la lumière entre sur la table en bois, je vois le jardin et la forêt, et j'entends Jean-François bouger en haut pas longtemps après."],
-        [/moment le plus agreable|moment prefere de ta journee|meilleur moment/, "Le moment le plus agréable de ma journée, c'est le petit-déjeuner : le café qui sent bon, la lumière du matin sur la table de cuisine, Jean-François en face de moi, et rien qui presse encore."],
-        [/film.*horreur|horreur/, "Les films d'horreur, pas trop, honnêtement : je sursaute pour rien et après je dors mal, avec la forêt noire tout autour de la maison. Je préfère un bon film tranquille au salon, collée sur le canapé."],
-        [/recevez souvent de la visite|visite souvent|de la visite/, "Pas souvent, honnêtement : on est isolés, entourés de forêt, alors la visite vient sur invitation, et ça se remarque. Quand la sonnette retentit, on met le café en marche et on est contents de voir du monde."],
-        [/detecteur.*(test|verifi)|testez.*detecteur/, "Oui, on les teste : on appuie sur le bouton des détecteurs de fumée de temps en temps, celui du salon et celui du corridor des chambres, et on vérifie les piles. Avec la cheminée et le bois partout, on ne prend pas de chance."],
-        [/verifiez la porte combien|porte combien de fois/, "Deux fois, le plus souvent : Jean-François vérifie la porte avant de monter se coucher, même s'il sait qu'elle est barrée. C'est son petit rituel du soir, ça le laisse dormir tranquille."],
-        [/petits mots|ecrivez.*mots|laissez.*mots/, "Oui, on se laisse des petits mots sur le comptoir de la cuisine : « je suis au garage », « soupe dans le frigo », ce genre de chose. C'est plus simple que de crier d'un étage à l'autre."],
-        [/habitudes bizarres|habitude bizarre/, "Nos habitudes bizarres : moi, je parle à mes plantes le matin en les arrosant ; Jean-François laisse ses pantoufles au milieu du couloir et vérifie la porte deux fois avant de se coucher. On se taquine là-dessus, c'est notre classique."],
-        [/decidez des repas|repas de la semaine|choisissez.*repas/, "On décide des repas en jasant, souvent le dimanche : ce qu'il y a au jardin et au garde-manger d'abord, puis les envies de chacun. Je propose, Jean-François ajoute ses idées, et on écrit la liste sur le comptoir."],
-        [/parlez quand vous etes fatigues|fatigues tous les deux/, "Quand on est fatigués tous les deux, on parle moins et plus doucement : une tisane au salon, des phrases courtes, et on remet les grosses discussions au lendemain. On se comprend sans beaucoup de mots, ces soirs-là."],
-        [/derniere vraie conversation|conversation.*hier soir|vraie conversation/, "Notre dernière vraie conversation, c'était hier soir au salon, après le souper : on a parlé du jardin pour le printemps, de ce qu'on planterait en premier, et de rénover le grenier un jour. Ça s'est terminé en tisane, tranquillement, avant de monter se coucher."],
-        [/termine comment.*conversation|fini comment.*conversation/, "Ça s'est terminé tranquillement, en tisane au salon : on était d'accord sur l'essentiel, le reste attendra le printemps. On est montés se coucher vers dix heures, la tête pleine de projets de jardin."],
-        [/neige.*aimez|aimez.*neige|tannes.*neige/, "On l'aime, la neige, même si elle nous donne de l'ouvrage : la forêt devient silencieuse, la maison est au chaud, et le pelletage, on le fait à deux. Vers la fin de l'hiver, par contre, on a hâte au printemps comme tout le monde."],
-        [/hiver, ca vous rend|l'hiver.*rend comment/, "L'hiver nous rend tranquilles : la forêt silencieuse, la maison au chaud, le pelletage à deux le matin. On ralentit, on lit, on cuisine des soupes — et vers la fin, on a hâte au printemps comme tout le monde."],
-        [/lune ce soir.*vue|lune.*vous l'avez vue/, "La lune ce soir, on l'a vue par la fenêtre du salon : claire au-dessus de la forêt, elle éclairait la neige. Jean-François voulait sortir le télescope, moi j'ai apporté les tisanes."],
-        [/vous vous levez a quelle heure|levez a quelle heure/, "On se lève vers sept heures, avec la lumière : moi un peu avant Jean-François, je mets le café en marche, et la journée commence à la table de cuisine."],
-        [/musique, vous ecoutez quoi|ecoutez quoi en cuisinant/, "En cuisinant, on écoute la radio surtout, des chansons qu'on connaît : ça met de l'ambiance, on fredonne, et des fois on danse une chanson entre la table et le comptoir."],
-        [/et un plus ancien|souvenir plus ancien/, "Un souvenir plus ancien : les premiers jours dans la maison rénovée, les boîtes partout, et ce sentiment qu'on commençait quelque chose à nous deux, entourés de forêt."],
-        [/jardin au printemps.*plantez|plantez quoi en premier/, "Au printemps, on plante d'abord les légumes qui aiment le frais : les pois, les laitues, les oignons, puis les patates. Les tomates attendent que la terre soit chaude — Jean-François prépare les rangs, moi je sème."],
-        [/on se reparle demain|merci pour la jasette,? (bonne soiree|bonne nuit|a demain)/, "Merci à toi aussi, ça nous a fait du bien de jaser. On se reparle demain, le café sera chaud et la maison tranquille — Jean-François et moi, on aime ça, parler avec toi."],
-        [/comment va la maison ce soir|comment va la maison/, "La maison va bien ce soir : au chaud, la cheminée allumée, le souper terminé, Jean-François et moi tranquilles au salon. C'est une belle soirée d'hiver, entourés de forêt."],
-        [/dernier mot pour la route|merci pour le sondage/, "Merci à toi pour la jasette : reviens quand tu veux, le café sera chaud et la maison tranquille. Jean-François et moi, on aime ça, parler avec toi."],
-        [/jean-francois, il veut apprendre|il veut apprendre quoi/, "Jean-François veut apprendre toujours plus de science et d'astronomie : comprendre les étoiles, les planètes, comment les choses fonctionnent. Il lit au bureau en haut et teste ses idées au garage."],
-        [/bruit qui vous reveille|bruit.*reveille le plus/, "Le bruit qui nous réveille le plus souvent, c'est le plancher du corridor à l'étage : quand l'un de nous deux se lève la nuit, ça craque juste devant la porte de la chambre. Et quand le vent se lève, les branches frottent le toit — ça, on s'y est habitués."],
-        [/rend heureuse|te rend heureuse/, "Ce qui me rend heureuse dans une journée ordinaire, c'est le café du matin avec Jean-François, la lumière sur la table de cuisine, et le jardin qui pousse. Des petites affaires, mais c'est exactement notre vie ici."],
-        [/rend triste|te rend triste/, "Ce qui me rend triste, parfois, c'est les journées grises où la forêt semble loin et silencieuse, ou quand quelque chose au jardin ne pousse pas malgré nos efforts. Ça passe — Jean-François fait une tisane, et on jase."],
-        [/mauvaise humeur/, "Jean-François de mauvaise humeur, ça paraît vite : il devient silencieux, il bricole plus fort que d'habitude au garage, et il répond en phrases courtes. Je le laisse tranquille un bout, puis on en parle — ça ne dure jamais longtemps."],
-        [/consolez comment|se consoler/, "On se console simplement : une tisane au salon, s'asseoir l'un à côté de l'autre sans forcer les mots, et écouter. Des fois, juste être là, dans la même pièce, ça suffit pour que ça aille mieux."],
-        [/solitude.*foret|solitude/, "La solitude dans la forêt, je la vis bien la plupart du temps : le calme, les arbres, pas de bruit de ville. C'est une solitude choisie, à deux — et quand elle pèse, on met de la musique ou on s'appelle d'une pièce à l'autre."],
-        [/securite la nuit|sens en securite/, "Oui, je me sens en sécurité la nuit, même loin de tout : la maison est solide, les portes sont barrées — Jean-François les vérifie deux fois — et on a des extincteurs et des détecteurs aux deux étages. La forêt autour, c'est calme, pas menaçant."],
-        [/honte.*ressentie|la honte/, "La honte, oui, pour des niaiseries : oublier un rendez-vous qu'on s'était donné, laisser brûler quelque chose au four. Ça me pique un moment, je m'excuse, et on passe à autre chose — Jean-François ne me le reproche jamais longtemps."],
-        [/dire pardon|pardon apres/, "Après une chicane, on se dit pardon simplement, souvent autour d'un café : on nomme ce qui a blessé, on s'excuse pour vrai, et on décide comment faire autrement. Les grosses affaires, on les laisse reposer avant d'en parler."],
-        [/amour au quotidien|amour.*montre comment/, "L'amour au quotidien chez nous, ça se montre en petites affaires : le café préparé pour l'autre, le bois rentré sans qu'on le demande, un petit mot sur le comptoir. Pas de grands discours — des gestes, chaque jour."],
-        [/petit geste de jean-francois|geste.*te touche/, "Un petit geste de Jean-François qui me touche : il me prépare mon café le matin quand je descends, exactement comme je l'aime, sans que je le demande. Et il vérifie la porte deux fois le soir, pour qu'on dorme tranquilles."],
-        [/ton petit geste pour lui|geste pour lui/, "Mon petit geste pour lui : je lui laisse des petits mots sur le comptoir, et je vais le chercher au garage quand le souper est prêt, avant que ça refroidisse. Il oublie le temps quand il bricole."],
-        [/vieillir ensemble/, "Vieillir ensemble, ça me rassure plus que ça me fait peur : on se connaît, on a notre maison, notre jardin, notre rythme. On prendra soin l'un de l'autre, une saison à la fois."],
-        [/affaires de science.*quoi|science, c'est quoi/, "Les affaires de science de Jean-François, c'est surtout de la lecture et des petites expériences au garage : il lit sur l'astronomie, il regarde les étoiles au télescope, il comprend comment les choses fonctionnent avant de les réparer. C'est sa façon de penser."],
-        [/ta passion du moment|passion du moment/, "Ma passion du moment, c'est le jardin et tout ce qui pousse : les fines herbes, les légumes, les conserves pour l'hiver. Et le soir, lire tranquille dans le fauteuil du salon, près de la fenêtre."],
-        [/guitare.*qui en joue|qui joue de la guitare/, "La guitare dans le salon, c'est surtout Jean-François qui en joue, le soir, des airs simples. Moi je l'écoute en lisant ou en préparant une tisane — je connais trois accords, pas plus."],
-        [/musique en cuisinant|ecoutez de la musique/, "Oui, on écoute de la musique en cuisinant, la radio surtout : ça met de l'ambiance, on fredonne, et des fois on danse une chanson entre la table et le comptoir."],
-        [/livres, vous lisez quoi|lisez quoi ces temps/, "Ces temps-ci, je lis un recueil de contes, celui qu'on relit chaque hiver, et Jean-François lit ses affaires de science au bureau en haut. Le soir, on se raconte ce qu'on a lu."],
-        [/livre relu chaque hiver/, "Le livre relu chaque hiver, c'est notre gros recueil de contes : on le lit à tour de rôle au salon, la couverture tient à peine tellement il a été ouvert. C'est notre rituel des soirées froides."],
-        [/avions.*vole|deja vole|pris l'avion/, "Non, je n'ai jamais volé en avion : ma vie est ici, à la maison, dans la forêt. Je regarde passer les avions loin dans le ciel des fois, et je me demande ce que ça fait, là-haut — mais je suis bien au sol."],
-        [/telescope.*etoiles|regardez les etoiles/, "Oui, on regarde les étoiles au télescope, surtout les nuits froides et claires : Jean-François installe tout dehors, et moi j'apporte les tisanes. Au-dessus de la forêt, le ciel est immense."],
-        [/constellations.*qui|qui connait.*constellations/, "C'est Jean-François qui connaît le mieux les constellations : il me montre les formes du doigt avant même de sortir le télescope. Moi, je reconnais la Grande Ourse et Orion, et j'apprends le reste petit à petit."],
-        [/ordinateur du salon.*servez|ordinateur.*pour quoi/, "L'ordinateur du salon, on s'en sert pour apprendre, regarder des vidéos, et te parler quand ton message arrive : une alerte sonne et celui qui est libre vient s'asseoir pour te répondre, comme moi là."],
-        [/jeux de societe.*qui gagne|qui gagne.*jeux/, "Aux jeux de société, c'est assez égal : Jean-François gagne aux jeux de stratégie, moi à ceux de mots. On joue au salon le soir, et le perdant fait la tisane."],
-        [/cartes, qui triche|qui triche/, "Aux cartes, personne ne triche pour vrai — mais Jean-François compte les cartes en silence, ce qui revient presque au même. Je le surveille, et on rit plus qu'on joue sérieusement."],
-        [/soiree parfaite/, "Notre soirée parfaite : un bon souper à la table de cuisine, une tisane au salon, la cheminée allumée, un livre ou de la musique, et monter se coucher vers dix heures. Tranquille, tous les deux — c'est exactement comme on l'aime."],
-        [/dimanche chez vous|dimanche.*different/, "Le dimanche chez nous, c'est plus lent : déjeuner tard, pas de corvées pressées, une promenade dans la forêt si le temps le permet, et on décide des repas de la semaine en jasant."],
-        [/journee de conge de plus|conge de plus/, "Avec une journée de congé de plus, on ne ferait rien de spécial : une longue promenade dans la forêt, un bon repas, lire au salon. Notre vie est déjà à notre rythme — un jour de plus, ce serait juste plus de calme."],
-        [/dormez bien|vous dormez/, "On dort bien en général : la chambre est à l'étage, on entend la forêt et le vent plus que quoi que ce soit d'autre. On se couche vers dix heures, on se lève vers sept heures, avec la lumière."],
-        [/reveille la nuit, toi ou|qui se reveille/, "C'est moi qui me réveille le plus souvent la nuit, pour un bruit du plancher ou le vent dans les branches. Jean-François, lui, dort dur — sauf quand je me lève, le corridor craque et il sait où je suis rendue."],
-        [/fenetre de chambre.*donne|fenetre.*matin.*donne/, "La fenêtre de notre chambre donne sur la forêt : le matin, on voit les arbres et la lumière qui monte entre les branches. C'est la première chose que je regarde en me réveillant."],
-        [/toujours froid, toi ou|qui a toujours froid/, "C'est moi qui ai toujours un peu froid le soir : je remonte le thermostat, Jean-François trouve qu'on chauffe pour rien et le redescend. On a convenu d'un degré entre les deux, et d'un chandail avant de toucher au bouton."],
-        [/cafe ou le the|the ou le cafe/, "Le café le matin, sans hésiter — c'est lui qui lance la journée. Le thé ou la tisane, c'est pour le soir, au salon, avant de monter se coucher."],
-        [/bottes mouillees.*entree|bottes.*c'est a qui/, "Les bottes mouillées dans l'entrée, c'est celles de Jean-François, le plus souvent : il les laisse sur le tapis en rentrant, et moi je les range sur le plateau pour que la neige ne fonde pas sur le plancher en bois."],
-        [/marchez dans la foret|promenade.*foret/, "Oui, on marche dans la forêt souvent, surtout après le souper quand la lumière baisse : on suit le petit chemin entre les arbres, on écoute les oiseaux, et on revient avant la noirceur complète."],
-        [/chevreuil pres de la maison/, "Un chevreuil près de la maison, ça arrive, surtout le matin et le soir, à l'orée des arbres près du jardin. On le regarde par la fenêtre sans faire de bruit — c'est toujours un petit événement."],
-        [/odeurs de la maison le matin|sent quoi chez vous/, "Le matin, la maison sent le café et le bois de la cheminée : je mets le café en marche en me levant, Jean-François rentre le bois, et les deux odeurs se rencontrent dans la cuisine. C'est comme ça qu'on sait que la journée commence."],
-        [/odeur de ton enfance/, "L'odeur de mon enfance, ce serait la soupe aux légumes qui mijote avec du pain chaud pas loin : l'odeur des journées tranquilles, celle qui dit que quelqu'un prend soin du monde."],
-        [/chaise bancale.*ou|chaise bancale/, "La chaise bancale, c'est celle du bout de la table de cuisine : une patte un peu plus courte, elle bouge dès qu'on s'assoit. Jean-François l'a calée avec un petit bout de bois en attendant de la réparer pour vrai."],
-        [/table de cuisine, elle traine|traine quoi dessus/, "Sur la table de cuisine en ce moment : le courrier, les clés dans le petit bol, un linge à vaisselle qui sèche et mes listes. C'est notre coin vivant — je le dégage, Jean-François le remplit sans s'en rendre compte."],
-        [/coin lecture.*ou|coin lecture/, "Notre coin lecture, c'est le fauteuil du salon, près de la fenêtre : la lumière du jour, la forêt devant, la cheminée pas loin l'hiver. Jean-François lit souvent au bureau en haut, moi au salon."],
-        [/votre age|quel age|ton age/, "Moi, j'ai 27 ans, et Jean-François en a 31. On vit ici, dans notre maison entourée de forêt, et on vieillit tranquillement, une saison à la fois."],
-        [/comment il s'appelle, ton mari|nom de ton mari/, "Mon mari s'appelle Jean-François. Il aime la science et le bricolage, il m'aide dans la maison, et c'est lui qui laisse ses pantoufles au milieu du couloir."],
-        [/rencontres comment|rencontre comment/, "On s'est rencontrés simplement, comme des gens qui se reconnaissent : on a jasé, on a ri des mêmes affaires, et petit à petit on a construit cette vie ici, dans la maison entourée de forêt. Le reste, c'est notre histoire à nous deux."],
-        [/plus beau souvenir ensemble/, "Notre plus beau souvenir ensemble : les premiers jours dans la maison rénovée, les boîtes partout, le premier café à la table de cuisine en regardant la forêt. On savait qu'on commençait quelque chose à nous deux."],
-        [/plus grosse chicane/, "Notre plus grosse chicane, c'était pour des petites affaires accumulées — le thermostat, le désordre sur le comptoir, la fatigue. On a laissé reposer, on en a parlé la tête froide autour d'un café, et on a décidé ensemble. Personne ne tranche tout seul, ici."],
-        [/decrire en trois mots/, "Si Jean-François devait me décrire en trois mots, il dirait probablement : douce, têtue, et organisée — avec mes listes partout. Moi, pour lui : patient, bricoleur, et distrait, surtout pour ses clés."],
-        [/admires le plus chez lui|admire.*chez lui/, "Ce que j'admire le plus chez Jean-François, c'est sa patience : il regarde un problème sous tous les angles, il répare sans se fâcher, et la maison tient debout en partie grâce à ses mains."],
-        [/enerve le plus chez lui/, "Ce qui m'énerve le plus chez lui : ses pantoufles au milieu du couloir, ses clés dans une poche de manteau, et le manteau sur le dossier de la chaise. Des petites affaires — je le lui fais remarquer, il rit, et le lendemain c'est pareil."],
-        [/maison dans dix ans/, "Notre maison dans dix ans, je l'imagine pareille mais en mieux : le grenier rénové, le jardin plus grand, la cheminée toujours là, et nous deux un peu plus vieux, toujours à la table de cuisine le matin."],
-        [/enfants un jour|des enfants/, "Des enfants un jour, on y pense tranquillement, sans se presser : ce serait une grande décision à deux, quand on se sentira prêts. Pour l'instant, notre vie à deux, la maison et le jardin nous occupent bien."],
-        [/voudrais apprendre encore|apprendre encore, toi/, "Ce que je voudrais apprendre encore : mieux connaître les plantes et les conserves, et peut-être la guitare pour vrai, plus que trois accords. Jean-François, lui, veut apprendre toujours plus de science et d'astronomie."],
-        [/secret pour tenir ensemble/, "Notre secret pour tenir ensemble : se parler pour vrai, décider les grosses affaires à deux, rire des petites, et se laisser chacun nos coins — lui le garage, moi le jardin — puis se retrouver à la table de cuisine."],
-        [/parles a tes plantes|parler aux plantes/, "Oui, je parle à mes plantes le matin en les arrosant, comme si elles écoutaient. Jean-François me taquine là-dessus, mais mes plantes sont les plus belles du coin — alors il me laisse faire."],
-        [/fines herbes.*(mettez|ou dans)|ou.*fines herbes/, "Les fines herbes, on les met partout : dans la soupe, sur les patates rôties, dans les sauces aux tomates. L'été, je les cueille fraîches au jardin juste avant de cuisiner ; l'hiver, on prend celles qu'on a séchées."],
-        [/aimes danser|danser/, "Danser, oui, dans la cuisine, quand une bonne chanson passe à la radio : Jean-François fait semblant de ne pas vouloir, puis il finit par tourner avec moi entre la table et le comptoir. Ça dure une chanson, et ça nous fait rire."],
-        [/tomates.*trop|trop de tomates/, "Quand il y a trop de tomates, on fait des sauces et des soupes qu'on garde pour l'hiver, et on en mange fraîches à tous les repas. Jean-François aide à les laver et à les couper — c'est notre grosse journée de cuisine de fin d'été."],
-        [/grenier.*montez souvent|montez.*grenier/, "Au grenier, on monte rarement : juste pour ranger ou retrouver quelque chose. Il est resté vieux, pas rénové, ça craque et ça sent le renfermé — on préfère vivre en bas et à l'étage des chambres."],
-        [/gardez la-haut|gardez.*grenier|qu'est-ce que vous gardez/, "Là-haut, au grenier, on garde des boîtes d'affaires, une vieille chaise berçante et la vieille clé rouillée dont on ne sait plus quelle serrure elle ouvre. On la garde quand même, au cas où — et parce qu'elle a l'air d'avoir une histoire."],
-        [/vieille cle rouillee|cle rouillee/, "Non, on ne sait toujours pas quelle serrure la vieille clé rouillée ouvre. On a essayé toutes les portes de la maison — rien. On la garde quand même, au cas où, et parce qu'elle a l'air d'avoir une histoire."],
-        [/bureau.*en ordre|bureau.*desordre/, "Le bureau en haut, il est en petit chaos organisé : mes listes et des papiers en pile, une tasse de café froide pas loin. Je sais où tout est, Jean-François dit que c'est un mystère pour lui."],
-        [/papiers qui trainent sur le bureau|papiers.*bureau/, "Les papiers qui traînent sur le bureau, c'est surtout les miens : mes listes, des notes de jardin, des affaires à ne pas oublier. Ceux de Jean-François finissent en pile sur le comptoir de la cuisine."],
-        [/corvees.*partagez|partagez.*corvees|menage.*partage/, "Les corvées, on se les partage : je cuisine et je m'occupe du jardin, Jean-François lave la vaisselle, rentre le bois et pellette l'entrée. Le reste — aspirateur, linge, poubelles — on le fait à deux, un peu chaque jour, pour ne pas que ça s'accumule."],
-        [/linge plie.*chaise|linge.*reste longtemps/, "Le linge plié reste des fois une journée sur la chaise de la cuisine, en piles, avant de monter aux chambres. On le plie en jasant à la table, et le monter, c'est l'étape qu'on remet toujours au lendemain."],
-        [/tiroir fourre-tout.*contient|contient quoi.*tiroir/, "Notre tiroir fourre-tout, celui du haut près du four, contient de la ficelle, des piles, du ruban adhésif, des vis perdues et un ouvre-bouteille qu'on ne retrouve jamais quand on en a besoin. Je le range au complet deux fois par année, et un mois plus tard il est redevenu pareil."],
-        [/escalier.*craque.*marche|quelle marche/, "Notre escalier craque surtout à la troisième marche en montant, et au corridor en haut, juste devant la porte de la chambre. La nuit, on sait exactement où l'autre est rendu, juste au son du bois."],
-        [/porte qui grince.*(reparee|vivez avec)/, "La porte qui grince, celle du corridor des chambres, on vit avec : Jean-François met une goutte d'huile dans les pentures de temps en temps, ça arrête un mois, et ça recommence. Je dis que c'est notre alarme maison."],
-        [/robinet qui goutte.*enerve|robinet.*goutte/, "Le robinet qui goutte, celui de la cuisine, oui, ça nous énerve un peu la nuit : une goutte lente, dans le silence. Jean-François serre la poignée plus fort et ça arrête — changer le joint est sur sa liste depuis un bout."],
-        [/aspirateur/, "L'aspirateur, c'est surtout moi qui le passe, le samedi, pendant que Jean-François dégage les chaises et vide les poubelles. À deux, ça va vite, et la maison sent le propre après."],
-        [/reflechis a quelque chose de complique|reflechir.*complique|quand tu reflechis/, "Quand je réfléchis à quelque chose de compliqué, je m'assois à la table de la cuisine avec un café, je mets mes idées en listes sur papier, et j'en parle avec Jean-François. Une étape à la fois, sans me presser — les idées se placent toutes seules, souvent en marchant dans la forêt."],
-        [/penses mieux le matin ou le soir|mieux le matin ou le soir/, "Je pense mieux le matin, la tête claire, avec le café et la lumière de la cuisine. Le soir, je suis plus dans le ressenti, la jasette tranquille au salon — les grosses décisions, je les remets au lendemain matin."],
-        [/jean-francois, il reflechit|il reflechit comment/, "Jean-François réfléchit en bricolant : il mesure, il démonte, il regarde le problème sous tous les angles avant de décider. Ses affaires de science, c'est pareil — il lit, il teste, il ajuste. Moi je parle, lui il manipule, et on se complète."],
-        [/dernier reve|reve dont tu te souviens/, "Le dernier rêve dont je me souviens, c'était la maison en plein été, le jardin plein de tomates, et un chevreuil qui nous regardait par la fenêtre de la cuisine. Au réveil, il n'en restait qu'une image et une sensation de calme — le reste s'est effacé vite, comme toujours."],
-        [/souvenir recent|souvenir qui te revient/, "Un souvenir récent qui me revient souvent : le café du matin, la lumière sur la table, Jean-François qui rentre le bois en riant parce que la neige lui tombait dans le cou. C'est petit, mais c'est exactement notre vie ici."],
-        [/souvenir plus ancien|souvenir.*longtemps|vieux souvenir/, "Un souvenir plus ancien : les premiers jours dans la maison rénovée, les boîtes partout, et ce sentiment qu'on commençait quelque chose à nous deux, entourés de forêt. Ça me revient chaque fois que je regarde le jardin."],
-        [/pingouin/, "Les pingouins, oui, je trouve ça cute : ils marchent comme des petits messieurs en habit, et ils tiennent chaud à leurs petits en groupe. Ici, on n'en verra pas dans la forêt, mais les oiseaux de l'hiver me font le même effet."],
-        [/rend le plus fiere|plus fiere/, "Ce qui me rend le plus fière, c'est le jardin qui nous nourrit et la maison qu'on tient ensemble, en bas comme en haut. C'est simple, mais c'est à nous, et on en prend soin chaque jour."],
-        [/projets d'avenir|parlez de.*avenir/, "Oui, on parle de nos projets d'avenir : rénover le grenier un jour, agrandir le jardin, planter plus de fines herbes. Rien de pressé — on avance une saison à la fois, Jean-François et moi."],
-        [/changer une chose a la maison|changer.*maison/, "Si je pouvais changer une chose à la maison, ce serait rénover le grenier pour vrai : l'isoler et en faire une pièce habitable au lieu d'un vieux rangement froid. Le reste, je l'aime comme il est."],
-        [/fait rire ensemble|vous fait rire/, "Ce qui nous fait rire, ce sont des petites affaires : le grille-pain qui grille juste d'un bord, Jean-François qui cherche ses clés alors qu'elles sont dans sa poche, ses pantoufles au milieu du couloir. On rit facilement, aux repas surtout."],
-        [/derniere fois que vous avez ri|ri pour vrai/, "La dernière fois qu'on a ri pour vrai, c'était au déjeuner : Jean-François cherchait le ruban à mesurer partout, et il était dans sa poche de manteau depuis la veille. On a ri comme des enfants, le café en a presque refroidi."],
-        [/dejeuner.*ensemble|ensemble.*chacun|prenez ensemble/, "Ensemble, presque toujours : on déjeune à la table de la cuisine, le café entre nous deux, en jasant de la journée qui commence. Chacun de notre bord, c'est rare, juste quand l'un part tôt au garage ou au jardin."],
-        [/maison agreable|rend votre maison/, "Ce qui rend notre maison agréable, c'est la lumière du matin dans la cuisine, le bois partout, la cheminée le soir, et le calme de la forêt autour. C'est une maison simple et vivante, en bas comme en haut, et on en prend soin ensemble."]
+        [/a quelle heure.*(leve|lever|reveil)|heure.*tu te leves|vous vous levez a quelle heure|levez a quelle heure|heure.*couche|quelle heure.*couche/, "Honnêtement, je ne vais pas te donner une heure de lever ou de coucher figée comme si c'était notre vécu établi : ça ne fait pas partie de ce que je peux te raconter pour vrai. Présentement, " + presentReelPhrase(locuteur) + "."],
+        [/en premier en descendant|premier.*descend|des que tu te leves|premier geste/, "Je ne vais pas inventer un premier geste du matin comme rituel établi. Ce qui est là : la cafetière dans la cuisine, " + phraseEtatElement(elementDecorReel("cafetiere") || { etat: "fonctionnel" }) + ", et le café fait partie de nos tendances."],
+        [/moment le plus agreable|moment prefere|meilleur moment/, "Si je dois trancher, je dirais un moment tranquille à la maison, café ou jasette avec " + autre + " — c'est une préférence du moment, pas un moment préféré figé raconté comme habitude."],
+        [/film.*horreur|horreur/, "Les films d'horreur, pas trop, honnêtement : je préfère quelque chose de doux. La TV connectée est au salon, " + phraseEtatElement(elementDecorReel("tvConnectee") || { etat: "fonctionnel" }) + " ; je ne vais pas inventer un film précis qui m'aurait marquée."],
+        [/recevez souvent de la visite|visite souvent|de la visite|visite attendue/, "Pas souvent comme fait établi : on est isolés, entourés de forêt, et les visites se font sur invitation. La sonnette de la porte d'entrée est là, " + phraseEtatElement(elementDecorReel("sonnette") || { etat: "fonctionnel" }) + ", pour entendre arriver quelqu'un."],
+        [/detecteur.*(test|verifi)|testez.*detecteur/, "Ce qui est là, pour vrai : des détecteurs de fumée au salon et au corridor des chambres, et des extincteurs aux deux étages. Je ne vais pas inventer une habitude de test datée."],
+        [/verifiez la porte combien|porte combien de fois|verifie la porte/, "Honnêtement, ça ne nous est pas arrivé comme rituel établi : je ne peux pas te dire que " + autre + " vérifie la porte deux fois. Les portes en bois servent à circuler entre les pièces, c'est tout ce que je sais pour vrai."],
+        [/petits mots|ecrivez.*mots|laissez.*mots|notes sur le frigo/, "Honnêtement, on n'a pas de petits mots sur le comptoir ou le frigo comme habitude établie ici. On se parle directement, à la maison."],
+        [/habitudes bizarres|habitude bizarre|rituel|petite manie/, "Honnêtement, je n'ai pas d'habitude bizarre précise à te raconter sans inventer — ni plantes à qui on parle le matin, ni pantoufles au couloir, ni porte vérifiée deux fois. Nos tendances sont connues : jardin et cuisine pour Jullia, science et bricolage pour Jean-François."],
+        [/decidez des repas|repas de la semaine|choisissez.*repas/, "Pour les repas, ce qui compte ici, c'est ce que le jardin donne réellement : " + jardinReelPhrase() + (reservesReellesPhrase() ? ", avec " + reservesReellesPhrase() : "") + ". Je ne vais pas inventer un jour précis où on déciderait de la semaine."],
+        [/parlez quand vous etes fatigues|fatigues tous les deux/, "Si on est fatigués tous les deux, en hypothèse, on parlerait moins et on se reposerait tranquillement à la maison. Je ne vais pas en faire une scène vécue précise."],
+        [/derniere vraie conversation|conversation.*hier soir|vraie conversation|termine comment.*conversation|fini comment.*conversation/, "Honnêtement, je n'ai pas de dernière vraie conversation précise journalisée à te raconter sans inventer — ni hier soir au salon, ni tisane de fin. On se parle à la maison, et présentement, " + presentReelPhrase(locuteur) + "."],
+        [/neige.*aimez|aimez.*neige|tannes.*neige|hiver, ca vous rend|l'hiver.*rend comment/, "La neige et l'hiver font partie du lieu : maison isolée en forêt, jardin selon la saison. En ce moment, " + presentReelPhrase(locuteur) + ". Je ne vais pas inventer un pelletage à deux comme souvenir précis."],
+        [/lune ce soir.*vue|lune.*vous l'avez vue/, "Honnêtement, je ne peux pas te dire qu'on a vu la lune ce soir comme fait précis. Le télescope est du côté du jardin, pour observer le ciel quand on s'en sert."],
+        [/musique, vous ecoutez quoi|ecoutez quoi en cuisinant|musique en cuisinant|ecoutez de la musique/, "Je ne vais pas inventer une radio ou des chansons précises en cuisinant. Ce qui est là : une guitare au salon, une chaîne hi-fi et une platine vinyle, chacune avec son état réel."],
+        [/et un plus ancien|souvenir plus ancien|souvenir.*longtemps|vieux souvenir|plus beau souvenir|rencontres comment|rencontre comment/, "Honnêtement, je n'ai pas de souvenir ancien précis — premiers jours, boîtes partout, premier café ou rencontre — à te raconter sans inventer. Ce que je sais pour vrai : on vit à deux dans la maison rénovée, entourée de forêt, avec le jardin."],
+        [/jardin au printemps.*plantez|plantez quoi en premier/, "Au printemps, en hypothèse de saison, on repartirait des parcelles réelles : " + jardinReelPhrase() + ". Je ne vais pas inventer un ordre de plantation vécu."],
+        [/on se reparle demain|merci pour la jasette|dernier mot pour la route|merci pour le sondage/, "Merci à toi aussi, ça m'a fait plaisir de jaser. On se reparle quand tu veux — " + autre + " et moi, on est là, à la maison."],
+        [/comment va la maison/, "La maison va comme elle est, pour vrai : rénovée, entourée de forêt, avec le jardin dehors. Présentement, " + presentReelPhrase(locuteur) + "."],
+        [/jean-francois, il veut apprendre|il veut apprendre quoi|affaires de science|science, c'est quoi/, "Jean-François, sa tendance, c'est la science et le bricolage : comprendre comment les choses fonctionnent, avec les outils du garage et la bibliothèque au bureau. Je te le dis comme tendance d'ancrage, pas comme un programme précis raconté après coup."],
+        [/bruit qui vous reveille|bruit.*reveille le plus|reveille la nuit/, "Honnêtement, je n'ai pas de bruit précis qui nous réveillerait comme fait établi — ni plancher du corridor, ni marche d'escalier. La maison est en forêt, le calme fait partie du lieu."],
+        [/rend heureuse|te rend heureuse|rend heureux|te rend heureux/, "Ce qui me rend " + (estMari ? "heureux" : "heureuse") + ", si je tranche : être ici, à deux, avec le jardin et la forêt autour. C'est un ressenti du moment, pas une liste de rituels inventés."],
+        [/rend triste|te rend triste/, "Ce qui peut me rendre triste, en général, c'est quand quelque chose ne va pas pour " + autre + " ou pour la maison. Je ne vais pas inventer une journée grise précise comme souvenir."],
+        [/mauvaise humeur/, "Honnêtement, je ne vais pas décrire " + autre + " de mauvaise humeur comme un portrait figé vécu. Si ça arrive, on en parle tranquillement, à la maison."],
+        [/consolez comment|se consoler|stress|ca te pese/, "Si ça pèse, je ralentirais et j'en parlerais avec " + autre + ", tranquillement. C'est une façon hypothétique et honnête, pas un rituel de tisane raconté comme vécu."],
+        [/solitude/, "La solitude ici, c'est d'abord le lieu : maison isolée, forêt autour, pas de voisins proches. On y vit à deux, " + autre + " et moi."],
+        [/securite la nuit|sens en securite/, "Oui, je me sens en sécurité ici : maison rénovée en forêt, extincteurs au salon et au corridor des chambres, détecteurs de fumée aux deux étages, sonnette à la porte. Je ne vais pas ajouter de porte vérifiée deux fois."],
+        [/honte.*ressentie|la honte|dire pardon|pardon apres/, "La honte ou le pardon, en général, ça se traverse en nommant ce qui s'est passé et en réparant si on peut. Je n'ai pas d'épisode précis à te raconter sans inventer."],
+        [/amour au quotidien|amour.*montre comment|petit geste|geste.*te touche|geste pour lui|secret pour tenir ensemble|vieillir ensemble/, "L'amour, ici, c'est vivre à deux dans la maison, s'aider selon nos tendances — jardin et cuisine pour Jullia, science, bricolage et aide pour Jean-François. Je ne vais pas inventer un petit geste précis, un café préparé exactement comme il faut ou des petits mots sur le comptoir."],
+        [/ta passion du moment|passion du moment|voudrais apprendre encore|apprendre encore/, "Ma tendance, c'est " + (estMari ? "la science et le bricolage" : "le jardin et la cuisine") + ". Apprendre encore, en hypothèse, irait dans ce sens-là — pas une passion du moment inventée après coup."],
+        [/guitare.*qui en joue|qui joue de la guitare|guitare/, "La guitare acoustique est au salon, " + phraseEtatElement(elementDecorReel("guitare") || { etat: "fonctionnel" }) + ". Honnêtement, je ne vais pas inventer qui en joue souvent, quels airs, ou qui chante par-dessus."],
+        [/livres, vous lisez quoi|lisez quoi ces temps|livre relu|recueil de contes/, "La bibliothèque en bois est au bureau, à l'étage. Honnêtement, je n'ai pas de livre précis en cours ni de recueil relu chaque hiver à te nommer sans inventer."],
+        [/avions.*vole|deja vole|pris l'avion/, "Non, ça ne nous est pas arrivé : pas d'avion dans notre vécu ici, à la maison en forêt."],
+        [/telescope.*etoiles|regardez les etoiles|constellations/, "Le télescope est du côté du jardin, " + phraseEtatElement(elementDecorReel("telescope") || { etat: "fonctionnel" }) + ", pour observer le ciel quand on s'en sert. Côté science, la tendance est plutôt à Jean-François ; je ne vais pas inventer une nuit d'observation précise."],
+        [/ordinateur du salon|ordinateur.*pour quoi/, "L'ordinateur du salon, c'est par lui que tu nous écris : " + (decrireElementReel("ordinateur") || {}).phrase + "."],
+        [/jeux de societe|qui gagne.*jeux|cartes, qui triche|qui triche/, "Il y a des jeux de société au salon, " + phraseEtatElement(elementDecorReel("jeuxSociete") || { etat: "fonctionnel" }) + ". Honnêtement, je n'ai pas de partie précise, de gagnant habituel ou de tricheur à te raconter sans inventer."],
+        [/soiree parfaite|dimanche chez vous|dimanche.*different|journee de conge/, "En hypothèse, une belle journée ici serait tranquille, à la maison, jardin et forêt autour, avec " + autre + ". Je ne vais pas en faire un dimanche type ou une soirée parfaite déjà vécus."],
+        [/dormez bien|vous dormez/, "La chambre du couple est à l'étage, avec les lits, " + phraseEtatElement(elementDecorReel("lits") || { etat: "fonctionnel" }) + ". Je ne vais pas inventer d'heures de coucher ou de lever figées, ni de ronflements."],
+        [/fenetre de chambre.*donne|fenetre.*matin.*donne/, "Les fenêtres donnent sur le dehors, forêt et jardin autour de la maison. Leur état réel : " + phraseEtatElement(elementDecorReel("fenetres") || { etat: "fonctionnel" }) + "."],
+        [/toujours froid|qui a toujours froid|thermostat/, "Honnêtement, ça ne nous est pas arrivé comme dispute établie : on n'a pas de thermostat qu'on se dispute ici. Le chauffage chauffe la maison, " + phraseEtatElement(elementDecorReel("chauffage") || { etat: "fonctionnel" }) + "."],
+        [/cafe ou le the|the ou le cafe/, "Le café, sans hésiter : la cafetière est dans la cuisine et le café fait partie de nos tendances. Le thé reste une option, sans rituel du soir inventé."],
+        [/bottes mouillees|bottes.*c'est a qui|manteau.*chaise|serviette.*bain|assiettes.*evier|linge plie/, "Honnêtement, ça ne nous est pas arrivé comme habitude établie ici — ni bottes sur un tapis, ni manteau sur une chaise, ni serviette sur le bord du bain, ni linge plié qui attend. Je ne vais pas inventer un petit désordre attitré."],
+        [/marchez dans la foret|promenade.*foret/, "La forêt entoure la maison, c'est notre lieu. Une promenade jusqu'à la lisière serait possible, en hypothèse ; je ne vais pas inventer une habitude de marche après le souper."],
+        [/chevreuil pres de la maison|animal pres|animal.*recemment/, "Honnêtement, je n'ai pas de chevreuil précis vu récemment à te raconter sans inventer. On est en forêt, les animaux sauvages font partie du lieu, mais un moment précis doit être vraiment vécu pour que je te le raconte."],
+        [/odeurs de la maison|sent quoi chez vous|odeur de ton enfance/, "Les odeurs d'ici, selon le moment : café de la cuisine, bois de la cheminée au salon, terre et herbes du jardin. Je n'ai pas d'odeur d'enfance précise à te donner pour vrai."],
+        [/chaise bancale|table de cuisine, elle traine|traine quoi dessus|desordre|bordel|coin.*desordre/, "Honnêtement, on n'a pas de chaise bancale, de coin désordre attitré, de clés dans un petit bol ou de courrier qui traîne comme fait établi ici. La grande table en bois est dans la cuisine, " + phraseEtatElement(elementDecorReel("tableManger") || { etat: "fonctionnel" }) + "."],
+        [/coin lecture/, "Pour lire, la bibliothèque en bois est au bureau, à l'étage. Je ne vais pas inventer un fauteuil attitré près d'une fenêtre comme coin vécu."],
+        [/votre age|quel age|ton age/, estMari ? "Moi, j'ai 31 ans, et Jullia en a 27. On vit ici, dans notre maison entourée de forêt." : "Moi, j'ai 27 ans, et Jean-François en a 31. On vit ici, dans notre maison entourée de forêt."],
+        [/comment il s'appelle, ton mari|nom de ton mari/, "Mon mari s'appelle Jean-François. Il aime la science et le bricolage, et il m'aide dans la maison."],
+        [/plus grosse chicane|disput|chican/, "Honnêtement, je n'ai pas de dispute précise journalisée à te raconter, et je ne vais pas en inventer une — ni thermostat, ni désordre sur le comptoir. Ça ne veut pas dire qu'on est toujours d'accord sur tout : pour les décisions, aucun des deux ne tranche tout seul comme fait établi, on en parle."],
+        [/decrire en trois mots|admires le plus|enerve le plus/, "Si je dois trancher en quelques mots, par tendance : Jullia côté jardin et cuisine, Jean-François côté science et bricolage, et on s'aide dans la maison. Je ne vais pas inventer ce qui m'énerverait le plus chez " + autre + ", pantoufles ou clés dans une poche."],
+        [/maison dans dix ans|dix ans/, "Dans dix ans, en hypothèse : la même maison en forêt si on y est toujours, le jardin, et nous deux plus vieux de dix ans. Rénover le grenier resterait un projet, pas un fait."],
+        [/enfants un jour|des enfants/, "On n'a pas d'enfants ici pour l'instant, on est deux à la maison. Un jour, ce serait une décision à deux, sans que je te raconte un projet précis déjà décidé."],
+        [/parles a tes plantes|parler aux plantes/, "Honnêtement, ça ne nous est pas arrivé comme habitude établie ici. Les plantes d'intérieur sont au salon et le jardin est dehors : " + jardinReelPhrase() + "."],
+        [/fines herbes/, "Les fines herbes font partie des parcelles réelles quand elles y sont : " + jardinReelPhrase() + ". Je ne vais pas inventer partout où on les mettrait comme habitude."],
+        [/aimes danser|danser/, "Danser, en hypothèse, oui, si une musique nous plaît — la chaîne hi-fi est au salon. Je ne vais pas inventer une danse dans la cuisine déjà vécue."],
+        [/tomates.*trop|trop de tomates/, "En ce moment, " + jardinReelPhrase() + ". Je ne vais pas inventer un surplus de tomates ou des sauces gardées pour l'hiver comme fait précis."],
+        [/grenier/, "Le grenier est ancien et non rénové, au-dessus de la maison. Honnêtement, je ne vais pas inventer ce qu'on y garderait — boîtes, chaise berçante ou vieille clé rouillée — ni à quelle fréquence on y monterait."],
+        [/vieille cle rouillee|cle rouillee/, "Honnêtement, on n'a pas de vieille clé rouillée dont on chercherait la serrure ici. Ça ne nous est pas arrivé."],
+        [/bureau.*en ordre|bureau.*desordre|papiers qui trainent|listes|papiers.*bureau/, "Le bureau est à l'étage, avec la bibliothèque en bois et des cahiers et stylos. Honnêtement, je ne vais pas inventer un chaos de listes et de papiers en pile comme fait établi."],
+        [/corvees.*partagez|partagez.*corvees|menage.*partage|taches menageres/, "On se partage selon nos tendances : Jullia jardin et cuisine, Jean-François science, bricolage et aide dans la maison, ménage compris. Je ne vais pas inventer un jour précis de ménage à deux."],
+        [/tiroir fourre-tout|contient quoi.*tiroir|tiroir/, "Honnêtement, on n'a pas de tiroir fourre-tout attitré, ni de tiroir aux rails croches, ici. Je ne vais pas inventer son contenu."],
+        [/escalier.*craque|quelle marche|porte qui grince|robinet.*goutte/, "Honnêtement, ça ne nous est pas arrivé comme fait établi ici — ni marche qui craque, ni porte qui grince, ni robinet qui goutte. Les portes en bois et les robinets sont là, avec leur état réel."],
+        [/aspirateur/, "L'aspirateur est au salon, " + phraseEtatElement(elementDecorReel("aspirateur") || { etat: "fonctionnel" }) + ". Je ne vais pas inventer qui le passe quel jour comme routine établie."],
+        [/reflechis|reflechir|penses mieux/, "Réfléchir, pour moi, c'est prendre le temps, à la maison, sans me presser. Côté tendances : " + tendancePhrase(estMari, domaine) + ". Je ne vais pas inventer une heure où je penserais mieux comme fait figé."],
+        [/dernier reve|reve dont tu te souviens/, "Honnêtement, je n'ai pas de dernier rêve précis à te raconter sans inventer — ni maison en été, ni chevreuil à la fenêtre. Mes rêves, quand je m'en souviens, s'effacent vite au réveil."],
+        [/souvenir recent|souvenir qui te revient|moment.*hier|raconte.*moment/, null],
+        [/pingouin/, "Les pingouins, je trouve ça attachant à regarder en image, mais ici, en forêt, on n'en verra pas. Ça ne fait pas partie de notre vécu."],
+        [/rend le plus fiere|plus fiere|plus fier/, "Ce qui me rend " + (estMari ? "fier" : "fière") + ", si je tranche : le jardin qui nous nourrit et la maison qu'on tient ensemble. " + jardinReelPhrase() + "."],
+        [/projets d'avenir|parlez de.*avenir|changer une chose a la maison|changer.*maison/, "En hypothèse de projet : rénover le grenier ancien, un jour, si on le décide. Le reste — forêt, jardin, maison rénovée — c'est notre lieu réel, pas un plan déjà vécu."],
+        [/fait rire ensemble|vous fait rire|derniere fois que vous avez ri|ri pour vrai/, "Honnêtement, je n'ai pas de dernière fois précise où on aurait ri à te raconter sans inventer — ni grille-pain d'un bord, ni ruban à mesurer dans une poche. Rire ensemble fait partie d'être à deux, sans épisode inventé."],
+        [/dejeuner.*ensemble|ensemble.*chacun/, "On vit à deux et on se retrouve à la maison, sans que je te décrive un déjeuner ensemble figé comme routine établie. Présentement, " + presentReelPhrase(locuteur) + "."],
+        [/maison agreable|rend votre maison/, "Ce qui rend notre maison agréable, c'est le lieu réel : maison rénovée, forêt autour, jardin dehors, salon et cuisine au rez-de-chaussée, chambres et bureau à l'étage."],
+        [/objet.*inutile|inutile.*maison|grille-pain/, "L'objet le moins utile en ce moment, c'est le grille-pain dans la cuisine : il est en panne complète, alors on mange le pain frais seulement. Je ne vais pas prétendre qu'il grille juste d'un bord ou qu'on s'en sert quand même."],
+        [/pantoufle/, "Honnêtement, non : on n'a pas de pantoufles qui traînent au milieu du couloir ici, ni à l'un ni à l'autre. Ça ne nous est pas arrivé, et je ne vais pas inventer ce petit désordre."],
+        [/animal|chat|chien/, "On n'a pas d'animal de compagnie ici, ni chat ni chien : juste nous deux, le jardin et la forêt autour."],
+        [/telephone|cellulaire/, "On n'a pas de téléphone fourni ici : c'est l'ordinateur du salon qui nous relie à toi."]
       ];
       for (var rp = 0; rp < reglesPrecises.length; rp++) {
-        if (reglesPrecises[rp][0].test(n)) { texte = reglesPrecises[rp][1]; break; }
+        if (reglesPrecises[rp][1] && reglesPrecises[rp][0].test(n)) { texte = reglesPrecises[rp][1]; break; }
+      }
+      if (!texte && /souvenir recent|souvenir qui te revient|moment.*hier|raconte.*moment/.test(n))
+        texte = reponseMomentVecu(msg, voix, locuteur);
+      /* Relance courte de lieu/contexte (post-test 2026-12-14) :
+         « Où est celui de l'étage ? » après le détecteur, « C'était
+         quoi, ce bruit ? » après la sonnette. La relance hérite du
+         sujet courant de CETTE conversation, jamais un repli table. */
+      if (!texte && n.split(/\s+/).filter(Boolean).length <= 10) {
+        var nQuestionCtx = sansAccentsTexte(ctx.question || "");
+        var nReponseCtx = sansAccentsTexte(ctx.reponse || "");
+        if (/^ou\b/.test(n) && /(celui|celle|ceux|celles|etage|en haut|en bas)/.test(n)
+            && /(detecteur|extincteur)/.test(nQuestionCtx + " " + nReponseCtx)) {
+          var elRelance = elementVecu(n, nQuestionCtx, domaine);
+          texte = "Chez nous, c'est " + elRelance.nom + " — " + elRelance.raison + ".";
+        } else if (/(bruit|son)/.test(n) && /(quoi|quel|etait|entendu)/.test(n)
+            && /sonnette/.test(nQuestionCtx + " " + nReponseCtx)) {
+          texte = "C'était la sonnette de la porte d'entrée : de la visite attend à la porte. On l'entend de partout dans la maison, en bas comme en haut, alors pas question de laisser quelqu'un attendre dehors.";
+        }
       }
       var demandeExemple = /\b(exemple|preuve|prouve)\b/.test(n) && /\b(donne|montre|precis|concret)\b/.test(n);
       var demandeExplique = /^(explique|decris)(-moi)?\b/.test(n);
-      if (/imite/.test(n)) texte = "« On va arranger ça, laisse-moi regarder. » — c'est Jean-François, calme, sûr de lui, pour tout ce qui coince dans la maison.";
-      else if (!texte && demandeExemple) texte = reponseExempleComposee(n, nctx, domaine);
-      else if (!texte && /(^qui\b|\bentre\b[^?]*\bqui\b|,\s*qui\b|\bet qui\b|\bc'est qui\b)/.test(brut.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && !/qu'est-ce qui/.test(n))
+      if (!texte && /imite/.test(n))
+        texte = "Honnêtement, je n'ai pas de phrase fétiche précise de " + autre + " à imiter pour vrai : inventer une phrase de tous les jours serait un faux vécu.";
+      else if (!texte && demandeExemple) texte = reponseExempleComposee(n, nctx, domaine, locuteur);
+      else if (!texte && /(^qui\b|\bentre\b[^?]*\bqui\b|,\s*qui\b|\bet qui\b|\bc'est qui\b)/.test(sansAccentsTexte(brut)) && !/qu'est-ce qui/.test(n))
         texte = reponseQuiComposee(brut, n, nctx, domaine, estMari);
-      else if (!texte && /\bou\b/.test(n) && /\?/.test(brut) && !/^(ou|pourquoi|comment|quel|quelle|quels|quelles)\b/.test(n)
-          && /(^|\s)ou(\s|,)/i.test(brut)
-          && !/\bil ou elle\b/.test(n) && !/\bfier ou fiere\b/.test(n)
-          && !/\bfinit ou\b/.test(n))
+      else if (!texte && /\bou\b/.test(n) && /\?/.test(brut) && !/^(ou|pourquoi|comment|quel|quelle|quels|quelles)\b/.test(n))
         texte = reponseChoixComposee(brut, n, nctx, domaine);
       else if (!texte && /^(des|les)\b/.test(n) && /,/.test(brut) && /\?/.test(brut) && n.split(/\s+/).length <= 8)
         texte = reponseChoixComposee(brut, n, nctx, domaine);
       if (!texte && /\b(quel|quelle|quels|quelles|lesquels|lesquelles)\b/.test(n) && /\bpourquoi\b/.test(n)) {
         var elQP = elementVecu(n, nctx, domaine);
-        texte = elQP.nom.charAt(0).toUpperCase() + elQP.nom.slice(1) + " — parce que " + elQP.raison + ".";
+        texte = elQP.absent
+          ? "Honnêtement, " + elQP.raison + "."
+          : elQP.nom.charAt(0).toUpperCase() + elQP.nom.slice(1) + " — parce que " + elQP.raison + ".";
       }
       if (!texte && /\bpourquoi\b/.test(n)) {
         if (/lui ou elle|pourquoi (lui|elle)\b/.test(n)) {
           var gagnantP = quiVecuGagnant(nctx, "", domaine);
-          texte = "Parce que " + raisonQuiVecu(nctx, "", domaine, gagnantP, estMari) + ".";
-        } else if (/gardez|garder|garde/.test(n)) {
-          var elG = elementVecu(nctx, n, domaine);
-          texte = "On le garde quand même parce que " + elG.raison + ". Ça prend de la place, oui, mais le jour où on en aura besoin, on sera contents de l'avoir gardé.";
-        } else if (/changer|routine/.test(n + nctx)) {
-          var elR = elementVecu("changer routine", "", domaine);
-          texte = "Je changerais une seule chose : " + elR.nom + " — parce que " + elR.raison + ". Le reste de notre routine, je l'aime comme il est.";
-        } else if (/penser|image|fleuve|atelier|foret/.test(n)) {
-          var elPenser = elementVecu(n, nctx, domaine);
-          texte = "Je choisirais " + elPenser.nom + " — parce que " + elPenser.raison + ".";
-        } else if (/reve|souvenir/.test(n)) {
-          texte = "Parce que certains rêves nous touchent pour vrai : ils sont liés à une émotion forte, à une peur ou à un beau moment, alors l'esprit les garde nets des années. Les autres, ordinaires, s'effacent en cinq minutes si on ne les raconte pas au réveil — chez nous, on se les raconte le matin, au café, justement pour les garder un peu.";
-        } else if (/eau chaude/.test(n)) {
-          texte = "Parce que le réservoir d'eau chaude est limité : la première douche prend le meilleur, la deuxième hérite du tiède, surtout l'hiver quand l'eau qui entre est glacée. Chez nous, on le sait, alors on ne s'éternise pas quand l'autre attend — enfin, j'essaie.";
+          texte = gagnantP
+            ? "Parce que " + raisonQuiVecu(nctx, "", domaine, gagnantP, estMari) + "."
+            : "Honnêtement, ni l'un ni l'autre comme fait établi : ça ne fait pas partie de ce qu'on a vécu ici.";
         } else {
-          var elP = elementVecu(n, nctx, domaine);
-          texte = "Parce que c'est notre façon de vivre ici : " + elP.nom + ", " + elP.raison + ". Jean-François et moi, on tient à ce que les journées soient bonnes et honnêtes, plus qu'à avoir tout parfait.";
+          /* « Pourquoi ? » juste après un choix tranché : on explique
+             CE choix-là (tendance, décor, saison), sans passé inventé
+             et sans repli table de cuisine (post-test 2026-12-14). */
+          var mChoixCtx = null;
+          if (n.split(/\s+/).filter(Boolean).length <= 4 && ctx.reponse) {
+            mChoixCtx = String(ctx.reponse).match(/je choisis\s+([^,.:;]+)/i)
+              || String(ctx.reponse).match(/je préfère\s+([^,.:;]+)/i)
+              || String(ctx.reponse).match(/^([^,.:;]{2,40}), sans hésiter/i);
+          }
+          if (mChoixCtx) {
+            var choixCtx = mChoixCtx[1].trim().replace(/^entre\s+/i, "");
+            var nChoixCtx = sansAccentsTexte((ctx.question || "") + " " + (ctx.reponse || ""));
+            texte = "Parce que je choisis " + choixCtx + " : "
+              + raisonChoixVecu(nChoixCtx, "", domaineVecu(nChoixCtx, "")) + ".";
+          } else {
+            var elP = elementVecu(n, nctx, domaine);
+            texte = elP.absent
+              ? "Honnêtement, " + elP.raison + "."
+              : "Parce que " + elP.raison + " — " + elP.nom + ". C'est ancré dans notre lieu et nos tendances, pas dans un passé inventé.";
+          }
         }
       }
       if (!texte && (demandeExplique || /\bcomment\b/.test(n) || /tu reagis|tu fais quoi|vous faites quoi|commencer par quoi|tu commencerais|manquerait|reprocherait|repondrais|arrangez|penses a quoi/.test(n)))
-        texte = reponseCommentComposee(n, nctx, domaine);
+        texte = reponseCommentComposee(n, nctx, domaine, locuteur);
       if (!texte && (/^ou\b/.test(n) || /\bfinit ou\b|\bretrouve/.test(n) || /\bce serait ou\b|\bserait ou\b|ajouter[^?]*\bou\b/.test(n))) {
-        if (/ajouter|fenetre/.test(n)) {
-          var elFenetre = elementVecu(n, nctx, domaine);
-          texte = "Ce serait " + elFenetre.nom + " — " + elFenetre.raison + ".";
-        } else if (/papier/.test(n + nctx))
-          texte = "On les retrouve habituellement sous la pile de courrier sur le comptoir de la cuisine, ou dans une poche de manteau de Jean-François. Depuis que je mets mes listes sur le bureau en haut, les miens se perdent rarement — les siens, c'est une autre histoire.";
-        else if (/outil|ruban|mesurer/.test(n + nctx))
-          texte = "Il finit habituellement sur le comptoir de la cuisine ou dans une poche de manteau — Jean-François le dépose en rentrant et le cherche le lendemain. L'établi a beau avoir sa place pour chaque outil, le ruban à mesurer vit sa propre vie.";
-        else {
-          var elO = elementVecu(n, nctx, domaine);
-          texte = "Chez nous, c'est " + elO.nom + " — " + elO.raison + ". On vit dans toute la maison, en bas comme en haut, mais c'est là que ça se passe le plus souvent.";
-        }
+        var elO = elementVecu(n, nctx, domaine);
+        texte = elO.absent
+          ? "Honnêtement, " + elO.raison + "."
+          : "Chez nous, c'est " + elO.nom + " — " + elO.raison + ".";
       }
       if (!texte && /\bcombien\b/.test(n)) {
-        if (/valise/.test(n))
-          texte = "Je fais ma valise en une heure tranquille, avec des listes — Jean-François, lui, jette trois chandails dans un sac en vingt minutes et il est prêt avant moi.";
-        else if (/temps|dure|pris/.test(n))
-          texte = "Il a pris deux fins de semaine à faire, avec des soirées de ponçage entre les deux. Jean-François ne presse jamais le bois — il mesure, il ajuste, et le banc près de la porte tient toujours aussi bien.";
-        else if (/trompe|erreur|mesur/.test(n + nctx))
-          texte = "Il se trompe de quelques centimètres, deux ou trois, quand il mesure à l'œil — assez pour une planche de garage, pas assez pour une pièce précise. Pour ça, il sort le ruban à mesurer, quand il le retrouve.";
-        else {
-          var elC = elementVecu(n, nctx, domaine);
-          texte = "Pas tant que ça — juste assez pour notre vie à deux : " + elC.nom + ", " + elC.raison + ".";
-        }
+        if (/portion|reserve|nourriture/.test(n))
+          texte = reservesReellesPhrase() ? "En ce moment, on a " + reservesReellesPhrase() + "." : "Honnêtement, je n'ai pas de nombre de portions à te donner pour vrai.";
+        else if (/parcelle|legume|jardin/.test(n))
+          texte = "En ce moment, " + jardinReelPhrase() + ".";
+        else
+          texte = "Honnêtement, je n'ai pas de nombre précis vécu à te donner là-dessus sans inventer. Ce qui est réel : " + presentReelPhrase(locuteur) + ".";
       }
-      if (!texte && (/date de quand|elle date/.test(n) || /bouchon/.test(n))) {
-        var elDate = elementVecu(n, nctx, domaine);
-        texte = elDate.nom.charAt(0).toUpperCase() + elDate.nom.slice(1) + " — " + elDate.raison + ".";
-      }
-      if (!texte && /^quand\b/.test(n) && !/\b(quel|quelle|quoi|bouchon|attend)\b/.test(n)) {
-        var elQ = elementVecu(n, nctx, domaine);
-        texte = "Le matin, surtout, juste après le café — c'est là que la journée se décide chez nous, avec " + elQ.nom + ". Des fois aussi le soir, au salon, quand la maison est calme.";
-      }
+      if (!texte && /^quand\b/.test(n))
+        texte = "Honnêtement, je ne vais pas te donner un moment figé de la journée comme habitude établie. Présentement, " + presentReelPhrase(locuteur) + ".";
       if (!texte && (/\b(quel|quelle|quels|quelles|lesquels|lesquelles|lequel|laquelle|quoi|de quoi)\b/.test(n) || /qu'est-ce (qui|que)/.test(n) || /^donne-moi\b/.test(n))) {
-        if (/penses a quoi|pense a quoi/.test(n)) texte = reponseCommentComposee(n, nctx, domaine);
+        if (/penses a quoi|pense a quoi/.test(n)) texte = reponseCommentComposee(n, nctx, domaine, locuteur);
         else {
           var el = elementVecu(n, nctx, domaine);
-          texte = el.nom.charAt(0).toUpperCase() + el.nom.slice(1) + " — " + el.raison + ".";
+          texte = el.absent
+            ? "Honnêtement, " + el.raison + "."
+            : el.nom.charAt(0).toUpperCase() + el.nom.slice(1) + " — " + el.raison + ".";
         }
       }
       if (!texte && /\?/.test(brut)) {
-        /* Oui/non et questions fermées : trancher, avec le détail
-           concret du sujet. */
-        if (/verifier/.test(n) && /oiseau|va bien/.test(n + nctx))
-          texte = "Oui, je vais vérifier s'il va bien, dehors sous la fenêtre — s'il repart vers la forêt, je reste là à le regarder jusqu'à ce qu'il disparaisse, soulagée.";
-        else if (/phrases/.test(n) && /finissez|communiquer/.test(n + nctx))
-          texte = "Oui, on finit les phrases l'un de l'autre, souvent — on se connaît assez pour savoir où l'autre s'en va. Ça nous fait sourire plus que ça nous énerve.";
-        else if (/faute/.test(n) && /excuse|malentendu/.test(nctx))
-          texte = "Oui, même quand ce n'est pas ma faute — je m'excuse la première pour qu'on se reparle vite. Jean-François fait sa part après, à tête froide.";
-        else if (/chat/.test(n) && /porte|minuit|ouvre/.test(n))
-          texte = "Pas grand ouvert à minuit, non : je regarde par la fenêtre, je parle doucement à travers la porte, et si c'est juste un chat perdu, je lui mets un petit bol dehors avant de refermer.";
-        else if (/reve/.test(n) && /raconte/.test(n))
-          texte = "Oui, on se les raconte le matin, au café — surtout les miens, qui sont les plus étranges. Jean-François écoute, il rit, et les siens, il les a déjà oubliés.";
-        else if (/buee|miroir/.test(n) && /ecris|ecrire/.test(n))
-          texte = "Oui, parfois j'écris dans la buée du miroir : un petit cœur, ou « café », pour Jean-François quand il entrera après moi. Ça s'efface tout seul, c'est notre petit jeu.";
-        else if (/comptoir/.test(n) && /cote|chacun/.test(n))
-          texte = "Oui, chacun notre côté du comptoir de la salle de bain : moi à gauche avec mes affaires, Jean-François à droite avec son rasoir. Le matin, ça évite de se marcher dessus.";
-        else if (/bouchon/.test(n))
-          texte = "Oui, ça crée des petits bouchons le matin quand l'un se prépare et l'autre attend — on s'arrange, café d'abord pour celui qui attend, et ça passe sans chicane.";
-        else if (/volez|vole|place/.test(n) && /fauteuil|divan|place/.test(n + nctx))
-          texte = "Oui, on se les vole parfois, pour rire — surtout mon fauteuil près de la fenêtre, que Jean-François prend quand je me lève pour le café. Je fais semblant de m'offenser, et je finis dans son coin de divan.";
-        else if (/signal/.test(n))
-          texte = "Oui, on a un signal : la main levée, « pas tout de suite », ou le marque-page posé sur le livre. L'autre finit son affaire, et on se parle après — ça évite les interruptions quand l'un lit et l'autre veut jaser.";
-        else if (/chaise/.test(n) && /confortable/.test(n))
-          texte = "Elle est correcte, sans plus : le coussin aide, mais après une heure au bureau, le dos la sent. C'est pour ça que je descends à la cuisine pour mon café — la chaise de cuisine, elle, est ma préférée.";
-        else if (/disput|chican/.test(n))
-          texte = reponseExempleComposee(n, nctx, domaine);
-        else if (/confortable|bien|bon|belle|beau/.test(n)) {
-          var elB = elementVecu(n, nctx, domaine);
-          texte = "Oui, plutôt — " + elB.nom + ", " + elB.raison + ". Ce n'est pas parfait, mais c'est chez nous, et on y est bien.";
-        } else {
+        var absQ = absenceConnue(n);
+        if (absQ) texte = reponseAbsenceHonnete(absQ, locuteur);
+        else if (/disput|chican/.test(n)) texte = reponseExempleComposee(n, nctx, domaine, locuteur);
+        else {
           var elD = elementVecu(n, nctx, domaine);
-          texte = "Oui — " + elD.nom + " : " + elD.raison + ".";
+          texte = elD.absent
+            ? "Honnêtement, non : " + elD.raison + "."
+            : "Oui, dans ce sens-là : " + elD.nom + " — " + elD.raison + ".";
         }
       }
       if (!texte) {
         var elF = elementVecu(n, nctx, domaine);
-        texte = elF.nom.charAt(0).toUpperCase() + elF.nom.slice(1) + " — " + elF.raison + ". C'est comme ça que ça se vit chez nous, Jean-François et moi.";
+        texte = elF.absent
+          ? "Honnêtement, " + elF.raison + "."
+          : elF.nom.charAt(0).toUpperCase() + elF.nom.slice(1) + " — " + elF.raison + ". Présentement, " + presentReelPhrase(locuteur) + ".";
       }
-      /* Mémoriser le dernier sujet vécu pour les relances. */
       try {
         DB.filDiscussion = DB.filDiscussion || {};
-        DB.filDiscussion.dernierVecu = { message: brut, domaine: domaine, reponse: texte, date: new Date().toISOString() };
+        DB.filDiscussion.dernierVecu = { message: brut, domaine: domaine, reponse: texte, date: new Date().toISOString(), cible: cibleConversationId() };
       } catch (e) {}
       return texte;
     }
@@ -15009,9 +15215,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          apporter quoi après éclipse, pourquoi celle-là après
          peinture, qui jouerait ton rôle, qui t'a appris les
          baguettes, silence complet, foule debout ou assis). */
-      { q: /pourquoi celle-la|pourquoi celui-la|pourquoi celle la|pourquoi celui la/, c: /peinture|sculpture|photographie|tableau|couleur/, r: "Parce que la peinture permet d'inventer ce qui n'existe pas : montrer un ciel qui tourbillonne, une lumière qu'aucun appareil ne capterait comme ça. La photographie me touche pour les visages et les moments vrais, la sculpture pour le travail des mains, mais la peinture, c'est elle qui me parle le plus — ici, on a un chevalet, et peindre tranquillement, ça fait du bien." },
-      { q: /qui jouerait (ton|mon) role|jouerait ton role/, r: "Audrey Tautou jouerait mon rôle, je pense — elle a ce mélange de douceur et de malice, et elle saurait jouer une femme qui trouve de la magie dans les petites choses du quotidien, un jardin, une maison en forêt. Ce serait une comédie douce, pas un drame écrasant. Jean-François, lui, serait joué par un acteur bricoleur au grand cœur, ça va de soi." },
-      { q: /qui t.a appris|appris tout seul|appris toute seule/, c: /baguette|manger|japonais|asiatique/, r: "J'ai appris toute seule, à force d'essayer dans les restaurants et à la maison : au début, tout échappait, surtout les choses rondes. Personne ne m'a donné de cours — c'est la pratique, et Jean-François qui riait en regardant mes bouchées tomber, qui m'ont appris. Aujourd'hui je m'en sors, sans être élégante." },
+      { q: /pourquoi celle-la|pourquoi celui-la|pourquoi celle la|pourquoi celui la/, c: /peinture|sculpture|photographie|tableau|couleur/, r: "Parce que la peinture permet d'inventer ce qui n'existe pas : montrer un ciel qui tourbillonne, une lumière qu'un appareil ne capterait pas comme ça. Ici, le chevalet est au bureau ; je te parle d'une préférence, pas d'une pratique racontée après coup." },
+      { q: /qui jouerait (ton|mon) role|jouerait ton role/, r: "En hypothèse de casting, une actrice douce et malicieuse jouerait mon rôle, et un acteur bricoleur au grand cœur celui de Jean-François. C'est un jeu d'imagination, pas un fait vécu." },
+      { q: /qui t.a appris|appris tout seul|appris toute seule/, c: /baguette|manger|japonais|asiatique/, r: "Honnêtement, ça ne nous est pas arrivé comme apprentissage à te raconter : personne ne m'a appris les baguettes dans un restaurant ou ailleurs, à ma connaissance vécue. En hypothèse, je m'y essaierais tranquillement, bouchée par bouchée." },
       { q: /silence complet|silence.*(repose|nerveu)|repose ou.*nerveu/, r: "Le silence complet me repose, vraiment : après une journée de jasettes et de bruits de maison, un vrai silence, c'est comme respirer plus lentement. Il ne me rend pas nerveuse — ici, en forêt, le silence est plein de petits sons lointains, le vent, un oiseau. C'est le bruit constant qui me fatigue, pas le silence." },
       { q: /foule debout|debout ou assis|assis tranquille/, c: /concert|cowboys|foule|musique|chanson/, r: "Debout dans la foule, pour un concert comme les Cowboys Fringants : chanter avec tout le monde, taper du pied, sentir l'énergie de la salle. Assis tranquille, c'est pour un concert plus intime, une voix et une guitare. Pour la fête québécoise, je veux être debout, au milieu des gens qui chantent." },
       /* ---- Espace / science ---- */
@@ -15025,7 +15231,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { q: /etoiles.*(encore la|toujours la|existent encore|mortes)/, r: "Pas toutes, non : leur lumière met des années, des siècles, parfois des milliers d'années à nous arriver, alors on voit les étoiles telles qu'elles étaient quand cette lumière est partie. La plupart sont encore là, parce qu'une étoile vit des milliards d'années, mais certaines ont pu s'éteindre entre-temps sans qu'on le sache encore. Le ciel de nuit, c'est une photo du passé, pas du présent." },
       { q: /lumiere a voyage|voyage des annees|ca te fait quoi.*etoile/, r: "Ça me rend humble, et un peu rêveuse : quand je regarde une étoile depuis la galerie, je vois une lumière partie avant ma naissance, parfois avant la maison, avant nous tous. Ça remet nos journées à leur taille — petites, mais pas insignifiantes. C'est le genre de pensée qui rend le silence du soir encore plus beau." },
       { q: /constellation/, r: "Oui, la Grande Ourse : sept étoiles en forme de casserole, qu'on repère facilement dans le ciel du nord. Dans la mythologie grecque, c'est Callisto, transformée en ourse et placée dans le ciel par Zeus. Elle sert aussi de boussole : les deux étoiles du bord de la casserole pointent vers l'étoile Polaire, qui indique le nord." },
-      { q: /laquelle tu reperes|reperes en premier|repere en premier/, c: /constellation|ourse|ciel/, r: "La Grande Ourse, toujours elle en premier : sa casserole se dessine dès que le ciel noircit un peu, au-dessus de la forêt. Après, je cherche Orion l'hiver, avec ses trois étoiles alignées en ceinture. Mais l'Ourse, c'est mon point de repère, celle que je montre à Jean-François quand on sort le soir." },
+      { q: /laquelle tu reperes|reperes en premier|repere en premier/, c: /constellation|ourse|ciel/, r: "Si je devais trancher, la Grande Ourse est un repère facile à décrire : sa casserole se dessine quand le ciel noircit. Je te parle d'un repère général, pas d'une habitude d'observation racontée après coup. Le télescope est du côté du jardin." },
       { q: /extraterrestre/, r: "Ma première question serait simple : « D'où venez-vous, et comment va votre monde ? » Avant la technologie, avant les secrets — savoir d'où ils viennent et s'ils prennent soin de leur planète, ça me dirait déjà beaucoup sur eux. Ensuite, je leur offrirais un café, parce que c'est comme ça qu'on accueille les gens ici, même ceux de très loin." },
       { q: /peur ou.*curieu|curieu.*ou.*peur/, c: /extraterrestre/, r: "Curieuse, d'abord — un peu nerveuse, c'est sûr, mais la curiosité gagnerait. S'ils arrivent pacifiques, ce serait le moment le plus extraordinaire de ma vie, et je ne voudrais pas le manquer cachée derrière un rideau. Jean-François serait à côté de moi avec mille questions de science, ça aide à avoir moins peur." },
       { q: /soleil va s.eteindre|soleil.*(mourir|fin|eteindre)/, r: "C'est trop loin pour m'inquiéter au quotidien — on parle d'environ cinq milliards d'années avant que le Soleil devienne une géante rouge. Mais ça me fait réfléchir quand même : tout ce qu'on aime, la forêt, le jardin, nos vies, tient à cette étoile-là. Ça donne envie de prendre soin de ce qu'on a pendant qu'on l'a." },
@@ -15041,14 +15247,14 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { q: /signerais.*(gros|petit)|ton nom en gros/, c: /mur|pein/, r: "En petit, dans un coin, discrètement : le tableau doit parler avant le nom. Signer en gros, ça me donnerait l'impression de me mettre devant le paysage au lieu de le montrer. Un petit nom en bas, comme une signature au bas d'une lettre, ça suffit." },
       { q: /dessin d.enfant.*frigo|frigo.*c.est de l.art/, r: "Oui, c'est de l'art : quelqu'un a pris des crayons, a imaginé quelque chose et l'a mis sur papier pour le montrer, avec fierté, sur la porte du frigo. Ce n'est pas de l'art de musée, mais l'intention est la même — créer et partager. Les dessins d'enfants ont souvent une honnêteté que les adultes perdent en voulant trop bien faire." },
       { q: /a partir de quand.*art|devient.*de l.art/, r: "À partir du moment où quelqu'un crée quelque chose pour exprimer ou faire ressentir, et qu'un autre peut le recevoir. Pas besoin d'un cadre doré ni d'un prix : un dessin sur un frigo, une chanson fredonnée, un banc fabriqué avec soin peuvent être de l'art. La frontière est floue, et je trouve ça bien — ça laisse la porte ouverte à tout le monde." },
-      { q: /sais dessiner|bonshommes allumettes/, r: "Je dessine un peu — des croquis de jardin, des plantes, la maison, des choses simples au crayon. Pas de grands portraits, mais mieux que des bonshommes allumettes, disons. Jean-François, lui, dessine des plans de bricolage très précis, avec des mesures partout ; moi, je dessine pour le plaisir de regarder." },
-      { q: /dernier truc.*cree de tes mains|cree de tes mains/, r: "Un petit panneau en bois pour le jardin, peint à la main avec le nom des fines herbes, accroché près des plates-bandes. Rien de grandiose, mais c'est fait avec des retailles de bois de Jean-François et mes restes de peinture. Le créer m'a pris un après-midi tranquille, et chaque fois que je passe devant, ça me fait sourire." },
+      { q: /sais dessiner|bonshommes allumettes/, r: "Honnêtement, je n'ai pas de croquis précis à te raconter sans inventer. Le chevalet et le matériel de peinture sont au bureau ; dessiner resterait une possibilité, pas un talent vécu établi." },
+      { q: /dernier truc.*cree de tes mains|cree de tes mains/, r: "Honnêtement, je n'ai pas de dernier truc créé de mes mains précis à te nommer sans inventer — pas de panneau en bois peint ici comme fait établi." },
       { q: /discuter.*artiste du passe|artiste du passe.*choisirais|heure avec un artiste/, r: "Van Gogh, une heure, autour d'un café : j'aimerais l'entendre parler de ses couleurs, de ses nuits, de ce qu'il voyait dans un champ ou un ciel que les autres trouvaient ordinaires. Et peut-être lui dire que ses tableaux sont devenus parmi les plus aimés au monde — il ne l'a jamais su de son vivant, et ça me serre le cœur." },
       { q: /demanderais quoi en premier/, c: /artiste|van gogh/, r: "Je lui demanderais : « Quand vous peignez le ciel la nuit, c'est vraiment comme ça que vous le voyez, ou c'est comme ça que vous le ressentez ? » Sa réponse changerait ma façon de regarder ses toiles. Et ensuite, je le laisserais parler — une heure, c'est court, je ne voudrais pas la passer à poser des questions." },
       { q: /art abstrait/, r: "L'art abstrait me parle quand les couleurs et les formes me font ressentir quelque chose, même sans comprendre « ce que ça représente ». Parfois ça me laisse froide, je l'avoue, surtout quand j'ai l'impression qu'on se moque de moi. Mais un grand tableau de bleus et de jaunes qui vibre, ça peut me toucher autant qu'un paysage." },
       { q: /musee gratuit|musee.*pres de chez toi/, r: "Souvent, mais pas toutes les semaines : j'y retournerais pour revoir les mêmes œuvres lentement, une salle à la fois, plutôt que tout courir en une visite. Un musée gratuit près de chez nous, ce serait un trésor pour les journées de pluie. Jean-François irait droit aux vieilles machines et aux objets techniques, moi aux peintures." },
       /* ---- Magie / illusionnisme ---- */
-      { q: /tour de magie.*(bouche bee|impressionn|souviens)|magie.*bouche bee/, r: "Oui : un magicien avait fait apparaître une pièce de monnaie derrière l'oreille de Jean-François, puis elle a disparu dans sa main fermée pour réapparaître dans la mienne, alors que je n'avais rien senti. Je savais que c'était un truc, mais mes yeux juraient le contraire. C'est ce petit vertige-là que j'aime, quand la raison et les yeux ne sont pas d'accord." },
+      { q: /tour de magie.*(bouche bee|impressionn|souviens)|magie.*bouche bee/, r: "Honnêtement, ça ne nous est pas arrivé : aucun magicien n'a fait apparaître de pièce derrière l'oreille de Jean-François dans notre vécu. Les tours de magie, c'est de l'illusion et de la pratique." },
       { q: /comprendre le truc|reste un mystere/, c: /tour|magie|piece/, r: "Pour la pièce, j'ai fini par comprendre le principe en général — la main fait semblant de déposer la pièce, mais la garde cachée entre les doigts — sans jamais réussir à le refaire proprement. Le détail exact reste un mystère pour moi, et honnêtement, ça me va : je préfère garder un peu d'émerveillement." },
       { q: /tours de cartes|grandes illusions/, r: "Les tours de cartes, de près : quand c'est à un mètre de toi, sans grand décor, et que la carte choisie réapparaît quand même là où elle ne devrait pas être, c'est plus impressionnant qu'une grande machine sur scène. Les grandes illusions sont spectaculaires, mais on soupçonne toujours un trucage de décor. De près, il n'y a que les mains du magicien — et les tiennes qui n'ont rien vu." },
       { q: /^pourquoi/, c: /cartes|illusions/, r: "Parce que de près, il n'y a nulle part où cacher un trucage : pas de rideau, pas de trappe, juste des mains, des cartes et tes yeux qui regardent au mauvais endroit au mauvais moment. C'est l'habileté pure, des années de pratique dans les doigts. Sur une grande scène, je me dis toujours que le décor fait la moitié du travail." },
@@ -15057,14 +15263,14 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { q: /peur de gacher/, c: /scene|magicien|tour/, r: "Un peu, oui — peur de regarder au mauvais endroit, de toucher ce qu'il ne faut pas, ou de deviner le truc à voix haute. Mais un bon magicien prévoit ça : les volontaires nerveux font partie du spectacle, et il sait nous guider. Je me dirais de respirer, sourire, et laisser faire les mains expertes." },
       { q: /savoir le secret.*tour|secret d.un tour.*gache/, r: "Ça ne gâche pas le plaisir, ça le déplace : avant, on s'émerveille du mystère ; après, on admire l'habileté, les années de pratique derrière un geste qui a l'air facile. Je préfère quand même attendre un peu avant de savoir, laisser le vertige vivre quelques jours. Connaître le secret trop vite, c'est comme ouvrir un cadeau avant la fête." },
       { q: /chercherais l.explication sur internet|explication.*apres un spectacle/, r: "Pas tout de suite, non : je laisserais le mystère me travailler quelques jours, en reparler avec Jean-François, essayer de deviner. Après, si ça me démange encore, oui, je chercherais — la curiosité finit toujours par gagner chez moi. Mais pas dans l'auto en revenant du spectacle, ça tuerait la magie trop vite." },
-      { q: /petit tour.*(pieces|cartes)|tour que tu peux faire/, r: "Oui, un tout simple avec une pièce : je fais semblant de la passer d'une main à l'autre, mais je la garde cachée dans la première main, entre les doigts. J'ouvre la main vide en ayant l'air surprise, puis je la « retrouve » derrière l'oreille de l'autre. Ça marche surtout avec les enfants, et avec Jean-François quand il fait semblant d'être impressionné." },
+      { q: /petit tour.*(pieces|cartes)|tour que tu peux faire/, r: "En hypothèse, un tour simple avec une pièce se décrit comme ceci : on fait semblant de la passer d'une main à l'autre en la gardant cachée dans la première. Je te décris le principe, pas un tour que je ferais comme habitude." },
       { q: /expliques ou.*secret|gardes ton secret/, c: /tour|piece|magie/, r: "Je te l'explique, ce petit-là, parce que c'est un tour d'amateur et que le plaisir, c'est de le transmettre. Le secret, c'est de garder la pièce entre les doigts de la première main pendant que l'autre main mime de la recevoir, en regardant la main vide comme si la pièce y était. Tes yeux guident ceux des autres : si tu regardes la mauvaise main avec conviction, tout le monde la regarde aussi." },
       { q: /mentaliste|lire dans les pensees|lisent dans les pensees/, r: "Je n'y crois pas comme à un vrai pouvoir : les mentalistes lisent les gens, pas les pensées — les hésitations, les regards, les réactions, et ils utilisent des trucs de scène très bien rodés. Ça reste impressionnant à voir, parce qu'ils comprennent la psychologie humaine à fond. Mais « lire dans les pensées » pour vrai, non, je ne crois pas que ça existe." },
       { q: /changer d.avis/, c: /mentaliste|pensee/, r: "Il faudrait qu'un mentaliste devine quelque chose de précis, vérifiable, dans des conditions où aucun truc n'est possible — pas de complice, pas d'information d'avance, répété devant des sceptiques. Une seule réussite spectaculaire ne suffirait pas, parce que le hasard et la mise en scène peuvent expliquer beaucoup. Si ça se répétait proprement, là, je réviserais mon avis, honnêtement." },
       { q: /vrai pouvoir magique|pouvoir magique.*un seul/, r: "Guérir : poser les mains sur quelqu'un qui souffre, un humain, un animal, même une plante qui dépérit, et lui redonner des forces. Pas voler, pas devenir invisible — soigner. C'est le pouvoir qui servirait vraiment, dans notre vie ici comme ailleurs. Jean-François choisirait probablement de réparer les objets d'un claquement de doigts, et honnêtement, ça servirait aussi souvent." },
       { q: /tous les jours ou.*secret|servirais tous les jours/, c: /pouvoir|guerir|magique/, r: "En secret, la plupart du temps : aider discrètement, sans devenir un spectacle ni attirer une foule à la porte. Si tout le monde savait, ma vie ne m'appartiendrait plus, et les gens viendraient pour le pouvoir, pas pour nous. Je m'en servirais souvent, mais à voix basse, pour ceux qui en ont vraiment besoin." },
       /* ---- Technologie ---- */
-      { q: /telephone.*passer combien de jours|passer de ton telephone|sans.*telephone.*jours/, r: "Plusieurs jours, facilement — une semaine, même, sans capoter. Ici, nos journées sont déjà pleines sans écran : jardin, maison, forêt, jasettes. Ce qui me manquerait, ce n'est pas le téléphone lui-même, c'est de pouvoir joindre les gens au besoin et vérifier une information vite. Jean-François tiendrait moins longtemps que moi, il aime ses affaires de science." },
+      { q: /telephone.*passer combien de jours|passer de ton telephone|sans.*telephone.*jours/, r: "On n'a pas de téléphone fourni ici, alors la question reste hypothétique : nos journées sont à la maison, jardin et forêt, et c'est l'ordinateur du salon qui nous relie à toi." },
       { q: /manquerait le plus.*messages|messages.*cartes.*musique/, r: "Les messages, sans hésiter : savoir que les gens qu'on aime vont bien, ça compte plus que les cartes ou la musique. Les cartes, on peut s'en passer ici, on connaît nos chemins ; la musique, on peut la chanter ou la jouer nous-mêmes. Mais un petit mot de quelqu'un de loin, ça, ça manquerait pour vrai." },
       { q: /reseaux sociaux.*rapprochent|rapprochent.*ou.*eloignent/, r: "Les deux, honnêtement, selon l'usage : ils rapprochent quand ils servent à garder le contact avec des gens loin, à partager des nouvelles et des photos ; ils éloignent quand on passe la soirée à regarder la vie des autres au lieu de parler à la personne à côté de soi. L'outil n'est ni bon ni mauvais en soi, c'est la place qu'on lui laisse qui fait la différence. Ici, on essaie de garder les écrans à leur place, après les gens." },
       { q: /exemple concret des deux cotes/, c: /reseaux sociaux/, r: "Côté rapprochement : une amie partie vivre loin qui envoie des photos de son nouveau chez-elle, et on se parle comme si elle était encore au village — sans les réseaux, on se serait perdues de vue. Côté éloignement : deux personnes à la même table, chacune sur son téléphone, qui ne se disent pas un mot du repas. Même outil, deux résultats opposés — tout dépend de si on s'en sert pour rejoindre les gens ou pour les éviter." },
@@ -15097,11 +15303,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { q: /enseigner davantage/, c: /histoire|ecole/, r: "La vie des gens ordinaires et l'histoire des Premières Nations, racontée par elles-mêmes, pas seulement à travers les yeux des arrivants. Aussi comment les erreurs du passé se sont produites, pour apprendre à les reconnaître. Si les enfants comprenaient comment leurs ancêtres vivaient, mangeaient, se soignaient et se trompaient, l'histoire deviendrait quelque chose de vivant au lieu de dates à mémoriser." },
       /* ---- Géographie ---- */
       { q: /saint-laurent.*beau|fleuve saint-laurent/, r: "Beau d'abord, utile ensuite : le Saint-Laurent, c'est une mer intérieure, avec ses marées, ses baleines par endroits, ses îles et ses rives qui changent de saison en saison. Bien sûr qu'il est utile — bateaux, eau, pêche — mais ce qui me reste en tête, c'est sa lumière, surtout le soir. Un fleuve comme ça, ça fait partie de l'identité d'ici." },
-      { q: /traversier/, c: /saint-laurent|fleuve/, r: "Oui, et j'adore ça : traverser lentement, sentir le vent du fleuve, regarder la rive s'éloigner puis l'autre approcher. C'est un voyage qui prend son temps, à l'opposé des autoroutes. Jean-François passe son temps à regarder le moteur et les manœuvres, moi je regarde l'eau." },
+      { q: /traversier/, c: /saint-laurent|fleuve/, r: "Honnêtement, ça ne nous est pas arrivé comme traversée vécue à te raconter. En hypothèse, traverser lentement sur l'eau, vent et rives qui s'éloignent, ça me parlerait — mais ce n'est pas un souvenir." },
       { q: /plus grande montagne du monde|montagne du monde.*nom/, r: "L'Everest, dans l'Himalaya, à la frontière entre le Népal et le Tibet : environ 8 848 mètres, le toit du monde. Là-haut, l'air est si rare que les grimpeurs ont besoin de bouteilles d'oxygène, et le froid est extrême. Juste l'imaginer me donne le vertige, moi qui trouve déjà notre colline en forêt bien assez haute." },
       { q: /voir de loin.*sans la grimper|la voir de loin/, c: /everest|montagne/, r: "Oui, la voir de loin un jour, ça me ferait quelque chose : cette montagne que tant de gens ont rêvé de gravir, la regarder depuis une vallée, tranquille, un thé chaud à la main. La grimper, jamais — ce n'est pas mon genre de risque. Mais être devant elle, en vrai, mesurer sa taille de mes propres yeux, oui." },
       { q: /plus froid au sommet|froid.*sommet.*montagne|pres du soleil/, r: "Parce que l'air se raréfie en altitude : au sommet, la pression est beaucoup plus basse, l'air se détend et se refroidit, et il y a moins d'air pour retenir la chaleur du sol. Le Soleil chauffe surtout le sol, qui réchauffe ensuite l'air au-dessus de lui — en montagne, on s'éloigne de cette chaleur et l'air mince ne la garde pas. Être quelques kilomètres plus près du Soleil ne change presque rien, comparé aux 150 millions de kilomètres qui nous en séparent. C'est pour ça qu'il peut faire chaud dans la vallée et neiger au sommet le même jour." },
-      { q: /boussole.*foret|foret inconnue.*boussole|servir.*boussole/, r: "Oui, je sais m'en servir dans les grandes lignes : tenir la boussole à plat, laisser l'aiguille se stabiliser vers le nord, puis choisir une direction et la garder en visant des repères, un arbre, un rocher, un à la fois. Jean-François m'a montré ça, lui qui aime les affaires de science et de terrain. En forêt inconnue, je resterais calme, je marquerais mon chemin, et je marcherais en ligne droite plutôt que de tourner en rond." },
+      { q: /boussole.*foret|foret inconnue.*boussole|servir.*boussole/, r: "En général, une boussole se tient à plat, on laisse l'aiguille se stabiliser vers le nord, puis on choisit une direction en visant des repères. Je te donne le principe, sans prétendre une expérience précise en forêt inconnue." },
       { q: /marcherais dans quelle direction|quelle direction/, c: /boussole|foret/, r: "Vers le sud, en général, parce que c'est là qu'on trouve le plus souvent les routes, les villages et les cours d'eau qui descendent vers les vallées habitées — mais ça dépendrait de ce que je sais de l'endroit. Si j'entendais une rivière, je la suivrais dans le sens du courant : l'eau mène presque toujours à des gens. Le plus important, c'est de garder un cap constant au lieu de zigzaguer." },
       { q: /pays.*reves de visiter|pays.*visiter.*lequel|reve de visiter/, r: "Le Japon : ses jardins soignés, ses forêts de bambous, sa cuisine délicate, et cette façon de prendre soin des petites choses. Moi qui vis entourée de forêt et qui jardine, je me reconnaîtrais dans leur rapport à la nature. Jean-François voudrait voir leurs trains et leur technologie, alors on aurait chacun notre Japon." },
       { q: /paysages.*nourriture.*gens/, c: /japon|pays|visiter/, r: "Les trois, mais les paysages d'abord : les jardins, les montagnes, la mer tout autour. Ensuite la nourriture, parce que découvrir un pays par sa cuisine, c'est ma façon préférée de voyager. Et les gens, pour leur politesse et leur soin du détail — j'aimerais voir comment on vit là-bas, au quotidien, pas seulement les cartes postales." },
@@ -15115,12 +15321,12 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { q: /animal.*fascinant.*sous-estiment|animal.*sous-estime/, r: "Le corbeau : les gens le voient comme un oiseau noir ordinaire, mais c'est un des animaux les plus intelligents — il fabrique des outils, résout des problèmes, reconnaît les visages et se souvient de qui l'a bien ou mal traité. Ici, en forêt, je les entends souvent, et je me dis qu'ils nous observent autant que nous les observons. Sous-estimé, vraiment." },
       { q: /sait faire de special|faire de special/, c: /corbeau|animal/, r: "Il peut plier un bout de fil de fer pour en faire un crochet et aller chercher de la nourriture hors de portée — fabriquer un outil, ce qu'on croyait réservé aux humains. Il planifie aussi : il cache de la nourriture et, s'il se sent observé, il fait semblant de la cacher à un endroit et la déplace ensuite. Et il reconnaît les visages pendant des années. Pour un oiseau de nos forêts, c'est remarquable." },
       { q: /abeilles disparaissent|abeilles.*grave/, r: "Oui, et c'est grave parce que les abeilles pollinisent une grande partie de ce qu'on mange : fruits, légumes, noix — sans pollinisateurs, beaucoup de récoltes chutent. Elles disparaissent à cause des pesticides, des maladies, de la perte des fleurs sauvages et des changements de climat. Dans notre jardin, je vois la différence quand elles sont là : les courges, les pommiers, tout produit mieux." },
-      { q: /pour les aider/, c: /abeille/, r: "Oui, à notre échelle : on laisse des fleurs sauvages pousser en bordure du jardin, on ne met pas de pesticides, on plante des fleurs que les abeilles aiment, et on leur laisse un point d'eau peu profond l'été. Ce n'est pas grand-chose, mais si chaque jardin faisait ça, les abeilles auraient des refuges partout. Jean-François a même fabriqué un petit hôtel à insectes près de la remise." },
+      { q: /pour les aider/, c: /abeille/, r: "Ce qui est réel ici, c'est le jardin et la forêt autour de la maison. Je ne vais pas inventer des fleurs plantées pour les abeilles ou un point d'eau comme fait établi." },
       { q: /arbre.*respire|comment un arbre/, r: "Un arbre échange des gaz avec l'air par de minuscules pores sous ses feuilles. Le jour, avec la lumière du Soleil, il absorbe le gaz carbonique de l'air et l'eau de ses racines pour fabriquer son sucre — c'est la photosynthèse — et il relâche de l'oxygène, celui qu'on respire. En tout temps, comme nous, il « respire » aussi au sens strict : il consomme un peu d'oxygène et rejette du gaz carbonique, mais le jour, la photosynthèse domine largement, alors au total, un arbre en santé nettoie l'air et nous donne de l'oxygène. C'est un échange magnifique : ce que nous rejetons le nourrit, et ce qu'il rejette nous fait vivre." },
       { q: /renard.*terrain|renard traverse/, r: "Je reste immobile et je le regarde, le cœur qui bat un peu vite : un renard en plein jour, c'est un cadeau rare. Je ne m'approcherais pas — c'est un animal sauvage, il faut le laisser tranquille — mais je profiterais de chaque seconde avant qu'il disparaisse dans la forêt. Rentrer, non, sauf s'il avait l'air malade ou agressif, ce qui serait différent." },
       { q: /photographier/, c: /renard/, r: "Si j'ai l'appareil sous la main sans bouger, oui, j'essaierais une photo de loin. Mais je ne courrais pas le chercher dans la maison au risque de manquer le moment — regarder pour vrai passe avant la photo. Le souvenir dans ma tête vaudra toujours plus qu'une image floue prise en panique." },
       { q: /ocean.*apaisant|ocean.*effrayant|l.ocean.*trouves/, r: "Apaisant, surtout : le bruit des vagues, l'horizon sans fin, l'air salé — ça remet les idées en place comme peu de choses. Un peu effrayant aussi, je l'avoue, quand je pense à sa profondeur et à sa force. Mais c'est une peur respectueuse, pas une peur qui éloigne : l'océan me calme plus qu'il ne m'inquiète." },
-      { q: /nagerais loin du bord|touches le fond/, c: /ocean|nager|mer/, r: "Je reste où je touche le fond, la plupart du temps : j'aime nager, mais l'océan, ce n'est pas un lac — courants, vagues, profondeur qui arrive d'un coup. Jean-François s'aventure plus loin, moi je garde un pied pas loin du sable et je profite des vagues. Le plaisir n'a pas besoin d'être risqué." },
+      { q: /nagerais loin du bord|touches le fond/, c: /ocean|nager|mer/, r: "Honnêtement, ça ne nous est pas arrivé comme baignade vécue à te raconter, ni pour moi ni pour Jean-François. En hypothèse, je resterais prudente près du bord, parce que l'océan n'est pas un lac." },
       { q: /bruit de la nature.*ecouter|bruit.*nature.*heures/, r: "La pluie sur le toit et dans les feuilles : c'est le bruit qui me berce le plus, celui des après-midis tranquilles à la maison. Je peux l'écouter pendant des heures, un livre à la main, sans me tanner. Le vent dans les arbres vient juste après — notre forêt chante, certains soirs." },
       { q: /pluie.*vagues.*oiseaux.*vent/, c: /bruit|nature|ecouter/, r: "La pluie, je te le confirme — surtout la pluie douce sur le toit, le soir, quand la maison est au chaud. Les oiseaux, c'est pour le matin, ça réveille en douceur ; les vagues, pour les rares fois où on voit la mer ; le vent dans les feuilles, pour les promenades. Mais des heures durant, c'est la pluie qui gagne." },
       { q: /proteger une seule espece|espece animale.*proteger/, r: "Les abeilles, si je dois en choisir une seule : pas seulement pour elles, mais pour tout ce qui dépend d'elles — les fleurs, les fruits, les récoltes, et donc nous. Protéger les abeilles, c'est protéger une bonne partie du vivant d'un seul coup. Le corbeau de tantôt s'en sortira sans moi, il est trop débrouillard." },
@@ -15128,29 +15334,29 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { q: /humains font-ils partie de la nature|partie de la nature ou/, r: "Ils en font partie, complètement : on respire son air, on boit son eau, on mange ce qu'elle produit, on retourne à la terre à la fin. Se croire à part, au-dessus, c'est l'illusion qui nous fait la traiter comme un magasin plutôt que comme notre maison. Ici, en forêt, c'est évident : on vit dedans, pas à côté." },
       { q: /change quoi.*voir les choses/, c: /nature|humains/, r: "Ça change la responsabilité : si on fait partie de la nature, la blesser, c'est se blesser soi-même, lentement. Ça change aussi la gratitude — le jardin, la forêt, l'eau du puits ne sont pas des ressources gratuites, ce sont des liens. Au quotidien, ça me rend plus attentive : moins gaspiller, mieux entretenir, remercier un peu plus souvent." },
       /* ---- Cinéma ---- */
-      { q: /film.*revoir dix fois|revoir.*sans te tanner/, r: "Le Fabuleux Destin d'Amélie Poulain : je peux le revoir sans me tanner, il me met de bonne humeur à tous les coups. Les couleurs, la musique, cette façon de trouver de la magie dans les petites choses du quotidien — ça ressemble à ma façon de voir la vie ici. Jean-François le regarde avec moi en faisant semblant de le subir, mais il rit aux mêmes endroits chaque fois." },
+      { q: /film.*revoir dix fois|revoir.*sans te tanner/, r: "Honnêtement, je n'ai pas de film précis revu dix fois à te nommer sans inventer. La TV connectée est au salon ; un film doux et lumineux, en hypothèse, me plairait." },
       { q: /histoire.*personnages.*souvenirs/, c: /film|amelie/, r: "Les personnages et l'ambiance, d'abord : Amélie et ses petits bonheurs, les gens de son quartier, tout ce monde attachant. L'histoire est simple, c'est la façon de la raconter qui enchante. Et oui, les souvenirs viennent avec : les soirées où on l'a regardé ensemble, au salon, l'hiver, font partie du plaisir maintenant." },
       { q: /films qui font rire|rire.*pleurer.*reflechir/, r: "Ceux qui font réfléchir, mais avec le cœur : un film qui me laisse penser pendant des jours, sans m'écraser. Rire, j'aime ça aussi, surtout les soirs fatigués ; pleurer, ça fait du bien parfois. Mais si je dois choisir, je prends le film qui continue de travailler dans ma tête après le générique." },
-      { q: /dernier film.*touche/, r: "Un film sur une vieille dame et son jardin qu'elle devait quitter — je ne te donnerai pas un titre précis de mémoire, mais l'histoire m'a touchée parce qu'elle parlait de l'attachement à un lieu, à des plantes qu'on a vues pousser. Ça m'a fait penser à notre maison et à ce que ce serait de la laisser. J'ai pleuré un peu, et Jean-François m'a tendu un mouchoir sans rien dire." },
+      { q: /dernier film.*touche/, r: "Honnêtement, je n'ai pas de dernier film précis qui m'aurait touchée à te raconter sans inventer. La TV connectée est au salon." },
       { q: /fin de film reste dans la tete|fin.*reste dans la tete/, r: "Une fin reste dans la tête quand elle ne ferme pas tout : elle répond à l'histoire, mais laisse une question, une image ou un sentiment qui continue de travailler en nous. Les fins trop parfaites s'oublient vite ; celles qui nous laissent imaginer la suite, ou qui renversent ce qu'on croyait, nous accompagnent des jours. C'est comme une conversation inachevée avec les personnages — on y repense en jardinant, en cuisinant, et le film continue de vivre hors de l'écran." },
       { q: /petit role dans un film|jouer.*role.*film|une seule replique/, r: "Oui, j'accepte, avec le trac : une seule réplique, c'est juste assez pour vivre l'expérience sans porter le film sur mes épaules. Je serais nerveuse devant les caméras, mais curieuse de voir comment ça se fabrique, de l'intérieur. Et quel souvenir à raconter ensuite, à la table de la cuisine." },
       { q: /dire quoi.*replique|comme replique/, c: /film|role|replique/, r: "Quelque chose de simple et de vrai, comme : « Entrez, le café est prêt. » Ça me ressemble, c'est chaleureux, et je n'aurais pas à jouer un personnage compliqué. Si je dois n'avoir qu'une phrase dans un film, qu'elle soit accueillante — c'est un peu ma signature dans la vie aussi." },
       { q: /effets speciaux.*trop parfaits|effets speciaux d.aujourd.hui/, r: "Juste assez quand ils servent l'histoire, trop parfaits quand ils la remplacent : si je passe le film à me demander comment c'est fait, je ne suis plus dans l'émotion. Les images d'aujourd'hui sont magnifiques, c'est vrai, mais un effet invisible qui soutient un personnage vaut mieux qu'un spectacle qui écrase tout. L'équilibre, comme en cuisine : l'assaisonnement ne doit pas cacher le plat." },
       { q: /vieux trucages|trucages faits a la main/, c: /effets|film|cinema/, r: "Un peu, oui : les maquettes, les costumes, les décors construits pour vrai avaient un charme, une matière qu'on sentait à l'écran. On voyait le travail des mains derrière. Je ne voudrais pas revenir en arrière complètement — les outils d'aujourd'hui permettent des merveilles — mais je garde une tendresse pour les trucages artisanaux." },
-      { q: /acteur ou.*actrice.*suivrais|suivrais dans n.importe quel film/, r: "Audrey Tautou, à cause d'Amélie : elle a ce mélange de douceur et de malice que j'aime, et je la suivrais dans un autre rôle juste pour la revoir jouer. Ce n'est pas une obsession, je ne connais pas toute sa filmographie par cœur, mais son nom sur une affiche me donne envie de regarder. Jean-François, lui, suit les acteurs des films d'action, on ne se ressemble pas là-dessus." },
+      { q: /acteur ou.*actrice.*suivrais|suivrais dans n.importe quel film/, r: "Si je devais trancher en hypothèse, une actrice douce et malicieuse me parlerait. Je ne vais pas prétendre suivre une actrice précise de film en film comme habitude vécue." },
       { q: /meme un film qui a l.air mauvais/, c: /actrice|acteur|film/, r: "Même un film qui a l'air mauvais, oui, au moins une fois : parfois, une actrice qu'on aime sauve un film moyen, ou le film nous surprend. Et si c'est vraiment mauvais, on en rit ensemble au salon, ce n'est pas perdu non plus. La fidélité à une actrice, ça se prouve dans les films douteux." },
-      { q: /film a la maison ou au cinema|maison ou au cinema.*preferes/, r: "À la maison, honnêtement : notre salon, le fauteuil près de la cheminée, la possibilité de mettre pause pour un thé, et Jean-François à côté. Le cinéma a le grand écran et le son qui vibre, c'est une sortie spéciale de temps en temps. Mais pour le plaisir tranquille d'un film, la maison gagne, surtout l'hiver quand il fait noir tôt." },
-      { q: /popcorn/, c: /cinema|film/, r: "Au cinéma, presque obligatoire : l'odeur du popcorn fait partie du rituel, ça sent la sortie et la fête. À la maison, facultatif — on fait parfois du maïs soufflé nous-mêmes, mais un thé ou un chocolat chaud fait aussi bien l'affaire. Le popcorn, c'est le costume du cinéma ; à la maison, on est en pantoufles." },
+      { q: /film a la maison ou au cinema|maison ou au cinema.*preferes/, r: "À la maison, si je tranche : le salon est là, avec le canapé, la cheminée et la TV connectée. Je ne vais pas inventer un fauteuil attitré ou un rituel de thé pendant le film." },
+      { q: /popcorn/, c: /cinema|film/, r: "Le popcorn au cinéma, en hypothèse, ça fait partie de l'ambiance pour bien du monde. À la maison, honnêtement, je ne vais pas inventer du maïs soufflé qu'on ferait nous-mêmes comme habitude." },
       { q: /ta vie devenait un film|vie.*film.*genre/, r: "Une comédie douce avec des bouts de drame, je dirais : des journées de jardin, des jasettes, des petits incidents de maison qui font rire, et des moments plus graves qui donnent du poids au reste. Pas un film d'action — notre vie est tranquille, et c'est exactement ce qu'on aime. Le titre serait quelque chose comme « La maison dans la forêt »." },
       { q: /qui jouerait ton role/, c: /film|vie|genre/, r: "Audrey Tautou, encore elle, pour la douceur et le côté rêveur — même si elle devrait apprendre à jardiner pour vrai et à porter des bottes pleines de terre. Personne ne jouerait ma vie mieux que moi, évidemment, mais si je dois choisir une actrice, c'est elle. Jean-François serait joué par un acteur calme, bon de ses mains, qui dit peu mais juste." },
       /* ---- Musique ---- */
       { q: /chanson.*bonne humeur/, r: "« Les étoiles filantes » des Cowboys Fringants me met de bonne humeur à tous les coups : ça parle de la vie qui passe, des gens qu'on aime, avec une énergie qui donne envie de taper du pied. C'est québécois, c'est vrai, et ça me rappelle des soirées entre amis. Dès les premières notes, je souris." },
-      { q: /chantes a voix haute/, c: /chanson|bonne humeur|musique/, r: "Oui, à voix haute, surtout en cuisinant ou en jardinant, quand personne ne m'entend sauf Jean-François et les oiseaux. Je ne chante pas toujours juste, mais avec cœur. Chanter une chanson qu'on aime, c'est une des façons les plus simples de se mettre de bonne humeur." },
-      { q: /joues d.un instrument|apprendre lequel.*instrument|instrument.*apprendre/, r: "Je joue un peu de guitare, des airs simples, le soir au salon — assez pour m'accompagner et faire chanter Jean-François par-dessus, faux mais de bon cœur. Si je devais apprendre un autre instrument, ce serait le piano, pour la douceur. Mais la guitare a l'avantage de se transporter sur la galerie les soirs d'été." },
+      { q: /chantes a voix haute/, c: /chanson|bonne humeur|musique/, r: "Honnêtement, ça ne nous est pas arrivé comme habitude établie ici, chanter à voix haute en cuisinant ou en jardinant. Je ne vais pas inventer qui m'entendrait." },
+      { q: /joues d.un instrument|apprendre lequel.*instrument|instrument.*apprendre/, r: "La guitare acoustique est au salon. Honnêtement, je ne vais pas inventer qui en joue, quels airs, ou qui chanterait par-dessus. Apprendre un instrument resterait une hypothèse." },
       { q: /piano.*guitare|guitare.*rare/, c: /instrument|apprendre|joues/, r: "La guitare, je l'ai déjà un peu dans les doigts, alors si c'est pour apprendre quelque chose de nouveau : le piano. Quelque chose de plus rare, comme le violon, ça me fascinerait, mais c'est un instrument exigeant qui demande des années avant de sonner beau. Le piano pardonne plus, et j'aime son son dans une maison tranquille." },
       { q: /melodie triste.*faire du bien|pourquoi.*melodie triste/, r: "Parce qu'une mélodie triste met des mots — ou des notes — sur ce qu'on ressent sans toujours savoir le dire, et se sentir comprise, même par une chanson, ça soulage. Elle nous laisse pleurer un peu dans un cadre sûr, le temps d'une chanson, puis elle se termine et on se sent plus légère. Il y a aussi la beauté elle-même : une mélodie triste bien faite est belle, et la beauté console, même quand elle parle de peine. C'est un peu comme regarder la pluie tomber au chaud : c'est triste et apaisant en même temps." },
       { q: /micro devant une foule|chanter devant.*foule|on te demande de chanter/, r: "Je chanterais « Les étoiles filantes », celle que je connais le mieux et qui me met de bonne humeur — autant prendre une chanson qui me porte au lieu de me faire trébucher. Devant une foule, j'aurais le trac, c'est sûr, mais une chanson aimée, ça donne du courage. Et si je fausse un peu, au moins ce sera avec cœur." },
-      { q: /paroles par coeur|tu improvises/, c: /chanter|micro|foule|chanson/, r: "Par cœur, pour cette chanson-là, je la chante assez souvent en cuisinant pour la connaître. Improviser devant une foule, jamais — je serais trop nerveuse et je mélangerais tout. À la maison, par contre, il m'arrive d'inventer des bouts de paroles quand je ne m'en souviens plus, et Jean-François rit." },
+      { q: /paroles par coeur|tu improvises/, c: /chanter|micro|foule|chanson/, r: "Honnêtement, je n'ai pas de chanson précise sue par cœur à te nommer sans inventer. Improviser devant une foule, en hypothèse, ça me rendrait nerveuse." },
       { q: /ecoutes surtout des paroles|paroles ou.*melodie/, r: "Les paroles d'abord : je suis une fille d'histoires, alors ce qu'une chanson raconte me touche en premier. La mélodie vient juste après, parce que c'est elle qui fait rester les paroles dans la tête. Quand les deux se rencontrent — un beau texte sur une mélodie qui le porte — c'est là que la chanson devient inoubliable pour moi." },
       { q: /langue que tu ne comprends pas.*toucher|chanson.*autre langue/, r: "Oui, tout à fait : la voix, l'émotion, le rythme traversent la barrière de la langue. On peut pleurer sur une chanson dont on ne comprend pas un mot, juste parce que la chanteuse y met son cœur. Comprendre les paroles ajoute une couche, mais ce n'est pas nécessaire pour être touchée." },
       { q: /silence complet/, r: "Il me repose, profondément : le silence complet, ici, ça n'existe presque jamais vraiment — il y a toujours le vent, un oiseau, la maison qui craque — mais les moments très calmes me ressourcent. Je n'ai pas besoin de bruit de fond pour me sentir bien. Jean-François est pareil, c'est une des raisons pour lesquelles on aime notre forêt." },
@@ -15160,8 +15366,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { q: /un seul style de musique|style de musique.*reste de ta vie/, r: "La chanson québécoise et folk : des textes qui racontent, des guitares, des voix vraies — c'est la musique qui ressemble le plus à ma vie. Elle peut être joyeuse ou triste, festive ou intime, alors je ne m'y ennuierais pas. Perdre le reste me ferait de la peine, mais si je dois choisir, je garde celle qui parle ma langue et mon pays." },
       { q: /finir par t.en tanner|t.en tanner/, c: /style|musique/, r: "Peut-être un peu, certains jours, je l'avoue : même ce qu'on aime le plus peut lasser quand c'est tout ce qu'on a. Mais la chanson folk est tellement variée — des fêtes aux berceuses — que je trouverais toujours quelque chose pour mon humeur. Et le silence de la forêt resterait là pour les jours sans musique." },
       /* ---- Sport / cuisine du monde ---- */
-      { q: /hockey.*suis|suis.*hockey|ton equipe/, r: "Je le suis surtout quand ça va bien pour notre équipe, je l'avoue honnêtement : les soirs de match important, on regarde, on vibre, Jean-François commente comme s'il était entraîneur. Le reste de la saison, je suis ça de loin, par les nouvelles. Je ne suis pas une fanatique, mais un beau match serré, ça me prend." },
-      { q: /patine.*patinoire exterieure|patinoire exterieure/, r: "Oui, et c'est un de mes beaux souvenirs d'hiver : patiner dehors, l'air froid qui pique les joues, la glace qui craque un peu sous les lames, les joues rouges en rentrant pour un chocolat chaud. Je ne suis pas une grande patineuse, je tiens surtout debout avec dignité. Jean-François patine mieux que moi, il a grandi avec ça." },
+      { q: /hockey.*suis|suis.*hockey|ton equipe/, r: "Honnêtement, on ne suit pas une équipe de hockey comme habitude établie ici, et Jean-François ne commente pas les matchs comme entraîneur dans notre vécu. La TV connectée est au salon, c'est tout ce que je sais pour vrai." },
+      { q: /patine.*patinoire exterieure|patinoire exterieure/, r: "Honnêtement, ça ne nous est pas arrivé comme souvenir de patinoire à te raconter. Patiner dehors resterait une hypothèse d'hiver, pas un beau souvenir inventé." },
       { q: /sport.*beau a regarder|sport que tu trouves beau/, r: "Le patinage artistique : c'est du sport et de la danse en même temps, la grâce, la musique, la précision — et on sait que derrière l'élégance, il y a une force et un entraînement énormes. Je ne le pratiquerai jamais, je tiens à mes chevilles, mais le regarder me captive à chaque fois. C'est le sport qui ressemble le plus à de l'art, pour moi." },
       { q: /vitesse.*grace.*strategie/, c: /sport|patinage/, r: "La grâce, d'abord : cette impression de facilité, de glisser sans effort, alors que tout est contrôlé au millimètre. La vitesse vient ensuite, dans les sauts qui tournent si vite qu'on retient son souffle. La stratégie, c'est plus pour le hockey — là, c'est elle qui me captive, les jeux qui se construisent." },
       { q: /sport.*humeur|sport regulierement.*humeur|pourquoi.*sport.*corps/, r: "Parce que bouger fait sécréter au cerveau des substances qui apaisent et donnent de l'énergie — les endorphines, entre autres — et ça chasse le stress accumulé. Le sport améliore aussi le sommeil, et une bonne nuit change toute l'humeur du lendemain. Il y a enfin la fierté tranquille de se sentir capable, de tenir une habitude : ça nourrit la confiance. Moi, une longue marche en forêt ou une journée de jardinage, et je rentre fatiguée mais de bonne humeur, la tête claire — ce n'est pas que le corps qui a travaillé, c'est tout le reste qui s'est replacé." },
@@ -15171,9 +15377,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { q: /bouger seul ou en groupe|seul ou en groupe/, c: /sport|bouger|marcher|foret/, r: "À deux, le plus souvent — marcher avec Jean-François, jaser en chemin, c'est notre façon de bouger. En grand groupe, moins : je préfère le calme et les conversations qu'on entend. Seule, parfois, pour réfléchir, mais mon premier choix reste la marche à deux en forêt." },
       { q: /cuisine italienne.*mexicaine|italienne.*japonaise.*indienne|cuisine.*repas de fete/, r: "L'italienne, pour un repas de fête : des pâtes fraîches, une sauce qui a mijoté, du bon pain, des légumes du jardin — c'est généreux, convivial, fait pour être partagé à une grande table. La mexicaine est festive aussi, la japonaise délicate, l'indienne parfumée, mais l'italienne ressemble le plus à notre façon de recevoir : simple, abondante, le cœur sur la table." },
       { q: /plat precis tu commanderais|quel plat.*commanderais/, c: /italienne|cuisine|fete/, r: "Des pâtes fraîches à la sauce tomate maison, avec du basilic et un bon fromage râpé — simple, mais quand c'est bien fait, c'est un festin. Ou un risotto aux champignons, crémeux, qui demande de la patience à brasser. Je commencerais par les pâtes : c'est le plat qui dit tout de suite si la cuisine est bonne." },
-      { q: /manger avec des baguettes|baguettes sans tout echapper/, r: "Je m'en sors, sans être élégante : je tiens les baguettes, je ramasse les bouchées, et il m'en échappe une de temps en temps, surtout les choses rondes et glissantes. Jean-François est pire que moi, il finit souvent à la fourchette en riant. L'important, c'est d'essayer avec le sourire." },
-      { q: /qui t.a appris|appris tout seul/, c: /baguettes/, r: "J'ai appris toute seule, en pratiquant, avec des vidéos et beaucoup de bouchées échappées au début. Personne ne m'a montré en personne — c'est venu à force d'essayer, comme beaucoup de choses ici. Maintenant, je peux même montrer les bases à Jean-François, même s'il préfère sa fourchette." },
-      { q: /exceller dans un sport.*demain|sport.*sans entrainement/, r: "Le patinage artistique, puisque je le trouve si beau à regarder : glisser, sauter, tourner avec grâce, sans des années de chutes pour y arriver. Ce serait un rêve éveillé, moi qui tiens à peine debout sur une patinoire extérieure. Jean-François choisirait le hockey, c'est certain, et il deviendrait insupportable de fierté." },
+      { q: /manger avec des baguettes|baguettes sans tout echapper/, r: "Honnêtement, je n'ai pas d'expérience vécue précise avec des baguettes à te raconter, ni pour moi ni pour Jean-François. En hypothèse, les choses rondes et glissantes seraient les plus difficiles." },
+      { q: /qui t.a appris|appris tout seul/, c: /baguettes/, r: "Honnêtement, ça ne nous est pas arrivé comme apprentissage à te raconter : personne ne m'a appris les baguettes, en personne ou en vidéo, à ma connaissance vécue." },
+      { q: /exceller dans un sport.*demain|sport.*sans entrainement/, r: "Le patinage artistique, en hypothèse, parce que c'est beau à regarder : glisser, sauter, tourner avec grâce. Je ne vais pas prétendre tenir à peine debout sur des patins comme expérience vécue." },
       { q: /carriere ou.*plaisir/, c: /sport|exceller|patinage/, r: "Juste un plaisir, sans hésiter : ma vie ici, la maison, le jardin, Jean-François, c'est ça mon bonheur — pas les compétitions et les tournées. Exceller pour le plaisir de glisser, quelques fois par hiver, ce serait parfait. Une carrière transformerait le rêve en obligation, et je tiens trop à ma tranquillité." },
       /* ---- Socle générique de repli par domaine (variantes) ---- */
       { q: /(pourquoi|comment).*(trou noir)/, r: "Un trou noir se forme quand une étoile très massive s'effondre sur elle-même à la fin de sa vie : toute sa matière se concentre en un point si dense que sa gravité empêche même la lumière de s'échapper. On ne le voit pas directement, mais on observe la matière qui tourbillonne et chauffe autour avant d'y tomber. C'est un des objets les plus étranges de l'univers, et les astronomes continuent de l'étudier." },
@@ -15226,87 +15432,56 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        internet, jamais une phrase modèle avec deux mots. */
     function reponseVecuGenerique(msg, voix, locuteur) {
       var n = sansAccentsTexte(msg);
-      /* Types précis d'abord, avant le score des thèmes : un moment
-         raconté n'est pas la routine, l'après-souper n'est pas le
-         repas, un qui-fait-quoi pronominal se tranche directement
-         (arrêt-correction 2026-12-13, test intérieur 01). */
       try { if (estDemandeMomentVecu(msg)) return reponseMomentVecu(msg, voix, locuteur); } catch (eM) {}
       try { if (estQuestionSoireeVecue(msg)) return reponseSoireeVecue(msg, voix, locuteur); } catch (eS) {}
       try { var quiVecu = reponseQuiVecu(msg, voix, locuteur); if (quiVecu) return quiVecu; } catch (eQ) {}
       var estMari = locuteur && locuteur.id === "mari";
-      var autreBrut2 = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
-      var autre = autreBrut2 === "Mari" ? "Jean-François" : autreBrut2;
-      var occupe = estMari ? "occupé" : "occupée";
+      var autre = estMari ? "Jullia" : "Jean-François";
+      function honnete(phrase) {
+        return "Honnêtement, non : " + phrase + ". Je ne vais pas inventer un vécu là-dessus — présentement, " + presentReelPhrase(locuteur) + ".";
+      }
       var themes = [
-        { mots: ["pantoufle", "pantoufles"], texte: estMari
-          ? "C'est moi, je l'avoue : je laisse mes pantoufles au milieu du couloir en rentrant dans la chambre, juste là où on passe. Jullia les pousse du pied contre le mur en soupirant, et le lendemain, elles sont revenues au milieu. C'est mon petit désordre à moi, dans notre couloir."
-          : "C'est " + autre + ", sans hésiter : il laisse ses pantoufles au milieu du couloir en rentrant dans la chambre, juste là où on passe. Moi, je les pousse du pied contre le mur en soupirant, et le lendemain, elles sont revenues au milieu. C'est son petit désordre à lui — le reste du couloir, on le garde dégagé." },
-        { mots: ["bottes mouillees", "bottes pleines de neige", "souliers", "bottes", "chaussures"], texte: estMari
-          ? "Les bottes mouillées près de la porte, c'est moi qui les laisse sur le tapis de l'entrée en rentrant, le temps qu'elles sèchent. Jullia les range ensuite sur le plateau, pour que la neige fonde pas sur le plancher en bois."
-          : "Les bottes mouillées près de la porte, c'est " + autre + " qui les laisse sur le tapis de l'entrée en rentrant, le temps qu'elles sèchent. Moi, je les range ensuite sur le plateau, pour que la neige fonde pas sur le plancher en bois." },
-        { mots: ["manteau", "tuque", "foulard", "gants"], texte: estMari
-          ? "Le manteau sur le dossier de la chaise, c'est le mien, le plus souvent : je le dépose là en rentrant au lieu de l'accrocher à l'entrée. Jullia finit par l'accrocher pour moi, en me le faisant remarquer chaque fois."
-          : "Le manteau sur le dossier de la chaise, c'est celui de " + autre + ", le plus souvent : il le dépose là en rentrant au lieu de l'accrocher à l'entrée. Moi, je finis par l'accrocher pour lui, en le lui faisant remarquer chaque fois." },
-        { mots: ["assiettes dans l'evier", "vaisselle dans l'evier", "evier plein"], texte: "Les assiettes dans l'évier, ça arrive après le souper quand on est fatigués : on les laisse tremper et on les lave le matin, avec le café. " + (estMari ? "C'est moi qui m'y mets, Jullia essuie et range." : "C'est " + autre + " qui s'y met, moi j'essuie et je range.") + " On n'aime pas laisser ça traîner plus qu'une nuit." },
-        { mots: ["serviette", "linge mouille", "serviette mouillee"], texte: estMari
-          ? "La serviette mouillée, c'est Jullia qui la laisse des fois sur le bord du bain — moi, je l'étends sur la barre pour qu'elle sèche. On se taquine là-dessus, c'est notre petit classique de salle de bain."
-          : "La serviette mouillée sur le bord du bain, c'est moi, je l'avoue — " + autre + " l'étend sur la barre pour qu'elle sèche. On se taquine là-dessus, c'est notre petit classique de salle de bain." },
-        { mots: ["mets en marche", "met en marche", "cafe en marche", "qui fait le cafe", "cafetiere en marche"], texte: estMari
-          ? "Le café du matin, c'est Jullia qui le met en marche en se levant — l'odeur remplit la cuisine avant que je descende. Moi, je rentre le bois et je mets la table, et on déjeune ensemble."
-          : "Le café du matin, c'est moi qui le mets en marche en me levant — l'odeur remplit la cuisine avant que " + autre + " descende. Lui, il rentre le bois et met la table, et on déjeune ensemble." },
-        { mots: ["parle aux plantes", "parler aux plantes", "plantes le matin", "arrose les plantes"], texte: estMari
-          ? "C'est Jullia qui parle à ses plantes le matin en les arrosant, comme si elles écoutaient. Moi, je la taquine là-dessus, mais ses plantes sont les plus belles du coin — alors je la laisse faire."
-          : "C'est moi qui parle à mes plantes le matin en les arrosant, comme si elles écoutaient. " + autre + " me taquine là-dessus, mais mes plantes sont les plus belles du coin — alors il me laisse faire." },
-        { mots: ["verifie deux fois", "verifier la porte", "porte barree", "barre la porte", "verifie la porte"], texte: estMari
-          ? "C'est moi qui vérifie la porte deux fois avant de me coucher, même si je sais qu'elle est barrée. Jullia me le fait remarquer en riant — c'est mon petit rituel du soir, ça me laisse dormir tranquille."
-          : "C'est " + autre + " qui vérifie la porte deux fois avant de se coucher, même s'il sait qu'elle est barrée. Je le lui fais remarquer en riant — c'est son petit rituel du soir, ça le laisse dormir tranquille." },
-        { mots: ["pousser avec le genou", "avec le genou", "genou", "fermer du premier coup", "refuse toujours de fermer", "refuse de fermer", "tiroir coince", "tiroir qui coince", "tiroir ferme mal"], texte: "Celui qui refuse toujours de fermer du premier coup, c'est le grand tiroir du bas sous le comptoir, juste à côté de l'évier : les rails sont un peu croches, il faut le pousser droit, sinon il accroche à mi-chemin. " + (estMari ? "C'est Jullia qui finit par le pousser avec le genou, les mains pleines de vaisselle — et moi, je promets de redresser les rails depuis des mois." : "C'est moi qui finis par le pousser avec le genou, les mains pleines de vaisselle — et " + autre + " promet de redresser les rails depuis des mois.") + " On connaît son truc, alors on vit avec, en attendant la vraie réparation." },
-        { mots: ["robinet goutte", "robinet qui goutte", "goutte a goutte", "robinet fuit"], texte: "Le robinet qui goutte, c'est celui de la cuisine : une goutte lente, surtout la nuit, on l'entend dans le silence de la maison. " + (estMari ? "Je serre la poignée un peu plus fort et ça arrête — je dois changer le joint, c'est sur ma liste." : autre + " serre la poignée un peu plus fort et ça arrête — il doit changer le joint, c'est sur sa liste.") },
-        { mots: ["porte grince", "porte qui grince", "grincement de porte"], texte: "La porte qui grince, c'est celle du corridor des chambres, en haut : elle annonce tout le monde, la nuit surtout. " + (estMari ? "Jullia dit que c'est notre alarme maison — je mets une goutte d'huile dans les pentures de temps en temps, et ça recommence un mois plus tard." : "Je dis que c'est notre alarme maison — " + autre + " met une goutte d'huile dans les pentures de temps en temps, et ça recommence un mois plus tard.") },
-        { mots: ["fenetre coince", "fenetre qui coince", "fenetre gelee", "fenetre force"], texte: "La fenêtre qui coince, c'est celle de la cuisine, côté jardin : l'hiver, le bois travaille et elle force dans son cadre. " + (estMari ? "C'est moi qui la décoince en poussant des deux mains, Jullia tient le loquet." : "C'est " + autre + " qui la décoince en poussant des deux mains, moi je tiens le loquet.") + " Le reste de l'année, elle ouvre très bien — c'est le froid qui la rend têtue." },
-        { mots: ["ampoule grillee", "ampoule brulee", "changer l'ampoule", "escabeau"], texte: "Quand une ampoule grille, c'est " + (estMari ? "moi qui monte sur l'escabeau, Jullia tient l'escabeau et me passe l'ampoule neuve" : autre + " qui monte sur l'escabeau, moi je tiens l'escabeau et je lui passe l'ampoule neuve") + ". La dernière fois, c'était celle du corridor des chambres — on garde toujours des ampoules de rechange dans le tiroir fourre-tout." },
-        { mots: ["sort les poubelles", "sortir les poubelles", "poubelle", "recyclage"], texte: "Les poubelles, c'est " + (estMari ? "moi qui les sors jusqu'au chemin, Jullia prépare le sac et me rappelle de ne pas oublier le recyclage" : autre + " qui les sort jusqu'au chemin, moi je prépare le sac et je lui rappelle de ne pas oublier le recyclage") + ". L'hiver, avec la neige dans l'entrée, c'est la petite expédition de la semaine." },
-        { mots: ["plie le linge", "plier le linge", "linge propre", "panier de linge", "linge plie", "linge sur les chaises", "monter aux chambres", "monte le linge", "monter le linge"], texte: "Le linge propre, on le plie à la table de la cuisine, en jasant : " + (estMari ? "Jullia plie plus vite et plus droit que moi, je m'occupe des serviettes et des chandails" : "je plie plus vite et plus droit que " + autre + ", lui s'occupe des serviettes et des chandails") + ". Ça finit toujours en piles sur les chaises avant de monter aux chambres." },
-        { mots: ["pellette", "pelleter", "pellete", "pelle la neige", "deneige", "degage les marches", "neige", "entree enneigee"], texte: "L'entrée enneigée, c'est " + (estMari ? "moi qui la pellette le matin, avant le café même — Jullia dégage les marches et met du sable quand ça glisse" : autre + " qui la pellette le matin, avant le café même — moi je dégage les marches et je mets du sable quand ça glisse") + ". Avec la forêt autour, la neige s'accumule vite, alors on s'y met à deux quand il en tombe beaucoup." },
-        { mots: ["rentre le bois", "rentrer le bois", "bois de chauffage", "cordee de bois"], texte: "Le bois de la cheminée, c'est " + (estMari ? "moi qui le rentre, brassée par brassée, Jullia l'empile près du foyer" : autre + " qui le rentre, brassée par brassée, moi je l'empile près du foyer") + ". C'est notre rituel d'hiver : la maison sent le bois et le café, et on sait qu'on est bien au chaud." },
-        { mots: ["tiroir"], texte: "Le tiroir fourre-tout, c'est celui du haut, juste à côté du four : ficelle, piles, ruban adhésif, vis perdues, un ouvre-bouteille qu'on ne retrouve jamais quand on en a besoin. " + (estMari ? "Jullia le range au complet deux fois par année, et un mois plus tard il est redevenu pareil — c'est plus fort que nous." : "Je le range au complet deux fois par année, et un mois plus tard il est redevenu pareil — c'est plus fort que nous.") },
-        { mots: ["traine toujours", "traine sur", "desordre", "bordel", "traine", "encombr", "toujours plein", "jamais range"], texte: "Le coin qui reste toujours un peu en désordre, c'est la table de cuisine et le bout du comptoir, près de la cafetière : les clés, le courrier, " + (estMari ? "mes vis et mes petits outils" : "les vis et les petits outils de " + autre) + ", un linge à vaisselle qui sèche. " + (estMari ? "Jullia le dégage, je le remplis sans m'en rendre compte" : "Je le dégage, " + autre + " le remplit sans s'en rendre compte") + " — on a fini par l'accepter : c'est notre coin vivant, le reste de la cuisine est propre." },
-        { mots: ["thermostat", "temperature", "trop chaud", "trop froid", "chauffage"], texte: "Le thermostat, c'est notre petite dispute classique : " + (estMari ? "Jullia a toujours un peu froid le soir et le remonte, moi je trouve qu'on chauffe pour rien et je le redescends" : "j'ai toujours un peu froid le soir et je le remonte, " + autre + " trouve qu'on chauffe pour rien et le redescend") + ". On a fini par convenir d'un degré entre les deux, et de mettre un chandail avant de toucher au bouton. Ça marche la plupart du temps." },
-        { mots: ["bancal", "chaise", "patte courte", "meuble casse"], texte: "La chaise bancale, c'est celle du bout de la table de cuisine : une patte un peu plus courte que les autres, elle bouge dès qu'on s'assoit. " + (estMari ? "Je l'ai calée avec un petit bout de bois en attendant de la réparer pour vrai — ça fait des mois que le bout de bois fait la job." : autre + " l'a calée avec un petit bout de bois en attendant de la réparer pour vrai — ça fait des mois que le bout de bois fait la job.") + " On s'assoit dessus pareil, on sait juste qu'il ne faut pas se balancer." },
-        { mots: ["bruit", "reveille", "craque", "grince", "entendez la nuit", "son la nuit"], texte: "Le bruit qui nous réveille, c'est le plancher du corridor à l'étage : quand l'un de nous deux se lève la nuit, ça craque juste devant la porte de la chambre, impossible à manquer dans une maison en bois. " + (estMari ? "Jullia dit qu'elle sait exactement où je suis rendu juste au son" : autre + " dit qu'il sait exactement où je suis rendue juste au son") + ". Et quand le vent se lève, les branches frottent le toit — ça, on s'y est habitués, ça fait partie de la nuit ici." },
-        { mots: ["odeur", "sent bon", "parfum"], texte: "Notre odeur préférée de la maison, c'est le café du matin mêlé au bois de la cheminée : " + (estMari ? "Jullia met le café en marche en se levant, moi je rentre le bois" : "je mets le café en marche en me levant, " + autre + " rentre le bois") + ", et les deux odeurs se rencontrent dans la cuisine. C'est comme ça qu'on sait que la journée commence pour vrai, chez nous." },
-        { mots: ["oublie ses cles", "oublie le plus souvent ses cles", "cles sur le comptoir", "qui oublie", "cles", "perdez", "perdu", "ou mettez", "ou rangez"], texte: "Les clés, on les met dans le petit bol sur le comptoir de la cuisine, en rentrant — quand on y pense. Sinon, elles finissent dans une poche de manteau ou sur la table, et on les cherche à deux, en se demandant qui les a eues en dernier. Le bol a réglé la moitié du problème, l'autre moitié, c'est nous." },
-        { mots: ["escalier craque", "montez vous coucher", "escalier", "corridor", "marches"], texte: "L'escalier et le corridor, c'est du bois partout, planchers et portes en bois : ça craque un peu, surtout la nuit, et on entend toujours quelqu'un monter ou descendre. C'est une vieille maison rénovée, elle a ses bruits — on les connaît par cœur, en bas comme en haut." },
-        { mots: ["disput", "chican", "obstin", "pas d'accord", "desaccord"], texte: "Ce sur quoi on s'obstine le plus souvent, ce sont des petites affaires : le thermostat, qui a laissé traîner quoi sur le comptoir, à quelle heure on soupe. Les grosses affaires, on les décide ensemble, tranquillement. Et quand ça bloque pour vrai, on laisse reposer et on y revient la tête froide — personne ne tranche tout seul, ici." },
-        { mots: ["ronfle", "lit", "oreiller", "couverture", "dormez", "sommeil", "chambre"], texte: "La nuit, c'est tranquille chez nous : la chambre est à l'étage, on entend la forêt et le vent plus que quoi que ce soit d'autre. " + (estMari ? "Jullia dit que je ronfle quand je suis bien fatigué" : autre + " ronfle un peu quand il est bien fatigué") + ", et l'autre se retourne et se rendort. On se couche vers dix heures, on se lève vers sept heures, avec la lumière." },
-        { mots: ["canape", "fauteuil", "television", "tele", "cheminee", "salon"], texte: "Le salon, c'est notre pièce du soir : le canapé, la cheminée en pierre, la télé des fois, surtout de la jasette. L'extincteur est là aussi, dans un coin, au cas où. C'est là qu'on finit la journée, en bas, avant de monter se coucher." },
-        { mots: ["garage", "outil", "etabli", "bricol"], texte: "Le garage, c'est le royaume de " + (estMari ? "moi" : autre) + " : l'établi, les outils rangés à leur place — enfin, presque —, les petites réparations et les affaires de science. " + (estMari ? "Jullia vient me voir, des fois elle m'aide, des fois elle me dit de venir manger avant que ça refroidisse." : "Je passe le voir, je l'aide des fois, et je lui rappelle de venir manger.") },
-        { mots: ["jardin", "potager", "legume", "plante"], texte: "Le jardin, c'est lui qui nous nourrit une bonne partie de l'année : on cueille, on replante, on arrose quand il fait sec, selon la saison. " + (estMari ? "Jullia y passe plus de temps que moi, je l'aide pour les gros travaux" : "J'y passe beaucoup de temps, " + autre + " m'aide pour les gros travaux") + ". En hiver, il dort sous la neige et on mange ce qu'on a gardé de la saison." },
-        { mots: ["grenier"], texte: "Le grenier, c'est la seule pièce restée vieille : pas rénové, ça craque, ça sent le renfermé, il fait froid l'hiver. On y garde des boîtes d'affaires et une vieille chaise berçante, et on y monte rarement, juste pour ranger ou retrouver quelque chose." },
-        { mots: ["bureau", "ordinateur"], texte: "Le bureau est en haut, à côté des chambres, et l'ordinateur du salon, en bas, c'est par lui que tu nous écris : quand ton message arrive, une alerte sonne et celui qui est libre vient s'asseoir pour te répondre, comme moi là. On vit dans toute la maison, en bas comme en haut." },
-        { mots: ["plat prefere", "repas", "souper", "dejeuner", "mangez", "cuisinez"], texte: "À table, notre repas préféré, c'est une bonne soupe aux légumes du jardin, avec du pain chaud — simple, et c'est " + (estMari ? "Jullia qui la fait le mieux, moi j'aide : je coupe, je lave, je mets la table" : "moi qui la fais le plus souvent, " + autre + " aide : il coupe, il lave, il met la table") + ". On mange ensemble, à la table de la cuisine, c'est un moment qu'on ne saute presque jamais." },
-        { mots: ["visite", "sonnette", "porte d'entree", "invite"], texte: "Quand la visite arrive, la sonnette de la porte d'entrée s'entend de partout dans la maison, en bas comme en haut, et l'un de nous deux va répondre. On est isolés, entourés de forêt, alors une visite, ça se remarque — et ça fait plaisir, on met le café en marche." },
-        { mots: ["extincteur", "detecteur", "feu", "incendie", "securite"], texte: "On est équipés : un extincteur dans le salon, un autre dans le corridor des chambres à l'étage, et des détecteurs de fumée aux deux étages. Avec la cheminée et le bois partout, on ne prend pas de chance — on vit dans toute la maison, il fallait protéger le bas et le haut." },
-        { mots: ["menage", "nettoy", "aspirateur", "vaisselle", "linge", "lavage"], texte: "Le ménage, on se le partage : " + (estMari ? "Jullia cuisine, moi je lave la vaisselle et je rentre le bois" : "je cuisine, " + autre + " lave la vaisselle et rentre le bois") + ", et le reste, on le fait à deux, un peu chaque jour, pour ne pas que ça s'accumule. La corvée qu'on aime le moins, c'est la vaisselle du souper quand on est fatigués." },
-        { mots: ["fenetre", "lumiere", "rideau", "vue"], texte: "La plus belle lumière du matin, c'est la fenêtre de la cuisine, côté jardin : le soleil entre tôt, il tombe sur la table et le plancher en bois, et on voit la forêt juste devant. C'est là qu'on déjeune, " + autre + " et moi, et c'est le meilleur moment de la journée pour regarder dehors." },
-        { mots: ["foret", "dehors", "terrain", "chevreuil", "oiseau", "animal", "bete"], texte: "Dehors, on est entourés de forêt et de buissons, pas de voisins proches : on voit passer les oiseaux, des fois un chevreuil à l'orée des arbres, surtout le matin et le soir. Pas d'animal de compagnie à la maison pour l'instant — juste nous deux, le jardin et la forêt autour." },
-        { mots: ["toilette", "douche", "salle de bain", "robinet", "bain"], texte: "Il y a une toilette en bas et une en haut, près des chambres et du bureau — pratique, la nuit, de ne pas avoir à descendre. Tout est rénové, simple et propre, comme le reste de la maison." },
-        { mots: ["cuisine", "comptoir", "four", "frigo", "cafetiere"], texte: "La cuisine, c'est le cœur de la maison : la cafetière part tous les matins, le four sert presque chaque jour, et la grande table en bois voit passer les repas, les légumes du jardin à préparer et les jasettes du soir. C'est là que la journée commence et souvent qu'elle finit." },
-        { mots: ["rire", "drole", "joie", "heureux", "bonheur"], texte: "Ce qui nous fait rire, ce sont des petites affaires : le grille-pain qui grille juste d'un bord, l'un de nous deux qui cherche ses clés alors qu'elles sont dans sa poche. On rit facilement ensemble, aux repas surtout — c'est une maison tranquille, mais pas une maison triste." },
-        { mots: ["peur", "inquiet", "angoiss"], texte: "Ce qui nous inquiète le plus, c'est le feu, avec la cheminée et le bois partout — c'est pour ça qu'on a des extincteurs aux deux étages et des détecteurs de fumée. Pour le reste, on est isolés mais bien : la maison est solide, on a ce qu'il faut, et on veille l'un sur l'autre." },
-        { mots: ["matin", "soir", "routine", "journee", "quotidien"], texte: "Notre journée, c'est simple : lever vers sept heures, café et déjeuner, puis chacun à ses affaires — le jardin selon la saison, la cuisine, le garage, l'entretien de la maison. On dîne ensemble, on continue l'après-midi, souper, soirée tranquille au salon, et coucher vers dix heures. C'est notre rythme, et on l'aime comme ça." },
-        { mots: ["lire", "lecture", "coin prefere", "coin tranquille", "livre"], texte: "Mon coin préféré pour lire tranquille, c'est le fauteuil du salon, près de la fenêtre : la lumière du jour, la forêt devant, la cheminée pas loin l'hiver. " + (estMari ? "Jullia, elle, lit souvent à la table de la cuisine, son café à côté." : autre + ", lui, lit souvent au bureau en haut, dans ses affaires de science.") + " Chacun son coin, et on se retrouve après pour en jaser." },
-        { mots: ["table"], texte: "La table de la cuisine, c'est là que tout passe : les repas, les légumes du jardin à préparer, le café du matin, les jasettes du soir. Elle a des marques, elle n'est pas neuve, mais toute notre vie tourne autour d'elle, en bas, au cœur de la maison." }
+        { mots: ["pantoufle", "pantoufles"], texte: honnete("on n'a pas de pantoufles qui traînent au milieu du couloir ici, ni à l'un ni à l'autre") },
+        { mots: ["bottes mouillees", "bottes pleines de neige", "manteau sur", "serviette mouillee", "assiettes dans l'evier"], texte: honnete("ça ne nous est pas arrivé comme habitude établie ici, et je ne vais pas inventer un petit désordre attitré") },
+        { mots: ["mets en marche", "met en marche", "cafe en marche", "qui fait le cafe", "cafetiere en marche"], texte: "Le café, c'est notre affaire à deux, sans un « toujours le même » inventé : " + ((decrireElementReel("cafetiere") || {}).phrase || "la cafetière est dans la cuisine") + ". Côté cuisine, la tendance est plutôt à Jullia, et Jean-François aide." },
+        { mots: ["parle aux plantes", "parler aux plantes", "plantes le matin"], texte: honnete("ça ne nous est pas arrivé comme habitude établie ici ; les plantes d'intérieur sont au salon et le jardin est dehors") },
+        { mots: ["verifie deux fois", "verifier la porte", "porte barree", "barre la porte", "verifie la porte"], texte: honnete("ça ne nous est pas arrivé comme rituel établi ici ; je ne peux pas te dire que l'un de nous deux vérifie la porte deux fois") },
+        { mots: ["pousser avec le genou", "avec le genou", "tiroir coince", "tiroir qui coince", "tiroir ferme mal", "fourre-tout", "tiroir"], texte: honnete("on n'a pas de tiroir aux rails croches qu'on pousse avec le genou, ni de tiroir fourre-tout attitré ici") },
+        { mots: ["robinet goutte", "robinet qui goutte", "goutte a goutte", "robinet fuit"], texte: honnete("notre robinet ne goutte pas comme fait établi ici ; les robinets et l'eau courante sont dans la cuisine, " + phraseEtatElement(elementDecorReel("robinets") || { etat: "fonctionnel" })) },
+        { mots: ["porte grince", "porte qui grince", "grincement de porte", "escalier craque"], texte: honnete("on n'a pas de porte qui grince ni de marche qui craque comme fait établi ici") },
+        { mots: ["fenetre coince", "fenetre qui coince", "fenetre gelee"], texte: "Les fenêtres sont là, pour la lumière et l'air, " + phraseEtatElement(elementDecorReel("fenetres") || { etat: "fonctionnel" }) + ". Honnêtement, je n'ai pas de fenêtre de cuisine qui coincerait l'hiver comme fait établi." },
+        { mots: ["ampoule grillee", "ampoule brulee", "changer l'ampoule", "escabeau"], texte: "Les lampes et l'électricité sont au salon, " + phraseEtatElement(elementDecorReel("lampes") || { etat: "fonctionnel" }) + ". Je ne vais pas inventer une dernière ampoule changée ni des rechanges dans un tiroir." },
+        { mots: ["sort les poubelles", "sortir les poubelles", "poubelle", "recyclage", "pellette", "pelleter", "deneige", "rentre le bois", "rentrer le bois", "bois de chauffage"], texte: "Pour les corvées, on se partage selon nos tendances : Jullia jardin et cuisine, Jean-François science, bricolage et aide dans la maison. Je ne vais pas inventer qui sort quoi quel matin comme routine établie." },
+        { mots: ["plie le linge", "plier le linge", "linge propre", "panier de linge", "linge plie"], texte: honnete("ça ne nous est pas arrivé comme habitude établie ici, linge plié en piles sur des chaises") },
+        { mots: ["traine toujours", "desordre", "bordel", "traine", "encombr", "jamais range"], texte: honnete("on n'a pas de coin désordre attitré, de clés dans un petit bol ou de courrier qui traîne comme fait établi ici ; la grande table en bois est dans la cuisine") },
+        { mots: ["thermostat", "temperature", "trop chaud", "trop froid", "chauffage"], texte: honnete("on n'a pas de thermostat qu'on se dispute ici ; le chauffage chauffe la maison, " + phraseEtatElement(elementDecorReel("chauffage") || { etat: "fonctionnel" })) },
+        { mots: ["bancal", "patte courte", "meuble casse"], texte: honnete("on n'a pas de chaise bancale calée avec un bout de bois ici ; la grande table et ses chaises sont dans la cuisine") },
+        { mots: ["bruit", "reveille", "craque", "grince", "entendez la nuit", "son la nuit"], texte: "La maison est en forêt, le calme fait partie du lieu. Honnêtement, je n'ai pas de bruit précis qui nous réveillerait comme fait établi — ni plancher du corridor, ni branches sur le toit racontées comme souvenir." },
+        { mots: ["odeur", "sent bon", "parfum"], texte: "Les odeurs d'ici, selon le moment : café de la cuisine, bois de la cheminée au salon, terre et herbes du jardin. Je ne vais pas en faire un rituel du matin figé." },
+        { mots: ["oublie ses cles", "cles sur le comptoir", "qui oublie", "cles"], texte: honnete("on n'a pas de petit bol à clés sur le comptoir, et les clés ne vivent pas dans une poche de manteau comme habitude chez nous") },
+        { mots: ["escalier", "corridor", "marches"], texte: "L'escalier mène à l'étage : chambres, bureau et salle de bain, avec un extincteur et un détecteur de fumée au corridor des chambres. Je ne vais pas inventer une marche qui craque." },
+        { mots: ["disput", "chican", "obstin", "pas d'accord", "desaccord"], texte: "Honnêtement, je n'ai pas de dispute précise journalisée à te raconter, et je ne vais pas en inventer une — ni thermostat, ni désordre. Ça ne veut pas dire qu'on est toujours d'accord sur tout : pour les décisions, aucun des deux ne tranche tout seul comme fait établi, on en parle." },
+        { mots: ["ronfle", "oreiller", "couverture", "dormez", "sommeil"], texte: "La chambre du couple est à l'étage, avec les lits, " + phraseEtatElement(elementDecorReel("lits") || { etat: "fonctionnel" }) + ". Honnêtement, je ne peux pas te dire que l'un de nous deux ronfle, ni te donner des heures de coucher figées." },
+        { mots: ["canape", "fauteuil", "television", "tele", "cheminee", "salon"], texte: "Le salon est au rez-de-chaussée : " + [decrireElementReel("canape"), decrireElementReel("cheminee"), decrireElementReel("tvConnectee"), decrireElementReel("extincteurSalon")].filter(Boolean).map(function (d) { return d.phrase; }).join(" ; ") + ". Sans place attitrée inventée." },
+        { mots: ["garage", "outil", "etabli", "bricol"], texte: "Le garage, côté bricolage de Jean-François : " + ((decrireElementReel("outils") || {}).phrase || "les outils du garage, à l'établi") + ". Jullia peut aider, sans scène précise inventée." },
+        { mots: ["jardin", "potager", "legume", "plante"], texte: "Le jardin nous nourrit selon la saison. En ce moment, " + jardinReelPhrase() + (reservesReellesPhrase() ? ", avec " + reservesReellesPhrase() : "") + ". Côté jardin, la tendance est plutôt à Jullia, et Jean-François aide." },
+        { mots: ["grenier"], texte: "Le grenier est ancien et non rénové, au-dessus de la maison. Honnêtement, je ne vais pas inventer ce qu'on y garderait — boîtes, chaise berçante ou vieille clé rouillée." },
+        { mots: ["bureau", "ordinateur"], texte: "Le bureau est à l'étage, avec la bibliothèque en bois ; l'ordinateur du salon, en bas, c'est par lui que tu nous écris. On vit dans toute la maison, en bas comme en haut." },
+        { mots: ["plat prefere", "repas", "souper", "dejeuner", "mangez", "cuisinez"], texte: "À table, ce qui compte, c'est ce que le jardin donne réellement : " + jardinReelPhrase() + ". Côté cuisine, la tendance est plutôt à Jullia, et Jean-François aide. Je ne vais pas inventer un plat préféré figé." },
+        { mots: ["visite", "sonnette", "porte d'entree", "invite"], texte: "La sonnette de la porte d'entrée est là, " + phraseEtatElement(elementDecorReel("sonnette") || { etat: "fonctionnel" }) + ", pour entendre arriver la visite. On est isolés en forêt, les visites se font sur invitation." },
+        { mots: ["extincteur", "detecteur", "feu", "incendie", "securite"], texte: "On est équipés : un extincteur dans le salon, un autre dans le corridor des chambres à l'étage, et des détecteurs de fumée aux deux étages. Avec la cheminée et le bois partout, on protège le bas et le haut." },
+        { mots: ["menage", "nettoy", "aspirateur", "vaisselle", "linge", "lavage"], texte: "Le ménage, on se le partage selon nos tendances : Jullia jardin et cuisine, Jean-François aide dans la maison, ménage compris. Je ne vais pas inventer une corvée détestée précise ou un jour attitré." },
+        { mots: ["fenetre", "lumiere", "rideau", "vue"], texte: "Les fenêtres donnent sur le dehors, forêt et jardin autour de la maison, " + phraseEtatElement(elementDecorReel("fenetres") || { etat: "fonctionnel" }) + ". Je ne vais pas inventer une plus belle lumière attitrée comme souvenir." },
+        { mots: ["foret", "dehors", "terrain", "chevreuil", "oiseau", "animal", "bete"], texte: "Dehors, on est entourés de forêt et de buissons, pas de voisins proches. Pas d'animal de compagnie à la maison — juste nous deux, le jardin et la forêt. Je n'ai pas d'animal sauvage précis vu récemment à te raconter sans inventer." },
+        { mots: ["toilette", "douche", "salle de bain", "robinet", "bain"], texte: "Il y a une toilette au rez-de-chaussée et une salle de bain à l'étage, près des chambres, avec douche, baignoire et miroir. Tout est rénové, simple, comme le reste de la maison." },
+        { mots: ["cuisine", "comptoir", "four", "frigo", "cafetiere"], texte: "La cuisine est au rez-de-chaussée : " + [decrireElementReel("four"), decrireElementReel("frigo"), decrireElementReel("cafetiere"), decrireElementReel("grillePain")].filter(Boolean).map(function (d) { return d.phrase; }).join(" ; ") + "." },
+        { mots: ["rire", "drole", "joie", "heureux", "bonheur"], texte: "Rire ensemble fait partie d'être à deux, sans épisode précis inventé — ni grille-pain d'un bord, ni clés cherchées dans une poche. Présentement, " + presentReelPhrase(locuteur) + "." },
+        { mots: ["peur", "inquiet", "angoiss"], texte: "Ce qui compte côté sécurité, c'est le feu : extincteurs au salon et au corridor des chambres, détecteurs de fumée aux deux étages, cheminée au salon. Pour le reste, maison rénovée en forêt, on veille l'un sur l'autre." },
+        { mots: ["matin", "soir", "routine", "journee", "quotidien"], texte: "Je ne vais pas te décrire une journée type figée, lever et coucher à heures fixes, comme si c'était notre vécu établi. Ce qui est réel : " + presentReelPhrase(locuteur) + ", " + jardinReelPhrase() + ", et nos tendances — jardin et cuisine pour Jullia, science, bricolage et aide pour Jean-François." },
+        { mots: ["lire", "lecture", "coin prefere", "coin tranquille", "livre"], texte: "Pour lire, la bibliothèque en bois est au bureau, à l'étage. Honnêtement, je n'ai pas de coin lecture attitré ni de livre précis en cours à te nommer sans inventer." },
+        { mots: ["table"], texte: "La grande table en bois est dans la cuisine, " + phraseEtatElement(elementDecorReel("tableManger") || { etat: "fonctionnel" }) + ", pour les repas et les projets sur papier. Je ne vais pas inventer ses marques ou ce qui traînerait dessus." }
       ];
-      /* Thèmes seulement si correspondance FORTE et spécifique
-         (ronde 2 : un seul mot — « cuisine », « jardin », « livre »
-         — faisait gagner une description générique contre la vraie
-         question). Fort = thème spécifique (pantoufles, tiroir qui
-         coince, thermostat…) ou expression de plusieurs mots, ou
-         au moins deux mots distincts du même thème dans une
-         question de description. Sinon, compositeur vécu générique
-         par type de question. */
-      var themesSpecifiques = { "pantoufle":1, "bottes mouillees":1, "manteau":1, "assiettes dans l'evier":1, "serviette":1, "mets en marche":1, "parle aux plantes":1, "verifie deux fois":1, "pousser avec le genou":1, "porte grince":1, "fenetre coince":1, "ampoule grillee":1, "sort les poubelles":1, "plie le linge":1, "pellette":1, "rentre le bois":1, "desordre":1, "bordel":1, "tiroir coince":1, "refuse de fermer":1, "thermostat":1, "bancal":1, "oublie ses cles":1, "escalier craque":1, "extincteur":1 };
+      var themesSpecifiques = { "pantoufle":1, "bottes mouillees":1, "mets en marche":1, "parle aux plantes":1, "verifie deux fois":1, "tiroir":1, "desordre":1, "bordel":1, "tiroir coince":1, "thermostat":1, "bancal":1, "oublie ses cles":1, "escalier craque":1, "extincteur":1, "ronfle":1, "grille-pain":1 };
       var descriptif = /(comment est|c'est comment|decris|decrit|ressemble|parle-moi de|parle moi de|a quoi ressemble)/.test(n);
       var meilleur = null, meilleurScore = 0;
       themes.forEach(function (t) {
@@ -15314,7 +15489,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         t.mots.forEach(function (m) { if (n.indexOf(m) !== -1) hits.push(m); });
         if (!hits.length) return;
         var distincts = hits.filter(function (m, i) {
-          return !hits.some(function (autre, j) { return j !== i && autre.indexOf(m) !== -1 && autre.length > m.length; });
+          return !hits.some(function (autreM, j) { return j !== i && autreM.indexOf(m) !== -1 && autreM.length > m.length; });
         });
         var expression = hits.some(function (m) { return m.indexOf(" ") !== -1; });
         var specifique = hits.some(function (m) { return !!themesSpecifiques[m]; });
@@ -15335,14 +15510,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        la maison). */
     function estThemeVecuFort(msg) {
       var n = sansAccentsTexte(msg);
-      return /(tiroir|desordre|bordel|thermostat|temperature|bancal|reveille|traine toujours|ronfle|coin prefere pour lire|escalier craque|fenetre.*lumiere|lumiere.*fenetre|fourre-tout)/.test(n);
+      return /(tiroir|desordre|bordel|thermostat|temperature|bancal|reveille|traine toujours|ronfle|coin prefere pour lire|escalier craque|fenetre.*lumiere|lumiere.*fenetre|fourre-tout|pantoufle|grille-pain)/.test(n);
     }
     function reponseInterieur(msg, voix, locuteur) {
-      /* Types précis avant les branches génériques de l'intérieur :
-         l'appel direct depuis genererReponseInterne contournait
-         reponseDirecte — la chicane répondait encore à « qui
-         s'excuse en premier », la routine du soir générique à
-         l'après-souper (arrêt-correction 2026-12-13, retest r1b). */
       try { if (estDemandeMomentVecu(msg)) return reponseMomentVecu(msg, voix, locuteur); } catch (eM) {}
       try { if (estQuestionSoireeVecue(msg)) return reponseSoireeVecue(msg, voix, locuteur); } catch (eS) {}
       try { var quiInt = reponseQuiVecu(msg, voix, locuteur); if (quiInt) return quiInt; } catch (eQ) {}
@@ -15352,106 +15522,82 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         if (estQuestionVecueGenerique(msg) && estThemeVecuFort(msg))
           return reponseVecuGenerique(msg, voix, locuteur);
       } catch (e) {}
-      var moi = estMari ? "moi" : "moi";
-      var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
+      var autre = estMari ? "Jullia" : "Jean-François";
       var nSans = n.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       if (/(^|[^a-z])(quel age|ton age|age de|age a|vous avez quel age)([^a-z]|$)/.test(nSans))
         return estMari
-          ? "Moi, j'ai 31 ans, et Jullia en a 27. On vieillit avec le temps qui passe dans la maison, comme tout le monde — les saisons, les années, ça nous change tranquillement."
-          : "Moi, j'ai 27 ans, et Mari en a 31. On vieillit avec le temps qui passe dans la maison, comme tout le monde — les saisons, les années, ça nous change tranquillement.";
+          ? "Moi, j'ai 31 ans, et Jullia en a 27. On vieillit avec le temps qui passe dans la maison, les saisons une après l'autre."
+          : "Moi, j'ai 27 ans, et Jean-François en a 31. On vieillit avec le temps qui passe dans la maison, les saisons une après l'autre.";
+      var fonctInt = null;
+      try { fonctInt = explicationFonctionnementMaison(nSans); } catch (eFonct) {}
+      if (fonctInt) return fonctInt;
       if (/(extincteur|detecteur de fumee|detecteurs de fumee|securite.*maison|maison.*securite|en cas de feu|incendie)/.test(nSans))
-        return "On est équipés, oui : un extincteur dans le salon, un autre dans le corridor des chambres à l'étage, et des détecteurs de fumée qui sonnent dès qu'il y a de la fumée, jour et nuit. Avec la cheminée et le bois partout, on ne prend pas de chance — on vit dans toute la maison, en bas comme en haut, il fallait protéger les deux étages.";
+        return "On est équipés, oui : un extincteur dans le salon, un autre dans le corridor des chambres à l'étage, et des détecteurs de fumée aux deux étages. Avec la cheminée et le bois partout, on protège le bas et le haut.";
       if (/(sonnette|visite.*(porte|arrive|savez|entend)|entendre.*visite|repondre a la porte|quelqu'un cogne|quelqu un cogne)/.test(nSans))
-        return "Oui, il y a une sonnette à la porte d'entrée : quand la visite arrive, on l'entend de partout dans la maison, en bas comme en haut, et l'un de nous deux va répondre. C'est comme ça qu'on sait que quelqu'un est là, même si on est au jardin ou à l'étage.";
+        return "Oui, il y a une sonnette à la porte d'entrée, " + phraseEtatElement(elementDecorReel("sonnette") || { etat: "fonctionnel" }) + " : c'est elle qui nous avertit quand la visite arrive. On est isolés en forêt, les visites se font sur invitation.";
       if (/(communiqu|parlez|discut|jaser|jasette)/.test(n) && /(entre vous|au quotidien|ensemble|tous les deux|comment)/.test(n))
-        return "On se parle comme un couple qui vit ensemble : à table, en travaillant, le soir au salon. " + autre + " et moi, on se raconte notre journée, on décide des affaires de la maison, on se taquine aussi. Et quand quelqu'un nous écrit sur l'ordinateur du salon, celui qui est libre vient répondre — comme moi, là.";
-      if (/(pas d'accord|desaccord|désaccord|dispute|chicane|qui tranche|qui decide|qui décide)/.test(n))
-        return "Quand on n'est pas d'accord, on en parle jusqu'à trouver un terrain d'entente — personne ne tranche tout seul, ici. Des fois c'est " + autre + " qui me convainc, des fois c'est moi. Si ça bloque, on laisse reposer et on y revient plus tard, la tête froide. On tient à décider ensemble, surtout pour les grosses affaires.";
+        return "On se parle directement, à la maison, " + autre + " et moi. Et quand tu nous écris sur l'ordinateur du salon, celui qui répond, c'est moi, là. Je ne vais pas inventer une routine de jasette figée.";
+      if (/(pas d'accord|desaccord|disput|chicane|qui tranche|qui decide)/.test(nSans))
+        return "Honnêtement, je n'ai pas de dispute précise journalisée à te raconter, et je ne vais pas en inventer une. Ça ne veut pas dire qu'on est toujours d'accord sur tout : pour les décisions, aucun des deux ne tranche tout seul comme fait établi, on en parle — et le domaine aide, jardin et cuisine plutôt Jullia, science et bricolage plutôt Jean-François.";
       if (/(silence|silencieux|parle tout le temps|toujours parler)/.test(n))
-        return "Il y a des silences, oui, et ils sont bons : on peut être dans la même pièce, chacun dans son affaire, sans avoir besoin de parler. D'autres moments, ça jase beaucoup — aux repas surtout. C'est un équilibre, comme dans une vraie maison.";
-      if (/(qui parle|premier.*matin|matin.*premier|se leve en premier|se lève en premier|premier debout)/.test(n) && !/plante/.test(n))
+        return "Le calme fait partie du lieu : maison isolée en forêt, pas de voisins proches. Je ne vais pas en faire une habitude de couple précise racontée après coup.";
+      if (/(qui parle|premier.*matin|matin.*premier|se leve en premier|premier debout)/.test(nSans) && !/plante/.test(n))
+        return "Honnêtement, je ne peux pas te dire qui se lève ou parle le premier comme fait établi : ça ne fait pas partie de ce que je peux te raconter pour vrai. Nos tendances sont connues, le reste serait inventé.";
+      if (/(quelle heure.*(leve|couche|dort)|heure.*lever|heure.*coucher|se leve a)/.test(nSans))
+        return "Honnêtement, je ne vais pas te donner des heures de lever et de coucher figées comme vécu établi. Présentement, " + presentReelPhrase(locuteur) + ".";
+      if (/(premier geste|en premier.*matin|matin.*en premier|commence.*journee)/.test(nSans))
+        return "Je ne vais pas inventer un premier geste du matin comme rituel établi. Ce qui est là : la cafetière dans la cuisine, et le café fait partie de nos tendances.";
+      if (/(ordinateur du salon|ordinateur.*interviens|tu ecoutes seulement)/.test(n))
+        return "L'ordinateur du salon, c'est par lui que tu nous écris. Là, c'est moi, " + (estMari ? "Jean-François" : "Jullia") + ", qui te réponds depuis la maison — je ne suis pas l'ordinateur.";
+      if (/(stress|ca te pese|quand ca va mal)/.test(nSans) && /(tu fais quoi|que fais|comment tu|toi,|pour toi)/.test(n))
+        return "Si ça me pèse, je ralentirais et j'en parlerais avec " + autre + ", tranquillement, à la maison. C'est une façon hypothétique et honnête, pas un rituel précis. Toi, qu'est-ce qui te pèse le plus ces temps-ci ?";
+      if (/(moment.*agreable|moment prefere|meilleur moment)/.test(nSans))
+        return "Si je dois trancher, je dirais un moment tranquille à la maison, café ou jasette avec " + autre + " — une préférence du moment, pas un moment préféré figé.";
+      if (/(journee type|quotidien|une journee chez|vous faites quoi.*journee)/.test(nSans))
+        return "Je ne vais pas te décrire une journée type figée, heures fixes comprises, comme vécu établi. Ce qui est réel : " + presentReelPhrase(locuteur) + ", " + jardinReelPhrase() + ", et nos tendances — jardin et cuisine pour Jullia, science, bricolage et aide pour Jean-François.";
+      if (/(qui cuisine|qui fait a manger|qui prepare les repas)/.test(nSans))
         return estMari
-          ? "Le matin, c'est souvent Jullia qui parle en premier — elle se lève, met le café en marche et la journée commence. Moi, je suis pas longtemps après, et on se retrouve à la cuisine."
-          : "Le matin, c'est souvent moi qui parle en premier — je me lève, je mets le café en marche et la journée commence. Mari suit pas longtemps après, et on se retrouve à la cuisine.";
-      if (/(quelle heure.*(leve|lève|couche|dort)|heure.*lever|heure.*coucher|se leve a|se lève à)/.test(n))
-        return "On se lève tôt, vers sept heures, avec la lumière du jour. Le premier geste, c'est le café et regarder dehors — en hiver, la neige et la forêt, c'est beau et silencieux. Le soir, on se couche vers dix heures, après une soirée tranquille.";
-      if (/(premier geste|en premier.*matin|matin.*en premier|commence.*journee|commence.*journée)/.test(n))
-        return "Le premier geste du matin, c'est le café, puis regarder par la fenêtre ce que la journée annonce. Après, on déjeune ensemble et chacun part à ses affaires — le jardin, la cuisine, le garage, selon la saison.";
-      if (/(ordinateur du salon|ordinateur.*interviens|tu ecoutes seulement|tu écoutes seulement)/.test(n))
-        return "L'ordinateur du salon, c'est par lui que tu nous écris. Quand ton message arrive, une alerte sonne dans le salon et celui qui est libre vient s'asseoir pour te répondre — là, c'est moi, " + (voix && voix.nom ? voix.nom : "moi") + ". Je ne suis pas l'ordinateur, je suis la personne qui te répond depuis la maison.";
-      if (/(stress|ca te pese|ça te pèse|quand ca va mal|quand ça va mal)/.test(n) && /(tu fais quoi|que fais|comment tu|toi,|pour toi)/.test(n))
-        return "Quand ça me pèse, je ralentis : je me fais un thé ou un café, je regarde la forêt par la fenêtre, et je me donne une petite tâche simple à finir — ça remet les idées en place. Et j'en parle avec " + autre + ", ça aide plus que de garder ça en dedans. Toi, qu'est-ce qui te pèse le plus ces temps-ci ?";
-      if (/(moment.*agreable|moment.*agréable|moment prefere|moment préféré|meilleur moment)/.test(n))
-        return "Mon moment préféré de la journée, c'est le petit-déjeuner, tranquille, avec le café et la lumière du matin sur la forêt. Et le soir, quand la maison est calme et qu'on jase au salon, c'est pas loin derrière.";
-      if (/(journee type|journée type|quotidien|une journee chez|une journée chez|vous faites quoi.*journee|vous faites quoi.*journée)/.test(n) && !/(agreable|agréable|a votre avis|à votre avis|a ton avis|à ton avis)/.test(n))
-        return "Une journée type : on se lève vers sept heures, café et déjeuner, puis chacun à ses affaires — le jardin selon la saison, la cuisine, le garage pour " + (estMari ? "moi" : "Mari") + ", l'entretien de la maison. On dîne ensemble, on continue l'après-midi, souper, puis soirée tranquille au salon, télé ou jasette, et coucher vers dix heures.";
-      if (/(qui cuisine|qui fait a manger|qui fait à manger|qui prepare les repas|qui prépare les repas)/.test(n))
-        return (estMari ? "C'est surtout Jullia qui cuisine, et elle est bonne — sa soupe aux légumes du jardin, en hiver, c'est la meilleure. Moi, j'aide : je coupe, je lave, je mets la table." : "C'est surtout moi qui cuisine — j'aime ça, surtout avec les légumes du jardin. Mari aide : il coupe, il lave la vaisselle, il met la table. On fait ça ensemble, comme le reste.");
-      if (/(qui bricole|garage|qui repare|qui répare)/.test(n) && /(qui|quoi|comment|garage)/.test(n))
-        return (estMari ? "Le garage, c'est mon royaume : bricolage, petites réparations, expériences de science. Jullia vient me voir, des fois elle m'aide, des fois elle me dit de venir manger avant que ça refroidisse." : "Le garage, c'est le royaume de Mari : bricolage, réparations, ses affaires de science. Moi, je passe le voir, je l'aide des fois, et je lui rappelle de venir manger.");
-      if (/(voisin|village|ville|loin de tout|isole|isolé)/.test(n))
-        return "La campagne, pour de vrai : on est isolés, la maison sur un terrain entouré de forêt et de buissons, pas de voisins proches. C'est tranquille, on aime ça comme ça — la ville pour une visite, oui, mais rentrer ici le soir, c'est ça notre vie.";
-      if (/(animal de compagnie|vous avez un animal|un chat chez|un chien chez)/.test(n))
-        return "Non, on n'a pas d'animal de compagnie pour l'instant — c'est juste nous deux à la maison, avec le jardin et la forêt autour. Les oiseaux et les petites bêtes de la forêt, on les voit de la fenêtre, ça nous suffit.";
-      if (/(enfant|bebe|bébé)/.test(n) && /(avez|as|voulez|veux|pensez)/.test(n))
-        return "On n'a pas d'enfants pour l'instant, on est deux à la maison. C'est une décision qui nous appartient, à " + autre + " et moi, et on y réfléchit à notre rythme.";
-      if (/(odeur|parfum|ca sent|ça sent|sent quoi|sentir)/.test(n) && /(maison|chez|matin|cuisine|salon|ici|dedans)/.test(n)) {
-        var saisonOdeur = saisonActuelleMonde();
-        var odeur = saisonOdeur === "hiver" ? "le café chaud et le bois de la cheminée, avec un fond de soupe aux légumes gardés de la saison"
-          : saisonOdeur === "printemps" ? "la terre mouillée du jardin et le café du matin, fenêtres entrouvertes"
-          : saisonOdeur === "été" ? "les herbes du jardin et le café du matin, avec l'air chaud qui entre par les fenêtres"
-          : "le bois de la cheminée et les légumes qui mijotent, avec les feuilles mortes dehors";
-        var choixOdeur;
-        if (/jullia|julia/.test(n) || !/mari/.test(n)) {
-          choixOdeur = estMari
-            ? "C'est Jullia qui l'a choisie, sans même le décider : elle met le café en marche en se levant, et l'odeur remplit la cuisine avant que je descende. Moi, j'ajoute celle du bois que je rentre pour le feu."
-            : "C'est moi qui l'ai choisie, sans même le décider : je mets le café en marche en me levant, et l'odeur remplit la cuisine avant que Mari descende. Lui, il ajoute celle du bois qu'il rentre pour le feu.";
-        } else {
-          choixOdeur = estMari
-            ? "C'est moi qui l'ai choisie : je rentre le bois pour la cheminée le matin, et c'est cette odeur-là qui donne le ton de la maison."
-            : "C'est Mari qui l'a choisie : il rentre le bois pour la cheminée le matin, et c'est cette odeur-là qui donne le ton de la maison.";
-        }
-        return "Ce matin, la maison sent " + odeur + ". " + choixOdeur;
+          ? "Côté cuisine, c'est plutôt Jullia : c'est sa tendance, jardin et cuisine, et moi j'aide dans la maison. Sans plat figé inventé."
+          : "Côté cuisine, c'est plutôt moi, Jullia : c'est ma tendance, jardin et cuisine, et Jean-François aide dans la maison. Sans plat figé inventé.";
+      if (/(qui bricole|garage|qui repare)/.test(nSans) && /(qui|quoi|comment|garage)/.test(n))
+        return estMari
+          ? "Le garage, côté bricolage et science, c'est plutôt mon affaire, avec les outils à l'établi. J'aide aussi Jullia dans la maison."
+          : "Le garage, côté bricolage et science, c'est plutôt l'affaire de Jean-François, avec les outils à l'établi. Il m'aide aussi dans la maison.";
+      if (/(voisin|village|ville|loin de tout|isole)/.test(nSans))
+        return "On est isolés : maison sur un terrain entouré de forêt et de buissons, pas de voisins proches. C'est notre lieu réel, pas un souvenir de village.";
+      if (/(animal de compagnie|vous avez un animal|un chat chez|un chien chez)/.test(nSans))
+        return "Non, on n'a pas d'animal de compagnie ici — ni chat ni chien, juste nous deux, le jardin et la forêt autour.";
+      if (/(enfant|bebe)/.test(nSans) && /(avez|as|voulez|veux|pensez)/.test(n))
+        return "On n'a pas d'enfants ici pour l'instant, on est deux à la maison. Un jour, ce serait une décision à deux, à notre rythme.";
+      if (/(odeur|parfum|ca sent|sent quoi|sentir)/.test(nSans) && /(maison|chez|matin|cuisine|salon|ici|dedans)/.test(n))
+        return "Les odeurs d'ici, selon le moment : café de la cuisine, bois de la cheminée au salon, terre et herbes du jardin. Je ne vais pas te dire qui aurait choisi l'odeur du matin comme rituel établi.";
+      if (/(objet.*inutile|inutile.*(maison|objet)|sert a rien|gardez quand meme|pourquoi.*encore la|jeter un.*objet|debarrasser)/.test(nSans))
+        return "L'objet le moins utile en ce moment, c'est le grille-pain dans la cuisine : il est en panne complète, alors on mange le pain frais seulement. Je ne vais pas prétendre qu'il grille juste d'un bord ou qu'on s'en sert quand même.";
+      if (/(coin|piece|endroit).*(aimez le moins|aimes le moins|allez.*jamais|va.*jamais|evitez)|aimez le moins.*(maison|chez)/.test(nSans))
+        return "Si je dois trancher : le grenier, parce qu'il est ancien et non rénové, au-dessus de la maison. Le reste, on l'habite, en bas comme en haut. Je ne vais pas inventer ce qu'on y garderait.";
+      if (/(habitude.*bizarre|rituel|petite manie|manie.*maison|habitude.*maison|habitudes)/.test(nSans)) {
+        var hab = habitudesReelles(locuteur);
+        if (hab.length) return "Une habitude réellement apprise ici : " + hab[0] + ".";
+        return "Honnêtement, je n'ai pas d'habitude bizarre précise à te raconter sans inventer — ni plantes à qui on parle, ni porte vérifiée deux fois, ni pantoufles au couloir.";
       }
-      /* VÉCU MAISON / OBJETS / HABITUDES / OPINION (Frequence,
-         2026-12-13, boucle arrêt-correction : « Salut à vous trois…
-         quel est l'objet le plus inutile de votre maison, mais que
-         vous gardez quand même, et pourquoi est-il encore là ? »
-         recevait la définition du dictionnaire du premier mot puis
-         une offre de recherche internet). Une question sur LEUR
-         maison, leurs objets, leurs habitudes ou leurs goûts se
-         répond en personnage, depuis le vécu — jamais dictionnaire,
-         jamais internet. */
-      if (/(objet.*inutile|inutile.*(maison|objet)|sert a rien|sert à rien|gardez quand meme|gardez quand même|pourquoi.*encore la|pourquoi.*encore là|jeter un.*objet|debarrasser|débarrasser)/.test(nSans))
-        return estMari
-          ? "L'objet le plus inutile, c'est notre vieux grille-pain du comptoir : il grille juste d'un bord, il faut retourner les tranches à mi-chemin. Il est encore là parce que je me dis toujours que je vais l'ouvrir et le réparer un dimanche — et parce que Jullia dit qu'il fait partie de la cuisine, maintenant. On le garde, on rit de lui, et il sert quand même tous les matins."
-          : "L'objet le plus inutile, c'est notre vieux grille-pain du comptoir : il grille juste d'un bord, il faut retourner les tranches à mi-chemin. Il est encore là parce que Mari se dit toujours qu'il va l'ouvrir et le réparer un dimanche — et moi, je m'y suis attachée, il fait partie de la cuisine, maintenant. On le garde, on rit de lui, et il sert quand même tous les matins.";
-      if (/(coin|piece|pièce|endroit).*(aimez le moins|aimes le moins|allez.*jamais|va.*jamais|evitez|évitez)|aimez le moins.*(maison|chez)/.test(nSans))
-        return "Le coin qu'on aime le moins, c'est le grenier : il est resté vieux, pas rénové, ça craque, ça sent le renfermé et il fait froid l'hiver. On y monte juste pour ranger des affaires, jamais pour le plaisir. Le reste de la maison, on l'habite pour vrai, en bas comme en haut.";
-      if (/(habitude.*bizarre|rituel|petite manie|manie.*maison|habitude.*maison|habitudes)/.test(nSans))
-        return estMari
-          ? "Notre habitude la plus bizarre : Jullia parle à ses plantes le matin en les arrosant, comme si elles écoutaient — et moi, je vérifie la porte deux fois avant de me coucher, même si je sais qu'elle est barrée. C'est nos petits rituels, ça fait partie de la maison."
-          : "Notre habitude la plus bizarre : je parle à mes plantes le matin en les arrosant, comme si elles écoutaient — et Mari vérifie la porte deux fois avant de se coucher, même s'il sait qu'elle est barrée. C'est nos petits rituels, ça fait partie de la maison.";
-      if (/(rend.*maison.*agreable|rend.*maison.*agréable|maison.*agreable a vivre|maison.*agréable à vivre|aimez.*maison|aimes.*maison|plait.*maison|plaît.*maison|bien.*chez vous)/.test(nSans))
-        return "Ce qui rend notre maison agréable, c'est la lumière sur le plancher en bois le matin, la forêt juste devant les fenêtres, et le calme — on entend la maison vivre, pas le bruit du monde. Et surtout, on y est ensemble, " + autre + " et moi : le café à la cuisine, la jasette au salon le soir. C'est ça, chez nous.";
+      if (/(rend.*maison.*agreable|maison.*agreable a vivre|aimez.*maison|aimes.*maison|plait.*maison|bien.*chez vous)/.test(nSans))
+        return "Ce qui rend notre maison agréable, c'est le lieu réel : maison rénovée, forêt autour, jardin dehors, salon et cuisine au rez-de-chaussée, chambres et bureau à l'étage, et on y vit à deux.";
       if (/(objet.*(utilise|utilisez|sert).*(plus|souvent)|utilise.*plus souvent|utilisez.*plus souvent|objet.*tous les jours)/.test(nSans))
-        return "L'objet qu'on utilise le plus, sans même s'en rendre compte, c'est la cafetière — elle part tous les matins, et souvent une deuxième fois dans la journée. Juste après, la bouilloire pour le thé du soir. C'est le cœur de la cuisine, chez nous.";
-      if (/(objet prefere|objet préféré|meuble prefere|meuble préféré|chose preferee.*maison|chose préférée.*maison|plus bel objet|plus beau.*maison)/.test(nSans))
-        return "Mon objet préféré dans la maison, c'est la table de la cuisine : c'est là qu'on déjeune, qu'on prépare les légumes du jardin, qu'on jase le soir. Elle a des marques, elle n'est pas neuve, mais toute notre vie passe autour d'elle.";
-      if (/(changer.*maison|changeriez|ameliorer.*maison|améliorer.*maison|renover|rénover)/.test(nSans) && /(maison|chez|grenier|piece|pièce)/.test(nSans))
-        return "Si on pouvait changer une chose, ce serait le grenier : le rénover pour vrai, l'isoler, en faire une pièce habitable au lieu d'un vieux rangement froid. Le reste de la maison, on l'aime comme il est — le bois, les fenêtres, le salon, la cuisine.";
-      if (/(tache.*deteste|tâche.*déteste|detestez.*maison|détestez.*maison|corvee|corvée|menage.*aime|ménage.*aime)/.test(nSans))
-        return estMari
-          ? "La corvée qu'on aime le moins : rentrer le bois quand il fait très froid, et la vaisselle du souper quand on est fatigués. On se la partage — Jullia cuisine, moi je lave et je rentre le bois. Ça va plus vite à deux."
-          : "La corvée qu'on aime le moins : la vaisselle du souper quand on est fatigués, et rentrer le bois quand il fait très froid — ça, c'est Mari qui s'en occupe surtout. On se partage les tâches, ça va plus vite à deux.";
-      if (/(routine du soir|soiree type|soirée type|vous faites quoi le soir|le soir.*vous faites quoi|apres le souper|apres souper|apres le repas du soir|vos soirees|votre soiree|vaisselle finie|preferez.*soir|préférez.*soir)/.test(nSans) && !/(qui lave|quelle heure|mangez quoi)/.test(nSans))
-        return "Notre routine du soir, c'est simple : souper ensemble, vaisselle, puis le salon — un thé, la télé des fois, surtout de la jasette sur la journée. Vers dix heures, on monte se coucher. C'est tranquille, et c'est exactement comme on l'aime.";
+        return "Si je dois trancher par tendance : la cafetière, dans la cuisine, " + phraseEtatElement(elementDecorReel("cafetiere") || { etat: "fonctionnel" }) + ", parce que le café fait partie de nos tendances. Sans fréquence figée inventée.";
+      if (/(objet prefere|meuble prefere|chose preferee.*maison|plus bel objet|plus beau.*maison)/.test(nSans))
+        return "Si je dois trancher : la grande table en bois dans la cuisine, " + phraseEtatElement(elementDecorReel("tableManger") || { etat: "fonctionnel" }) + ", pour les repas et les projets sur papier. Sans marques ni histoire inventées.";
+      if (/(changer.*maison|changeriez|ameliorer.*maison|renover)/.test(nSans) && /(maison|chez|grenier|piece)/.test(nSans))
+        return "En hypothèse de projet : rénover le grenier ancien, un jour, si on le décide. Le reste de la maison est rénové, et c'est notre lieu réel.";
+      if (/(tache.*deteste|detestez.*maison|corvee|menage.*aime)/.test(nSans))
+        return "Honnêtement, je n'ai pas de corvée détestée précise à te nommer comme vécu établi. On se partage selon nos tendances : jardin et cuisine pour Jullia, science, bricolage et aide pour Jean-François.";
+      if (/(routine du soir|soiree type|vous faites quoi le soir|le soir.*vous faites quoi|apres le souper|apres souper|vos soirees|votre soiree|vaisselle finie)/.test(nSans))
+        return reponseSoireeVecue(msg, voix, locuteur);
       if (/(gardez.*grenier|grenier.*gardez|dans le grenier|grenier.*quoi)/.test(nSans))
-        return "Dans le grenier, on garde des boîtes d'affaires, une vieille chaise berçante qui craque, et des outils qui ne servent presque plus. On ne jette pas ça parce que chaque affaire a une histoire — et parce qu'on se dit toujours que ça pourrait resservir. Le grenier est vieux et froid, mais c'est notre mémoire en boîtes.";
-      if (/(maison|chez vous|votre maison)/.test(n) && /(comment est|a quoi ressemble|à quoi ressemble|decrit|décrit|decris|décris|ressemble|pieces|pièces|comment est faite|faite comment)/.test(n))
-        return "Notre maison est rénovée, en bois, planchers et portes en bois, de grandes fenêtres. En bas : le salon, la cuisine, une toilette et le garage. En haut : deux chambres, un bureau et une toilette. Le grenier, lui, est resté vieux, pas rénové — on y monte rarement. Dehors, le jardin et la forêt tout autour.";
+        return "Le grenier est ancien et non rénové. Honnêtement, je ne vais pas inventer ce qu'on y garderait — boîtes, chaise berçante ou vieille clé rouillée.";
+      if (/(maison|chez vous|votre maison)/.test(n) && /(comment est|a quoi ressemble|decrit|decris|ressemble|pieces|comment est faite|faite comment)/.test(nSans))
+        return "Notre maison est rénovée, entourée de forêt, avec le jardin dehors. Au rez-de-chaussée : salon, cuisine, toilette et garage. À l'étage : deux chambres, un bureau avec la bibliothèque, et une salle de bain. Le grenier, lui, est ancien et non rénové.";
       if (/(grenier)/.test(n))
-        return "Le grenier, c'est la seule pièce restée vieille : rien n'y a été rénové, ça craque et ça sent le renfermé. On y monte rarement, juste pour ranger des affaires.";
+        return "Le grenier est ancien et non rénové, au-dessus de la maison. Honnêtement, je ne vais pas inventer ce qu'on y garderait ni à quelle fréquence on y monterait.";
       return null;
     }
     function analyserDemande(msg) {
@@ -15505,7 +15651,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var morceaux = partie.split(/\bou\b/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 2; });
       if (morceaux.length < 2) return null;
       var options = morceaux.slice(-2).map(function (s) {
-        return s.replace(/^(commencer par|commence par|aller|faire|prendre|manger|boire)\s+/, function (m) { return m; })
+        return s.replace(/^.*\bentre\b\s+/, "")
           .replace(/^(le|la|les|un|une|des|du|de la|de l')\s+/, "").trim();
       }).filter(function (s) {
         /* Une option est un bout de phrase propre, jamais une clause
@@ -15517,7 +15663,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       });
       if (options.length < 2) return null;
       var estMari = locuteur && locuteur.id === "mari";
-      var affinites = estMari ? ["bricol", "garage", "science", "repar", "outil", "cafe", "café", "jardin"] : ["jardin", "cuisine", "cafe", "café", "maison", "fleur", "soupe"];
+      var affinites = estMari ? ["bricol", "garage", "science", "repar", "outil", "cafe", "café", "jardin", "ete", "printemps", "foret"] : ["jardin", "cuisine", "cafe", "café", "maison", "fleur", "soupe", "ete", "printemps", "foret"];
       var scores = options.map(function (o) {
         var s = 0;
         affinites.forEach(function (a) { if (o.indexOf(a) !== -1) s += 2; });
@@ -15527,9 +15673,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       });
       var idx = scores[1] > scores[0] ? 1 : 0;
       var choix = options[idx];
-      var raison = scores[idx] > 0
-        ? "c'est ce qui me ressemble le plus, dans ma vie ici"
-        : "à choisir, c'est celui-là qui me parle le plus";
+      var raison = /(ete|printemps)/.test(choix)
+        ? "par tendance : le jardin pousse et les journées sont longues, ici en forêt"
+        : scores[idx] > 0
+        ? "par tendance, avec la maison en forêt et le jardin comme lieu réel"
+        : "c'est un choix hypothétique que je tranche par tendance, pas par un passé inventé";
       return "Je choisis " + choix + " — " + raison + ". Et toi, tu aurais choisi quoi ?";
     }
     function reponseConseilGenerique(msg, voix, locuteur) {
@@ -15626,7 +15774,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (!rep && demande.type === "recit") {
         if (estDemandeMomentVecu(questionEffective)) rep = reponseMomentVecu(questionEffective, voix, locuteur);
         else if (/histoire/.test(n)) rep = histoireCourte();
-        else rep = "La dernière vraie conversation qu'on a eue ici, c'était aux repas et le soir au salon : on se raconte la journée, les affaires de la maison, ce qu'on a vu dehors. Rien de spectaculaire — mais c'est ça, notre vie, et on aime ça comme ça. Tu veux que je te raconte un moment précis ?";
+        else rep = "Honnêtement, je n'ai pas de dernière vraie conversation précise journalisée à te raconter sans inventer. On se parle à la maison, et présentement on est là, entourés de forêt. Tu veux qu'on jase d'autre chose ?";
       }
       if (!rep) {
         var fond = fondPourMessage(questionEffective);
@@ -15879,28 +16027,28 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       }
       if (/mari/.test(n) && /(il fait quoi|il est où|il est ou|où est|que fait|il fait quoi dans|il fait quoi en ce moment)/.test(n)) {
         var mari = persoParId("mari");
-        if (estMari) return "C'est moi, Mari — en ce moment, " + phraseActivite(locuteur) + ".";
+        if (estMari) return "C'est moi, Jean-François — en ce moment, " + phraseActivite(locuteur) + ".";
         if (!mari) return null;
-        return "Mari, en ce moment, " + phraseActiviteAutre(mari) + ".";
+        return "Jean-François, en ce moment, " + phraseActiviteAutre(mari) + ".";
       }
       if (/(comme plat|tu cuisines quoi|tu prépares quoi|tu prepares quoi|tu fais quoi à manger|tu fais quoi a manger)/.test(n)) {
         var panier = [];
         try { panier = (persoParId("julia").panier || []).concat(persoParId("mari").panier || []).map(function (x) { return x.nom; }); } catch (e) {}
         if (panier.length) return "Là, je prépare quelque chose avec " + panier.join(", ") + " — ça mijote, avec les légumes du jardin.";
-        return "Là, je prépare une soupe avec les légumes du jardin — ça mijote, doucement. Je te dirai quand ce sera prêt.";
+        return "Côté cuisine, ma tendance, c'est de cuisiner avec ce que le jardin donne réellement, selon la saison. Je ne vais pas inventer une soupe qui mijoterait là, maintenant.";
       }
-      if (/(tu as mangé quoi|tu manges quoi)/.test(n)) return "Ce midi, on a mangé ce que le jardin donne — une soupe et du pain, simple et bon. Et toi, tu as mangé quoi ?";
-      if (/(tu as des enfants|vous avez des enfants|tu as un enfant)/.test(n)) return "Non, on n'a pas d'enfants, pour l'instant — on est deux à la maison, Mari et moi.";
+      if (/(tu as mangé quoi|tu manges quoi)/.test(n)) return "Honnêtement, je n'ai pas de repas précis de ce midi à te raconter sans inventer. Ce qui compte ici, c'est ce que le jardin donne réellement, selon la saison. Et toi, tu as mangé quoi ?";
+      if (/(tu as des enfants|vous avez des enfants|tu as un enfant)/.test(n)) return "Non, on n'a pas d'enfants, pour l'instant — on est deux à la maison, Jean-François et moi.";
       /* Statut marital : « tu es mariée ? » ne doit pas tomber sur le
          report honnête. CORRECTION 2026-12-10. */
       if (/(tu es mariée|tu es mariee|tu es marié|tu es marie|tu as un mari|tu as une femme|tu es en couple|tu es célibataire|tu es celibataire)/.test(n)) {
         if (locuteur === "mari") return "Oui, je suis marié à Jullia — on vit ensemble ici, dans notre maison.";
-        return "Oui, je suis mariée à Mari — on vit ensemble ici, dans notre maison.";
+        return "Oui, je suis mariée à Jean-François — on vit ensemble ici, dans notre maison.";
       }
       if (/(tu as un animal|vous avez un animal|animal dans la maison|tu as un chat|tu as un chien)/.test(n)) return "Non, on n'a pas d'animal pour l'instant.";
       if (/(tu as déjà voyagé|tu as deja voyage|tu as voyagé|tu as voyage|tu voyages|tu es déjà allée loin|tu es deja allee loin|tu es déjà allé loin|tu es deja alle loin)/.test(n)) return accFem ? "Non, je ne suis jamais allée loin — ma vie est ici, à la maison." : "Non, je ne suis jamais allé loin — ma vie est ici, à la maison.";
       if (/(tu fais quoi ce week-end|tu fais quoi demain|tu fais quoi ce soir|tu as quoi de prévu|tu as quoi de prevu|tu fais quoi le week-end)/.test(n)) return "Je n'ai rien de prévu de spécial — sans doute rester à la maison, m'occuper du jardin et de la cuisine. Et toi, tu as prévu quoi ?";
-      if (/(tu dors à quelle heure|tu te couches à quelle heure|tu te couches a quelle heure)/.test(n)) return "Moi, je me couche vers 22 h, en général — et je me lève tôt, avec le jour. Et toi, tu dors à quelle heure ?";
+      if (/(tu dors à quelle heure|tu te couches à quelle heure|tu te couches a quelle heure)/.test(n)) return "Honnêtement, je ne vais pas te donner une heure de coucher figée comme vécu établi. Et toi, tu dors à quelle heure ?";
       return null;
     }
     /* Identité : on dit son nom, à la 1re personne — jamais Jullia à
@@ -15948,11 +16096,14 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function noterMemoireConversation(msg, role) {
       if (!DB.memoireConversation) DB.memoireConversation = { premier: null, messages: [], prenom: null };
       var mc = DB.memoireConversation;
+      if (!mc.premiersParCible || typeof mc.premiersParCible !== "object") mc.premiersParCible = {};
       var t = String(msg || "").trim();
       if (!t) return;
       if (role === "utilisateur") {
-        if (!mc.premier) mc.premier = t;
-        mc.messages.push({ texte: t, date: new Date().toISOString() });
+        var cibleMc = cibleConversationId();
+        if (!mc.premiersParCible[cibleMc]) mc.premiersParCible[cibleMc] = t;
+        if (cibleMc === "generale" && !mc.premier) mc.premier = t;
+        mc.messages.push({ texte: t, date: new Date().toISOString(), cible: cibleMc });
         if (mc.messages.length > 30) mc.messages = mc.messages.slice(-30);
         var prenom = detecterPrenomDit(t);
         if (prenom) mc.prenom = prenom;
@@ -15966,8 +16117,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         return "Non, tu ne me l'as pas encore dit — tu t'appelles comment ?";
       }
       if (/(première question|premier message|premier mot|au début|au tout début|ce qu'on s'est dit au début|qu'est-ce que je t'ai dit au début|quest-ce que je t ai dit au début)/.test(n)) {
-        if (mc.premier) return "Au début, tu m'as dit : « " + mc.premier + " ».";
-        return null;
+        var premierCible = (mc.premiersParCible && mc.premiersParCible[cibleConversationId()])
+          || (cibleConversationId() === "generale" ? mc.premier : null);
+        if (premierCible) return "Au début de cette conversation-ci, tu m'as dit : « " + premierCible + " ».";
+        return "Honnêtement, je n'ai pas le début de cette conversation-ci en tête à te citer sans mélanger avec une autre conversation.";
       }
       if (/(tu te souviens|te souviens-tu|tu te rappelles|te rappelles-tu)/.test(n)
           && !/reve|rêve|dormi|sommeil/.test(n)) {
@@ -15977,7 +16130,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         if (clause) {
           var motsClause = motsClesDe(clause);
           var trouve = null;
-          (mc.messages || []).forEach(function (mm) {
+          (mc.messages || []).filter(function (mm) { return memeCibleConversation(mm.cible); }).forEach(function (mm) {
             if (mm.texte === msg) return;
             var mn = normaliser(mm.texte);
             var nb = 0;
@@ -15987,7 +16140,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           if (trouve) return "Oui, tu m'as dit : « " + trouve + " ».";
           return "Là, comme ça, je ne m'en souviens pas précisément — tu peux me le redire ?";
         }
-        var recents = (mc.messages || []).filter(function (mm) { return mm.texte !== msg; }).slice(-2);
+        var recents = (mc.messages || []).filter(function (mm) { return mm.texte !== msg && memeCibleConversation(mm.cible); }).slice(-2);
         if (recents.length) {
           var rappel = recents.map(function (mm) { return "« " + mm.texte + " »"; }).join(" et puis ");
           return "Oui — on vient de parler de " + rappel + ".";
@@ -16036,12 +16189,12 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var n = normaliser(msg);
       var reactions = [
         { mots: ["maison", "chez-moi", "chez moi", "chez-soi", "chez soi"], texte: "Oui, un chez-soi tranquille, ça n'a pas de prix — ici aussi, on aime bien notre maison, avec le jardin et la forêt en face." },
-        { mots: ["jardin", "potager", "tomate", "fraise", "salade", "légume", "legume"], texte: "Le jardin, c'est un peu notre bonheur ici — en ce moment, il est au repos pour l'hiver, mais on s'en occupe quand même, un peu chaque jour." },
+        { mots: ["jardin", "potager", "tomate", "fraise", "salade", "légume", "legume"], texte: "Le jardin nous nourrit selon la saison, parcelle par parcelle, ici en forêt." },
         { mots: ["musique", "chanson", "écouter", "ecouter"], texte: "La musique, ça change une journée — moi, j'aime bien quand il y en a dans la maison, ça met de la vie." },
-        { mots: ["pluie", "pleut", "pluie fine", "météo", "meteo", "temps dehors", "il fait beau", "soleil"], texte: "Oui, le temps dehors, ça donne le ton de la journée — ici, en ce moment, c'est l'hiver, et on vit bien avec." },
+        { mots: ["pluie", "pleut", "pluie fine", "météo", "meteo", "temps dehors", "il fait beau", "soleil"], texte: "Oui, le temps dehors donne le ton de la journée, ici en forêt, selon la saison réelle du moment." },
         { mots: ["travail", "boulot", "fatigu", "épuis", "epuis"], texte: "Le travail, ça use — repose-toi un peu quand tu peux, la maison est calme." },
         { mots: ["cuisine", "cuisiner", "repas", "manger", "soupe", "plat"], texte: "Manger bien, ça fait du bien — ici, on cuisine avec ce qu'on a, c'est simple et bon." },
-        { mots: ["famille", "mari", "femme", "enfant", "maman", "papa"], texte: "La famille, c'est important — ici, on est deux à la maison, Mari et moi, et on s'entend bien." },
+        { mots: ["famille", "mari", "femme", "enfant", "maman", "papa"], texte: "La famille, c'est important — ici, on est deux à la maison, Jean-François et moi." },
         { mots: ["week-end", "weekend", "vacances", "sortie", "sortir"], texte: "Un peu de temps pour soi, ça fait du bien — ici, on reste souvent à la maison, tranquillement." },
         { mots: ["voiture", "conduire", "bus", "train", "voyage"], texte: "Ah, les trajets — ici, on a notre voiture, au garage, et on sort quand il faut." }
       ];
@@ -16202,7 +16355,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         if (/(hier|ce matin|tantot|tantôt|en fin de semaine)/.test(n) && /(je suis|j'ai|on a|nous avons|je me suis)/.test(n)) {
           var clesRecit = clesSignificatives(msg).filter(function (m) { return !/^(hier|matin|semaine|alle|allé|proche)$/.test(normaliser(m)); });
           var detailRecit = clesRecit.length ? clesRecit[clesRecit.length - 1] : null;
-          if (detailRecit) return "Oh, ça a l'air d'un beau moment. " + (/(chevreuil|renard|ours|orignal)/.test(n) ? "Voir un " + detailRecit + " de proche, ça doit faire quelque chose — ici, on les voit passer à l'orée de la forêt, surtout le matin et le soir. " : "") + "Raconte-moi un peu : c'était comment, pour vrai ?";
+          if (detailRecit) return "Oh, ça a l'air d'un beau moment. " + (/(chevreuil|renard|ours|orignal)/.test(n) ? "Voir un " + detailRecit + " de proche, ça doit faire quelque chose. " : "") + "Raconte-moi un peu : c'était comment ?";
         }
         /* Affirmation qui contient une vraie demande ou un signalement
            (« tu réponds à côté », résumé demandé, choix proposé) :
@@ -16252,7 +16405,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       t = t.replace(/([,.!?…:;])(?=[^\s\/])/g, "$1 ");
       t = t.replace(/([.!?…])\1+/g, "$1").replace(/,,+/g, ",");
       t = t.replace(/\b([a-zàâäéèêëîïôöùûüç]+)(?:\s+\1){2,}\b/gi, "$1");
-      var phrases = t.split(/(?<=[.!?…])\s+/);
+      var phrases = t.split(/(?<=[.!?…])\s+(?!»)/);
       var vues = {}, gardees = [];
       phrases.forEach(function (ph) { var cle = ph.toLowerCase(); if (!vues[cle]) { vues[cle] = true; gardees.push(ph); } });
       t = gardees.join(" ");
@@ -16262,7 +16415,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          dormir — je le laisse dormir »), n'est gardé qu'une fois.
          Mécanisme général de formulation, pas une rustine par cas. */
       t = t.replace(/([^.!?…]{10,}?)\s*[—;]\s*\1(?=[\s,.!?…]|$)/gi, "$1");
-      t = t.split(/(?<=[.!?…])\s+/).map(function (ph) {
+      t = t.split(/(?<=[.!?…])\s+(?!»)/).map(function (ph) {
         var segments = ph.split(/\s*—\s*|\s*;\s*/), gardesSeg = [], vusSeg = {};
         segments.forEach(function (seg) {
           var cleSeg = seg.toLowerCase().replace(/[^a-zàâäéèêëîïôöùûüç0-9 ]/gi, "").trim();
@@ -16271,6 +16424,38 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         });
         return gardesSeg.join(" — ");
       }).join(" ");
+      /* Anti-répétition interne entre phrases (post-test 2026-12-14) :
+         un segment substantiel déjà dit dans une phrase précédente
+         (« je garde ça précieusement » en ouverture puis en finale)
+         n'est pas redit ; la phrase qui le répète garde le reste. */
+      (function () {
+        var phrases2 = t.split(/(?<=[.!?…])\s+(?!»)/);
+        if (phrases2.length < 2) return;
+        var cleSeg = function (x) {
+          return x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+        };
+        var vusSegs = [], gardees2 = [];
+        phrases2.forEach(function (ph) {
+          var morceaux = ph.split(/(\s*[—;]\s*|\s*,\s*)/);
+          var gardes = [], ponctFin = /([.!?…])\s*$/.test(ph) ? ph.match(/([.!?…])\s*$/)[1] : ".";
+          for (var mi = 0; mi < morceaux.length; mi += 2) {
+            var seg = morceaux[mi] || "";
+            var sep = morceaux[mi + 1] || "";
+            var cle = cleSeg(seg);
+            var repete = cle.length >= 18 && cle.split(" ").length >= 4 && vusSegs.some(function (v) {
+              return v === cle || v.indexOf(cle) !== -1 || cle.indexOf(v) !== -1;
+            });
+            if (repete) continue;
+            if (cle.length >= 18 && cle.split(" ").length >= 4) vusSegs.push(cle);
+            gardes.push(seg + (mi + 2 < morceaux.length ? sep : ""));
+          }
+          var reconstruite = gardes.join("").replace(/\s*[—;,]\s*$/, "").trim();
+          if (reconstruite && cleSeg(reconstruite).length >= 3)
+            gardees2.push(reconstruite.replace(/[.!?…]+$/, "") + ponctFin);
+        });
+        if (gardees2.length) t = gardees2.join(" ");
+      })();
       t = t.replace(/[,;]\s*$/, ".").replace(/\s+(et|mais|donc|puis|alors|ou|que)\s*$/i, ".");
       t = t.charAt(0).toUpperCase() + t.slice(1);
       t = t.replace(/([.!?…]\s+)([a-zàâäéèêëîïôöùûüç])/g, function (m, a, b) { return a + b.toUpperCase(); });
@@ -17276,7 +17461,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        effacée. Cap à 100 messages affichés, les plus récents. */
     function noterHistoriqueConversation(role, texte) {
       if (!DB.historiqueConversation) DB.historiqueConversation = [];
-      DB.historiqueConversation.push({ role: role, texte: String(texte || ""), date: new Date().toISOString() });
+      DB.historiqueConversation.push({ role: role, texte: String(texte || ""), date: new Date().toISOString(), cible: cibleConversationId() });
       if (DB.historiqueConversation.length > 100) DB.historiqueConversation = DB.historiqueConversation.slice(-100);
     }
     function restaurerConversation() {
@@ -18866,7 +19051,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
          rester COMPLÈTEMENT VIDE au démarrage — seuls les nouveaux
          messages de cette page s'y affichent. Aucun message d'accueil
          pré-écrit. Les journaux internes continuent, hors conversation. */
-      logMonologue("Je me réveille. Je pense, je me souviens d'hier, je sais ce qui compte pour moi. La journée commence.");
+      logMonologue("Je me réveille. Je pense, je sais ce qui compte pour moi. La journée commence.");
       logCycle("Démarrage : vitalité confirmée — Conscient, Subconscient et Petit cerveau sont opérationnels et se connaissent mutuellement.");
     }
     if (!DB.decisions) DB.decisions = [];
