@@ -189,7 +189,7 @@
       @media (prefers-color-scheme: dark) { .msg.utilisateur { color: #0b1512; } }
       .msg.ia { align-self: flex-start; background: var(--surface); border: 1px solid var(--ligne); border-bottom-left-radius: 3px; }
       .msg .note-honnete { display: block; margin-top: 7px; font-size: 12px; font-style: italic; opacity: .75; }
-      .msg .meta-fichier { display: block; margin-top: 6px; font-size: 11.5px; font-family: "IBM Plex Mono", monospace; opacity: .7; }
+      .msg .meta-fichier { display: none; /* identifiant interne masqué (2026-12-14) */ margin-top: 6px; font-size: 11.5px; font-family: "IBM Plex Mono", monospace; opacity: .7; }
       .suggestions { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 0; }
       .suggestions button {
         font: inherit; font-size: 12.5px; cursor: pointer; border-radius: 999px;

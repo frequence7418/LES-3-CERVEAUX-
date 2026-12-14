@@ -3,6 +3,8 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération partielle du 14/12/2026 14:13:33 (heure de l'Est) : conscience.js et integrite.json — cohérence court et long terme (Frequence, 2026-12-14) : mémoire de conversation long terme dans le noyau commun (faits annoncés, début par onglet), retour à un sujet nommé ancré sur le fait gardé, transfert selon le lieu (Mars bleu), choix toujours tranchés avant tout détail avec âge donné, émotion annoncée répondue sur sa cause sans redemander, épreuve annoncée (perte d'emploi, échec, découragement) répondue avec empathie jamais en hors-sujet ni en félicitations, fait concret et animal malade directs, identité nom et âge, FM-xxxx masqués ; tests locaux Général/Jullia/Jean-François, essai long au rythme réel de plus de dix minutes.
+Régénération partielle du 14/12/2026 10:55:51 (heure de l'Est) : conscience.js et integrite.json — cohérence long terme (Frequence, 2026-12-14) : mémoire de conversation long terme dans le noyau commun (faits annoncés par l interlocuteur, début de conversation par onglet Général/Jullia/Jean-François), retour à un sujet nommé après détour ancré sur le fait gardé, transfert de connaissance selon le lieu (Mars bleu, pas de recopie du ciel terrestre), choix toujours tranchés en première phrase avant tout détail ou recette avec âge demandé donné, émotion annoncée répondue sur sa cause sans jamais redemander ce qui vient d être dit, fait concret et animal malade répondus directement, identité nom et âge directs, identifiants internes FM-xxxx masqués de l interface ; tests locaux Général + Jullia + Jean-François, essai long au rythme réel, retests ciblés.
 Régénération partielle du 13/12/2026 21:16:04 (heure de l'Est) : conscience.js et integrite.json — optimisation des éléments manquants (Frequence, 2026-12-13 au soir) : réactions émotionnelles vécues dans les consciences — architecture intermédiaire de conversation inspirée des trois cerveaux (Conscient qui vit l'échange, Subconscient qui garde les moments partagés, Petit cerveau qui garde qui elle est avec l'interlocuteur), rire/touchée/surprise/gêne nés de l'acte conversationnel réel, réponse directe d'abord, aucune mécanique récitée ; anti-répétition interne générale dans la formulation ; cohérence générale noms/pronoms/traits (Jean-François jamais « Mari » seul, mes rêves, plante qui a soif remarquée par Jullia) ; âges 27/31 toutes formulations ; clôture seulement sur vrai au revoir ; formule citante interdite sous acte émotionnel ; tests locaux intérieur/extérieur + essai long au rythme réel.
 Régénération partielle du 13/12/2026 20:25:09 (heure de l'Est) : conscience.js et integrite.json — correction générale groupée après essai final de 33 échanges (13 à côté) : choix toi/personne jamais parsé en objet ni « Je tranche pour et… », définition dictionnaire seulement sur demande explicite, repli table de la cuisine interdit sur question précise, question extérieure historique prioritaire sur le vécu, émotion/inquiétude répondue depuis le vécu, clôture reconnue, garde finale en sortie de genererReponse, motifs sans ponctuation sur texte normalisé ; retest 13/13 + variantes + non-régressions en local.
 Régénération partielle du 13/12/2026 20:04:12 (heure de l'Est) : conscience.js et integrite.json — ronde patch général (Frequence, 2026-12-13) : entraînement conversationnel du noyau source commun inspiré des méthodes publiques des grands modèles (démonstrations de qualité, paires choisie/rejetée, préférences, filtrage/déduplication, séparation entraînement/contexte vécu) et des modèles à poids ouverts comme enseignants de forme (gpt-oss, Llama, Mistral, Gemma) sans copier de données propriétaires et sans réécrire le vécu de Jullia et Jean-François ; réponse directe d abord puis détails, exemple vécu si utile, relance si utile ; 20 tests locaux (10 intérieur + 10 extérieur, 300 échanges) avec corrections groupées, essai de conversation de plus de dix minutes au rythme réel.
@@ -54,9 +56,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
-  Empreinte officielle (SHA-256 du fichier entier) : 628ff2482847f4baf06d5dd7176b6f20452e1a182cf3852d1486c0110f093d56
-  Blocs de fonctionnement : 929
-  Validé le : 13/12/2026 21:16:04
+  Empreinte officielle (SHA-256 du fichier entier) : d7170b65efa9f5a28378e5e15b5a815df519ce3f40cd013886a33b5d4cc1b51d
+  Blocs de fonctionnement : 935
+  Validé le : 14/12/2026 14:13:33
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
@@ -84,9 +86,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : 6136e9ce8c41218ee71d6a281319727f27318bf05354985830f2cad414097417
+  Empreinte officielle (SHA-256 du fichier entier) : 962ed8449f36113e4db66429711c67ed0256d6bdd1cdec16338e03dac2828feb
   Blocs de fonctionnement : 2
-  Validé le : 13/12/2026 21:16:04
+  Validé le : 14/12/2026 14:13:33
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).

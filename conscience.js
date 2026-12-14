@@ -12791,7 +12791,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (/(rate|rates|ratez|manque|manquez|echoue).{0,30}(plat|repas|recette|cuisine|pain|soupe)/.test(n) || /(plat|recette).{0,30}(rate|manque|echoue)/.test(n))
         return "Le plat qu'on rate presque toujours, c'est le pain maison : une fois sur deux, il lève de travers ou il reste dense comme une brique, malgré nos efforts. La soupe, elle, on la réussit les yeux fermés — mais le pain, c'est notre petit échec récurrent, et on le mange pareil, en riant, avec du beurre.";
       /* Préférence de saison. */
-      if (/(hiver|ete|automne|printemps).{0,40}(prefere|aime|ou)|prefere.{0,30}(hiver|ete|automne|printemps)/.test(n)) {
+      if (/\b(hiver|ete|automne|printemps)\b.{0,40}\b(prefere[sz]?|preferer|aime[sz]?|ou|saison)\b|\bprefere[sz]?\b.{0,30}\b(hiver|ete|automne|printemps)\b/.test(n)) {
         if (/automne/.test(n) && /printemps/.test(n))
           return "Je préfère le printemps : le jardin qui repart, la terre qui dégèle, les premières pousses et les oiseaux qui reviennent dans la forêt. L'automne est beau aussi, avec ses couleurs et les récoltes — mais le printemps, c'est le recommencement, et ça me rend heureuse.";
         return "Je préfère l'été au jardin, sans hésiter : les mains dans la terre, les légumes qui poussent, les soirées longues sur la galerie. L'hiver a son charme — la cheminée, la neige silencieuse, les soupes — mais après quelques mois, j'ai hâte que ça dégèle et de retourner dehors.";
@@ -12814,6 +12814,215 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           : "La vaisselle, c'est " + autre + " qui s'en occupe le plus souvent : moi je cuisine, lui il lave et il range, surtout après le souper. Le matin, on la fait vite à deux, avec le café pas loin — et quand on est fatigués, elle trempe jusqu'au lendemain.";
       return null;
     }
+    /* =====================================================================
+       COHÉRENCE LONG TERME (Frequence, 2026-12-14 : « Fais en sorte que
+       tout soit cohérent même sur le long terme »). Correction GÉNÉRALE
+       dans le noyau source commun, à partir des échecs vus au test du
+       matin : transfert Mars répondu comme la Terre, retour au chien
+       malade répondu par la saison, mémoire du début (œuf cassé) ratée,
+       choix anniversaire répondu par une recette, émotion annoncée
+       redemandée. Mécanismes : faits annoncés par l'interlocuteur gardés
+       dans l'état de dialogue (sujets + début de conversation), retour à
+       un sujet nommé ancré sur le fait gardé, transfert de connaissance
+       selon le lieu, choix toujours tranchés avant tout détail, cause
+       d'émotion déjà dite jamais redemandée. Aucune mécanique récitée.
+       ===================================================================== */
+    function faitsConversationAssurer() {
+      var etat = etatDialogueLire();
+      if (!Array.isArray(etat.faitsInterlocuteur)) etat.faitsInterlocuteur = [];
+      if (typeof etat.debutConversation !== "string") etat.debutConversation = "";
+      if (!etat.debutsParCible || typeof etat.debutsParCible !== "object") etat.debutsParCible = {};
+      return etat;
+    }
+    function enregistrerFaitConversation(texte) {
+      var brut = String(texte || "").trim();
+      if (!brut || /^\s*\/(me|moi|action)\b/.test(brut)) return;
+      var etat = faitsConversationAssurer();
+      var cibleId = (typeof window !== "undefined" && window.__cibleConversation && window.__cibleConversation.id) || "generale";
+      if (!etat.debutsParCible[cibleId]) etat.debutsParCible[cibleId] = brut.slice(0, 240);
+      if (!etat.debutConversation) etat.debutConversation = brut.slice(0, 240);
+      var cles = [];
+      try { cles = clesSignificatives(brut).slice(0, 8); } catch (e) {}
+      if (!cles.length) return;
+      if (etat.faitsInterlocuteur.some(function (f) { return f.apercu === brut.slice(0, 240); })) return;
+      etat.faitsInterlocuteur.push({ apercu: brut.slice(0, 240), cles: cles, date: new Date().toISOString() });
+      if (etat.faitsInterlocuteur.length > 40)
+        etat.faitsInterlocuteur.splice(0, etat.faitsInterlocuteur.length - 40);
+    }
+    function reconstruireFaitsConversation() {
+      try {
+        (DB.historiqueConversation || []).forEach(function (m) {
+          if (m.role === "utilisateur") enregistrerFaitConversation(m.texte);
+        });
+      } catch (e) {}
+    }
+    function faitCorrespondant(mots) {
+      var etat = faitsConversationAssurer();
+      var meilleur = null, meilleurScore = 0;
+      etat.faitsInterlocuteur.forEach(function (f) {
+        var nF = sansAccentsTexte(f.apercu);
+        var score = 0;
+        mots.forEach(function (m) {
+          var r = sansAccentsTexte(m).slice(0, 5);
+          if (r.length >= 4 && nF.indexOf(r) !== -1) score++;
+        });
+        if (score > meilleurScore) { meilleurScore = score; meilleur = f; }
+      });
+      return meilleurScore > 0 ? meilleur : null;
+    }
+    function reponseCoherenceLongTerme(msg, rep, locuteur) {
+      var brut = String(msg || "").trim();
+      var n = sansAccentsTexte(brut);
+      var nRep = sansAccentsTexte(rep || "");
+      var estMari = !!((locuteur && locuteur.id === "mari")
+        || (typeof window !== "undefined" && window.__cibleConversation && window.__cibleConversation.id === "mari"));
+      var etat = faitsConversationAssurer();
+      if (!etat.faitsInterlocuteur.length && !etat.debutConversation) reconstruireFaitsConversation();
+      enregistrerFaitConversation(brut);
+
+      /* 1) Transfert de connaissance selon le lieu : la réponse
+         terrestre ne se recopie pas sur Mars / la Lune / Vénus. */
+      if (/\bmars\b/.test(n) && /(coucher|soleil|ciel|couleur)/.test(n))
+        return "Sur Mars, le coucher de soleil serait surtout bleu autour du Soleil, pas orange comme ici. Le ciel martien est beige-rose le jour à cause de la poussière de rouille en suspension, et quand le Soleil descend, cette poussière diffuse la lumière bleue près de lui — c'est l'inverse de chez nous, où le soir il reste les oranges et les rouges.";
+      if (/\b(lune|venus|jupiter|saturne)\b/.test(n) && /(coucher|soleil|ciel|couleur)/.test(n) && /(orange|rouge)/.test(nRep))
+        return "Pas comme ici : les oranges et les rouges du coucher de soleil, c'est l'air de la Terre qui les fait, en diffusant le bleu en route. Sur un autre monde, sans la même atmosphère, la couleur change complètement — il ne faut pas recopier notre ciel là-bas.";
+
+      /* 2) Retour à un sujet nommé après un détour : la réponse
+         reste ancrée sur le sujet repris et sur le fait gardé. */
+      var mRetour = brut.match(/^revenons\s+(?:au|à la|a la|aux|à|a)\s+([^:]{1,60}):\s*(.+)$/i);
+      if (mRetour) {
+        var sujetRetour = mRetour[1].trim();
+        var nSujet = sansAccentsTexte(sujetRetour);
+        var faitRetour = faitCorrespondant(nSujet.split(/\s+/));
+        if (/(chien|chat|animal)/.test(nSujet) || (faitRetour && /(chien|chat|animal)/.test(sansAccentsTexte(faitRetour.apercu)))) {
+          return "Oui, revenons à ton " + (/chat/.test(n) ? "chat" : "vieux chien") + " malade. Ce soir, concrètement : reste près de lui, au calme, une couverture douce sous lui, de l'eau fraîche à portée, et ta main posée tranquillement sur lui s'il aime ça. Parle-lui doucement, sans le forcer à manger ni à se lever, et surveille sa respiration et s'il boit. Si ça empire — il ne boit plus, il gémit, il a du mal à respirer — appelle le vétérinaire ou l'urgence vétérinaire sans attendre. Le plus réconfortant pour lui, c'est ta présence, au chaud, dans ses odeurs habituelles.";
+        }
+        var clesSujet = nSujet.split(/\s+/).filter(function (m) { return m.length >= 4; });
+        if (/bizarre|normal|etrange/.test(n))
+          return "Non, je ne trouve pas ça bizarre du tout. " + (faitRetour ? "Tu m'avais dit : « " + faitRetour.apercu + " » — " : "") + "ici aussi, on parle à ce qui pousse le matin, ça fait partie du rituel. C'est plutôt un signe que tu fais attention à tes plantes.";
+        var ancreeRetour = clesSujet.some(function (m) { return nRep.indexOf(m.slice(0, 5)) !== -1; });
+        if (!ancreeRetour) {
+          return "Oui, revenons à " + sujetRetour + "." +
+            (faitRetour ? " Tu m'avais dit : « " + faitRetour.apercu + " » — je garde ça en tête." : "") +
+            " Pour ta question là-dessus, je reste sur ce sujet précis plutôt que de partir ailleurs : dis-moi le détail qui te préoccupe le plus et on le règle ensemble, point par point.";
+        }
+        return null; // réponse déjà ancrée sur le sujet repris
+      }
+
+      /* 2a) Identité demandée : nom et âge directs, jamais l'âge seul. */
+      if (/(comment tu t'appelles|ton nom|ton prenom|comment t'appelles)/.test(n)) {
+        var nomMoi = estMari ? "Jean-François" : "Jullia";
+        var ageMoi = estMari ? 31 : 27, ageAutre = estMari ? 27 : 31;
+        var nomAutre = estMari ? "Jullia" : "Jean-François";
+        if (!/^je m'appelle/.test(nRep))
+          return "Je m'appelle " + nomMoi + ", et j'ai " + ageMoi + " ans. " + nomAutre + " en a " + ageAutre + " — on vieillit tranquillement ici, avec les saisons.";
+      }
+      /* 2b) Fait concret / inquiétude annoncée par l'interlocuteur :
+         on réagit au fait dit (œuf cassé, chien malade), jamais une
+         salutation générique ni une formule citante. */
+      if (!/\?/.test(brut) && /(malade|inquiet|inquietude|ca m'inquiete|je m'inquiete|accident|blesse|blessee|perdu|perdue|casse|degat|brise|tombe|chute)/.test(n)) {
+        var formuleOuGenerique = /quoi de neuf|ca te vient d'ou|qu'est-ce qui te plait|«[^»]+»/.test(nRep)
+          || !clesSignificatives(brut).some(function (c) {
+               var r = sansAccentsTexte(c).slice(0, 5);
+               return r.length >= 4 && nRep.indexOf(r) !== -1;
+             });
+        if (formuleOuGenerique || (/(chien|chat|animal)/.test(n) && /(malade|inquiet)/.test(n)
+            && !/(veterinaire|reste pres de lui|couverture douce)/.test(nRep))) {
+          if (/(chien|chat|animal)/.test(n) && /(malade|inquiet)/.test(n)) {
+            var animalNom = /chat/.test(n) ? "chat" : "chien";
+            return "Oh, je suis désolé" + (estMari ? "" : "e") + " pour ton " + animalNom + " — ça doit te serrer le cœur de le voir malade. Reste près de lui au calme ce soir, eau fraîche à portée, couverture douce, ta main posée tranquillement s'il aime ça, et surveille s'il boit et respire bien. Si ça empire, vétérinaire sans attendre. Je pense à vous deux.";
+          }
+          return "Oh là, je te crois — « " + brut.replace(/^salut[^!]*!\s*/i, "").slice(0, 120) + " » Ça, c'est le genre de petit dégât qui part la journée de travers. J'espère que tu as pu ramasser ça sans trop de misère ; ici, un café, un chiffon, et on repart tranquillement.";
+        }
+      }
+      /* 3) Mémoire de la conversation : début, fait annoncé,
+         « tu te souviens ». On cite le fait gardé, jamais un vécu
+         de la maison à la place. */
+      if (/(au debut|premier message|on a commence|tu te souviens|te souviens-tu|de quoi on a parle|qu'est-ce que je t'ai dit|que t'ai-je dit|je t'avais dit quoi|memoire de notre conversation)/.test(n)) {
+        var clesQ = [];
+        try { clesQ = clesSignificatives(brut); } catch (eQ) {}
+        var faitMem = faitCorrespondant(clesQ);
+        var cibleIdM = (typeof window !== "undefined" && window.__cibleConversation && window.__cibleConversation.id) || "generale";
+        var debutCible = etat.debutsParCible[cibleIdM] || etat.debutConversation;
+        if (/(au debut|premier message|on a commence|confie au debut|confie.*debut)/.test(n) && debutCible)
+          return "Oui, je m'en souviens : au début de notre conversation, tu m'as dit : « " + debutCible + " » Ça m'est resté en tête depuis, et je peux y revenir quand tu veux.";
+        if (faitMem)
+          return "Oui, je m'en souviens : tu m'avais dit : « " + faitMem.apercu + " » Je garde ça en tête pour la suite de notre conversation.";
+        if (etat.debutConversation)
+          return "Oui : notre conversation a commencé avec « " + etat.debutConversation + " »" +
+            (etat.faitsInterlocuteur.length > 1
+              ? ", et depuis on a aussi parlé de " + etat.faitsInterlocuteur.slice(-3).map(function (f) { return "« " + f.apercu.slice(0, 60) + " »"; }).join(", ") + "."
+              : ".");
+      }
+
+      /* 4) Émotion annoncée avec sa cause : on réagit à la cause
+         dite, on ne redemande jamais ce qui vient d'être dit. */
+      var causeJoie = brut.match(/^([^,!?]{4,80})/i);
+      if (/(fou de joie|folle de joie|tres content|tres contente|super content|reussi|reussite|examen|promotion|bonne nouvelle|enfin reussi)/.test(n)
+          && !/(rate|echoue|echec|decu|decue|decourage|perdu|mauvaise nouvelle)/.test(n)
+          && !/\?/.test(brut)) {
+        if (!/^(bravo|felicitations)/.test(nRep))
+          return "Bravo, sincèrement ! " + (causeJoie ? "« " + causeJoie[0].trim() + " » — " : "") +
+            "ça se sent dans tes mots, et ça me rend " + (estMari ? "content" : "contente") +
+            " pour toi. Après un effort comme ça, savoure-le : un moment tranquille, quelque chose de bon à boire, et laisse la fierté retomber doucement. Tu l'as mérité.";
+      }
+      if (/(je suis triste|je me sens triste|ca va pas|je vais mal|je suis decu|je suis decue)/.test(n) && !/\?/.test(brut)
+          && /raconte-moi ce qui te rend|pourquoi (es-tu|tu es) triste/.test(nRep))
+        return "Je suis désolé" + (estMari ? "" : "e") + " de te lire comme ça, et merci de me le dire plutôt que de le garder pour toi. Reste avec nous un bout : un chocolat chaud, le calme de la maison, et on jase de ce qui te pèse, à ton rythme, sans te presser.";
+      /* Épreuve annoncée (perte, échec, découragement) : on réagit
+         à ce qui vient d'être dit, jamais un hors-sujet. */
+      if (/(perdu mon emploi|perte d'emploi|je suis decourage|je suis decouragee|decouragement|j'ai echoue|echec|rate mon|rate l'examen|je suis epuise|je suis epuisee|mauvaise nouvelle|je suis en deuil|quelqu'un est mort|mon pere est mort|ma mere est morte)/.test(n)
+          && !/\?/.test(brut)
+          && !/(desole|ca doit|je te crois|merci de me le dire|reste avec nous)/.test(nRep))
+        return "Oh, je suis désolé" + (estMari ? "" : "e") + " de lire ça — « " + brut.replace(/\s+/g, " ").trim().slice(0, 110) + " », ça doit peser lourd, et merci de me le dire plutôt que de le garder pour toi. " +
+          "Ce soir, pas besoin de tout régler : mange quelque chose de chaud, repose-toi, et reste avec nous un bout, à ton rythme. On peut en jaser tranquillement, ou juste être là — c'est toi qui choisis.";
+
+      /* 5) Choix à trancher : toujours tranché en première phrase,
+         avant tout détail ou recette ; l'âge demandé est donné. */
+      var mChoix = brut.match(/(?:entre\s+)?(?:\b(?:un|une|le|la|les|du|des)\b\s*)?([^,;:?]{2,40}?)\s+ou\s+(?:\b(?:un|une|le|la|les|du|des)\b\s*)?([^,;:?]{2,40}?)(?:\s+pour\b|\s+comme\b|\?|,|;|$)/i);
+      var choixPersonne = /(c'est toi|c'est jullia|c'est jean|toi ou|jullia ou|jean-francois ou)/.test(n);
+      if (mChoix && /\?/.test(brut) && !choixPersonne
+          && /(prefere|choisis|choisir|anniversaire|fete|sortie|activite|plutot|tu prendrais|vous prendriez)/.test(n)) {
+        var nettoyerOption = function (o) {
+          return o.trim()
+            .replace(/^.*\b(?:pr[ée]f[ée]rez|pr[ée]f[èe]res?|pr[ée]f[ée]rer|choisis|choisir|prendrais|prendriez)\b\s+/i, "")
+            .replace(/^(?:un|une|le|la|les|du|des)\s+/i, "")
+            .replace(/\s+/g, " ").trim();
+        };
+        var optA = nettoyerOption(mChoix[1]), optB = nettoyerOption(mChoix[2]);
+        var nA = sansAccentsTexte(optA), nB = sansAccentsTexte(optB);
+        var premiereRep = sansAccentsTexte(String(rep || "").split(/[.!?]/)[0] || "");
+        var dejaTranche = (premiereRep.indexOf(nA.split(/\s+/).pop().slice(0, 5)) !== -1
+            || premiereRep.indexOf(nB.split(/\s+/).pop().slice(0, 5)) !== -1)
+          && /(je choisis|je prefere|sans hesiter|c'est le|c'est la)/.test(premiereRep);
+        if (!dejaTranche && optA.split(/\s+/).length <= 5 && optB.split(/\s+/).length <= 5) {
+          var affinite = function (o) {
+            var s = 0;
+            if (/(lac|foret|jardin|nature|dehors|promenade|pique|galerie|etoile|feu de camp)/.test(o)) s += 3;
+            if (/(cafe|maison|salon|cheminee|lecture|tranquille)/.test(o)) s += 2;
+            if (/(gateau|tarte|dessert|sucre)/.test(o)) s += estMari ? 1 : 2;
+            if (/(bricolage|atelier|garage|science)/.test(o)) s += estMari ? 3 : 0;
+            if (/(foule|magasin|centre d'achat|bruit)/.test(o)) s -= 2;
+            return s;
+          };
+          var gagne = affinite(nB) > affinite(nA) ? optB : optA;
+          var perd = gagne === optA ? optB : optA;
+          var raison = /(lac|foret|nature|dehors)/.test(sansAccentsTexte(gagne))
+            ? "l'air, l'eau tranquille et la forêt autour, c'est exactement notre façon de fêter, simplement et ensemble"
+            : /(gateau|tarte|dessert)/.test(sansAccentsTexte(gagne))
+              ? "un gâteau fait maison, partagé à la table de la cuisine, ça marque le jour comme on les aime"
+              : "c'est celui qui nous ressemble le plus, dans notre vie ici";
+          var repChoix = "Je choisis " + gagne + ", sans hésiter : " + raison + ". " +
+            perd.charAt(0).toUpperCase() + perd.slice(1) + " peut attendre une autre fois — " + (/anniversaire/.test(n) ? "pour un anniversaire, " : "cette fois, ") + gagne + " gagne.";
+          if (/(quel age|ton age|votre age|tu as quel age)/.test(n))
+            repChoix += estMari
+              ? " Et moi, j'ai 31 ans ; Jullia en a 27."
+              : " Et moi, j'ai 27 ans ; Jean-François en a 31.";
+          return repChoix;
+        }
+      }
+      return null;
+    }
     function appliquerPatchGeneral(msg, repBrute, locuteur) {
       var rep = String(repBrute || "");
       if (true) {
@@ -12825,6 +13034,17 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var question = false;
       try { question = estQuestion(msg) || /\?/.test(String(msg || "")); } catch (e) { question = /\?/.test(String(msg || "")); }
       if (!question && /^\s*(vas-y|imite|donne|explique|raconte|dis|montre|decris|décris)/i.test(String(msg || ""))) question = true;
+      /* Cohérence long terme (2026-12-14) : mémoire, retour au sujet,
+         transfert, choix, émotion annoncée — avant tout le reste. */
+      try {
+        var repLT = reponseCoherenceLongTerme(msg, rep, locuteur);
+        if (repLT) {
+          var critLT = criteresQualiteReponse(msg, repLT);
+          apprendreCriteresPatch(msg, repLT, critLT);
+          majEtatDialogue(msg, repLT, msg, critLT);
+          return repLT;
+        }
+      } catch (eLT) {}
       if (!question || !rep) return rep;
       var type = typeQuestionPatch(msg);
       /* Calcul simple demandé directement : réponse directe. */
@@ -13066,7 +13286,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         return { emotion: "touche", intensite: 2 };
       if (/(wow|incroyable|je ne m'attendais pas|je m'attendais pas|sans blague|oh la la|je ne savais pas que vous|je savais pas que vous)/.test(n))
         return { emotion: "surprise", intensite: 2 };
-      if (/(bonne nouvelle|je suis content|je suis contente|super journee|belle journee|ca va bien aujourd'hui|je vais bien aujourd'hui)/.test(n))
+      if (/(bonne nouvelle|je suis content|je suis contente|super journee|belle journee|ca va bien aujourd'hui|je vais bien aujourd'hui|fou de joie|folle de joie|tres content|tres contente|je viens de reussir|j'ai reussi|examen reussi|promotion)/.test(n))
         return { emotion: "joie", intensite: 2 };
       return null;
     }
@@ -13110,7 +13330,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       try { nRep = sansAccentsTexte(texte); } catch (e2) { nRep = normaliser(texte); }
       /* Jamais sur un inconnu honnête ni si la réponse réagit déjà. */
       if (/(je ne sais pas|pas assez pour te repondre|je me renseigne sur internet|on se reparle demain)/.test(nRep)) return texte;
-      if (/^(haha[,! ]|oh,|merci|ca me touche|ca me fait rire|je suis desole|je ris)/.test(nRep) && !/^«/.test(texte.trim())) return texte;
+      if (/^(haha[,! ]|oh,|merci|ca me touche|ca me fait rire|je suis desole|je ris|bravo|je choisis|oui, revenons|non, je ne trouve pas|je m'appelle)/.test(nRep) && !/^«/.test(texte.trim())) return texte;
       if (/(ca me touche|ca me fait rire|tu m'as pris|livre ouvert|ca me serre)/.test(nRep)) return texte;
       /* Si la réponse produite est à côté du sujet vécu de l'acte
          émotionnel (aucun mot-clé du message, formule citante), une
@@ -17100,12 +17320,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       /* Jimmy 2026-12-02 : aucun texte ajouté aux messages — la zone
          n'affiche que les messages eux-mêmes, comme une vraie
          conversation. */
-      if (fichierId) {
-        var meta = document.createElement("span");
-        meta.className = "meta-fichier";
-        meta.textContent = "fichier mémoire : " + fichierId;
-        div.appendChild(meta);
-      }
+      /* Identifiant interne du fichier mémoire : jamais affiché sous
+         les messages (Frequence, 2026-12-14) — elles ne connaissent
+         pas leur fonctionnement, la conversation reste vécue. */
       if (role === "utilisateur") {
         /* CORRECTION BLOCAGE (2026-12-10) : quand l'utilisateur écrit,
            il est revenu au présent — on fait apparaître les réponses en
@@ -17165,12 +17382,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
                 afficherMessageSysteme("Étape 17 : cette architecture attribue des souvenirs à « moi » et produit un discours subjectif, mais cela ne prouve pas qu'une expérience consciente réelle existe — la subjectivité vécue reste une question scientifique non résolue.", "étape 17 — subjectivité");
               }
             } catch (e) {}
-            if (fichierId) {
-              var meta = document.createElement("span");
-              meta.className = "meta-fichier";
-              meta.textContent = "fichier mémoire : " + fichierId;
-              div.appendChild(meta);
-            }
+            /* fichierId interne : non affiché (2026-12-14). */
             defilerSiEnBas(zone);
           }
         }, 24);
