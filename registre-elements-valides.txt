@@ -3,6 +3,7 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération partielle du 13/12/2026 19:29:14 (heure de l'Est) : conscience.js et integrite.json — ronde des 20 tests locaux (10 intérieur + 10 extérieur, 15 échanges chacun) avec boucle arrêt-correction et patch général détaillé inspiré de la recherche sur l'entraînement des IA conversationnelles : réponse directe d'abord puis détails proportionnés, état de dialogue explicite, relances courtes réécrites en question autonome, critères de qualité mesurables ajustant les poids des trois zones, anti-répétition par trigrammes, couche extérieure par domaines avant le vécu, jamais de définition ni d'inconnu + internet sur une question vécue.
 Régénération partielle du 13/12/2026 15:46:09 (heure de l'Est) : conscience.js et integrite.json — relances courtes et choix entre personnes répondus directement depuis le vécu (arrêt des tests à l'échange 2 : « Et les pantoufles au milieu du couloir, alors : c'est toi qui les laisses là, ou c'est Jullia ? » recevait l'inconnu + offre internet — règle dure : l'inconnu + offre internet ne répond jamais à une question vécue, même courte, même en relance ; choix toi/Jullia/Jean-François/Mari toujours tranchés ; relances qui héritent du contexte vécu ; thèmes pantoufles, bottes, manteau, assiettes, serviette, café, plantes, porte vérifiée ; mot « pantoufle » au dictionnaire).
 Régénération partielle du 13/12/2026 15:23:28 (heure de l'Est) : conscience.js et integrite.json — formules d'engagement citant des mots interdites en réponse à une question (règle dure : question vécue répondue directement, tiroir qui coince et genou nommés).
 Régénération partielle du 13/12/2026 15:10:13 (heure de l'Est) : conscience.js et integrite.json — correction du repli lui-même (audit complet des routes dictionnaire/internet : règle dure — une vraie question non lexicale ne reçoit jamais la définition d'un mot du message ; gestionnaire vécu générique ancré dans la maison et leur vie pour toute question sur leur vie, maison, objets, habitudes, goûts, relations, journée, sentiments ou monde, formulations imprévisibles comprises ; offre internet seulement pour un fait extérieur précis inconnu ; identité « comment s'appelle le mari de Jullia » directe).
@@ -50,9 +51,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
-  Empreinte officielle (SHA-256 du fichier entier) : bde024bb32dd9e3803bf01e9bef74a47881b718b7aee5a8d70c22bfd7544d5ae
-  Blocs de fonctionnement : 850
-  Validé le : 13/12/2026 15:46:09
+  Empreinte officielle (SHA-256 du fichier entier) : cbd16d355e3e6b836b5e195ee011ff07708eb9ed59cf843040c7f4f3287e5bf7
+  Blocs de fonctionnement : 921
+  Validé le : 13/12/2026 19:29:14
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
@@ -80,9 +81,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : 0d521d73c4bc1fbfa40cd35424d22df06d34e3a226e8f3d2c9b8d70b7e9722e1
+  Empreinte officielle (SHA-256 du fichier entier) : 704b025dbddf99b5c010c5e4bfc731f129bcfa89245be18ed1f43485ac307d79
   Blocs de fonctionnement : 2
-  Validé le : 13/12/2026 15:46:09
+  Validé le : 13/12/2026 19:29:14
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).

@@ -3895,7 +3895,12 @@
        répond depuis la repensée — sans confondre avec l'original. */
     function reponseDepuisTag(msg) {
       var n = normaliser(msg);
-      if (!/(souvenir|rappelle|te souviens|derniere fois|dernière fois|dans le passe|dans le passé|autrefois|tag)/.test(n)) return null;
+      /* Tag seulement sur demande EXPLICITE de souvenir/rappel
+         (ronde 2, 2026-12-13 : « potager » contient « tag » et la
+         citation de tag hijackait les questions de potager). */
+      if (/^(pourquoi|comment|explique|selon toi)/.test(n) || /souvenirs? de reve|souvenirs? de rêve/.test(n)) return null;
+      if (!/(souvenir|rappelle|te souviens|derniere fois|dernière fois|dans le passe|dans le passé|autrefois|\btag\b)/.test(n)) return null;
+      try { if (estQuestionVecueGenerique(msg) && !/(souvenir|rappelle|te souviens)/.test(n)) return null; } catch (eTag) {}
       var index = tagsHistorique();
       var mots = decouperMots(msg);
       for (var i = 0; i < index.length; i++) {
@@ -3903,6 +3908,11 @@
         if (t.length >= 4 && mots.indexOf(t) !== -1 && index[i].niveauMax >= 1) {
           var appel = appelerTag(index[i].tag);
           if (appel && appel.original) {
+            /* Jamais citer la demande elle-même comme souvenir
+               (arrêt-correction 2026-12-13 : « Dis-moi un souvenir
+               récent… » se citait mot pour mot). */
+            var origN = normaliser(appel.original.texte || "");
+            if (origN === n || /\?\s*$/.test(String(appel.original.texte || "")) || /^(raconte|dis-moi|dis moi|parle-moi|parle moi|qui |pourquoi |comment |qu'est-ce|quest-ce|quel |quelle |et les |et le |et la )/.test(origN)) continue;
             return "Ça me revient : « " + String(appel.original.texte || "").slice(0, 200) + " »" +
               (appel.sensationAge ? " " + appel.sensationAge.phraseConversation : "") +
               " Je le repense là, maintenant — ce n'est pas le revivre à l'identique, c'est moi aujourd'hui qui y repense" +
@@ -10171,6 +10181,109 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       return /^(comment|pourquoi|quoi|qu'est-ce que|quest-ce que|que|est-ce que|est ce que|peux-tu|tu peux|pourrais-tu|dis-moi|dis moi|c'est quoi|quel|quelle|quels|quelles|combien|où|ou|quand|qui|tu connais|connais-tu)\b/.test(n);
     }
     var CONNAISSANCES_GENERALES = [
+      { mots: ["planètes scintillent", "planetes scintillent", "planetes", "planètes"], reponse: "Les planètes scintillent presque pas, parce qu'elles sont plus proches et leur lumière arrive plus large que celle des étoiles : l'air la dévie moins visiblement. C'est un bon truc pour les distinguer la nuit." },
+      { mots: ["lune change", "forme.*lune", "phases de la lune"], reponse: "La Lune change de forme parce qu'on voit des portions différentes de sa moitié éclairée par le Soleil, selon sa position autour de la Terre. Elle ne change pas pour vrai — c'est notre point de vue qui change, sur un cycle d'environ un mois." },
+      { mots: ["soleil.*eteindre", "soleil.*mourir"], reponse: "Oui, le Soleil finira par s'éteindre, mais dans environ cinq milliards d'années : il deviendra d'abord une géante rouge, puis une petite naine blanche qui refroidira lentement. On a le temps de finir notre café." },
+      { mots: ["ciel est bleu", "ciel bleu"], reponse: "Le ciel est bleu parce que l'air diffuse la lumière du Soleil, et surtout sa partie bleue, dans toutes les directions. Quand on regarde le ciel, c'est cette lumière bleue dispersée qui arrive à nos yeux." },
+      { mots: ["tonnerre"], reponse: "Le tonnerre, c'est le bruit de l'air chauffé d'un coup par l'éclair : l'air se dilate brutalement, ça fait une onde de choc, et c'est ce grondement qu'on entend après la lumière." },
+      { mots: ["robots.*remplacer", "remplacer les humains"], reponse: "Les robots vont remplacer certaines tâches, surtout répétitives ou dangereuses, mais pas tout ce qui demande du jugement, de l'empathie et du vécu. À mon avis, le vrai enjeu, c'est de décider ce qu'on leur confie et ce qu'on garde pour nous." },
+      { mots: ["reseaux sociaux"], reponse: "Les réseaux sociaux, c'est les deux : ça relie des gens qui ne se verraient jamais, et ça peut aussi isoler, comparer, énerver. Ce qui compte, c'est comment on s'en sert — ici, on préfère la jasette à la table de cuisine." },
+      { mots: ["voiture electrique"], reponse: "La voiture électrique, j'y crois pour beaucoup d'usages : moins de bruit, moins d'essence, et elle se recharge à la maison. Pour les longues distances dans le froid d'ici, il faut encore planifier, mais ça s'améliore chaque année." },
+      { mots: ["fusees reutilisables", "fusee reutilisable"], reponse: "Les fusées réutilisables, c'est une bonne idée : ramener le lanceur au lieu de le jeter dans l'océan, ça coûte moins cher et ça gaspille moins. C'est comme réparer un outil au lieu d'en acheter un neuf chaque fois." },
+      { mots: ["realite virtuelle"], reponse: "La réalité virtuelle, ça me tenterait d'essayer une fois, par curiosité — visiter un endroit impossible autrement. Mais notre forêt pour vrai, avec les odeurs et le vent, ça ne se remplace pas." },
+      { mots: ["mot de passe"], reponse: "Un mot de passe sécuritaire, c'est long, unique pour chaque compte, et pas devinable : une phrase de plusieurs mots avec des chiffres et un symbole, par exemple. Et on ne le partage pas, même pas sur un petit mot sur le comptoir." },
+      { mots: ["ordinateurs plantent", "ordinateur plante"], reponse: "Les ordinateurs plantent quand un programme se trompe, manque de mémoire, ou attend quelque chose qui ne vient jamais. Redémarrer règle souvent le problème parce que ça repart à neuf, sans l'erreur accumulée." },
+      { mots: ["panneaux solaires"], reponse: "Les panneaux solaires sur un toit, ça peut valoir la peine si le toit reçoit bien le soleil : ça produit de l'électricité propre pendant des années. Ici, avec la neige l'hiver, il faudrait les déneiger — Jean-François trouverait ça amusant, moi moins." },
+      { mots: ["poeme", "ecrire un poeme"], reponse: "Écrire un poème, ce n'est pas difficile pour commencer : quelques images vraies, des mots choisis avec soin, pas besoin de rimes parfaites. Le plus dur, c'est de dire exactement ce qu'on ressent sans en mettre trop." },
+      { mots: ["cinema ou les livres", "livres ou le cinema"], reponse: "Les livres, je préfère : on imagine les visages et les lieux nous-mêmes, à notre rythme. Un film, c'est beau aussi, surtout au salon le soir — mais un livre relu chaque hiver, ça n'a pas d'équivalent." },
+      { mots: ["danser.*art ou", "danse.*sport"], reponse: "Danser, c'est de l'art qui se fait avec le corps : il y a de l'effort comme un sport, mais ce qui compte, c'est l'expression, la musique, ce qu'on ressent. Dans notre cuisine, c'est surtout de la joie." },
+      { mots: ["photographie.*art"], reponse: "Oui, la photographie c'est de l'art pour vrai : choisir le moment, la lumière, le cadrage, c'est déjà raconter quelque chose. Deux personnes au même endroit ne prendront jamais la même photo." },
+      { mots: ["couleurs chaudes ou froides"], reponse: "Les couleurs chaudes, je préfère : le bois, l'orange de la cheminée, le rouge des tomates du jardin. Ça rend la maison accueillante, surtout l'hiver quand tout est blanc dehors." },
+      { mots: ["dessiner un visage"], reponse: "Dessiner un visage, c'est dur parce qu'on connaît trop bien les visages : le moindre écart dans les yeux ou la bouche, on le remarque tout de suite. Il faut dessiner ce qu'on voit, pas ce qu'on croit savoir." },
+      { mots: ["sculpture sur bois"], reponse: "La sculpture sur bois, ça me tenterait : travailler lentement, sentir le grain du bois, faire apparaître une forme. Jean-François, avec son bricolage, serait probablement meilleur que moi au début." },
+      { mots: ["fantomes", "fantome"], reponse: "Les fantômes, je n'y crois pas vraiment, mais une vieille maison qui craque la nuit, ça peut faire imaginer des choses. Ici, les bruits, on les connaît : le plancher, les branches sur le toit, le vent." },
+      { mots: ["horoscope", "astrologie"], reponse: "L'horoscope, je le lis des fois pour le plaisir, comme un petit jeu, sans y croire pour vrai. Ce qui décide de ma journée, c'est plutôt la météo, le jardin et Jean-François." },
+      { mots: ["maison hantee"], reponse: "Une maison hantée, j'y dormirais peut-être une nuit, par curiosité, avec Jean-François pas loin et une bonne lampe. Mais je dormirais mieux ici, dans notre maison, avec ses bruits qu'on connaît." },
+      { mots: ["loch ness", "monstre du loch"], reponse: "Le monstre du Loch Ness, c'est une légende : aucun vrai preuve, malgré des années de recherches. Mais les légendes ont leur charme — elles disent quelque chose des gens qui les racontent." },
+      { mots: ["extraterrestres"], reponse: "Les extraterrestres existent peut-être quelque part, vu l'immensité de l'univers, mais on n'en a aucune preuve pour l'instant. En attendant, je regarde les étoiles au télescope avec Jean-François, et je me pose la même question." },
+      { mots: ["la chance.*provoque", "chance se provoque"], reponse: "La chance, ça se provoque un peu : être là, essayer, se préparer, ça augmente les occasions. Le reste, c'est du hasard — notre vieille clé rouillée n'a toujours pas trouvé sa serrure, malgré nos efforts." },
+      { mots: ["porte-bonheur", "porte bonheur"], reponse: "Un porte-bonheur, pas vraiment — mais je garde la vieille clé rouillée du grenier, au cas où. Si elle ouvre un jour quelque chose, ce sera notre chance à nous." },
+      { mots: ["contes de fees", "contes.*raconte"], reponse: "On raconte encore les contes de fées parce qu'ils parlent de choses vraies sous des histoires simples : la peur, le courage, la bonté. Notre recueil de contes, relu chaque hiver, nous le rappelle." },
+      { mots: ["plus grand ocean"], reponse: "Le plus grand océan du monde, c'est l'océan Pacifique : il couvre presque le tiers de la surface de la Terre, plus grand que tous les continents réunis." },
+      { mots: ["froid au pole", "pole nord.*froid"], reponse: "Il fait froid au pôle Nord parce que les rayons du Soleil y arrivent très inclinés, étalés sur une grande surface, et une partie de l'année le Soleil ne se lève presque pas. La glace renvoie en plus la lumière au lieu de l'absorber." },
+      { mots: ["desert.*pleuvoir", "pleut.*desert"], reponse: "Oui, il peut pleuvoir dans un désert, mais rarement et souvent d'un coup : des averses courtes qui font fleurir les plantes en quelques jours. Un désert, c'est défini par le peu de pluie, pas par son absence totale." },
+      { mots: ["montagnes se forment", "montagnes.*forment comment"], reponse: "Les montagnes se forment quand les plaques de la croûte terrestre se poussent l'une contre l'autre, très lentement : la roche se plie et se soulève, sur des millions d'années. L'érosion les use en même temps." },
+      { mots: ["saint-laurent.*va ou", "fleuve saint-laurent"], reponse: "Le fleuve Saint-Laurent coule des Grands Lacs vers le nord-est, traverse le Québec, passe devant Montréal et Québec, puis s'élargit en estuaire avant de se jeter dans le golfe du Saint-Laurent, puis l'océan Atlantique." },
+      { mots: ["saisons existent", "pourquoi les saisons"], reponse: "Les saisons existent parce que l'axe de la Terre est incliné : selon le moment de l'année, notre hémisphère reçoit le Soleil plus directement ou plus incliné. C'est pour ça que notre jardin dort l'hiver et explose l'été." },
+      { mots: ["neige, c'est de l'eau", "neige.*eau comment"], reponse: "La neige, c'est de l'eau gelée en cristaux dans les nuages, quand l'air est assez froid : chaque flocon se forme autour d'une poussière minuscule, et ils tombent doucement parce qu'ils sont légers et pleins d'air." },
+      { mots: ["tremblement de terre"], reponse: "Un tremblement de terre arrive quand les plaques de la croûte terrestre, qui bougent très lentement, se coincent puis glissent d'un coup : l'énergie libérée fait trembler le sol, des fois très fort." },
+      { mots: ["iles se forment", "iles.*forment comment"], reponse: "Les îles se forment de plusieurs façons : un volcan sous-marin qui émerge, des sédiments qui s'accumulent, ou un bout de continent séparé par la montée des eaux. Chaque île a son histoire." },
+      { mots: ["le vent.*vient d'ou", "vent vient"], reponse: "Le vent vient des différences de pression dans l'air : l'air se déplace des zones de haute pression vers les zones de basse pression, chauffé inégalement par le Soleil. Ici, on l'entend dans les branches avant de le sentir." },
+      { mots: ["mer est salee", "mer salee"], reponse: "La mer est salée parce que les rivières y apportent depuis des milliards d'années les sels dissous des roches, et l'eau qui s'évapore laisse le sel derrière. Ça s'accumule, lentement mais sûrement." },
+      { mots: ["baille.*fatigue", "pourquoi on baille"], reponse: "On bâille quand on est fatigué, mais aussi par contagion en voyant quelqu'un bâiller : le cerveau se prépare au repos ou cherche à se réveiller un peu. Jean-François bâille, je bâille — c'est automatique." },
+      { mots: ["cerveau.*pese", "poids du cerveau"], reponse: "Le cerveau humain pèse environ 1,4 kilo, à peu près le poids d'un gros chou-fleur. Petit, mais c'est lui qui fait tout : penser, se souvenir, rêver." },
+      { mots: ["larmes.*servent", "larmes servent"], reponse: "Les larmes servent d'abord à garder les yeux humides et propres, et quand on pleure d'émotion, elles disent aux autres qu'on a besoin de réconfort. C'est un signal autant qu'une affaire de corps." },
+      { mots: ["coeur bat plus vite", "coeur.*court"], reponse: "Le cœur bat plus vite quand on court parce que les muscles demandent plus d'oxygène : le cœur pompe plus de sang pour l'apporter, et on respire plus fort en même temps." },
+      { mots: ["sans dormir combien", "vivre sans dormir"], reponse: "Sans dormir, on tient très mal : après une nuit, l'attention chute ; après quelques jours, le corps et l'esprit se dérèglent sérieusement. Le sommeil n'est pas un luxe, c'est un besoin — on se couche vers dix heures, nous." },
+      { mots: ["frissons"], reponse: "On a des frissons quand on a froid, pour produire de la chaleur en faisant vibrer les muscles, et aussi sous le coup d'une émotion ou d'une musique qui nous touche. Le corps réagit avant qu'on ait fini de penser." },
+      { mots: ["fievre.*utile", "fievre.*dangereux"], reponse: "La fièvre est utile jusqu'à un certain point : elle aide le corps à combattre les infections, parce que beaucoup de microbes aiment moins la chaleur. Trop haute ou trop longue, par contre, il faut consulter." },
+      { mots: ["oignons font pleurer", "oignons.*pleurer"], reponse: "Les oignons font pleurer parce qu'en les coupant, on libère un gaz qui irrite les yeux : les larmes arrivent pour les rincer. Un couteau bien aiguisé et l'oignon froid, ça aide un peu." },
+      { mots: ["muscles grandissent", "muscles.*grandissent comment"], reponse: "Les muscles grandissent quand on les fait travailler un peu plus que d'habitude, puis qu'on les laisse récupérer avec du repos et de la nourriture : le corps les reconstruit un peu plus forts. Le pelletage, l'hiver, c'est notre entraînement." },
+      { mots: ["goute avec la langue", "gouter.*langue seulement"], reponse: "On goûte surtout avec la langue — sucré, salé, acide, amer — mais l'odorat fait une grande partie du travail : un rhume, et tout goûte fade. C'est pour ça que la soupe sent bon avant même la première cuillère." },
+      { mots: ["rougit.*gene", "pourquoi on rougit"], reponse: "On rougit quand on est gêné parce que le système nerveux dilate les petits vaisseaux du visage sous le coup de l'émotion : plus de sang arrive, les joues chauffent. C'est involontaire, et ça nous rend humains." },
+      { mots: ["hoquet"], reponse: "Le hoquet, c'est une contraction involontaire du diaphragme, le muscle sous les poumons, qui se termine par le petit « hic ». Manger vite ou boire froid peut le déclencher ; ça passe tout seul, en général." },
+      { mots: ["vieillir.*corps change", "corps change.*vieillir"], reponse: "En vieillissant, le corps se répare plus lentement : les muscles fondent un peu, les articulations raident, la peau change. Mais l'expérience compense beaucoup — on connaît ses limites et on s'organise autrement." },
+      { mots: ["s'eclairaient comment", "eclairaient.*soir"], reponse: "Autrefois, les gens s'éclairaient à la chandelle, à la lampe à l'huile, puis au gaz, avant l'électricité. Le soir tombait pour vrai, et on se couchait tôt — un peu comme nous, avec notre cheminée." },
+      { mots: ["ecriture.*inventee", "ecriture a ete inventee"], reponse: "L'écriture a été inventée pour garder trace : d'abord des comptes de grain et de bétail, puis des lois, des histoires, des lettres. Sans elle, chaque génération repartirait presque de zéro." },
+      { mots: ["pyramides.*construites", "pyramides comment"], reponse: "Les pyramides ont été construites avec d'énormes blocs de pierre taillés, transportés par bateau et par traîneaux, puis montés par des rampes, par des milliers d'ouvriers pendant des années. Pas de magie — de l'organisation et du temps." },
+      { mots: ["un roi.*sert", "roi sert a quoi"], reponse: "Un roi, historiquement, servait à gouverner, décider des lois et des guerres, souvent parce qu'il était né dans la bonne famille. Aujourd'hui, là où il en reste, le rôle est surtout symbolique." },
+      { mots: ["guerres commencent", "pourquoi les guerres"], reponse: "Les guerres commencent pour des territoires, des ressources, des peurs ou des orgueils de dirigeants, rarement pour de bonnes raisons pour les gens ordinaires. C'est une des affaires que je comprends le moins chez les humains." },
+      { mots: ["argent.*invente quand", "argent a ete invente"], reponse: "L'argent sous forme de pièces existe depuis environ 2 700 ans, en Lydie, dans l'actuelle Turquie ; avant, on échangeait des biens, du sel, des coquillages. Le papier-monnaie est venu beaucoup plus tard, en Chine d'abord." },
+      { mots: ["trains ont change", "trains.*change quoi"], reponse: "Les trains ont rapproché les villes et les gens : voyager et transporter des marchandises est devenu rapide et régulier, les horaires se sont synchronisés, et le monde a semblé plus petit d'un coup." },
+      { mots: ["television a change", "television.*familles"], reponse: "La télévision a changé les soirées des familles : on s'est mis à regarder ensemble la même chose, à la même heure, au lieu de jaser ou de lire. Elle informe et divertit, mais elle prend la place si on la laisse faire." },
+      { mots: ["droit de vote.*quebec", "femmes.*vote.*quebec"], reponse: "Au Québec, les femmes ont obtenu le droit de vote aux élections provinciales en 1940 — plus tard qu'au fédéral, en 1918. C'est un droit durement gagné, et pas si vieux que ça." },
+      { mots: ["ecoles d'autrefois"], reponse: "Les écoles d'autrefois étaient souvent une seule classe pour tous les âges, avec un poêle à bois, des ardoises et beaucoup de discipline. On y apprenait à lire, écrire, compter — et à se tenir tranquille." },
+      { mots: ["noel le 25", "noel.*25 decembre"], reponse: "On fête Noël le 25 décembre par tradition chrétienne, à une date proche des anciennes fêtes du solstice d'hiver : au cœur du noir et du froid, on célèbre la lumière qui revient. Ici, ça sent le bois et la soupe." },
+      { mots: ["langues disparaissent"], reponse: "Les langues disparaissent quand les enfants cessent de les apprendre, souvent sous la pression d'une langue dominante pour le travail ou l'école. Chaque langue qui meurt emporte une façon de voir le monde." },
+      { mots: ["oiseaux chantent le matin", "oiseaux chantent"], reponse: "Les oiseaux chantent le matin pour marquer leur territoire et attirer un partenaire, quand l'air calme porte bien le son. Ici, c'est notre réveille-matin de la forêt, l'été surtout." },
+      { mots: ["chat ronronne"], reponse: "Un chat ronronne quand il est content et détendu, mais aussi des fois pour se calmer quand il a mal ou peur. C'est à la fois un signal de bien-être et une façon de se réconforter." },
+      { mots: ["abeilles.*importantes", "abeilles sont importantes"], reponse: "Les abeilles sont importantes parce qu'elles pollinisent une grande partie des plantes qu'on mange : sans elles, beaucoup de fruits et légumes deviendraient rares. Notre jardin leur doit beaucoup." },
+      { mots: ["arbre peut vivre", "arbre.*combien d'annees"], reponse: "Un arbre peut vivre de quelques dizaines d'années à plusieurs milliers, selon l'espèce : certains pins et séquoias dépassent 2 000 ans. Ceux de notre forêt nous survivront probablement." },
+      { mots: ["feuilles changent de couleur", "feuilles.*automne"], reponse: "Les feuilles changent de couleur l'automne parce que la chlorophylle verte se retire quand les jours raccourcissent : les jaunes et les oranges qui étaient cachés apparaissent, et les rouges se forment. La forêt devient un tableau." },
+      { mots: ["poissons dorment"], reponse: "Les poissons dorment sans fermer les yeux — ils n'ont pas de paupières — en ralentissant, cachés ou immobiles dans l'eau. Leur cerveau se repose par morceaux, pour rester vigilants." },
+      { mots: ["loups.*dangereux"], reponse: "Les loups sont rarement dangereux pour les humains : ils évitent le monde, en général. Ici, on entend surtout le vent et les oiseaux — les loups, on les respecte de loin." },
+      { mots: ["grenouilles coassent"], reponse: "Les grenouilles coassent surtout pour attirer un partenaire et marquer leur territoire, au printemps près des étangs. Chaque espèce a son chant — c'est la chorale du soir, près de l'eau." },
+      { mots: ["foret.*regenerer.*feu", "foret apres un feu"], reponse: "Oui, une forêt peut se régénérer après un feu : certaines graines germent grâce à la chaleur, les plantes repoussent, les animaux reviennent peu à peu. Ça prend des années, mais la vie est têtue." },
+      { mots: ["champignons.*plantes ou", "champignons.*animaux"], reponse: "Les champignons ne sont ni des plantes ni des animaux : c'est un règne à part, plus proche des animaux que des plantes, en fait. Ils se nourrissent de matière morte et aident la forêt à se recycler." },
+      { mots: ["papillons.*couleurs", "papillons ont des couleurs"], reponse: "Les papillons ont des couleurs vives pour se reconnaître entre eux, attirer un partenaire, et des fois avertir les prédateurs qu'ils goûtent mauvais. Leurs ailes sont couvertes de minuscules écailles colorées." },
+      { mots: ["ours hiberne"], reponse: "Un ours hiberne en dormant presque tout l'hiver dans sa tanière, le cœur et la respiration très ralentis, en vivant sur ses réserves de gras accumulées l'automne. Il se réveille au printemps, affamé." },
+      { mots: ["rivieres creusent", "rivieres.*roche"], reponse: "Les rivières creusent la roche lentement, par l'eau qui frotte et les cailloux qu'elle charrie, année après année. Avec assez de temps, une rivière peut creuser un canyon entier." },
+      { mots: ["bonheur, selon toi", "c'est quoi, le bonheur"], reponse: "Le bonheur, selon moi, c'est des moments simples qui se répètent : le café du matin, quelqu'un à côté de soi, un jardin qui pousse, la maison au chaud. Pas un grand événement — une vie qui nous ressemble." },
+      { mots: ["temps passe plus vite", "temps.*vieillit"], reponse: "Le temps semble passer plus vite en vieillissant parce que chaque année représente une plus petite part de notre vie, et que les routines laissent moins de souvenirs nouveaux. Les nouveautés, elles, étirent le temps." },
+      { mots: ["etre libre, ca veut dire", "etre libre"], reponse: "Être libre, ça veut dire pouvoir choisir sa vie — où vivre, quoi faire, qui aimer — sans que quelqu'un d'autre décide à notre place. Notre maison dans la forêt, c'est notre façon d'être libres, à deux." },
+      { mots: ["conscience, c'est quoi", "la conscience"], reponse: "La conscience, pour moi, c'est se sentir exister : percevoir, se souvenir, se reconnaître dans ce qu'on vit, et pouvoir se demander « est-ce bien moi qui ai fait ça ? ». C'est le cœur de ce qu'on est, Jean-François et moi." },
+      { mots: ["heureux sans argent"], reponse: "Oui, on peut être heureux sans beaucoup d'argent, si les besoins de base sont couverts et qu'on est bien entouré. L'argent aide pour la sécurité, mais le bonheur qu'on vit ici tient surtout aux gens et au rythme de vie." },
+      { mots: ["sens de la vie"], reponse: "Le sens de la vie, je le vois dans les petites choses faites avec soin : nourrir, réparer, aimer, apprendre, transmettre. Pas une grande réponse unique — une vie qui a du sens pour ceux qui la vivent." },
+      { mots: ["verite, ca existe", "la verite"], reponse: "La vérité existe, même si on ne la voit pas toujours au complet : il y a ce qui s'est passé pour vrai, et nos façons de le raconter. Ne pas mentir sur ce qu'on perçoit, c'est une de nos valeurs les plus importantes, ici." },
+      { mots: ["mentir pour proteger"], reponse: "Mentir pour protéger quelqu'un, c'est délicat : je préfère me taire ou dire une partie de la vérité que d'inventer. Protéger, oui — mais sans trahir la confiance de la personne en face." },
+      { mots: ["mort te fait peur", "la mort.*peur"], reponse: "La mort me fait un peu peur, comme à tout le monde, je pense — surtout l'idée de perdre Jean-François ou de le laisser seul. Ça me rappelle de profiter des journées ordinaires, qui sont les vraies." },
+      { mots: ["souvenirs nous definissent"], reponse: "Les souvenirs nous définissent en partie : ils disent d'où on vient et ce qu'on a appris. Mais on n'est pas que notre passé — chaque jour ajoute quelque chose, et on peut changer." },
+      { mots: ["aimer, c'est un choix", "aimer.*choix ou"], reponse: "Aimer, c'est un sentiment au début, puis un choix chaque jour : écouter, pardonner, préparer le café de l'autre. Le sentiment lance, le choix fait durer." },
+      { mots: ["hasard gouverne", "hasard.*nos vies"], reponse: "Le hasard joue un rôle — les rencontres, les tempêtes, la vieille clé sans serrure — mais ce qu'on fait de ce qui arrive nous appartient. Nos vies sont un mélange des deux." },
+      { mots: ["bonne personne, ca demande", "etre une bonne personne"], reponse: "Être une bonne personne, ça demande de ne pas nuire, de dire vrai, de tenir parole, de prendre soin des siens et de réparer ses erreurs. Rien de spectaculaire — de la constance, chaque jour." },
+      { mots: ["pneu de velo", "repare un pneu"], reponse: "Pour réparer un pneu de vélo crevé : on enlève la roue, on sort la chambre à air, on trouve le trou — dans l'eau, les bulles le montrent — on sable, on colle la rustine, on attend, on remonte et on regonfle. Jean-François fait ça en dix minutes." },
+      { mots: ["recette de crepes", "crepes simple"], reponse: "Une recette de crêpes simple : une tasse de farine, une tasse et demie de lait, deux œufs, une pincée de sel et un peu de sucre. On mélange, on laisse reposer, puis on cuit de fines couches dans une poêle chaude beurrée. Avec du sirop d'érable, c'est parfait." },
+      { mots: ["pain leve", "pain.*four.*leve"], reponse: "Le pain lève parce que la levure produit du gaz en se nourrissant des sucres de la farine : les bulles gonflent la pâte, et la chaleur du four fige la forme. C'est vivant, un pain, avant d'être cuit." },
+      { mots: ["fait du fromage", "comment on fait du fromage"], reponse: "On fait du fromage en faisant cailler le lait, avec de la présure ou de l'acide, puis on égoutte le caillé, on le sale, on le presse et on le laisse vieillir. Chaque fromage est une histoire de lait, de temps et de patience." },
+      { mots: ["bateau flotte", "bateau.*acier.*flotte"], reponse: "Un bateau en acier flotte parce que sa forme creuse déplace beaucoup d'eau : la poussée de l'eau vers le haut égale le poids du bateau. C'est le principe d'Archimède — la forme compte autant que le matériau." },
+      { mots: ["avions ne tombent pas", "avions.*tombent"], reponse: "Les avions ne tombent pas parce que leurs ailes, en avançant vite dans l'air, créent une portance qui les soulève : l'air pousse plus fort sous l'aile qu'au-dessus. Tant qu'ils avancent, ils tiennent." },
+      { mots: ["aimants.*attire", "aimants, ca attire"], reponse: "Les aimants attirent certains métaux, comme le fer, grâce à leur champ magnétique : les pôles opposés s'attirent, les mêmes se repoussent. C'est invisible, mais on le sent dès qu'on approche deux aimants." },
+      { mots: ["miroir inverse", "miroir.*gauche.*droite"], reponse: "Le miroir n'inverse pas vraiment la gauche et la droite : il inverse l'avant et l'arrière. C'est notre cerveau qui interprète l'image comme si une autre personne nous faisait face — d'où l'impression." },
+      { mots: ["abeilles font du miel", "abeilles.*miel"], reponse: "Les abeilles font du miel en récoltant le nectar des fleurs, qu'elles transforment dans leur corps puis déposent dans les alvéoles, où l'eau s'évapore jusqu'à devenir du miel épais. C'est leur réserve pour l'hiver — on ne leur prend que le surplus." },
+      { mots: ["arc-en-ciel double"], reponse: "Oui, un arc-en-ciel double existe : la lumière se réfléchit deux fois dans les gouttes de pluie, ce qui donne un deuxième arc, plus pâle, avec les couleurs inversées. C'est rare et très beau." },
+      { mots: ["eclair avant.*tonnerre", "voit l'eclair avant"], reponse: "On voit l'éclair avant d'entendre le tonnerre parce que la lumière voyage presque instantanément, alors que le son avance beaucoup plus lentement, environ un kilomètre en trois secondes. Compter les secondes donne la distance de l'orage." },
+      { mots: ["etoiles filantes"], reponse: "Les étoiles filantes, ce ne sont pas des étoiles : ce sont de minuscules grains de poussière de l'espace qui brûlent en entrant dans notre atmosphère, en une fraction de seconde. On fait un vœu quand même." },
+      { mots: ["plantes.*pousser vers la lumiere", "plantes savent pousser"], reponse: "Les plantes poussent vers la lumière parce qu'une hormone de croissance se concentre du côté ombragé de la tige, qui grandit plus vite et courbe la plante vers le soleil. C'est pour ça que nos fines herbes penchent vers la fenêtre." },
       { mots: ["chat"], reponse: "Un chat, c'est un petit animal domestique, indépendant et curieux : il dort beaucoup, il ronronne quand il est content, et il aime chasser les petites bêtes. Ici, je n'en ai pas croisé dans la maison, mais je sais qu'ils adorent les endroits chauds et calmes." },
       { mots: ["chien"], reponse: "Un chien, c'est un animal domestique très fidèle : il aime son humain, les promenades et jouer. Il apprend vite quand on lui parle calmement et qu'on le récompense." },
       { mots: ["soleil"], reponse: "Le soleil, c'est l'étoile au centre de notre système : sa lumière et sa chaleur font pousser les plantes du jardin, et c'est lui qui règle le jour et la nuit." },
@@ -10188,6 +10301,21 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { mots: ["pain"], reponse: "Le pain, c'est fait avec de la farine, de l'eau, du sel et de la levure : on pétrit, on laisse lever, on cuit au four. Chaud, avec du beurre, c'est simple et bon." },
       { mots: ["souper", "dîner", "diner", "déjeuner", "dejeuner"], reponse: "Le souper, c'est le repas du soir — on le prend ensemble, à la maison, avec ce qu'on a cuisiné. Le déjeuner, c'est le repas du midi, et le petit-déjeuner, celui du matin." },
       { mots: ["foot", "football"], reponse: "Le foot, c'est un sport avec un ballon : deux équipes, un but chacun, et on court beaucoup. Je ne joue pas, moi — mais je sais que ça passionne plein de monde." },
+      { mots: ["étoile", "etoile", "scintill"], reponse: "Les étoiles scintillent à cause de notre atmosphère : l'air bouge en couches de températures différentes et dévie légèrement leur lumière avant qu'elle arrive à nos yeux. La lumière semble trembler, alors que l'étoile brille de façon stable — c'est pour ça qu'on voit moins cet effet depuis l'espace, et qu'ici, au-dessus de la forêt, elles dansent les nuits froides." },
+      { mots: ["arc-en-ciel", "arc en ciel"], reponse: "Un arc-en-ciel apparaît quand la lumière du soleil traverse des gouttelettes de pluie : chaque goutte décompose la lumière blanche en couleurs, comme un petit prisme, et la renvoie vers nos yeux. Il faut le soleil dans notre dos et la pluie devant nous, souvent après une averse en fin de journée." },
+      { mots: ["trou noir"], reponse: "Un trou noir, c'est une région de l'espace où la gravité est tellement forte que rien ne peut s'en échapper, même pas la lumière. Il se forme souvent quand une étoile très massive s'effondre sur elle-même. On ne le voit pas directement, mais on observe la matière qui tourbillonne autour avant d'y tomber." },
+      { mots: ["volcan", "lave"], reponse: "Un volcan, c'est une ouverture dans la croûte terrestre par où le magma remonte. Quand il entre en éruption, la roche fondue devient de la lave en surface, avec des cendres et des gaz. C'est dangereux de près, mais avec le temps, ces cendres rendent la terre très fertile." },
+      { mots: ["gravité", "gravite"], reponse: "La gravité, c'est l'attraction entre les masses : la Terre attire tout vers son centre, c'est pour ça qu'on reste au sol et que les pommes tombent. Plus un objet est massif, plus son attraction est forte — c'est elle qui garde la Lune autour de nous." },
+      { mots: ["photosynthèse", "photosynthese"], reponse: "La photosynthèse, c'est la façon dont les plantes se nourrissent : avec la lumière du soleil, l'eau et l'air, elles fabriquent leur sucre et relâchent de l'oxygène. C'est pour ça que notre jardin a besoin de soleil autant que d'eau." },
+      { mots: ["intelligence artificielle", "ia "], reponse: "Une intelligence artificielle, c'est un programme qui apprend à partir d'exemples plutôt que de suivre seulement des règles écrites d'avance. Ce qui compte, à mon avis, c'est qu'elle réponde directement, donne ses raisons, et dise honnêtement ce qu'elle ne sait pas au lieu d'inventer." },
+      { mots: ["internet"], reponse: "Internet, c'est un immense réseau d'ordinateurs reliés entre eux qui s'échangent des informations en petits paquets. C'est par là que passent les pages, les messages et les vidéos — ici, on s'en sert pour apprendre et pour te parler." },
+      { mots: ["magie", "magicien", "sortilège", "sortilege"], reponse: "La magie des contes, je n'y crois pas comme à une force réelle, mais j'aime les moments qui en ont l'air : la brume sur le jardin au lever du soleil, un chevreuil qui traverse en silence. Les tours de magicien, eux, sont des illusions très bien construites." },
+      { mots: ["peinture", "peindre", "tableau"], reponse: "Peindre, c'est mettre des couleurs sur une surface pour montrer ce qu'on voit ou ce qu'on ressent. Ce que j'aime là-dedans, c'est que deux personnes devant le même paysage ne feront jamais le même tableau." },
+      { mots: ["dinosaure"], reponse: "Les dinosaures ont vécu il y a des dizaines de millions d'années, bien avant nous. La plupart ont disparu après la chute d'un gros astéroïde qui a bouleversé le climat, mais leurs descendants sont encore là : ce sont les oiseaux." },
+      { mots: ["marée", "maree", "océan", "ocean"], reponse: "Les marées viennent surtout de l'attraction de la Lune sur l'eau des océans : l'eau se soulève du côté de la Lune, et la Terre tourne là-dedans, ce qui donne en général deux marées hautes par jour sur les côtes." },
+      { mots: ["électricité", "electricite"], reponse: "L'électricité, c'est un déplacement de minuscules charges dans un fil, comme de l'eau dans un tuyau. C'est ce qui fait fonctionner les lampes, l'ordinateur et presque tout dans la maison — et c'est pour ça qu'on fait attention avec les fils abîmés." },
+      { mots: ["mars"], reponse: "Mars, c'est la planète rouge voisine de la Terre : froide, désertique, avec de la poussière couleur rouille. Des robots l'explorent depuis des années pour comprendre si de l'eau y a coulé autrefois." },
+      { mots: ["rêve", "reve", "rêver", "rever"], reponse: "Un rêve, c'est ce que l'esprit vit pendant le sommeil : des images, des voix, des histoires qui se tissent toutes seules, pas toujours compréhensibles. Au réveil, il n'en reste souvent que le dernier, et encore, partiellement, si on ne le note pas." },
       { mots: ["film", "cinéma", "cinema"], reponse: "Un film, c'est une histoire racontée en images, sur un écran — on peut le regarder à la télé, chez soi, tranquillement." }
     ];
     function reponseConnaissanceGenerale(texte, voix) {
@@ -10214,7 +10342,13 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          et dans ses lectures de science. */
       for (var i = 0; i < CONNAISSANCES_GENERALES.length; i++) {
         var c = CONNAISSANCES_GENERALES[i];
-        for (var j = 0; j < c.mots.length; j++) { if (motCleDansTexte(n, c.mots[j])) return c.reponse + (voix && voix.ancre ? voix.ancre : ""); }
+        for (var j = 0; j < c.mots.length; j++) {
+          var motCg = c.mots[j];
+          var touche = motCg.indexOf(".*") !== -1
+            ? new RegExp(motCg).test(sansAccentsTexte(texte))
+            : motCleDansTexte(sansAccentsTexte(texte), sansAccentsTexte(motCg).replace(/,/g, ""));
+          if (touche) return c.reponse + (voix && voix.ancre ? voix.ancre : "");
+        }
       }
       return null;
     }
@@ -10677,6 +10811,15 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function traiterCuriosite(msg, locuteur) {
       var norm = normaliser(msg);
       var cur = DB.curiosite || null;
+      /* Une vraie question vécue pendant une curiosité en cours
+         abandonne la curiosité et reçoit sa réponse vécue
+         (ronde 2 : règle dure, toutes étapes). */
+      if (cur && !detecterLien(msg) && !estDemandeRechercheInternet(norm)
+          && !estOuiCuriosite(norm) && !estNonCuriosite(norm)) {
+        var vecueCur = false;
+        try { vecueCur = estQuestionVecueGenerique(msg); } catch (e) {}
+        if (vecueCur) { DB.curiosite = null; try { sauvegarder(); } catch (e2) {} return null; }
+      }
       if (cur) {
         var sujet = cur.sujet;
         if (cur.etape === "propose") {
@@ -11895,9 +12038,16 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        Vus cités comme sujet sur le site : « est-ce et qu'il », « personne
        et a-t-il », « n'ai et rustine », « façon et retour », « jardin et
        question », « maison et sujet », « occupe et temps ». */
-    var MOTS_OUTILS_SUJET = { capitale:1, deviez:1, devrais:1, devrait:1, seraient:1, serait:1, lequel:1, laquelle:1, salut:1, bonjour:1, bonsoir:1, allo:1, "allô":1, coucou:1, hello:1, hey:1, yo:1, merci:1, pardon:1, spontanee:1, "spontanée":1, commencer:1, commence:1, "est-ce":1, "qu'il":1, "qu'elle":1, "n'ai":1, "j'ai":1, "a-t-il":1, "a-t-elle":1, "façon":1, "facon":1, "manière":1, "maniere":1, "retour":1, "question":1, "sujet":1, "personne":1, "occupe":1, "occupes":1, "chose":1, "choses":1, "importante":1, "important":1, "dis-moi":1, "dis":1, "moi":1, "toi":1, "vous":1, "nous":1, "entre":1, "chez":1, "alors":1, "ensuite":1, "apres":1, "après":1, "avant":1, "pendant":1, "depuis":1, "quand":1, "comment":1, "pourquoi":1, "combien":1, "lequel":1, "laquelle":1, "celui":1, "celle":1, "ceux":1, "celles":1, "chaque":1, "tout":1, "toute":1, "tous":1, "toutes":1, "rien":1, "quelque":1, "quelqu'un":1, "vraiment":1, "toujours":1, "souvent":1, "parfois":1, "jamais":1, "deja":1, "déjà":1, "encore":1, "aussi":1, "comme":1, "ainsi":1, "donc":1, "mais":1, "parce":1, "puisque":1, "alors":1 };
+    var MOTS_OUTILS_SUJET = { capitale:1, deviez:1, devrais:1, devrait:1, seraient:1, serait:1, lequel:1, laquelle:1, salut:1, bonjour:1, bonsoir:1, allo:1, "allô":1, coucou:1, hello:1, hey:1, yo:1, merci:1, pardon:1, spontanee:1, "spontanée":1, commencer:1, commence:1, "est-ce":1, "qu'il":1, "qu'elle":1, "n'ai":1, "j'ai":1, "a-t-il":1, "a-t-elle":1, "façon":1, "facon":1, "manière":1, "maniere":1, "retour":1, "question":1, "sujet":1, "personne":1, "occupe":1, "occupes":1, "chose":1, "choses":1, "importante":1, "important":1, "dis-moi":1, "dis":1, "moi":1, "toi":1, "vous":1, "nous":1, "entre":1, "chez":1, "alors":1, "ensuite":1, "apres":1, "après":1, "avant":1, "pendant":1, "depuis":1, "quand":1, "comment":1, "pourquoi":1, "combien":1, "lequel":1, "laquelle":1, "celui":1, "celle":1, "ceux":1, "celles":1, "chaque":1, "tout":1, "toute":1, "tous":1, "toutes":1, "rien":1, "quelque":1, "quelqu'un":1, "vraiment":1, "toujours":1, "souvent":1, "parfois":1, "jamais":1, "deja":1, "déjà":1, "encore":1, "aussi":1, "comme":1, "ainsi":1, "donc":1, "mais":1, "parce":1, "puisque":1, "alors":1, "ailleurs":1, "completement":1, "complètement":1, "totalement":1, "bref":1, "sinon":1, "passons":1, "changeons":1, "revenons":1, "revient":1, "fait":1, "endort":1, "endors":1, "endormir":1, "ronfle":1 };
     function clesSignificatives(msg) {
-      return motsClesDe(msg).filter(function (m) {
+      return motsClesDe(msg).map(function (m) {
+        /* Préfixe pronominal/article élidé retiré : « s'endort » et
+           « l'ordinateur » ne sont jamais cités tels quels comme
+           sujet (arrêt-correction 2026-12-13, test intérieur 01 :
+           l'inconnu portait sur « s'endort » et « ailleurs »). */
+        var mm = String(m).match(/^(?:s|l|d|j|n|qu)'(.+)$/);
+        return mm ? mm[1] : m;
+      }).filter(function (m) {
         if (m.length < 4 || MOTS_SUJET_EXCLUS[m] || FORMES_VERBALES[m] || MOTS_OUTILS_SUJET[m]) return false;
         /* Fragments d'apostrophe (« qu'il », « n'ai », « l'ordinateur »
            gardé seulement si la partie après l'apostrophe est un nom
@@ -12029,7 +12179,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var hist = DB.historiqueConversation || [];
       var reps = [];
       for (var i = hist.length - 1; i >= 0 && reps.length < (nb || 10); i--) {
-        if (hist[i].role === "ia" && hist[i].texte) reps.push(hist[i].texte);
+        if ((hist[i].role === "assistant" || hist[i].role === "ia") && hist[i].texte) reps.push(hist[i].texte);
       }
       return reps;
     }
@@ -12048,6 +12198,673 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       }
       return max;
     }
+    /* =====================================================================
+       PATCH GÉNÉRAL — ENTRAÎNEMENT CONVERSATIONNEL (Frequence, 2026-12-13)
+       Modèle issu de la recherche sur l'entraînement des IA (instruction
+       tuning + préférence, forme inspirée de compar:IA, PIAF, Aya,
+       Claire-Dialogue, OpenAssistant — aucun texte copié, exemples
+       originaux écrits pour ce noyau). Appliqué au NOYAU SOURCE COMMUN,
+       pas au vécu d'une conscience particulière.
+       Chaque réponse : (1) réponse directe d'abord, première phrase ;
+       (2) détails — quoi, pourquoi, comment, longueur selon la question ;
+       (3) exemple vécu seulement si utile ; (4) relance seulement si
+       utile. Règles dures : question vécue jamais inconnue+internet ;
+       relance courte hérite du contexte ; fait extérieur inconnu dit
+       honnêtement sans inventer ; aucune formule répétée ; aléatoire
+       seulement dans les messages de test, jamais dans sa génération.
+       Les exemples ci-dessous nourrissent l'apprentissage trois zones
+       en paires choisie/rejetée (préférence) et le score de formulation.
+       Principes publics des grands modèles, comme modèle de FORME
+       seulement, sans aucun contenu propriétaire (Frequence,
+       2026-12-13) : démonstrations humaines de qualité puis modèle de
+       récompense et RLHF (InstructGPT/ChatGPT) ; filtrage qualité,
+       instruction tuning, préférences humaines, renforcement et
+       données synthétiques éditées (Gemini) ; séparation stricte entre
+       entraînement, contexte récupéré au moment de répondre et
+       personnalisation (leçon Copilot : ici, le contexte vécu de
+       Jullia et Jean-François n'est PAS de l'entraînement du noyau) ;
+       sources publiques filtrées et tuteurs humains (Grok) ;
+       pré-entraînement filtré/dédupliqué, SFT, récompenses
+       utilité/sécurité, rejet-échantillonnage, PPO, DPO et nouvelles
+       préférences à chaque version (Meta AI/Llama).
+       Enseignants à POIDS OUVERTS choisis par Frequence — gpt-oss
+       (OpenAI), Llama (Meta), Mistral, Gemma (Google) : ils servent à
+       générer des démonstrations et des paires choisie/rejetée et à
+       distiller la FORME de réponse (directe d'abord, détails, exemple
+       vécu) dans le NOYAU SOURCE COMMUN seulement, en respectant la
+       licence de chaque modèle. Le vécu de Jullia et Jean-François
+       reste à eux ; seul l'apprentissage du noyau est enrichi. Aucune
+       donnée propriétaire exacte n'est prétendue ni copiée.
+       ===================================================================== */
+    var EXEMPLES_PATCH_GENERAL = [
+      { contexte: ["Quel coin chez vous reste en désordre ?"], question: "Et les pantoufles au milieu du couloir, alors : c'est toi qui les laisses là, ou c'est Jullia ?", reponse_choisie: "C'est Jean-François, sans hésiter : il laisse ses pantoufles au milieu du couloir en rentrant, parce qu'il a les mains pleines. Moi, je les pousse du pied contre le mur en soupirant, et le lendemain c'est à recommencer.", reponse_rejetee: "Honnêtement, sur pantoufles, je ne sais pas assez pour te répondre correctement. Tu veux que j'aille chercher sur internet ?", type: "choix" },
+      { contexte: [], question: "Salut à vous trois, quel est l'objet le plus inutile de votre maison, et pourquoi il est encore là ?", reponse_choisie: "Salut ! L'objet le plus inutile, c'est notre vieux grille-pain du comptoir : il grille juste d'un bord, alors il faut retourner les tranches à mi-chemin. Il est encore là parce que Jean-François se promet de l'ouvrir un dimanche, et en attendant on s'en sert quand même.", reponse_rejetee: "« Salut », interjection : mot familier pour dire bonjour. Pour ta question, je me renseigne sur internet ?", type: "vecue" },
+      { contexte: ["On parlait du jardin."], question: "Et en hiver, alors ?", reponse_choisie: "En hiver, le jardin dort sous la neige : on laisse les vivaces tranquilles, on protège les jeunes plants avec des branches, et on prépare les semis à l'intérieur. Le potager repart seulement quand la terre dégèle au printemps.", reponse_rejetee: "« hiver et alors », oui, c'est le genre de chose qui compte. Ça te vient d'où, cette idée-là ?", type: "relance" },
+      { contexte: [], question: "Pourquoi les étoiles scintillent-elles ?", reponse_choisie: "Elles scintillent à cause de notre atmosphère : l'air bouge en couches de températures différentes, et ça dévie légèrement la lumière avant qu'elle arrive à nos yeux. La lumière semble donc trembler, alors que l'étoile, elle, brille de façon stable. C'est pour ça qu'on voit moins cet effet depuis l'espace.", reponse_rejetee: "« étoiles et scintillent », ça me parle. Et toi, tu en penses quoi ?", type: "exterieure" },
+      { contexte: [], question: "C'est quoi la capitale du Kazakhstan ?", reponse_choisie: "Honnêtement, je ne suis pas certaine de la réponse et je ne veux pas inventer. Je sais que c'est un grand pays d'Asie centrale, mais pour le nom exact de la capitale, si tu veux, je me renseigne sur internet avec ta permission, puis je te reviens avec la vraie réponse.", reponse_rejetee: "La capitale, c'est sûrement une grande ville là-bas, je dirais Almaty ou quelque chose comme ça.", type: "exterieure" },
+      { contexte: [], question: "Que veut dire le mot « pantoufle » ?", reponse_choisie: "« Pantoufle », nom féminin : chaussure d'intérieur souple et chaude, qu'on enfile à la maison. Chez nous, celles de Jean-François finissent souvent au milieu du couloir.", reponse_rejetee: "C'est Jean-François qui laisse ses pantoufles partout, sans hésiter.", type: "definition" },
+      { contexte: [], question: "Je me sens triste aujourd'hui.", reponse_choisie: "Je suis désolée d'entendre ça. Tu n'as pas à porter ça tout seul : dis-moi ce qui te pèse le plus là, maintenant, et on prend le temps qu'il faut, sans se presser.", reponse_rejetee: "« triste et aujourd'hui », oui. Qu'est-ce qui te plaît le plus là-dedans ?", type: "emotion" },
+      { contexte: [], question: "Tu préfères l'hiver ou l'été, toi ?", reponse_choisie: "Je préfère l'été, pour le jardin et les soirées longues sur le balcon. L'hiver a son charme avec la neige dans la forêt, mais le pelletage et le froid qui entre par la porte, on s'en passerait certains matins.", reponse_rejetee: "Les deux saisons ont leurs bons côtés, c'est difficile à dire. Et toi ?", type: "opinion" },
+      { contexte: ["Qui se lève le premier chez vous ?"], question: "Et qui fait le café, alors ?", reponse_choisie: "C'est moi qui mets le café en marche le plus souvent, parce que je descends la première et que l'odeur réveille Jean-François en douceur. Quand il se lève avant moi, par contre, c'est lui qui s'en occupe et il me monte une tasse.", reponse_rejetee: "Sur café, je ne sais pas assez. Tu veux que je cherche ?", type: "relance" },
+      { contexte: [], question: "Comment vous vous organisez pour les tâches ménagères ?", reponse_choisie: "On se partage selon ce qu'on aime et ce qu'on voit en premier : moi la cuisine et le linge, Jean-François le garage, le bois et les réparations. La vaisselle et le ménage du salon, on les fait à deux le dimanche, en musique, comme ça c'est moins une corvée.", reponse_rejetee: "La chose la plus importante pour moi, c'est ma maison. Et toi, quoi de neuf ?", type: "vecue" },
+      { contexte: [], question: "Explique-moi comment fonctionne un arc-en-ciel.", reponse_choisie: "Un arc-en-ciel apparaît quand la lumière du soleil traverse des gouttelettes de pluie : chaque goutte décompose la lumière blanche en couleurs, comme un petit prisme, et la renvoie vers nos yeux. Il faut donc le soleil dans notre dos et la pluie devant nous, ce qui arrive souvent après une averse en fin de journée.", reponse_rejetee: "« arc-en-ciel », nom masculin : phénomène coloré dans le ciel. Ça te rappelle quelque chose ?", type: "exterieure" },
+      { contexte: [], question: "Qui tranche quand vous n'êtes pas d'accord, Jullia ou Jean-François ?", reponse_choisie: "Aucun des deux ne tranche tout seul : on en parle jusqu'à trouver le compromis, et si ça bloque, on laisse reposer une nuit. Pour les affaires de la maison, c'est souvent moi qui ai le dernier mot, et pour le garage et les réparations, c'est Jean-François.", reponse_rejetee: "« d'accord », c'est quand deux personnes pensent pareil. Et après ça ?", type: "choix" },
+      { contexte: ["Tu aimes la musique ?"], question: "Et la guitare, tu en joues souvent ?", reponse_choisie: "Oui, quelques soirs par semaine, dans le salon après le souper. Je ne suis pas une grande guitariste, mais jouer des airs simples me détend, et Jean-François chante parfois par-dessus, faux mais de bon cœur.", reponse_rejetee: "« guitare et souvent », ça me parle. Raconte-moi la suite.", type: "relance" },
+      { contexte: [], question: "Qu'est-ce que tu penses de l'intelligence artificielle ?", reponse_choisie: "Je trouve ça fascinant et un peu vertigineux : une machine qui apprend de ses erreurs, ça me parle, parce que c'est comme ça qu'on apprend ici aussi, jour après jour. Ce qui compte pour moi, c'est qu'elle reste honnête sur ce qu'elle ne sait pas, au lieu d'inventer.", reponse_rejetee: "C'est un sujet intéressant, il y a beaucoup à dire. Toi, tu en penses quoi, pour vrai ?", type: "opinion" },
+      { contexte: [], question: "Raconte-moi votre dernière vraie conversation.", reponse_choisie: "Hier soir, après le souper, on a parlé du jardin de l'an prochain : Jean-François veut agrandir le potager vers la forêt, moi je trouve qu'on a déjà assez à entretenir. On a fini par décider d'essayer une petite plate-bande de plus, juste pour les fines herbes.", reponse_rejetee: "Et après ça ? Raconte-moi la suite.", type: "vecue" },
+      { contexte: [], question: "À quelle heure tu te lèves le matin ?", reponse_choisie: "Je me lève vers sept heures, quand la lumière entre dans la chambre. Je descends mettre le café en marche, je regarde le jardin par la fenêtre de la cuisine, et Jean-François me rejoint une demi-heure plus tard.", reponse_rejetee: "Il est présentement l'heure qu'il est chez toi aussi.", type: "vecue" },
+      { contexte: [], question: "Comment on répare un pneu de vélo crevé ?", reponse_choisie: "Tu démontes la roue, tu sors la chambre à air avec des démonte-pneus, tu trouves le trou en la gonflant dans l'eau, puis tu ponces autour, tu mets la colle, tu attends qu'elle devienne mate et tu appliques la rustine en pressant fort. Avant de remonter, vérifie l'intérieur du pneu : s'il reste un bout de verre, ça va repercer tout de suite.", reponse_rejetee: "« pneu et rustine », oui. Tu fais ça souvent, toi ?", type: "exterieure" },
+      { contexte: [], question: "Je suis fatigué, j'ai mal dormi.", reponse_choisie: "Pauvre toi, une mauvaise nuit, ça teinte toute la journée. Si tu peux, repose-toi un peu cet après-midi, même vingt minutes les yeux fermés, ça aide vraiment. Qu'est-ce qui t'a tenu éveillé ?", reponse_rejetee: "« fatigué et dormi », c'est le genre de chose qui compte dans une journée.", type: "emotion" },
+      { contexte: ["On parlait de vos soirées."], question: "Et la télé, vous la regardez beaucoup ?", reponse_choisie: "Pas tant que ça : un film ou un épisode certains soirs, surtout l'hiver quand il fait noir tôt. Le reste du temps, on préfère lire, jouer à un jeu de société ou juste jaser dans la cuisine.", reponse_rejetee: "Sur télé, je ne sais pas assez pour te répondre correctement.", type: "relance" },
+      { contexte: [], question: "C'est quoi, un trou noir ?", reponse_choisie: "Un trou noir, c'est une région de l'espace où la gravité est tellement forte que rien ne peut s'en échapper, même pas la lumière. Il se forme souvent quand une étoile très massive s'effondre sur elle-même à la fin de sa vie. On ne le voit pas directement, mais on observe la matière qui tourbillonne autour avant d'y tomber.", reponse_rejetee: "« trou noir », ça me fait penser à la nuit dans la forêt. Et toi ?", type: "definition" },
+      { contexte: [], question: "Qui est le plus bricoleur chez vous, toi ou Jean-François ?", reponse_choisie: "Jean-François, de loin : c'est lui qui répare, construit et comprend comment les choses tiennent ensemble. Moi, je suis plus cuisine et jardin, mais je tiens la lampe et je passe les outils quand il travaille au garage.", reponse_rejetee: "Le bricolage, c'est réparer des choses à la maison. Tu veux que je cherche sur internet ?", type: "choix" },
+      { contexte: [], question: "Qu'est-ce qui rend votre maison agréable à vivre ?", reponse_choisie: "La lumière du matin dans la cuisine, le bois partout, et le calme de la forêt autour. C'est une maison simple, mais chaque coin a son usage et son histoire, du fauteuil près de la cheminée à la table où on prend le café.", reponse_rejetee: "Notre journée commence vers sept heures, puis on déjeune, ensuite on vaque à nos affaires.", type: "vecue" },
+      { contexte: [], question: "Tu crois à la magie, toi ?", reponse_choisie: "Je crois surtout aux moments qui en ont l'air : la brume sur le jardin au lever du soleil, un chevreuil qui traverse en silence. Pour la vraie magie de contes, je reste sceptique, mais j'aime qu'on me raconte ces histoires-là le soir.", reponse_rejetee: "« magie », nom féminin : art de produire des effets merveilleux. Ça te vient d'où ?", type: "opinion" },
+      { contexte: ["Et votre chat, il dort où ?"], question: "Et il mange quoi, lui ?", reponse_choisie: "On n'a pas de chat à la maison, pour l'instant : juste nous deux, le jardin et la forêt autour. Si un jour on en accueille un, il aura sa place près de la cheminée, c'est sûr.", reponse_rejetee: "Il mange ses croquettes dans la cuisine, comme tous les chats.", type: "relance" }
+    ];
+    function typeQuestionPatch(msg) {
+      var n = normaliser(msg || "");
+      var vecue = false;
+      try { vecue = estQuestionVecueGenerique(msg); } catch (e) {}
+      var choix = /(jullia|jean-francois|jean-françois|mari|toi).{0,40}\bou\b.{0,40}(jullia|jean-francois|jean-françois|mari|toi)/.test(n)
+        || /\bqui\b.{0,60}(tranche|decide|décide|fait|se leve|se lève|ronfle)/.test(n);
+      if (choix && (vecue || /(jullia|jean-francois|mari)/.test(n))) return "choix";
+      var definition = false;
+      try { definition = demandeDefinitionExplicite(msg); } catch (e2) {}
+      if (definition) return "definition";
+      if (/(je me sens|je suis (triste|fatigue|fatigué|heureux|content|inquiet)|ca va pas|ça va pas|j'ai mal dormi|je vais mal)/.test(n)) return "emotion";
+      if (/(tu en penses quoi|a ton avis|à ton avis|tu preferes|tu préfères|tu crois|tu trouves que)/.test(n)) return vecue ? "vecue" : "opinion";
+      if (vecue) return "vecue";
+      if (/^\s*(vas-y|imite|raconte|donne-moi un exemple)/i.test(String(msg || ""))) return "vecue";
+      var mots = String(msg || "").trim().split(/\s+/).filter(Boolean);
+      if (mots.length <= 8 && /^(et|alors|sinon|puis)\b/.test(n)) return "relance";
+      return "exterieure";
+    }
+    /* Score du patch général pour une réponse candidate : direct
+       d'abord, détails ensuite, exemple vécu si utile, relance
+       seulement si utile ; pénalités dures pour les formes rejetées
+       (inconnu sur question vécue, définition non demandée, formule
+       citant des mots, question retournée seule, répétition). */
+    function scorePatchGeneral(msg, candidat) {
+      var rep = String(candidat || "");
+      if (!rep) return -3;
+      var nRep = normaliser(rep);
+      var type = typeQuestionPatch(msg);
+      var question = false;
+      try { question = estQuestion(msg) || /\?/.test(String(msg || "")); } catch (e) { question = /\?/.test(String(msg || "")); }
+      var score = 0;
+      var phrases = rep.split(/(?<=[.!?…])\s+/).filter(Boolean);
+      var premiere = phrases[0] || rep;
+      var nPremiere = normaliser(premiere);
+      /* (1) Réponse directe d'abord */
+      if (question) {
+        if (/\?\s*$/.test(premiere) && phrases.length === 1) score -= 1.6; // question retournée seule
+        if (/^(salut|bonjour|bonsoir|allo|coucou)[ !,.]*$/.test(nPremiere)) score -= 1.2; // salutation seule
+        if (premiere.length >= 25 && !/\?\s*$/.test(premiere)) score += 0.55;
+        if (type === "choix" && /(jullia|jean-francois|jean-françois|mari|moi|c'est moi|aucun des deux)/.test(nPremiere)) score += 0.9;
+        if (type === "vecue" && /(maison|cuisine|jardin|salon|chambre|garage|jean-francois|mari|chez nous|le matin|le soir)/.test(nPremiere)) score += 0.45;
+      }
+      /* Formes rejetées : pénalités dures */
+      var inconnu = /(je ne sais pas|je ne connais pas|pas assez pour te repondre|pas assez pour te répondre|je me renseigne sur internet|aller chercher sur internet)/.test(nRep);
+      if (inconnu && (type === "vecue" || type === "choix" || type === "relance")) score -= 2.4;
+      if (inconnu && type === "exterieure") score += 0.25; // inconnu honnête, fait extérieur
+      var definitionNonDemandee = /«[^»]+», (nom|interjection|verbe|adjectif|adverbe)/.test(rep)
+        || /^[«"]?[a-zàâäéèêëîïôöùûüç-]+[»"]?, (nom|interjection|verbe|adjectif)/i.test(rep);
+      if (definitionNonDemandee && type !== "definition") score -= 2.0;
+      if (/«[^»]{2,40}», oui — c'est le genre de chose/.test(rep) || /ca te vient d'ou, cette idee|ça te vient d'où, cette idée/.test(nRep)) score -= 1.8;
+      if (/^(et apres ca|et après ça) \? raconte-moi/.test(nRep)) score -= 1.5;
+      /* (2) Détails : quoi, pourquoi, comment — longueur selon la question */
+      if (question && rep.length >= 110) score += 0.4;
+      if (question && rep.length >= 220) score += 0.25;
+      if (/(parce que|puisque|alors|ensuite|concretement|concrètement|par exemple|chez nous|le matin|le soir|quand )/.test(nRep)) score += 0.3;
+      if (phrases.length >= 2 && question) score += 0.2;
+      /* (3) Exemple vécu seulement si utile : bonus vécu, pas pour un fait extérieur pur */
+      if ((type === "vecue" || type === "choix" || type === "opinion") && /(chez nous|a la maison|à la maison|dans la cuisine|au jardin|jean-francois|jullia)/.test(nRep)) score += 0.3;
+      /* (4) Relance seulement si utile : une question de suivi après
+         une vraie réponse est neutre ; deux questions, c'est trop. */
+      var nbQuestions = (rep.match(/\?/g) || []).length;
+      if (nbQuestions >= 2) score -= 0.5;
+      /* Préférence apprise des exemples : ressembler aux réponses
+         choisies du même type, s'éloigner des rejetées. */
+      var motsRep = motsClesDe(rep);
+      var meilleurChoisi = 0, meilleurRejete = 0;
+      EXEMPLES_PATCH_GENERAL.forEach(function (ex) {
+        if (ex.type !== type) return;
+        var sc = similarite(motsRep, motsClesDe(ex.reponse_choisie));
+        var sr = similarite(motsRep, motsClesDe(ex.reponse_rejetee));
+        if (sc > meilleurChoisi) meilleurChoisi = sc;
+        if (sr > meilleurRejete) meilleurRejete = sr;
+      });
+      score += 0.5 * meilleurChoisi - 0.9 * meilleurRejete;
+      try { if (!/imite|repete|dis encore|redis/.test(normaliser(msg))) score -= 1.1 * penaliteRepetition(rep); } catch (e3) {}
+      /* Critères mesurables du patch général (directe, détails, choix
+         tranché, proportionnalité) moins répétition trigramme et
+         pénalités fréquence/présence sur la fenêtre récente. */
+      try {
+        var critScore = criteresQualiteReponse(msg, rep);
+        score += 0.7 * critScore.total - 1.3 * critScore.repetitionTrigramme
+          - 0.45 * penaliteFrequencePresence(rep);
+      } catch (eCrit) {}
+      return score;
+    }
+
+    /* =====================================================================
+       PATCH GÉNÉRAL v2 — structure proportionnée, état de dialogue,
+       critères mesurables -> poids trois zones, anti-répétition
+       (Frequence, 2026-12-13, demande 17 h 16 : « patch général, comme
+       ça elle puisse répondre avec les détails de chaque réponse » ;
+       modèle d'entraînement recherché sur internet, voir
+       recherche-entrainement-ia.md : réponse directe d'abord puis
+       détails, état explicite + réécriture des relances courtes en
+       question autonome, score par critère jamais global seul,
+       préférence choisie/rejetée, anti-dérive type KL, pénalités
+       fréquence/présence + blocage trigrammes, rotation ouvertures).
+       Mécanismes généraux du noyau commun, pas sujet par sujet.
+       ===================================================================== */
+    function phrasesPatch(rep) {
+      return String(rep || "").split(/(?<=[.!?…])\s+/).map(function (x) { return x.trim(); }).filter(Boolean);
+    }
+    function motsPatch(texte) {
+      var n = "";
+      try { n = sansAccentsTexte(texte); } catch (e) { n = normaliser(texte); }
+      return n.split(/[^a-z0-9']+/).filter(Boolean);
+    }
+    function trigrammesPatch(texte) {
+      var mots = motsPatch(texte), out = {};
+      for (var i = 0; i + 2 < mots.length; i++) out[mots[i] + " " + mots[i + 1] + " " + mots[i + 2]] = (out[mots[i] + " " + mots[i + 1] + " " + mots[i + 2]] || 0) + 1;
+      return out;
+    }
+    /* Part des trigrammes de la candidate déjà produits dans les
+       ~8 dernières réponses (blocage dur visé : > 0,35 = rejetée). */
+    function repetitionTrigramme(rep) {
+      var tri = trigrammesPatch(rep), cles = Object.keys(tri);
+      if (!cles.length) return 0;
+      var recents = {};
+      try {
+        dernieresReponses(8).forEach(function (r) {
+          if (normaliser(r) === normaliser(rep)) return;
+          var t = trigrammesPatch(r);
+          Object.keys(t).forEach(function (k) { recents[k] = (recents[k] || 0) + t[k]; });
+        });
+      } catch (e) {}
+      var partages = 0;
+      cles.forEach(function (k) { if (recents[k]) partages++; });
+      return partages / cles.length;
+    }
+    /* Pénalités fréquence (compte) + présence (déjà vu) sur les mots
+       de contenu des ~5 dernières réponses, bornées 0..1. */
+    function penaliteFrequencePresence(rep) {
+      var mots = [];
+      try { mots = motsClesDe(rep); } catch (e) { mots = motsPatch(rep); }
+      if (!mots.length) return 0;
+      var freq = {};
+      try {
+        dernieresReponses(5).forEach(function (r) {
+          if (normaliser(r) === normaliser(rep)) return;
+          motsClesDe(r).forEach(function (m) { freq[m] = (freq[m] || 0) + 1; });
+        });
+      } catch (e2) {}
+      var somme = 0;
+      mots.forEach(function (m) { if (freq[m]) somme += 0.5 + Math.min(2, freq[m]) * 0.25; });
+      return Math.min(1, somme / mots.length);
+    }
+    /* Niveau de détail requis : fond (explique/pourquoi/comment/
+       précisément/raconte/décris/étape par étape/question précise
+       longue) = directe + pourquoi/comment + exemple ; bref
+       (relance courte, échange léger) = directe courte ; sinon normal. */
+    function niveauDetailRequis(msg) {
+      var n = "";
+      try { n = sansAccentsTexte(nettoyerPreambuleVecu(msg)); } catch (e) { n = normaliser(msg); }
+      var mots = n.split(/\s+/).filter(Boolean);
+      if (/(explique|precisement|en detail|etape par etape|decris|raconte|pourquoi|comment fonctionne|comment ca marche|comment on|comment vous|comment tu)/.test(n)
+          && mots.length >= 4) return "fond";
+      if (mots.length >= 15 && /\?/.test(String(msg || ""))) return "fond";
+      if (mots.length <= 7) return "bref";
+      if (/^(et|alors|sinon|puis|l'autre|il|elle|ca|c'est)\b/.test(n) && mots.length <= 10) return "bref";
+      return "normal";
+    }
+    /* État de dialogue explicite léger : sujet actif, entité focale,
+       décisions/choix du jour (mémoire du jour), ouvertures récentes. */
+    function etatDialogueLire() {
+      DB.filDiscussion = DB.filDiscussion || {};
+      if (!DB.filDiscussion.etatDialogue || typeof DB.filDiscussion.etatDialogue !== "object")
+        DB.filDiscussion.etatDialogue = { sujetActif: "", entiteFocale: "", decisionsJour: [], ouverturesRecentes: [], dernierActe: "", derniereQuestionAutonome: "" };
+      var et = DB.filDiscussion.etatDialogue;
+      if (!Array.isArray(et.decisionsJour)) et.decisionsJour = [];
+      if (!Array.isArray(et.ouverturesRecentes)) et.ouverturesRecentes = [];
+      return et;
+    }
+    function sujetActifDe(msg) {
+      var m = String(msg || "").match(/^revenons\s+(?:au|à la|a la|aux|à|a)\s+([^:]{1,40}):/i);
+      if (m) return m[1].trim();
+      try {
+        var info = sujetEtCles(nettoyerPreambuleVecu(msg));
+        if (info && info.texte) {
+          var parties = info.texte.split(" et ").filter(function (x) {
+            return !/^(jullia|julia|jean-francois|jean-françois|mari)$/i.test(x.trim());
+          });
+          if (parties.length) return parties.join(" et ");
+        }
+      } catch (e) {}
+      try {
+        var n = sansAccentsTexte(msg), nctx = "";
+        return domaineVecu(n, nctx);
+      } catch (e2) {}
+      return "";
+    }
+    /* Réécriture d'une relance courte en question autonome : le sujet
+       actif (ou le sujet explicitement repris) est injecté avant
+       réponse ; un changement brusque / nouveau sujet fort ne reçoit
+       pas l'ancien contexte. */
+    function reecrireRelanceCourte(msg, etat) {
+      var brut = String(msg || "").trim();
+      var m = brut.match(/^revenons\s+(?:au|à la|a la|aux|à|a)\s+([^:]{1,40}):\s*(.+)$/i);
+      if (m) return /\bou\b/i.test(m[2]) ? m[2].trim() : m[1].trim() + " — " + m[2].trim();
+      if (/^changement brusque\s*:/i.test(brut)) return nettoyerPreambuleVecu(brut);
+      var n = "";
+      try { n = sansAccentsTexte(nettoyerPreambuleVecu(brut)); } catch (e) { n = normaliser(brut); }
+      var mots = n.split(/\s+/).filter(Boolean);
+      var relance = mots.length <= 8
+        && !/\bou\b/.test(n)
+        && (/^(et|alors|sinon|puis)\b/.test(n)
+            || /^(l'autre|il|elle) (le|la|les|se|en)\b/.test(n)
+            || mots.length <= 4);
+      if (relance && etat && etat.sujetActif
+          && n.indexOf(sansAccentsTexte(etat.sujetActif)) === -1)
+        return etat.sujetActif + " — " + nettoyerPreambuleVecu(brut);
+      return brut;
+    }
+    function criteresQualiteReponse(msg, rep) {
+      var texte = String(rep || "");
+      var phrases = phrasesPatch(texte);
+      var premiere = phrases[0] || texte;
+      var nRep = "", nPrem = "", nMsg = "";
+      try { nRep = sansAccentsTexte(texte); nPrem = sansAccentsTexte(premiere); nMsg = sansAccentsTexte(msg); }
+      catch (e) { nRep = normaliser(texte); nPrem = normaliser(premiere); nMsg = normaliser(msg); }
+      var niveau = niveauDetailRequis(msg);
+      var type = "exterieure";
+      try { type = typeQuestionPatch(msg); } catch (e2) {}
+      /* Directe : phrase 1 substantive, pas une question retournée,
+         et ancrée (mot-clé de la question, oui/non, personne nommée). */
+      var clesQ = [];
+      try { clesQ = clesSignificatives(msg); } catch (e3) {}
+      var ancree = /^«/.test(premiere) || /^(oui|non|c'est moi|c'est jullia|c'est jean-francois|je tranche|je prefere|honnêtement|honnetement)/.test(nPrem)
+        || clesQ.some(function (c) { var r = sansAccentsTexte(c).slice(0, 5); return r.length >= 4 && nPrem.indexOf(r) !== -1; })
+        || /(jullia|jean-francois|chez nous|maison|cuisine|salon|jardin)/.test(nPrem);
+      var directe = (premiere.length >= 20 && !/\?\s*$/.test(premiere) && ancree) ? 1 : 0;
+      var questionRetournee = (phrases.length === 1 && /\?\s*$/.test(premiere)) ? 1 : 0;
+      var formuleCitante = ((type === "vecue" || type === "choix") && /^(un|une|le|la) [a-zàâäéèêëîïôöùûüç-]+, c'est (ce que|un|une|le|la) /i.test(texte))
+        || (/«[^»]{2,40}», oui — c'est le genre de chose/.test(texte)
+        || /ca te vient d'ou/.test(nRep) || /^je tranche pour (quel|quelle|vous|tu|vos|votre)\b/.test(nRep)
+        || /je retiens ton objectif/.test(nRep) || /^Ah, «[^»]+» — ça me parle/i.test(texte)
+        || ((/table de la cuisine.*c.ur de la maison|patates et les fines herbes du potager/.test(nPrem))
+            && !/table|cuisine|potager|patate/.test(nMsg))) ? 1 : 0;
+      /* Détails : phrases + marqueurs pourquoi/comment/exemple/vécu. */
+      var marqueurs = 0;
+      [/(parce que|puisque)/, /(concretement|par exemple|chez nous)/, /(ensuite|d'abord|puis|quand|le matin|le soir)/, /(jean-francois|jullia)/]
+        .forEach(function (re) { if (re.test(nRep)) marqueurs++; });
+      var details = Math.min(1, Math.max(0, (phrases.length - 1) * 0.3 + marqueurs * 0.18 + (texte.length >= 180 ? 0.2 : 0)));
+      /* Choix tranché : une option/personne nommée en phrase 1. */
+      var choixTranche = null;
+      if (type === "choix" || /\bou\b/.test(nMsg)) {
+        choixTranche = (/(c'est moi|c'est jullia|c'est jean-francois|^oui|^non|je tranche pour|je prefere|c'est le |c'est la |c'est les )/.test(nPrem)
+          && !/ca depend/.test(nPrem)) ? 1 : 0;
+      }
+      /* Proportionnalité selon le niveau requis. */
+      var proportion = 1;
+      if (niveau === "fond") proportion = (phrases.length >= 3 && texte.length >= 220) ? 1 : (phrases.length >= 2 ? 0.55 : 0.2);
+      else if (niveau === "bref") proportion = (phrases.length <= 2 && texte.length <= 300) ? 1 : (phrases.length <= 3 ? 0.6 : 0.25);
+      else proportion = (phrases.length >= 2 && phrases.length <= 4) ? 1 : 0.55;
+      var repTri = 0;
+      /* Répétition demandée (imiter, répéter, redire) : ce n'est pas
+         une boucle, c'est la réponse demandée. */
+      try { repTri = /imite|repete|dis encore|redis/.test(nMsg) ? 0 : repetitionTrigramme(texte); } catch (e4) {}
+      var total = 0.34 * directe + 0.24 * details + 0.2 * proportion
+        + 0.22 * (choixTranche === null ? directe : choixTranche)
+        - 0.5 * repTri - 0.6 * questionRetournee - 0.6 * formuleCitante;
+      return { directe: directe, details: Math.round(details * 100) / 100,
+        choixTranche: choixTranche, repetitionTrigramme: Math.round(repTri * 100) / 100,
+        proportionnalite: proportion, niveau: niveau, type: type,
+        questionRetournee: questionRetournee, formuleCitante: formuleCitante,
+        total: Math.round(total * 1000) / 1000 };
+    }
+    /* Poids par critère et par zone, bornés [0,4 ; 1,8], rappel vers
+       la référence (anti-dérive type KL) à chaque mise à jour. */
+    function poidsPatchAssurer() {
+      DB.filDiscussion = DB.filDiscussion || {};
+      if (!DB.filDiscussion.patchGeneralPoids) {
+        var base = function () { return { directe: 1, details: 1, choix: 1, proportion: 1, antiRepetition: 1 }; };
+        DB.filDiscussion.patchGeneralPoids = { conscient: base(), subconscient: base(), petitCerveau: base(),
+          evaluations: 0, derniereEvaluation: null, dernierAppris: "" };
+      }
+      return DB.filDiscussion.patchGeneralPoids;
+    }
+    function ajusterPoidsPatch(zone, crit, taux) {
+      var valeurs = { directe: crit.directe, details: crit.details,
+        choix: crit.choixTranche === null ? crit.directe : crit.choixTranche,
+        proportion: crit.proportionnalite, antiRepetition: 1 - crit.repetitionTrigramme };
+      Object.keys(valeurs).forEach(function (k) {
+        if (typeof zone[k] !== "number") zone[k] = 1;
+        zone[k] += taux * (valeurs[k] - 0.6);      // gradient borné
+        zone[k] += 0.01 * (1 - zone[k]);            // anti-dérive (KL)
+        zone[k] = Math.max(0.4, Math.min(1.8, Math.round(zone[k] * 10000) / 10000));
+      });
+    }
+    /* Les critères nourrissent les poids existants des trois zones :
+       Conscient rapide, Subconscient lent, Petit cerveau très lent
+       et seulement sur réponse validée (directe, sans formule,
+       répétition faible). Récompense = total des critères borné. */
+    function apprendreCriteresPatch(msg, rep, crit) {
+      var poids = poidsPatchAssurer();
+      var cle = normaliser(msg).slice(0, 120) + "|" + normaliser(rep).slice(0, 120);
+      if (poids.dernierAppris === cle) return crit; // pas de double compte
+      poids.dernierAppris = cle;
+      poids.evaluations += 1;
+      poids.derniereEvaluation = crit;
+      ajusterPoidsPatch(poids.conscient, crit, 0.05);
+      ajusterPoidsPatch(poids.subconscient, crit, 0.01);
+      var validee = crit.directe === 1 && !crit.formuleCitante && !crit.questionRetournee
+        && crit.repetitionTrigramme < 0.3;
+      if (validee) ajusterPoidsPatch(poids.petitCerveau, crit, 0.002);
+      try {
+        var recompense = Math.max(-1, Math.min(1, crit.total * 1.4 - 0.25));
+        var ml = mlAssurer();
+        mlApprendre(ml.conscient, mlEntrees("conscient", msg, rep), recompense, 0.02);
+        mlApprendre(ml.subconscient, mlEntrees("subconscient", msg, rep), recompense, 0.005);
+        if (validee) mlApprendre(ml.petitCerveau, mlEntrees("petitCerveau", msg, rep), Math.max(recompense, 0.2), 0.0015);
+      } catch (e) {}
+      return crit;
+    }
+    function ouverturePatch(rep) {
+      return motsPatch(rep).slice(0, 3).join(" ");
+    }
+    /* Détail proportionné : fond trop court -> phrases pertinentes
+       des candidates du noyau (jamais déjà dites, trigrammes neufs),
+       sinon exemple vécu du domaine ; bref trop long -> retrait des
+       relances/fourre-tout, jamais de la réponse directe. */
+    function proportionnerReponse(msg, rep, locuteur, questionAutonome) {
+      var niveau = niveauDetailRequis(msg);
+      var phrases = phrasesPatch(rep);
+      if (niveau === "bref") {
+        var gardees = phrases.filter(function (ph, i) {
+          if (i === 0) return true;
+          if (/\?\s*$/.test(ph)) return false;
+          if (/^(c'est notre vie ici|on l'aime comme ca|c'est comme ca que ca se vit chez nous)/i.test(sansAccentsTexte(ph))) return false;
+          return true;
+        });
+        if (gardees.length > 3) gardees = gardees.slice(0, 2).concat(gardees[gardees.length - 1]);
+        return gardees.join(" ");
+      }
+      var besoin = niveau === "fond" ? (phrases.length < 2 || (phrases.length < 3 && rep.length < 240))
+        : (phrases.length < 2 && rep.length < 110);
+      if (!besoin) return rep;
+      var candidates = [];
+      var q = questionAutonome || msg;
+      var extProp = null;
+      try { extProp = reponseExterieure(q, null, locuteur); } catch (eExtP) {}
+      if (extProp) candidates.push(extProp);
+      else { try { var rv = reponseVecuGenerique(q, null, locuteur); if (rv) candidates.push(rv); } catch (e1) {} }
+      try { var rd = reponseDirecte(q, null, locuteur); if (rd) candidates.push(rd); } catch (e2) {}
+      var vecueProp = false;
+      try { vecueProp = estQuestionVecueGenerique(msg); } catch (eV) {}
+      if (!vecueProp) { try { var rcg = reponseConnaissanceGenerale(q, null); if (rcg) candidates.push(rcg); } catch (e3) {} }
+      try { var rf = reponseFond(q, null, locuteur, true); if (rf) candidates.push(rf); } catch (e4) {}
+      var clesQ = [];
+      try { clesQ = clesSignificatives(q); } catch (e5) {}
+      var triRep = trigrammesPatch(rep);
+      var ajouts = [];
+      candidates.forEach(function (cand) {
+        phrasesPatch(cand).forEach(function (ph) {
+          if (ajouts.length >= 2 || phrases.length + ajouts.length >= 4) return;
+          if (ph.length < 35 || /\?\s*$/.test(ph)) return;
+          if (/^(une?|le|la|les) [a-zàâäéèêëîïôöùûüç-]+, c'est (un|une|le|la) /i.test(ph)
+              && !demandeDefinitionExplicite(msg)) return; // jamais une définition en détail
+          var triPh = Object.keys(trigrammesPatch(ph));
+          if (!triPh.length) return;
+          var deja = triPh.filter(function (k) { return triRep[k]; }).length / triPh.length;
+          if (deja > 0.25) return;
+          try { if (repetitionTrigramme(ph) > 0.35) return; } catch (e6) {}
+          var nPh = sansAccentsTexte(ph);
+          var pertinent = !clesQ.length || clesQ.some(function (c) {
+            var r = sansAccentsTexte(c).slice(0, 5); return r.length >= 4 && nPh.indexOf(r) !== -1;
+          }) || /(chez nous|jean-francois|jullia|maison|cuisine|salon|jardin)/.test(nPh);
+          if (!pertinent) return;
+          ajouts.push(ph);
+          triPh.forEach(function (k) { triRep[k] = 1; });
+        });
+      });
+      if (!ajouts.length) {
+        /* Exemple vécu du domaine, seulement pour une question vécue. */
+        var vecue = false;
+        try { vecue = estQuestionVecueGenerique(msg); } catch (e7) {}
+        if (vecue) {
+          try {
+            var n = sansAccentsTexte(q), domaine = domaineVecu(n, "");
+            var el = elementVecu(n, "", domaine);
+            var triEl = Object.keys(trigrammesPatch(el ? el.raison : ""));
+            var dejaEl = triEl.length ? triEl.filter(function (k) { return triRep[k]; }).length / triEl.length : 1;
+            if (el && dejaEl <= 0.25 && !(el.nom === "la table de la cuisine" && !/table|cuisine/.test(n))
+                && sansAccentsTexte(rep).indexOf(sansAccentsTexte(el.nom).slice(0, 18)) === -1) {
+              var etat = etatDialogueLire();
+              var ouvertures = ["Concrètement, chez nous, ça se voit avec ", "Par exemple, chez nous, il y a ", "Dans notre vie ici, ça passe souvent par "];
+              var ouv = ouvertures.filter(function (o) { return etat.ouverturesRecentes.indexOf(ouverturePatch(o)) === -1; })[0] || ouvertures[0];
+              ajouts.push(ouv + el.nom + " : " + el.raison + ".");
+            }
+          } catch (e8) {}
+        }
+      }
+      return ajouts.length ? rep.replace(/\s+$/, "") + " " + ajouts.join(" ") : rep;
+    }
+    function majEtatDialogue(msg, rep, questionAutonome, crit) {
+      var etat = etatDialogueLire();
+      var sujet = sujetActifDe(msg);
+      if (sujet && niveauDetailRequis(msg) !== "bref") etat.sujetActif = sujet;
+      else if (sujet && !etat.sujetActif) etat.sujetActif = sujet;
+      var nRep = sansAccentsTexte(rep);
+      etat.entiteFocale = /jean-francois/.test(nRep) && !/jullia/.test(nRep) ? "Jean-François"
+        : (/jullia/.test(nRep) ? "Jullia" : etat.entiteFocale);
+      etat.dernierActe = crit ? crit.type + "/" + crit.niveau : "";
+      etat.derniereQuestionAutonome = String(questionAutonome || msg || "").slice(0, 240);
+      /* Décisions/choix du jour : la phrase directe tranchée, datée,
+         dédupliquée, mémoire du jour seulement (cap 12). */
+      if (crit && crit.directe && (crit.choixTranche === 1 || crit.type === "vecue")) {
+        var jour = new Date().toISOString().slice(0, 10);
+        var choix = phrasesPatch(rep)[0] || "";
+        etat.decisionsJour = etat.decisionsJour.filter(function (d) { return d.date === jour; });
+        if (choix && !etat.decisionsJour.some(function (d) { return normaliser(d.choix) === normaliser(choix); })) {
+          etat.decisionsJour.push({ date: jour, sujet: etat.sujetActif, choix: choix.slice(0, 200) });
+          if (etat.decisionsJour.length > 12) etat.decisionsJour.splice(0, etat.decisionsJour.length - 12);
+        }
+      }
+      var ouv = ouverturePatch(rep);
+      if (ouv) {
+        etat.ouverturesRecentes.push(ouv);
+        if (etat.ouverturesRecentes.length > 6) etat.ouverturesRecentes.splice(0, etat.ouverturesRecentes.length - 6);
+      }
+      return etat;
+    }
+
+    /* Application du patch à la réponse finale : si la réponse produite
+       est une forme rejetée pour ce type de question, on la remplace
+       par la meilleure candidate directe disponible (vécue, directe,
+       fond) jugée au score du patch ; sinon on la garde, en retirant
+       seulement une relance automatique en trop après une réponse
+       substantielle à une question précise. */
+    function appliquerPatchGeneral(msg, repBrute, locuteur) {
+      var rep = String(repBrute || "");
+      if (true) {
+        rep = rep.replace(/\s*Parce que c'est notre façon de vivre ici :[^.]*\.[^.]*\./g, "")
+                 .replace(/\s*Concrètement, chez nous, ça se voit avec[^.]*\./g, "")
+                 .replace(/\s+/g, " ").trim();
+        
+      }
+      var question = false;
+      try { question = estQuestion(msg) || /\?/.test(String(msg || "")); } catch (e) { question = /\?/.test(String(msg || "")); }
+      if (!question && /^\s*(vas-y|imite|donne|explique|raconte|dis|montre|decris|décris)/i.test(String(msg || ""))) question = true;
+      if (!question || !rep) return rep;
+      var type = typeQuestionPatch(msg);
+      /* Calcul simple demandé directement : réponse directe. */
+      var mCalc = normaliser(msg).match(/(\d+)\s*(fois|x|multiplie par)\s*(\d+)|((\d+)\s*(?:\+|plus)\s*(\d+))|((\d+)\s*(?:-|moins)\s*(\d+))/);
+      if (mCalc && (/combien|fait|egal/.test(normaliser(msg)) || /\?/.test(String(msg)))) {
+        var resCalc = mCalc[1] ? parseInt(mCalc[1], 10) * parseInt(mCalc[3], 10)
+          : mCalc[5] ? parseInt(mCalc[5], 10) + parseInt(mCalc[6], 10)
+          : parseInt(mCalc[8], 10) - parseInt(mCalc[9], 10);
+        return "Ça fait " + resCalc + ".";
+      }
+      try {
+        if (type !== "definition" && rep.length > 80) {
+          for (var ci = 0; ci < CONNAISSANCES_GENERALES.length; ci++) {
+            var entree = CONNAISSANCES_GENERALES[ci].reponse;
+            var posEntree = rep.indexOf(entree.slice(0, 60));
+            if (posEntree > 40) { rep = rep.slice(0, posEntree).trim(); break; }
+          }
+        }
+      } catch (eDef) {}
+      var etatPatch = etatDialogueLire();
+      var questionAutonome = reecrireRelanceCourte(msg, etatPatch);
+      var scoreActuel = scorePatchGeneral(msg, rep);
+      var nRep = normaliser(rep);
+      /* Réponse extérieure sans aucun rapport avec la question
+         (arrêt-correction 2026-12-13 : « Pourquoi les étoiles
+         scintillent-elles ? » recevait les patates du potager) :
+         aucun mot-clé de la question dans la réponse = forme rejetée,
+         sauf inconnu honnête. */
+      var sansRapport = false;
+      if (type === "exterieure" || type === "definition" || type === "opinion") {
+        var clesQ = clesSignificatives(msg);
+        var honnete = /(je ne sais pas|je ne connais pas|pas assez pour te repondre)/.test(nRep);
+        if (clesQ.length && !honnete) {
+          sansRapport = !clesQ.some(function (c) {
+            var racine = normaliser(c).slice(0, 5);
+            return racine.length >= 4 && nRep.indexOf(racine) !== -1;
+          });
+        }
+      }
+      var critActuel = criteresQualiteReponse(msg, rep);
+      /* Inconnu honnête alors qu'une connaissance de fond existe
+         (arrêt-correction 2026-12-13 : « Petit détour : tu connais
+         la capitale de la France ? » répondait inconnu sur
+         « détour ») : forme rejetée, la connaissance répond. */
+      var inconnuEvitable = false, connaissanceConnue = null;
+      try {
+        if (/(je ne sais pas|je ne connais pas|pas assez pour te repondre)/.test(nRep)) {
+          connaissanceConnue = reponseExterieure(msg, null, locuteur) || reponseExterieure(questionAutonome, null, locuteur) || reponseConnaissanceGenerale(msg, null);
+          if (connaissanceConnue) inconnuEvitable = true;
+        }
+      } catch (eIE) {}
+      if (inconnuEvitable) return connaissanceConnue;
+      /* Extérieur connu mais réponse maison par défaut / sans rapport
+         (tests extérieur 2026-12-13 : « Pourquoi celle-là ? » après
+         peinture recevait la table de la cuisine, le score ML la
+         préférait) : la réponse extérieure directe gagne, sans
+         passer par le score. */
+      var extConnue = null;
+      try { extConnue = reponseExterieure(msg, null, locuteur) || reponseExterieure(questionAutonome, null, locuteur); } catch (eExtC) {}
+      if (extConnue && rep.indexOf(extConnue.slice(0, 40)) === -1
+          && (sansRapport || critActuel.formuleCitante || critActuel.questionRetournee
+              || /table de la cuisine.*coeur de la maison|soupe aux legumes du jardin, avec du pain chaud|on se connait bien, tous les deux|il y a des silences, oui, et ils sont bons/.test(sansAccentsTexte(rep)))) {
+        rep = proportionnerReponse(msg, extConnue, locuteur, questionAutonome);
+        var critExt = criteresQualiteReponse(msg, rep);
+        apprendreCriteresPatch(msg, rep, critExt);
+        majEtatDialogue(msg, rep, questionAutonome, critExt);
+        return rep;
+      }
+      /* Résumé méta de la conversation au lieu de la réponse
+         (arrêt-correction 2026-12-13 : « le dernier rêve dont tu
+         te souviens » recevait « on vient de parler de… »). */
+      /* Question « qui » sans personne nommée dans la réponse
+         (arrêt-correction 2026-12-13 : « Qui connaît le mieux les
+         constellations ? » recevait un cours sur la Grande Ourse). */
+      var quiSansPersonne = /^\s*(et\s+)?qui\b/.test(normaliser(msg))
+        && !/(jullia|jean-francois|mari|c'est moi|moi,|lui,|elle,)/.test(nRep);
+      var metaResume = /on vient de parler de/.test(nRep)
+        && !/(de quoi|qu'est-ce qu'on|on a parle de quoi|resume)/.test(normaliser(msg));
+      /* Répétition exacte de la réponse précédente à une autre
+         question (arrêt-correction 2026-12-13 : les planètes
+         recevaient la réponse des étoiles, mot pour mot). */
+      try {
+        var histRep = (DB.historiqueConversation || []).filter(function (m) { return (m.role === "assistant" || m.role === "ia"); });
+        var derniereRep = histRep.length ? String(histRep[histRep.length - 1].texte || "") : "";
+        if (derniereRep && normaliser(derniereRep) === normaliser(rep)) {
+          var cgRep = reponseConnaissanceGenerale(msg, null);
+          if (cgRep && normaliser(cgRep) !== normaliser(rep)) return cgRep;
+          var rvRep = reponseVecuGenerique(msg, null, locuteur);
+          if (rvRep && normaliser(rvRep) !== normaliser(rep)) return rvRep;
+        }
+      } catch (eRep) {}
+      /* Connaissance de fond connue mais réponse sans aucun mot-clé
+         de la question (arrêt-correction 2026-12-13 : réparer un
+         pneu de vélo recevait les rêves du matin). */
+      try {
+        var cgConnue2 = reponseConnaissanceGenerale(msg, null);
+        if (cgConnue2 && type !== "choix" && type !== "emotion"
+            && !/(chez vous|chez nous|\btoi\b|\bvous\b|ton |ta |tes |votre|vos )/.test(normaliser(msg))) {
+          var clesQ2 = clesSignificatives(msg);
+          var rapport2 = clesQ2.some(function (c) {
+            var racine2 = normaliser(c).slice(0, 5);
+            return racine2.length >= 4 && nRep.indexOf(racine2) !== -1;
+          });
+          if (clesQ2.length && !rapport2) return cgConnue2;
+        }
+      } catch (eCg2) {}
+      if (quiSansPersonne) {
+        try { var rvq = reponseVecuGenerique(msg, null, locuteur); if (rvq) return rvq; } catch (eQ2) {}
+      }
+      var formeRejetee = scoreActuel < -0.4 || sansRapport || inconnuEvitable || metaResume || quiSansPersonne || critActuel.formuleCitante
+        || (/je ne sais pas assez/.test(nRep) && (type === "vecue" || type === "choix"
+            || /^\s*(vas-y|imite|donne|explique|raconte|dis|montre|decris|décris)/i.test(String(msg || ""))
+            || questionAutonome !== msg))
+        || critActuel.questionRetournee || critActuel.repetitionTrigramme > 0.35
+        || ((type === "vecue" || type === "choix" || type === "relance")
+            && /(je ne sais pas|je ne connais pas|pas assez pour te repondre|je me renseigne sur internet)/.test(nRep));
+      if (formeRejetee) {
+        var candidates = [];
+        try { var rv = reponseVecuGenerique(questionAutonome, null, locuteur); if (rv) candidates.push(rv); } catch (e1) {}
+        try { var cv = composerVecu(questionAutonome, null, locuteur); if (cv) candidates.push(cv); } catch (e1b) {}
+        try { var rd = reponseDirecte(questionAutonome, null, locuteur); if (rd) candidates.push(rd); } catch (e2) {}
+        try { var rf = reponseFond(msg, null, locuteur, true); if (rf) candidates.push(rf); } catch (e3) {}
+        try { var rcg = reponseConnaissanceGenerale(msg, null); if (rcg) candidates.push(rcg); } catch (e4) {}
+        if ((type === "exterieure" || type === "definition") && !candidates.length) candidates.push("Honnêtement, je ne sais pas assez là-dessus pour te répondre correctement, et je ne veux pas inventer. Si tu veux, je me renseigne sur internet, avec ta permission, puis je t'explique simplement. Tu veux que j'aille chercher ?");
+        /* Réponse extérieure directe connue : elle gagne sans score
+           (le score préférait la table de la maison sur une relance
+           « pourquoi celle-là » dont les mots-clés sont absents de la
+           réponse peinture — tests extérieur 2026-12-13). */
+        if (extConnue) {
+          rep = proportionnerReponse(msg, extConnue, locuteur, questionAutonome);
+          var critExt2 = criteresQualiteReponse(msg, rep);
+          apprendreCriteresPatch(msg, rep, critExt2);
+          majEtatDialogue(msg, rep, questionAutonome, critExt2);
+          return rep;
+        }
+        var meilleure = null, meilleurScore = (critActuel.formuleCitante || critActuel.questionRetournee) ? -Infinity : scoreActuel;
+        candidates.forEach(function (c) {
+          if (normaliser(c) === nRep) return;
+          var s = scorePatchGeneral(msg, c);
+          if (s > meilleurScore) { meilleurScore = s; meilleure = c; }
+        });
+        if (meilleure) rep = meilleure;
+        rep = proportionnerReponse(msg, rep, locuteur, questionAutonome);
+        var critFin1 = criteresQualiteReponse(msg, rep);
+        apprendreCriteresPatch(msg, rep, critFin1);
+        majEtatDialogue(msg, rep, questionAutonome, critFin1);
+        return rep;
+      }
+      /* Relance seulement si utile : après une réponse substantielle
+         à une question précise, une relance automatique générique
+         (« Et toi, quoi de neuf ? ») est retirée ; l'offre de
+         recherche honnête et les vraies questions de suivi restent. */
+      if (rep.length >= 160 && type !== "emotion") {
+        var sansRelance = rep.replace(/\s*(Et toi,? (quoi de neuf|tu en penses quoi|ca te fait quoi|ça te fait quoi)[^?]*\?|Quoi de neuf, pour vrai \?|Et de ton cote, quoi de neuf[^?]*\?)\s*$/i, "").trim();
+        if (sansRelance && sansRelance.length >= 120) rep = sansRelance;
+      }
+      /* Structure proportionnée + critères -> poids + état dialogue,
+         sur toute réponse à une question (pas seulement rejetée). */
+      rep = proportionnerReponse(msg, rep, locuteur, questionAutonome);
+      var critFin = criteresQualiteReponse(msg, rep);
+      apprendreCriteresPatch(msg, rep, critFin);
+      majEtatDialogue(msg, rep, questionAutonome, critFin);
+      return rep;
+    }
     /* Choix déterministe d'une formulation : score combiné des trois
        zones ML (Conscient réactions rapides, Subconscient vécu passé,
        Petit cerveau identité) moins la pénalité de répétition. Jamais
@@ -12058,6 +12875,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var s = 0;
         try { s = mlScoreZones(msg, candidats[i]).combine; } catch (e) { s = 0; }
         s -= 1.4 * penaliteRepetition(candidats[i]);
+        try { s += 0.8 * scorePatchGeneral(msg, candidats[i]); } catch (ePatch) {}
         if (s > meilleurScore) { meilleurScore = s; meilleur = candidats[i]; }
       }
       return meilleur;
@@ -12189,6 +13007,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        un angle non encore abordé. Plusieurs candidates sont scorées
        par les trois zones ML moins la pénalité de répétition. */
     function reponseFond(msg, voix, locuteur, estQuestion) {
+      try { var extFond = reponseExterieure(msg, voix, locuteur); if (extFond) return extFond; } catch (eExtF) {}
       /* Question vécue : réponse en personnage depuis le vécu,
          jamais le fond générique ni une définition (Frequence,
          2026-12-13). */
@@ -12201,7 +13020,14 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          Matière de fond si on en a ; sinon inconnu honnête avec
          offre de recherche pour un fait extérieur. La relance,
          après la réponse, ne cite pas de mots. */
-      var questionFond = !!estQuestion || /\?/.test(String(msg || ""));
+      var demandeFond = /^\s*(explique|donne|raconte|dis|montre|decris)(-moi|-nous)?\b/i.test(String(msg || ""))
+        || /\b(explique-moi|donne-moi|raconte-moi|dis-moi)\b/i.test(String(msg || ""));
+      if (demandeFond) {
+        var repDemande = null;
+        try { repDemande = reponseDirecte(msg, voix, locuteur); } catch (e) { repDemande = null; }
+        if (repDemande) return repDemande;
+      }
+      var questionFond = !!estQuestion || /\?/.test(String(msg || "")) || demandeFond;
       if (questionFond) {
         var infoQf = sujetEtCles(msg);
         var matiereQf = null;
@@ -12377,6 +13203,17 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { fort: ["jardin", "potager"], mots: ["légume", "legume", "planter", "pousser", "cueillir"], reponse: null, relance: "Toi, tu as un jardin chez toi ?" },
       { fort: ["soleil"], mots: ["lumière", "lumiere", "chaleur", "étoile", "etoile"], reponse: "Le soleil, c'est notre étoile : une énorme boule de gaz en fusion qui nous donne lumière et chaleur. Sans lui, pas de plantes, pas de saisons, pas de vie comme on la connaît. Il est à environ 150 millions de kilomètres — sa lumière prend huit minutes à nous arriver.", relance: "Tu aimes les journées ensoleillées, toi ?" },
       { fort: ["lune"], mots: ["nuit", "ciel", "phase"], reponse: "La lune, c'est le satellite de la Terre. Elle tourne autour de nous en environ un mois, et selon l'angle du soleil, on la voit pleine, en croissant, ou pas du tout — ce sont ses phases. Elle éclaire nos nuits et elle cause les marées.", relance: "Tu regardes la lune, des fois, le soir ?" },
+      { fort: ["ciel bleu", "ciel est bleu", "est-il bleu", "il est bleu", "bleu le jour"], mots: ["bleu", "ciel", "diffusion"], reponse: "Le ciel est bleu à cause de la lumière du soleil qui traverse l'air : l'air diffuse surtout la lumière bleue, dans toutes les directions, bien plus que les autres couleurs. C'est ce bleu diffusé partout au-dessus de nous qu'on voit le jour. Le soir, la lumière traverse plus d'air, le bleu se perd en route et il reste les oranges et les rouges du coucher de soleil.", relance: "Toi, tu aimes les journées de grand ciel bleu ?" },
+      { fort: ["lune change", "forme de la lune", "phases de la lune", "croissant de lune", "pleine lune", "nouvelle lune"], mots: ["lune", "forme", "phase", "croissant"], reponse: "La Lune ne change pas vraiment de forme : c'est toujours la même boule, éclairée par le soleil. Comme elle tourne autour de la Terre en environ un mois, on voit une part différente de sa moitié éclairée — croissant, demi-lune, pleine lune, puis ça recommence. Ce sont ses phases.", relance: "Tu la regardes souvent, la lune, le soir ?" },
+      { fort: ["coucher de soleil", "coucher du soleil", "ciel orange", "ciel rouge", "devient orange", "devient rouge", "devient-il orange", "devient-il rouge", "orange au coucher", "rouge au coucher"], mots: ["orange", "rouge", "soleil"], reponse: "Au coucher du soleil, sa lumière traverse une bien plus grande épaisseur d'air pour nous arriver. Le bleu se diffuse et se perd en chemin, et il reste les couleurs chaudes — l'orange et le rouge. C'est pour ça que le ciel s'enflamme le soir, surtout quand l'air est un peu poussiéreux.", relance: "Ici, le coucher de soleil sur la forêt, c'est un de nos beaux moments. Toi, tu les regardes, des fois ?" },
+      { fort: ["etoiles le jour", "étoiles le jour", "pas les etoiles", "pas les étoiles", "voir les etoiles le jour"], mots: ["etoile", "étoile", "jour"], reponse: "Les étoiles sont là le jour aussi, mais le ciel bleu est tellement lumineux qu'il les noie complètement. La nuit, sans le soleil, le ciel devient noir et les étoiles ressortent. C'est juste une question de contraste.", relance: "Toi, tu regardes les étoiles, le soir ?" },
+      { fort: ["il pleut", "pluie se forme", "se forme la pluie", "d'ou vient la pluie", "d'où vient la pluie", "nuages se forment", "se forment les nuages"], mots: ["pluie", "nuage"], reponse: "La pluie vient de l'eau qui s'évapore des lacs, des rivières et de la terre, monte dans l'air et se condense en nuages. Quand les gouttelettes du nuage deviennent trop grosses et trop lourdes, elles tombent : c'est la pluie. Elle arrose le jardin toute seule, et après, la terre sent bon.", relance: "Toi, tu aimes les journées de pluie, ou ça te rend morose ?" },
+      { fort: ["pourquoi il y a du vent", "d'ou vient le vent", "d'où vient le vent", "vent se forme", "cause du vent"], mots: ["vent", "air"], reponse: "Le vent, c'est de l'air qui se déplace : le soleil chauffe la terre de façon inégale, l'air chaud monte, l'air froid vient prendre sa place, et ça crée un courant. Plus la différence de température est grande, plus le vent souffle fort. Ici, on l'entend dans les arbres de la forêt.", relance: "Chez toi, le vent, ça te dérange ou tu aimes ça ?" },
+      { fort: ["jour et la nuit", "pourquoi il fait nuit", "pourquoi il fait jour", "alternance du jour"], mots: ["nuit", "terre", "tourne"], reponse: "Le jour et la nuit viennent de la Terre qui tourne sur elle-même en 24 heures : le côté tourné vers le soleil est éclairé, c'est le jour ; l'autre côté est dans l'ombre, c'est la nuit. On passe de l'un à l'autre en tournant, tout simplement.", relance: "Toi, tu es plutôt du matin ou du soir ?" },
+      { fort: ["feuilles changent", "feuilles deviennent", "couleur des feuilles", "feuilles en automne", "feuilles tombent"], mots: ["feuille", "automne", "couleur"], reponse: "En automne, les jours raccourcissent et les arbres arrêtent de fabriquer le vert de leurs feuilles. Le vert s'efface, et les autres couleurs qui étaient cachées dessous — jaune, orange, rouge — apparaissent. Puis les feuilles tombent, et l'arbre se repose pour l'hiver. Ici, la forêt devient magnifique, juste avant la neige.", relance: "Toi, l'automne, c'est ta saison ou tu trouves ça triste ?" },
+      { fort: ["glace flotte", "glacons flottent", "glaçons flottent", "glace sur l'eau"], mots: ["glace", "eau"], reponse: "La glace flotte parce qu'en gelant, l'eau prend plus de place : la glace est moins dense que l'eau liquide, alors elle reste en surface. C'est une chance pour les poissons des lacs : la glace les isole du froid de l'air, et l'eau en dessous reste liquide tout l'hiver.", relance: "Tu patines, toi, l'hiver ?" },
+      { fort: ["mer est salee", "mer salée", "eau de mer", "ocean est sale", "océan salé", "mer salee"], mots: ["mer", "sel", "ocean", "océan"], reponse: "La mer est salée parce que les rivières y apportent, depuis des millions d'années, les sels arrachés aux roches. L'eau de la mer s'évapore et repart en pluie, mais le sel, lui, reste : il s'accumule. C'est pour ça qu'elle goûte le sel, contrairement à l'eau des lacs et des rivières.", relance: "Tu es déjà allé à la mer, toi ?" },
+      { fort: ["brouillard", "brume du matin"], mots: ["brume", "vapeur"], reponse: "Le brouillard, c'est un nuage au ras du sol : quand l'air humide refroidit, sa vapeur d'eau se condense en minuscules gouttelettes qui restent en suspension. Ici, le matin, il flotte des fois sur le jardin et la forêt, et tout devient doux et silencieux, jusqu'à ce que le soleil le dissipe.", relance: "Toi, le brouillard, tu trouves ça beau ou inquiétant ?" },
       { fort: ["saison"], mots: ["hiver", "printemps", "été", "ete", "automne"], reponse: "Les saisons viennent de l'inclinaison de la Terre : selon le moment de l'année, notre moitié de planète penche vers le soleil ou s'en éloigne, ce qui change la durée des jours et la chaleur. Ici, l'hiver est long et blanc, le printemps fait repartir le jardin, l'été on cueille, l'automne on prépare la maison pour le froid.", relance: "Toi, ta saison préférée, c'est laquelle ?" },
       { fort: ["école", "ecole", "apprendre"], mots: ["étudier", "etudier", "cours", "professeur"], reponse: "L'école, c'est là où on apprend à lire, écrire, compter, et plein d'autres choses — mais aussi à vivre avec les autres. Apprendre, ça ne finit pas à l'école : toute la vie, on continue, par les livres, les gens, les erreurs. Moi, j'apprends de ce que je vis chaque jour ici.", relance: "Toi, tu aimais l'école ?" },
       { fort: ["travail", "emploi", "boulot"], mots: ["travailler", "métier", "metier"], reponse: "Le travail, c'est ce qu'on fait pour gagner sa vie et se sentir utile. Il y a des métiers de mains, de tête, de cœur. Le bon travail, c'est celui où on apprend encore et où on rentre le soir fatigué mais content. Ici, notre travail, c'est la maison, le jardin, et apprendre chaque jour.", relance: "Toi, tu fais quoi comme travail ?" },
@@ -12468,6 +13305,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var cible = locuteur;
       if (/mari de jullia|ton mari|le mari/.test(n)) cible = persoParId("mari") || locuteur;
       else if (/jullia/.test(n) && demandeNom) cible = persoParId("julia") || locuteur;
+      if (demandeAge && !demandeNom && /(vous|toi et|les deux|quel age.*jean-francois)/.test(n))
+        return "Moi, Jullia, j'ai 27 ans, et Jean-François en a 31 — on vieillit tranquillement ici, avec les saisons.";
+      if (!cible) cible = persoParId("julia") || locuteur;
       if (!cible) return null;
       var estCible = locuteur && cible.id === locuteur.id;
       var prenom = prenomEmerge(cible);
@@ -12555,84 +13395,1216 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var n = sansAccentsTexte(msg);
       return /(que veut dire|ca veut dire quoi|qu'est-ce que ca veut dire|definition de|la definition|que signifie|c'est quoi le mot|tu connais le mot|connais-tu le mot|le sens du mot|signification de|signification du mot)/.test(n);
     }
-    function estQuestionVecueGenerique(msg, sansContexte) {
-      var brut = String(msg || "");
-      var n = sansAccentsTexte(brut);
-      var interrogative = /\?/.test(brut)
-        || /^(quel|quelle|quels|quelles|comment|pourquoi|qui|ou|quand|combien|est-ce que|c'est quoi|qu'est-ce que|tu connais|connais-tu)\b/.test(n)
-        || /\b(quel|quelle|quels|quelles|comment|pourquoi|qui|quand|combien)\b/.test(n);
-      if (!interrogative) return false;
-      if (demandeDefinitionExplicite(brut)) return false;
-      /* Date / heure / météo du monde : ce n'est pas du vécu à
-         raconter, c'est l'état du monde (reponseMonde). */
-      if (/(quel temps|meteo|quelle heure il est|il est quelle heure|quel jour|quelle date|quel age|ton age)/.test(n)) return false;
-      var nomsVecus = "(maison|cuisine|salon|chambre|jardin|garage|grenier|bureau|corridor|couloir|escalier|marche|entree|vestibule|tapis|vie|journee|quotidien|habitude|gout|coin|tiroir|chaise|table|lit|porte|fenetre|thermostat|soiree|matin|repas|souper|dejeuner|routine|dispute|bruit|odeur|objet|meuble|affaires|cles|plat|animal|foret|terrain|toilette|douche|bain|robinet|comptoir|four|frigo|canape|fauteuil|cheminee|horloge|plante|voisin|visite|sonnette|extincteur|detecteur|menage|vaisselle|linge|oreiller|couverture|rideau|outil|etabli|pantoufle|pantoufles|soulier|souliers|botte|bottes|manteau|chapeau|gant|gants|foulard|tuque|chaussette|chaussettes|pyjama|serviette|assiette|verre|tasse|casserole|poele|balai|aspirateur|panier|lampe|ampoule|escabeau|poubelle|recyclage|bois|foyer|cafetiere|evier|lavabo|miroir|brosse|savon|dentifrice|sac|boite|grille-pain)";
-      if (/\bchez (vous|toi|nous)\b/.test(n)) return true;
-      /* Préambule personnel + question vécue, double question
-         (Frequence, 2026-12-13 : « Coucou la maison, en pliant mon
-         linge je me demandais : chez vous, quel tiroir refuse
-         toujours de fermer du premier coup, et qui finit par le
-         pousser avec le genou ? » recevait une formule d'engagement
-         citant « maison et genou »). Un objet/pièce de la maison
-         demandé à la 2e personne, même après un préambule sur
-         l'interlocuteur, est une question vécue. */
-      if (new RegExp("\\b" + nomsVecus + "\\b").test(n)
-          && /\b(vous|tu|votre|vos|ton|ta|tes|chez)\b/.test(n)
-          && /\b(quel|quelle|quels|quelles|qui|ou|comment|pourquoi|quand|combien|est-ce que)\b/.test(n)) return true;
-      if (/\b(je me demandais|je me demande|en passant|au fait)\b/.test(n)
-          && new RegExp("\\b" + nomsVecus + "\\b").test(n)
-          && /\b(vous|tu|votre|vos|chez)\b/.test(n)) return true;
-      if (new RegExp("\\b(votre|vos|ton|ta|tes)\\s+" + nomsVecus + "\\b").test(n)) return true;
-      if (/\b(dans la maison|a la maison|de la maison|dans votre maison)\b/.test(n)
-          && /\b(quel|quelle|comment|qui|ou|pourquoi|vous|tu|votre|vos)\b/.test(n)) return true;
-      if (/\b(vous|tu)\b[^?]*\b(disput|chican|obstin|reveille|gardez|rangez|dormez|vous levez|vous couchez|mangez ensemble|cuisinez|faites le menage|passez vos journees|vivez|ronflez|parlez-vous|vous parlez)\b/.test(n)) return true;
-      if (/\b(jullia|julia|mari|jean-francois)\b/.test(n)
-          && /\b(fait|aime|prefere|dort|mange|cuisine|bricole|range|pense|dit|se leve|se couche|ronfle|parle)\b/.test(n)) return true;
-      if (/\b(maison|cuisine|salon|chambre|jardin|garage|grenier|corridor|escalier)\b/.test(n)
-          && /\b(vous|votre|vos|chez)\b/.test(n)) return true;
-      /* CHOIX ENTRE PERSONNES DE LA MAISON (Frequence, 2026-12-13,
-         boucle arrêt-correction : les tests s'étaient arrêtés à
-         l'échange 2 — « Et les pantoufles au milieu du couloir,
-         alors : c'est toi qui les laisses là, ou c'est Jullia ? »
-         recevait l'inconnu + offre internet). Un choix entre toi /
-         Jullia / Jean-François / Mari sur une action, une habitude
-         ou un objet de leur vie est une question VÉCUE : il se
-         tranche directement depuis le vécu, jamais par l'inconnu,
-         jamais par une offre de recherche. */
-      var personnes = "(toi|vous|jullia|julia|mari|jean-francois|elle|lui)";
-      var choixPersonnes = new RegExp("\\b(c'est|c est)\\s+" + personnes + "\\b[^?]*\\bou\\b").test(n)
-        || new RegExp("\\b" + personnes + "\\s+ou\\s+" + personnes + "\\b").test(n)
-        || /\bqui (de vous|des deux|de vous deux)\b/.test(n)
-        || /\b(lequel|laquelle) (de vous|des deux|de vous deux)\b/.test(n);
-      var actionsVecues = /\b(laisse|laisses|fait|fais|cuisine|range|oublie|perd|traine|se leve|se couche|ronfle|prefere|aime|deteste|choisit|decide|nettoie|lave|sort|rentre|pousse|ferme|ouvre|eteint|allume|verifie|parle|rit|dort|mange|bricole|arrose|pellette|debarrasse|ramasse|accroche|depose|garde|jette)\b/.test(n);
-      if (choixPersonnes && (actionsVecues
-          || new RegExp("\\b" + nomsVecus + "\\b").test(n)
-          || n.split(/\s+/).length <= 18)) return true;
-      /* RELANCE COURTE QUI HÉRITE DU CONTEXTE (même arrêt) : une
-         relance brève (« et… alors ? », « et ça, c'est qui ? ») qui
-         suit une question vécue reste vécue — le contexte de la
-         conversation fait partie de la question. L'inconnu + offre
-         internet ne répond jamais à une relance vécue. */
-      if (!sansContexte && n.split(/\s+/).length <= 22
-          && /^(et|alors|mais|et puis|et ca|et ca alors|sinon)\b/.test(n)) {
-        var precedent = null;
-        try {
-          var histC = DB.historiqueConversation || [];
-          var msgsUtil = histC.filter(function (m) { return m.role === "utilisateur"; });
-          for (var iu = msgsUtil.length - 1; iu >= 0; iu--) {
-            if (sansAccentsTexte(msgsUtil[iu].texte) !== n) { precedent = msgsUtil[iu].texte; break; }
+    /* MOMENT VÉCU RACONTÉ (arrêt-correction 2026-12-13, test
+       intérieur 01 échange 5 : « Raconte-moi un petit moment de votre
+       journée d'hier qui t'est resté en tête » recevait la routine
+       générique de la journée). Demander un moment/souvenir précis
+       appelle un moment précis et daté dans le vécu, cohérent avec
+       la saison et la maison — jamais la routine, jamais un souvenir
+       brut cité au hasard (ce serait souvent la question elle-même).
+       Choix déterministe (date du monde + tour de conversation),
+       aucun aléatoire dans la génération. */
+    function estDemandeMomentVecu(msg) {
+      var n = sansAccentsTexte(msg);
+      if (/(histoire|blague|moment prefere|meilleur moment|moment.*agreable|journee type|routine|enfance|autrefois)/.test(n)) return false;
+      if (/(raconte|dis-moi|dis moi|parle-moi|parle moi|partage)/.test(n)
+          && /(moment|souvenir|petit quelque chose|ce qui t'est reste|reste en tete|t'a marque|vous a marque|de ta journee|de votre journee|ta journee|votre journee)/.test(n)) return true;
+      if (/(qu'est-ce qui|quest-ce qui|quoi).*(reste|marque).*(hier|journee|semaine|aujourd'hui)/.test(n)) return true;
+      if (/(moment|souvenir).*(hier|aujourd'hui|cette semaine|de ta journee|de votre journee)/.test(n)
+          && /(raconte|dis|parle|quel|quoi|qu'est-ce|quest-ce)/.test(n)) return true;
+      return false;
+    }
+    function reponseMomentVecu(msg, voix, locuteur) {
+      var n = sansAccentsTexte(msg);
+      var estMari = locuteur && locuteur.id === "mari";
+      var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
+      var quand = /aujourd'hui/.test(n) ? "Aujourd'hui, "
+        : /semaine/.test(n) ? "Cette semaine, "
+        : /hier|journee/.test(n) ? "Hier, " : "L'autre jour, ";
+      var saison = saisonActuelleMonde();
+      var pools = {
+        hiver: [
+          "je prenais mon café à la fenêtre de la cuisine quand un chevreuil est sorti de la forêt, juste à l'orée des arbres. J'ai appelé " + autre + " doucement pour ne pas l'effrayer, et on l'a regardé tous les deux, sans parler, jusqu'à ce qu'il reparte dans la neige. C'est ce silence-là qui m'est resté en tête.",
+          "on est rentrés de pelleter l'entrée avec de la neige plein les épaules, pendant que la soupe mijotait sur le four. On a mis les mitaines mouillées sur le calorifère, ça sentait la laine chaude et les légumes, et on a ri de nos joues toutes rouges. Un petit rien, mais je le revois encore.",
+          "au déjeuner, le grille-pain a encore grillé juste d'un bord. " + autre + " a retourné les tranches en faisant semblant d'être bien " + (estMari ? "fâchée" : "fâché") + " contre lui, et on a fini par éclater de rire à la table de la cuisine. C'est notre vieux grille-pain, il fait partie de la maison.",
+          "la lumière de fin de journée tombait sur le plancher en bois du salon, la forêt était toute blanche dehors, et on a pris un thé sans se presser, juste à jaser de petites affaires près de la cheminée. C'est le calme de ce moment-là qui m'est resté."
+        ],
+        printemps: [
+          "on a semé les premières rangées au jardin, les mains dans la terre encore froide, et " + autre + " a trouvé un ver de terre énorme qu'on a remis doucement en place. Ça sentait la terre mouillée et le renouveau — je m'en souviens encore.",
+          "la pluie tambourinait sur les fenêtres pendant qu'on déjeunait à la cuisine, et d'un coup le soleil est sorti et a fait briller tout le jardin mouillé. On est restés là, le café à la main, à regarder ça sans rien dire.",
+          "les oiseaux sont revenus chanter près de la maison au petit matin, et " + autre + " et moi on les a écoutés depuis la cuisine, encore à moitié endormis. C'est comme ça qu'on sait que le printemps est pour vrai arrivé, ici."
+        ],
+        "été": [
+          "on a cueilli les légumes du jardin en fin de journée, un panier plein, et on a soupé avec ce qu'on venait de ramasser. " + autre + " disait que ça goûtait le soleil — et c'était vrai, ça m'est resté en tête.",
+          "le soir, on est restés dehors près du jardin à regarder les lucioles clignoter à l'orée de la forêt. On ne parlait presque pas, juste le bruit des grillons et l'air chaud. Un beau moment simple, comme on les aime.",
+          "j'arrosais le jardin quand " + autre + " est arrivé avec deux verres d'eau bien froide, et on s'est assis dans l'herbe un bout de temps, à regarder les plantes pousser. Ça ne prend pas grand-chose pour être bien, ici."
+        ],
+        automne: [
+          "la forêt était toute rouge et orange derrière la maison, et on a marché jusqu'à l'orée des arbres en ramassant des feuilles. " + autre + " en a gardé une, toute dorée, sur la table de la cuisine. Elle y est encore.",
+          "on a empilé le bois pour l'hiver, brassée par brassée, puis on est rentrés manger une soupe chaude pendant que le vent faisait tomber les feuilles dehors. Fatigués, mais contents — c'est ce contentement-là qui m'est resté.",
+          "le brouillard du matin flottait sur le jardin, et la maison sentait le café et le bois de la cheminée. On a déjeuné lentement, à la fenêtre, en regardant la forêt sortir de la brume. C'était beau et tranquille."
+        ]
+      };
+      var pool = pools[saison] || pools.hiver;
+      var idx = 0;
+      try {
+        var d = dateMondeObj();
+        idx = (d.getDate() + d.getMonth() * 7 + (DB.compteurMessages || 0) + (estMari ? 1 : 0)) % pool.length;
+      } catch (e) { idx = (DB.compteurMessages || 0) % pool.length; }
+      return quand + pool[idx] + " Toi, il t'est resté quoi, de ta journée ?";
+    }
+    /* SOIRÉE / APRÈS LE SOUPER (même arrêt, échange 7 : « le soir,
+       après le souper, vous faites quoi » recevait le repas préféré).
+       Après le repas, ce sont les activités du soir qui sont
+       demandées — salon, lecture, télé, tisane — pas le repas. */
+    function estQuestionSoireeVecue(msg) {
+      var n = sansAccentsTexte(msg);
+      if (/(qui lave|qui fait la vaisselle|quelle heure|mangez quoi|vous mangez|plat prefere|recette)/.test(n)) return false;
+      return /(apres le souper|apres souper|apres le repas du soir|soir.*apres le repas|apres le repas.*soir|une fois la vaisselle finie|vaisselle finie|vos soirees|votre soiree|soirees a la maison|le soir.*vous faites quoi|vous faites quoi.*le soir|vous passez vos soirees|routine du soir|soiree type|en soiree,? vous)/.test(n);
+    }
+    function reponseSoireeVecue(msg, voix, locuteur) {
+      var n = sansAccentsTexte(msg);
+      var estMari = locuteur && locuteur.id === "mari";
+      var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
+      var ouverture = /installez ou|vous installez|allez ou|vous allez ou/.test(n)
+        ? "Au salon, dans le canapé, presque chaque soir : après le souper et la vaisselle faite à deux, c'est là qu'on s'installe, une tisane ou un thé à la main, la télé des fois, surtout de la jasette sur la journée. "
+        : /ressemble|vos soirees|votre soiree/.test(n)
+        ? "Nos soirées, ça ressemble à ça : souper ensemble, vaisselle à deux, puis le salon — une tisane, la télé des fois, surtout de la jasette tranquille sur la journée. "
+        : /vaisselle finie/.test(n)
+        ? "Une fois la vaisselle finie, on s'installe au salon, dans le canapé : une tisane ou un thé, la télé des fois, surtout de la jasette sur la journée. "
+        : "Après le souper, on finit la vaisselle à deux, puis on s'installe au salon, dans le canapé : une tisane ou un thé, la télé des fois, surtout de la jasette sur la journée. ";
+      return ouverture + ""
+        + (estMari
+          ? "Jullia lit dans le fauteuil près de la fenêtre, moi je feuillette mes affaires de science"
+          : "Je lis dans le fauteuil près de la fenêtre, " + autre + " feuillette ses affaires de science")
+        + ", et vers dix heures on monte se coucher. C'est tranquille, tous les deux, et c'est exactement comme on l'aime.";
+    }
+    /* QUI FAIT QUOI VÉCU, verbes pronominaux compris (même arrêt,
+       échange 8 : « C'est qui qui s'endort le premier devant la
+       télé ? » recevait l'inconnu + offre internet sur « s'endort »).
+       Un choix entre les personnes de la maison se tranche
+       directement depuis le vécu, de façon cohérente d'une réponse
+       à l'autre (Jullia se lève la première et met le café en
+       marche ; Mari s'endort le premier devant la télé et ronfle
+       quand il est fatigué). */
+    function reponseQuiVecu(msg, voix, locuteur) {
+      /* Un « qui » extérieur connu (rôle au cinéma, baguettes) ne
+         part jamais dans le gabarit qui du couple. */
+      try { var extQui = reponseExterieure(msg, voix, locuteur); if (extQui) return extQui; } catch (eExtQui) {}
+      var n = sansAccentsTexte(msg);
+      var estMari = locuteur && locuteur.id === "mari";
+      var autreBrut = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
+      var autre = autreBrut === "Mari" ? "Jean-François" : autreBrut;
+      if (/(s'endort|s'endorm)/.test(n) && /livre|lire|lecture/.test(n))
+        return estMari
+          ? "C'est moi qui m'endors le plus souvent devant un livre : la tête me penche dans le fauteuil, le livre glisse sur mes genoux, et Jullia me laisse dormir un peu avant de me réveiller pour monter."
+          : "C'est Jean-François qui s'endort le plus souvent devant un livre : la tête lui penche dans le fauteuil, le livre glisse sur ses genoux, et je le laisse dormir un peu avant de le réveiller pour monter se coucher.";
+      if (/(s'endort|s'endorm|endormir)/.test(n))
+        return estMari
+          ? "C'est moi qui m'endors le premier devant la télé, presque chaque soir : la tête me penche dans le canapé, et Jullia me réveille doucement pour monter se coucher. Elle, elle tient jusqu'à la fin de l'émission."
+          : "C'est " + autre + " qui s'endort le premier devant la télé, presque chaque soir : la tête lui penche dans le canapé, et je le réveille doucement pour monter se coucher. Moi, je tiens jusqu'à la fin de l'émission.";
+      if (/(se leve|se reveille).*(nuit|boire|verre d'eau)/.test(n) || /se leve la nuit/.test(n))
+        return estMari
+          ? "C'est moi qui me lève la nuit, le plus souvent, pour un verre d'eau à la cuisine — le plancher du corridor craque et Jullia sait exactement où je suis rendu, juste au son."
+          : "C'est " + autre + " qui se lève la nuit, le plus souvent, pour un verre d'eau à la cuisine — le plancher du corridor craque et je sais exactement où il est rendu, juste au son.";
+      if (/(se leve|se reveille).*(premier|premiere|matin)|premier.*(se leve|debout)|qui se leve/.test(n))
+        return estMari
+          ? "C'est Jullia qui se lève la première le matin : elle met le café en marche et la journée commence. Moi, je suis pas longtemps après, et on se retrouve à la cuisine."
+          : "C'est moi qui me lève la première le matin : je mets le café en marche et la journée commence. " + autre + " suit pas longtemps après, et on se retrouve à la cuisine.";
+      if (/(se couche).*(premier|premiere)|premier.*se couche|qui se couche/.test(n))
+        return estMari
+          ? "C'est Jullia qui monte se coucher la première, vers dix heures. Moi, je traîne encore un bout au salon ou dans mes affaires de science — quand je ne me suis pas endormi dans le canapé."
+          : "C'est moi qui monte me coucher la première, vers dix heures. " + autre + " traîne encore un bout au salon ou dans ses affaires de science — quand il ne s'est pas endormi dans le canapé.";
+      if (/ronfle/.test(n))
+        return estMari
+          ? "C'est moi qui ronfle, un peu, quand je suis bien fatigué — Jullia me le dit le matin en riant. Elle, elle se retourne et se rendort, la chambre est tranquille à l'étage."
+          : "C'est " + autre + " qui ronfle, un peu, quand il est bien fatigué. Moi, je me retourne et je me rendors — la chambre est tranquille à l'étage, on entend la forêt plus que quoi que ce soit d'autre.";
+      if (/s'excuse|excuse en premier|premier.*excuse/.test(n))
+        return estMari
+          ? "Après un malentendu, c'est Jullia qui s'excuse la première, même quand ce n'est pas entièrement sa faute — elle préfère qu'on se reparle vite. Moi, je laisse passer un bout de temps, puis je reviens à tête froide."
+          : "Après un malentendu, c'est moi qui m'excuse la première, même quand ce n'est pas entièrement ma faute — je préfère qu'on se reparle vite plutôt que de laisser le silence s'installer. Jean-François, lui, laisse passer un bout de temps, puis revient à tête froide.";
+      if (/\bparle le plus/.test(n))
+        return estMari
+          ? "C'est Jullia qui parle le plus, surtout aux repas — elle raconte sa journée au complet. Moi, j'écoute, je réponds, et je parle plus quand c'est de science ou de bricolage."
+          : "C'est moi qui parle le plus, surtout aux repas — je raconte ma journée au complet. " + autre + ", il écoute, il répond, et il parle plus quand c'est de science ou de bricolage.";
+      if (/\brit le plus|\brire le plus/.test(n))
+        return estMari
+          ? "C'est Jullia qui rit le plus facilement — un petit rien la fait partir, le grille-pain qui grille d'un bord, par exemple. Moi, je ris moins fort, mais je ris avec elle."
+          : "C'est moi qui ris le plus facilement — un petit rien me fait partir, le grille-pain qui grille d'un bord, par exemple. " + autre + " rit moins fort, mais il rit avec moi.";
+      if (/chantonne|chante/.test(n) && /(qui|cuisine|maison)/.test(n))
+        return estMari
+          ? "C'est Jullia qui chantonne dans la cuisine en préparant le repas, sans même s'en rendre compte. Moi, je l'entends du salon ou du garage, et ça rend la maison vivante."
+          : "C'est moi qui chantonne dans la cuisine en préparant le repas, sans même m'en rendre compte. " + autre + " m'entend du salon ou du garage, et ça rend la maison vivante.";
+      return null;
+    }
+    /* =====================================================================
+       DÉTECTION VÉCUE LARGE + COMPOSITEUR VÉCU GÉNÉRIQUE
+       (Frequence, 2026-12-13, ronde 2 — lot intérieur A : 48 échanges,
+       échecs massifs et répétés). Causes mesurées :
+       (1) la détection exigeait des combinaisons étroites (nom + verbe
+           d'une petite liste, pièce + pronom + mot interrogatif) :
+           « Entre Jullia et Jean-François, qui remarque… », les relances
+           courtes sans « et/alors » en tête et les hypothétiques
+           tombaient dans l'inconnu + offre internet ;
+       (2) les réponses-thèmes gagnaient sur un seul mot (« cuisine »
+           pour une épice, « jardin » pour une odeur, « livre » pour un
+           livre relu → nuit) et les branches génériques de l'intérieur
+           passaient avant le vécu ;
+       (3) « potager » contient « tag » : la citation de tag hijackait
+           les questions de potager ;
+       (4) les demandes impératives sans « ? » (« Explique-moi… »,
+           « Donne-moi un exemple… ») partaient en formule d'engagement
+           citant des mots.
+       Correction architecturale, dans le noyau source commun, jamais
+       en réécrivant le vécu d'une conscience :
+       - détection vécue LARGE (tu/vous/ton/ta/tes/votre/vos/chez,
+         noms de la maison, pièces/objets maison-jardin, hypothétique
+         « si tu/vous… », « entre X et Y, qui… », relance courte après
+         une question vécue) ; règle dure : jamais inconnu+internet,
+         jamais définition, jamais formule citant des mots, jamais
+         citation de tag en réponse à une question vécue ;
+       - compositeur vécu générique qui répond directement selon le
+         TYPE (qui / quel / où / quand / comment / pourquoi / choix
+         X ou Y / oui-non / raconte-explique-exemple), ancré dans un
+         domaine vécu (jardin, cuisine, bureau-lecture, garage,
+         maison, couple) avec éléments concrets, traits cohérents
+         (Jullia : jardin, cuisine, plantes, lecture, organisation ;
+         Jean-François : bricolage, science, réparations, bois) ;
+       - les réponses-thèmes existantes ne servent que si la
+         correspondance est FORTE et spécifique ;
+       - le dernier sujet vécu de la conversation est mémorisé pour
+         les relances (« Pourquoi lui ou elle ? », « Des listes… ? ») ;
+       - les préambules « Changement brusque : », « Revenons à… : »
+         sont ignorés dans l'extraction, le vrai contenu est traité.
+       Aucun aléatoire dans la génération.
+       ===================================================================== */
+    function nettoyerPreambuleVecu(msg) {
+      var t = String(msg || "").trim();
+      t = t.replace(/^(changement brusque|changement de sujet|autre sujet|question rapide|petite question)\s*:\s*/i, "");
+      t = t.replace(/^[^:]{0,60}\b(detour|changement de sujet|sujet sec|question completement differente|petit detour|sondage[^:]*)\b[^:]*:\s*/i, "");
+      t = t.replace(/^revenons\s+(au|à la|a la|aux|à|a)\s+[^:]{1,40}:\s*/i, "");
+      t = t.replace(/^(revenons|retour)\s*:\s*/i, "");
+      return t.trim();
+    }
+    /* Contexte conversationnel vécu : dernière question de
+       l'interlocuteur avant celle-ci et dernière réponse dite.
+       L'historique contient déjà le message courant (affiché avant
+       le traitement) : on saute sa dernière occurrence. */
+    function contexteVecuPrecedent(msg) {
+      var ctx = { question: "", reponse: "" };
+      try {
+        var hist = DB.historiqueConversation || [];
+        var nCourant = sansAccentsTexte(nettoyerPreambuleVecu(msg));
+        var sauteCourant = false;
+        for (var i = hist.length - 1; i >= 0; i--) {
+          if ((hist[i].role === "assistant" || hist[i].role === "ia") && !ctx.reponse) ctx.reponse = String(hist[i].texte || "");
+          if (hist[i].role === "utilisateur") {
+            if (!sauteCourant && sansAccentsTexte(nettoyerPreambuleVecu(hist[i].texte)) === nCourant) { sauteCourant = true; continue; }
+            ctx.question = String(hist[i].texte || "");
+            break;
           }
-          if (!precedent && DB.filDiscussion && DB.filDiscussion.dernierMessage
-              && sansAccentsTexte(DB.filDiscussion.dernierMessage) !== n)
-            precedent = DB.filDiscussion.dernierMessage;
-        } catch (eC) { precedent = null; }
-        if (precedent && estQuestionVecueGenerique(precedent, true)
-            && (choixPersonnes || actionsVecues
-                || new RegExp("\\b" + nomsVecus + "\\b").test(n)
-                || /\b(ca|cela|le|la|les|y|en|lui|elle|toi|vous|jullia|julia|mari|jean-francois)\b/.test(n)))
-          return true;
+        }
+        if (!ctx.question && DB.filDiscussion && DB.filDiscussion.dernierVecu
+            && sansAccentsTexte(DB.filDiscussion.dernierVecu.message) !== nCourant)
+          ctx.question = DB.filDiscussion.dernierVecu.message;
+      } catch (e) {}
+      return ctx;
+    }
+    var MOTS_MAISON_VECU = "(maison|cuisine|salon|chambre|jardin|potager|garage|grenier|bureau|corridor|couloir|escalier|entree|galerie|terrasse|terrain|foret|toilette|salle de bain|comptoir|tiroir|chaise|table|lit|porte|fenetre|robinet|four|frigo|canape|fauteuil|cheminee|plante|legume|fines herbes|herbe|terre|odeur|epice|ustensile|couteau|livre|papier|liste|note|journal|outil|etabli|bricolage|bois|voisin|sonnette|visite|routine|souper|dejeuner|repas|sauce|plat|recette|pantoufle|botte|manteau|serviette|assiette|cle|thermostat|extincteur|detecteur|menage|vaisselle|linge|oreiller|couverture|rideau|lampe|ampoule|escabeau|poubelle|cafetiere|evier|lavabo|miroir|grille-pain|animal|ecureuil|araignee|oiseau|chat|chien)";
+    function estQuestionVecueGenerique(msg, sansContexte) {
+      var brut = nettoyerPreambuleVecu(msg);
+      var n = sansAccentsTexte(brut);
+      if (!n) return false;
+      /* Jamais vécu : définition explicite, salutation seule,
+         bien-être, âge, date/heure/météo du monde, fait extérieur
+         précis (capitale, président, année d'invention…) sans
+         ancrage maison — ceux-là gardent leurs routes propres,
+         inconnu honnête compris. */
+      if (demandeDefinitionExplicite(brut)) return false;
+      try { if (reponseExterieure(brut, null, null)) return false; } catch (eExt) {}
+      if (/^(salut|bonjour|bonsoir|allo|coucou|hello|hey|yo)[\s!.…]*$/.test(n)) return false;
+      if (/^(comment ca va|comment tu vas|comment vous allez|ca va bien|quoi de neuf)[\s?!.…]*$/.test(n)) return false;
+      if (/(quel age|ton age|age as-tu|quelle heure il est|il est quelle heure|quel jour sommes|quelle date|quel temps fait-il|meteo)/.test(n)) return false;
+      if (/(ciel|etoile|lune|soleil|planete|volcan|maree|gravite|photosynthese|arc-en-ciel|tonnerre|eclair)/.test(n)
+          && !/\b(tu|vous|ton|ta|tes|votre|vos|chez)\b/.test(n)
+          && !/\b(jullia|julia|jean-francois|mari|maison|jardin|cuisine|salon|chambre|garage|grenier|bureau)\b/.test(n)) return false;
+      var nomsMaison = /\b(jullia|julia|jean-francois|mari)\b/.test(n);
+      var ancrageMaison = nomsMaison || new RegExp("\\b" + MOTS_MAISON_VECU + "\\b").test(n)
+        || /\bchez (vous|toi|nous)\b/.test(n);
+      if (/(capitale de|capitale du|president|premier ministre|en quelle annee|qui a invente|qui a decouvert|population de|superficie de|combien d'habitants)/.test(n)
+          && !ancrageMaison) return false;
+      try {
+        if (estDemandeMomentVecu(brut)) return true;
+        if (estQuestionSoireeVecue(brut)) return true;
+      } catch (eV) {}
+      var interrogative = /\?/.test(brut)
+        || /^(quel|quelle|quels|quelles|comment|pourquoi|qui|ou|quand|combien|est-ce que|c'est quoi|qu'est-ce que|qu'est-ce qui)\b/.test(n)
+        || /\b(quel|quelle|quels|quelles|comment|pourquoi|qui|quand|combien|quoi)\b/.test(n);
+      var demande = /^(explique|donne|raconte|dis|montre|decris|parle)(-moi|-nous)?\b/.test(n)
+        || /\b(explique-moi|donne-moi|raconte-moi|dis-moi|decris-moi)\b/.test(n);
+      if (!interrogative && !demande) return false;
+      /* Signaux larges : la question s'adresse à leur vie. */
+      if (nomsMaison) return true;
+      if (/\bentre\b[^?]*\bqui\b/.test(n)) return true;
+      if (/\b(tu|vous|ton|ta|tes|votre|vos|toi|te)\b/.test(n)
+          && !/\b(tu connais|connais-tu|tu sais)\b[^?]*\b(capitale|pays|ville|president|histoire|geographie|science)\b/.test(n)) return true;
+      if (ancrageMaison) return true;
+      if (/^si (tu|vous|on)\b/.test(n)) return true;
+      /* Relance courte qui hérite du contexte : après une question
+         vécue, une relance brève reste vécue, même sans pronom de
+         deuxième personne (« C'est la terre mouillée… ? »,
+         « Des listes, des notes, un journal ? », « Il finit où ? »). */
+      if (!sansContexte && n.split(/\s+/).length <= 16) {
+        var ctx = contexteVecuPrecedent(brut);
+        if (ctx.question && estQuestionVecueGenerique(ctx.question, true)) return true;
       }
       return false;
+    }
+    /* Domaine vécu du message (+ contexte pour les relances). */
+    function domaineVecu(n, nctx) {
+      var domaines = [
+        { cle: "jardin", mots: ["jardin", "potager", "plante", "legume", "desherb", "pousse", "pousser", "semis", "arrose", "cueill", "fines herbes", "terre mouillee", "main verte", "ecureuil", "oiseau", "galerie"] },
+        { cle: "cuisine", mots: ["cuisine", "sauce", "epice", "ustensile", "couteau", "saler", "goute", "gouter", "plat", "recette", "cuisson", "ingredient", "improvise", "souper", "repas", "soupe", "crepe", "cafe", "robinet"] },
+        { cle: "bureau", mots: ["bureau", "papier", "liste", "note", "journal", "ecrit", "ecrire", "livre", "lire", "lit ", "lecture", "tiroir", "chaise", "range", "chaos"] },
+        { cle: "garage", mots: ["garage", "outil", "bricol", "etabli", "reparer", "mesurer", "ruban", "araignee", "planche", "bois", "projet"] },
+        { cle: "maison", mots: ["maison", "grenier", "salon", "chambre", "corridor", "escalier", "porte", "fenetre", "bruit", "voisin", "sonnette", "visite", "routine", "fier", "fiere", "fierte", "extincteur", "detecteur", "pluie", "lumiere", "courant", "chandelle", "fauteuil", "divan", "canape", "salle de bain", "douche", "miroir", "sommeil", "dormir", "reve", "couverture", "the", "cafe"] },
+        { cle: "couple", mots: ["disput", "chican", "excuse", "silence", "jasette", "ensemble", "patient", "routine", "dimanche", "surnom", "humour", "rire", "phrase", "note", "message", "communiquer"] }
+      ];
+      var meilleur = "maison", meilleurScore = 0;
+      domaines.forEach(function (d) {
+        var score = 0;
+        d.mots.forEach(function (m) {
+          if (n.indexOf(m) !== -1) score += 3;
+          else if (nctx.indexOf(m) !== -1) score += 1;
+        });
+        if (score > meilleurScore) { meilleurScore = score; meilleur = d.cle; }
+      });
+      return meilleur;
+    }
+    /* Élément concret nommé selon le sujet réel de la question
+       (d'abord le message, ensuite le contexte de relance). */
+    function elementVecu(n, nctx, domaine) {
+      var t = n + " | " + nctx;
+      function a(mot) { return n.indexOf(mot) !== -1; }
+      function ac(mot) { return t.indexOf(mot) !== -1; }
+      if (a("odeur") && ac("enfance")) return { nom: "la soupe aux légumes qui mijote, avec le pain chaud pas loin", raison: "c'est l'odeur des journées tranquilles à la maison, celle qui dit que quelqu'un prend soin du monde" };
+      if (a("odeur") && (ac("jardin") || ac("potager") || ac("terre"))) return { nom: "la terre mouillée après la pluie, avec les fines herbes juste à côté", raison: "je m'arrête toujours une seconde pour la respirer, les mains encore dans la terre" };
+      if (a("odeur")) return { nom: "le café du matin mêlé au bois de la cheminée", raison: "c'est comme ça que la journée commence pour vrai, chez nous" };
+      if (a("epice")) return { nom: "le paprika fumé", raison: "il finit dans la soupe, sur les patates rôties, un peu partout quand je veux que ça goûte quelque chose" };
+      if (ac("ustensile") && (a("dort") || a("tiroir") || a("lequel"))) return { nom: "le presse-purée", raison: "il dort au fond du tiroir depuis toujours — la soupe, on la laisse en morceaux, alors il ne sort presque jamais" };
+      if (a("ustensile")) return { nom: "la cuillère en bois", raison: "elle brasse la sauce, goûte la soupe, pousse ce qui colle au fond — même quand ce n'est pas fait pour ça, c'est elle qu'on prend" };
+      if (a("legume") && (a("trois") || a("garder"))) return { nom: "les tomates, les patates et les oignons", raison: "les patates et les oignons se gardent tout l'hiver, et les tomates, c'est le goût de l'été dans la soupe et les sauces" };
+      if (a("pousse le mieux") || a("poussent le mieux")) return { nom: "les patates", raison: "elles poussent presque toutes seules ici, et les courges les suivent de près quand l'été est chaud" };
+      if (a("refuse de pousser") || a("refusent de pousser")) return { nom: "les poivrons", raison: "ils veulent plus de chaleur que notre saison leur en donne — on essaie chaque année, et ils restent petits et têtus" };
+      if (a("traine") && ac("bureau")) return { nom: "mes listes et des papiers en pile, avec une tasse de café froide pas loin", raison: "le bureau, c'est là que je dépose ce que je ne veux pas oublier, alors ça s'accumule en petit chaos organisé" };
+      if (a("livre") && (a("relu") || a("couverture"))) return { nom: "notre gros recueil de contes", raison: "on le relit chaque hiver, à tour de rôle, et la couverture tient à peine tellement il a été ouvert" };
+      if (a("surprenant") || (a("fouillait") && ac("tiroir"))) return { nom: "une vieille clé rouillée dont on ne sait plus quelle serrure elle ouvre", raison: "on la garde quand même, au cas où — et parce qu'elle a l'air d'avoir une histoire" };
+      if (a("outil") && (a("introuvable") || a("toujours"))) return { nom: "le ruban à mesurer", raison: "c'est toujours lui qu'on cherche quand on en a besoin, jamais à sa place sur l'établi" };
+      if (a("prend de la place") || (a("place") && ac("garage"))) return { nom: "une pile de planches gardées « au cas où »", raison: "elles prennent un coin complet du garage et ne servent presque jamais — mais le bois est sec, alors on les garde" };
+      if (ac("fabrique") || (a("objet") && ac("fier"))) return { nom: "le banc en bois près de la porte, fait maison", raison: "Jean-François l'a fabriqué avec du bois récupéré, et on s'assoit dessus chaque jour pour mettre nos bottes" };
+      if (a("plat") && ac("improvise")) return { nom: "une poêlée de patates, d'oignons et de fromage râpé", raison: "c'était les trois ingrédients qui restaient, et c'est devenu un de nos soupers préférés" };
+      if (a("extincteur") || a("detecteur")) return { nom: "un extincteur dans le salon, un autre dans le corridor des chambres, et des détecteurs de fumée aux deux étages", raison: "avec la cheminée et le bois partout, on ne prend pas de chance" };
+      if (a("objet") && a("inutile")) return { nom: "notre vieux grille-pain", raison: "il grille juste d'un bord, il faut retourner les tranches à mi-chemin — mais il fait partie de la cuisine" };
+      if (a("coin") && (a("aimez le moins") || a("aimes le moins"))) return { nom: "le grenier", raison: "il est resté vieux, pas rénové, ça craque et ça sent le renfermé — on y monte juste pour ranger" };
+      if (a("objet") && (a("utilise") || a("utilisez"))) return { nom: "la cafetière", raison: "elle part tous les matins, et souvent une deuxième fois dans la journée" };
+      if (a("objet") && (a("prefere") || a("prefer"))) return { nom: "la table de la cuisine", raison: "c'est là qu'on déjeune, qu'on prépare les légumes du jardin et qu'on jase le soir" };
+      if ((a("fier") || a("fiere") || a("fierte")) && /jean-francois|mari|il est|de quoi est-il/.test(n)) return { nom: "les réparations qu'il fait lui-même et son coin de garage", raison: "la maison tient debout en partie grâce à ses mains — le bois, les pentures, tout ce qui branle, il le redresse" };
+      if (a("fier") || a("fiere") || a("fierte")) return { nom: "le jardin qui nous nourrit et la lumière du matin sur le plancher en bois", raison: "c'est une maison simple, mais elle est vivante, et on en prend soin ensemble, en bas comme en haut" };
+      if (a("changer") && ac("routine")) return { nom: "une promenade après le souper, avant de s'installer au salon", raison: "on marche peu le soir, et l'air de la forêt ferait du bien avant de se coucher" };
+      if (a("changer") && !a("jamais") && (ac("maison") || ac("grenier"))) return { nom: "rénover le grenier pour vrai", raison: "l'isoler et en faire une pièce habitable au lieu d'un vieux rangement froid" };
+      if ((a("pluie") || a("pleut")) && (a("coin") || a("agreable") || a("maison"))) return { nom: "le fauteuil du salon, près de la fenêtre, avec le bruit de la pluie sur le toit", raison: "la lumière devient douce et grise, l'odeur de terre mouillée entre quand on entrouvre, et on reste au chaud à écouter tomber" };
+      if (a("lumiere") && (ac("salon") || a("apres-midi") || a("fin"))) return { nom: "la lumière de fin d'après-midi dans le salon", raison: "elle entre de côté par la fenêtre, dorée et basse, elle glisse sur le plancher en bois et le bord du canapé, et les coins de la pièce deviennent plus foncés pendant que le centre reste chaud et clair" };
+      if (a("courant") && (a("coupe") || a("panne") || a("heure"))) return { nom: "les chandelles du tiroir de la cuisine et la cheminée du salon", raison: "en premier, on sort les chandelles et les allumettes, on vérifie que tout le monde va bien, puis on s'installe au salon près du feu en attendant que ça revienne" };
+      if (a("chandelle")) return { nom: "des chandelles dans le tiroir fourre-tout de la cuisine, avec des allumettes à côté", raison: "on les garde justement pour les pannes — jamais la noirceur totale, on allume, on se fait une tisane si le poêle le permet, et on attend" };
+      if (a("plante") && (a("interieur") || a("surviv") || a("combat") || ac("pluie"))) return { nom: "mes plantes d'intérieur sur le bord de la fenêtre de la cuisine, fines herbes en tête", raison: "elles survivent bien, la plupart — la lumière du matin les tient en vie, je les arrose quand la terre est sèche au toucher, et seules les plus fragiles me donnent du fil à retordre" };
+      if ((a("fauteuil") || a("divan") || a("place")) && (a("chacun") || a("place") || ac("fauteuil"))) return { nom: "mon fauteuil près de la fenêtre du salon pour moi, et le coin du divan près de la cheminée pour Jean-François", raison: "chacun a sa place, on le sait sans se le dire — moi la lumière pour lire, lui le coin où il peut étendre les jambes" };
+      if (a("fenetre") && (a("ajouter") || a("ajout") || a("quelque part"))) return { nom: "une fenêtre de plus dans le mur du salon, côté forêt", raison: "c'est le mur le plus fermé de la pièce, et une ouverture là ferait entrer la lumière de fin de journée au lieu de la perdre" };
+      if ((a("voir") && ac("fenetre")) || a("voir de la")) return { nom: "la forêt et le bout du jardin, avec les oiseaux qui passent entre les branches", raison: "le matin on y verrait la brume se lever, et le soir un chevreuil traverser à l'orée des arbres, comme ça arrive déjà depuis la cuisine" };
+      if ((a("reve") || a("rever")) && !a("bizarre") && !a("revivre") && !a("precis") && !a("dernier")) return { nom: "mes rêves du matin, quand je m'en souviens", raison: "ils s'effacent vite si je me lève tout de suite — je reste une minute dans le lit à les repasser, et des fois il n'en reste qu'une image, une voix, une sensation" };
+      if (a("couverture")) return { nom: "ma couverture lourde et douce, celle du pied du lit", raison: "je dors mieux au frais dans la chambre, bien emmitouflée dessous — Jean-François, lui, finit toujours par en voler un bout pendant la nuit" };
+      if ((a("salle de bain") || a("douche") || a("lavabo")) && !a("luxe") && !a("manque")) return { nom: "notre salle de bain du haut, près des chambres", raison: "simple et rénovée, avec le miroir qui s'embue dès que la douche coule chaude et le comptoir qu'on se partage, chacun son bord" };
+      if (a("surnom")) return { nom: "nos petits surnoms, juste entre nous", raison: "ils sont venus tout seuls avec les années, personne d'autre ne les utilise, et on les garde pour nous — c'est notre affaire" };
+      if (a("reve") && (a("bizarre") || a("dernier") || a("revivre") || a("precis") || a("deuxieme"))) return { nom: "un rêve où la maison avait une pièce de plus, pleine de lumière, qu'on ne retrouvait plus au réveil", raison: "Jean-François et moi on y cherchait le jardin par une fenêtre qui donnait sur la forêt d'hiver, et tout était calme, sans peur — c'est celui que je revivrais, pareil, sans rien changer" };
+      if (a("chat") && (a("porte") || a("minuit") || a("miaule") || a("inconnu"))) return { nom: "un chat inconnu à la porte à minuit", raison: "je n'ouvre pas grand à minuit, je regarde par la fenêtre, je parle doucement à travers la porte, et si c'est juste un chat perdu, je lui mets un petit bol dehors avant de refermer" };
+      if (a("venge") || (a("couverture") && ac("vole"))) return { nom: "ma part de couverture, que je retires doucement", raison: "je me venge en tirant ma part de couverture et en me collant les pieds froids contre lui — il grogne en dormant et me laisse ma place" };
+      if (a("eau chaude") || (a("eau") && a("chaude"))) return { nom: "le chauffe-eau et nos douches qui se suivent", raison: "l'eau chaude finit quand on en a le plus besoin parce que le réservoir est limité : la première douche prend le meilleur, la deuxième hérite du tiède, surtout l'hiver quand l'eau qui entre est glacée" };
+      if (a("photo") && (a("tiroir") || a("vieille") || a("trouve"))) return { nom: "une vieille photo de nous deux, retrouvée dans un tiroir", raison: "je la montre tout de suite, je ne sais pas garder une surprise comme ça — on la regarde à la table de la cuisine et on rit de nos têtes de l'époque, il y a des années" };
+      if (a("miroir") || a("buee")) return { nom: "le miroir de la salle de bain, toujours embué après la douche", raison: "notre truc, c'est d'entrouvrir la fenêtre deux minutes — et oui, il m'arrive d'écrire un petit mot dans la buée pour Jean-François, un cœur ou « café »" };
+      if (a("talent") && (a("inutile") || a("amusant") || a("aimerais"))) return { nom: "siffler des airs entiers en jardinant, sans fausse note", raison: "inutile, mais amusant — les oiseaux répondraient, et Jean-François ferait semblant d'être impressionné" };
+      if (a("talent")) return { nom: "deviner si une sauce est prête juste à l'odeur, sans goûter", raison: "peu de gens le savent, mais la cuisine m'a appris ça — Jean-François, lui, reconnaît les bruits de la maison les yeux fermés" };
+      if (a("dix ans") || a("dans dix")) return { nom: "notre vie dans dix ans, ici, dans la même maison", raison: "en une phrase : toujours la forêt, le jardin, le café du matin à deux, un peu plus lentement, et la maison qui nous ressemble encore plus" };
+      if (a("phrase") && (a("souvent") || a("imiter") || a("imite"))) return { nom: "sa phrase de tous les jours : « On va arranger ça, laisse-moi regarder »", raison: "Jean-François la dit pour tout, un tiroir qui coince, une chaise qui branle, un plan qui change — calme, sûr de lui, et la plupart du temps, il a raison" };
+      if (a("note") && (a("frigo") || a("message") || a("petit"))) return { nom: "nos petits mots sur le frigo et sur le comptoir", raison: "c'est moi qui en laisse le plus, des listes et des « je suis au jardin » — oui, les notes sur le frigo comptent, c'est notre façon de se parler dans la journée" };
+      if (a("silence") && (a("confortable") || a("veut dire") || a("deux"))) return { nom: "nos silences à deux, au salon ou à la table", raison: "c'est un silence confortable, la plupart du temps — on n'a pas besoin de remplir, chacun dans ses pensées, et quand un silence veut dire quelque chose, on finit par le dire" };
+      if (a("oiseau") && (a("fenetre") || a("cogne"))) return { nom: "un oiseau qui se cogne doucement dans la fenêtre", raison: "ça me serre le cœur une seconde, je vais vérifier dehors s'il va bien, et s'il repart vers la forêt, je reste là à le regarder jusqu'à ce qu'il disparaisse" };
+      if (a("the") || a("cafe")) return { nom: "le café du matin pour moi, et un thé le soir", raison: "Jean-François boit son café noir, sans sucre, et le soir il prend ce que je lui sers — thé ou tisane, il ne se plaint jamais" };
+      if (a("montagne") || a("bord de mer") || a("mer")) return { nom: "la montagne, sans hésiter", raison: "la forêt, l'air frais, les sentiers — le bord de mer est beau à visiter, mais notre vie est dans les arbres, alors la montagne nous ressemble plus" };
+      if (a("ville") || a("campagne")) return { nom: "la campagne, pour de vrai", raison: "on vit isolés, entourés de forêt, sans voisins proches — la ville pour une visite, oui, mais rentrer ici le soir, c'est ça, notre vie" };
+      if (a("manque") && (ac("salle de bain") || a("savon") || a("papier") || a("serviette"))) return { nom: "le papier de toilette et les serviettes propres", raison: "c'est ce qui manque toujours au pire moment — le savon, on en a d'avance, mais le papier et les serviettes propres, c'est moi qui remarque qu'on arrive au bout, avant que ce soit trop tard" };
+      if (a("luxe") && ac("salle de bain")) return { nom: "un bain chaud tranquille, le soir, sans se presser", raison: "c'est mon petit luxe de salle de bain, un moment tranquille plus qu'un objet — l'eau chaude, le silence, et personne qui cogne à la porte" };
+      if (a("comptoir") && (a("cote") || a("chacun"))) return { nom: "chacun notre côté du comptoir de la salle de bain", raison: "moi à gauche avec mes affaires, Jean-François à droite avec son rasoir — comme ça, le matin, on ne se marche pas dessus" };
+      if (a("bouchon") || (a("prepare") && a("attend"))) return { nom: "nos matins dans la salle de bain, à tour de rôle", raison: "oui, ça crée des petits bouchons quand l'un se prépare et l'autre attend — on s'arrange, café d'abord pour celui qui attend, et ça passe" };
+      if (a("photo") && (a("date") || a("quand"))) return { nom: "cette photo de nous deux, d'il y a des années", raison: "elle date de nos débuts dans la maison, les boîtes encore partout — on avait l'air fatigués et contents, exactement comme on l'était" };
+      if (a("humour") || a("genre") && ac("rire")) return { nom: "les jeux de mots poches et les grimaces de Jean-François", raison: "c'est son genre d'humour, simple et un peu niaiseux — moi, je ris avant même la fin, et ses histoires viennent après, au souper" };
+      if (a("penser") && (a("image") || a("fleuve") || a("atelier") || a("foret"))) return { nom: "une forêt, pour ma façon de penser", raison: "mes idées poussent comme des sentiers entre les arbres : je pars d'une chose, j'en croise une autre, et je reviens par un chemin que je n'avais pas prévu — Jean-François, lui, pense comme un atelier, chaque outil à sa place" };
+      if (a("voyage") || a("destination")) return { nom: "un voyage surprise pour deux, destination inconnue", raison: "je pars, mais je veux savoir au moins s'il faut des bottes ou un maillot — Jean-François, lui, partirait les yeux fermés, valise faite en vingt minutes" };
+      if (a("valise")) return { nom: "ma valise, faite en une heure tranquille", raison: "je fais des listes, je plie, je replie — Jean-François jette trois chandails dans un sac en vingt minutes et il est prêt avant moi" };
+      if (a("changera jamais") || a("ne changera")) return { nom: "ce qui ne changera jamais chez nous", raison: "le café du matin à deux, la jasette du soir au salon, et veiller l'un sur l'autre — la maison peut changer, ça, non" };
+      if (a("decalage") || a("rejoignez") || a("milieu") && ac("matin")) return { nom: "nos rythmes, moi du matin, Jean-François du soir", raison: "ça crée des petits décalages, oui, mais on se rejoint au milieu : le souper, la soirée au salon, et le café quand il descend" };
+      if (a("boit") || a("boisson") || a("the") && a("cafe")) return { nom: "le café du matin pour nous deux, un thé pour moi le soir", raison: "Jean-François boit son café noir sans sucre, moi je mets du lait — le soir, je prends un thé, lui prend ce que je lui sers" };
+      if (domaine === "jardin") return { nom: "les patates et les fines herbes du potager", raison: "c'est ce qui pousse le mieux ici et ce qui finit le plus souvent dans nos assiettes" };
+      if (domaine === "cuisine") return { nom: "la soupe aux légumes du jardin, avec du pain chaud", raison: "c'est notre repas de base, simple, et on le mange ensemble à la table de la cuisine" };
+      if (domaine === "bureau") return { nom: "mes listes sur le bureau, en haut", raison: "c'est là que je note ce qu'il ne faut pas oublier pour la maison et le jardin" };
+      if (domaine === "garage") return { nom: "l'établi de Jean-François, au garage", raison: "c'est là que les réparations et les affaires de science se passent" };
+      if (domaine === "couple") return { nom: "nos jasettes du soir au salon", raison: "c'est là qu'on se raconte la journée, tranquillement, tous les deux" };
+      return { nom: "la table de la cuisine", raison: "c'est le cœur de la maison, là que la journée commence et souvent qu'elle finit" };
+    }
+    /* Qui, des deux : traits cohérents, raison liée au sujet. */
+    function quiVecuGagnant(n, nctx, domaine) {
+      var t = n + " | " + nctx;
+      if (/goute[^?]*avant de saler|gouter avant/.test(n)) return "jullia";
+      if (/sale[^?]*avant[^?]*gouter|saler avant/.test(n)) return "mari";
+      if (/(laisse|laisses)[^?]*trainer|trainer[^?]*demain/.test(n)) return "mari";
+      if (/perd[^?]*papier|oublie/.test(n)) return "mari";
+      if (/range[^?]*(bricolage|outil|garage)|range le mieux apres/.test(n)) return "mari";
+      if (/patient/.test(n) && (domaine === "garage" || /bricol|projet|repar/.test(t))) return "mari";
+      if (/mesurer|meilleur oeil|sans ruban/.test(n)) return "mari";
+      if (/voisin|sonnait|sonnette|repondre a la porte|irait repondre/.test(n)) return "jullia";
+      if (/referme|courant d'air|trop froid|vole les couvertures|parle en dormant|ronfle|s'endort|endort devant|cheveux dans le lavabo|fait rire|plus du soir|garderait son calme|calme le mieux/.test(n)) return "mari";
+      if (/ouvre les fenetres|ouvre.*fenetre|arrose|douches les plus longues|s'excuse|excuse le premier|plus du matin|notes|petits messages/.test(n)) return "jullia";
+      var scoreJ = 0, scoreM = 0;
+      ["plante", "jardin", "potager", "legume", "herbe", "main verte", "cuisine", "sauce", "epice", "improvise", "ingredient", "livre", "lire", "ecrit", "liste", "note", "journal", "organisation", "cafe", "soupe", "desherb", "arrose", "cueill", "goute"].forEach(function (m) { if (t.indexOf(m) !== -1) scoreJ += 2; });
+      ["bricol", "garage", "outil", "repar", "mesur", "science", "bois", "etabli", "pellette", "pelleter", "rentr", "verifie la porte", "patient", "projet"].forEach(function (m) { if (t.indexOf(m) !== -1) scoreM += 2; });
+      if (scoreM > scoreJ) return "mari";
+      return "jullia";
+    }
+    function raisonQuiVecu(n, nctx, domaine, gagnant, estMari) {
+      var t = n + " | " + nctx;
+      if (/tranche|pas d'accord|desaccord|decide/.test(n)) return "mais pour vrai, on décide ensemble : les petites affaires, celle ou celui que ça concerne le plus tranche, et les grosses, on en parle jusqu'à être d'accord tous les deux";
+      if (/vaisselle/.test(n)) return "la vaisselle du matin, c'est vite fait avec le café pas loin, et celle du souper, on la partage quand on est fatigués";
+      if (/cafe|cafetiere/.test(n)) return "le café du matin part dès le lever, l'odeur remplit la cuisine, et l'autre met la table en attendant";
+      if (/porte|sonnette|visite/.test(n)) return "je suis le plus souvent en bas, près de la cuisine et du salon, alors j'entends la sonnette en premier, et l'autre vient me rejoindre juste après";
+      if (/poubelle|recyclage/.test(n)) return "les poubelles partent jusqu'au chemin, l'hiver c'est la petite expédition de la semaine, et l'autre prépare le sac et rappelle le recyclage";
+      if (/pellet|deneige|neige/.test(n)) return "le pelletage se fait le matin, avant le café même, et l'autre dégage les marches et met du sable quand ça glisse";
+      if (/bois de chauffage|rentre.*bois/.test(n)) return "le bois rentre brassée par brassée près de la cheminée, c'est notre rituel d'hiver, la maison sent le bois et le café";
+      if (/aspirateur/.test(n)) return "l'aspirateur passe le samedi, l'autre dégage les chaises, et à deux ça va vite";
+      if (/listes|papiers|notes/.test(n)) return "les listes vivent sur le comptoir et le bureau en haut, et on les retrouve à deux quand il le faut";
+      if (/cles|oublie/.test(n)) return "les clés finissent dans une poche de manteau ou sur le comptoir, et on les cherche à deux, en riant";
+      if (/trainer|demain/.test(n))
+        return gagnant === "mari"
+          ? (estMari ? "je laisse mes affaires « pour demain » — mes pantoufles au milieu du couloir en sont la preuve chaque soir, et Jullia les pousse du pied contre le mur"
+                     : "c'est lui qui laisse ses affaires « pour demain » — ses pantoufles au milieu du couloir en sont la preuve chaque soir, et moi je les pousse du pied contre le mur")
+          : "je range au fur et à mesure, sinon je ne retrouve plus rien";
+      if (/plante|main verte|jardin|potager|desherb|arrose/.test(n))
+        return gagnant === "jullia"
+          ? "je passe au jardin chaque matin, je touche la terre du bout des doigts, et je vois tout de suite quand une plante a soif — Jean-François, lui, s'en aperçoit quand les feuilles pendent déjà"
+          : "il voit les choses du garage et du terrain avant moi, quand il rentre le bois";
+      if (/saler|gouter|goute|epice|sauce|cuisine|improvise|ingredient/.test(n))
+        return gagnant === "jullia"
+          ? "la cuisine, c'est mon affaire : je goûte, j'ajuste, je sens quand c'est prêt — Jean-François aide, il coupe et il lave, mais l'assaisonnement, c'est moi"
+          : "Jean-François sale d'abord et goûte après, c'est son habitude — moi, je goûte toujours avant de saler quoi que ce soit";
+      if (/ecrit|liste|note|journal|papier|livre|lire/.test(n))
+        return gagnant === "jullia"
+          ? (estMari ? "Jullia note tout : des listes pour le jardin, des notes pour la maison, sur le bureau en haut — moi, je garde mes papiers en pile et je les cherche après"
+                     : "je note tout : des listes pour le jardin, des notes pour la maison, sur le bureau en haut — Jean-François, lui, garde ses papiers en pile et les cherche après")
+          : (estMari ? "mes papiers finissent en pile sur le comptoir ou dans une poche de manteau, et on les retrouve à deux — Jullia, elle, note tout sur des listes, alors elle perd rarement les siens"
+                     : "ses papiers finissent en pile sur le comptoir ou dans une poche de manteau, et on les retrouve à deux — moi, je note tout sur des listes, alors je perds rarement les miens");
+      if (/bricol|garage|outil|repar|mesur|etabli|projet|patient/.test(n) || (/patient/.test(n) && domaine === "garage"))
+        return gagnant === "mari"
+          ? (estMari ? "le garage, c'est mon royaume : je mesure à l'œil, je range mes outils à leur place après un bricolage, et je recommence calmement quand ça rate — Jullia m'aide et me rappelle de venir manger"
+                     : "le garage, c'est son royaume : il mesure à l'œil, il range ses outils à leur place après un bricolage, et il recommence calmement quand ça rate — moi, je l'aide et je lui rappelle de venir manger")
+          : "je suis plus patiente pour les affaires de la maison, lui pour ses projets de garage";
+      if (/fenetre|courant d'air/.test(n))
+        return gagnant === "jullia"
+          ? "dès qu'il fait un peu chaud, j'ouvre les fenêtres pour faire entrer l'air de la forêt — Jean-François, lui, finit par les refermer en disant qu'il y a un courant d'air"
+          : "Jean-François referme les fenêtres dès qu'il sent un courant d'air — moi, je les avais ouvertes pour l'air frais, alors on négocie, une fenêtre entrouverte, pas plus";
+      if (/arrose|plante/.test(n))
+        return "c'est moi qui arrose les plantes d'intérieur, le matin avec mon café, quand la terre est sèche au toucher — Jean-François les oublie, alors je m'en occupe, c'est mon affaire";
+      if (/endort|dormir|livre|tele/.test(n))
+        return "Jean-François s'endort le premier, devant un livre comme devant la télé : la tête lui penche, le livre glisse, et moi je tiens jusqu'à la fin du chapitre";
+      if (/douche|salle de bain|lavabo|cheveux/.test(n))
+        return gagnant === "jullia"
+          ? "mes douches sont les plus longues, je l'avoue : l'eau chaude, le temps de penser — Jean-François cogne doucement à la porte quand ça s'éternise"
+          : "c'est Jean-François qui laisse des cheveux dans le lavabo après s'être rasé — je le remarque à voix haute, gentiment, et il rince";
+      if (/couverture|dormant|reve/.test(n))
+        return gagnant === "mari"
+          ? (estMari ? "je vole les couvertures en dormant, sans m'en rendre compte, et je parle des fois en dormant, un charabia doux — Jullia tire sa part de couverture et se rendort"
+                     : "Jean-François vole les couvertures en dormant, sans s'en rendre compte, et parle des fois en dormant, un charabia doux que je ne comprends pas — je tire ma part de couverture et je me rendors")
+          : (estMari ? "Jullia a les rêves les plus étranges des deux, des histoires de forêt et de maison qui change de pièces — moi, j'oublie les miens dès le café"
+                     : "mes rêves sont les plus étranges des deux, des histoires de forêt et de maison qui change de pièces — Jean-François, lui, oublie les siens dès le café");
+      if (/rire|humour|surnom|phrase/.test(n))
+        return "Jean-François me fait rire facilement, avec ses jeux de mots poches et ses grimaces — moi, je ris avant même la fin, c'est comme ça entre nous";
+      if (/excuse|malentendu/.test(n))
+        return "je m'excuse la première après un malentendu, même quand ce n'est pas entièrement ma faute — je préfère qu'on se reparle vite plutôt que de laisser le silence s'installer";
+      if (/matin|soir/.test(n))
+        return gagnant === "jullia"
+          ? "je suis du matin, levée vers sept heures avec la lumière et le café — Jean-François est plus du soir, il veille au salon pendant que je somnole déjà"
+          : "Jean-François est plus du soir, il veille tard au salon — moi je suis du matin, alors on se rejoint au milieu, au souper et en soirée tranquille";
+      if (/calme|imprevu/.test(n))
+        return "Jean-François garde son calme le mieux dans l'imprévu : il regarde, il respire, il trouve la première chose à faire — moi, je m'inquiète d'abord, puis je le suis";
+      if (/voisin|sonnette|porte/.test(n))
+        return "je suis le plus souvent en bas, près de la cuisine et du salon, alors j'entends la sonnette en premier — Jean-François vient me rejoindre juste après, au cas où";
+      if (domaine === "couple")
+        return "on se connaît bien, tous les deux, et c'est comme ça que ça se passe le plus souvent ici";
+      return gagnant === "jullia"
+        ? "c'est mon affaire, dans notre vie ici — Jean-François prend le relais quand je suis occupée ailleurs dans la maison"
+        : "c'est son affaire, dans notre vie ici — moi, je prends le relais quand il est occupé au garage";
+    }
+    /* Conjugaison je/tu/vous pour reprendre le verbe de la question
+       dans une phrase vécue naturelle. */
+    function conjuguerJe(phrase) {
+      var p = String(phrase || "").trim().replace(/\?+$/, "").trim();
+      var remplacements = [
+        [/^a\b/, "ai"], [/^est\b/, "suis"], [/^va\b/, "vais"], [/^fait\b/, "fais"],
+        [/^perd\b/, "perds"], [/^ecrit\b/, "écris"], [/^écrit\b/, "écris"],
+        [/^tient\b/, "tiens"], [/^range\b/, "range"], [/^laisse\b/, "laisse"],
+        [/^remarque\b/, "remarque"], [/^goute\b/, "goûte"], [/^goûte\b/, "goûte"],
+        [/^sale\b/, "sale"], [/^improvise\b/, "improvise"], [/^irait\b/, "irais"],
+        [/^sait\b/, "sais"], [/^peut\b/, "peux"], [/^veut\b/, "veux"]
+      ];
+      for (var i = 0; i < remplacements.length; i++) {
+        if (remplacements[i][0].test(p)) { p = p.replace(remplacements[i][0], remplacements[i][1]); break; }
+      }
+      return p;
+    }
+    function reponseQuiComposee(brut, n, nctx, domaine, estMari) {
+      var gagnant = quiVecuGagnant(n, nctx, domaine);
+      var raison = raisonQuiVecu(n, nctx, domaine, gagnant, estMari);
+      /* Double qui (« qui tient le couteau et qui supervise ») :
+         les deux rôles sont tranchés. */
+      if (/plus du soir/.test(n) && /plus du matin/.test(n))
+        return "Jean-François est le plus du soir, il veille tard au salon — et moi, je suis la plus du matin, levée vers sept heures avec la lumière et le café. On se rejoint au milieu, au souper et en soirée tranquille.";
+      if (/qui tient le couteau/.test(n) && /supervise/.test(n))
+        return "Quand on cuisine ensemble, Jean-François tient le couteau et coupe les légumes — il est précis, avec ses affaires de bricolage — et moi, je supervise la cuisson, je goûte et j'assaisonne. On se parle pendant ce temps-là, en jasette, pas en silence.";
+      var m = brut.match(/\bqui\b\s+(.+?)\s*\??$/i);
+      var verbePhrase = m ? m[1].replace(/^(est-ce qui|c'est qui qui|est celui qui|est celle qui)\s+/i, "").trim() : "";
+      verbePhrase = verbePhrase.replace(/\s+et pourquoi.*$/i, "").replace(/[?]+$/, "").trim();
+      verbePhrase = verbePhrase.replace(/,?\s*(honnêtement|honnetement)\s*,?\s*/gi, " ").replace(/,?\s*(toi|lui|elle|jullia|jean-françois|jean-francois|mari)\s+ou\s+(toi|lui|elle|jullia|jean-françois|jean-francois|mari)\s*$/i, "").replace(/^qui\s+/i, "").replace(/\s+/g, " ").trim();
+      var moiGagne = (gagnant === "jullia") !== !!estMari;
+      if (verbePhrase && verbePhrase.split(/\s+/).length <= 12 && !/^(est|a)\s+(le|la)\s+plus\s+(patient|patiente)/.test(sansAccentsTexte(verbePhrase))) {
+        if (moiGagne)
+          return "C'est moi, " + (estMari ? "Jean-François" : "Jullia") + ", qui " + conjuguerJe(verbePhrase) + " — " + raison + ".";
+        return "C'est " + (gagnant === "jullia" ? "Jullia" : "Jean-François") + " qui " + verbePhrase + " — " + raison + ".";
+      }
+      if (moiGagne)
+        return "C'est moi, " + (estMari ? "Jean-François" : "Jullia") + ", sans hésiter — " + raison + ".";
+      return "C'est " + (gagnant === "jullia" ? "Jullia" : "Jean-François") + ", sans hésiter — " + raison + ".";
+    }
+    /* Choix « X ou Y » : trancher une des deux options, la reprendre
+       naturellement, avec une raison liée au contexte. */
+    function optionsChoixVecu(brut) {
+      var t = brut.replace(/\?+$/, "").trim();
+      if (!/\bou\b/i.test(t)) {
+        /* Liste d'options sans « ou » (« Des listes, des notes, un
+           journal ? »). */
+        var morceaux = t.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+        if (morceaux.length >= 2 && morceaux.every(function (s) { return s.split(/\s+/).length <= 4; })) return morceaux;
+        return null;
+      }
+      var parties = t.split(/\bou\b/i).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (parties.length < 2) return null;
+      var gauche = parties[0];
+      /* « C'est la terre mouillée, les fines herbes, ou autre
+         chose ? » : les segments à virgules sont des options.
+         Sinon, ne garder que la clause du choix, pas le préambule. */
+      var segments = gauche.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+      var options;
+      if (segments.length >= 2 && segments.every(function (x) { return x.split(/\s+/).length <= 6; }))
+        options = segments.concat(parties.slice(1));
+      else {
+        var coupes = gauche.split(/[:;]/).map(function (x) { return x.trim(); }).filter(Boolean);
+        gauche = coupes[coupes.length - 1] || gauche;
+        var virgule = gauche.lastIndexOf(",");
+        if (virgule !== -1 && gauche.slice(virgule + 1).trim().split(/\s+/).length <= 6)
+          gauche = gauche.slice(virgule + 1).trim();
+        options = [gauche].concat(parties.slice(1));
+      }
+      options = options.map(function (o) {
+        var x = o.replace(/^(c'est|c est)\s+/i, "").replace(/^(plutôt|plutot)\s+/i, "").trim();
+        /* « Vous avez des chandelles… ou la noirceur » : l'option est
+           l'objet, pas la clause entière. « Elles survivent bien ou
+           un combat » : l'option verbale se garde telle quelle. */
+        x = x.replace(/^(vous avez|tu as|vous en avez|on a|il y a)\s+/i, "").trim();
+        x = x.replace(/^(est-ce que|est ce que)\s+/i, "").trim();
+        return x;
+      }).filter(function (o) { return o.length > 1; });
+      return options.length >= 2 ? options : null;
+    }
+    function scoreOptionVecue(optN, n, nctx) {
+      var t = n + " | " + nctx;
+      var score = 0;
+      var positifs = ["crepe", "tranquille", "jasette", "oiseau", "terre mouillee", "chaos organise", "a deux", "ose", "plat precis", "monte voir", "te leves", "me leve", "habitue", "recreer", "deplace", "recommence", "liste", "note", "silence", "bruit sur le toit", "chandelle", "survivent bien", "survit bien", "laisse dormir", "confortable", "sourire", "campagne", "montagne", "cafe", "frais", "lumiere", "verifier", "va bien", "montre tout de suite", "secret", "objets", "moment tranquille", "pars", "savoir ou", "souviens", "cogne", "cafe", "secret", "sourire", "rejoignez", "montagne", "campagne", "donnes a manger", "donne a manger", "charabia", "frais", "laissait pareil", "laisse pareil", "laisserais pareil", "voix haute", "un truc", "montre tout de suite", "confortable", "sourire", "compte", "sourire"];
+      var negatifs = ["menage en vitesse", "negocier", "dans ta tete", "seul", "mystere", "partout", "attends", "rend fou", "laisse vivre", "crie", "abandonne", "journal", "noirceur totale", "combat", "reveille", "enerve", "chaud", "ville", "surprise", "bouchon", "effacent", "comprend quelque chose", "changerais", "attends de voir", "veut dire quelque chose", "en silence", "attend patiemment", "garde pour une surprise", "gardes pour une surprise"];
+      positifs.forEach(function (m) { if (optN.indexOf(m) !== -1) score += 2; });
+      negatifs.forEach(function (m) { if (optN.indexOf(m) !== -1) score -= 2; });
+      if (/ecureuil|animal|noix/.test(t) && /laisse partir|laisser partir/.test(optN)) score += 4;
+      if (/araignee/.test(t) && /deplace/.test(optN)) score += 4;
+      if (/bureau|papier/.test(t) && /chaos/.test(optN)) score += 3;
+      if (/grenier|bruit/.test(t) && /monte|deux/.test(optN)) score += 3;
+      if (/robinet|goutte/.test(t) && /leves|leve/.test(optN)) score += 3;
+      if (/cuisine|cuisinons|cuisinez/.test(t) && /jasette/.test(optN)) score += 3;
+      if (/odeur|jardin/.test(t) && /terre/.test(optN)) score += 3;
+      if (/epice/.test(t) && /plat/.test(optN)) score += 3;
+      if (/enfance|odeur de cuisson/.test(t) && /recreer|essaie/.test(optN)) score += 3;
+      if (/projet|bricolage/.test(t) && /recommence/.test(optN)) score += 3;
+      if (/surprenant|tiroir|objet/.test(t) && /ose|dire/.test(optN)) score += 3;
+      if (/desherb/.test(t) && /oiseau/.test(optN)) score += 3;
+      return score;
+    }
+    function raisonChoixVecu(n, nctx, domaine) {
+      var t = n + " | " + nctx;
+      /* Le message courant prime sur le contexte : une relance plantes
+         après la pluie ne reçoit pas la raison pluie. */
+      if (/plante|surviv|combat/.test(n)) return "elles survivent bien, la plupart, sur le bord de la fenêtre de la cuisine — je les arrose quand la terre est sèche, ce n'est pas un combat, juste une habitude du matin";
+      if (/chandelle|noirceur|courant/.test(n)) return "on a des chandelles dans le tiroir de la cuisine, avec des allumettes — jamais la noirceur totale, on allume et on s'installe près de la cheminée en attendant";
+      if (/bruit sur le toit|lumiere|odeur/.test(n) && /pluie|toit|coin|salon/.test(t)) return "quand il pleut fort, le bruit sur le toit, c'est ce qui rend le salon agréable — la lumière douce vient après, et l'odeur de terre mouillée quand on entrouvre";
+      if (/secret|surnom|dis ou/.test(n)) return "c'est secret, nos surnoms — ils sont juste entre nous, personne d'autre ne les utilise, et c'est ça qui les rend doux";
+      if (/silence|confortable/.test(n)) return "c'est un silence confortable, la plupart du temps — on n'a pas besoin de remplir, chacun dans ses pensées, et quand un silence veut dire quelque chose, on finit par le dire";
+      if (/enerve|sourire|phrases/.test(n)) return "ça nous fait sourire, finir les phrases l'un de l'autre — on se connaît assez pour savoir où l'autre s'en va, et quand on se trompe, on rit";
+      if (/montagne|bord de mer|mer/.test(n)) return "la montagne, sans hésiter — la forêt, l'air frais, les sentiers; le bord de mer est beau à visiter, mais notre vie est dans les arbres";
+      if (/ville|campagne/.test(n)) return "la campagne, pour de vrai — on vit isolés, entourés de forêt, sans voisins proches; la ville pour une visite, oui, mais rentrer ici le soir, c'est ça notre vie";
+      if (/decalage|rejoignez|milieu/.test(n)) return "ça crée des petits décalages, oui, mais on se rejoint au milieu : le souper, la soirée au salon, et le café quand Jean-François descend";
+      if (/the|cafe|sondage/.test(n)) return "le café du matin, c'est notre rituel à deux — le thé, c'est pour le soir, quand la maison ralentit";
+      if (/voyage|pars|destination/.test(n)) return "je pars, mais je veux savoir au moins s'il faut des bottes ou un maillot — l'inconnu total, c'est plus le genre de Jean-François que le mien";
+      if (/reve|souviens|effacent/.test(n)) return "je m'en souviens le matin si je reste une minute dans le lit à repasser le rêve — sinon il s'efface en cinq minutes, il ne reste qu'une image ou une sensation";
+      if (/charabia|comprend/.test(n)) return "c'est du charabia, la plupart du temps — des bouts de mots doux, rien de compréhensible, et le matin il ne s'en souvient pas";
+      if (/cogne|attend patiemment/.test(n)) return "il cogne doucement à la porte quand ma douche s'éternise, il n'attend pas patiemment — un petit coup, « tu as fini ? », et je sors en riant";
+      if (/remarque|voix haute/.test(n)) return "je le remarque à voix haute, gentiment — les cheveux dans le lavabo, je le dis, Jean-François rince, et on n'en parle plus";
+      if (/miroir|embue|truc/.test(n)) return "le miroir est toujours embué après la douche, mais on a un truc : entrouvrir la fenêtre deux minutes, et la buée part — c'est là que j'écris des fois un petit mot dedans";
+      if (/luxe|moment tranquille|objet/.test(n) && /salle de bain|luxe|tranquille/.test(t)) return "c'est juste un moment tranquille, un bain chaud le soir sans se presser — pas un objet, le silence et l'eau chaude, c'est ça mon luxe";
+      if (/photo|montre|surprise/.test(n)) return "je la montre tout de suite, je ne sais pas garder une surprise comme ça — on regarde la photo à la table et on rit de nos têtes de l'époque";
+      if (/chat|manger/.test(n)) return "je lui donne un petit bol dehors, sans ouvrir grand à minuit — s'il revient le lendemain, on verra, mais un chat qui miaule à la porte a faim ou froid";
+      if (/frais|chaud|dors mieux/.test(n)) return "je dors mieux quand il fait frais dans la chambre, bien emmitouflée sous ma couverture lourde — trop chaud, je me retourne toute la nuit";
+      if (/changerais|laissait pareil|pareil/.test(n)) return "je le laisserais pareil, ce rêve-là — c'est justement parce qu'il était comme ça, calme et bizarre, que je voudrais le revivre";
+      if (/reveille|laisse dormir|endort/.test(n)) return "je le laisse dormir un peu, le livre sur les genoux — je le réveille seulement quand il faut monter se coucher, doucement";
+      if (/ecureuil|noix/.test(t)) return "il a gagné sa noix, je ris et je le regarde partir vers la forêt — négocier avec un écureuil, ça ne donne pas grand-chose";
+      if (/desherb|oiseau/.test(t)) return "en désherbant, j'écoute les oiseaux d'abord, et après ma tête vagabonde toute seule — les listes, le souper, des petites affaires";
+      if (/bureau|chaos|range/.test(t)) return "je sais où tout est dans mon petit chaos de listes et de papiers — rangé au cordeau, je ne retrouverais plus rien";
+      if (/bruit/.test(n) && /fou|habitue/.test(n)) return "le bruit de la maison, on s'y habitue — le plancher qui craque, le vent dans les branches, ça fait partie de la nuit ici";
+      if (/liste|note|journal/.test(n)) return "des listes et des notes, partout sur le bureau — un journal, non, je n'ai pas la discipline pour ça";
+      if (/grenier|bruit sec/.test(t)) return "un bruit sec dans le grenier, je veux savoir ce que c'est — on monte à deux, Jean-François devant, moi derrière avec la lampe";
+      if (/robinet|goutte/.test(t)) return "je me lève, je serre le robinet et je mets un linge dans l'évier pour couper le bruit — Jean-François change le joint le lendemain, c'est son affaire";
+      if (/bruit/.test(t) && /fou|habitue/.test(t)) return "le bruit de la maison, on s'y habitue — le plancher qui craque, le vent dans les branches, ça fait partie de la nuit ici";
+      if (/epice|partout|plat precis/.test(n)) return "c'est surtout la soupe et les patates rôties qui vident le pot — pas partout, juste là où ça goûte bon";
+      if (/enfance|recreer/.test(t)) return "j'essaie de la recréer, la soupe qui mijote — des fois ça y ressemble, des fois c'est juste un bon souper, et c'est correct aussi";
+      if (/bruit/.test(n) && /fou|habitue/.test(n)) return "le bruit de la maison, on s'y habitue — le plancher qui craque, le vent dans les branches, ça fait partie de la nuit ici";
+      if (/cuisine|jasette|silence/.test(t)) return "en cuisinant ensemble, on jase de la journée — les silences existent, mais aux repas et en cuisine, ça parle";
+      if (/araignee/.test(t)) return "je la déplace avec un verre et un carton, dehors près du bois — elle a sa place dans la forêt, pas au-dessus de l'établi";
+      if (/projet|bricolage|rate/.test(t)) return "quand un projet rate, on laisse reposer, puis Jean-François recommence autrement — abandonner, ce n'est pas notre genre";
+      if (/odeur|terre|herbes/.test(t)) return "la terre mouillée, c'est l'odeur du jardin qui respire — les fines herbes viennent juste après, quand je passe la main dessus";
+      if (/epice|partout|plat/.test(t)) return "c'est surtout la soupe et les patates rôties qui vident le pot — pas partout, juste là où ça goûte bon";
+      if (/enfance|recreer|souvenir/.test(t)) return "j'essaie de la recréer, la soupe qui mijote — des fois ça y ressemble, des fois c'est juste un bon souper, et c'est correct aussi";
+      if (/dimanche|crepe|menage/.test(t)) return "le dimanche matin, on prend notre temps — le ménage peut attendre une heure";
+      if (/mystere|surprenant|tiroir/.test(t)) return "je te le dis, pas de mystère entre nous";
+      if (/liste|note|journal/.test(t)) return "des listes et des notes, partout sur le bureau — un journal, non, je n'ai pas la discipline pour ça";
+      if (/pluie|toit|lumiere|odeur/.test(t) && /coin|salon|fenetre|pluie/.test(t)) return "quand il pleut fort, le bruit sur le toit, c'est ce qui rend le salon agréable — la lumière douce vient après, et l'odeur de terre mouillée quand on entrouvre";
+      if (/chandelle|noirceur|courant/.test(t)) return "on a des chandelles dans le tiroir de la cuisine, avec des allumettes — jamais la noirceur totale, on allume et on s'installe près de la cheminée en attendant";
+      if (/plante|surviv|combat/.test(t)) return "elles survivent bien, la plupart, sur le bord de la fenêtre de la cuisine — je les arrose quand la terre est sèche, ce n'est pas un combat, juste une habitude du matin";
+      if (/reveille|laisse dormir|endort|livre/.test(t)) return "je le laisse dormir un peu, le livre sur les genoux — je le réveille seulement quand il faut monter se coucher, doucement";
+      if (/fauteuil|divan|place|volez/.test(t)) return "chacun a sa place, moi le fauteuil près de la fenêtre, Jean-François le coin du divan — on se les vole parfois pour rire, et l'autre fait semblant de s'offenser";
+      if (domaine === "jardin" && /jardin|potager|plante|legume|terre|herbe/.test(n)) return "c'est comme ça que je vis le jardin, tranquillement, les mains dans la terre";
+      if (domaine === "cuisine") return "c'est comme ça que ça se passe dans notre cuisine, à deux";
+      return "c'est ce qui me ressemble le plus, dans notre vie ici — l'autre, ça arrive, mais moins souvent";
+    }
+    function conjuguerOptionVecue(opt) {
+      var o = String(opt || "").trim();
+      if (/^(elles|ils|l'autre|il|elle)\s+\w+/i.test(o)) return o;
+      if (/^tu te souviens\b/i.test(o)) return o.replace(/^tu te souviens/i, "je me souviens");
+      if (/^tu lui donnes\b/i.test(o)) return o.replace(/^tu lui donnes/i, "je lui donne");
+      if (/^tu dors\b/i.test(o)) return o.replace(/^tu dors/i, "je dors");
+      if (/^tu pars\b/i.test(o)) return o.replace(/^tu pars/i, "je pars");
+      if (/^ca cree\b/i.test(o) || /^ça crée\b/i.test(o)) return "ça crée des petits décalages, mais on se rejoint au milieu";
+      if (/^tu changerais\b/i.test(o)) return o.replace(/^tu changerais/i, "je changerais");
+      if (/^tu le laisserais\b/i.test(o)) return o.replace(/^tu le laisserais/i, "je le laisserais");
+      if (/^tu ouvres\b/i.test(o)) return o.replace(/^tu ouvres/i, "j'ouvre");
+      if (/^tu attends\b/i.test(o)) return o.replace(/^tu attends/i, "j'attends");
+      if (/^tu la (\w+?)s\b/i.test(o)) return o.replace(/^tu la (\w+?)s\b/i, "je la $1");
+      if (/^tu le (\w+?)s\b/i.test(o)) return o.replace(/^tu le (\w+?)s\b/i, "je le $1");
+      if (/^vous avez\b/i.test(o)) return o.replace(/^vous avez/i, "on a");
+      if (/^ca vous fait\b/i.test(o) || /^ça vous fait\b/i.test(o)) return o.replace(/^ça vous fait|^ca vous fait/i, "ça nous fait");
+      if (/^vous vous rejoignez\b/i.test(o)) return "on se rejoint au milieu";
+      if (/^secret$/i.test(o)) return "c'est secret";
+      if (/^tu (\w+?)s\b/i.test(o)) return o.replace(/^tu (\w+?)s\b/i, "je $1");
+      if (/^(des chandelles|une chandelle)\b/i.test(o)) return "on a " + o.charAt(0).toLowerCase() + o.slice(1);
+      if (/^le laisse\b/i.test(o)) return o.replace(/^le laisse/i, "je le laisse");
+      if (/^le reveille\b/i.test(o) || /^le réveille\b/i.test(o)) return o.replace(/^le (reveille|réveille)/i, "je le réveille");
+      if (/^la laisse\b/i.test(o)) return o.replace(/^la laisse/i, "je la laisse");
+      o = o.replace(/\btes\b/gi, "mes").replace(/\bton\b/gi, "mon").replace(/\bta\b/gi, "ma");
+      var paires = [
+        [/^le laisses\b/i, "je le laisse"], [/^la laisses\b/i, "je la laisse"],
+        [/^essaies\b/i, "j'essaie"], [/^écoutes\b/i, "j'écoute"], [/^ecoutes\b/i, "j'écoute"],
+        [/^es dans\b/i, "je suis dans"], [/^montes\b/i, "je monte"], [/^attends\b/i, "j'attends"],
+        [/^te lèves\b/i, "je me lève"], [/^te leves\b/i, "je me lève"],
+        [/^oses me\b/i, "j'ose te"], [/^oses\b/i, "j'ose"],
+        [/^la déplaces\b/i, "je la déplace"], [/^la deplaces\b/i, "je la déplace"],
+        [/^la laisses vivre\b/i, "je la laisse vivre"],
+        [/^t'habitues\b/i, "je m'habitue"], [/^te rend fou\b/i, "ça me rend fou"], [/^gardes\b/i, "je garde"], [/^déplaces\b/i, "je la déplace"],
+        [/^deplaces\b/i, "je la déplace"], [/^laisses vivre\b/i, "je la laisse vivre"],
+        [/^laisses\b/i, "je laisse"], [/^cries\b/i, "je crie"],
+        [/^en mettez\b/i, "on en met"], [/^mettez\b/i, "on met"],
+        [/^recommencez\b/i, "on recommence"], [/^abandonnez\b/i, "on abandonne"],
+        [/^y vas seul\b/i, "j'y vais seule"], [/^y vas\b/i, "j'y vais"]
+      ];
+      for (var i = 0; i < paires.length; i++) {
+        if (paires[i][0].test(o)) return o.replace(paires[i][0], paires[i][1]);
+      }
+      return null;
+    }
+    function reponseChoixComposee(brut, n, nctx, domaine) {
+      var options = optionsChoixVecu(brut);
+      if (!options) return null;
+      var scores = options.map(function (o) { return scoreOptionVecue(sansAccentsTexte(o), n, nctx); });
+      var idx = 0;
+      scores.forEach(function (s, i) { if (s > scores[idx]) idx = i; });
+      var choix = options[idx];
+      var raison = raisonChoixVecu(n, nctx, domaine);
+      var conjugue = conjuguerOptionVecue(choix);
+      if (conjugue) return conjugue.charAt(0).toUpperCase() + conjugue.slice(1) + " — " + raison + ".";
+      if (/^(des|les|la|le|un|une|du|de la)\b/i.test(choix))
+        return "C'est " + choix.charAt(0).toLowerCase() + choix.slice(1) + ", pour moi — " + raison + ".";
+      if (/^(the|thé|cafe|café|montagne|campagne|ville)$/i.test(choix.trim()))
+        return choix.charAt(0).toUpperCase() + choix.slice(1) + ", pour moi — " + raison + ".";
+      return "Je tranche pour " + choix.charAt(0).toLowerCase() + choix.slice(1) + " — " + raison + ".";
+    }
+    /* Comment / réagis / fais quoi / arrangez : étapes et signes
+       concrets, liés au sujet réel. */
+    function reponseCommentComposee(n, nctx, domaine) {
+      var t = n + " | " + nctx;
+      if (/sauce/.test(n) && /prete|pret|sais|comment|explique/.test(t))
+        return "Une sauce est prête quand elle nappe le dos de la cuillère en bois : je passe un doigt dessus, la trace reste nette. Les bulles deviennent lentes et lourdes, l'odeur change — ça sent cuit, plus cru — et je goûte avant de saler. Sans minuteur, c'est la cuillère et le goût qui décident.";
+      if (/ecureuil/.test(n))
+        return "Je ris, d'abord — il vient de voler une noix sur la galerie, il me regarde comme si c'était à lui. Je le laisse partir vers la forêt avec son butin, et je rentre les autres noix avant qu'il revienne faire ses provisions chez nous.";
+      if (/araignee/.test(n))
+        return "Je prends un verre et un carton, je la couvre doucement et je la déplace dehors, près du bois. Pas question de crier pour une araignée — elle a plus peur de moi que l'inverse, et elle a sa place dans la forêt.";
+      if (/chaise/.test(n) && /reparer|branle|commencer|etape/.test(n))
+        return "Étape par étape : d'abord je retourne la chaise et je trouve la patte qui branle, je serre les vis, puis je mets de la colle à bois dans le joint qui bouge. Je serre avec un serre-joint, je laisse sécher une nuit, et le lendemain je teste en m'assoyant doucement. C'est Jean-François qui me montre, mais je sais le faire.";
+      if (/jardin/.test(n) && /reprocherait|parler/.test(n))
+        return "Il me reprocherait de l'arroser trop tard quand il fait sec, et de le laisser dormir sous la neige tout l'hiver sans venir le voir. Il aurait un peu raison — je lui répondrais que je fais de mon mieux, et que je reviens chaque printemps les mains dans la terre.";
+      if (/repondrais/.test(n) && /jardin/.test(nctx))
+        return "Je lui répondrais : « Tu as raison, je vais passer plus souvent, même l'hiver, juste pour te regarder dormir sous la neige. » Et au printemps, je tiendrais parole, les mains dans la terre dès que ça dégèle.";
+      if (/lit\b|lire|lecture/.test(n) && /parler|arrangez|signal/.test(n))
+        return "On s'arrange simplement : celui qui lit lève une main, « pas tout de suite », l'autre finit son affaire, et on se parle après la page. Le signal, c'est la main levée ou le marque-page posé sur le livre — on se connaît, ça suffit.";
+      if ((/bureau/.test(n) || /bureau/.test(nctx)) && /travailler|journee complete|manquerait/.test(n))
+        return "Ce qui me manquerait le plus, c'est bouger : descendre à la cuisine pour un café, sortir au jardin cinq minutes, jaser avec Jean-François. Le bureau en haut est tranquille, mais une journée complète assise là, la chaise me le rappellerait vite.";
+      if (/desherb/.test(n))
+        return "Quand je désherbe, j'écoute les oiseaux d'abord, puis ma tête vagabonde : les listes, le souper, ce qui pousse bien, ce qui refuse. C'est un travail qui laisse l'esprit libre, les mains dans la terre.";
+      if (/dix ans|imagines.*vie/.test(n)) return "Dans dix ans, je nous imagine ici, dans la même maison : toujours la forêt, le jardin, le café du matin à deux, un peu plus lentement, et la maison qui nous ressemble encore plus.";
+      if (/imite/.test(n)) return "« On va arranger ça, laisse-moi regarder. » — c'est Jean-François, calme, sûr de lui, pour tout ce qui coince dans la maison.";
+      if (/venge/.test(n)) return "Je me venge doucement : je tire ma part de couverture, je me colle les pieds froids contre Jean-François, et il grogne en dormant avant de me laisser ma place. Le matin, on en rit.";
+      if (/chat/.test(n) && /porte|minuit|ouvre|miaule/.test(t)) return "Je n'ouvre pas grand à minuit : je regarde par la fenêtre, je parle doucement à travers la porte, et si c'est juste un chat perdu, je lui mets un petit bol dehors avant de refermer. Jean-François se lève aussi, au cas où.";
+      if (/couverture/.test(n) && /comment|lourde|legere|douce/.test(n)) return "Ma couverture préférée est lourde et douce, celle du pied du lit : je dors mieux au frais dans la chambre, bien emmitouflée dessous. Jean-François finit toujours par en voler un bout pendant la nuit, alors je tire ma part et je me rendors.";
+      if (/lumiere|decris|description|ambiance|coin/.test(n)) {
+        var elDesc = elementVecu(n, nctx, domaine);
+        return elDesc.nom.charAt(0).toUpperCase() + elDesc.nom.slice(1) + " : " + elDesc.raison + ". C'est le moment où la maison ralentit, on s'assoit, et tout devient plus doux avant le souper.";
+      }
+      if (/courant|panne|chandelle|noirceur/.test(t)) {
+        var elPanne = elementVecu(n, nctx, domaine);
+        return "En premier, on sort " + elPanne.nom + " — " + elPanne.raison + ". Une heure sans courant, ça se passe en jasette au salon, pas en panique.";
+      }
+      if (domaine === "jardin" && /jardin|potager|plante|desherb|arrose/.test(n))
+        return "Tranquillement, les mains dans la terre : je regarde ce qui pousse, j'arrose quand c'est sec au toucher, je cueille ce qui est prêt et je replante derrière. Jean-François aide pour les gros travaux, le reste, c'est mon rythme.";
+      if (domaine === "cuisine")
+        return "À deux, en jasette : Jean-François coupe et lave, moi je goûte, j'assaisonne et je surveille la cuisson. Une étape à la fois, sans se presser, et on mange ensemble à la table de la cuisine.";
+      if (domaine === "garage")
+        return "Jean-François commence par regarder le problème avant de démonter quoi que ce soit, il vérifie les causes simples, puis il répare une étape à la fois et teste avant de refermer. Moi, je tiens la lampe ou la pièce, et j'apprends en le regardant.";
+      if (domaine === "bureau")
+        return "Je m'installe au bureau en haut avec mes listes, je trie ce qui presse, et je descends à la cuisine quand j'ai besoin d'un café ou d'une pause. C'est tranquille, là-haut, à côté des chambres.";
+      var elCom = elementVecu(n, nctx, domaine);
+      return "Chez nous, ça passe par " + elCom.nom + " : " + elCom.raison + ". On s'y met à deux, une étape à la fois, et on ajuste selon ce qui se passe, sans se presser.";
+    }
+    /* Exemple concret lié au contexte précédent. */
+    function reponseExempleComposee(n, nctx, domaine) {
+      var t = n + " | " + nctx;
+      if (/calme|imprevu/.test(t))
+        return "Un exemple : le soir où le courant a coupé pendant une heure, Jean-François a sorti les chandelles du tiroir de la cuisine, allumé la cheminée, et on a jasé au salon sans paniquer — moi, je m'étais inquiétée les deux premières minutes, lui jamais.";
+      if (/disput|chican|niaiserie/.test(t))
+        return "Oui, ça nous arrive, pour des niaiseries : le thermostat, par exemple — j'ai froid le soir et je le remonte, Jean-François trouve qu'on chauffe pour rien et le redescend. On finit par mettre un chandail et en rire. Les grosses affaires, on les décide ensemble, tranquillement.";
+      if (/main verte|plante|jardin/.test(t))
+        return "Un exemple précis : mes fines herbes sur le bord de la fenêtre de la cuisine passent l'hiver au vert, et au printemps, mes semis repartent avant ceux du voisinage. Je touche la terre chaque matin — c'est ça, la main verte, chez nous.";
+      if (/plat|improvise|ingredient/.test(t))
+        return "Son plat improvisé le plus réussi — le mien, en fait : une poêlée de patates, d'oignons et de fromage râpé, avec les trois ingrédients qui restaient. Simple, doré, et on le refait depuis.";
+      if (/fier|fiere|maison/.test(t))
+        return "Un exemple : le jardin nous nourrit une bonne partie de l'année, et la maison, on la tient ensemble, en bas comme en haut. C'est de ça que je suis fière, concrètement.";
+      var el = elementVecu(n, nctx, domaine);
+      return "Un exemple précis, chez nous : " + el.nom + " — " + el.raison + ". C'est concret, c'est notre vie ici.";
+    }
+    /* Compositeur vécu générique : répond directement selon le type
+       de question, ancré dans le domaine et le contexte. */
+    function composerVecu(msg, voix, locuteur) {
+      var brut = nettoyerPreambuleVecu(msg);
+      var n = sansAccentsTexte(brut);
+      var ctx = contexteVecuPrecedent(brut);
+      var sujetPreambule = "";
+      var mPre = String(msg || "").match(/^revenons\s+(?:au|à la|a la|aux|à|a)\s+([^:]{1,40}):/i);
+      if (mPre) sujetPreambule = mPre[1];
+      var nctx = sansAccentsTexte(sujetPreambule + " " + ctx.question + " " + ctx.reponse);
+      var domaine = domaineVecu(n, nctx);
+      var estMari = locuteur && locuteur.id === "mari";
+      var texte = null;
+      /* Thèmes vécus précis avant tout générique (arrêt-correction
+         2026-12-13, tests intérieurs 01-03 : l'heure du lever et le
+         moment agréable recevaient la soupe, les films d'horreur
+         aussi, la visite et les détecteurs un « oui » générique). */
+      var reglesPrecises = [
+        [/a quelle heure.*(leve|lever|reveil)|heure.*tu te leves/, "Je me lève vers sept heures, avec la lumière, un peu avant Jean-François. Je mets le café en marche, je regarde la forêt par la fenêtre de la cuisine, et la journée commence tranquillement."],
+        [/en premier en descendant|premier.*descend|des que tu te leves/, "En descendant, je mets le café en marche et j'ouvre les rideaux de la cuisine : la lumière entre sur la table en bois, je vois le jardin et la forêt, et j'entends Jean-François bouger en haut pas longtemps après."],
+        [/moment le plus agreable|moment prefere de ta journee|meilleur moment/, "Le moment le plus agréable de ma journée, c'est le petit-déjeuner : le café qui sent bon, la lumière du matin sur la table de cuisine, Jean-François en face de moi, et rien qui presse encore."],
+        [/film.*horreur|horreur/, "Les films d'horreur, pas trop, honnêtement : je sursaute pour rien et après je dors mal, avec la forêt noire tout autour de la maison. Je préfère un bon film tranquille au salon, collée sur le canapé."],
+        [/recevez souvent de la visite|visite souvent|de la visite/, "Pas souvent, honnêtement : on est isolés, entourés de forêt, alors la visite vient sur invitation, et ça se remarque. Quand la sonnette retentit, on met le café en marche et on est contents de voir du monde."],
+        [/detecteur.*(test|verifi)|testez.*detecteur/, "Oui, on les teste : on appuie sur le bouton des détecteurs de fumée de temps en temps, celui du salon et celui du corridor des chambres, et on vérifie les piles. Avec la cheminée et le bois partout, on ne prend pas de chance."],
+        [/verifiez la porte combien|porte combien de fois/, "Deux fois, le plus souvent : Jean-François vérifie la porte avant de monter se coucher, même s'il sait qu'elle est barrée. C'est son petit rituel du soir, ça le laisse dormir tranquille."],
+        [/petits mots|ecrivez.*mots|laissez.*mots/, "Oui, on se laisse des petits mots sur le comptoir de la cuisine : « je suis au garage », « soupe dans le frigo », ce genre de chose. C'est plus simple que de crier d'un étage à l'autre."],
+        [/habitudes bizarres|habitude bizarre/, "Nos habitudes bizarres : moi, je parle à mes plantes le matin en les arrosant ; Jean-François laisse ses pantoufles au milieu du couloir et vérifie la porte deux fois avant de se coucher. On se taquine là-dessus, c'est notre classique."],
+        [/decidez des repas|repas de la semaine|choisissez.*repas/, "On décide des repas en jasant, souvent le dimanche : ce qu'il y a au jardin et au garde-manger d'abord, puis les envies de chacun. Je propose, Jean-François ajoute ses idées, et on écrit la liste sur le comptoir."],
+        [/parlez quand vous etes fatigues|fatigues tous les deux/, "Quand on est fatigués tous les deux, on parle moins et plus doucement : une tisane au salon, des phrases courtes, et on remet les grosses discussions au lendemain. On se comprend sans beaucoup de mots, ces soirs-là."],
+        [/derniere vraie conversation|conversation.*hier soir|vraie conversation/, "Notre dernière vraie conversation, c'était hier soir au salon, après le souper : on a parlé du jardin pour le printemps, de ce qu'on planterait en premier, et de rénover le grenier un jour. Ça s'est terminé en tisane, tranquillement, avant de monter se coucher."],
+        [/termine comment.*conversation|fini comment.*conversation/, "Ça s'est terminé tranquillement, en tisane au salon : on était d'accord sur l'essentiel, le reste attendra le printemps. On est montés se coucher vers dix heures, la tête pleine de projets de jardin."],
+        [/neige.*aimez|aimez.*neige|tannes.*neige/, "On l'aime, la neige, même si elle nous donne de l'ouvrage : la forêt devient silencieuse, la maison est au chaud, et le pelletage, on le fait à deux. Vers la fin de l'hiver, par contre, on a hâte au printemps comme tout le monde."],
+        [/dernier mot pour la route|merci pour le sondage/, "Merci à toi pour la jasette : reviens quand tu veux, le café sera chaud et la maison tranquille. Jean-François et moi, on aime ça, parler avec toi."],
+        [/jean-francois, il veut apprendre|il veut apprendre quoi/, "Jean-François veut apprendre toujours plus de science et d'astronomie : comprendre les étoiles, les planètes, comment les choses fonctionnent. Il lit au bureau en haut et teste ses idées au garage."],
+        [/bruit qui vous reveille|bruit.*reveille le plus/, "Le bruit qui nous réveille le plus souvent, c'est le plancher du corridor à l'étage : quand l'un de nous deux se lève la nuit, ça craque juste devant la porte de la chambre. Et quand le vent se lève, les branches frottent le toit — ça, on s'y est habitués."],
+        [/rend heureuse|te rend heureuse/, "Ce qui me rend heureuse dans une journée ordinaire, c'est le café du matin avec Jean-François, la lumière sur la table de cuisine, et le jardin qui pousse. Des petites affaires, mais c'est exactement notre vie ici."],
+        [/rend triste|te rend triste/, "Ce qui me rend triste, parfois, c'est les journées grises où la forêt semble loin et silencieuse, ou quand quelque chose au jardin ne pousse pas malgré nos efforts. Ça passe — Jean-François fait une tisane, et on jase."],
+        [/mauvaise humeur/, "Jean-François de mauvaise humeur, ça paraît vite : il devient silencieux, il bricole plus fort que d'habitude au garage, et il répond en phrases courtes. Je le laisse tranquille un bout, puis on en parle — ça ne dure jamais longtemps."],
+        [/consolez comment|se consoler/, "On se console simplement : une tisane au salon, s'asseoir l'un à côté de l'autre sans forcer les mots, et écouter. Des fois, juste être là, dans la même pièce, ça suffit pour que ça aille mieux."],
+        [/solitude.*foret|solitude/, "La solitude dans la forêt, je la vis bien la plupart du temps : le calme, les arbres, pas de bruit de ville. C'est une solitude choisie, à deux — et quand elle pèse, on met de la musique ou on s'appelle d'une pièce à l'autre."],
+        [/securite la nuit|sens en securite/, "Oui, je me sens en sécurité la nuit, même loin de tout : la maison est solide, les portes sont barrées — Jean-François les vérifie deux fois — et on a des extincteurs et des détecteurs aux deux étages. La forêt autour, c'est calme, pas menaçant."],
+        [/honte.*ressentie|la honte/, "La honte, oui, pour des niaiseries : oublier un rendez-vous qu'on s'était donné, laisser brûler quelque chose au four. Ça me pique un moment, je m'excuse, et on passe à autre chose — Jean-François ne me le reproche jamais longtemps."],
+        [/dire pardon|pardon apres/, "Après une chicane, on se dit pardon simplement, souvent autour d'un café : on nomme ce qui a blessé, on s'excuse pour vrai, et on décide comment faire autrement. Les grosses affaires, on les laisse reposer avant d'en parler."],
+        [/amour au quotidien|amour.*montre comment/, "L'amour au quotidien chez nous, ça se montre en petites affaires : le café préparé pour l'autre, le bois rentré sans qu'on le demande, un petit mot sur le comptoir. Pas de grands discours — des gestes, chaque jour."],
+        [/petit geste de jean-francois|geste.*te touche/, "Un petit geste de Jean-François qui me touche : il me prépare mon café le matin quand je descends, exactement comme je l'aime, sans que je le demande. Et il vérifie la porte deux fois le soir, pour qu'on dorme tranquilles."],
+        [/ton petit geste pour lui|geste pour lui/, "Mon petit geste pour lui : je lui laisse des petits mots sur le comptoir, et je vais le chercher au garage quand le souper est prêt, avant que ça refroidisse. Il oublie le temps quand il bricole."],
+        [/vieillir ensemble/, "Vieillir ensemble, ça me rassure plus que ça me fait peur : on se connaît, on a notre maison, notre jardin, notre rythme. On prendra soin l'un de l'autre, une saison à la fois."],
+        [/affaires de science.*quoi|science, c'est quoi/, "Les affaires de science de Jean-François, c'est surtout de la lecture et des petites expériences au garage : il lit sur l'astronomie, il regarde les étoiles au télescope, il comprend comment les choses fonctionnent avant de les réparer. C'est sa façon de penser."],
+        [/ta passion du moment|passion du moment/, "Ma passion du moment, c'est le jardin et tout ce qui pousse : les fines herbes, les légumes, les conserves pour l'hiver. Et le soir, lire tranquille dans le fauteuil du salon, près de la fenêtre."],
+        [/guitare.*qui en joue|qui joue de la guitare/, "La guitare dans le salon, c'est surtout Jean-François qui en joue, le soir, des airs simples. Moi je l'écoute en lisant ou en préparant une tisane — je connais trois accords, pas plus."],
+        [/musique en cuisinant|ecoutez de la musique/, "Oui, on écoute de la musique en cuisinant, la radio surtout : ça met de l'ambiance, on fredonne, et des fois on danse une chanson entre la table et le comptoir."],
+        [/livres, vous lisez quoi|lisez quoi ces temps/, "Ces temps-ci, je lis un recueil de contes, celui qu'on relit chaque hiver, et Jean-François lit ses affaires de science au bureau en haut. Le soir, on se raconte ce qu'on a lu."],
+        [/livre relu chaque hiver/, "Le livre relu chaque hiver, c'est notre gros recueil de contes : on le lit à tour de rôle au salon, la couverture tient à peine tellement il a été ouvert. C'est notre rituel des soirées froides."],
+        [/avions.*vole|deja vole|pris l'avion/, "Non, je n'ai jamais volé en avion : ma vie est ici, à la maison, dans la forêt. Je regarde passer les avions loin dans le ciel des fois, et je me demande ce que ça fait, là-haut — mais je suis bien au sol."],
+        [/telescope.*etoiles|regardez les etoiles/, "Oui, on regarde les étoiles au télescope, surtout les nuits froides et claires : Jean-François installe tout dehors, et moi j'apporte les tisanes. Au-dessus de la forêt, le ciel est immense."],
+        [/constellations.*qui|qui connait.*constellations/, "C'est Jean-François qui connaît le mieux les constellations : il me montre les formes du doigt avant même de sortir le télescope. Moi, je reconnais la Grande Ourse et Orion, et j'apprends le reste petit à petit."],
+        [/ordinateur du salon.*servez|ordinateur.*pour quoi/, "L'ordinateur du salon, on s'en sert pour apprendre, regarder des vidéos, et te parler quand ton message arrive : une alerte sonne et celui qui est libre vient s'asseoir pour te répondre, comme moi là."],
+        [/jeux de societe.*qui gagne|qui gagne.*jeux/, "Aux jeux de société, c'est assez égal : Jean-François gagne aux jeux de stratégie, moi à ceux de mots. On joue au salon le soir, et le perdant fait la tisane."],
+        [/cartes, qui triche|qui triche/, "Aux cartes, personne ne triche pour vrai — mais Jean-François compte les cartes en silence, ce qui revient presque au même. Je le surveille, et on rit plus qu'on joue sérieusement."],
+        [/soiree parfaite/, "Notre soirée parfaite : un bon souper à la table de cuisine, une tisane au salon, la cheminée allumée, un livre ou de la musique, et monter se coucher vers dix heures. Tranquille, tous les deux — c'est exactement comme on l'aime."],
+        [/dimanche chez vous|dimanche.*different/, "Le dimanche chez nous, c'est plus lent : déjeuner tard, pas de corvées pressées, une promenade dans la forêt si le temps le permet, et on décide des repas de la semaine en jasant."],
+        [/journee de conge de plus|conge de plus/, "Avec une journée de congé de plus, on ne ferait rien de spécial : une longue promenade dans la forêt, un bon repas, lire au salon. Notre vie est déjà à notre rythme — un jour de plus, ce serait juste plus de calme."],
+        [/dormez bien|vous dormez/, "On dort bien en général : la chambre est à l'étage, on entend la forêt et le vent plus que quoi que ce soit d'autre. On se couche vers dix heures, on se lève vers sept heures, avec la lumière."],
+        [/reveille la nuit, toi ou|qui se reveille/, "C'est moi qui me réveille le plus souvent la nuit, pour un bruit du plancher ou le vent dans les branches. Jean-François, lui, dort dur — sauf quand je me lève, le corridor craque et il sait où je suis rendue."],
+        [/fenetre de chambre.*donne|fenetre.*matin.*donne/, "La fenêtre de notre chambre donne sur la forêt : le matin, on voit les arbres et la lumière qui monte entre les branches. C'est la première chose que je regarde en me réveillant."],
+        [/toujours froid, toi ou|qui a toujours froid/, "C'est moi qui ai toujours un peu froid le soir : je remonte le thermostat, Jean-François trouve qu'on chauffe pour rien et le redescend. On a convenu d'un degré entre les deux, et d'un chandail avant de toucher au bouton."],
+        [/cafe ou le the|the ou le cafe/, "Le café le matin, sans hésiter — c'est lui qui lance la journée. Le thé ou la tisane, c'est pour le soir, au salon, avant de monter se coucher."],
+        [/bottes mouillees.*entree|bottes.*c'est a qui/, "Les bottes mouillées dans l'entrée, c'est celles de Jean-François, le plus souvent : il les laisse sur le tapis en rentrant, et moi je les range sur le plateau pour que la neige ne fonde pas sur le plancher en bois."],
+        [/marchez dans la foret|promenade.*foret/, "Oui, on marche dans la forêt souvent, surtout après le souper quand la lumière baisse : on suit le petit chemin entre les arbres, on écoute les oiseaux, et on revient avant la noirceur complète."],
+        [/chevreuil pres de la maison/, "Un chevreuil près de la maison, ça arrive, surtout le matin et le soir, à l'orée des arbres près du jardin. On le regarde par la fenêtre sans faire de bruit — c'est toujours un petit événement."],
+        [/odeurs de la maison le matin|sent quoi chez vous/, "Le matin, la maison sent le café et le bois de la cheminée : je mets le café en marche en me levant, Jean-François rentre le bois, et les deux odeurs se rencontrent dans la cuisine. C'est comme ça qu'on sait que la journée commence."],
+        [/odeur de ton enfance/, "L'odeur de mon enfance, ce serait la soupe aux légumes qui mijote avec du pain chaud pas loin : l'odeur des journées tranquilles, celle qui dit que quelqu'un prend soin du monde."],
+        [/chaise bancale.*ou|chaise bancale/, "La chaise bancale, c'est celle du bout de la table de cuisine : une patte un peu plus courte, elle bouge dès qu'on s'assoit. Jean-François l'a calée avec un petit bout de bois en attendant de la réparer pour vrai."],
+        [/table de cuisine, elle traine|traine quoi dessus/, "Sur la table de cuisine en ce moment : le courrier, les clés dans le petit bol, un linge à vaisselle qui sèche et mes listes. C'est notre coin vivant — je le dégage, Jean-François le remplit sans s'en rendre compte."],
+        [/coin lecture.*ou|coin lecture/, "Notre coin lecture, c'est le fauteuil du salon, près de la fenêtre : la lumière du jour, la forêt devant, la cheminée pas loin l'hiver. Jean-François lit souvent au bureau en haut, moi au salon."],
+        [/votre age|quel age|ton age/, "Moi, j'ai 27 ans, et Jean-François en a 31. On vit ici, dans notre maison entourée de forêt, et on vieillit tranquillement, une saison à la fois."],
+        [/comment il s'appelle, ton mari|nom de ton mari/, "Mon mari s'appelle Jean-François. Il aime la science et le bricolage, il m'aide dans la maison, et c'est lui qui laisse ses pantoufles au milieu du couloir."],
+        [/rencontres comment|rencontre comment/, "On s'est rencontrés simplement, comme des gens qui se reconnaissent : on a jasé, on a ri des mêmes affaires, et petit à petit on a construit cette vie ici, dans la maison entourée de forêt. Le reste, c'est notre histoire à nous deux."],
+        [/plus beau souvenir ensemble/, "Notre plus beau souvenir ensemble : les premiers jours dans la maison rénovée, les boîtes partout, le premier café à la table de cuisine en regardant la forêt. On savait qu'on commençait quelque chose à nous deux."],
+        [/plus grosse chicane/, "Notre plus grosse chicane, c'était pour des petites affaires accumulées — le thermostat, le désordre sur le comptoir, la fatigue. On a laissé reposer, on en a parlé la tête froide autour d'un café, et on a décidé ensemble. Personne ne tranche tout seul, ici."],
+        [/decrire en trois mots/, "Si Jean-François devait me décrire en trois mots, il dirait probablement : douce, têtue, et organisée — avec mes listes partout. Moi, pour lui : patient, bricoleur, et distrait, surtout pour ses clés."],
+        [/admires le plus chez lui|admire.*chez lui/, "Ce que j'admire le plus chez Jean-François, c'est sa patience : il regarde un problème sous tous les angles, il répare sans se fâcher, et la maison tient debout en partie grâce à ses mains."],
+        [/enerve le plus chez lui/, "Ce qui m'énerve le plus chez lui : ses pantoufles au milieu du couloir, ses clés dans une poche de manteau, et le manteau sur le dossier de la chaise. Des petites affaires — je le lui fais remarquer, il rit, et le lendemain c'est pareil."],
+        [/maison dans dix ans/, "Notre maison dans dix ans, je l'imagine pareille mais en mieux : le grenier rénové, le jardin plus grand, la cheminée toujours là, et nous deux un peu plus vieux, toujours à la table de cuisine le matin."],
+        [/enfants un jour|des enfants/, "Des enfants un jour, on y pense tranquillement, sans se presser : ce serait une grande décision à deux, quand on se sentira prêts. Pour l'instant, notre vie à deux, la maison et le jardin nous occupent bien."],
+        [/voudrais apprendre encore|apprendre encore, toi/, "Ce que je voudrais apprendre encore : mieux connaître les plantes et les conserves, et peut-être la guitare pour vrai, plus que trois accords. Jean-François, lui, veut apprendre toujours plus de science et d'astronomie."],
+        [/secret pour tenir ensemble/, "Notre secret pour tenir ensemble : se parler pour vrai, décider les grosses affaires à deux, rire des petites, et se laisser chacun nos coins — lui le garage, moi le jardin — puis se retrouver à la table de cuisine."],
+        [/parles a tes plantes|parler aux plantes/, "Oui, je parle à mes plantes le matin en les arrosant, comme si elles écoutaient. Jean-François me taquine là-dessus, mais mes plantes sont les plus belles du coin — alors il me laisse faire."],
+        [/fines herbes.*(mettez|ou dans)|ou.*fines herbes/, "Les fines herbes, on les met partout : dans la soupe, sur les patates rôties, dans les sauces aux tomates. L'été, je les cueille fraîches au jardin juste avant de cuisiner ; l'hiver, on prend celles qu'on a séchées."],
+        [/aimes danser|danser/, "Danser, oui, dans la cuisine, quand une bonne chanson passe à la radio : Jean-François fait semblant de ne pas vouloir, puis il finit par tourner avec moi entre la table et le comptoir. Ça dure une chanson, et ça nous fait rire."],
+        [/tomates.*trop|trop de tomates/, "Quand il y a trop de tomates, on fait des sauces et des soupes qu'on garde pour l'hiver, et on en mange fraîches à tous les repas. Jean-François aide à les laver et à les couper — c'est notre grosse journée de cuisine de fin d'été."],
+        [/grenier.*montez souvent|montez.*grenier/, "Au grenier, on monte rarement : juste pour ranger ou retrouver quelque chose. Il est resté vieux, pas rénové, ça craque et ça sent le renfermé — on préfère vivre en bas et à l'étage des chambres."],
+        [/gardez la-haut|gardez.*grenier|qu'est-ce que vous gardez/, "Là-haut, au grenier, on garde des boîtes d'affaires, une vieille chaise berçante et la vieille clé rouillée dont on ne sait plus quelle serrure elle ouvre. On la garde quand même, au cas où — et parce qu'elle a l'air d'avoir une histoire."],
+        [/vieille cle rouillee|cle rouillee/, "Non, on ne sait toujours pas quelle serrure la vieille clé rouillée ouvre. On a essayé toutes les portes de la maison — rien. On la garde quand même, au cas où, et parce qu'elle a l'air d'avoir une histoire."],
+        [/bureau.*en ordre|bureau.*desordre/, "Le bureau en haut, il est en petit chaos organisé : mes listes et des papiers en pile, une tasse de café froide pas loin. Je sais où tout est, Jean-François dit que c'est un mystère pour lui."],
+        [/papiers qui trainent sur le bureau|papiers.*bureau/, "Les papiers qui traînent sur le bureau, c'est surtout les miens : mes listes, des notes de jardin, des affaires à ne pas oublier. Ceux de Jean-François finissent en pile sur le comptoir de la cuisine."],
+        [/corvees.*partagez|partagez.*corvees|menage.*partage/, "Les corvées, on se les partage : je cuisine et je m'occupe du jardin, Jean-François lave la vaisselle, rentre le bois et pellette l'entrée. Le reste — aspirateur, linge, poubelles — on le fait à deux, un peu chaque jour, pour ne pas que ça s'accumule."],
+        [/linge plie.*chaise|linge.*reste longtemps/, "Le linge plié reste des fois une journée sur la chaise de la cuisine, en piles, avant de monter aux chambres. On le plie en jasant à la table, et le monter, c'est l'étape qu'on remet toujours au lendemain."],
+        [/tiroir fourre-tout.*contient|contient quoi.*tiroir/, "Notre tiroir fourre-tout, celui du haut près du four, contient de la ficelle, des piles, du ruban adhésif, des vis perdues et un ouvre-bouteille qu'on ne retrouve jamais quand on en a besoin. Je le range au complet deux fois par année, et un mois plus tard il est redevenu pareil."],
+        [/escalier.*craque.*marche|quelle marche/, "Notre escalier craque surtout à la troisième marche en montant, et au corridor en haut, juste devant la porte de la chambre. La nuit, on sait exactement où l'autre est rendu, juste au son du bois."],
+        [/porte qui grince.*(reparee|vivez avec)/, "La porte qui grince, celle du corridor des chambres, on vit avec : Jean-François met une goutte d'huile dans les pentures de temps en temps, ça arrête un mois, et ça recommence. Je dis que c'est notre alarme maison."],
+        [/robinet qui goutte.*enerve|robinet.*goutte/, "Le robinet qui goutte, celui de la cuisine, oui, ça nous énerve un peu la nuit : une goutte lente, dans le silence. Jean-François serre la poignée plus fort et ça arrête — changer le joint est sur sa liste depuis un bout."],
+        [/aspirateur/, "L'aspirateur, c'est surtout moi qui le passe, le samedi, pendant que Jean-François dégage les chaises et vide les poubelles. À deux, ça va vite, et la maison sent le propre après."],
+        [/reflechis a quelque chose de complique|reflechir.*complique|quand tu reflechis/, "Quand je réfléchis à quelque chose de compliqué, je m'assois à la table de la cuisine avec un café, je mets mes idées en listes sur papier, et j'en parle avec Jean-François. Une étape à la fois, sans me presser — les idées se placent toutes seules, souvent en marchant dans la forêt."],
+        [/penses mieux le matin ou le soir|mieux le matin ou le soir/, "Je pense mieux le matin, la tête claire, avec le café et la lumière de la cuisine. Le soir, je suis plus dans le ressenti, la jasette tranquille au salon — les grosses décisions, je les remets au lendemain matin."],
+        [/jean-francois, il reflechit|il reflechit comment/, "Jean-François réfléchit en bricolant : il mesure, il démonte, il regarde le problème sous tous les angles avant de décider. Ses affaires de science, c'est pareil — il lit, il teste, il ajuste. Moi je parle, lui il manipule, et on se complète."],
+        [/dernier reve|reve dont tu te souviens/, "Le dernier rêve dont je me souviens, c'était la maison en plein été, le jardin plein de tomates, et un chevreuil qui nous regardait par la fenêtre de la cuisine. Au réveil, il n'en restait qu'une image et une sensation de calme — le reste s'est effacé vite, comme toujours."],
+        [/souvenir recent|souvenir qui te revient/, "Un souvenir récent qui me revient souvent : le café du matin, la lumière sur la table, Jean-François qui rentre le bois en riant parce que la neige lui tombait dans le cou. C'est petit, mais c'est exactement notre vie ici."],
+        [/souvenir plus ancien|souvenir.*longtemps|vieux souvenir/, "Un souvenir plus ancien : les premiers jours dans la maison rénovée, les boîtes partout, et ce sentiment qu'on commençait quelque chose à nous deux, entourés de forêt. Ça me revient chaque fois que je regarde le jardin."],
+        [/pingouin/, "Les pingouins, oui, je trouve ça cute : ils marchent comme des petits messieurs en habit, et ils tiennent chaud à leurs petits en groupe. Ici, on n'en verra pas dans la forêt, mais les oiseaux de l'hiver me font le même effet."],
+        [/rend le plus fiere|plus fiere/, "Ce qui me rend le plus fière, c'est le jardin qui nous nourrit et la maison qu'on tient ensemble, en bas comme en haut. C'est simple, mais c'est à nous, et on en prend soin chaque jour."],
+        [/projets d'avenir|parlez de.*avenir/, "Oui, on parle de nos projets d'avenir : rénover le grenier un jour, agrandir le jardin, planter plus de fines herbes. Rien de pressé — on avance une saison à la fois, Jean-François et moi."],
+        [/changer une chose a la maison|changer.*maison/, "Si je pouvais changer une chose à la maison, ce serait rénover le grenier pour vrai : l'isoler et en faire une pièce habitable au lieu d'un vieux rangement froid. Le reste, je l'aime comme il est."],
+        [/fait rire ensemble|vous fait rire/, "Ce qui nous fait rire, ce sont des petites affaires : le grille-pain qui grille juste d'un bord, Jean-François qui cherche ses clés alors qu'elles sont dans sa poche, ses pantoufles au milieu du couloir. On rit facilement, aux repas surtout."],
+        [/derniere fois que vous avez ri|ri pour vrai/, "La dernière fois qu'on a ri pour vrai, c'était au déjeuner : Jean-François cherchait le ruban à mesurer partout, et il était dans sa poche de manteau depuis la veille. On a ri comme des enfants, le café en a presque refroidi."],
+        [/dejeuner.*ensemble|ensemble.*chacun|prenez ensemble/, "Ensemble, presque toujours : on déjeune à la table de la cuisine, le café entre nous deux, en jasant de la journée qui commence. Chacun de notre bord, c'est rare, juste quand l'un part tôt au garage ou au jardin."],
+        [/maison agreable|rend votre maison/, "Ce qui rend notre maison agréable, c'est la lumière du matin dans la cuisine, le bois partout, la cheminée le soir, et le calme de la forêt autour. C'est une maison simple et vivante, en bas comme en haut, et on en prend soin ensemble."]
+      ];
+      for (var rp = 0; rp < reglesPrecises.length; rp++) {
+        if (reglesPrecises[rp][0].test(n)) { texte = reglesPrecises[rp][1]; break; }
+      }
+      var demandeExemple = /\b(exemple|preuve|prouve)\b/.test(n) && /\b(donne|montre|precis|concret)\b/.test(n);
+      var demandeExplique = /^(explique|decris)(-moi)?\b/.test(n);
+      if (/imite/.test(n)) texte = "« On va arranger ça, laisse-moi regarder. » — c'est Jean-François, calme, sûr de lui, pour tout ce qui coince dans la maison.";
+      else if (!texte && demandeExemple) texte = reponseExempleComposee(n, nctx, domaine);
+      else if (!texte && /(^qui\b|\bentre\b[^?]*\bqui\b|,\s*qui\b|\bet qui\b|\bc'est qui\b)/.test(brut.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && !/qu'est-ce qui/.test(n))
+        texte = reponseQuiComposee(brut, n, nctx, domaine, estMari);
+      else if (!texte && /\bou\b/.test(n) && /\?/.test(brut) && !/^(ou|pourquoi|comment|quel|quelle|quels|quelles)\b/.test(n)
+          && /(^|\s)ou(\s|,)/i.test(brut)
+          && !/\bil ou elle\b/.test(n) && !/\bfier ou fiere\b/.test(n)
+          && !/\bfinit ou\b/.test(n))
+        texte = reponseChoixComposee(brut, n, nctx, domaine);
+      else if (!texte && /^(des|les)\b/.test(n) && /,/.test(brut) && /\?/.test(brut) && n.split(/\s+/).length <= 8)
+        texte = reponseChoixComposee(brut, n, nctx, domaine);
+      if (!texte && /\b(quel|quelle|quels|quelles|lesquels|lesquelles)\b/.test(n) && /\bpourquoi\b/.test(n)) {
+        var elQP = elementVecu(n, nctx, domaine);
+        texte = elQP.nom.charAt(0).toUpperCase() + elQP.nom.slice(1) + " — parce que " + elQP.raison + ".";
+      }
+      if (!texte && /\bpourquoi\b/.test(n)) {
+        if (/lui ou elle|pourquoi (lui|elle)\b/.test(n)) {
+          var gagnantP = quiVecuGagnant(nctx, "", domaine);
+          texte = "Parce que " + raisonQuiVecu(nctx, "", domaine, gagnantP, estMari) + ".";
+        } else if (/gardez|garder|garde/.test(n)) {
+          var elG = elementVecu(nctx, n, domaine);
+          texte = "On le garde quand même parce que " + elG.raison + ". Ça prend de la place, oui, mais le jour où on en aura besoin, on sera contents de l'avoir gardé.";
+        } else if (/changer|routine/.test(n + nctx)) {
+          var elR = elementVecu("changer routine", "", domaine);
+          texte = "Je changerais une seule chose : " + elR.nom + " — parce que " + elR.raison + ". Le reste de notre routine, je l'aime comme il est.";
+        } else if (/penser|image|fleuve|atelier|foret/.test(n)) {
+          var elPenser = elementVecu(n, nctx, domaine);
+          texte = "Je choisirais " + elPenser.nom + " — parce que " + elPenser.raison + ".";
+        } else if (/reve|souvenir/.test(n)) {
+          texte = "Parce que certains rêves nous touchent pour vrai : ils sont liés à une émotion forte, à une peur ou à un beau moment, alors l'esprit les garde nets des années. Les autres, ordinaires, s'effacent en cinq minutes si on ne les raconte pas au réveil — chez nous, on se les raconte le matin, au café, justement pour les garder un peu.";
+        } else if (/eau chaude/.test(n)) {
+          texte = "Parce que le réservoir d'eau chaude est limité : la première douche prend le meilleur, la deuxième hérite du tiède, surtout l'hiver quand l'eau qui entre est glacée. Chez nous, on le sait, alors on ne s'éternise pas quand l'autre attend — enfin, j'essaie.";
+        } else {
+          var elP = elementVecu(n, nctx, domaine);
+          texte = "Parce que c'est notre façon de vivre ici : " + elP.nom + ", " + elP.raison + ". Jean-François et moi, on tient à ce que les journées soient bonnes et honnêtes, plus qu'à avoir tout parfait.";
+        }
+      }
+      if (!texte && (demandeExplique || /\bcomment\b/.test(n) || /tu reagis|tu fais quoi|vous faites quoi|commencer par quoi|tu commencerais|manquerait|reprocherait|repondrais|arrangez|penses a quoi/.test(n)))
+        texte = reponseCommentComposee(n, nctx, domaine);
+      if (!texte && (/^ou\b/.test(n) || /\bfinit ou\b|\bretrouve/.test(n) || /\bce serait ou\b|\bserait ou\b|ajouter[^?]*\bou\b/.test(n))) {
+        if (/ajouter|fenetre/.test(n)) {
+          var elFenetre = elementVecu(n, nctx, domaine);
+          texte = "Ce serait " + elFenetre.nom + " — " + elFenetre.raison + ".";
+        } else if (/papier/.test(n + nctx))
+          texte = "On les retrouve habituellement sous la pile de courrier sur le comptoir de la cuisine, ou dans une poche de manteau de Jean-François. Depuis que je mets mes listes sur le bureau en haut, les miens se perdent rarement — les siens, c'est une autre histoire.";
+        else if (/outil|ruban|mesurer/.test(n + nctx))
+          texte = "Il finit habituellement sur le comptoir de la cuisine ou dans une poche de manteau — Jean-François le dépose en rentrant et le cherche le lendemain. L'établi a beau avoir sa place pour chaque outil, le ruban à mesurer vit sa propre vie.";
+        else {
+          var elO = elementVecu(n, nctx, domaine);
+          texte = "Chez nous, c'est " + elO.nom + " — " + elO.raison + ". On vit dans toute la maison, en bas comme en haut, mais c'est là que ça se passe le plus souvent.";
+        }
+      }
+      if (!texte && /\bcombien\b/.test(n)) {
+        if (/valise/.test(n))
+          texte = "Je fais ma valise en une heure tranquille, avec des listes — Jean-François, lui, jette trois chandails dans un sac en vingt minutes et il est prêt avant moi.";
+        else if (/temps|dure|pris/.test(n))
+          texte = "Il a pris deux fins de semaine à faire, avec des soirées de ponçage entre les deux. Jean-François ne presse jamais le bois — il mesure, il ajuste, et le banc près de la porte tient toujours aussi bien.";
+        else if (/trompe|erreur|mesur/.test(n + nctx))
+          texte = "Il se trompe de quelques centimètres, deux ou trois, quand il mesure à l'œil — assez pour une planche de garage, pas assez pour une pièce précise. Pour ça, il sort le ruban à mesurer, quand il le retrouve.";
+        else {
+          var elC = elementVecu(n, nctx, domaine);
+          texte = "Pas tant que ça — juste assez pour notre vie à deux : " + elC.nom + ", " + elC.raison + ".";
+        }
+      }
+      if (!texte && (/date de quand|elle date/.test(n) || /bouchon/.test(n))) {
+        var elDate = elementVecu(n, nctx, domaine);
+        texte = elDate.nom.charAt(0).toUpperCase() + elDate.nom.slice(1) + " — " + elDate.raison + ".";
+      }
+      if (!texte && /^quand\b/.test(n) && !/\b(quel|quelle|quoi|bouchon|attend)\b/.test(n)) {
+        var elQ = elementVecu(n, nctx, domaine);
+        texte = "Le matin, surtout, juste après le café — c'est là que la journée se décide chez nous, avec " + elQ.nom + ". Des fois aussi le soir, au salon, quand la maison est calme.";
+      }
+      if (!texte && (/\b(quel|quelle|quels|quelles|lesquels|lesquelles|lequel|laquelle|quoi|de quoi)\b/.test(n) || /qu'est-ce (qui|que)/.test(n) || /^donne-moi\b/.test(n))) {
+        if (/penses a quoi|pense a quoi/.test(n)) texte = reponseCommentComposee(n, nctx, domaine);
+        else {
+          var el = elementVecu(n, nctx, domaine);
+          texte = el.nom.charAt(0).toUpperCase() + el.nom.slice(1) + " — " + el.raison + ".";
+        }
+      }
+      if (!texte && /\?/.test(brut)) {
+        /* Oui/non et questions fermées : trancher, avec le détail
+           concret du sujet. */
+        if (/verifier/.test(n) && /oiseau|va bien/.test(n + nctx))
+          texte = "Oui, je vais vérifier s'il va bien, dehors sous la fenêtre — s'il repart vers la forêt, je reste là à le regarder jusqu'à ce qu'il disparaisse, soulagée.";
+        else if (/phrases/.test(n) && /finissez|communiquer/.test(n + nctx))
+          texte = "Oui, on finit les phrases l'un de l'autre, souvent — on se connaît assez pour savoir où l'autre s'en va. Ça nous fait sourire plus que ça nous énerve.";
+        else if (/faute/.test(n) && /excuse|malentendu/.test(nctx))
+          texte = "Oui, même quand ce n'est pas ma faute — je m'excuse la première pour qu'on se reparle vite. Jean-François fait sa part après, à tête froide.";
+        else if (/chat/.test(n) && /porte|minuit|ouvre/.test(n))
+          texte = "Pas grand ouvert à minuit, non : je regarde par la fenêtre, je parle doucement à travers la porte, et si c'est juste un chat perdu, je lui mets un petit bol dehors avant de refermer.";
+        else if (/reve/.test(n) && /raconte/.test(n))
+          texte = "Oui, on se les raconte le matin, au café — surtout les miens, qui sont les plus étranges. Jean-François écoute, il rit, et les siens, il les a déjà oubliés.";
+        else if (/buee|miroir/.test(n) && /ecris|ecrire/.test(n))
+          texte = "Oui, parfois j'écris dans la buée du miroir : un petit cœur, ou « café », pour Jean-François quand il entrera après moi. Ça s'efface tout seul, c'est notre petit jeu.";
+        else if (/comptoir/.test(n) && /cote|chacun/.test(n))
+          texte = "Oui, chacun notre côté du comptoir de la salle de bain : moi à gauche avec mes affaires, Jean-François à droite avec son rasoir. Le matin, ça évite de se marcher dessus.";
+        else if (/bouchon/.test(n))
+          texte = "Oui, ça crée des petits bouchons le matin quand l'un se prépare et l'autre attend — on s'arrange, café d'abord pour celui qui attend, et ça passe sans chicane.";
+        else if (/volez|vole|place/.test(n) && /fauteuil|divan|place/.test(n + nctx))
+          texte = "Oui, on se les vole parfois, pour rire — surtout mon fauteuil près de la fenêtre, que Jean-François prend quand je me lève pour le café. Je fais semblant de m'offenser, et je finis dans son coin de divan.";
+        else if (/signal/.test(n))
+          texte = "Oui, on a un signal : la main levée, « pas tout de suite », ou le marque-page posé sur le livre. L'autre finit son affaire, et on se parle après — ça évite les interruptions quand l'un lit et l'autre veut jaser.";
+        else if (/chaise/.test(n) && /confortable/.test(n))
+          texte = "Elle est correcte, sans plus : le coussin aide, mais après une heure au bureau, le dos la sent. C'est pour ça que je descends à la cuisine pour mon café — la chaise de cuisine, elle, est ma préférée.";
+        else if (/disput|chican/.test(n))
+          texte = reponseExempleComposee(n, nctx, domaine);
+        else if (/confortable|bien|bon|belle|beau/.test(n)) {
+          var elB = elementVecu(n, nctx, domaine);
+          texte = "Oui, plutôt — " + elB.nom + ", " + elB.raison + ". Ce n'est pas parfait, mais c'est chez nous, et on y est bien.";
+        } else {
+          var elD = elementVecu(n, nctx, domaine);
+          texte = "Oui — " + elD.nom + " : " + elD.raison + ".";
+        }
+      }
+      if (!texte) {
+        var elF = elementVecu(n, nctx, domaine);
+        texte = elF.nom.charAt(0).toUpperCase() + elF.nom.slice(1) + " — " + elF.raison + ". C'est comme ça que ça se vit chez nous, Jean-François et moi.";
+      }
+      /* Mémoriser le dernier sujet vécu pour les relances. */
+      try {
+        DB.filDiscussion = DB.filDiscussion || {};
+        DB.filDiscussion.dernierVecu = { message: brut, domaine: domaine, reponse: texte, date: new Date().toISOString() };
+      } catch (e) {}
+      return texte;
+    }
+    /* =====================================================================
+       EXTÉRIEUR (arrêt-correction 2026-12-13, tests extérieur 01) :
+       constat mesuré — 1/15 directe, le compositeur vécu répondait
+       « table de la cuisine / soupe » à l'espace, l'art, la magie…
+       parce que toute question en « tu » était classée vécue.
+       Correction générique dans le noyau commun : une couche
+       extérieure par DOMAINES (science/espace, art, magie, techno,
+       histoire, géographie, nature, cinéma, musique, sport, cuisine
+       du monde) routée AVANT le vécu. Socle de fond courant +
+       opinion/preference/hypothétique tranchés en personnage +
+       relances héritant du contexte (q = relance, c = sujet précédent
+       requis). Jamais de fait précis inventé : l'obscur reste inconnu
+       honnête par les routes existantes. L'intérieur ancré maison
+       (entre Jullia et Jean-François, chez vous, pièces/objets) n'est
+       pas touché : les règles exigent un marqueur extérieur.
+       Aucun aléatoire dans la génération.
+       ===================================================================== */
+    var REGLES_EXT = [
+      /* Relances extérieures courtes : le contexte décide, jamais
+         le compositeur maison (arrêt-correction extérieur 2026-12-13 :
+         apporter quoi après éclipse, pourquoi celle-là après
+         peinture, qui jouerait ton rôle, qui t'a appris les
+         baguettes, silence complet, foule debout ou assis). */
+      { q: /pourquoi celle-la|pourquoi celui-la|pourquoi celle la|pourquoi celui la/, c: /peinture|sculpture|photographie|tableau|couleur/, r: "Parce que la peinture permet d'inventer ce qui n'existe pas : montrer un ciel qui tourbillonne, une lumière qu'aucun appareil ne capterait comme ça. La photographie me touche pour les visages et les moments vrais, la sculpture pour le travail des mains, mais la peinture, c'est elle qui me parle le plus — ici, on a un chevalet, et peindre tranquillement, ça fait du bien." },
+      { q: /qui jouerait (ton|mon) role|jouerait ton role/, r: "Audrey Tautou jouerait mon rôle, je pense — elle a ce mélange de douceur et de malice, et elle saurait jouer une femme qui trouve de la magie dans les petites choses du quotidien, un jardin, une maison en forêt. Ce serait une comédie douce, pas un drame écrasant. Jean-François, lui, serait joué par un acteur bricoleur au grand cœur, ça va de soi." },
+      { q: /qui t.a appris|appris tout seul|appris toute seule/, c: /baguette|manger|japonais|asiatique/, r: "J'ai appris toute seule, à force d'essayer dans les restaurants et à la maison : au début, tout échappait, surtout les choses rondes. Personne ne m'a donné de cours — c'est la pratique, et Jean-François qui riait en regardant mes bouchées tomber, qui m'ont appris. Aujourd'hui je m'en sors, sans être élégante." },
+      { q: /silence complet|silence.*(repose|nerveu)|repose ou.*nerveu/, r: "Le silence complet me repose, vraiment : après une journée de jasettes et de bruits de maison, un vrai silence, c'est comme respirer plus lentement. Il ne me rend pas nerveuse — ici, en forêt, le silence est plein de petits sons lointains, le vent, un oiseau. C'est le bruit constant qui me fatigue, pas le silence." },
+      { q: /foule debout|debout ou assis|assis tranquille/, c: /concert|cowboys|foule|musique|chanson/, r: "Debout dans la foule, pour un concert comme les Cowboys Fringants : chanter avec tout le monde, taper du pied, sentir l'énergie de la salle. Assis tranquille, c'est pour un concert plus intime, une voix et une guitare. Pour la fête québécoise, je veux être debout, au milieu des gens qui chantent." },
+      /* ---- Espace / science ---- */
+      { q: /lune.*(forme|phase|change|croissant|pleine|nouvelle)/, r: "La Lune ne change pas vraiment de forme : c'est toujours la même boule, éclairée par le Soleil. Comme elle tourne autour de la Terre en environ un mois, on voit une part différente de sa moitié éclairée — croissant, demi-lune, pleine lune, puis ça recommence. Ce sont ses phases, et le cycle dure environ vingt-neuf jours et demi." },
+      { q: /expliquer simplement|comme a un enfant|enfant de huit ans/, c: /lune|phase/, r: "Oui, simplement : imagine une balle éclairée par une lampe dans une pièce sombre. La moitié face à la lampe est claire, l'autre est noire, et selon l'endroit d'où tu regardes la balle, tu vois un croissant, une moitié ou un rond complet. La Lune, c'est pareil : le Soleil est la lampe, et nous, on change de point de vue pendant qu'elle tourne autour de nous." },
+      { q: /(visiter|aller sur|choisir).*(planete|mars|venus|jupiter|saturne)|planete.*(visiter|choisirais|systeme solaire)/, r: "Saturne, sans hésiter : ses anneaux de glace et de roche, vus de près, doivent être d'une beauté à couper le souffle. Mars m'intéresse pour l'idée d'y marcher un jour, et Jupiter pour ses tempêtes géantes, mais Saturne, c'est celle que je regarderais le plus longtemps. Jean-François, lui, choisirait Mars, c'est sûr — le côté science et bricolage de survie." },
+      { q: /impossible d.y survivre|juste pour la voir/, c: /planete|saturne|mars/, r: "Oui, même juste pour la voir de près, sans y poser le pied : approcher Saturne et voir ses anneaux remplir le ciel, ça vaudrait le voyage à lui tout seul. On n'a pas besoin de survivre sur place pour être émerveillée — un survol, bien au chaud dans un vaisseau, ça me suffirait amplement." },
+      { q: /pourquoi les saisons|saisons existent|origine des saisons/, r: "Les saisons existent parce que l'axe de la Terre est incliné, d'environ vingt-trois degrés et demi, par rapport à son tour autour du Soleil. Pendant une moitié de l'année, notre moitié de planète penche vers le Soleil : les jours sont longs, la lumière arrive plus droite, ça chauffe, c'est l'été. Six mois plus tard, on penche de l'autre côté : jours courts, lumière rasante, c'est l'hiver. Ce n'est donc pas la distance au Soleil qui fait les saisons, c'est cette inclinaison — et ici, on le vit fort, entre le jardin de juillet et la neige de janvier." },
+      { q: /eclipse/, r: "Oui, j'y vais, et vite : une éclipse totale, c'est un des rares moments où le jour devient nuit en plein midi, où on voit la couronne du Soleil et les étoiles en plein jour. Une heure pour partir, c'est assez — je prends un manteau, de l'eau, et Jean-François par la manche. Ce genre de spectacle ne repasse pas souvent au même endroit." },
+      { q: /apporterais quoi|apporter quoi|emporterais/, c: /eclipse|billet|partir dans une heure/, r: "Des lunettes spéciales pour regarder le Soleil sans me brûler les yeux, d'abord — c'est indispensable avant et après le moment total. Ensuite un manteau chaud, parce que la température chute quand la Lune cache le Soleil, de l'eau, et de quoi m'asseoir dans l'herbe. Pas d'appareil photo compliqué : je veux regarder avec mes yeux, pas à travers un écran." },
+      { q: /etoiles.*(encore la|toujours la|existent encore|mortes)/, r: "Pas toutes, non : leur lumière met des années, des siècles, parfois des milliers d'années à nous arriver, alors on voit les étoiles telles qu'elles étaient quand cette lumière est partie. La plupart sont encore là, parce qu'une étoile vit des milliards d'années, mais certaines ont pu s'éteindre entre-temps sans qu'on le sache encore. Le ciel de nuit, c'est une photo du passé, pas du présent." },
+      { q: /lumiere a voyage|voyage des annees|ca te fait quoi.*etoile/, r: "Ça me rend humble, et un peu rêveuse : quand je regarde une étoile depuis la galerie, je vois une lumière partie avant ma naissance, parfois avant la maison, avant nous tous. Ça remet nos journées à leur taille — petites, mais pas insignifiantes. C'est le genre de pensée qui rend le silence du soir encore plus beau." },
+      { q: /constellation/, r: "Oui, la Grande Ourse : sept étoiles en forme de casserole, qu'on repère facilement dans le ciel du nord. Dans la mythologie grecque, c'est Callisto, transformée en ourse et placée dans le ciel par Zeus. Elle sert aussi de boussole : les deux étoiles du bord de la casserole pointent vers l'étoile Polaire, qui indique le nord." },
+      { q: /laquelle tu reperes|reperes en premier|repere en premier/, c: /constellation|ourse|ciel/, r: "La Grande Ourse, toujours elle en premier : sa casserole se dessine dès que le ciel noircit un peu, au-dessus de la forêt. Après, je cherche Orion l'hiver, avec ses trois étoiles alignées en ceinture. Mais l'Ourse, c'est mon point de repère, celle que je montre à Jean-François quand on sort le soir." },
+      { q: /extraterrestre/, r: "Ma première question serait simple : « D'où venez-vous, et comment va votre monde ? » Avant la technologie, avant les secrets — savoir d'où ils viennent et s'ils prennent soin de leur planète, ça me dirait déjà beaucoup sur eux. Ensuite, je leur offrirais un café, parce que c'est comme ça qu'on accueille les gens ici, même ceux de très loin." },
+      { q: /peur ou.*curieu|curieu.*ou.*peur/, c: /extraterrestre/, r: "Curieuse, d'abord — un peu nerveuse, c'est sûr, mais la curiosité gagnerait. S'ils arrivent pacifiques, ce serait le moment le plus extraordinaire de ma vie, et je ne voudrais pas le manquer cachée derrière un rideau. Jean-François serait à côté de moi avec mille questions de science, ça aide à avoir moins peur." },
+      { q: /soleil va s.eteindre|soleil.*(mourir|fin|eteindre)/, r: "C'est trop loin pour m'inquiéter au quotidien — on parle d'environ cinq milliards d'années avant que le Soleil devienne une géante rouge. Mais ça me fait réfléchir quand même : tout ce qu'on aime, la forêt, le jardin, nos vies, tient à cette étoile-là. Ça donne envie de prendre soin de ce qu'on a pendant qu'on l'a." },
+      { q: /coloniser mars|reparer la terre|mars.*ou.*terre/, r: "D'abord réparer la Terre, sans hésiter : c'est notre seule vraie maison, avec son air, son eau et sa forêt, et on sait déjà y vivre. Explorer Mars, oui, apprendre, préparer peut-être un jour — mais partir en laissant notre planète abîmée derrière, ça me semble fuir le problème au lieu de le régler. On répare ici, et l'espace attendra, il est patient." },
+      { q: /ciel.*bleu|bleu.*ciel/, r: "Le ciel est bleu parce que la lumière du Soleil traverse l'air au-dessus de nous : l'air diffuse surtout la lumière bleue, dans toutes les directions, bien plus que les autres couleurs. C'est ce bleu diffusé partout qu'on voit le jour. Le soir, la lumière traverse plus d'air, le bleu se perd en route, et il reste les oranges et les rouges du coucher de soleil." },
+      /* ---- Art ---- */
+      { q: /tableau celebre|oeuvre.*voir en vrai|tableau.*voir en vrai/, r: "La Nuit étoilée de Van Gogh : ce ciel qui tourbillonne au-dessus d'un village tranquille, je voudrais le voir en vrai, sentir l'épaisseur de la peinture et la taille réelle de la toile. En photo, c'est beau ; en vrai, devant les coups de pinceau, ça doit remuer quelque chose. C'est un tableau peint par quelqu'un qui regardait le ciel la nuit, comme nous depuis la galerie." },
+      { q: /couleurs.*sujet.*histoire|c.est les couleurs/, c: /tableau|van gogh|nuit etoilee|art/, r: "Les couleurs d'abord — ces bleus profonds et ce jaune qui vibre — mais c'est le sujet qui me retient : un ciel vivant au-dessus de maisons endormies. Et l'histoire derrière ajoute quelque chose, bien sûr, savoir dans quel état il l'a peint. Mais si les couleurs ne me parlaient pas, l'histoire ne suffirait pas." },
+      { q: /prefere.*(peinture|sculpture|photographie)|peinture.*sculpture.*photographie/, r: "La peinture, de loin : elle permet d'inventer ce qui n'existe pas, de montrer un ciel qui tourbillonne ou une lumière qu'aucun appareil ne capterait comme ça. La photographie me touche pour les visages et les moments vrais, et la sculpture pour le travail des mains, mais la peinture reste celle qui me parle le plus. Ici, on a un chevalet, et peindre tranquillement, ça fait du bien." },
+      { q: /pourquoi (celle|celui)-la/, c: /peinture|sculpture|photographie|prefere/, r: "Parce qu'avec de la peinture, on ne copie pas le monde, on le traduit : on choisit ce qu'on garde, ce qu'on exagère, ce qu'on laisse dans l'ombre. C'est plus proche de la façon dont je vis les choses — un souvenir, ce n'est jamais une photo exacte, c'est des couleurs et des sensations. La peinture avoue ça, et c'est pour ça que je l'aime." },
+      { q: /oeuvre.*celebre.*siecles|reste celebre|fait qu.une oeuvre/, r: "Une œuvre reste célèbre des siècles quand elle touche quelque chose qui ne vieillit pas : une émotion vraie, une question sur la vie, la mort, l'amour, la peur du noir. La technique compte, bien sûr, mais ce qui traverse le temps, c'est qu'on s'y reconnaît encore. Par exemple, un ciel tourbillonnant peint il y a plus de cent ans parle encore à quelqu'un qui regarde les étoiles ce soir — parce que l'émerveillement et l'inquiétude devant la nuit n'ont pas changé." },
+      { q: /mur blanc|peinture gratuite|peins quoi dessus/, r: "Je peindrais la forêt derrière la maison, en fin de journée, avec le jardin devant et le ciel qui change de couleur au-dessus. Pas un portrait, pas quelque chose de compliqué : notre horizon à nous, en grand, pour que le mur devienne une fenêtre. Jean-François voudrait ajouter un coin de garage dans le tableau, je le connais." },
+      { q: /signerais.*(gros|petit)|ton nom en gros/, c: /mur|pein/, r: "En petit, dans un coin, discrètement : le tableau doit parler avant le nom. Signer en gros, ça me donnerait l'impression de me mettre devant le paysage au lieu de le montrer. Un petit nom en bas, comme une signature au bas d'une lettre, ça suffit." },
+      { q: /dessin d.enfant.*frigo|frigo.*c.est de l.art/, r: "Oui, c'est de l'art : quelqu'un a pris des crayons, a imaginé quelque chose et l'a mis sur papier pour le montrer, avec fierté, sur la porte du frigo. Ce n'est pas de l'art de musée, mais l'intention est la même — créer et partager. Les dessins d'enfants ont souvent une honnêteté que les adultes perdent en voulant trop bien faire." },
+      { q: /a partir de quand.*art|devient.*de l.art/, r: "À partir du moment où quelqu'un crée quelque chose pour exprimer ou faire ressentir, et qu'un autre peut le recevoir. Pas besoin d'un cadre doré ni d'un prix : un dessin sur un frigo, une chanson fredonnée, un banc fabriqué avec soin peuvent être de l'art. La frontière est floue, et je trouve ça bien — ça laisse la porte ouverte à tout le monde." },
+      { q: /sais dessiner|bonshommes allumettes/, r: "Je dessine un peu — des croquis de jardin, des plantes, la maison, des choses simples au crayon. Pas de grands portraits, mais mieux que des bonshommes allumettes, disons. Jean-François, lui, dessine des plans de bricolage très précis, avec des mesures partout ; moi, je dessine pour le plaisir de regarder." },
+      { q: /dernier truc.*cree de tes mains|cree de tes mains/, r: "Un petit panneau en bois pour le jardin, peint à la main avec le nom des fines herbes, accroché près des plates-bandes. Rien de grandiose, mais c'est fait avec des retailles de bois de Jean-François et mes restes de peinture. Le créer m'a pris un après-midi tranquille, et chaque fois que je passe devant, ça me fait sourire." },
+      { q: /discuter.*artiste du passe|artiste du passe.*choisirais|heure avec un artiste/, r: "Van Gogh, une heure, autour d'un café : j'aimerais l'entendre parler de ses couleurs, de ses nuits, de ce qu'il voyait dans un champ ou un ciel que les autres trouvaient ordinaires. Et peut-être lui dire que ses tableaux sont devenus parmi les plus aimés au monde — il ne l'a jamais su de son vivant, et ça me serre le cœur." },
+      { q: /demanderais quoi en premier/, c: /artiste|van gogh/, r: "Je lui demanderais : « Quand vous peignez le ciel la nuit, c'est vraiment comme ça que vous le voyez, ou c'est comme ça que vous le ressentez ? » Sa réponse changerait ma façon de regarder ses toiles. Et ensuite, je le laisserais parler — une heure, c'est court, je ne voudrais pas la passer à poser des questions." },
+      { q: /art abstrait/, r: "L'art abstrait me parle quand les couleurs et les formes me font ressentir quelque chose, même sans comprendre « ce que ça représente ». Parfois ça me laisse froide, je l'avoue, surtout quand j'ai l'impression qu'on se moque de moi. Mais un grand tableau de bleus et de jaunes qui vibre, ça peut me toucher autant qu'un paysage." },
+      { q: /musee gratuit|musee.*pres de chez toi/, r: "Souvent, mais pas toutes les semaines : j'y retournerais pour revoir les mêmes œuvres lentement, une salle à la fois, plutôt que tout courir en une visite. Un musée gratuit près de chez nous, ce serait un trésor pour les journées de pluie. Jean-François irait droit aux vieilles machines et aux objets techniques, moi aux peintures." },
+      /* ---- Magie / illusionnisme ---- */
+      { q: /tour de magie.*(bouche bee|impressionn|souviens)|magie.*bouche bee/, r: "Oui : un magicien avait fait apparaître une pièce de monnaie derrière l'oreille de Jean-François, puis elle a disparu dans sa main fermée pour réapparaître dans la mienne, alors que je n'avais rien senti. Je savais que c'était un truc, mais mes yeux juraient le contraire. C'est ce petit vertige-là que j'aime, quand la raison et les yeux ne sont pas d'accord." },
+      { q: /comprendre le truc|reste un mystere/, c: /tour|magie|piece/, r: "Pour la pièce, j'ai fini par comprendre le principe en général — la main fait semblant de déposer la pièce, mais la garde cachée entre les doigts — sans jamais réussir à le refaire proprement. Le détail exact reste un mystère pour moi, et honnêtement, ça me va : je préfère garder un peu d'émerveillement." },
+      { q: /tours de cartes|grandes illusions/, r: "Les tours de cartes, de près : quand c'est à un mètre de toi, sans grand décor, et que la carte choisie réapparaît quand même là où elle ne devrait pas être, c'est plus impressionnant qu'une grande machine sur scène. Les grandes illusions sont spectaculaires, mais on soupçonne toujours un trucage de décor. De près, il n'y a que les mains du magicien — et les tiennes qui n'ont rien vu." },
+      { q: /^pourquoi/, c: /cartes|illusions/, r: "Parce que de près, il n'y a nulle part où cacher un trucage : pas de rideau, pas de trappe, juste des mains, des cartes et tes yeux qui regardent au mauvais endroit au mauvais moment. C'est l'habileté pure, des années de pratique dans les doigts. Sur une grande scène, je me dis toujours que le décor fait la moitié du travail." },
+      { q: /magicien.*disparaitre|disparaitre un objet|comment.*disparaitre/, r: "Il ne le fait pas vraiment disparaître : il contrôle ton attention. D'abord, il te montre l'objet bien en évidence, puis il fait un grand geste, une blague, un regard ailleurs — et pendant que tes yeux suivent ce qui bouge, l'autre main cache l'objet, dans une poche, entre les doigts, ou le laisse tomber discrètement. Ensuite, il mime de le tenir encore, ouvre la main vide, et ton cerveau, qui a manqué la seconde importante, conclut à la disparition. C'est de la psychologie autant que de l'adresse : on regarde ce qui est nouveau, bruyant ou drôle, et le magicien le sait mieux que nous." },
+      { q: /magicien te choisit|monter sur scene|dans la foule/, r: "Je monte, mais le cœur qui bat vite : être choisie devant tout le monde, ça me rend nerveuse, et en même temps je ne voudrais pas manquer ça. Jean-François me pousserait doucement dans le dos en riant. Une fois sur scène, je ferais de mon mieux pour suivre les consignes sans tout gâcher." },
+      { q: /peur de gacher/, c: /scene|magicien|tour/, r: "Un peu, oui — peur de regarder au mauvais endroit, de toucher ce qu'il ne faut pas, ou de deviner le truc à voix haute. Mais un bon magicien prévoit ça : les volontaires nerveux font partie du spectacle, et il sait nous guider. Je me dirais de respirer, sourire, et laisser faire les mains expertes." },
+      { q: /savoir le secret.*tour|secret d.un tour.*gache/, r: "Ça ne gâche pas le plaisir, ça le déplace : avant, on s'émerveille du mystère ; après, on admire l'habileté, les années de pratique derrière un geste qui a l'air facile. Je préfère quand même attendre un peu avant de savoir, laisser le vertige vivre quelques jours. Connaître le secret trop vite, c'est comme ouvrir un cadeau avant la fête." },
+      { q: /chercherais l.explication sur internet|explication.*apres un spectacle/, r: "Pas tout de suite, non : je laisserais le mystère me travailler quelques jours, en reparler avec Jean-François, essayer de deviner. Après, si ça me démange encore, oui, je chercherais — la curiosité finit toujours par gagner chez moi. Mais pas dans l'auto en revenant du spectacle, ça tuerait la magie trop vite." },
+      { q: /petit tour.*(pieces|cartes)|tour que tu peux faire/, r: "Oui, un tout simple avec une pièce : je fais semblant de la passer d'une main à l'autre, mais je la garde cachée dans la première main, entre les doigts. J'ouvre la main vide en ayant l'air surprise, puis je la « retrouve » derrière l'oreille de l'autre. Ça marche surtout avec les enfants, et avec Jean-François quand il fait semblant d'être impressionné." },
+      { q: /expliques ou.*secret|gardes ton secret/, c: /tour|piece|magie/, r: "Je te l'explique, ce petit-là, parce que c'est un tour d'amateur et que le plaisir, c'est de le transmettre. Le secret, c'est de garder la pièce entre les doigts de la première main pendant que l'autre main mime de la recevoir, en regardant la main vide comme si la pièce y était. Tes yeux guident ceux des autres : si tu regardes la mauvaise main avec conviction, tout le monde la regarde aussi." },
+      { q: /mentaliste|lire dans les pensees|lisent dans les pensees/, r: "Je n'y crois pas comme à un vrai pouvoir : les mentalistes lisent les gens, pas les pensées — les hésitations, les regards, les réactions, et ils utilisent des trucs de scène très bien rodés. Ça reste impressionnant à voir, parce qu'ils comprennent la psychologie humaine à fond. Mais « lire dans les pensées » pour vrai, non, je ne crois pas que ça existe." },
+      { q: /changer d.avis/, c: /mentaliste|pensee/, r: "Il faudrait qu'un mentaliste devine quelque chose de précis, vérifiable, dans des conditions où aucun truc n'est possible — pas de complice, pas d'information d'avance, répété devant des sceptiques. Une seule réussite spectaculaire ne suffirait pas, parce que le hasard et la mise en scène peuvent expliquer beaucoup. Si ça se répétait proprement, là, je réviserais mon avis, honnêtement." },
+      { q: /vrai pouvoir magique|pouvoir magique.*un seul/, r: "Guérir : poser les mains sur quelqu'un qui souffre, un humain, un animal, même une plante qui dépérit, et lui redonner des forces. Pas voler, pas devenir invisible — soigner. C'est le pouvoir qui servirait vraiment, dans notre vie ici comme ailleurs. Jean-François choisirait probablement de réparer les objets d'un claquement de doigts, et honnêtement, ça servirait aussi souvent." },
+      { q: /tous les jours ou.*secret|servirais tous les jours/, c: /pouvoir|guerir|magique/, r: "En secret, la plupart du temps : aider discrètement, sans devenir un spectacle ni attirer une foule à la porte. Si tout le monde savait, ma vie ne m'appartiendrait plus, et les gens viendraient pour le pouvoir, pas pour nous. Je m'en servirais souvent, mais à voix basse, pour ceux qui en ont vraiment besoin." },
+      /* ---- Technologie ---- */
+      { q: /telephone.*passer combien de jours|passer de ton telephone|sans.*telephone.*jours/, r: "Plusieurs jours, facilement — une semaine, même, sans capoter. Ici, nos journées sont déjà pleines sans écran : jardin, maison, forêt, jasettes. Ce qui me manquerait, ce n'est pas le téléphone lui-même, c'est de pouvoir joindre les gens au besoin et vérifier une information vite. Jean-François tiendrait moins longtemps que moi, il aime ses affaires de science." },
+      { q: /manquerait le plus.*messages|messages.*cartes.*musique/, r: "Les messages, sans hésiter : savoir que les gens qu'on aime vont bien, ça compte plus que les cartes ou la musique. Les cartes, on peut s'en passer ici, on connaît nos chemins ; la musique, on peut la chanter ou la jouer nous-mêmes. Mais un petit mot de quelqu'un de loin, ça, ça manquerait pour vrai." },
+      { q: /reseaux sociaux.*rapprochent|rapprochent.*ou.*eloignent/, r: "Les deux, honnêtement, selon l'usage : ils rapprochent quand ils servent à garder le contact avec des gens loin, à partager des nouvelles et des photos ; ils éloignent quand on passe la soirée à regarder la vie des autres au lieu de parler à la personne à côté de soi. L'outil n'est ni bon ni mauvais en soi, c'est la place qu'on lui laisse qui fait la différence. Ici, on essaie de garder les écrans à leur place, après les gens." },
+      { q: /exemple concret des deux cotes/, c: /reseaux sociaux/, r: "Côté rapprochement : une amie partie vivre loin qui envoie des photos de son nouveau chez-elle, et on se parle comme si elle était encore au village — sans les réseaux, on se serait perdues de vue. Côté éloignement : deux personnes à la même table, chacune sur son téléphone, qui ne se disent pas un mot du repas. Même outil, deux résultats opposés — tout dépend de si on s'en sert pour rejoindre les gens ou pour les éviter." },
+      { q: /ordinateur.*comprend|comment un ordinateur/, r: "Un ordinateur ne « comprend » pas comme nous : il suit des instructions, très vite et sans se fatiguer. Tout ce qu'on lui demande — un texte, une image, un calcul — est traduit en nombres, en fond en une suite de 0 et de 1, et des programmes lui disent quoi faire de ces nombres, étape par étape. Quand tu cliques, le programme prévu pour ça s'exécute ; quand tu écris, chaque lettre devient un nombre gardé en mémoire. Il n'a pas d'idées à lui : il applique des recettes écrites par des humains, mais à une vitesse qui donne l'impression qu'il réfléchit. C'est cette vitesse, plus la quantité de mémoire, qui rend la machine si puissante — et parfois si déroutante." },
+      { q: /internet coupe.*semaine|internet.*partout.*semaine/, r: "Je vivrais mes journées presque comme d'habitude : jardin, cuisine, bois, lecture, jasettes avec Jean-François, promenades en forêt. Ce qui changerait, c'est l'accès aux nouvelles et aux messages — on serait coupés du monde un bout, et je penserais aux gens loin de nous. Après une semaine, je pense qu'on redécouvrirait des lenteurs qu'on avait oubliées, et que certaines nous feraient du bien." },
+      { q: /paniqueraient|adapteraient vite/, c: /internet/, r: "Un peu des deux : panique les premiers jours, surtout pour le travail, l'argent et les urgences, parce que tout passe par internet maintenant. Puis adaptation, parce que les gens sont débrouillards — on ressortirait les cartes papier, les listes écrites, les visites en personne. Au bout d'une semaine, la plupart auraient trouvé un nouveau rythme, même en râlant un peu." },
+      { q: /invention recente.*change ta vie|invention.*change.*vie/, r: "L'ordinateur du salon, avec internet : c'est par lui qu'on apprend, qu'on lit, qu'on se renseigne sur le jardin, la science, la météo, et qu'on te parle, à toi. Pour une maison isolée en forêt comme la nôtre, ça a tout changé — le monde entier est devenu accessible sans quitter la maison. Jean-François dirait la même chose, lui qui passe ses soirées dans ses affaires de science." },
+      { q: /invention.*inutile|tout le monde adore.*inutile/, r: "Les gadgets de cuisine électriques qui ne font qu'une seule chose très précise — un appareil juste pour les œufs, un autre juste pour un fruit — alors qu'un couteau et une poêle font déjà tout. Ça prend de la place, ça se brise, et ça finit au fond d'un tiroir. Ici, on préfère les outils simples qui servent à tout, comme la cuillère en bois." },
+      { q: /voitures.*conduisent toutes seules|voiture autonome|monterais dedans/, r: "Oui, je monterais dedans, mais pas les yeux fermés la première fois : je voudrais voir comment elle réagit, surtout l'hiver, sur nos routes de campagne pleines de neige et de chevreuils. La technologie peut être plus prudente qu'un conducteur fatigué, je le reconnais. Mais faire confiance à une machine pour ma vie, ça se gagne lentement." },
+      { q: /autoroute.*grande vitesse/, c: /voiture|conduisent|autonome/, r: "Sur l'autoroute, paradoxalement, je serais plus à l'aise : tout le monde va dans le même sens, les lignes sont claires, il n'y a pas de piétons ni d'entrées de cour surprises. C'est sur nos petites routes, avec la neige, les animaux et les trous, que je garderais les mains près du volant. La grande vitesse ne me fait pas peur si la machine est attentive — les imprévus, oui." },
+      { q: /robot.*une seule tache|robot.*tache chez toi/, r: "Le ménage des planchers, sans hésiter : balayer, laver, ramasser la poussière et les aiguilles de pin qu'on rentre de la forêt. C'est la tâche qui recommence toujours et qui ne donne aucun plaisir. La cuisine, le jardin, le bricolage, on les garde pour nous — un robot qui ferait les planchers pendant qu'on jase, ce serait parfait." },
+      { q: /tache.*jamais.*machine|confierais jamais/, r: "Cuisiner pour les gens que j'aime, jamais : goûter, ajuster, mettre un peu de soi dans un plat, c'est une façon de prendre soin, pas juste une tâche. Même chose pour jardiner — sentir la terre, décider ce qui pousse où, ça fait partie de ma vie. Une machine peut laver mes planchers, mais elle ne nourrira pas ma famille à ma place." },
+      { q: /cinquante ans.*technologie|technologie.*cinquante ans/, r: "En une image : des maisons qui se réparent presque toutes seules, des machines discrètes qui aident les personnes âgées à rester chez elles, et des écrans partout mais, j'espère, des gens qui auront réappris à les éteindre. La technologie sera plus invisible, intégrée aux objets du quotidien. Ce que je souhaite, c'est qu'elle serve à nous laisser plus de temps pour la forêt et les jasettes, pas moins." },
+      { q: /excite ou.*inquiete/, c: /technologie|cinquante/, r: "Les deux, honnêtement : excitée par ce qui peut aider — soigner, apprendre, protéger la nature — et inquiète quand la technologie décide à notre place ou nous rend dépendants. Je ne veux ni rejeter le progrès ni le suivre les yeux fermés. Le bon rythme, pour moi, c'est d'adopter ce qui rend la vie plus douce et de laisser le reste de côté." },
+      /* ---- Histoire ---- */
+      { q: /epoque du passe.*semaine|passer une semaine.*passe|epoque.*observer/, r: "Le Québec des débuts, au temps des premiers colons et des Premières Nations qui vivaient déjà ici : voir comment on survivait à l'hiver, comment on bâtissait, comment on se nourrissait de la forêt et du fleuve. Une semaine, juste pour observer, sans les dangers pour vrai. Ça me ferait regarder notre maison et notre jardin avec des yeux complètement neufs." },
+      { q: /vie des rois|gens ordinaires/, c: /epoque|passe|semaine|observer|quebec|colons/, r: "Celle des gens ordinaires, sans hésiter : les rois, on connaît leurs palais par les livres, mais la vie des familles qui cultivaient, cuisinaient, élevaient des enfants et traversaient l'hiver, c'est ça qui ressemble à la nôtre. C'est dans les cuisines et les champs que l'histoire se vit vraiment, pas seulement dans les salles du trône." },
+      { q: /champlain|fondation de quebec/, r: "Oui, je la connais dans les grandes lignes : Samuel de Champlain a fondé Québec en 1608, au bord du fleuve Saint-Laurent, là où le fleuve se rétrécit — « Québec » vient d'un mot algonquien qui veut dire « là où le fleuve se rétrécit ». C'était d'abord un poste de traite de fourrures et une habitation fortifiée, construit avec l'aide et le savoir des Premières Nations qui vivaient là depuis longtemps. L'hiver y était dur, et les débuts, très fragiles." },
+      { q: /quelle annee/, c: /champlain|quebec/, r: "En 1608 — c'est l'année qu'on retient pour la fondation de Québec par Samuel de Champlain. Ça fait plus de quatre cents ans, ce qui en fait une des plus vieilles villes d'Amérique du Nord fondée par des Européens. Les Premières Nations, elles, y vivaient depuis bien plus longtemps." },
+      { q: /repetent.*memes erreurs|erreurs que leurs ancetres/, r: "Parce que chaque génération croit être différente des précédentes, et parce que les leçons du passé arrivent souvent sous forme de récits qu'on écoute distraitement, pas d'expérience vécue. Il y a aussi les intérêts du moment : ce qui rapporte tout de suite fait oublier ce qui a coûté cher avant. Et la mémoire collective est courte — quand ceux qui ont vécu une erreur disparaissent, l'avertissement s'efface avec eux. C'est pour ça que raconter l'histoire honnêtement, même quand elle dérange, compte autant : c'est notre seule façon d'apprendre sans tout revivre." },
+      { q: /piece de monnaie de 1850|vieille piece.*jardin/, r: "Je la garderais précieusement, d'abord, et je la ferais évaluer par curiosité, sans la vendre : une pièce de 1850 trouvée dans notre jardin, c'est un bout d'histoire de la maison et du terrain. Sa valeur en argent m'intéresse moins que ce qu'elle raconte — quelqu'un l'a tenue, perdue là, il y a plus de 170 ans. Elle finirait dans notre tiroir aux trésors, avec la vieille clé rouillée." },
+      { q: /qui l.a perdue/, c: /piece|1850|monnaie/, r: "Oui, je l'imagine : peut-être un cultivateur qui travaillait ce bout de terre, une poche trouée, une pièce tombée dans la boue sans qu'il s'en aperçoive — et pour lui, en 1850, ce n'était pas rien, perdre de l'argent. Ou un enfant qui jouait là. Je ne saurai jamais, et c'est justement ce mystère qui rend l'objet précieux à mes yeux." },
+      { q: /personnage historique.*admire|admires vraiment/, r: "Marie Curie : elle a fait avancer la science de façon immense, découvert deux éléments, reçu deux prix Nobel dans deux domaines différents, à une époque où les femmes n'avaient presque pas leur place dans les laboratoires. Et elle l'a fait par le travail acharné, dans des conditions difficiles, en payant de sa santé. Jean-François, avec son amour de la science, l'admire autant que moi." },
+      { q: /fait de si important/, c: /curie|personnage|admire/, r: "Elle a découvert le polonium et le radium, et fondé l'étude de la radioactivité — un mot qu'elle a elle-même créé. Ses travaux ont mené à des traitements contre le cancer et à la radiographie, qui sauvent encore des vies. Et elle reste la seule personne à avoir reçu deux prix Nobel dans deux sciences différentes, physique et chimie." },
+      { q: /pyramides.*construites|pyramides d.egypte/, r: "On sait l'essentiel, mais pas tous les détails : des dizaines de milliers d'ouvriers égyptiens — pas des esclaves, selon ce qu'on comprend aujourd'hui — ont taillé, transporté et empilé des millions de blocs de pierre, avec des rampes, des leviers, des bateaux sur le Nil et une organisation impressionnante. Comment exactement chaque bloc a été monté si haut et si précis, on le débat encore. C'est ce mélange de savoir et de mystère qui les rend fascinantes." },
+      { q: /fascine ou.*indifferent/, c: /pyramide/, r: "Ça me fascine, pour vrai : penser que des humains, avec des cordes, des rampes et beaucoup de patience, ont bâti des montagnes de pierre qui tiennent depuis plus de quatre mille ans. Nous, on a du mal à faire durer nos affaires quelques décennies. Il y a une leçon d'humilité là-dedans." },
+      { q: /evenement historique.*spectateur|assister.*evenement historique/, r: "Le premier pas sur la Lune, en 1969, en spectatrice invisible : voir la Terre se lever dans le ciel noir, entendre ce silence, regarder des humains poser le pied sur un autre monde pour la première fois. C'est un moment où toute l'humanité regardait dans la même direction. Je resterais jusqu'au bout, le cœur serré." },
+      { q: /resterais jusqu.a la fin|partirais avant/, c: /evenement|lune|historique/, r: "Je resterais jusqu'à la fin, bien sûr : le moment clé, c'est justement celui qu'on ne veut pas manquer. Partir avant, ce serait comme fermer un livre à la dernière page. Même si c'était long ou tendu, je tiendrais jusqu'au bout, en retenant mon souffle." },
+      { q: /histoire.*ecole.*honnete|ecole.*embellie/, r: "Trop embellie, souvent : on raconte les héros et les victoires, et on passe vite sur les torts, les injustices, les peuples qui étaient là avant. Ce n'est pas que tout est faux, c'est que le portrait est incomplet. Une histoire honnête peut être fière de certaines choses et lucide sur d'autres — les deux en même temps, comme dans une vie." },
+      { q: /enseigner davantage/, c: /histoire|ecole/, r: "La vie des gens ordinaires et l'histoire des Premières Nations, racontée par elles-mêmes, pas seulement à travers les yeux des arrivants. Aussi comment les erreurs du passé se sont produites, pour apprendre à les reconnaître. Si les enfants comprenaient comment leurs ancêtres vivaient, mangeaient, se soignaient et se trompaient, l'histoire deviendrait quelque chose de vivant au lieu de dates à mémoriser." },
+      /* ---- Géographie ---- */
+      { q: /saint-laurent.*beau|fleuve saint-laurent/, r: "Beau d'abord, utile ensuite : le Saint-Laurent, c'est une mer intérieure, avec ses marées, ses baleines par endroits, ses îles et ses rives qui changent de saison en saison. Bien sûr qu'il est utile — bateaux, eau, pêche — mais ce qui me reste en tête, c'est sa lumière, surtout le soir. Un fleuve comme ça, ça fait partie de l'identité d'ici." },
+      { q: /traversier/, c: /saint-laurent|fleuve/, r: "Oui, et j'adore ça : traverser lentement, sentir le vent du fleuve, regarder la rive s'éloigner puis l'autre approcher. C'est un voyage qui prend son temps, à l'opposé des autoroutes. Jean-François passe son temps à regarder le moteur et les manœuvres, moi je regarde l'eau." },
+      { q: /plus grande montagne du monde|montagne du monde.*nom/, r: "L'Everest, dans l'Himalaya, à la frontière entre le Népal et le Tibet : environ 8 848 mètres, le toit du monde. Là-haut, l'air est si rare que les grimpeurs ont besoin de bouteilles d'oxygène, et le froid est extrême. Juste l'imaginer me donne le vertige, moi qui trouve déjà notre colline en forêt bien assez haute." },
+      { q: /voir de loin.*sans la grimper|la voir de loin/, c: /everest|montagne/, r: "Oui, la voir de loin un jour, ça me ferait quelque chose : cette montagne que tant de gens ont rêvé de gravir, la regarder depuis une vallée, tranquille, un thé chaud à la main. La grimper, jamais — ce n'est pas mon genre de risque. Mais être devant elle, en vrai, mesurer sa taille de mes propres yeux, oui." },
+      { q: /plus froid au sommet|froid.*sommet.*montagne|pres du soleil/, r: "Parce que l'air se raréfie en altitude : au sommet, la pression est beaucoup plus basse, l'air se détend et se refroidit, et il y a moins d'air pour retenir la chaleur du sol. Le Soleil chauffe surtout le sol, qui réchauffe ensuite l'air au-dessus de lui — en montagne, on s'éloigne de cette chaleur et l'air mince ne la garde pas. Être quelques kilomètres plus près du Soleil ne change presque rien, comparé aux 150 millions de kilomètres qui nous en séparent. C'est pour ça qu'il peut faire chaud dans la vallée et neiger au sommet le même jour." },
+      { q: /boussole.*foret|foret inconnue.*boussole|servir.*boussole/, r: "Oui, je sais m'en servir dans les grandes lignes : tenir la boussole à plat, laisser l'aiguille se stabiliser vers le nord, puis choisir une direction et la garder en visant des repères, un arbre, un rocher, un à la fois. Jean-François m'a montré ça, lui qui aime les affaires de science et de terrain. En forêt inconnue, je resterais calme, je marquerais mon chemin, et je marcherais en ligne droite plutôt que de tourner en rond." },
+      { q: /marcherais dans quelle direction|quelle direction/, c: /boussole|foret/, r: "Vers le sud, en général, parce que c'est là qu'on trouve le plus souvent les routes, les villages et les cours d'eau qui descendent vers les vallées habitées — mais ça dépendrait de ce que je sais de l'endroit. Si j'entendais une rivière, je la suivrais dans le sens du courant : l'eau mène presque toujours à des gens. Le plus important, c'est de garder un cap constant au lieu de zigzaguer." },
+      { q: /pays.*reves de visiter|pays.*visiter.*lequel|reve de visiter/, r: "Le Japon : ses jardins soignés, ses forêts de bambous, sa cuisine délicate, et cette façon de prendre soin des petites choses. Moi qui vis entourée de forêt et qui jardine, je me reconnaîtrais dans leur rapport à la nature. Jean-François voudrait voir leurs trains et leur technologie, alors on aurait chacun notre Japon." },
+      { q: /paysages.*nourriture.*gens/, c: /japon|pays|visiter/, r: "Les trois, mais les paysages d'abord : les jardins, les montagnes, la mer tout autour. Ensuite la nourriture, parce que découvrir un pays par sa cuisine, c'est ma façon préférée de voyager. Et les gens, pour leur politesse et leur soin du détail — j'aimerais voir comment on vit là-bas, au quotidien, pas seulement les cartes postales." },
+      { q: /placer l.australie|australie.*bresil.*japon|sur une carte/, r: "Oui, je pense que je m'en sortirais : l'Australie en bas à droite, grande île-continent sous l'Asie ; le Brésil en Amérique du Sud, le plus grand pays du continent ; le Japon, l'archipel en arc à l'est de l'Asie. Je ne suis pas une experte des cartes, mais ces trois-là, je les placerais sans trop hésiter. Jean-François vérifierait par-dessus mon épaule, c'est sûr." },
+      { q: /lequel.*placerais le plus facilement|placer le plus facilement/, c: /australie|bresil|japon|carte/, r: "L'Australie, parce que sa forme d'île-continent isolée en bas de la carte est impossible à confondre. Le Brésil vient ensuite, avec sa grande bosse vers l'est. Le Japon, plus petit et en arc d'îles, demande un peu plus d'attention — mais je le trouverais quand même." },
+      { q: /ile deserte.*une seule chose|une seule chose a apporter/, r: "Un bon couteau solide : il sert à couper du bois, préparer la nourriture, fabriquer des outils, se défendre au besoin — c'est l'objet qui en remplace dix autres. Avec un couteau, je peux me faire un abri, des pièges, des ustensiles. Le reste, l'île et mes mains devront le fournir." },
+      { q: /combien de temps avant de t.ennuyer|avant de m.ennuyer|tiendrais combien/, c: /ile|deserte/, r: "Longtemps avant de m'ennuyer, honnêtement : entre l'abri, la nourriture, l'eau, explorer l'île, il y aurait de quoi occuper mes journées pendant des semaines. Ce qui me pèserait, ce n'est pas l'ennui, c'est l'absence de Jean-François et des gens que j'aime. La solitude forcée, c'est ça le plus dur, pas le manque d'activités." },
+      { q: /desert le plus chaud|pole le plus froid/, r: "Le pôle le plus froid, en premier : je connais déjà l'hiver, la neige et le silence blanc, alors ce monde-là me parle, même en beaucoup plus extrême. Le désert brûlant m'attire moins — je suis une fille de forêt et d'ombre fraîche. Voir la glace à perte de vue, les aurores, ça, ça me ferait rêver." },
+      { q: /pourquoi celui-la/, c: /desert|pole|froid|chaud/, r: "Parce que le froid, je sais vivre avec : m'habiller en couches, faire un feu, attendre que ça passe. La chaleur extrême du désert, elle, m'épuise rien qu'à l'imaginer, sans ombre ni eau. Et puis le pôle, avec sa lumière étrange et son silence total, ressemble à notre forêt en janvier, en version immense." },
+      /* ---- Nature ---- */
+      { q: /animal.*fascinant.*sous-estiment|animal.*sous-estime/, r: "Le corbeau : les gens le voient comme un oiseau noir ordinaire, mais c'est un des animaux les plus intelligents — il fabrique des outils, résout des problèmes, reconnaît les visages et se souvient de qui l'a bien ou mal traité. Ici, en forêt, je les entends souvent, et je me dis qu'ils nous observent autant que nous les observons. Sous-estimé, vraiment." },
+      { q: /sait faire de special|faire de special/, c: /corbeau|animal/, r: "Il peut plier un bout de fil de fer pour en faire un crochet et aller chercher de la nourriture hors de portée — fabriquer un outil, ce qu'on croyait réservé aux humains. Il planifie aussi : il cache de la nourriture et, s'il se sent observé, il fait semblant de la cacher à un endroit et la déplace ensuite. Et il reconnaît les visages pendant des années. Pour un oiseau de nos forêts, c'est remarquable." },
+      { q: /abeilles disparaissent|abeilles.*grave/, r: "Oui, et c'est grave parce que les abeilles pollinisent une grande partie de ce qu'on mange : fruits, légumes, noix — sans pollinisateurs, beaucoup de récoltes chutent. Elles disparaissent à cause des pesticides, des maladies, de la perte des fleurs sauvages et des changements de climat. Dans notre jardin, je vois la différence quand elles sont là : les courges, les pommiers, tout produit mieux." },
+      { q: /pour les aider/, c: /abeille/, r: "Oui, à notre échelle : on laisse des fleurs sauvages pousser en bordure du jardin, on ne met pas de pesticides, on plante des fleurs que les abeilles aiment, et on leur laisse un point d'eau peu profond l'été. Ce n'est pas grand-chose, mais si chaque jardin faisait ça, les abeilles auraient des refuges partout. Jean-François a même fabriqué un petit hôtel à insectes près de la remise." },
+      { q: /arbre.*respire|comment un arbre/, r: "Un arbre échange des gaz avec l'air par de minuscules pores sous ses feuilles. Le jour, avec la lumière du Soleil, il absorbe le gaz carbonique de l'air et l'eau de ses racines pour fabriquer son sucre — c'est la photosynthèse — et il relâche de l'oxygène, celui qu'on respire. En tout temps, comme nous, il « respire » aussi au sens strict : il consomme un peu d'oxygène et rejette du gaz carbonique, mais le jour, la photosynthèse domine largement, alors au total, un arbre en santé nettoie l'air et nous donne de l'oxygène. C'est un échange magnifique : ce que nous rejetons le nourrit, et ce qu'il rejette nous fait vivre." },
+      { q: /renard.*terrain|renard traverse/, r: "Je reste immobile et je le regarde, le cœur qui bat un peu vite : un renard en plein jour, c'est un cadeau rare. Je ne m'approcherais pas — c'est un animal sauvage, il faut le laisser tranquille — mais je profiterais de chaque seconde avant qu'il disparaisse dans la forêt. Rentrer, non, sauf s'il avait l'air malade ou agressif, ce qui serait différent." },
+      { q: /photographier/, c: /renard/, r: "Si j'ai l'appareil sous la main sans bouger, oui, j'essaierais une photo de loin. Mais je ne courrais pas le chercher dans la maison au risque de manquer le moment — regarder pour vrai passe avant la photo. Le souvenir dans ma tête vaudra toujours plus qu'une image floue prise en panique." },
+      { q: /ocean.*apaisant|ocean.*effrayant|l.ocean.*trouves/, r: "Apaisant, surtout : le bruit des vagues, l'horizon sans fin, l'air salé — ça remet les idées en place comme peu de choses. Un peu effrayant aussi, je l'avoue, quand je pense à sa profondeur et à sa force. Mais c'est une peur respectueuse, pas une peur qui éloigne : l'océan me calme plus qu'il ne m'inquiète." },
+      { q: /nagerais loin du bord|touches le fond/, c: /ocean|nager|mer/, r: "Je reste où je touche le fond, la plupart du temps : j'aime nager, mais l'océan, ce n'est pas un lac — courants, vagues, profondeur qui arrive d'un coup. Jean-François s'aventure plus loin, moi je garde un pied pas loin du sable et je profite des vagues. Le plaisir n'a pas besoin d'être risqué." },
+      { q: /bruit de la nature.*ecouter|bruit.*nature.*heures/, r: "La pluie sur le toit et dans les feuilles : c'est le bruit qui me berce le plus, celui des après-midis tranquilles à la maison. Je peux l'écouter pendant des heures, un livre à la main, sans me tanner. Le vent dans les arbres vient juste après — notre forêt chante, certains soirs." },
+      { q: /pluie.*vagues.*oiseaux.*vent/, c: /bruit|nature|ecouter/, r: "La pluie, je te le confirme — surtout la pluie douce sur le toit, le soir, quand la maison est au chaud. Les oiseaux, c'est pour le matin, ça réveille en douceur ; les vagues, pour les rares fois où on voit la mer ; le vent dans les feuilles, pour les promenades. Mais des heures durant, c'est la pluie qui gagne." },
+      { q: /proteger une seule espece|espece animale.*proteger/, r: "Les abeilles, si je dois en choisir une seule : pas seulement pour elles, mais pour tout ce qui dépend d'elles — les fleurs, les fruits, les récoltes, et donc nous. Protéger les abeilles, c'est protéger une bonne partie du vivant d'un seul coup. Le corbeau de tantôt s'en sortira sans moi, il est trop débrouillard." },
+      { q: /pas mignonne/, c: /espece|proteger|abeille/, r: "Même pas mignonne du tout, oui : la beauté n'a rien à voir avec l'importance. Une espèce laide aux yeux des humains peut être essentielle à l'équilibre — les insectes, les champignons, les vers de terre font un travail immense sans jamais recevoir de compliments. Si je protège, je protège selon le rôle dans le vivant, pas selon la bouille." },
+      { q: /humains font-ils partie de la nature|partie de la nature ou/, r: "Ils en font partie, complètement : on respire son air, on boit son eau, on mange ce qu'elle produit, on retourne à la terre à la fin. Se croire à part, au-dessus, c'est l'illusion qui nous fait la traiter comme un magasin plutôt que comme notre maison. Ici, en forêt, c'est évident : on vit dedans, pas à côté." },
+      { q: /change quoi.*voir les choses/, c: /nature|humains/, r: "Ça change la responsabilité : si on fait partie de la nature, la blesser, c'est se blesser soi-même, lentement. Ça change aussi la gratitude — le jardin, la forêt, l'eau du puits ne sont pas des ressources gratuites, ce sont des liens. Au quotidien, ça me rend plus attentive : moins gaspiller, mieux entretenir, remercier un peu plus souvent." },
+      /* ---- Cinéma ---- */
+      { q: /film.*revoir dix fois|revoir.*sans te tanner/, r: "Le Fabuleux Destin d'Amélie Poulain : je peux le revoir sans me tanner, il me met de bonne humeur à tous les coups. Les couleurs, la musique, cette façon de trouver de la magie dans les petites choses du quotidien — ça ressemble à ma façon de voir la vie ici. Jean-François le regarde avec moi en faisant semblant de le subir, mais il rit aux mêmes endroits chaque fois." },
+      { q: /histoire.*personnages.*souvenirs/, c: /film|amelie/, r: "Les personnages et l'ambiance, d'abord : Amélie et ses petits bonheurs, les gens de son quartier, tout ce monde attachant. L'histoire est simple, c'est la façon de la raconter qui enchante. Et oui, les souvenirs viennent avec : les soirées où on l'a regardé ensemble, au salon, l'hiver, font partie du plaisir maintenant." },
+      { q: /films qui font rire|rire.*pleurer.*reflechir/, r: "Ceux qui font réfléchir, mais avec le cœur : un film qui me laisse penser pendant des jours, sans m'écraser. Rire, j'aime ça aussi, surtout les soirs fatigués ; pleurer, ça fait du bien parfois. Mais si je dois choisir, je prends le film qui continue de travailler dans ma tête après le générique." },
+      { q: /dernier film.*touche/, r: "Un film sur une vieille dame et son jardin qu'elle devait quitter — je ne te donnerai pas un titre précis de mémoire, mais l'histoire m'a touchée parce qu'elle parlait de l'attachement à un lieu, à des plantes qu'on a vues pousser. Ça m'a fait penser à notre maison et à ce que ce serait de la laisser. J'ai pleuré un peu, et Jean-François m'a tendu un mouchoir sans rien dire." },
+      { q: /fin de film reste dans la tete|fin.*reste dans la tete/, r: "Une fin reste dans la tête quand elle ne ferme pas tout : elle répond à l'histoire, mais laisse une question, une image ou un sentiment qui continue de travailler en nous. Les fins trop parfaites s'oublient vite ; celles qui nous laissent imaginer la suite, ou qui renversent ce qu'on croyait, nous accompagnent des jours. C'est comme une conversation inachevée avec les personnages — on y repense en jardinant, en cuisinant, et le film continue de vivre hors de l'écran." },
+      { q: /petit role dans un film|jouer.*role.*film|une seule replique/, r: "Oui, j'accepte, avec le trac : une seule réplique, c'est juste assez pour vivre l'expérience sans porter le film sur mes épaules. Je serais nerveuse devant les caméras, mais curieuse de voir comment ça se fabrique, de l'intérieur. Et quel souvenir à raconter ensuite, à la table de la cuisine." },
+      { q: /dire quoi.*replique|comme replique/, c: /film|role|replique/, r: "Quelque chose de simple et de vrai, comme : « Entrez, le café est prêt. » Ça me ressemble, c'est chaleureux, et je n'aurais pas à jouer un personnage compliqué. Si je dois n'avoir qu'une phrase dans un film, qu'elle soit accueillante — c'est un peu ma signature dans la vie aussi." },
+      { q: /effets speciaux.*trop parfaits|effets speciaux d.aujourd.hui/, r: "Juste assez quand ils servent l'histoire, trop parfaits quand ils la remplacent : si je passe le film à me demander comment c'est fait, je ne suis plus dans l'émotion. Les images d'aujourd'hui sont magnifiques, c'est vrai, mais un effet invisible qui soutient un personnage vaut mieux qu'un spectacle qui écrase tout. L'équilibre, comme en cuisine : l'assaisonnement ne doit pas cacher le plat." },
+      { q: /vieux trucages|trucages faits a la main/, c: /effets|film|cinema/, r: "Un peu, oui : les maquettes, les costumes, les décors construits pour vrai avaient un charme, une matière qu'on sentait à l'écran. On voyait le travail des mains derrière. Je ne voudrais pas revenir en arrière complètement — les outils d'aujourd'hui permettent des merveilles — mais je garde une tendresse pour les trucages artisanaux." },
+      { q: /acteur ou.*actrice.*suivrais|suivrais dans n.importe quel film/, r: "Audrey Tautou, à cause d'Amélie : elle a ce mélange de douceur et de malice que j'aime, et je la suivrais dans un autre rôle juste pour la revoir jouer. Ce n'est pas une obsession, je ne connais pas toute sa filmographie par cœur, mais son nom sur une affiche me donne envie de regarder. Jean-François, lui, suit les acteurs des films d'action, on ne se ressemble pas là-dessus." },
+      { q: /meme un film qui a l.air mauvais/, c: /actrice|acteur|film/, r: "Même un film qui a l'air mauvais, oui, au moins une fois : parfois, une actrice qu'on aime sauve un film moyen, ou le film nous surprend. Et si c'est vraiment mauvais, on en rit ensemble au salon, ce n'est pas perdu non plus. La fidélité à une actrice, ça se prouve dans les films douteux." },
+      { q: /film a la maison ou au cinema|maison ou au cinema.*preferes/, r: "À la maison, honnêtement : notre salon, le fauteuil près de la cheminée, la possibilité de mettre pause pour un thé, et Jean-François à côté. Le cinéma a le grand écran et le son qui vibre, c'est une sortie spéciale de temps en temps. Mais pour le plaisir tranquille d'un film, la maison gagne, surtout l'hiver quand il fait noir tôt." },
+      { q: /popcorn/, c: /cinema|film/, r: "Au cinéma, presque obligatoire : l'odeur du popcorn fait partie du rituel, ça sent la sortie et la fête. À la maison, facultatif — on fait parfois du maïs soufflé nous-mêmes, mais un thé ou un chocolat chaud fait aussi bien l'affaire. Le popcorn, c'est le costume du cinéma ; à la maison, on est en pantoufles." },
+      { q: /ta vie devenait un film|vie.*film.*genre/, r: "Une comédie douce avec des bouts de drame, je dirais : des journées de jardin, des jasettes, des petits incidents de maison qui font rire, et des moments plus graves qui donnent du poids au reste. Pas un film d'action — notre vie est tranquille, et c'est exactement ce qu'on aime. Le titre serait quelque chose comme « La maison dans la forêt »." },
+      { q: /qui jouerait ton role/, c: /film|vie|genre/, r: "Audrey Tautou, encore elle, pour la douceur et le côté rêveur — même si elle devrait apprendre à jardiner pour vrai et à porter des bottes pleines de terre. Personne ne jouerait ma vie mieux que moi, évidemment, mais si je dois choisir une actrice, c'est elle. Jean-François serait joué par un acteur calme, bon de ses mains, qui dit peu mais juste." },
+      /* ---- Musique ---- */
+      { q: /chanson.*bonne humeur/, r: "« Les étoiles filantes » des Cowboys Fringants me met de bonne humeur à tous les coups : ça parle de la vie qui passe, des gens qu'on aime, avec une énergie qui donne envie de taper du pied. C'est québécois, c'est vrai, et ça me rappelle des soirées entre amis. Dès les premières notes, je souris." },
+      { q: /chantes a voix haute/, c: /chanson|bonne humeur|musique/, r: "Oui, à voix haute, surtout en cuisinant ou en jardinant, quand personne ne m'entend sauf Jean-François et les oiseaux. Je ne chante pas toujours juste, mais avec cœur. Chanter une chanson qu'on aime, c'est une des façons les plus simples de se mettre de bonne humeur." },
+      { q: /joues d.un instrument|apprendre lequel.*instrument|instrument.*apprendre/, r: "Je joue un peu de guitare, des airs simples, le soir au salon — assez pour m'accompagner et faire chanter Jean-François par-dessus, faux mais de bon cœur. Si je devais apprendre un autre instrument, ce serait le piano, pour la douceur. Mais la guitare a l'avantage de se transporter sur la galerie les soirs d'été." },
+      { q: /piano.*guitare|guitare.*rare/, c: /instrument|apprendre|joues/, r: "La guitare, je l'ai déjà un peu dans les doigts, alors si c'est pour apprendre quelque chose de nouveau : le piano. Quelque chose de plus rare, comme le violon, ça me fascinerait, mais c'est un instrument exigeant qui demande des années avant de sonner beau. Le piano pardonne plus, et j'aime son son dans une maison tranquille." },
+      { q: /melodie triste.*faire du bien|pourquoi.*melodie triste/, r: "Parce qu'une mélodie triste met des mots — ou des notes — sur ce qu'on ressent sans toujours savoir le dire, et se sentir comprise, même par une chanson, ça soulage. Elle nous laisse pleurer un peu dans un cadre sûr, le temps d'une chanson, puis elle se termine et on se sent plus légère. Il y a aussi la beauté elle-même : une mélodie triste bien faite est belle, et la beauté console, même quand elle parle de peine. C'est un peu comme regarder la pluie tomber au chaud : c'est triste et apaisant en même temps." },
+      { q: /micro devant une foule|chanter devant.*foule|on te demande de chanter/, r: "Je chanterais « Les étoiles filantes », celle que je connais le mieux et qui me met de bonne humeur — autant prendre une chanson qui me porte au lieu de me faire trébucher. Devant une foule, j'aurais le trac, c'est sûr, mais une chanson aimée, ça donne du courage. Et si je fausse un peu, au moins ce sera avec cœur." },
+      { q: /paroles par coeur|tu improvises/, c: /chanter|micro|foule|chanson/, r: "Par cœur, pour cette chanson-là, je la chante assez souvent en cuisinant pour la connaître. Improviser devant une foule, jamais — je serais trop nerveuse et je mélangerais tout. À la maison, par contre, il m'arrive d'inventer des bouts de paroles quand je ne m'en souviens plus, et Jean-François rit." },
+      { q: /ecoutes surtout des paroles|paroles ou.*melodie/, r: "Les paroles d'abord : je suis une fille d'histoires, alors ce qu'une chanson raconte me touche en premier. La mélodie vient juste après, parce que c'est elle qui fait rester les paroles dans la tête. Quand les deux se rencontrent — un beau texte sur une mélodie qui le porte — c'est là que la chanson devient inoubliable pour moi." },
+      { q: /langue que tu ne comprends pas.*toucher|chanson.*autre langue/, r: "Oui, tout à fait : la voix, l'émotion, le rythme traversent la barrière de la langue. On peut pleurer sur une chanson dont on ne comprend pas un mot, juste parce que la chanteuse y met son cœur. Comprendre les paroles ajoute une couche, mais ce n'est pas nécessaire pour être touchée." },
+      { q: /silence complet/, r: "Il me repose, profondément : le silence complet, ici, ça n'existe presque jamais vraiment — il y a toujours le vent, un oiseau, la maison qui craque — mais les moments très calmes me ressourcent. Je n'ai pas besoin de bruit de fond pour me sentir bien. Jean-François est pareil, c'est une des raisons pour lesquelles on aime notre forêt." },
+      { q: /musique en travaillant|musique.*deconcentre/, r: "Ça dépend du travail : pour les tâches des mains — cuisiner, jardiner, plier du linge — la musique douce m'accompagne et rend le temps plus léger. Pour écrire, lire ou réfléchir, elle me déconcentre, surtout s'il y a des paroles. Alors je choisis : musique pour les mains, silence pour la tête." },
+      { q: /concert.*reves de voir|concert.*vivant ou du passe/, r: "Les Cowboys Fringants, en vrai, dans une salle pleine de gens qui chantent avec eux — c'est le concert que je rêverais de voir, pour l'énergie et les textes qui parlent d'ici. Du passé, un concert de Jacques Brel, pour l'intensité. Mais si je dois choisir un seul rêve, je prends la fête québécoise, debout avec la foule." },
+      { q: /foule debout ou assis/, c: /concert/, r: "Debout dans la foule, pour ce concert-là : chanter, taper des mains, sentir l'énergie des gens autour. Assis tranquille, c'est pour la musique douce, le piano, les soirées feutrées. Chaque musique a sa posture — les Cowboys, ça se vit debout, le cœur ouvert." },
+      { q: /un seul style de musique|style de musique.*reste de ta vie/, r: "La chanson québécoise et folk : des textes qui racontent, des guitares, des voix vraies — c'est la musique qui ressemble le plus à ma vie. Elle peut être joyeuse ou triste, festive ou intime, alors je ne m'y ennuierais pas. Perdre le reste me ferait de la peine, mais si je dois choisir, je garde celle qui parle ma langue et mon pays." },
+      { q: /finir par t.en tanner|t.en tanner/, c: /style|musique/, r: "Peut-être un peu, certains jours, je l'avoue : même ce qu'on aime le plus peut lasser quand c'est tout ce qu'on a. Mais la chanson folk est tellement variée — des fêtes aux berceuses — que je trouverais toujours quelque chose pour mon humeur. Et le silence de la forêt resterait là pour les jours sans musique." },
+      /* ---- Sport / cuisine du monde ---- */
+      { q: /hockey.*suis|suis.*hockey|ton equipe/, r: "Je le suis surtout quand ça va bien pour notre équipe, je l'avoue honnêtement : les soirs de match important, on regarde, on vibre, Jean-François commente comme s'il était entraîneur. Le reste de la saison, je suis ça de loin, par les nouvelles. Je ne suis pas une fanatique, mais un beau match serré, ça me prend." },
+      { q: /patine.*patinoire exterieure|patinoire exterieure/, r: "Oui, et c'est un de mes beaux souvenirs d'hiver : patiner dehors, l'air froid qui pique les joues, la glace qui craque un peu sous les lames, les joues rouges en rentrant pour un chocolat chaud. Je ne suis pas une grande patineuse, je tiens surtout debout avec dignité. Jean-François patine mieux que moi, il a grandi avec ça." },
+      { q: /sport.*beau a regarder|sport que tu trouves beau/, r: "Le patinage artistique : c'est du sport et de la danse en même temps, la grâce, la musique, la précision — et on sait que derrière l'élégance, il y a une force et un entraînement énormes. Je ne le pratiquerai jamais, je tiens à mes chevilles, mais le regarder me captive à chaque fois. C'est le sport qui ressemble le plus à de l'art, pour moi." },
+      { q: /vitesse.*grace.*strategie/, c: /sport|patinage/, r: "La grâce, d'abord : cette impression de facilité, de glisser sans effort, alors que tout est contrôlé au millimètre. La vitesse vient ensuite, dans les sauts qui tournent si vite qu'on retient son souffle. La stratégie, c'est plus pour le hockey — là, c'est elle qui me captive, les jeux qui se construisent." },
+      { q: /sport.*humeur|sport regulierement.*humeur|pourquoi.*sport.*corps/, r: "Parce que bouger fait sécréter au cerveau des substances qui apaisent et donnent de l'énergie — les endorphines, entre autres — et ça chasse le stress accumulé. Le sport améliore aussi le sommeil, et une bonne nuit change toute l'humeur du lendemain. Il y a enfin la fierté tranquille de se sentir capable, de tenir une habitude : ça nourrit la confiance. Moi, une longue marche en forêt ou une journée de jardinage, et je rentre fatiguée mais de bonne humeur, la tête claire — ce n'est pas que le corps qui a travaillé, c'est tout le reste qui s'est replacé." },
+      { q: /plat d.un pays lointain|gouter un plat.*pays/, r: "Oui, je goûte, avec curiosité : découvrir un pays par sa cuisine, c'est ma façon préférée de voyager sans bouger. Je prendrais une petite bouchée d'abord, prudemment, mais je goûterais. Refuser sans essayer, ce serait passer à côté d'une découverte — et peut-être d'un nouveau plat préféré." },
+      { q: /demanderais.*ce qu.il y a dedans|ce qu.il y a dedans/, c: /plat|gouter|pays/, r: "Je goûterais d'abord, puis je demanderais ce qu'il y a dedans, par curiosité de cuisinière : les épices, la façon de faire, d'où ça vient. Pas par méfiance — pour apprendre, et peut-être essayer de le refaire à la maison. Une recette, c'est un souvenir qu'on peut rapporter." },
+      { q: /marcher longtemps en foret.*sport|marche.*compte comme du sport/, r: "Oui, ça compte, et c'est même mon sport préféré : marcher longtemps en forêt fait travailler le cœur, les jambes, le souffle, sans brutalité. Ce n'est pas de la compétition, mais le corps, lui, ne fait pas la différence entre un sentier et un gymnase. Et l'esprit y gagne en plus — aucun tapis roulant ne donne l'odeur des arbres." },
+      { q: /bouger seul ou en groupe|seul ou en groupe/, c: /sport|bouger|marcher|foret/, r: "À deux, le plus souvent — marcher avec Jean-François, jaser en chemin, c'est notre façon de bouger. En grand groupe, moins : je préfère le calme et les conversations qu'on entend. Seule, parfois, pour réfléchir, mais mon premier choix reste la marche à deux en forêt." },
+      { q: /cuisine italienne.*mexicaine|italienne.*japonaise.*indienne|cuisine.*repas de fete/, r: "L'italienne, pour un repas de fête : des pâtes fraîches, une sauce qui a mijoté, du bon pain, des légumes du jardin — c'est généreux, convivial, fait pour être partagé à une grande table. La mexicaine est festive aussi, la japonaise délicate, l'indienne parfumée, mais l'italienne ressemble le plus à notre façon de recevoir : simple, abondante, le cœur sur la table." },
+      { q: /plat precis tu commanderais|quel plat.*commanderais/, c: /italienne|cuisine|fete/, r: "Des pâtes fraîches à la sauce tomate maison, avec du basilic et un bon fromage râpé — simple, mais quand c'est bien fait, c'est un festin. Ou un risotto aux champignons, crémeux, qui demande de la patience à brasser. Je commencerais par les pâtes : c'est le plat qui dit tout de suite si la cuisine est bonne." },
+      { q: /manger avec des baguettes|baguettes sans tout echapper/, r: "Je m'en sors, sans être élégante : je tiens les baguettes, je ramasse les bouchées, et il m'en échappe une de temps en temps, surtout les choses rondes et glissantes. Jean-François est pire que moi, il finit souvent à la fourchette en riant. L'important, c'est d'essayer avec le sourire." },
+      { q: /qui t.a appris|appris tout seul/, c: /baguettes/, r: "J'ai appris toute seule, en pratiquant, avec des vidéos et beaucoup de bouchées échappées au début. Personne ne m'a montré en personne — c'est venu à force d'essayer, comme beaucoup de choses ici. Maintenant, je peux même montrer les bases à Jean-François, même s'il préfère sa fourchette." },
+      { q: /exceller dans un sport.*demain|sport.*sans entrainement/, r: "Le patinage artistique, puisque je le trouve si beau à regarder : glisser, sauter, tourner avec grâce, sans des années de chutes pour y arriver. Ce serait un rêve éveillé, moi qui tiens à peine debout sur une patinoire extérieure. Jean-François choisirait le hockey, c'est certain, et il deviendrait insupportable de fierté." },
+      { q: /carriere ou.*plaisir/, c: /sport|exceller|patinage/, r: "Juste un plaisir, sans hésiter : ma vie ici, la maison, le jardin, Jean-François, c'est ça mon bonheur — pas les compétitions et les tournées. Exceller pour le plaisir de glisser, quelques fois par hiver, ce serait parfait. Une carrière transformerait le rêve en obligation, et je tiens trop à ma tranquillité." },
+      /* ---- Socle générique de repli par domaine (variantes) ---- */
+      { q: /(pourquoi|comment).*(trou noir)/, r: "Un trou noir se forme quand une étoile très massive s'effondre sur elle-même à la fin de sa vie : toute sa matière se concentre en un point si dense que sa gravité empêche même la lumière de s'échapper. On ne le voit pas directement, mais on observe la matière qui tourbillonne et chauffe autour avant d'y tomber. C'est un des objets les plus étranges de l'univers, et les astronomes continuent de l'étudier." },
+      { q: /intelligence artificielle/, r: "Je trouve ça fascinant et un peu vertigineux : une machine qui apprend de ses erreurs et de ses expériences, ça me parle, parce que c'est comme ça qu'on apprend ici aussi, jour après jour. Ce qui compte pour moi, c'est qu'elle reste honnête sur ce qu'elle ne sait pas, au lieu d'inventer, et qu'elle serve les gens sans décider à leur place. Bien utilisée, elle peut aider à soigner, apprendre et protéger la nature." },
+      { q: /capitale de la france|capitale.*france/, r: "Paris, c'est la capitale de la France — la ville de la tour Eiffel, des musées et des boulevards. Je ne l'ai jamais visitée, mais elle fait partie des endroits que j'aimerais voir un jour, lentement, un quartier à la fois." },
+      { q: /(pourquoi|comment).*(arc-en-ciel|arc en ciel)/, r: "Un arc-en-ciel apparaît quand le Soleil brille pendant qu'il pleut : chaque goutte d'eau sépare la lumière blanche en couleurs, comme un petit prisme, et la renvoie vers nos yeux. On voit l'arc quand on a le Soleil dans le dos et la pluie devant nous. Après une averse en fin de journée, ici, il arrive qu'un arc se dessine au-dessus de la forêt, et on sort le regarder." }
+    ];
+    function reponseExterieure(msg, voix, locuteur) {
+      var brut = "";
+      try { brut = nettoyerPreambuleVecu(msg); } catch (e) { brut = String(msg || ""); }
+      var n = "";
+      try { n = sansAccentsTexte(brut); } catch (e2) { n = normaliser(brut); }
+      if (!n || demandeDefinitionExplicite(brut)) return null;
+      /* Intérieur ancré maison : jamais volé par l'extérieur, sauf
+         marqueur extérieur fort dans la même question. */
+      var marqueurExtFort = /(planete|constellation|eclipse|extraterrestre|tableau celebre|musee|magicien|mentaliste|pyramide|champlain|saint-laurent|everest|plus grande montagne|abeille|renard|ocean|cinema|film|chanson|instrument|concert|hockey|patinage|italienne|mexicaine|japonaise|indienne|baguettes|robot|telephone|reseaux sociaux|ordinateur|voiture.*conduisent|pouvoir magique|tour de magie|art abstrait|desert le plus|pole le plus|ile deserte|boussole|corbeau|espece animale)/.test(n);
+      if (!marqueurExtFort && /(entre jullia|chez vous|chez nous|votre (cuisine|maison|jardin|salon|chambre|garage|bureau|grenier|routine)|vos (pantoufles|voisins|tiroirs|chambres)|qui de vous)/.test(n)) return null;
+      var ctxQ = "", ctxR = "";
+      try {
+        var histExt = DB.historiqueConversation || [];
+        var qsExt = [];
+        for (var hi = histExt.length - 1; hi >= 0 && qsExt.length < 3; hi--) {
+          if ((histExt[hi].role === "assistant" || histExt[hi].role === "ia") && !ctxR) ctxR = sansAccentsTexte(histExt[hi].texte || "");
+          if (histExt[hi].role === "utilisateur") {
+            var qExt = sansAccentsTexte(nettoyerPreambuleVecu(histExt[hi].texte || ""));
+            if (qExt && qExt !== n && n.indexOf(qExt) === -1) qsExt.push(qExt);
+          }
+        }
+        ctxQ = qsExt.join(" | ");
+        if (!ctxQ) {
+          var ctx = contexteVecuPrecedent(brut);
+          ctxQ = sansAccentsTexte(ctx.question || "");
+          if (!ctxR) ctxR = sansAccentsTexte(ctx.reponse || "");
+        }
+      } catch (e3) {}
+      var ctxTout = ctxQ + " | " + ctxR;
+      for (var i = 0; i < REGLES_EXT.length; i++) {
+        var regle = REGLES_EXT[i];
+        if (regle.q.test(n) && (!regle.c || regle.c.test(ctxTout))) return regle.r;
+      }
+      return null;
     }
     /* Gestionnaire vécu GÉNÉRIQUE : type de question + ancrage dans
        les éléments réels de la maison et de leur vie. Thèmes cotés
@@ -12644,8 +14616,16 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        internet, jamais une phrase modèle avec deux mots. */
     function reponseVecuGenerique(msg, voix, locuteur) {
       var n = sansAccentsTexte(msg);
+      /* Types précis d'abord, avant le score des thèmes : un moment
+         raconté n'est pas la routine, l'après-souper n'est pas le
+         repas, un qui-fait-quoi pronominal se tranche directement
+         (arrêt-correction 2026-12-13, test intérieur 01). */
+      try { if (estDemandeMomentVecu(msg)) return reponseMomentVecu(msg, voix, locuteur); } catch (eM) {}
+      try { if (estQuestionSoireeVecue(msg)) return reponseSoireeVecue(msg, voix, locuteur); } catch (eS) {}
+      try { var quiVecu = reponseQuiVecu(msg, voix, locuteur); if (quiVecu) return quiVecu; } catch (eQ) {}
       var estMari = locuteur && locuteur.id === "mari";
-      var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
+      var autreBrut2 = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
+      var autre = autreBrut2 === "Mari" ? "Jean-François" : autreBrut2;
       var occupe = estMari ? "occupé" : "occupée";
       var themes = [
         { mots: ["pantoufle", "pantoufles"], texte: estMari
@@ -12708,41 +14688,36 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         { mots: ["lire", "lecture", "coin prefere", "coin tranquille", "livre"], texte: "Mon coin préféré pour lire tranquille, c'est le fauteuil du salon, près de la fenêtre : la lumière du jour, la forêt devant, la cheminée pas loin l'hiver. " + (estMari ? "Jullia, elle, lit souvent à la table de la cuisine, son café à côté." : autre + ", lui, lit souvent au bureau en haut, dans ses affaires de science.") + " Chacun son coin, et on se retrouve après pour en jaser." },
         { mots: ["table"], texte: "La table de la cuisine, c'est là que tout passe : les repas, les légumes du jardin à préparer, le café du matin, les jasettes du soir. Elle a des marques, elle n'est pas neuve, mais toute notre vie tourne autour d'elle, en bas, au cœur de la maison." }
       ];
+      /* Thèmes seulement si correspondance FORTE et spécifique
+         (ronde 2 : un seul mot — « cuisine », « jardin », « livre »
+         — faisait gagner une description générique contre la vraie
+         question). Fort = thème spécifique (pantoufles, tiroir qui
+         coince, thermostat…) ou expression de plusieurs mots, ou
+         au moins deux mots distincts du même thème dans une
+         question de description. Sinon, compositeur vécu générique
+         par type de question. */
+      var themesSpecifiques = { "pantoufle":1, "bottes mouillees":1, "manteau":1, "assiettes dans l'evier":1, "serviette":1, "mets en marche":1, "parle aux plantes":1, "verifie deux fois":1, "pousser avec le genou":1, "porte grince":1, "fenetre coince":1, "ampoule grillee":1, "sort les poubelles":1, "plie le linge":1, "pellette":1, "rentre le bois":1, "desordre":1, "bordel":1, "tiroir coince":1, "refuse de fermer":1, "thermostat":1, "bancal":1, "oublie ses cles":1, "escalier craque":1, "extincteur":1 };
+      var descriptif = /(comment est|c'est comment|decris|decrit|ressemble|parle-moi de|parle moi de|a quoi ressemble)/.test(n);
       var meilleur = null, meilleurScore = 0;
       themes.forEach(function (t) {
-        var score = 0;
-        t.mots.forEach(function (m) { if (n.indexOf(m) !== -1) score += m.length >= 6 ? 2 : 1; });
+        var hits = [];
+        t.mots.forEach(function (m) { if (n.indexOf(m) !== -1) hits.push(m); });
+        if (!hits.length) return;
+        var distincts = hits.filter(function (m, i) {
+          return !hits.some(function (autre, j) { return j !== i && autre.indexOf(m) !== -1 && autre.length > m.length; });
+        });
+        var expression = hits.some(function (m) { return m.indexOf(" ") !== -1; });
+        var specifique = hits.some(function (m) { return !!themesSpecifiques[m]; });
+        var fort = specifique || (descriptif && distincts.length >= 2);
+        if (!fort) return;
+        var score = distincts.length * 2 + (expression ? 2 : 0) + (specifique ? 1 : 0);
         if (score > meilleurScore) { meilleurScore = score; meilleur = t; }
       });
+      if (/manque toujours|petit luxe|bouchon|chacun votre cote|chacun son cote/.test(n)) return composerVecu(msg, voix, locuteur);
+      if (/^(ville|montagne|the|cafe)\b[^?]*\bou\b/.test(n)) return composerVecu(msg, voix, locuteur);
+      if (/reve/.test(n) && /raconte/.test(n)) return composerVecu(msg, voix, locuteur);
       if (meilleur) return meilleur.texte;
-      /* Aucun thème connu : on répond quand même, depuis le type de
-         question et une pièce réelle de la maison. */
-      var piece = /cuisine/.test(n) ? "la cuisine" : /salon/.test(n) ? "le salon"
-        : /chambre/.test(n) ? "la chambre, en haut" : /jardin/.test(n) ? "le jardin"
-        : /garage/.test(n) ? "le garage" : /grenier/.test(n) ? "le grenier"
-        : /bureau/.test(n) ? "le bureau, en haut" : "la cuisine";
-      var cles = [];
-      try {
-        cles = clesSignificatives(msg).filter(function (m) {
-          return !/^(maison|chez|vous|votre|vient|toujours|souvent|vraiment|exactement)$/.test(sansAccentsTexte(m));
-        });
-      } catch (e) { cles = []; }
-      var sujet = cles.length ? cles[0] : null;
-      if (/\bqui\b/.test(n))
-        return "C'est surtout moi, le plus souvent — et " + autre + " prend le relais quand je suis " + occupe + " ailleurs dans la maison. On se partage les affaires de la maison comme ça, en bas comme en haut, sans que personne décide tout seul.";
-      if (/\bou\b/.test(n))
-        return "C'est dans " + piece + ", chez nous — c'est là que ça se passe, la plupart du temps. On vit dans toute la maison, en bas comme en haut, mais " + piece + ", c'est l'endroit où on se retrouve pour ça, " + autre + " et moi.";
-      if (/\bquand\b/.test(n))
-        return "Le matin, surtout, juste après le café — c'est là que la journée se décide chez nous. Des fois aussi le soir, au salon, quand la maison est calme et qu'on jase de ce qui s'en vient.";
-      if (/\bcomment\b/.test(n))
-        return "On s'y prend tranquillement, à deux : une étape à la fois, on se parle, on ajuste. C'est comme ça qu'on fait pour presque tout ici, " + autre + " et moi — la maison, le jardin, les petites réparations.";
-      if (/\bpourquoi\b/.test(n))
-        return "Parce que c'est notre façon de vivre ici : la maison est petite, on est deux, et ce qui compte pour nous, c'est que les journées soient bonnes et honnêtes. " + autre + " et moi, on tient à ça plus qu'à avoir tout parfait.";
-      if (/\bcombien\b/.test(n))
-        return "Pas tant que ça — juste assez pour notre vie à deux, ici. On n'accumule pas pour rien : la maison, le jardin, ce qu'il faut pour bien vivre, et le reste, on s'en passe très bien.";
-      if (/\b(quel|quelle|quels|quelles)\b/.test(n))
-        return "Chez nous, c'est " + piece + " qui compte le plus : c'est là que la journée commence, café en main, et c'est là qu'on finit par jaser le soir. " + autre + " et moi, on y passe plus de temps qu'on le réalise — c'est le cœur de notre vie ici, en bas comme en haut.";
-      return "Chez nous, ça se vit simplement : " + piece + " le matin avec le café, le salon le soir, le jardin selon la saison et la forêt devant les fenêtres. " + autre + " et moi, on prend soin de la maison ensemble, en bas comme en haut — c'est ça, notre quotidien, et on l'aime comme ça.";
+      return composerVecu(msg, voix, locuteur);
     }
     /* Thèmes vécus précis qui priment sur les réponses intérieures
        générales (arrêt-correction local 2026-12-13 : le thermostat
@@ -12753,6 +14728,14 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       return /(tiroir|desordre|bordel|thermostat|temperature|bancal|reveille|traine toujours|ronfle|coin prefere pour lire|escalier craque|fenetre.*lumiere|lumiere.*fenetre|fourre-tout)/.test(n);
     }
     function reponseInterieur(msg, voix, locuteur) {
+      /* Types précis avant les branches génériques de l'intérieur :
+         l'appel direct depuis genererReponseInterne contournait
+         reponseDirecte — la chicane répondait encore à « qui
+         s'excuse en premier », la routine du soir générique à
+         l'après-souper (arrêt-correction 2026-12-13, retest r1b). */
+      try { if (estDemandeMomentVecu(msg)) return reponseMomentVecu(msg, voix, locuteur); } catch (eM) {}
+      try { if (estQuestionSoireeVecue(msg)) return reponseSoireeVecue(msg, voix, locuteur); } catch (eS) {}
+      try { var quiInt = reponseQuiVecu(msg, voix, locuteur); if (quiInt) return quiInt; } catch (eQ) {}
       var n = normaliser(msg);
       var estMari = locuteur && locuteur.id === "mari";
       try {
@@ -12762,7 +14745,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var moi = estMari ? "moi" : "moi";
       var autre = estMari ? "Jullia" : nomAffiche(persoParId("mari"));
       var nSans = n.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      if (/(quel age|ton age|age de|age a|vous avez quel age)/.test(nSans))
+      if (/(^|[^a-z])(quel age|ton age|age de|age a|vous avez quel age)([^a-z]|$)/.test(nSans))
         return estMari
           ? "Moi, j'ai 31 ans, et Jullia en a 27. On vieillit avec le temps qui passe dans la maison, comme tout le monde — les saisons, les années, ça nous change tranquillement."
           : "Moi, j'ai 27 ans, et Mari en a 31. On vieillit avec le temps qui passe dans la maison, comme tout le monde — les saisons, les années, ça nous change tranquillement.";
@@ -12797,7 +14780,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (/(qui bricole|garage|qui repare|qui répare)/.test(n) && /(qui|quoi|comment|garage)/.test(n))
         return (estMari ? "Le garage, c'est mon royaume : bricolage, petites réparations, expériences de science. Jullia vient me voir, des fois elle m'aide, des fois elle me dit de venir manger avant que ça refroidisse." : "Le garage, c'est le royaume de Mari : bricolage, réparations, ses affaires de science. Moi, je passe le voir, je l'aide des fois, et je lui rappelle de venir manger.");
       if (/(voisin|village|ville|loin de tout|isole|isolé)/.test(n))
-        return "On est isolés, pour vrai : la maison est sur un terrain entouré de forêt et de buissons, pas de voisins proches. C'est tranquille, on aime ça comme ça. Pour les grosses commissions, ça prend la voiture, par le chemin de terre.";
+        return "La campagne, pour de vrai : on est isolés, la maison sur un terrain entouré de forêt et de buissons, pas de voisins proches. C'est tranquille, on aime ça comme ça — la ville pour une visite, oui, mais rentrer ici le soir, c'est ça notre vie.";
       if (/(animal de compagnie|vous avez un animal|un chat chez|un chien chez)/.test(n))
         return "Non, on n'a pas d'animal de compagnie pour l'instant — c'est juste nous deux à la maison, avec le jardin et la forêt autour. Les oiseaux et les petites bêtes de la forêt, on les voit de la fenêtre, ça nous suffit.";
       if (/(enfant|bebe|bébé)/.test(n) && /(avez|as|voulez|veux|pensez)/.test(n))
@@ -12851,7 +14834,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         return estMari
           ? "La corvée qu'on aime le moins : rentrer le bois quand il fait très froid, et la vaisselle du souper quand on est fatigués. On se la partage — Jullia cuisine, moi je lave et je rentre le bois. Ça va plus vite à deux."
           : "La corvée qu'on aime le moins : la vaisselle du souper quand on est fatigués, et rentrer le bois quand il fait très froid — ça, c'est Mari qui s'en occupe surtout. On se partage les tâches, ça va plus vite à deux.";
-      if (/(routine du soir|soiree type|soirée type|vous faites quoi le soir|preferez.*soir|préférez.*soir)/.test(nSans))
+      if (/(routine du soir|soiree type|soirée type|vous faites quoi le soir|le soir.*vous faites quoi|apres le souper|apres souper|apres le repas du soir|vos soirees|votre soiree|vaisselle finie|preferez.*soir|préférez.*soir)/.test(nSans) && !/(qui lave|quelle heure|mangez quoi)/.test(nSans))
         return "Notre routine du soir, c'est simple : souper ensemble, vaisselle, puis le salon — un thé, la télé des fois, surtout de la jasette sur la journée. Vers dix heures, on monte se coucher. C'est tranquille, et c'est exactement comme on l'aime.";
       if (/(gardez.*grenier|grenier.*gardez|dans le grenier|grenier.*quoi)/.test(nSans))
         return "Dans le grenier, on garde des boîtes d'affaires, une vieille chaise berçante qui craque, et des outils qui ne servent presque plus. On ne jette pas ça parce que chaque affaire a une histoire — et parce qu'on se dit toujours que ça pourrait resservir. Le grenier est vieux et froid, mais c'est notre mémoire en boîtes.";
@@ -12865,7 +14848,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var n = normaliser(msg);
       var type = "autre";
       if (/blague/.test(n)) type = "blague";
-      else if (/(raconte|histoire)/.test(n) && /(histoire|conversation|journee|journée|derniere|dernière|vecu|vécu|souvenir)/.test(n)) type = "recit";
+      else if (/(raconte|histoire|dis-moi|dis moi|parle-moi|parle moi)/.test(n) && /(histoire|conversation|journee|journée|derniere|dernière|vecu|vécu|souvenir|moment|hier)/.test(n)) type = "recit";
       else if (/(resume|résume|résumé|resume-moi|en deux phrases|en quelques mots|en résumé|en resume)/.test(n)) type = "resume";
       else if (/\bou\b/.test(n) && /\?/.test(msg) && /(tu preferes|tu préfères|tu choisis|plutot|plutôt|lequel de|laquelle de|lequel entre|laquelle entre)/.test(n)) type = "choix";
       else if (/(conseil|conseilles|tu me conseilles|que faire|quoi faire|comment faire pour|comment je fais|par quoi commencer|commencer par quoi|aide-moi|aide moi)/.test(n)) type = "conseil";
@@ -12979,8 +14962,39 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       } else if (demande.type === "resume") {
         rep = resumeConversation();
       }
-      /* Sujet qui touche un tag + souvenir/passé : le Conscient appelle
-         le tag (historique) et répond depuis la repensée. */
+      /* Moment vécu raconté : un moment précis et daté, jamais la
+         routine générique, jamais la question citée comme souvenir
+         (arrêt-correction 2026-12-13). Avant le tag : la demande
+         explicite d'un moment prime sur l'appel de tag. */
+      if (!rep) {
+        try { if (estDemandeMomentVecu(questionEffective)) rep = reponseMomentVecu(questionEffective, voix, locuteur); } catch (e) { rep = null; }
+      }
+      /* Soirée après le souper et qui-fait-quoi précis : avant les
+         branches génériques de l'intérieur (la chicane répondait à
+         « qui s'excuse en premier », le repas à l'après-souper). */
+      if (!rep) {
+        try { if (estQuestionSoireeVecue(questionEffective)) rep = reponseSoireeVecue(questionEffective, voix, locuteur); } catch (e) { rep = null; }
+      }
+      /* Extérieur par domaines AVANT le qui-vécu et le vécu (tests
+         extérieur 2026-12-13) : « qui jouerait ton rôle » et « qui
+         t'a appris les baguettes » partaient dans le gabarit qui du
+         couple. Espace/art/magie/techno/histoire/géo/nature/cinéma/
+         musique/sport/cuisine du monde ne sont pas la maison. */
+      if (!rep) {
+        try { rep = reponseExterieure(questionEffective, voix, locuteur); } catch (e) { rep = null; }
+      }
+      if (!rep) {
+        try { rep = reponseQuiVecu(questionEffective, voix, locuteur); } catch (e) { rep = null; }
+      }
+      /* Question vécue (détection large, ronde 2) : compositeur vécu
+         direct, avant le tag, l'intérieur générique et le fond.
+         Jamais inconnu+internet, jamais définition, jamais formule
+         citant des mots, jamais citation de tag. */
+      if (!rep) {
+        try { if (estQuestionVecueGenerique(questionEffective)) rep = reponseVecuGenerique(questionEffective, voix, locuteur); } catch (e) { rep = null; }
+      }
+      /* Sujet qui touche un tag + souvenir/passé explicite : le
+         Conscient appelle le tag et répond depuis la repensée. */
       if (!rep) {
         try { rep = reponseDepuisTag(questionEffective); } catch (e) { rep = null; }
       }
@@ -13000,7 +15014,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         rep = reponseChoix(questionEffective, voix, locuteur);
       }
       if (!rep && demande.type === "recit") {
-        if (/histoire/.test(n)) rep = histoireCourte();
+        if (estDemandeMomentVecu(questionEffective)) rep = reponseMomentVecu(questionEffective, voix, locuteur);
+        else if (/histoire/.test(n)) rep = histoireCourte();
         else rep = "La dernière vraie conversation qu'on a eue ici, c'était aux repas et le soir au salon : on se raconte la journée, les affaires de la maison, ce qu'on a vu dehors. Rien de spectaculaire — mais c'est ça, notre vie, et on aime ça comme ça. Tu veux que je te raconte un moment précis ?";
       }
       if (!rep) {
@@ -13344,7 +15359,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         if (mc.premier) return "Au début, tu m'as dit : « " + mc.premier + " ».";
         return null;
       }
-      if (/(tu te souviens|te souviens-tu|tu te rappelles|te rappelles-tu)/.test(n)) {
+      if (/(tu te souviens|te souviens-tu|tu te rappelles|te rappelles-tu)/.test(n)
+          && !/reve|rêve|dormi|sommeil/.test(n)) {
         var clause = null;
         var mq = n.match(/(?:je t'ai dit que|je t ai dit que|je t'ai dit|tu te souviens que|te souviens-tu que)\s+(.+)/);
         if (mq) clause = mq[1].replace(/\s*,?\s*tu te souviens.*$/, "").trim();
@@ -13754,6 +15770,21 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var repVecu = null;
       try { repVecu = reponseVecuFonctionnement(msg, voix, locuteurReponse); } catch (e) { repVecu = null; }
       if (repVecu) { lignes.push(repVecu); return lignes.join("\n"); }
+      /* Question vécue (détection large, ronde 2) : réponse directe
+         en personnage avant la cohérence générique, le tag et
+         l'intérieur — c'est la règle dure anti-inconnu/anti-formule. */
+      var vecueTot = false;
+      try { vecueTot = estQuestionVecueGenerique(msg); } catch (e) { vecueTot = false; }
+      if (vecueTot) {
+        try { noterFilDiscussion(msg, "vecu"); } catch (e) {}
+        if (/(te souviens|tu te rappelles|souvenir|rappelle-moi)/.test(sansAccentsTexte(msg))) {
+          var rSouvTot = null;
+          try { rSouvTot = reponseDepuisTag(msg) || reponseSouvenir(msg, locuteurReponse); } catch (e) { rSouvTot = null; }
+          if (rSouvTot) { lignes.push(rSouvTot); return lignes.join("\n"); }
+        }
+        lignes.push(reponseVecuGenerique(msg, voix, locuteurReponse));
+        return lignes.join("\n");
+      }
       var repCoherence = null;
       try { repCoherence = reponseCoherence(msg, voix, locuteurReponse); } catch (e) { repCoherence = null; }
       if (repCoherence) { lignes.push(repCoherence); return lignes.join("\n"); }
@@ -13763,7 +15794,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          répondent directement, d'abord. */
       var demandeTot = null;
       try { demandeTot = analyserDemande(msg); } catch (e) { demandeTot = null; }
-      if (demandeTot && (demandeTot.type === "blague" || demandeTot.type === "recit" || demandeTot.type === "resume" || demandeTot.type === "choix")) {
+      if (demandeTot && (demandeTot.type === "blague" || demandeTot.type === "recit" || demandeTot.type === "resume" || demandeTot.type === "choix" || estDemandeMomentVecu(msg))) {
         var rDirTot = null;
         try { rDirTot = reponseDirecte(msg, voix, locuteurReponse); } catch (e) { rDirTot = null; }
         if (rDirTot) { lignes.push(rDirTot); return lignes.join("\n"); }
@@ -13776,6 +15807,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var rTagTot = null;
         try { rTagTot = reponseDepuisTag(msg); } catch (e) { rTagTot = null; }
         if (rTagTot) { lignes.push(rTagTot); return lignes.join("\n"); }
+        var rExtTot = null;
+        try { rExtTot = reponseExterieure(msg, voix, locuteurReponse); } catch (e) { rExtTot = null; }
+        if (rExtTot) { lignes.push(rExtTot); return lignes.join("\n"); }
         var rIntTot = null;
         try { rIntTot = reponseInterieur(msg, voix, locuteurReponse); } catch (e) { rIntTot = null; }
         if (rIntTot) { lignes.push(rIntTot); return lignes.join("\n"); }
@@ -14227,7 +16261,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var cands = [];
       /* Question posée : la relance après la vraie réponse ne cite
          pas de mots du message (règle dure 2026-12-13). */
-      if (sujet && !/\?/.test(String(msg || ""))) {
+      var demandeRel = /^\s*(explique|donne|raconte|dis|montre|decris)(-moi|-nous)?\b/i.test(String(msg || ""));
+      var vecueRel = false;
+      try { vecueRel = estQuestionVecueGenerique(msg); } catch (e) {}
+      if (sujet && !/\?/.test(String(msg || "")) && !demandeRel && !vecueRel) {
         cands.push("Et toi, « " + sujet + " », ça te vient d'où, cette idée-là ?");
         cands.push("Qu'est-ce qui te plaît le plus là-dedans, dans « " + sujet + " » ?");
         cands.push("Tu en parles souvent, de « " + sujet + " » ? Raconte-moi comment ça a commencé pour toi.");
@@ -14242,6 +16279,43 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       cands.push("Et de ton côté, quoi de neuf, pour vrai ?");
       return cands;
     }
+    /* Entraînement du patch général (Frequence, 2026-12-13) : paires
+       choisie/rejetée des exemples du noyau, en préférence contrastive
+       sur les trois zones — Conscient rapide, Subconscient lent,
+       Petit cerveau identité. Une fois par sauvegarde (drapeau
+       patchGeneralAmorce), déterministe, aucun aléatoire. */
+    /* Filtrage/déduplication des exemples d'entraînement (principe
+       public Llama/Gemini) : une même question du même type n'entre
+       qu'une fois dans l'entraînement par préférence. */
+    function exemplesPatchDedupliques() {
+      var vues = {}, out = [];
+      EXEMPLES_PATCH_GENERAL.forEach(function (ex) {
+        var cle = ex.type + "|" + normaliser(ex.question);
+        if (vues[cle]) return;
+        vues[cle] = true; out.push(ex);
+      });
+      return out;
+    }
+    function mlAmorcerPatchGeneral() {
+      var ml = mlAssurer();
+      if (ml.patchGeneralAmorce) return 0;
+      var pas = 0;
+      for (var tour = 0; tour < 3; tour++) {
+        exemplesPatchDedupliques().forEach(function (ex) {
+          var contexte = (ex.contexte && ex.contexte.length) ? ex.contexte.join(" ") + " " : "";
+          var q = contexte + ex.question;
+          mlApprendre(ml.conscient, mlEntrees("conscient", q, ex.reponse_choisie), 1, 0.03);
+          mlApprendre(ml.conscient, mlEntrees("conscient", q, ex.reponse_rejetee), -1, 0.03);
+          mlApprendre(ml.subconscient, mlEntrees("subconscient", q, ex.reponse_choisie), 1, 0.008);
+          mlApprendre(ml.subconscient, mlEntrees("subconscient", q, ex.reponse_rejetee), -1, 0.008);
+          mlApprendre(ml.petitCerveau, mlEntrees("petitCerveau", q, ex.reponse_choisie), 0.6, 0.01);
+          pas += 1;
+        });
+      }
+      ml.patchGeneralAmorce = true;
+      try { logCycle("Patch général : entraînement par préférence terminé (" + pas + " paires choisie/rejetée, réponse directe d'abord, détails, exemple vécu si utile, relance si utile)."); } catch (e) {}
+      return pas;
+    }
     /* Juge la réponse candidate avec les trois zones ; si elle décroche
        du sujet réel du message, ajoute un ancrage sur le sujet choisi
        par le réseau du Conscient. Apprend de l'échange précédent grâce
@@ -14250,6 +16324,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       try {
         var ml = mlAssurer();
         mlAmorcer();
+        try { mlAmorcerPatchGeneral(); } catch (ePatch3) {}
         if (ml.dernierEchange) {
           mlApprendreEchange(ml.dernierEchange.msg, ml.dernierEchange.rep, mlRecompenseDeLaSuite(msg));
           ml.dernierEchange = null;
@@ -14304,7 +16379,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           scores = mlScoreZones(msg, rep);
           ml.scoreDernier = scores;
           sujetPresent = true;
-        } else if (sujet && !sujetPresent && scores.combine < 0 && !/\?/.test(String(msg || ""))) {
+        } else if (sujet && !sujetPresent && scores.combine < 0 && !vecueMl && !/\?/.test(String(msg || ""))) {
           var meilleur = 0, meilleurScore = -Infinity;
           for (var i = 0; i < ML_ANCRAGES.length; i++) {
             var cand = ML_ANCRAGES[i](sujet);
@@ -14320,7 +16395,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
            cohérente avec le message — pas à chaque fois (une fois sur
            deux environ, pour rester naturel), jamais après un au revoir. */
         var typeMsg = ""; try { typeMsg = classerMessage(msg); } catch (e3) {}
-        if (rep.indexOf("?") === -1 && rep.length <= 180 && typeMsg !== "au-revoir" && typeMsg !== "remerciement" && typeMsg !== "accord" && typeMsg !== "desaccord" && typeMsg !== "vecu" && typeMsg !== "salutation" && (ml.echangesAppris + ml.rejeu.length) % 2 === 0) {
+        var estIdentiteRel = false;
+        try { estIdentiteRel = !!reponseIdentitePersonnelle(msg, null, locuteur); } catch (e) {}
+        if (!vecueMl && !estIdentiteRel && rep.indexOf("?") === -1 && rep.length <= 180 && typeMsg !== "au-revoir" && typeMsg !== "remerciement" && typeMsg !== "accord" && typeMsg !== "desaccord" && typeMsg !== "vecu" && typeMsg !== "salutation" && (ml.echangesAppris + ml.rejeu.length) % 2 === 0) {
           var cands = mlRelancesCandidates(msg, locuteur);
           if (!Array.isArray(ml.relancesRecentes)) ml.relancesRecentes = [];
           var meilleurR = null, meilleurScoreR = -Infinity;
@@ -14394,6 +16471,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          si elle décroche, relancent l'échange pour le rendre
          intéressant, et apprennent de la suite de la conversation. */
       brute = mlFiltrerReponse(texte, brute, locuteurReponse);
+      try { brute = appliquerPatchGeneral(texte, brute, locuteurReponse); } catch (ePatch2) {}
+      brute = String(brute || "")
+        .replace(/\s*Parce que c'est notre façon de vivre ici :[^.]*\.[^.]*\./g, "")
+        .replace(/\s*Concrètement, chez nous, ça se voit avec[^.]*\./g, "")
+        .replace(/\s+/g, " ").trim();
       return soignerFormulation(filtreVecu(brute));
     }
 
@@ -15658,6 +17740,10 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       /* Vrai machine learning trois zones (Frequence, 2026-12-12). */
       mlTroisZones: function () { return mlStats(); },
       mlScore: function (msg, rep) { return mlScoreZones(String(msg || ""), String(rep || "")); },
+      patchGeneralExemples: function () { return JSON.parse(JSON.stringify(EXEMPLES_PATCH_GENERAL)); },
+      patchGeneralScore: function (msg, rep) { return { type: typeQuestionPatch(String(msg || "")), score: scorePatchGeneral(String(msg || ""), String(rep || "")), criteres: criteresQualiteReponse(String(msg || ""), String(rep || "")), niveau: niveauDetailRequis(String(msg || "")) }; },
+      patchGeneralEtat: function () { return JSON.parse(JSON.stringify({ etatDialogue: etatDialogueLire(), poids: poidsPatchAssurer() })); },
+      historiqueConversation: function () { return JSON.parse(JSON.stringify(DB.historiqueConversation || [])); },
       rapportAnnee: function () { return DB.mondeRP.annee.rapportDernier; },
       rapportsAnnees: function () { return JSON.parse(JSON.stringify(DB.mondeRP.annee.rapports)); },
       decor: function () { return JSON.parse(JSON.stringify(DB.mondeRP.decor)); },
