@@ -3273,7 +3273,7 @@
     function definirMotLangue(texte) {
       var n = normaliser(texte);
       var mot = null;
-      var m = n.match(/(?:que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition de|definition de|la définition de|que signifie|c'est quoi le mot|tu connais le mot|connais-tu le mot|le sens du mot|signification de|signification du mot)\s+(?:le mot\s+|la définition de\s+|le sens du mot\s+)?(?:la |le |les |l'|un |une |des |du |de la |de l')?([a-zàâäéèêëîïôöùûüç]+(?:-[a-zàâäéèêëîïôöùûüç]+)?)/);
+      var m = n.match(/(?:que veut dire|qu'est-ce que ça veut dire|ça veut dire quoi|définition (?:de|du|des|d')|definition (?:de|du|des|d')|la définition (?:de|du|des|d')|que signifie|c'est quoi le mot|tu connais le mot|connais-tu le mot|le sens du mot|signification de|signification du mot)\s*(?:le mot\s+|la définition de\s+|le sens du mot\s+)?(?:la |le |les |l'|un |une |des |du |de la |de l')?([a-zàâäéèêëîïôöùûüç]+(?:-[a-zàâäéèêëîïôöùûüç]+)?)/);
       if (m) mot = m[1];
       else { var mots = decouperMots(texte); if (mots.length === 1) mot = mots[0]; }
       if (!mot) return null;
@@ -12777,16 +12777,21 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (/(rate|rates|ratez|manque|manquez|echoue).{0,30}(plat|repas|recette|cuisine|pain|soupe)/.test(n) || /(plat|recette).{0,30}(rate|manque|echoue)/.test(n))
         return "Le plat qu'on rate presque toujours, c'est le pain maison : une fois sur deux, il lève de travers ou il reste dense comme une brique, malgré nos efforts. La soupe, elle, on la réussit les yeux fermés — mais le pain, c'est notre petit échec récurrent, et on le mange pareil, en riant, avec du beurre.";
       /* Préférence de saison. */
-      if (/(hiver|ete).{0,40}(prefere|aime|ou)|prefere.{0,30}(hiver|ete)/.test(n))
+      if (/(hiver|ete|automne|printemps).{0,40}(prefere|aime|ou)|prefere.{0,30}(hiver|ete|automne|printemps)/.test(n)) {
+        if (/automne/.test(n) && /printemps/.test(n))
+          return "Je préfère le printemps : le jardin qui repart, la terre qui dégèle, les premières pousses et les oiseaux qui reviennent dans la forêt. L'automne est beau aussi, avec ses couleurs et les récoltes — mais le printemps, c'est le recommencement, et ça me rend heureuse.";
         return "Je préfère l'été au jardin, sans hésiter : les mains dans la terre, les légumes qui poussent, les soirées longues sur la galerie. L'hiver a son charme — la cheminée, la neige silencieuse, les soupes — mais après quelques mois, j'ai hâte que ça dégèle et de retourner dehors.";
+      }
       /* Croyance : magie et semblables. */
+      if (/(fantome|esprit|surnaturel).{0,30}(crois|croyez|y crois)/.test(n))
+        return "Les fantômes, je n'y crois pas vraiment, mais une vieille maison qui craque la nuit, ça peut faire imaginer des choses. Ici, les bruits, on les connaît : le plancher du corridor, les branches sur le toit, le vent dans la forêt. Ça suffit à faire une ambiance, pas besoin de fantômes.";
       if (/magie.{0,30}(crois|croyez|y crois)|crois.{0,20}magie/.test(n))
         return "La magie, je n'y crois pas vraiment : les tours de magicien, c'est de l'illusion et beaucoup de pratique, et ça m'émerveille quand même. Ce que je trouve magique pour vrai, c'est une nuit d'étoiles au-dessus de la forêt, ou le jardin qui repart au printemps — pas surnaturel, juste beau.";
       /* Téléphone contre ordinateur du salon. */
-      if (/telephone/.test(n) && /(tenterait|prefere|ou|remplacer|envie|voudriez)/.test(n))
+      if (/(telephone|cellulaire)/.test(n) && /(tenterait|prefere|ou|remplacer|envie|voudriez|dirait|gardez)/.test(n))
         return "On préfère notre ordinateur du salon : c'est par lui que tu nous écris, il suffit à nos besoins, et la maison reste tranquille sans sonneries. Un téléphone, ça ne nous tente pas vraiment — on est isolés en forêt, et cette tranquillité-là, on y tient.";
       /* Peindre / tableau de la maison. */
-      if (/(peindre|peindrais|peindriez|tableau|dessiner).{0,40}(maison|chez vous|votre vie)/.test(n) || /si tu pouvais peindre/.test(n))
+      if (/(peind\w*|tableau|dessi\w*).{0,40}(maison|chez vous|votre vie)/.test(n) || /si tu pouvais peindre/.test(n))
         return "Si je peignais un tableau de notre maison, je la mettrais au milieu de la forêt, le matin : la lumière dorée sur le bois, un filet de fumée de la cheminée, le jardin devant avec ses rangées de légumes, et " + autre + " et moi sur la galerie, un café à la main. C'est exactement notre vie, en une image.";
       /* Vaisselle : qui s'en occupe. */
       if (/vaisselle/.test(n) && /(toi ou|qui|occupe|fait|lave)/.test(n))
@@ -12887,7 +12892,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (extConnue && rep.indexOf(extConnue.slice(0, 40)) === -1
           && (sansRapport || critActuel.formuleCitante || critActuel.questionRetournee
               || /table de la cuisine.*coeur de la maison|soupe aux legumes du jardin, avec du pain chaud|on se connait bien, tous les deux|il y a des silences, oui, et ils sont bons/.test(sansAccentsTexte(rep))
-            || /c'est moi,? (jullia|jean-francois)?,? qui ai (fonde|invente|decouvert|cree|construit)/.test(sansAccentsTexte(rep)))) {
+            || /c'est (moi )?(jullia |jean-francois )?qui (ai|a) (fonde|invente|decouvert|cree|construit)/.test(sansAccentsTexte(rep)))) {
         rep = proportionnerReponse(msg, extConnue, locuteur, questionAutonome);
         var critExt = criteresQualiteReponse(msg, rep);
         apprendreCriteresPatch(msg, rep, critExt);
@@ -16633,6 +16638,49 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         .replace(/\s*Parce que c'est notre façon de vivre ici :[^.]*\.[^.]*\./g, "")
         .replace(/\s*Concrètement, chez nous, ça se voit avec[^.]*\./g, "")
         .replace(/\s+/g, " ").trim();
+      /* Garde finale générale (essai final 2026-12-13) : aucune
+         route ne contourne les formes rejetées — définition non
+         demandée, « Je tranche pour et/tu… », « C'est X, pour moi »
+         sans rapport, repli table/soupe sur question précise,
+         inconnu sur vécu, usurpation historique, définition
+         explicite manquée, extérieur sans rapport. */
+      try {
+        var nTexteF = sansAccentsTexte(texte);
+        var nBruteF = sansAccentsTexte(brute);
+        var preciseF = reponseVecuePrecise(texte, locuteurReponse);
+        if (preciseF && (/je tranche pour (et|tu|vous|toi|jean|jullia)/.test(nBruteF)
+            || /c'est (la|le|les|un|une) [a-z-]+ pour moi/.test(nBruteF)
+            || (/table de la cuisine/.test(nBruteF) && /coeur de la maison/.test(nBruteF))
+            || /soupe aux legumes du jardin avec du pain chaud/.test(nBruteF)
+            || /mes listes sur le bureau/.test(nBruteF)
+            || (!demandeDefinitionExplicite(texte) && /^(un|une) [a-zàâäéèêëîïôöùûüç-]+, c'est (un|une|le|la|l')/i.test(String(brute).trim()))
+            || /(je ne sais pas|pas assez pour te repondre|je me renseigne sur internet)/.test(nBruteF)
+            || (/(on se reparle|a demain|merci pour la jasette)/.test(nTexteF) && !/(demain|merci|bonne soiree|bonne nuit)/.test(nBruteF))))
+          brute = preciseF;
+        else if (/c'est (moi )?(jullia |jean-francois )?qui (ai|a) [a-z]+/.test(nBruteF)
+            && /^\s*(et\s+)?qui a\b/.test(nTexteF) && !/(chez vous|chez nous|vaisselle|cafe|pantoufle)/.test(nTexteF)) {
+          var extF = null;
+          try { extF = reponseExterieure(texte, null, locuteurReponse); } catch (eExtF) {}
+          brute = extF || "Honnêtement, je ne sais pas assez là-dessus pour te répondre correctement, et je ne veux pas inventer. Si tu veux, je me renseigne sur internet, avec ta permission, puis je t'explique simplement. Tu veux que j'aille chercher ?";
+        } else if (demandeDefinitionExplicite(texte) && /(je ne sais pas|pas assez pour te repondre)/.test(nBruteF)) {
+          var entreeDef = null;
+          try { entreeDef = definirMotLangue(texte); } catch (eDefF) {}
+          if (entreeDef) brute = phraseDefinitionLangue(entreeDef);
+        } else if (!preciseF && /\?/.test(String(texte)) && typeQuestionPatch(texte) === "exterieure"
+            && !/(chez vous|chez nous|\btoi\b|\bvous\b|votre|vos )/.test(nTexteF)) {
+          var clesF = clesSignificatives(texte);
+          var rapportF = clesF.some(function (c) {
+            var racineF = normaliser(c).slice(0, 5);
+            return racineF.length >= 4 && nBruteF.indexOf(racineF) !== -1;
+          });
+          if (clesF.length && !rapportF && !/(je ne sais pas|pas assez pour te repondre)/.test(nBruteF)) {
+            var extF2 = null, cgF2 = null;
+            try { extF2 = reponseExterieure(texte, null, locuteurReponse); } catch (eExtF2) {}
+            try { cgF2 = reponseConnaissanceGenerale(texte, null); } catch (eCgF2) {}
+            brute = extF2 || cgF2 || "Honnêtement, je ne sais pas assez là-dessus pour te répondre correctement, et je ne veux pas inventer. Si tu veux, je me renseigne sur internet, avec ta permission, puis je t'explique simplement. Tu veux que j'aille chercher ?";
+          }
+        }
+      } catch (eGardeF) {}
       return soignerFormulation(filtreVecu(brute));
     }
 
