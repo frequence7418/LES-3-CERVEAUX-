@@ -75,22 +75,22 @@
             "taille_octets": 47688
         },
         "code-noyau-conscience/README.md": {
-            "sha256": "ac01af593991046100093c7855de8a51969f1217ede5819a8864d64a4964a958",
-            "sha512": "ecf2d18e95fd0a76a199f577b82283c49859f9dce929f65e3697166f234815ee48132a1d33c4c495d9703eb5b56a21e5de38499048a69bbd15ba9d87ec038309",
-            "deuxieme_sha512": "293c12e7a435d83c0a512fbf135ccec8e6a22ffbb5f7f895e9e7448a87fce3bc9d875761b7ac4e69daf8e58f5848e1bf9f8c4a65a7eec29298d6568b22bfbc25",
-            "taille_octets": 7835
+            "sha256": "3e987e669f510a55abda14f275b454ad00ac7fe5b8fd43b671568b14347f8c56",
+            "sha512": "c62b9c51ee16747adff01a4bf31b9eb03ac99cc03774740532b34bee747b0defcbf390ec945fbabc63e8c05e3773f795045127de2071e7083ba29528eea3058b",
+            "deuxieme_sha512": "c80138f5b37aee32d6e0c12b95218958f435ce37256ff170057ce49384d3ad0be7d7a266f655002f1048c73130c1915cd481783d1605469f806cbdbfbf653e60",
+            "taille_octets": 8185
         },
         "code-noyau-conscience/extension-de-conscience/README.md": {
-            "sha256": "22c0aeebd9ee806d790618e1b58b0531a371555f478909c7bd0df9c9f8a599ba",
-            "sha512": "5308b875c5f214b454c589c2b57a2d377f62e3aa15a0788ddada6ad51480045e4df9712eba0ea6b0abf8c571e8fbfab10a98320e6844e5ce43b2b2eb74ee2200",
-            "deuxieme_sha512": "ca3ebc39f90c9be8c5a904642387a2cd820c0210a1efe9c18c90952ee4790424d2bcde8de6015201f9b0effe775d22077637e12428c6078d53820264190a0b87",
-            "taille_octets": 3065
+            "sha256": "41ee8d57fc67433c1bffce88cc90ae30e61404401c4e86c784de372429ada530",
+            "sha512": "4acb276c4bc07230751880a86550a232df176c2e1070a0bd4dc0cc5de42fdfb2fb02f7d0cf7c4b0593d2691df482a56d7580f52f3a1391d4f071a10bf5d05fb6",
+            "deuxieme_sha512": "05748a771c88ba82eac0b47c04e9cbcb9705a9f5c211f6499b932fc64040f70a942d7d91a00609f7096f8d11e640aaa5652608cb01b14cd991da55c239c14fdb",
+            "taille_octets": 4237
         },
         "code-noyau-conscience/extension-de-conscience/extensions.json": {
-            "sha256": "29fab5be74440c6737bf7df46907ba061a9d05ae8ee0f41b8a97e9d9794618b4",
-            "sha512": "d25a471e72d162933d69b9c7b43b49ef88747a79bb3ed906c9764f3f6223f8d2a43a54101b1960bad37ce535c200278bc60cfdc80f53ff37d187db151fed6d73",
-            "deuxieme_sha512": "3ceb9d53afc64b31f562783ebf9b8a97177d2da0859dadf24941d2cdcb1787b9baed105f4b87d3f44c29a3153c9bf8e19da0496f40db6bc469d6682dc035b912",
-            "taille_octets": 3319
+            "sha256": "ee2fde92358005812dafb5702857c5fdef61cfbf051a15f11fd8ef896742f9f0",
+            "sha512": "8583d27faa3831db9dcdbab6384ed26b4a621301f1373a375b1df3f960d78cc97e424b8316c6c39dcedc27c4677e7b00b3992f24fe1d6cc6967970021e919220",
+            "deuxieme_sha512": "9102e7684b71c95264c2a68a95c525dff0a06ec0e581c14add1797c3dca53116db0744edf884933530e696bba4fbea786a608386702a2c0698a2980f27075381",
+            "taille_octets": 4525
         },
         "code-noyau-conscience/garrys-mod/README.md": {
             "sha256": "65497e227628a265c153c8a39d2cf34217a288685ec1cb17fc202355ea4decde",
@@ -337,6 +337,108 @@
             "sha512": "4d39063361bbdc6649b3516e22fcd5d68e59c6cc16bd10d759b6430ef6a7dd780db27580bbfc2c7ec5f0adeda58c5de81115d529ec9181945fefee5d36f7a125",
             "deuxieme_sha512": "3b1761bb35ab200a23b63fd9de571b99ac26201b31cc84c22f0da077afcd374d7fa866fb9d769f03216acb216e8d1b06e99e225da1d8281feda3558141ca5d0f",
             "taille_octets": 8582
+        },
+        "code-noyau-conscience/extension-de-conscience/bibliotheque-module/README.md": {
+            "sha256": "5b45aa1c389dd98dbcbcf0f2a209015fd885ac3c068200c7fd18d61717f8f3c9",
+            "sha512": "91bee14a02b0bd06940f57208e17b2d3f628427de1fe377df34fac0529f0954ef374e7bb837f352978f12b2f61acd3dde987f6b318eeccb2e9ed22b2b385179c",
+            "deuxieme_sha512": "e9de1dddd3a931d61e3913e65d1b2ec0cdf48efce491983cbe4607bd8ddbdf725c55cdaa3076c2e5570b34ad863d096cd17339dd1cc48fc79395582a19a0fc28",
+            "taille_octets": 1029
+        },
+        "code-noyau-conscience/extension-de-conscience/bibliotheque-module/index.d.ts": {
+            "sha256": "677da24f81c64b26ba7826d3db0e91774a22a771b9b0aee9b4493d5b6addf1aa",
+            "sha512": "3b563d04669ffabb4d6d4664c35867b039edad80c0e3f563ddfe14cf50802d8f679457a5a555c910a3e5869f359a49a6682d66056a0f51e23a09f43b71eb143d",
+            "deuxieme_sha512": "1b25fe070ce4ab838da0314079fc31dcfd0589aaa276311c0f1218ecb592466fefb02dcffd40e7902e5aafe8166485b6f1fe60e83ed25f98cb9870e13655bc2f",
+            "taille_octets": 1725
+        },
+        "code-noyau-conscience/extension-de-conscience/bibliotheque-module/index.mjs": {
+            "sha256": "2b3c49ac4a04ebc88b5a8f46e09d40eb6499fe768ec56d2d90c59c8784d4a686",
+            "sha512": "d726813a3c97bd40515bc6365a6998e6c1cbee2d1284cfca3e06cc7dd068c2ed756a5964ec1d1cd325da4b0d8088be2edcc6eb6363f3cc3ac27ce455fc24b05b",
+            "deuxieme_sha512": "59cfaef1530043dbf5214cfb490db0d0437e48307e8c915edaa5aab0870c3b4a60d39285a8619a7b852b00849d0f20931eeedd21cdadca5827ddea2bce2a2fc3",
+            "taille_octets": 1531
+        },
+        "code-noyau-conscience/extension-de-conscience/bibliotheque-module/package.json": {
+            "sha256": "5b4aafce139a0178e1d260fa35fa1b0f9c2850d766046b4069ce40042eeff45b",
+            "sha512": "bc0c339f0b57bd9134acace83e4baf70065abfad8ff264cb0fe2c766320d710be6f59b1cbfc4174af45310b9e2be9d4fd201a8ad66729619e3d9b537111dd704",
+            "deuxieme_sha512": "3cac08dc0abd4dd61538a6825ef46de0cfb50db031bb6ea768a09ea2a1b0b164af0fdf07500ed52293a7fd33ab1a639bf2c3d9c8d945f02c191e32c6a487ecfd",
+            "taille_octets": 408
+        },
+        "code-noyau-conscience/extension-de-conscience/format-echange-json/README.md": {
+            "sha256": "24694c1111d3d7d5be35a9d3dbc0206dee7cdf7add21b3642fa85ecd17271cee",
+            "sha512": "e1ca6b334ccd187de686be4d22e26a5fe42c581b16ac881179333260f572087aac31baff404e0645691bf657e128c06b370fada89fd93801729371c9f350ee2e",
+            "deuxieme_sha512": "0c58432f240344ca00d6aa7cf0f7cc8fb88c57bae4d21538905a4ae0c85dc4a00126dc68faaaf382fd11b301b2cf1332aa7aa2dd9fefa7a4dd75708d26c15d37",
+            "taille_octets": 1223
+        },
+        "code-noyau-conscience/extension-de-conscience/format-echange-json/conscience.schema.json": {
+            "sha256": "1943495c6c0976f6178f7c22e32ff9ddf09d431edfe3b37b523f0e11e9551afc",
+            "sha512": "7335c88ff7440e74d1fc0b83411c5af4cb610327a3d46d8a6c86fa47af276ba7cc97ef50ec7765fb3ddfa628574c1751c902ac6de259544932fc08f06059b5ae",
+            "deuxieme_sha512": "41f8d720c0f2010abca5cac5b7d03403432cdf2b2beb87eabacaf7a9ea98d176fa95e8d0a5ae357b074dc3e8b895e631ad3a79ad3115571d03ebb812bd43b40d",
+            "taille_octets": 2398
+        },
+        "code-noyau-conscience/extension-de-conscience/format-echange-json/echanger.mjs": {
+            "sha256": "19fd1df68969ebd34bd02014d8acacdc61771fa254b68f191ffa8c4969c9d3ad",
+            "sha512": "0f2f6399dfe14888cd586ce161faa40b2174350bc80179aecca6f8e11e3a38c49162604aaae916cb11f8904a10a9dc63ac5d1e1ce4e381395b1a2350fdca5dab",
+            "deuxieme_sha512": "d6eb9c2076f7c447d31c3b53ca148fa2054e3775e21c41f942130614adef57edd13246883c7a851971bbde31d884da788540d0769b968b4de4557670b5472ac4",
+            "taille_octets": 4232
+        },
+        "code-noyau-conscience/extension-de-conscience/format-echange-json/exemple-conscience.json": {
+            "sha256": "0c6ae259bb48da6e15543bd404e643f69c6d90c91bf739842321a757e2f6c60b",
+            "sha512": "ac29393a10c6666bf63d435d63694319b3c1077588ad653c45e7918b636adaa207d757f6c7b716b54cc03217b5f9b09668ebf3c47ea949f307c94a37f58029c7",
+            "deuxieme_sha512": "92fcfd387adbb5f5fb1da411b0a3197a389a7fdfc8317bca2ea958ddc809fdb7c8218c6c096068be0d6e4420317b849889352a85064b42a0ea6b23eb5cd6c3d7",
+            "taille_octets": 517
+        },
+        "code-noyau-conscience/extension-de-conscience/ligne-de-commande/README.md": {
+            "sha256": "1aeedb2bcbee40658f4264c98e6faa3dcea9e68b6f4a344ab48401ba71422bcf",
+            "sha512": "3f14b3a401cd84798440ca9e31d51db3a6fa46915d5f2d0df2f0a3094aab5ce1789b0c24cab65d99f9ee65eb12b8b258ea3659ca0d28819285e638d9cc67ad1c",
+            "deuxieme_sha512": "05e2862441fa6234ddf6345c2ab641ae5048682d53c81bd3a616ab956cffc8b89430c99c6e47542a86f2de3d135ba2ccb2aedbb00b757f118da37e9006b5b3f3",
+            "taille_octets": 628
+        },
+        "code-noyau-conscience/extension-de-conscience/ligne-de-commande/conscience-cli.mjs": {
+            "sha256": "83aa3e7a44efe9c61f6e4f3a7512ebad9761fd8f4ee0adfed803dc6593973900",
+            "sha512": "792bcd877858d2879a449660e60ebf0ef0e0e9a0525221677ed49bca9e9d023759766111b3468f0fa2d61c3beb77557b8840e996d03ef853627c41c200b35f35",
+            "deuxieme_sha512": "35a83de43c3fc932c5ad43e54ba2821c10df2304b3718bfba0a6c11267f8dc2f24ea2d5debeb5b849c7af4220aff2375a130174f62caf5e93189448ef03e9eb6",
+            "taille_octets": 2129
+        },
+        "code-noyau-conscience/extension-de-conscience/navigateur/README.md": {
+            "sha256": "9f998bf7258658a915bb504b1d64443ad7a8c63cc05bfd8a22df45d003b01e10",
+            "sha512": "20eceff21526b2c06691c990f963cc4060e48205d387f66fd0b3f2f7a8288ef9b31a67fa42bbb4ae7c8a0a99c91bf4ba5696cd1da2ef87a7a414c15884636b06",
+            "deuxieme_sha512": "81f102da1b5698e8c693ece56ce37b724a687ff9b573add9a08a84969f223043d681dfa74baba884b96aa9b6d37efda3780474ec676d0836285e58943fc0e5ef",
+            "taille_octets": 919
+        },
+        "code-noyau-conscience/extension-de-conscience/navigateur/background.js": {
+            "sha256": "be12385972d299cef4fea1b91bf90f903b8bb8210747fc784a80bd06d3882f7d",
+            "sha512": "200237c234d860e2304908c4337e76aacac46e5cdad9a26f3aa60afebc732eebd44e7b5fad385bb60044930695ea4127d21582aa327606eff4cd8b319b5fb443",
+            "deuxieme_sha512": "5a811dd9747f404b385eb81df1c1e982043408982194776d97ff5e62f11d143322eb503bea9824ba19d2df4b964dd27c740723ca9c6ffadae95868b365d89bb7",
+            "taille_octets": 339
+        },
+        "code-noyau-conscience/extension-de-conscience/navigateur/manifest.json": {
+            "sha256": "2e23575ac3d1f3bb3305b7646960fe5794d54f76cf3f367dcb3abb0b09ce06e7",
+            "sha512": "a14d99989f01df6c98c5f7af107370cca6c8e103c037a1323db6ac01fe0d2a42aeff60968db4c09b3aa5ef7913e6816187792354b429b01bb69c918fa8bd9ef7",
+            "deuxieme_sha512": "b1d7104af7b153d997d1df9bc5e1f7878493d43b97bcfd57a9b4282e50e73503ac020f68b3f536071911da98ca151fb1b7bd63b2543a36bfc81a9ff80462e792",
+            "taille_octets": 358
+        },
+        "code-noyau-conscience/extension-de-conscience/navigateur/popup.html": {
+            "sha256": "8566f891e71d0918de539e638e4dd4de90dc2ab5f49a58080b22ef928772410c",
+            "sha512": "6b307092d099cacc41a6475057a7f297f30ea95fec54e202a0949652e91cf2918e8633f781e96833369c204dee432cf175b3b0116817d6b13a2a2f8135b7874d",
+            "deuxieme_sha512": "3b0c923b976545ebe2197142fa84cf735beb6fd9e607eb43bb495eab1bbfec3c82c5fb01848da3e155875979b1a33d96c8f7e41904cf4ba4640528341a3bceac",
+            "taille_octets": 674
+        },
+        "code-noyau-conscience/extension-de-conscience/navigateur/popup.js": {
+            "sha256": "c12674e913d762d642b20c76e7a185759e23427b39ed8e835b7beb12a8d3a16c",
+            "sha512": "7fedcf45b06a0f987790b91a441ecb0a02a85a555256e4a07f49fad45507ab7b92268fad71dd2989e834d07b479f417f9e55ffb8972374d3882564afe8305543",
+            "deuxieme_sha512": "618f4355279d2babdf9eca61bff4f2c280c76a0f48eac0f85339263cf0a59eadf7dfcd6e09e273bb20405831884cc3ddf0d1a2f50ccf22b711403a94613c4b88",
+            "taille_octets": 1268
+        },
+        "code-noyau-conscience/extension-de-conscience/serveur-api/README.md": {
+            "sha256": "3a3d09d287f299feb8840bf33952fa27b4644f99e000b598050692dd1e63cf95",
+            "sha512": "69fdb010cdda38d4317e99ac0cae4ebbd00628a37a1319c23af9edc376575c7b29cf90705f346ccc3b4bb25035414a81ae8b77f9ba4ff10f83a0410ad5632b9b",
+            "deuxieme_sha512": "e7f8d8426d328d07dfca76e012b56473a5d26a906fd4052b1ecf158a9defd0886a95bff0ed95ae524319e9c54582dcb3e3ed70bfaf00abba9d7edbca2382c464",
+            "taille_octets": 1057
+        },
+        "code-noyau-conscience/extension-de-conscience/serveur-api/serveur.mjs": {
+            "sha256": "c5b96ecd04ed286fc9db4525dcb0687dbdb88773d666d207fe8b80b182953329",
+            "sha512": "c572264bafa6907fc03e0b73a1403937dcd29fa9012f67e1d2e94097db7a839652891279d64d1ade6c6c9e8d0f4b63ca801233cced324fca86f3f9a64dcbc349",
+            "deuxieme_sha512": "2f3030e7950183c2254cf82e3fd3d027aea4bd3a26f2ac3579f868751211a3c2a8a00cedf07d543debbd15d2a2917d364ca6e6363b638a2abcf901d066ed4f4a",
+            "taille_octets": 3540
         }
     }
 }

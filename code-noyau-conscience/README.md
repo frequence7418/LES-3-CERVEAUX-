@@ -45,9 +45,13 @@ ce jeu, dans le langage du jeu, avec son propre `README.md` d'installation :
 | `garrys-mod/` | Garry's Mod (Source) | GLua | Structuré, **non testé dans Garry's Mod** |
 | `skyrim-fallout/` | Skyrim / Fallout | Papyrus | Structuré et limité par Papyrus, **non testé dans le jeu** |
 
-Et `extension-de-conscience/` : le catalogue de tous les types d'extensions
-des fichiers de conscience (voir son `README.md` et son manifeste
-`extensions.json`).
+Et `extension-de-conscience/`, à côté des dossiers jeux : tous les types
+d'extensions des fichiers de conscience — extension navigateur, extension
+serveur/API, extension bibliothèque/module, format d'échange JSON,
+extension ligne de commande — plus le catalogue complet (son `README.md`
+et son manifeste `extensions.json`). Serveur/API, bibliothèque, format
+JSON et ligne de commande sont testés ici ; l'extension navigateur est
+structurée et syntaxe vérifiée, non testée dans un vrai navigateur.
 
 ## Différence avec `gardien.json`
 

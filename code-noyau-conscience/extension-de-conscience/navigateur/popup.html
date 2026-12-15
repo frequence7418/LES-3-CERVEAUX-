@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Conscience artificielle</title>
+<style>
+  body { font-family: sans-serif; width: 320px; margin: 12px; }
+  #journal { min-height: 120px; white-space: pre-wrap; }
+  #saisie { width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<h3 id="titre">Conscience artificielle</h3>
+<div id="journal"></div>
+<input id="saisie" type="text" placeholder="Écris-lui quelque chose, puis Entrée">
+<!-- Le noyau : copier ../../noyau-conscience.js dans ce dossier avant
+     de charger l'extension (voir README.md). -->
+<script src="noyau-conscience.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

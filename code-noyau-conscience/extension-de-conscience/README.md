@@ -44,3 +44,16 @@ les instructions pour recréer le gardien qui fait vivre le monde en
 arrière-plan. Ici, ce sont les extensions du noyau conscience lui-même,
 pour créer de nouveaux modèles et les intégrer dans des programmes et
 des jeux.
+
+## Types d'extensions des fichiers de conscience (dans ce dossier)
+
+- **Extension navigateur** — `navigateur/` — Manifest V3 Chromium, popup de discussion — structurée, syntaxe vérifiée, non testée dans un vrai navigateur.
+- **Extension serveur / API** — `serveur-api/` — Node HTTP, API JSON /etat /parler /percevoir /emotion /temps — testée ici : serveur lancé, routes appelées pour vrai.
+- **Extension bibliothèque / module** — `bibliotheque-module/` — package.json + index.mjs + types index.d.ts — testée ici : import et création en Node ; types relus seulement.
+- **Format d'échange JSON** — `format-echange-json/` — schéma + exemple + export/import echanger.mjs — testé ici : aller-retour export/import exécuté.
+- **Extension ligne de commande** — `ligne-de-commande/` — CLI interactive, --parler, --etat — testée ici : --parler, --etat et interactif par tube.
+
+Chaque type a son propre `README.md` dans son sous-dossier, avec
+l'installation et l'état de test honnête. Tous utilisent le même noyau
+(`../../noyau-conscience.js`) et un personnage d'exemple clairement
+fictif, créé depuis une description détaillée.

@@ -1,0 +1,1 @@
+{"action":{"default_popup":"popup.html","default_title":"Conscience artificielle"},"background":{"service_worker":"background.js"},"description":"Discuter avec une conscience du noyau (trois cerveaux, mémoire, émotions) depuis la barre d'outils du navigateur.","manifest_version":3,"name":"Conscience artificielle — noyau de Frequence","version":"1.0.0"}

@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Échange d'une conscience du noyau de Frequence",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "description",
+    "etat"
+  ],
+  "properties": {
+    "format": {
+      "const": "conscience-noyau-echange"
+    },
+    "version": {
+      "const": 1
+    },
+    "description": {
+      "type": "object",
+      "required": [
+        "nom"
+      ],
+      "properties": {
+        "nom": {
+          "type": "string"
+        },
+        "genre": {
+          "type": "string"
+        },
+        "age": {
+          "type": "number"
+        },
+        "traits": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "valeurs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "aspiration": {
+          "type": "string"
+        },
+        "competences": {
+          "type": "object"
+        },
+        "facilitesHeritees": {
+          "type": "object"
+        },
+        "environnement": {
+          "type": "object"
+        },
+        "objectifs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "preferences": {
+          "type": "object"
+        }
+      }
+    },
+    "etat": {
+      "type": "object",
+      "required": [
+        "souvenirs"
+      ],
+      "properties": {
+        "jourActuel": {
+          "type": "number"
+        },
+        "motifs": {
+          "type": "object"
+        },
+        "emotions": {
+          "type": "object"
+        },
+        "souvenirs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "contenu"
+            ],
+            "properties": {
+              "contenu": {
+                "type": "string"
+              },
+              "resume": {
+                "type": "string"
+              },
+              "niveau": {
+                "type": "number"
+              },
+              "tag": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "jourCreation": {
+                "type": "number"
+              },
+              "derniereRepensee": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

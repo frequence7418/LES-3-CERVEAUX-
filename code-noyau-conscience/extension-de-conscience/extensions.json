@@ -107,5 +107,37 @@
       "etat_test": "structuré et limité par Papyrus, non testé dans le jeu"
     }
   ],
-  "note": "Chaque extension de jeu contient le noyau conscience adapté aux sens et événements du jeu, avec son README d'installation dans son sous-dossier. Aucune extension n'a été testée dans le vrai jeu correspondant."
+  "note": "Chaque extension de jeu contient le noyau conscience adapté aux sens et événements du jeu, avec son README d'installation dans son sous-dossier. Aucune extension n'a été testée dans le vrai jeu correspondant.",
+  "types_extension": [
+    {
+      "type": "Extension navigateur",
+      "dossier": "navigateur/",
+      "quoi": "Manifest V3 Chromium, popup de discussion",
+      "etat_test": "structurée, syntaxe vérifiée, non testée dans un vrai navigateur"
+    },
+    {
+      "type": "Extension serveur / API",
+      "dossier": "serveur-api/",
+      "quoi": "Node HTTP, API JSON /etat /parler /percevoir /emotion /temps",
+      "etat_test": "testée ici : serveur lancé, routes appelées pour vrai"
+    },
+    {
+      "type": "Extension bibliothèque / module",
+      "dossier": "bibliotheque-module/",
+      "quoi": "package.json + index.mjs + types index.d.ts",
+      "etat_test": "testée ici : import et création en Node ; types relus seulement"
+    },
+    {
+      "type": "Format d'échange JSON",
+      "dossier": "format-echange-json/",
+      "quoi": "schéma + exemple + export/import echanger.mjs",
+      "etat_test": "testé ici : aller-retour export/import exécuté"
+    },
+    {
+      "type": "Extension ligne de commande",
+      "dossier": "ligne-de-commande/",
+      "quoi": "CLI interactive, --parler, --etat",
+      "etat_test": "testée ici : --parler, --etat et interactif par tube"
+    }
+  ]
 }
