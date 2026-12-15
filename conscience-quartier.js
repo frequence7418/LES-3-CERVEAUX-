@@ -595,7 +595,9 @@
       var onglets = [{ type: "general", nom: "Général", couleur: "#9a9a9a" }];
       instancesConnues().forEach(function (nom) {
         var type = (nom === "Jullia" || nom === "Mari") ? "principale" : (maisonParNom(nom) ? "maison" : "instance");
-        onglets.push({ type: type, nom: nom, couleur: couleurDe(nom) });
+        /* Affichage : Jean-François, jamais « Mari » seul sur l'onglet
+           (Frequence) ; le nom interne « Mari » reste la clé d'instance. */
+        onglets.push({ type: type, nom: nom, affiche: nom === "Mari" ? "Jean-François" : nom, couleur: couleurDe(nom) });
       });
       return onglets;
     }
@@ -620,9 +622,9 @@
           var slot = document.createElement("button");
           slot.type = "button"; slot.className = "onglet-conscience";
           if (!o) { slot.style.display = "none"; slot.setAttribute("aria-hidden", "true"); slot.tabIndex = -1; barre.appendChild(slot); return; }
-          slot.textContent = o.nom;
-          slot.title = o.type === "general" ? "Général — parler avec l'ordinateur de la maison principale (le PC du salon, la conversation principale)" : "Parler avec " + o.nom + " — conversation individuelle : la notification arrive sur son téléphone";
-          var actif = (o.nom === actifNom);
+          slot.textContent = o.affiche || o.nom;
+          slot.title = o.type === "general" ? "Général — parler avec l'ordinateur de la maison principale (le PC du salon, la conversation principale)" : "Parler avec " + (o.affiche || o.nom) + " — conversation individuelle : la notification arrive sur son téléphone";
+          var actif = ((o.affiche || o.nom) === actifNom || o.nom === actifNom);
           slot.style.border = "2px solid " + o.couleur;
           if (o.type !== "general") slot.style.color = o.couleur;
           if (actif) { slot.style.background = o.couleur; slot.style.color = "#14181f"; slot.style.fontWeight = "bold"; }
@@ -641,11 +643,11 @@
         return;
       }
       if (o.type === "principale") {
-        cibleConversation = { id: o.nom === "Jullia" ? "julia" : "mari", nom: o.nom };
+        cibleConversation = { id: o.nom === "Jullia" ? "julia" : "mari", nom: o.affiche || o.nom };
         window.__cibleConversation = cibleConversation;
         ongletActif = "salon"; rendreQuartierEtOnglets(); rendreOngletsConsciences(); majPlaceholderChat();
         var gh2 = document.querySelector(".grille-haut"); if (gh2) gh2.scrollIntoView({ behavior: "smooth", block: "start" });
-        try { afficherMessageSysteme("Conversation individuelle — " + o.nom + " : tes messages, dans la boîte de conversation, lui arrivent en notification sur son téléphone portable. Il/elle choisit de répondre maintenant (mode attentif) ou plus tard (petit mot obligatoire, puis la vraie réponse).", "onglets des consciences"); } catch (e) {}
+        try { afficherMessageSysteme("Conversation individuelle — " + (o.affiche || o.nom) + " : tes messages, dans la boîte de conversation, lui arrivent en notification sur son téléphone portable. Il/elle choisit de répondre maintenant (mode attentif) ou plus tard (petit mot obligatoire, puis la vraie réponse).", "onglets des consciences"); } catch (e) {}
         return;
       }
       cibleConversation = null; window.__cibleConversation = null; majPlaceholderChat();

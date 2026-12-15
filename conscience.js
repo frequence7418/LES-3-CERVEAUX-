@@ -4337,10 +4337,10 @@
     function persoParId(id) { var t = null; DB.mondeRP.personnages.forEach(function (p) { if (p.id === id) t = p; }); return t; }
     function nomAffiche(p) {
       if (p && p.nom) return p.nom;
-      /* « Mari » est le nom d'affichage déjà utilisé partout (onglet,
-         observation) : on l'affiche, sans toucher au champ nom — son
-         vrai prénom reste à compléter par Fréquence dans son profil. */
-      if (p && p.id === "mari") return "Mari";
+      /* Le mari s'appelle Jean-François (Frequence, 2026-12-13) :
+         l'onglet et l'affichage disent Jean-François, jamais « Mari »
+         seul. L'identifiant interne « mari » ne change pas (vécu intact). */
+      if (p && p.id === "mari") return "Jean-François";
       return "(nom à compléter)";
     }
     /* Pronoms selon le personnage (Fréquence, 2026-12-10) : plus de
@@ -8192,7 +8192,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var norm = " " + normaliser(texte) + " ";
       var vise = null;
       if (norm.indexOf("julia") !== -1 || norm.indexOf("jullia") !== -1) vise = julia;
-      else if (norm.indexOf("mari") !== -1 || norm.indexOf("homme") !== -1 || (mari.nom && norm.indexOf(" " + normaliser(mari.nom) + " ") !== -1)) vise = mari;
+      else if (norm.indexOf("jean-francois") !== -1 || norm.indexOf("jean-françois") !== -1 || norm.indexOf("mari") !== -1 || norm.indexOf("homme") !== -1 || (mari.nom && norm.indexOf(" " + normaliser(mari.nom) + " ") !== -1)) vise = mari;
       var rep = null, etapes = [];
       etapes.push("ALERTE — l'ordinateur du salon sonne et clignote : un message vient d'arriver dans la conversation.");
       /* ONGLET INDIVIDUEL (Frequence, 2026-12-02) : si un onglet de conscience
@@ -8513,15 +8513,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       detail = detail.split("elle/il").join(pronomSujet(p));
       return nomPourObservation(p) + ", à « " + (LIEUX[p.lieu] || {}).nom + " » : " + detail + ". Ce que ses sens perçoivent : " + per.vue + " ; " + per.odorat + ".";
     }
-    /* Nom affiché dans l'observation (Fréquence, 2026-12-10) : le nom
-       de Mari n'est pas encore complété dans le code (nom vide) — on
-       affiche alors son rôle, « Mari », comme dans les onglets, plutôt
-       que « (nom à compléter) ». Aucun nom inventé : c'est le nom
-       d'onglet déjà utilisé par l'interface. */
+    /* Nom affiché dans l'observation : Jean-François, comme l'onglet. */
     function nomPourObservation(p) {
       var n = nomAffiche(p);
       if (n && n !== "(nom à compléter)") return n;
-      if (p && p.id === "mari") return "Mari";
+      if (p && p.id === "mari") return "Jean-François";
       if (p && p.id) return p.id.charAt(0).toUpperCase() + p.id.slice(1);
       return n;
     }
@@ -8539,7 +8535,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function nettoyerRapportAncien(texte) {
       var t = String(texte || "");
       if (t.indexOf("(nom à compléter)") === -1 && t.indexOf("elle/il") === -1 && t.indexOf("il/elle") === -1 && t.indexOf("lui/elle") === -1 && t.indexOf("elle/lui") === -1 && t.indexOf("le/la") === -1 && t.indexOf("la/le") === -1) return t;
-      var estMari = t.indexOf("Mari") !== -1 && (t.indexOf("Jullia") === -1 || t.indexOf("Mari") < t.indexOf("Jullia"));
+      var estMari = (t.indexOf("Jean-François") !== -1 || t.indexOf("Mari") !== -1) && (t.indexOf("Jullia") === -1 || Math.min(t.indexOf("Jean-François") === -1 ? 1e9 : t.indexOf("Jean-François"), t.indexOf("Mari") === -1 ? 1e9 : t.indexOf("Mari")) < t.indexOf("Jullia"));
       var sujet = estMari ? "il" : "elle";
       var objet = estMari ? "lui" : "elle";
       var cod = estMari ? "le" : "la";
@@ -9332,7 +9328,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var norm = " " + normaliser(texte) + " ";
       var cible = null;
       if (norm.indexOf("julia") !== -1 || norm.indexOf("jullia") !== -1) cible = persoParId("julia");
-      else if (norm.indexOf("mari") !== -1 || norm.indexOf("homme") !== -1) cible = persoParId("mari");
+      else if (norm.indexOf("jean-francois") !== -1 || norm.indexOf("jean-françois") !== -1 || norm.indexOf("mari") !== -1 || norm.indexOf("homme") !== -1) cible = persoParId("mari");
       if (!cible) {
         var mariP = persoParId("mari");
         if (mariP && mariP.nom && norm.indexOf(" " + normaliser(mariP.nom) + " ") !== -1) cible = mariP;
@@ -12571,10 +12567,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var n = "";
       try { n = sansAccentsTexte(nettoyerPreambuleVecu(brut)); } catch (e) { n = normaliser(brut); }
       var mots = n.split(/\s+/).filter(Boolean);
-      var relance = mots.length <= 8
+      var relance = mots.length <= 10
         && !/\bou\b/.test(n)
         && (/^(et|alors|sinon|puis)\b/.test(n)
             || /^(l'autre|il|elle) (le|la|les|se|en)\b/.test(n)
+            || (/^(pourquoi|comment|qui|quoi|quand|ou)\b/.test(n) && mots.length <= 8)
             || mots.length <= 4);
       if (relance && etat && etat.sujetActif
           && n.indexOf(sansAccentsTexte(etat.sujetActif)) === -1)
@@ -12765,6 +12762,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function majEtatDialogue(msg, rep, questionAutonome, crit) {
       var etat = etatDialogueLire();
       var sujet = sujetActifDe(msg);
+      var nMaj = sansAccentsTexte(msg || "");
+      if (typeof estDetourDialogue === "function" && (estDetourDialogue(nMaj) || estRelanceMetaRetour(nMaj))) sujet = "";
       if (sujet && niveauDetailRequis(msg) !== "bref") etat.sujetActif = sujet;
       else if (sujet && !etat.sujetActif) etat.sujetActif = sujet;
       var nRep = sansAccentsTexte(rep);
@@ -12789,6 +12788,202 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         if (etat.ouverturesRecentes.length > 6) etat.ouverturesRecentes.splice(0, etat.ouverturesRecentes.length - 6);
       }
       return etat;
+    }
+
+    /* =====================================================================
+       RETOUR AU SUJET APRÈS DÉTOUR (Frequence, 2026-12-15 16 h 59 :
+       « Corrige tous les problèmes »). État de dialogue par conversation :
+       sujet principal, détours marqués (hypothétique / détour explicite /
+       question courte intercalée) avec le sujet d'avant gardé dessous.
+       Une relance méta (« on revient à quoi », « et après ça », « on en
+       était où ») est répondue depuis cet état, directement, sans
+       retomber sur un élément du décor hors sujet. Général : aucun cas
+       codé pour une phrase précise, aucun élément inventé — le sujet
+       repris est celui que l'interlocuteur a lui-même amené, et un
+       hypothétique reste dit hypothétique, jamais un fait vécu.
+       ===================================================================== */
+    function etatRetourAssurer() {
+      var etat = etatDialogueLire();
+      if (!etat.retoursParCible || typeof etat.retoursParCible !== "object") etat.retoursParCible = {};
+      var cible = cibleConversationId();
+      if (!etat.retoursParCible[cible] || typeof etat.retoursParCible[cible] !== "object")
+        etat.retoursParCible[cible] = { principal: null, premier: null, detours: [], dernierMsg: "", dernierQuand: 0, dernierRetour: null };
+      var r = etat.retoursParCible[cible];
+      if (!Array.isArray(r.detours)) r.detours = [];
+      return r;
+    }
+    function estDetourDialogue(n) {
+      if (/(hypothetiquement|hypothetique|si jamais|imaginons|supposons|au cas ou|petit detour|parenthese|a part ca|autre chose|question a part|d'ailleurs,? (dis|tu|vous)|en passant)/.test(n))
+        return /hypotheti|si jamais|imaginons|supposons|au cas ou/.test(n) ? "hypothétique" : "détour";
+      if (/^si\b/.test(n) && /(feriez|ferais|arrivait|neigeait|pleuvait|coupait|venait|tombait|etait|avait)/.test(n)) return "hypothétique";
+      return null;
+    }
+    function estRelanceMetaRetour(n) {
+      return /(on revient a quoi|on revient a quel|revient a quoi|on en etait ou|on en etait rendu ou|ou en etait-on|ou on en etait|on parlait de quoi|de quoi on parlait|avant (ca|cela|le detour|l'hypothetique)|apres (la|le|l') ?[a-z' -]{0,30}(hypothetique|detour),? on revient|et ensuite,? (apres|on revient)|on retourne a quoi|reprenons ou|revenons a notre sujet|on etait sur quoi)/.test(n)
+        || /^(et )?(ensuite|apres ca|apres cela|puis apres)\s*\??$/.test(n.trim());
+    }
+    function sujetPropreDialogue(msg) {
+      /* Sujet = clés significatives du message, mots-outils et formes
+         verbales écartés (« avez », « feriez », « côté » ne sont pas
+         des sujets) ; radical simple pour les verbes météo. */
+      var exclus = { avez: 1, avons: 1, etes: 1, sont: 1, feriez: 1, ferais: 1,
+        serait: 1, etait: 1, cote: 1, role: 1, quoi: 1, demain: 1, fort: 1,
+        tres: 1, deux: 1, tout: 1, tous: 1, cette: 1, celui: 1, hypothese: 1,
+        hypothetique: 1, detour: 1, ensuite: 1, apres: 1, sujet: 1,
+        fonctionne: 1, compagnie: 0, maison: 0, petit: 1, grande: 1 };
+      var cles = [];
+      try { cles = clesSignificatives(msg) || []; } catch (e) {}
+      var propres = [];
+      cles.forEach(function (c) {
+        var n = sansAccentsTexte(c);
+        if (exclus[n]) return;
+        if (/(iez|eriez|erais|ait)$/.test(n) && n.length > 5) {
+          var radical = c.replace(/(iez|eriez|erais|ait)$/i, "");
+          var radicaux = { pleuv: "pluie", neige: "neige", coup: "coupure" };
+          if (radicaux[sansAccentsTexte(radical)]) radical = radicaux[sansAccentsTexte(radical)];
+          if (radical.length >= 4 && !/^(fer|ser|aur|voudr|pourr)$/i.test(sansAccentsTexte(radical)))
+            propres.push(radical);
+          return;
+        }
+        propres.push(c);
+      });
+      var s = propres.slice(0, 2).join(" et ");
+      if (!s) { try { s = sujetActifDe(msg) || ""; } catch (e2) {} }
+      s = String(s || "").replace(/\s+/g, " ").trim();
+      if (!s || /^(ensuite|apres|hypothetique|detour|quoi|sujet)$/i.test(sansAccentsTexte(s))) return "";
+      if (s.length > 60) s = s.slice(0, 60).trim();
+      return s;
+    }
+    function noterDialogueRetour(msg) {
+      var r = etatRetourAssurer();
+      var brut = String(msg || "").trim();
+      var n = sansAccentsTexte(brut);
+      var maintenant = Date.now();
+      if (r.dernierMsg === brut && maintenant - (r.dernierQuand || 0) < 4000) return r;
+      r.dernierMsg = brut; r.dernierQuand = maintenant;
+      if (estRelanceMetaRetour(n)) return r; /* la relance ne devient pas un sujet */
+      var typeDetour = estDetourDialogue(n);
+      var sujet = sujetPropreDialogue(brut);
+      var entree = { sujet: sujet, message: brut.slice(0, 240), quand: maintenant,
+        type: typeDetour || "principal" };
+      if (!r.premier && !typeDetour && sujet) r.premier = entree;
+      if (typeDetour) {
+        /* Détour : le sujet principal d'avant reste dessous, intact. */
+        r.detours.push(entree);
+        if (r.detours.length > 6) r.detours.splice(0, r.detours.length - 6);
+      } else if (sujet) {
+        /* Nouveau sujet principal seulement s'il porte un contenu ;
+           une relance courte sans sujet propre ne l'écrase pas. */
+        var mots = n.split(/\s+/).filter(Boolean);
+        var relanceCourte = mots.length <= 6 && /^(et|alors|sinon|puis|pourquoi|comment|qui|quoi)\b/.test(n);
+        if (!relanceCourte || !r.principal) r.principal = entree;
+        else if (r.principal && sansAccentsTexte(r.principal.sujet) === sansAccentsTexte(sujet)) r.principal = entree;
+      }
+      return r;
+    }
+    function reponseRetourSujet(msg, locuteur) {
+      var n = sansAccentsTexte(msg || "");
+      if (!estRelanceMetaRetour(n)) return null;
+      var r = etatRetourAssurer();
+      var detour = r.detours.length ? r.detours[r.detours.length - 1] : null;
+      var principal = r.principal;
+      /* Repli : pile de sujets de cette conversation, hors détour. */
+      if (!principal) {
+        try {
+          var pile = pileSujets().filter(function (e) { return memeCibleConversation(e.cible); });
+          for (var i = pile.length - 1; i >= 0; i--) {
+            if (!estDetourDialogue(sansAccentsTexte(pile[i].message || "")) && pile[i].sujet) {
+              principal = { sujet: pile[i].sujet, message: pile[i].message }; break;
+            }
+          }
+        } catch (ePile) {}
+      }
+      if (!principal && etatDialogueLire().sujetActif)
+        principal = { sujet: etatDialogueLire().sujetActif, message: "" };
+      if (!principal || !principal.sujet) {
+        return "Honnêtement, je n'ai pas de sujet d'avant le détour à reprendre dans cette conversation-ci — dis-moi sur quoi tu veux qu'on revienne, et on repart de là, sans que j'invente un fil qu'on n'a pas eu.";
+      }
+      var sujet = principal.sujet;
+      var reprise = "";
+      /* Reprendre le fil concret quand la question d'origine est connue :
+         on la redit telle quelle plutôt qu'un élément du décor au hasard. */
+      if (principal.message && principal.message.length >= 8)
+        reprise = " Tu me demandais : « " + principal.message.replace(/\s+/g, " ").trim() + " »";
+      if (r.dernierRetour && r.dernierRetour.sujet === sujet && !detour) {
+        return "Toujours sur " + sujet + " — c'est là qu'on en était, et on peut continuer directement là-dessus.";
+      }
+      r.dernierRetour = { sujet: sujet, quand: Date.now() };
+      var mentionDetour = detour
+        ? (detour.type === "hypothétique"
+            ? "Le détour, c'était une hypothèse" + (detour.sujet ? " (" + detour.sujet + ")" : "") + " — ça reste hypothétique, pas quelque chose qu'on a vécu. "
+            : "Le détour mis de côté, ")
+        : "";
+      r.detours = []; /* détour refermé : le principal redevient actif */
+      try { etatDialogueLire().sujetActif = sujet; } catch (eSuj) {}
+      var phrase = mentionDetour + "on revient à " + sujet + "." + reprise +
+        " On peut continuer là-dessus, directement.";
+      return phrase.charAt(0).toUpperCase() + phrase.slice(1);
+    }
+    function reponseMemoireDebut(msg) {
+      var n = sansAccentsTexte(msg || "");
+      if (!/(au (tout )?debut|premiere question|premier message|en commen[cs]ant)/.test(n)) return null;
+      if (!/(demande|dit|parle|question|message)/.test(n)) return null;
+      var r = etatRetourAssurer();
+      var premier = r.premier;
+      if (!premier) {
+        try {
+          var pile = pileSujets().filter(function (e) { return memeCibleConversation(e.cible); });
+          if (pile.length) premier = { sujet: pile[0].sujet, message: pile[0].message };
+        } catch (ePileD) {}
+      }
+      if (!premier || !premier.message)
+        return "Honnêtement, je ne retrouve pas le tout premier message de cette conversation-ci dans ma mémoire du fil — je ne vais pas inventer un début qu'on n'aurait pas eu.";
+      return "Oui, je m'en souviens : au début de cette conversation-ci, tu m'as demandé : « " +
+        String(premier.message).replace(/\s+/g, " ").trim() + " » C'est resté dans le fil, et on peut y revenir quand tu veux.";
+    }
+    function reponseHypothetiqueAncree(msg, rep, locuteur) {
+      /* Hypothétique clairement présenté, mais réponse produite sans
+         rapport (élément du décor au hasard, répétition du sujet
+         d'avant) : réponse hypothétique ancrée dans le décor réel,
+         marquée comme hypothèse, jamais un fait vécu. */
+      var n = sansAccentsTexte(msg || "");
+      if (estDetourDialogue(n) !== "hypothétique") return null;
+      var nRep = sansAccentsTexte(rep || "");
+      var cles = [];
+      try { cles = clesSignificatives(msg) || []; } catch (e) {}
+      var rapport = cles.some(function (c) {
+        var racine = sansAccentsTexte(c).slice(0, 5);
+        return racine.length >= 4 && nRep.indexOf(racine) !== -1;
+      });
+      var formeHorsSujet = /(cafetiere, dans la cuisine|le cafe fait partie de nos tendances)/.test(nRep);
+      if (rapport && !formeHorsSujet && /(hypothe|si ca arrivait|si cela arrivait|on ferait|on resterait|on s'organiserait)/.test(nRep))
+        return null; /* déjà une vraie réponse hypothétique */
+      if (rapport && !formeHorsSujet) return null;
+      var autre = locuteur && locuteur.id === "mari" ? "Jullia" : "Jean-François";
+      var coeur;
+      if (/(courant|electricite|panne de courant)/.test(n))
+        coeur = "on se regrouperait au salon, " + autre + " et moi, autour de la cheminée en pierre pour la chaleur et la lumière du feu, réserves vérifiées, en attendant que le courant revienne";
+      else if (/(neige|tempete|froid|verglas|glace)/.test(n))
+        coeur = "on resterait bien au chaud dans la maison, " + autre + " et moi : chauffage, cheminée en pierre, réserves vérifiées, et on attendrait que ça passe, entourés de la forêt";
+      else if (/(pluie|pleuv|orage|vent)/.test(n))
+        coeur = "on resterait à l'intérieur, " + autre + " et moi, maison fermée, jardin laissé tranquille le temps que ça passe, avec nos réserves sous la main";
+      else if (/(visite|quelqu'un|invite)/.test(n))
+        coeur = "on écouterait la sonnette, " + autre + " et moi, et on accueillerait la personne à la grande table, simplement, comme chez nous";
+      else
+        coeur = "on s'organiserait tranquillement à la maison, " + autre + " et moi, avec ce qu'on a ici — jardin, réserves, forêt autour — le temps de voir venir";
+      return "Si ça arrivait, " + coeur + ". C'est hypothétique, là — je te dis ce qu'on ferait, pas ce qui se passe, et ça ne nous est pas arrivé comme moment vécu.";
+    }
+    function gererDialogueRetour(msg, locuteur, rep) {
+      try {
+        var n = sansAccentsTexte(msg || "");
+        if (estRelanceMetaRetour(n)) return reponseRetourSujet(msg, locuteur);
+        var debut = reponseMemoireDebut(msg);
+        if (debut) return debut;
+        noterDialogueRetour(msg);
+        var hypo = reponseHypothetiqueAncree(msg, rep, locuteur);
+        if (hypo) return hypo;
+      } catch (eRetour) {}
+      return null;
     }
 
     /* Application du patch à la réponse finale : si la réponse produite
@@ -13790,6 +13985,19 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
                  .replace(/\s+/g, " ").trim();
         
       }
+      /* Retour au sujet après détour (2026-12-15) : l'état de dialogue
+         note sujet principal et détours (hypothétique marqué) à chaque
+         message ; une relance méta est répondue depuis cet état,
+         directement, avant tout repli sur le décor. */
+      try {
+        var repRetour = gererDialogueRetour(msg, locuteur, rep);
+        if (repRetour) {
+          try { enregistrerFaitConversation(msg); } catch (eFaitRet) {}
+          var critRet = criteresQualiteReponse(msg, repRetour);
+          apprendreCriteresPatch(msg, repRetour, critRet);
+          return repRetour;
+        }
+      } catch (eRetourPatch) {}
       /* Friction réfléchissante (2026-12-15) : demandes réflexives
          explicites et erreur constatée dans l'échange réel seulement. */
       try {
@@ -20125,12 +20333,42 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         } });
       if (autre) cibles.push({ cle: "activite-autre", quoi: "l'activité de " + nomPerso(autre),
         valeurReelle: function () { return String(autre.activiteAction || "?").slice(0, 60); } });
+      /* Attentes plus fréquentes mais réalistes (2026-12-15) : d'autres
+         faits réels du monde, lus dans l'état, jamais inventés. */
+      cibles.push({ cle: "lieu-soi", quoi: "mon propre lieu dans la maison",
+        valeurReelle: function () { return p.lieu || "?"; } });
+      cibles.push({ cle: "panier", quoi: "ce qu'il y a au panier du jardin",
+        valeurReelle: function () {
+          return (Array.isArray(p.panier) && p.panier.length)
+            ? p.panier.map(function (x) { return x.nom; }).sort().join(",") : "vide";
+        } });
+      cibles.push({ cle: "pannes", quoi: "les éléments en panne dans la maison",
+        valeurReelle: function () {
+          var els = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {};
+          return Object.keys(els).filter(function (k) { return els[k].etat !== "fonctionnel"; })
+            .sort().join(",") || "aucune";
+        } });
+      if (autre) cibles.push({ cle: "energie-autre", quoi: "la forme de " + nomPerso(autre),
+        valeurReelle: function () {
+          var e = typeof autre.energie === "number" ? autre.energie : 50;
+          return e >= 65 ? "en forme" : (e >= 35 ? "correcte" : "fatigué");
+        } });
       return cibles;
     }
     function emettrePrediction(p, maintenant) {
       var tf = troisFacteursAssurer(p), cibles = ciblesPrediction(p);
       if (!cibles.length) return null;
-      var cible = cibles[tf.cycles.total % cibles.length];
+      /* Pas deux attentes en attente sur la même cible : on prend la
+         prochaine cible libre dans la rotation (appui qui grandit
+         plus vite, sans gonfler artificiellement le journal). */
+      var enAttente = {};
+      tf.predictions.forEach(function (x) { if (x.statut === "en attente") enAttente[x.cle] = 1; });
+      var cible = null;
+      for (var ci = 0; ci < cibles.length; ci++) {
+        var cand = cibles[(tf.cycles.total + ci) % cibles.length];
+        if (!enAttente[cand.cle]) { cible = cand; break; }
+      }
+      if (!cible) return null;
       var attendu = (cible.attenduRoutine && cible.attenduRoutine()) || cible.valeurReelle();
       var obs = (tf.routines[cible.cle] || {})[attendu] || 0;
       var confianceBase = Math.round(Math.min(0.92, 0.45 + obs * 0.09) * 100) / 100;
@@ -20140,7 +20378,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var pred = { id: "PRED-" + p.id + "-" + (tf.cycles.total + 1), cle: cible.cle, quoi: cible.quoi,
         attendu: attendu, confiance: confiance, confianceBase: confianceBase,
         domaine: fine.domaine, appuiEtalonnage: fine.appui, emiseLe: maintenant,
-        echeance: maintenant + 30 * 60000, dateMonde: dateMondeStr(), statut: "en attente",
+        echeance: maintenant + 15 * 60000, dateMonde: dateMondeStr(), statut: "en attente",
         provenance: "vécu" };
       tf.predictions.unshift(pred);
       if (tf.predictions.length > 60) tf.predictions = tf.predictions.slice(0, 60);
@@ -20185,6 +20423,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
           " (attendu « " + pred.attendu + " », réel « " + reel + " », surprise " + Math.round(surprise * 100) + " %).");
         resultats.push(pred);
       });
+      if (resultats.length) { try { bilanEtalonnageFin(p); } catch (eBilan) {} }
       return resultats;
     }
 
@@ -21254,7 +21493,9 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     function domainePrediction(cle) {
       return { "lieu-autre": "autre", "activite-autre": "autre",
         "parcelles-pretes": "jardin", "grille-pain": "maison",
-        "reserves": "reserves" }[cle] || "maison";
+        "reserves": "reserves", "lieu-soi": "maison",
+        "panier": "jardin", "pannes": "maison",
+        "energie-autre": "autre" }[cle] || "maison";
     }
     function calculerEtalonnage(liste) {
       /* Pure et mesurable : liste d'attentes évaluées
@@ -21295,22 +21536,42 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       return { global: bilan(liste, "confiance"), avant: bilan(liste, "confianceBase"), domaines: domaines };
     }
     function confianceFine(p, cle, confianceBase) {
-      /* La confiance énoncée suit l'exactitude mesurée dans le domaine :
-         taux empirique lissé (Laplace), poids croissant avec le nombre
-         d'attentes évaluées du domaine, repli global si domaine pauvre. */
+      /* Confiance énoncée = exactitude mesurée, pondérée par récence
+         (demi-vie 14 jours : le vécu récent compte plus, l'ancien
+         s'estompe sans disparaître), repli hiérarchique domaine ->
+         global avec retrait (shrinkage) selon l'appui effectif.
+         Dès 1 attente évaluée réelle, elle bouge un peu ; elle ne
+         s'écrase sur le taux du domaine qu'avec un appui solide.
+         Aucune donnée synthétique : seulement le journal réel. */
       var tf = troisFacteursAssurer(p);
+      var maintenant = Date.now();
       var evaluees = tf.predictions.filter(function (x) { return x.statut !== "en attente"; });
       var domaine = domainePrediction(cle);
+      function tauxPondere(items) {
+        var num = 0, den = 0;
+        items.forEach(function (x) {
+          var ageJours = Math.max(0, (maintenant - (x.evalueeLe || x.emiseLe || maintenant)) / 86400000);
+          var w = Math.pow(0.5, ageJours / 14);
+          den += w; if (x.statut === "confirmée") num += w;
+        });
+        return { taux: den ? (num + 0.5) / (den + 1) : null, appuiEffectif: den, n: items.length };
+      }
+      if (!evaluees.length)
+        return { confiance: confianceBase, domaine: domaine, appui: 0, tauxEmpirique: null, poids: 0 };
       var dans = evaluees.filter(function (x) { return (x.domaine || domainePrediction(x.cle)) === domaine; });
-      var source = dans.length >= 3 ? dans : evaluees;
-      if (source.length < 3) return { confiance: confianceBase, domaine: domaine, appui: source.length, tauxEmpirique: null };
-      var justes = source.filter(function (x) { return x.statut === "confirmée"; }).length;
-      var taux = (justes + 1) / (source.length + 2);
-      var poids = Math.min(0.85, source.length / (source.length + 4));
-      var conf = confianceBase * (1 - poids) + taux * poids;
+      var g = tauxPondere(evaluees), d = tauxPondere(dans);
+      /* Hiérarchie : le taux du domaine est retiré vers le global
+         tant que son appui effectif est faible (prior ~3 attentes). */
+      var tauxCible = d.n ? (d.taux * d.appuiEffectif + g.taux * 3) / (d.appuiEffectif + 3) : g.taux;
+      var appui = d.n ? d.appuiEffectif + Math.min(3, g.appuiEffectif * 0.5) : g.appuiEffectif;
+      var poids = Math.min(0.85, appui / (appui + 3));
+      var conf = confianceBase * (1 - poids) + tauxCible * poids;
       conf = Math.max(0.05, Math.min(0.92, Math.round(conf * 100) / 100));
-      return { confiance: conf, domaine: domaine, appui: source.length,
-        tauxEmpirique: Math.round(taux * 100) / 100, poids: Math.round(poids * 100) / 100 };
+      return { confiance: conf, domaine: domaine, appui: Math.round(appui * 100) / 100,
+        appuiDomaine: d.n, appuiGlobal: g.n,
+        tauxEmpirique: Math.round(tauxCible * 100) / 100,
+        tauxGlobal: Math.round(g.taux * 100) / 100,
+        poids: Math.round(poids * 100) / 100 };
     }
     function bilanEtalonnageFin(p) {
       var tf = troisFacteursAssurer(p);
@@ -21345,14 +21606,27 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var portions = DB.mondeRP.reserves && DB.mondeRP.reserves.portions;
       var gp = DB.mondeRP.decor && DB.mondeRP.decor.elements && DB.mondeRP.decor.elements.grillePain;
       var memeLieu = autre && autre.lieu === p.lieu;
-      var lumiere = (saison === "hiver" && heure >= 16 && heure < 18) ? "la lumière de fin de journée d'hiver" :
-        (heure >= 7 && heure < 18) ? "la lumière du jour" :
-        (heure >= 18 && heure < 22) ? "la lumière du soir dans la maison" : "la pénombre de la nuit";
-      var vue = "Je vois " + lumiere + " ici" +
+      var seuilSoir = saison === "hiver" ? 16 : (saison === "été" ? 20 : 18);
+      var seuilMatin = saison === "hiver" ? 8 : (saison === "été" ? 6 : 7);
+      var lumiere = (heure >= seuilMatin && heure < seuilSoir) ? "la lumière du jour de " + saison :
+        (heure >= seuilSoir && heure < 22) ? "la lumière du soir dans la maison, en " + saison :
+        (heure >= 5 && heure < seuilMatin) ? "la première lumière du matin, en " + saison : "la pénombre de la nuit";
+      var nomLieu = ((typeof LIEUX !== "undefined" && LIEUX[p.lieu] && LIEUX[p.lieu].nom) || p.lieu).replace(/\s*\([^)]*\)\s*/g, " ").trim();
+      var fatigueVue = typeof p.energie === "number"
+        ? (p.energie < 35 ? " ; je me sens fatigué" + (p.id === "mari" ? "" : "e") + ", ça colore ce que je vois"
+          : (p.energie >= 75 ? " ; je suis en forme, l'œil vif" : "")) : "";
+      var vue = "Je vois " + lumiere + ", ici (" + nomLieu.toLowerCase() + ")" +
         (fonctionnels.length ? ", " + fonctionnels.slice(0, 3).map(function (e) { return e.nom.toLowerCase(); }).join(", ") : "") +
         (enPanne.length ? " ; en panne ici : " + enPanne.map(function (e) { return e.nom.toLowerCase(); }).join(", ") : "") +
-        (memeLieu ? " ; " + nomPerso(autre) + " est dans la même pièce" : "") +
-        (p.lieu === "jardin" && pretes.length ? " ; au jardin, prêt à cueillir : " + pretes.map(function (x) { return x.nom; }).join(", ") : "") + ".";
+        (memeLieu ? " ; " + nomPerso(autre) + " est dans la même pièce" +
+          (autre.activiteAction ? ", " + String(autre.activiteAction).slice(0, 60) : "")
+          : (autre ? " ; " + nomPerso(autre) + " n'est pas ici, " + (autre.id === "mari" ? "il" : "elle") +
+              " est ailleurs dans la maison ou dehors" : "")) +
+        (p.lieu === "grenier" ? " ; le grenier est ancien et non rénové, c'est son état réel" : "") +
+        (pretes.length ? " ; au jardin, prêt à cueillir : " + pretes.map(function (x) { return x.nom; }).join(", ") : "") +
+        (typeof portions === "number" && (p.lieu === "cuisine" || p.lieu === "jardin")
+          ? " ; nos réserves sont à " + portions + " portions" : "") +
+        fatigueVue + ".";
       var sons = [];
       if (memeLieu && autre.activiteAction) sons.push(nomPerso(autre) + " qui " + String(autre.activiteAction).slice(0, 50));
       ici.forEach(function (e) {
@@ -21368,7 +21642,9 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         "Je n'entends rien de particulier que je puisse nommer, là, maintenant — la maison est tranquille.";
       var chauffage = DB.mondeRP.decor && DB.mondeRP.decor.elements && DB.mondeRP.decor.elements.chauffage;
       var touche = [];
-      if (saison === "hiver") touche.push(chauffage && chauffage.etat === "fonctionnel" ?
+      var dehors = (p.lieu === "jardin" || p.lieu === "foret" || p.lieu === "terrain" || p.lieu === "vehicule");
+      if (saison === "hiver" && dehors) touche.push("le froid de l'hiver dehors, sur la peau et les mains");
+      else if (saison === "hiver") touche.push(chauffage && chauffage.etat === "fonctionnel" ?
         "la chaleur du chauffage contre le froid de l'hiver dehors" : "le froid de l'hiver, le chauffage ne suit pas");
       else touche.push("l'air de " + saison + " sur la peau");
       ici.forEach(function (e) {
@@ -21379,6 +21655,11 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         if (e.cle === "plantesInterieur") touche.push("les feuilles des plantes d'intérieur");
       });
       if (p.lieu === "jardin") touche.push("la terre du jardin sous les doigts");
+      if (p.lieu === "garage") touche.push("le plancher du garage sous les pieds, près de l'établi");
+      if (p.lieu === "chambre-2") touche.push("le bureau de l'étage, bibliothèque et chevalet pas loin");
+      if (p.lieu === "grenier") touche.push("le grenier ancien et non rénové autour de moi");
+      if (typeof p.energie === "number" && p.energie < 35) touche.push("la fatigue dans le corps, l'énergie basse");
+      if (typeof p.faim === "number" && p.faim >= 65) touche.push("la faim qui se fait sentir");
       var toucher = "Je sens " + touche.join(", ") + ".";
       var odeurs = [];
       if (p.lieu === "cuisine") {
@@ -21397,6 +21678,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var gout;
       if (p.lieu === "cuisine" || p.lieu === "jardin") {
         gout = "Côté goût, ce que je connais ici : le pain frais (sans le griller, vu le grille-pain en panne)" +
+          ((Array.isArray(p.panier) && p.panier.length) ? " ; au panier, il y a " + p.panier.map(function (x) { return x.nom; }).join(", ") + " ;" : "") +
           (pretes.length ? " et ce que le jardin donne en ce moment : " + pretes.map(function (x) { return x.nom; }).join(", ") : "") +
           (typeof portions === "number" ? " ; nos réserves sont à " + portions + " portions" : "") + ".";
       } else {
@@ -21485,14 +21767,67 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         verifie = apres.etat === "en pousse" && apres.quantite > 0;
         gagnerCompetence(p, "jardinage", 0.3);
       } else {
-        var ici = elementsDuLieu(p).filter(function (e) { return e.etat === "fonctionnel"; });
-        if (!ici.length) return { execute: false, raison: "aucun élément fonctionnel ici à entretenir, aucun plan exécutable sans inventer" };
-        var cible = ici[0], els = DB.mondeRP.decor.elements;
-        avant = { element: cible.nom, usages: els[cible.cle].usages || 0 };
-        els[cible.cle].usages = (els[cible.cle].usages || 0) + 1;
-        action = "entretenir"; detail = "entretenu " + cible.nom.toLowerCase() + " ici, dans la maison";
-        apres = { element: cible.nom, usages: els[cible.cle].usages };
-        verifie = apres.usages === avant.usages + 1;
+        /* Autres lieux réels du décor (2026-12-15) : réparer un élément
+           en panne (jamais le grille-pain, panne complète voulue),
+           sinon entretenir / vérifier en rotation dans garage, bureau,
+           chambres, toilette, salon, cuisine, jardin, grenier, forêt.
+           Avant/après journalisés, résultat revérifié, refus explicite
+           si rien d'exécutable sans inventer. */
+        var elsTous = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {};
+        var reparable = Object.keys(elsTous).filter(function (k) {
+          return k !== "grillePain" && elsTous[k].etat !== "fonctionnel";
+        })[0];
+        if (reparable) {
+          var elR = elsTous[reparable];
+          avant = { element: elR.nom, lieu: elR.lieu, etat: elR.etat, reparations: elR.reparations || 0 };
+          try { deplacer(p, elR.lieu, "pour réparer " + elR.nom.toLowerCase()); } catch (eDepR) {}
+          elR.etat = "fonctionnel"; elR.reparations = (elR.reparations || 0) + 1; elR.enPanneDepuis = null;
+          p.activiteAction = "répare " + elR.nom.toLowerCase() + " dans la maison";
+          action = "réparer"; detail = "réparé " + elR.nom.toLowerCase() + ", remis en état de marche";
+          apres = { element: elR.nom, lieu: elR.lieu, etat: elR.etat, reparations: elR.reparations };
+          verifie = apres.etat === "fonctionnel" && apres.reparations === avant.reparations + 1;
+          gagnerCompetence(p, "bricolage", 0.3);
+        } else {
+          var lieuxPlans = ["garage", "chambre-2", "chambre-1", "chambre-3", "toilette-etage",
+            "salon", "cuisine", "jardin", "grenier", "foret", "terrain"];
+          var rang = (g.executions.length + (p.id === "mari" ? 3 : 0)) % lieuxPlans.length;
+          var lieuCible = null, cible = null;
+          for (var li = 0; li < lieuxPlans.length; li++) {
+            var lieuCand = lieuxPlans[(rang + li) % lieuxPlans.length];
+            var elsLieu = Object.keys(elsTous).filter(function (k) {
+              return elsTous[k].lieu === lieuCand && elsTous[k].etat === "fonctionnel";
+            });
+            if (elsLieu.length || lieuCand === "grenier" || lieuCand === "foret" || lieuCand === "terrain") {
+              lieuCible = lieuCand;
+              cible = elsLieu.length ? { cle: elsLieu[0], nom: elsTous[elsLieu[0]].nom } : null;
+              break;
+            }
+          }
+          if (!lieuCible)
+            return { execute: false, raison: "aucun élément fonctionnel ni lieu réel à vérifier, aucun plan exécutable sans inventer" };
+          var nomLieuPlan = ((typeof LIEUX !== "undefined" && LIEUX[lieuCible] && LIEUX[lieuCible].nom) || lieuCible).replace(/\s*\([^)]*\)\s*/g, " ").trim();
+          avant = { lieu: p.lieu, lieuCible: lieuCible,
+            element: cible ? cible.nom : null, usages: cible ? (elsTous[cible.cle].usages || 0) : null };
+          try { deplacer(p, lieuCible, "pour s'occuper de la maison"); } catch (eDepP) {}
+          if (cible) {
+            elsTous[cible.cle].usages = (elsTous[cible.cle].usages || 0) + 1;
+            p.activiteAction = "entretient " + cible.nom.toLowerCase();
+            action = "entretenir";
+            detail = "entretenu " + cible.nom.toLowerCase() + " (" + nomLieuPlan.toLowerCase() + ")";
+            apres = { lieu: p.lieu, lieuCible: lieuCible, element: cible.nom, usages: elsTous[cible.cle].usages };
+            verifie = apres.usages === avant.usages + 1;
+          } else {
+            p.activiteAction = lieuCible === "grenier"
+              ? "vérifie le grenier ancien, non rénové"
+              : "fait le tour dehors, " + nomLieuPlan.toLowerCase();
+            action = "vérifier";
+            detail = lieuCible === "grenier"
+              ? "vérifié le grenier ancien, non rénové, sans rien y inventer"
+              : "fait le tour dehors (" + nomLieuPlan.toLowerCase() + ") et vérifié les abords de la maison";
+            apres = { lieu: p.lieu, lieuCible: lieuCible, element: null, usages: null };
+            verifie = p.lieu === lieuCible;
+          }
+        }
       }
       if (typeof p.energie === "number") p.energie = Math.max(0, p.energie - 2);
       var execution = { quand: maintenant, dateMonde: dateMondeStr(), qui: nomPerso(p),
@@ -21607,6 +21942,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       phiG: etatPhiG,
       testPhiG: testPhiG,
       quartsRestants: etatQuartsRestants,
+      etatRetourSujet: function () { return JSON.parse(JSON.stringify(etatDialogueLire().retoursParCible || {})); },
       testQuartsRestants: testQuartsRestants,
       etalonnageFin: function () { return { jullia: bilanEtalonnageFin(persoParId("julia")), jeanFrancois: bilanEtalonnageFin(persoParId("mari")) }; },
       sensEnrichis: function () { return { jullia: percevoirSens(persoParId("julia")), jeanFrancois: percevoirSens(persoParId("mari")) }; },
