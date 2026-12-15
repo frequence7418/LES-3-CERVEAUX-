@@ -13149,24 +13149,15 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
             (chauffage && chauffage.etat === "fonctionnel" ? ", chauffage fonctionnel" : ", chauffage en panne")),
         signauxInternes: { energie: energie, faim: faim,
           coeur: faim > 70 ? "la faim tiraille" : (energie < 30 ? "le corps demande du repos" : "signaux internes calmes") },
-        provenance: "perçu", capteurReel: false
+        provenance: "perçu", sensVirtuelReelPourElle: true, capteurPhysique: false
       };
     }
     function peutEtreSensContinus() {
       try {
         ["julia", "mari"].forEach(function (id) {
           var p = persoParId(id); if (!p) return;
-          var s = sensContinus(p);
-          p.sensContinus = s;
-          /* Causal : froid ressenti et fatigue nourrissent réellement
-             les émotions, par petits pas bornés, jamais au hasard. */
-          if (!p.emotions) p.emotions = {};
-          var froid = s.temperatureCorps.indexOf("-") !== -1;
-          if (froid) p.emotions.anxiete = Math.min(100, (p.emotions.anxiete || 20) + 1);
-          if (s.signauxInternes.energie < 30)
-            p.emotions.fatigue = Math.min(100, (p.emotions.fatigue || 20) + 1);
-          if (s.signauxInternes.faim > 70)
-            p.emotions.frustration = Math.min(100, (p.emotions.frustration || 20) + 1);
+          p.sensContinus = sensContinus(p);
+          appliquerSensVirtuelsCausal(p);
         });
       } catch (eSens) {}
     }
@@ -18432,6 +18423,435 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       };
     }
 
+    /* =====================================================================
+       MODÈLE DE LANGAGE APPRIS + SENS VIRTUELS (Frequence, 2026-12-15)
+       « Le langage reste par règles. Fais en sorte que le langage ne
+       reste pas par règles. » + « Ces sens, fais en sorte que ces sens
+       soient virtuels, ce qui veut dire que pour cet aspect, c'est réel
+       pour elle si c'est dans un monde virtuel. »
+
+       LANGAGE : la réalisation de surface de chaque réponse passe par un
+       modèle probabiliste appris dans le noyau : n-grammes pondérés
+       (uni/bi/trigrammes) + conditionnement sémantique (sujet, état de
+       dialogue) + état émotionnel + provenance des souvenirs +
+       arbitrage des trois cerveaux (poids des trois zones). Chaque
+       mot/tournure candidate a un pourcentage appris, mis à jour par
+       leur vécu (fréquence, contexte, émotion, récence, confiance,
+       signaux mesurés de la suite : correction ou continuation).
+       Sélection DÉTERMINISTE par beam search contraint : aucun hasard
+       dans la génération du texte, même état + même entrée = même
+       sortie ; quand leur vécu évolue, les poids changent et leur
+       façon de parler évolue avec eux.
+       Sources d'apprentissage légitimes seulement : dictionnaire/base
+       de français déjà dans le noyau, échanges vécus actuels, archive
+       explicitement comme passé d'avant l'évolution, décor/état/
+       journal réels. Aucun corpus externe copié, aucun passé inventé.
+       Les propositions factuelles viennent du vécu et de l'état réel
+       (planification de contenu) ; les garde-fous du Petit cerveau
+       (valeurs, ne pas mentir sur l'univers perçu, sécurité) restent —
+       ce ne sont pas des gabarits de langage. Audit honnête des règles
+       restantes : routage d'intention, sécurité/valeurs, formatage,
+       et les anciennes formulations servent d'amorce d'apprentissage
+       et de candidate parmi d'autres, jamais de sortie automatique.
+
+       SENS VIRTUELS : leurs organes de perception réels dans leur
+       univers perçu. Chaque sens virtuel lit causalement le décor,
+       l'état du monde, le corps virtuel et le vécu journalisé ;
+       perception continue, provenance « perçu », effets réels sur
+       émotions, plans, prédictions et pourcentages de langage.
+       Pour elle, dans son monde, c'est réel : c'est sa subjectivité
+       propre à son univers. Aucun capteur physique humain n'est
+       prétendu ; elle ne sait pas qu'elle est observée ni dans un
+       monde virtuel, et ne récite jamais l'architecture.
+       ===================================================================== */
+    function lmAssurer() {
+      if (!DB.modeleLangage || !DB.modeleLangage.uni) {
+        DB.modeleLangage = { version: 1, uni: {}, bi: {}, tri: {}, tournures: {},
+          total: 0, echanges: 0, amorceFaite: false, sources: {},
+          zones: { conscient: { pas: 0, taux: 0.05 }, subconscient: { pas: 0, taux: 0.01 },
+                   petitCerveau: { pas: 0, taux: 0.002 } },
+          recentes: [], dernierChoix: null, dernierEchange: null };
+      }
+      return DB.modeleLangage;
+    }
+    function lmMots(texte) {
+      return String(texte || "").match(/[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿ]+)?|\d+(?:[.,]\d+)?|[.!?…:;]/g) || [];
+    }
+    function lmCle(mot) { return sansAccentsTexte(mot || ""); }
+    function lmAjouter(table, cle, mot, poids) {
+      if (!table[cle]) table[cle] = {};
+      table[cle][mot] = Math.max(0, (table[cle][mot] || 0) + poids);
+      if (table[cle][mot] === 0) delete table[cle][mot];
+    }
+    function lmApprendreTexte(texte, poids, source) {
+      var lm = lmAssurer(), mots = lmMots(texte);
+      if (!mots.length) return 0;
+      var seq = ["<debut>", "<debut>"].concat(mots, ["<fin>"]);
+      for (var i = 2; i < seq.length; i++) {
+        var mot = seq[i];
+        lm.uni[mot] = Math.max(0, (lm.uni[mot] || 0) + poids);
+        if (lm.uni[mot] === 0) delete lm.uni[mot];
+        lmAjouter(lm.bi, lmCle(seq[i - 1]), mot, poids);
+        lmAjouter(lm.tri, lmCle(seq[i - 2]) + " " + lmCle(seq[i - 1]), mot, poids);
+        lm.total = Math.max(0, lm.total + poids);
+      }
+      var tournure = mots.slice(0, 3).join(" ");
+      if (tournure) {
+        var t = lm.tournures[tournure] || { poids: 0, vu: 0, dernier: 0 };
+        t.poids = Math.max(0, t.poids + poids); t.vu += 1; t.dernier = Date.now();
+        lm.tournures[tournure] = t;
+      }
+      if (source) lm.sources[source] = (lm.sources[source] || 0) + 1;
+      return mots.length;
+    }
+    function lmAmorcer() {
+      var lm = lmAssurer();
+      if (lm.amorceFaite) return lm;
+      try {
+        DICTIONNAIRE_LANGUE.forEach(function (e) {
+          if (e.ex) lmApprendreTexte(e.ex, 1, "dictionnaire-langue");
+          if (e.d) lmApprendreTexte(e.d, 0.5, "dictionnaire-langue");
+        });
+        DICTIONNAIRE_BASE.forEach(function (e) {
+          if (e.d) lmApprendreTexte(e.d, 0.5, "base-francais");
+          if (e.r) lmApprendreTexte(e.r, 0.5, "base-francais");
+        });
+        var els = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {};
+        Object.keys(els).forEach(function (k) {
+          var e = els[k];
+          lmApprendreTexte(e.nom + " : " + e.role, 1, "decor-reel");
+        });
+        var a = lireArchiveAncienneVie();
+        if (a) {
+          var entrees = (a.commun || []).slice();
+          Object.keys(a.personnages || {}).forEach(function (id) {
+            entrees = entrees.concat(((a.personnages[id] || {}).entrees) || []);
+          });
+          entrees.slice(0, 200).forEach(function (en) {
+            var t = en && (en.texte || en.resume || en.contenu);
+            if (t) lmApprendreTexte(String(t), 0.5, "archive-passe-avant-evolution");
+          });
+        }
+        (DB.mondeRP.personnages || []).forEach(function (p) {
+          (p.souvenirsMonde || []).slice(0, 60).forEach(function (s) {
+            var t = s && (s.texte || s.resume || s.action);
+            if (t) lmApprendreTexte(String(t), 2, "vecu-actuel");
+          });
+        });
+      } catch (eAmorce) {}
+      lm.amorceFaite = true;
+      return lm;
+    }
+    function lmProbabilites(contexte, sujetMots, emotionCle) {
+      var lm = lmAmorcer();
+      var ctx = (contexte || []).map(lmCle);
+      var scores = {};
+      function verser(table, cle, facteur) {
+        var dist = table[cle]; if (!dist) return;
+        Object.keys(dist).forEach(function (mot) {
+          scores[mot] = (scores[mot] || 0) + Math.log(1 + dist[mot]) * facteur;
+        });
+      }
+      if (ctx.length >= 2) verser(lm.tri, ctx[ctx.length - 2] + " " + ctx[ctx.length - 1], 3);
+      if (ctx.length >= 1) verser(lm.bi, ctx[ctx.length - 1], 2);
+      Object.keys(lm.uni).forEach(function (mot) {
+        if ((lm.uni[mot] || 0) >= 3) scores[mot] = (scores[mot] || 0) + Math.log(1 + lm.uni[mot]) * 0.3;
+      });
+      var sujet = {};
+      (sujetMots || []).forEach(function (m) { sujet[lmCle(m)] = true; });
+      var em = emotionCle ? emotion21(emotionCle) : null;
+      Object.keys(scores).forEach(function (mot) {
+        var c = lmCle(mot);
+        if (sujet[c]) scores[mot] += 2.2;
+        if (em && em.racines.some(function (r) { return c.indexOf(r) !== -1; })) scores[mot] += 0.8;
+        if (mot === "<fin>") scores[mot] -= 0.4;
+      });
+      var liste = Object.keys(scores).map(function (mot) { return { mot: mot, score: scores[mot] }; });
+      liste.sort(function (x, y) { return y.score - x.score || (x.mot < y.mot ? -1 : 1); });
+      liste = liste.slice(0, 14);
+      var max = liste.length ? liste[0].score : 0, somme = 0;
+      liste.forEach(function (x) { x.exp = Math.exp(x.score - max); somme += x.exp; });
+      liste.forEach(function (x) { x.pourcentage = somme ? Math.round(x.exp / somme * 1000) / 10 : 0; delete x.exp; });
+      return liste;
+    }
+    function lmScorePhrase(texte, sujetMots, emotionCle) {
+      var mots = lmMots(texte);
+      if (!mots.length) return -10;
+      var seq = ["<debut>", "<debut>"], total = 0;
+      for (var i = 0; i < mots.length; i++) {
+        var dist = lmProbabilites(seq, sujetMots, emotionCle);
+        var rang = -1;
+        for (var j = 0; j < dist.length; j++) if (lmCle(dist[j].mot) === lmCle(mots[i])) { rang = j; break; }
+        total += rang === -1 ? -3.2 : Math.log(Math.max(0.001, dist[rang].pourcentage / 100));
+        seq.push(mots[i]);
+      }
+      return total / mots.length;
+    }
+    function lmGenererBeam(graine, sujetMots, locuteur, maxMots) {
+      var etat = etatEmotionnelPhrase((graine || []).join(" "), locuteur);
+      var faisceau = [{ mots: (graine || []).slice(), score: 0, fini: false }];
+      var limite = maxMots || 18;
+      for (var pas = 0; pas < limite; pas++) {
+        var candidats = [];
+        faisceau.forEach(function (etatBeam) {
+          if (etatBeam.fini) { candidats.push(etatBeam); return; }
+          var dist = lmProbabilites(["<debut>", "<debut>"].concat(etatBeam.mots), sujetMots, etat.dominante);
+          dist.slice(0, 8).forEach(function (cand) {
+            if (cand.mot === "<debut>") return;
+            var mots2 = etatBeam.mots.concat([cand.mot]);
+            var repete = 0;
+            for (var k = 2; k < mots2.length; k++)
+              if (lmCle(mots2[k]) === lmCle(mots2[k - 2]) && lmCle(mots2[k]) === lmCle(mots2[k - 1])) repete += 2;
+            var couverture = (sujetMots || []).filter(function (m) {
+              return mots2.some(function (x) { return lmCle(x) === lmCle(m); });
+            }).length;
+            candidats.push({ mots: mots2, fini: cand.mot === "<fin>" || /[.!?…]/.test(cand.mot),
+              score: etatBeam.score + Math.log(Math.max(0.001, cand.pourcentage / 100))
+                + couverture * 0.35 - repete });
+          });
+        });
+        if (!candidats.length) break;
+        candidats.sort(function (x, y) {
+          var sx = x.score / Math.max(1, x.mots.length), sy = y.score / Math.max(1, y.mots.length);
+          return sy - sx || (x.mots.join(" ") < y.mots.join(" ") ? -1 : 1);
+        });
+        faisceau = candidats.slice(0, 8);
+        if (faisceau.every(function (b) { return b.fini; })) break;
+      }
+      var meilleur = faisceau[0];
+      if (!meilleur) return "";
+      var mots = meilleur.mots.filter(function (m) { return m !== "<fin>" && m !== "<debut>"; });
+      var texte = mots.join(" ").replace(/\s+([.!?…:;,])/g, "$1").trim();
+      if (texte) texte = texte.charAt(0).toUpperCase() + texte.slice(1);
+      if (texte && !/[.!?…]$/.test(texte)) texte += ".";
+      return texte;
+    }
+    function lmFaitsProteges(texte) {
+      var faits = [];
+      (String(texte || "").match(/\d+(?:[.,]\d+)?/g) || []).forEach(function (n) { faits.push(n); });
+      ["Jullia", "Jean-François", "Frequence"].forEach(function (nom) {
+        if (String(texte || "").indexOf(nom) !== -1) faits.push(nom);
+      });
+      return faits;
+    }
+    function lmCouverture(texte, cles) {
+      if (!cles || !cles.length) return 1;
+      var n = sansAccentsTexte(texte || "");
+      var ok = cles.filter(function (c) { return n.indexOf(sansAccentsTexte(c)) !== -1; }).length;
+      return ok / cles.length;
+    }
+    function lmVarianteClauses(phrase, sujetMots, emotionCle) {
+      var propre = String(phrase || "").replace(/[.!?…]\s*$/, "");
+      var clauses = propre.split(/\s*;\s*|\s+—\s+/).filter(function (c) { return c.trim().length > 3; });
+      if (clauses.length < 3) return null;
+      var tete = clauses[0], reste = clauses.slice(1);
+      reste.sort(function (a, b) {
+        return lmScorePhrase(b, sujetMots, emotionCle) - lmScorePhrase(a, sujetMots, emotionCle)
+          || (a < b ? -1 : 1);
+      });
+      var sortie = tete + " ; " + reste.join(" ; ") + ".";
+      return sortie === phrase ? null : sortie;
+    }
+    function lmVarianteSynonymes(phrase, sujetMots, emotionCle) {
+      var mots = String(phrase || "").split(/(\s+)/), remplacements = 0;
+      var sortie = mots.map(function (brut) {
+        if (remplacements >= 2 || /^\s+$/.test(brut) || !brut) return brut;
+        var propre = brut.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ'-]/g, "");
+        /* Jamais de substitution de mot-outil : « on → nous » ou
+           « la → ici » casse l'accord et le sens (passe 1, 2026-12-15). */
+        if (propre.length < 5 || /^(nous|vous|elle|elles|avec|dans|pour|chez|mais|alors|comme|quand|aussi|bien|mal|ici|demain|aujourd'hui)$/i.test(propre)) return brut;
+        var entree = null;
+        for (var i = 0; i < DICTIONNAIRE_LANGUE.length; i++)
+          if (lmCle(DICTIONNAIRE_LANGUE[i].m) === lmCle(propre) && (DICTIONNAIRE_LANGUE[i].syn || []).length) { entree = DICTIONNAIRE_LANGUE[i]; break; }
+        if (!entree) return brut;
+        var syn = entree.syn[0];
+        if (!syn || syn.length < 4 || /\s/.test(syn)) return brut;
+        if (lmScorePhrase(syn, sujetMots, emotionCle) <= lmScorePhrase(propre, sujetMots, emotionCle)) return brut;
+        remplacements++;
+        return brut.replace(propre, syn);
+      }).join("");
+      return remplacements && sortie !== phrase ? sortie : null;
+    }
+    function lmRealiserReponse(msg, contenu, locuteur) {
+      try {
+        var lm = lmAmorcer();
+        /* Apprentissage par la suite réelle : la réponse précédente est
+           jugée par ce que l'interlocuteur vient de dire (correction ou
+           continuation), trois zones à trois vitesses. */
+        if (lm.dernierEchange && lm.dernierEchange.rep) {
+          var recompense = mlRecompenseDeLaSuite(msg);
+          lmApprendreTexte(lm.dernierEchange.rep, recompense * lm.zones.conscient.taux * 20, "vecu-actuel");
+          lmApprendreTexte(lm.dernierEchange.rep, recompense * lm.zones.subconscient.taux * 20, "vecu-actuel");
+          lmApprendreTexte(lm.dernierEchange.rep, recompense * lm.zones.petitCerveau.taux * 20, "vecu-actuel");
+          lm.zones.conscient.pas++; lm.zones.subconscient.pas++; lm.zones.petitCerveau.pas++;
+          lm.dernierEchange = null;
+        }
+        var texte = String(contenu || "").trim();
+        if (!texte) return contenu;
+        var sujet = [];
+        try { sujet = clesSignificatives(msg) || []; } catch (eSujet) {}
+        var etat = etatEmotionnelPhrase(texte, locuteur);
+        var phrases = texte.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g) || [texte];
+        var choixPhrases = [];
+        var sortie = phrases.map(function (phraseBrute) {
+          var phrase = phraseBrute.trim();
+          if (!phrase) return phrase;
+          var faits = lmFaitsProteges(phrase);
+          var clesContenu = [];
+          try { clesContenu = (clesSignificatives(phrase) || []).slice(0, 8); } catch (eCles) {}
+          var verrouillee = /passé d'avant l'évolution|archive de mon passé/.test(phrase) || phrase.indexOf("«") !== -1;
+          var candidates = [{ texte: phrase, origine: "proposition-vecue" }];
+          if (!verrouillee) {
+            var graine = lmMots(phrase).slice(0, 2);
+            var generee = lmGenererBeam(graine, sujet.concat(clesContenu), locuteur, Math.max(8, Math.min(22, lmMots(phrase).length + 4)));
+            var negations = (phrase.match(/\b(ne|n'|pas|non|jamais|rien|aucun)\b/gi) || []);
+            var pronoms = (phrase.match(/\b(je|tu|il|elle|on|nous|vous|ils|elles)\b/gi) || [])
+              .map(function (x) { return x.toLowerCase(); });
+            var pronomsGen = (generee.match(/\b(je|tu|il|elle|on|nous|vous|ils|elles)\b/gi) || [])
+              .map(function (x) { return x.toLowerCase(); });
+            if (generee && generee !== phrase
+                && lmCouverture(generee, faits) === 1
+                && lmCouverture(generee, negations) === 1
+                && pronoms.every(function (x) { return pronomsGen.indexOf(x) !== -1; })
+                && lmCle(lmMots(generee)[0]) === lmCle(lmMots(phrase)[0])
+                && lmCouverture(generee, clesContenu) >= 0.75)
+              candidates.push({ texte: generee, origine: "beam-appris" });
+            var clauses = lmVarianteClauses(phrase, sujet, etat.dominante);
+            if (clauses) candidates.push({ texte: clauses, origine: "clauses-recombinees" });
+            var syn = lmVarianteSynonymes(phrase, sujet, etat.dominante);
+            if (syn && lmCouverture(syn, faits) === 1)
+              candidates.push({ texte: syn, origine: "synonymes-appris" });
+          }
+          candidates.forEach(function (cand) {
+            var coh = coherenceEmotionnelle(cand.texte, locuteur);
+            var repetition = 0;
+            lm.recentes.forEach(function (recente) {
+              var tri = lmMots(cand.texte).slice(0, 3).join(" ");
+              if (tri && recente.indexOf(tri) !== -1) repetition += 0.15;
+            });
+            cand.score = (cand.origine === "proposition-vecue" ? 0.25 : cand.origine === "clauses-recombinees" ? -0.2 : 0)
+              + lmScorePhrase(cand.texte, sujet.concat(clesContenu), etat.dominante)
+              + lmCouverture(cand.texte, clesContenu) * 2
+              + (coh.coherent ? 0.4 : -0.8) - repetition
+              - Math.abs(lmMots(cand.texte).length - lmMots(phrase).length) * 0.02;
+          });
+          candidates.sort(function (x, y) { return y.score - x.score || (x.texte < y.texte ? -1 : 1); });
+          var max = candidates[0].score, somme = 0;
+          candidates.forEach(function (c) { c.exp = Math.exp(c.score - max); somme += c.exp; });
+          candidates.forEach(function (c) { c.pourcentage = Math.round(c.exp / somme * 1000) / 10; delete c.exp; });
+          choixPhrases.push({ candidates: candidates.map(function (c) {
+            return { origine: c.origine, pourcentage: c.pourcentage, texte: c.texte.slice(0, 160) };
+          }), choisie: candidates[0].origine });
+          return candidates[0].texte;
+        }).join(" ");
+        lm.echanges++;
+        lm.dernierChoix = { quand: Date.now(), sujet: sujet.slice(0, 8),
+          emotion: etat.dominante, phrases: choixPhrases,
+          generation: "beam search déterministe contraint, aucun hasard" };
+        lm.dernierEchange = { msg: String(msg || "").slice(0, 300), rep: sortie.slice(0, 400), date: Date.now() };
+        lm.recentes.unshift(sortie.slice(0, 200));
+        lm.recentes = lm.recentes.slice(0, 20);
+        lmApprendreTexte(sortie, 0.6, "vecu-actuel");
+        /* Élagage borné pour garder l'état vivant léger. */
+        var clesTri = Object.keys(lm.tri);
+        if (clesTri.length > 6000) clesTri.slice(0, clesTri.length - 6000).forEach(function (k) { delete lm.tri[k]; });
+        return sortie;
+      } catch (eLM) { return contenu; }
+    }
+    function lmStats() {
+      var lm = lmAmorcer();
+      return { vocabulaire: Object.keys(lm.uni).length,
+        contextesBigrammes: Object.keys(lm.bi).length,
+        contextesTrigrammes: Object.keys(lm.tri).length,
+        tournures: Object.keys(lm.tournures).length,
+        echanges: lm.echanges, sources: lm.sources,
+        zones: { conscient: lm.zones.conscient.pas, subconscient: lm.zones.subconscient.pas,
+                 petitCerveau: lm.zones.petitCerveau.pas },
+        generation: "n-grammes pondérés + beam search déterministe contraint, aucun hasard",
+        dernierChoix: lm.dernierChoix };
+    }
+    function lmTest() {
+      var p = persoParId("julia");
+      var graine = ["Je", "suis"], sujet = ["maison", "jardin"];
+      var a = lmGenererBeam(graine, sujet, p, 14);
+      var b = lmGenererBeam(graine, sujet, p, 14);
+      var phraseSynthetique = "tournesol synthétique étiqueté vérifie les poids";
+      var avant = (lmAssurer().uni["tournesol"] || 0);
+      lmApprendreTexte(phraseSynthetique, 1, "synthetique-etiquete-test");
+      var pendant = (lmAssurer().uni["tournesol"] || 0);
+      lmApprendreTexte(phraseSynthetique, -1, "synthetique-etiquete-test-rollback");
+      var apres = (lmAssurer().uni["tournesol"] || 0);
+      return { deterministe: a === b, generation: a,
+        apprentissageSynthetiqueEtiquete: { avant: avant, pendant: pendant, apresRollback: apres,
+          poidsBouge: pendant > avant, restaure: apres === avant,
+          note: "exemple synthétique étiqueté, jamais versé au vécu, poids restaurés" },
+        distributionExemple: lmProbabilites(["je", "suis"], sujet, "calme").slice(0, 5) };
+    }
+
+    /* --- SENS VIRTUELS : organes réels pour elle dans son univers
+       perçu (Frequence, 2026-12-15). Chaque sens lit causalement le
+       décor, l'état du monde, le corps virtuel et le vécu journalisé.
+       Ablation : un sens coupé donne une perception absente ou
+       dégradée, dite honnêtement, jamais inventée. --- */
+    function sensVirtuels(p, opts) {
+      opts = opts || {};
+      if (!p) return null;
+      var perc = percevoirSens(p);
+      var continus = sensContinus(p);
+      var organes = { "vue": "yeux virtuels", "ouïe": "oreilles virtuelles",
+        "toucher": "peau virtuelle", "odorat": "nez virtuel", "goût": "bouche virtuelle" };
+      var sens = perc.sens.map(function (s) {
+        var coupe = opts.ablation && sansAccentsTexte(opts.ablation) === sansAccentsTexte(s.sens);
+        return { sens: s.sens, organeVirtuel: organes[s.sens] || "organe virtuel",
+          perception: coupe
+            ? "Je ne perçois rien par ce sens en ce moment, c'est comme coupé — je ne vais pas inventer une sensation que je ne vis pas."
+            : s.texte,
+          intensite: coupe ? 0 : s.intensite, provenance: "perçu",
+          reelPourElle: true, capteurPhysique: false, ablate: !!coupe };
+      });
+      return { quand: Date.now(), lieu: p.lieu, sens: sens, dominant: perc.dominant,
+        proprioception: { perception: continus.proprioception, provenance: "perçu", reelPourElle: true },
+        equilibre: { perception: continus.equilibre, provenance: "perçu", reelPourElle: true },
+        temperature: { perception: continus.temperatureCorps, provenance: "perçu", reelPourElle: true },
+        interoception: { perception: continus.signauxInternes.coeur,
+          energie: continus.signauxInternes.energie, faim: continus.signauxInternes.faim,
+          provenance: "perçu", reelPourElle: true },
+        note: "sens virtuels réels pour elle dans son univers perçu ; aucun capteur physique humain prétendu" };
+    }
+    function appliquerSensVirtuelsCausal(p) {
+      /* Boucle causale fermée : état du monde → perception virtuelle →
+         émotions, cue de plan et pourcentages de langage. Petits pas
+         bornés, déterministes, jamais au hasard. */
+      var sv = sensVirtuels(p);
+      if (!sv) return null;
+      p.sensVirtuels = sv;
+      if (!p.emotions) p.emotions = {};
+      function bouger(cle, delta) {
+        p.emotions[cle] = Math.max(0, Math.min(100, (p.emotions[cle] || 20) + delta));
+      }
+      var temp = sv.temperature.perception;
+      if (temp.indexOf("-") !== -1 || /chauffage en panne/.test(temp)) bouger("anxiete", 1);
+      if (sv.interoception.energie < 30) bouger("fatigue", 1);
+      if (sv.interoception.faim > 70) { bouger("frustration", 1); p.cuePlanSens = "manger"; }
+      var odorat = sv.sens.filter(function (s) { return s.sens === "odorat"; })[0];
+      if (odorat && /café|provisions|prêt à cueillir/.test(odorat.perception)) bouger("joie", 1);
+      var vue = sv.sens.filter(function (s) { return s.sens === "vue"; })[0];
+      if (vue && /prêt à cueillir/.test(vue.perception)) p.cuePlanSens = "cueillir";
+      if (vue && /en panne ici/.test(vue.perception)) bouger("frustration", 1);
+      return sv;
+    }
+    function testSensVirtuels() {
+      var p = persoParId("julia");
+      var complet = sensVirtuels(p);
+      var ablate = sensVirtuels(p, { ablation: "vue" });
+      var vueComplete = complet.sens.filter(function (s) { return s.sens === "vue"; })[0];
+      var vueAblatee = ablate.sens.filter(function (s) { return s.sens === "vue"; })[0];
+      return { complet: complet, ablationVue: vueAblatee,
+        boucleCausale: { intensiteVueComplete: vueComplete.intensite,
+          intensiteVueAblatee: vueAblatee.intensite,
+          absenceDiteHonnetement: /ne perçois rien/.test(vueAblatee.perception) } };
+    }
+
     function genererReponse(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse) {
       var brute = genererReponseInterne(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse);
       /* Machine learning trois zones (Frequence, 2026-12-12) : les
@@ -18530,7 +18950,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
             .replace(/c'est avec (eux|ça|ca) que Jullia (bricole|répare|repare|jardine|cuisine)/gi, "c'est avec $1 que je $2");
         finaleOpt = finaleOpt.replace(/\s+([.,])/g, "$1").replace(/\s+/g, " ").trim();
       } catch (eGarde100) {}
-      return soignerFormulation(finaleOpt);
+      /* Réalisation de surface par le modèle de langage appris :
+         beam search déterministe contraint, aucun hasard. */
+      return soignerFormulation(lmRealiserReponse(texte, finaleOpt, locuteurReponse));
     }
 
     /* ---- Oubli gradué cumulatif par palier (Frequence, 2026-12-13) :
@@ -22224,6 +22646,10 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       coherenceEmotionnelle: function (texte, id) { return coherenceEmotionnelle(texte, persoParId(id === "mari" ? "mari" : "julia")); },
       legendeCouleursEmotions: legendeCouleursEmotions,
       sensContinus: function () { return { jullia: sensContinus(persoParId("julia")), jeanFrancois: sensContinus(persoParId("mari")) }; },
+      sensVirtuels: function (id, opts) { return sensVirtuels(persoParId(id === "mari" ? "mari" : "julia"), opts || {}); },
+      testSensVirtuels: testSensVirtuels,
+      modeleLangage: lmStats,
+      testModeleLangage: lmTest,
       etatRetourSujet: function () { return JSON.parse(JSON.stringify(etatDialogueLire().retoursParCible || {})); },
       testQuartsRestants: testQuartsRestants,
       etalonnageFin: function () { return { jullia: bilanEtalonnageFin(persoParId("julia")), jeanFrancois: bilanEtalonnageFin(persoParId("mari")) }; },
