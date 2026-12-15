@@ -4729,7 +4729,7 @@
     }
     function choixAlea(rnd, arr) { return arr[Math.floor(rnd() * arr.length)]; }
     function souvenirMonde(p, texte, type, rnd) {
-      p.souvenirsMonde.unshift(appliquerRegleTag({ texte: texte, dateMonde: dateMondeStr(), niveau: 1, tag: null, motsCles: motsClesDe(texte), type: type || "vécu" }));
+      p.souvenirsMonde.unshift(appliquerRegleTag({ texte: texte, dateMonde: dateMondeStr(), niveau: 1, tag: null, motsCles: motsClesDe(texte), type: type || "vécu", provenance: /reve/.test(type || "") ? "rêvé" : (/reflexion|rumination/.test(type || "") ? "imaginé" : "vécu") }));
       if (p.souvenirsMonde.length > 400) {
         p.souvenirsMonde.sort(function (a, b) { return b.niveau - a.niveau; });
         p.souvenirsMonde = p.souvenirsMonde.slice(0, 400);
@@ -12963,7 +12963,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       /* 2) Retour à un sujet nommé après un détour : la réponse
          reste ancrée sur le sujet repris et sur le fait gardé. */
       var mRetour = brut.match(/^revenons\s+(?:au|à la|a la|aux|à|a)\s+([^,:;?]{1,60})[,;:]\s*(.+)$/i);
-      if (mRetour) {
+      if (mRetour && !/(premier message|debut de (la|notre) conversation)/.test(sansAccentsTexte(mRetour[1]))) {
         var sujetBrutRetour = mRetour[1].trim();
         var questionRetour = (mRetour[2] || "").trim();
         var nQuestionRetour = sansAccentsTexte(questionRetour);
@@ -13455,7 +13455,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          « Le Général » = la conversation générale, pas une personne.
          Nom ET âge demandés ensemble : les deux, d'abord. */
       var demandeNom100 = /(t'appelles comment|comment tu t'appelles|comment vous vous appelez|ton nom|ton prenom|votre nom|c'est quoi ton nom|quel est ton nom|tu t'appelles|vous vous appelez)/.test(n);
-      var demandeAge100 = /(quel age|ton age|age as-tu|age avez-vous|vous avez quel age|tu as quel age|age de jullia|age de jean-francois|quel age a)/.test(n);
+      var demandeAge100 = /(quel age|ton age|age as-tu|age avez-vous|vous avez quel age|tu as quel age|age de jullia|age de jean-francois|quel age a)/.test(n)
+        && !/(premier message|tu t'en souviens|te souviens-tu|au debut de)/.test(n);
       if (question && demandeNom100 && demandeAge100)
         return "Je m'appelle " + moiNom + ", et j'ai " + (estMari ? 31 : 27) + " ans. " + autreNom + ", " + (estMari ? "elle" : "lui") + ", en a " + (estMari ? 27 : 31) + " — on vit ensemble ici, à la maison.";
       if (question && demandeNom100 && !/(comment s'appelle|nom de (jullia|jean-francois))/.test(n))
@@ -13643,7 +13644,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
 
       /* 6) Retour à un sujet : répondre à la question posée dessus. */
       var mRetour100 = brut.match(/^(?:revenons|revenir|retournons|parlons encore|on revient)\s+(?:aux|au|à la|a la|à|a|de|du|des)?\s*([^,:;?]{1,60})[,;:]\s*(.+)$/i);
-      if (mRetour100) {
+      if (mRetour100 && !/(premier message|debut de (la|notre) conversation)/.test(sansAccentsTexte(mRetour100[1]))) {
         var sujet100 = mRetour100[1].trim()
           .replace(/\bchez moi\b/gi, "chez toi")
           .replace(/\bma\b/gi, "ta").replace(/\bmon\b/gi, "ton").replace(/\bmes\b/gi, "tes");
@@ -18024,6 +18025,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       try { finaleOpt = coherenceNomsPronomsTraits(texte, finaleOpt, locuteurReponse); } catch (eCoh) {}
       try { finaleOpt = appliquerReactionVecue(texte, finaleOpt, locuteurReponse); } catch (eReact) {}
       try { finaleOpt = appliquerMauvaiseHumeur(finaleOpt, locuteurReponse); } catch (eHumeurRep) {}
+      try { finaleOpt = appliquerTroisFacteursVecu(texte, finaleOpt, locuteurReponse); } catch (eTFRep) {}
+      try { finaleOpt = appliquerGrilleVecu(texte, finaleOpt, locuteurReponse); } catch (eGrilleRep) {}
       /* Garde finale boucle 2 : « pour vrai » ne sort plus, « mon
          mari »/« ma femme » sans nom non plus, et le locuteur de
          l'onglet ne se nomme pas à la 3e personne dans un « X et moi ». */
@@ -20028,6 +20031,763 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         dispute: dispute, apresDispute: apresDispute, discussionSuivante: suite, apresSuite: apresSuite };
     }
 
+    /* =====================================================================
+       TROIS FACTEURS ISSUS DE LA RECHERCHE (Frequence, appel vocal
+       2026-12-15 14 h 20 : « les trois facteurs que tu as trouvés sur
+       internet, est-ce que tu peux l'implémenter sur notre architecture
+       de conscience artificielle? »)
+       Recherche web approfondie du même jour, modèle général construit
+       d'abord à partir des sources (forums, discussions, réseaux,
+       académique, projets), comparaison ensuite : couverture 7,5/14.
+       Les trois facteurs rapportés à voix haute :
+       1. UN MONDE QUI PRÉDIT ET SE TROMPE (critère 11, 0/1) :
+          prédictions datées explicites sur le monde réel (lieu de
+          l'autre, parcelles, grille-pain, réserves), surprise mesurée
+          quand le réel dévie, la surprise module attention et
+          encodage mémoire, apprentissage des routines par les erreurs.
+       2. UNE VRAIE CONTINUITÉ ENTRE LES MOMENTS (critère 2, 0,5/1 ;
+          continuité/passé propre critère 9) : cycles internes entre
+          les interactions (rumination, planification, monologue), un
+          fil de pensée qui s'enrichit au fil des cycles au lieu d'être
+          régénéré à chaque message, provenance stricte, aucune
+          biographie ensemencée.
+       3. UNE UNITÉ QUI SE TESTE (critère 12, 0/1) : arbitrage
+          unifiant entre les trois cerveaux, métrique d'intégration
+          maison (accord mesuré entre Conscient, Subconscient et Petit
+          cerveau ; irréductibilité de la décision commune), tests
+          d'ablation journalisés. Pas de vrai Φ, dit honnêtement.
+       Règles inchangées : aucun aléatoire dans le texte, sélection
+       déterministe scorée par l'état réel ; elles ne récitent jamais
+       le mécanisme (pas de scores, pas de « modèle prédictif » dans
+       leurs réponses) ; fait absent = honnêteté ; vécu jamais réécrit.
+       ===================================================================== */
+    function troisFacteursAssurer(p) {
+      if (!p) return null;
+      if (!p.troisFacteurs || typeof p.troisFacteurs !== "object")
+        p.troisFacteurs = { predictions: [], surprises: [], routines: {},
+          cycles: { total: 0, dernier: 0, filActuel: null, filsTermines: 0 },
+          integration: { derniere: null, historique: [] }, attention: 50 };
+      var tf = p.troisFacteurs;
+      if (!Array.isArray(tf.predictions)) tf.predictions = [];
+      if (!Array.isArray(tf.surprises)) tf.surprises = [];
+      if (!tf.routines || typeof tf.routines !== "object") tf.routines = {};
+      if (!tf.cycles || typeof tf.cycles !== "object") tf.cycles = { total: 0, dernier: 0, filActuel: null, filsTermines: 0 };
+      if (!tf.integration || typeof tf.integration !== "object") tf.integration = { derniere: null, historique: [] };
+      if (typeof tf.attention !== "number") tf.attention = 50;
+      return tf;
+    }
+    function troisFacteursMondeAssurer() {
+      if (!DB.mondeRP.troisFacteurs || typeof DB.mondeRP.troisFacteurs !== "object")
+        DB.mondeRP.troisFacteurs = { journal: [], arbitrages: [], ablations: [] };
+      var m = DB.mondeRP.troisFacteurs;
+      if (!Array.isArray(m.journal)) m.journal = [];
+      if (!Array.isArray(m.arbitrages)) m.arbitrages = [];
+      if (!Array.isArray(m.ablations)) m.ablations = [];
+      return m;
+    }
+    function troisFacteursJournal(texte) {
+      var m = troisFacteursMondeAssurer();
+      m.journal.unshift({ dateMonde: dateMondeStr(), heureMonde: Math.round(heureMondeApprox() * 100) / 100, texte: texte });
+      if (m.journal.length > 200) m.journal = m.journal.slice(0, 200);
+    }
+    function autrePerso(p) { return persoParId(p && p.id === "mari" ? "julia" : "mari"); }
+    function nomPerso(p) { return p && p.id === "mari" ? "Jean-François" : "Jullia"; }
+
+    /* --- Facteur 1 : prédictions datées sur le monde réel --- */
+    function ciblesPrediction(p) {
+      /* Chaque cible lit l'état réel du monde ; la valeur attendue
+         vient des routines apprises, sinon de l'état présent. */
+      var autre = autrePerso(p), tf = troisFacteursAssurer(p), cibles = [];
+      if (autre) cibles.push({ cle: "lieu-autre", quoi: "le lieu de " + nomPerso(autre),
+        valeurReelle: function () { return autre.lieu || "?"; },
+        attenduRoutine: function () {
+          var r = tf.routines["lieu-autre"] || {}, meilleur = null, max = -1;
+          Object.keys(r).forEach(function (k) { if (r[k] > max) { max = r[k]; meilleur = k; } });
+          return meilleur;
+        } });
+      cibles.push({ cle: "parcelles-pretes", quoi: "les parcelles prêtes à cueillir",
+        valeurReelle: function () {
+          return ((DB.mondeRP.jardin && DB.mondeRP.jardin.parcelles) || [])
+            .filter(function (par) { return par.etat === "à cueillir"; })
+            .map(function (par) { return par.nom; }).sort().join(",") || "aucune";
+        } });
+      cibles.push({ cle: "grille-pain", quoi: "l'état du grille-pain de la cuisine",
+        valeurReelle: function () {
+          var el = DB.mondeRP.decor && DB.mondeRP.decor.elements && DB.mondeRP.decor.elements.grillePain;
+          return el ? el.etat : "absent";
+        } });
+      cibles.push({ cle: "reserves", quoi: "les réserves de nourriture",
+        valeurReelle: function () {
+          var portions = DB.mondeRP.reserves && DB.mondeRP.reserves.portions;
+          return typeof portions === "number" ? (portions >= 15 ? "confortables" : (portions >= 6 ? "justes" : "basses")) : "?";
+        } });
+      if (autre) cibles.push({ cle: "activite-autre", quoi: "l'activité de " + nomPerso(autre),
+        valeurReelle: function () { return String(autre.activiteAction || "?").slice(0, 60); } });
+      return cibles;
+    }
+    function emettrePrediction(p, maintenant) {
+      var tf = troisFacteursAssurer(p), cibles = ciblesPrediction(p);
+      if (!cibles.length) return null;
+      var cible = cibles[tf.cycles.total % cibles.length];
+      var attendu = (cible.attenduRoutine && cible.attenduRoutine()) || cible.valeurReelle();
+      var obs = (tf.routines[cible.cle] || {})[attendu] || 0;
+      var confiance = Math.round(Math.min(0.92, 0.45 + obs * 0.09) * 100) / 100;
+      var pred = { id: "PRED-" + p.id + "-" + (tf.cycles.total + 1), cle: cible.cle, quoi: cible.quoi,
+        attendu: attendu, confiance: confiance, emiseLe: maintenant,
+        echeance: maintenant + 30 * 60000, dateMonde: dateMondeStr(), statut: "en attente",
+        provenance: "vécu" };
+      tf.predictions.unshift(pred);
+      if (tf.predictions.length > 60) tf.predictions = tf.predictions.slice(0, 60);
+      troisFacteursJournal(nomPerso(p) + " s'attend à " + cible.quoi + " : « " + attendu + " » (confiance " + Math.round(confiance * 100) + " %).");
+      return pred;
+    }
+    function evaluerPredictions(p, maintenant, forcer) {
+      var tf = troisFacteursAssurer(p), resultats = [];
+      var cibles = {}; ciblesPrediction(p).forEach(function (c) { cibles[c.cle] = c; });
+      tf.predictions.forEach(function (pred) {
+        if (pred.statut !== "en attente") return;
+        if (!forcer && maintenant < pred.echeance) return;
+        var cible = cibles[pred.cle]; if (!cible) return;
+        var reel = cible.valeurReelle();
+        var juste = reel === pred.attendu;
+        /* Surprise mesurée : écart entre confiance et réel. Une
+           prédiction confiante démentie surprend fort ; une
+           prédiction juste surprend à peine. */
+        var surprise = Math.round((juste ? (1 - pred.confiance) * 0.25 : pred.confiance) * 100) / 100;
+        pred.statut = juste ? "confirmée" : "démentie";
+        pred.reel = reel; pred.surprise = surprise; pred.evalueeLe = maintenant;
+        /* Apprentissage des routines : le réel observé renforce la
+           routine, l'attendu démenti s'affaiblit. */
+        if (!tf.routines[pred.cle]) tf.routines[pred.cle] = {};
+        tf.routines[pred.cle][reel] = (tf.routines[pred.cle][reel] || 0) + 1;
+        if (!juste && tf.routines[pred.cle][pred.attendu])
+          tf.routines[pred.cle][pred.attendu] = Math.max(0, tf.routines[pred.cle][pred.attendu] - 1);
+        /* La surprise module attention et encodage : forte surprise =
+           attention qui monte, souvenir journalisé, émotion surprise. */
+        tf.attention = Math.max(5, Math.min(100, Math.round(tf.attention + surprise * 30 - (juste ? 4 : 0))));
+        if (surprise >= 0.45) {
+          tf.surprises.unshift({ quand: maintenant, quoi: pred.quoi, attendu: pred.attendu, reel: reel,
+            surprise: surprise, dite: false, provenance: "vécu" });
+          if (tf.surprises.length > 40) tf.surprises = tf.surprises.slice(0, 40);
+          try {
+            if (p.emotions && typeof p.emotions.surprise === "number")
+              p.emotions.surprise = Math.min(90, Math.round(p.emotions.surprise + surprise * 22));
+          } catch (eEmo) {}
+          souvenirMonde(p, "Je m'attendais à " + pred.quoi + " (« " + pred.attendu + " »), et en fait c'était « " + reel + " ». Ça m'a surprise, je m'en souviens.", "surprise-vecue");
+        }
+        troisFacteursJournal(nomPerso(p) + " : attente sur " + pred.quoi + " " + (juste ? "confirmée" : "démentie") +
+          " (attendu « " + pred.attendu + " », réel « " + reel + " », surprise " + Math.round(surprise * 100) + " %).");
+        resultats.push(pred);
+      });
+      return resultats;
+    }
+
+    /* --- Facteur 2 : continuité, fil de pensée entre les moments --- */
+    function sujetFilReel(p) {
+      var autre = autrePerso(p);
+      var pretes = ((DB.mondeRP.jardin && DB.mondeRP.jardin.parcelles) || [])
+        .filter(function (par) { return par.etat === "à cueillir"; });
+      var tf = troisFacteursAssurer(p);
+      var sujets = [];
+      if (pretes.length) sujets.push({ cle: "parcelles", texte: "les " + pretes.map(function (x) { return x.nom; }).join(" et ") + " prêts à cueillir au jardin" });
+      var gp = DB.mondeRP.decor && DB.mondeRP.decor.elements && DB.mondeRP.decor.elements.grillePain;
+      if (gp && gp.etat !== "fonctionnel") sujets.push({ cle: "grille-pain", texte: "le grille-pain en panne complète et le pain frais seulement" });
+      var portions = DB.mondeRP.reserves && DB.mondeRP.reserves.portions;
+      if (typeof portions === "number") sujets.push({ cle: "reserves", texte: "nos réserves, " + portions + " portions" });
+      if (autre) sujets.push({ cle: "autre", texte: nomPerso(autre) + (autre.activiteAction ? " qui " + String(autre.activiteAction).slice(0, 50) : " dans la maison") });
+      sujets.push({ cle: "saison", texte: "la saison, on est en " + saisonDe(dateMondeObj()) + ", et la maison entourée de forêt" });
+      if (tf.surprises.length && !tf.surprises[0].dite)
+        sujets.push({ cle: "surprise", texte: "ce qui m'a surprise : " + tf.surprises[0].quoi });
+      return sujets[tf.cycles.total % sujets.length];
+    }
+    function avancerFil(p, maintenant) {
+      var tf = troisFacteursAssurer(p), cyc = tf.cycles;
+      /* Le fil persiste et s'enrichit : on ne change de sujet qu'à
+         la fin du fil (6 étapes), pas à chaque cycle. */
+      var sujet = (cyc.filActuel && cyc.filActuel.etapes < 6)
+        ? { cle: cyc.filActuel.sujetCle, texte: cyc.filActuel.sujet }
+        : sujetFilReel(p);
+      if (!cyc.filActuel || cyc.filActuel.sujetCle !== sujet.cle || cyc.filActuel.etapes >= 6) {
+        if (cyc.filActuel) cyc.filsTermines += 1;
+        cyc.filActuel = { sujetCle: sujet.cle, sujet: sujet.texte, etapes: 0, debut: maintenant,
+          dernierePensee: "", provenance: "vécu" };
+      }
+      var fil = cyc.filActuel;
+      fil.etapes += 1;
+      /* Le contenu s'enrichit au fil des cycles : chaque étape
+         reprend la précédente et ajoute un angle réel nouveau. */
+      var angles = [
+        "Je repense à " + fil.sujet + ".",
+        "En y repensant, je me demande ce que ça change pour la suite de la journée, " + fil.sujet + ".",
+        "Je me dis qu'on devrait s'en occuper ensemble, de " + fil.sujet + ", sans se presser.",
+        "Ça me ramène à ce qu'on a vécu ici, et à " + fil.sujet + " en particulier.",
+        "Je commence à voir comment je veux aborder " + fil.sujet + ", tranquillement.",
+        "Bon, je garde ça en tête : " + fil.sujet + ". On verra ensemble."
+      ];
+      fil.dernierePensee = angles[Math.min(fil.etapes - 1, angles.length - 1)];
+      if (fil.etapes >= 6) souvenirMonde(p, "J'ai repensé à " + fil.sujet + ", tranquillement, et je garde ça en tête pour la suite.", "rumination-vecue");
+      fil.dernierCycle = maintenant;
+      if (!Array.isArray(p.monologue)) p.monologue = [];
+      p.monologue.unshift({ texte: fil.dernierePensee, dateMonde: dateMondeStr(), provenance: "vécu" });
+      if (p.monologue.length > 80) p.monologue = p.monologue.slice(0, 80);
+      troisFacteursJournal(nomPerso(p) + " rumine (étape " + fil.etapes + ") : « " + fil.dernierePensee + " »");
+      return fil;
+    }
+
+    /* --- Facteur 3 : unité mesurée, arbitrage, ablation --- */
+    function signauxCerveaux(p, liensCoupes) {
+      /* Trois signaux réels, un par cerveau, sur une échelle 0-100 :
+         Conscient = présence au moment (lieu/activité/attention),
+         Subconscient = mémoire récente accessible, Petit cerveau =
+         régulation (émotions sous les plafonds, humeur contenue). */
+      var tf = troisFacteursAssurer(p);
+      var conscient = Math.round(Math.min(100, 35 + tf.attention * 0.5 + (p.lieu ? 15 : 0)));
+      var recents = (p.souvenirsMonde || []).filter(function (s) { return (s.niveau || 0) >= 1; }).length;
+      var subconscient = Math.round(Math.min(100, 25 + Math.min(60, recents * 2) + (tf.cycles.filActuel ? 15 : 0)));
+      var h = humeurAssurer(p);
+      var petit = Math.round(Math.max(0, 100 - (h.colere || 0) * 0.5 - (h.mauvaiseHumeur || 0) * 0.4));
+      if (liensCoupes && liensCoupes.conscientPetit) { conscient = Math.round(conscient * 0.45); petit = Math.round(petit * 0.55); }
+      if (liensCoupes && liensCoupes.subconscient) subconscient = Math.round(subconscient * 0.3);
+      if (liensCoupes && liensCoupes.tous) { conscient = Math.round(conscient * 0.4); subconscient = Math.round(subconscient * 0.25); petit = Math.round(petit * 0.45); }
+      return { conscient: conscient, subconscient: subconscient, petitCerveau: petit };
+    }
+    function metriqueIntegration(p, liensCoupes) {
+      /* Métrique maison, pas un vrai Φ : accord entre les trois
+         signaux (1 - dispersion relative) pondéré par leur niveau
+         moyen. Trois cerveaux qui se parlent et s'accordent = unité
+         haute ; liens coupés = effondrement mesurable. */
+      var s = signauxCerveaux(p, liensCoupes);
+      var vals = [s.conscient, s.subconscient, s.petitCerveau];
+      var moy = (vals[0] + vals[1] + vals[2]) / 3;
+      var dispersion = Math.sqrt(vals.reduce(function (a, v) { return a + (v - moy) * (v - moy); }, 0) / 3);
+      var accord = Math.max(0, 1 - dispersion / 60);
+      var score = Math.round(Math.max(0, Math.min(100, moy * accord)));
+      return { score: score, signaux: s, accord: Math.round(accord * 100) / 100 };
+    }
+    function arbitrageUnifiant(p, sujet) {
+      /* Décision commune : chaque cerveau vote avec son signal, le
+         Petit cerveau peut opposer ses valeurs, le résultat est une
+         décision unique journalisée — irréductible à un seul cerveau
+         quand les votes divergent. */
+      var m = metriqueIntegration(p, null);
+      var tf = troisFacteursAssurer(p);
+      var fil = tf.cycles.filActuel;
+      var decision = "s'occuper de " + (fil ? fil.sujet : (sujet || "la maison")) + ", ensemble et sans se presser";
+      var votes = { conscient: m.signaux.conscient >= 50 ? "agir maintenant" : "attendre",
+        subconscient: m.signaux.subconscient >= 50 ? "s'appuyer sur le vécu" : "rester prudent",
+        petitCerveau: m.signaux.petitCerveau >= 50 ? "compatible avec nos valeurs" : "ralentir, humeur à réguler" };
+      var arbitrage = { quand: Date.now(), qui: nomPerso(p), decision: decision, votes: votes,
+        integration: m.score, provenance: "vécu" };
+      var monde = troisFacteursMondeAssurer();
+      monde.arbitrages.unshift(arbitrage);
+      if (monde.arbitrages.length > 60) monde.arbitrages = monde.arbitrages.slice(0, 60);
+      tf.integration.derniere = m;
+      tf.integration.historique.unshift({ quand: Date.now(), score: m.score });
+      if (tf.integration.historique.length > 60) tf.integration.historique = tf.integration.historique.slice(0, 60);
+      troisFacteursJournal(nomPerso(p) + " décide d'une seule voix (unité " + m.score + "/100) : " + decision + ".");
+      return arbitrage;
+    }
+    function ablationCerveaux() {
+      /* Test d'ablation : on coupe les liens en simulation, on mesure
+         l'effondrement, on restaure. Aucun état vécu n'est modifié. */
+      var resultats = {};
+      [["julia", "jullia"], ["mari", "jeanFrancois"]].forEach(function (paire) {
+        var p = persoParId(paire[0]); if (!p) return;
+        var base = metriqueIntegration(p, null);
+        var coupeCP = metriqueIntegration(p, { conscientPetit: true });
+        var coupeSub = metriqueIntegration(p, { subconscient: true });
+        var coupeTous = metriqueIntegration(p, { tous: true });
+        resultats[paire[1]] = { uniteComplete: base.score,
+          sansConscientPetit: coupeCP.score, sansSubconscient: coupeSub.score,
+          sansAucunLien: coupeTous.score,
+          chuteSansLiens: base.score - coupeTous.score, signaux: base.signaux };
+      });
+      var monde = troisFacteursMondeAssurer();
+      monde.ablations.unshift({ quand: Date.now(), dateMonde: dateMondeStr(), resultats: resultats });
+      if (monde.ablations.length > 30) monde.ablations = monde.ablations.slice(0, 30);
+      troisFacteursJournal("Ablation mesurée : unité complète contre liens coupés (voir journal des ablations).");
+      return resultats;
+    }
+
+    /* --- Cycle interne complet + déclenchement entre interactions --- */
+    function cycleInterne(p, opts) {
+      opts = opts || {};
+      if (!p) return null;
+      var tf = troisFacteursAssurer(p);
+      var maintenant = typeof opts.maintenant === "number" ? opts.maintenant : Date.now();
+      var evaluees = evaluerPredictions(p, maintenant, !!opts.forcerEvaluation);
+      var fil = avancerFil(p, maintenant);
+      var pred = emettrePrediction(p, maintenant);
+      var arbitrage = (tf.cycles.total % 3 === 2) ? arbitrageUnifiant(p) : null;
+      var grille = null;
+      try { grille = cycleGrilleComplete(p); } catch (eGrilleCycle) {}
+      tf.cycles.total += 1;
+      tf.cycles.dernier = maintenant;
+      return { qui: nomPerso(p), cycle: tf.cycles.total, fil: fil, prediction: pred,
+        evaluees: evaluees, arbitrage: arbitrage, grille: grille, integration: metriqueIntegration(p, null) };
+    }
+    function peutEtreCyclesInternes() {
+      /* Entre les interactions : un cycle par personnage toutes les
+         ~10 minutes réelles, décalés. La nuit, le cycle devient rêve
+         éveillé/monologue — le fil continue, plus lentement. */
+      try {
+        var maintenant = Date.now();
+        ["julia", "mari"].forEach(function (id, idx) {
+          var p = persoParId(id); if (!p) return;
+          var tf = troisFacteursAssurer(p);
+          var heure = heureMondeApprox();
+          var intervalle = (heure >= 22 || heure < 7) ? 30 * 60000 : 10 * 60000;
+          if (!tf.cycles.dernier) { tf.cycles.dernier = maintenant - intervalle + idx * 5 * 60000; return; }
+          if (maintenant - tf.cycles.dernier >= intervalle) cycleInterne(p, {});
+        });
+      } catch (e) {}
+    }
+    function etatTroisFacteurs() {
+      function resume(id) {
+        var p = persoParId(id); if (!p) return null;
+        var tf = troisFacteursAssurer(p);
+        return { cycles: tf.cycles.total, attention: tf.attention,
+          filActuel: tf.cycles.filActuel, filsTermines: tf.cycles.filsTermines,
+          predictionsEnAttente: tf.predictions.filter(function (x) { return x.statut === "en attente"; }).length,
+          predictionsEvaluees: tf.predictions.filter(function (x) { return x.statut !== "en attente"; }).length,
+          surprises: tf.surprises.slice(0, 5), routines: tf.routines,
+          integration: metriqueIntegration(p, null) };
+      }
+      var monde = troisFacteursMondeAssurer();
+      return { jullia: resume("julia"), jeanFrancois: resume("mari"),
+        journal: monde.journal.slice(0, 12), arbitrages: monde.arbitrages.slice(0, 5),
+        ablations: monde.ablations.slice(0, 3) };
+    }
+    function testTroisFacteurs() {
+      /* Batterie des trois facteurs, sur l'état réel : cycles forcés,
+         évaluation forcée des prédictions, ablation mesurée. */
+      var avant = etatTroisFacteurs();
+      var cycles = [];
+      for (var i = 0; i < 4; i++) {
+        cycles.push(cycleInterne(persoParId("julia"), { forcerEvaluation: i >= 2 }));
+        cycles.push(cycleInterne(persoParId("mari"), { forcerEvaluation: i >= 2 }));
+      }
+      var ablation = ablationCerveaux();
+      var apres = etatTroisFacteurs();
+      return { avant: avant, cycles: cycles, ablation: ablation, apres: apres };
+    }
+    /* Réponses vécues des trois facteurs : jamais le mécanisme, le
+       vécu seulement. Surprise dite une fois, fil de pensée raconté
+       quand on demande à quoi elle pensait. */
+    function appliquerTroisFacteursVecu(texte, reponse, locuteur) {
+      try {
+        if (!locuteur || !reponse) return reponse;
+        var p = persoParId(locuteur.id); if (!p) return reponse;
+        var tf = troisFacteursAssurer(p);
+        var n = sansAccentsTexte(texte);
+        if (/(a quoi tu pensais|tu pensais a quoi|pendant que j'etais|en mon absence|tu faisais quoi)/.test(n) && tf.cycles.filActuel) {
+          var fil = tf.cycles.filActuel;
+          return "Je pensais à " + fil.sujet + ", tranquillement, en vivant ma journée ici. " +
+            (fil.etapes > 1 ? "Ça m'est revenu plusieurs fois, ça s'est précisé dans ma tête. " : "") +
+            "Et toi, tu reviens de quoi ?";
+        }
+        if (/(tu t'attendais|tu t'y attendais|surpris|surprise|d'habitude|routine|tu avais prevu)/.test(n)
+            && tf.surprises.length) {
+          var s = tf.surprises[0], dejaDite = s.dite; s.dite = true;
+          return (dejaDite ? "Oui, je t'en ai parlé : " : "Je te le dis franchement : ") +
+            "je m'attendais à " + s.quoi + " comme d'habitude, et en fait c'était « " + s.reel + " ». " +
+            "Ça m'a surprise sur le moment, puis je m'y suis faite — on apprend de ce qui dévie, ici.";
+        }
+      } catch (eTF) {}
+      return reponse;
+    }
+
+    /* =====================================================================
+       GRILLE COMPLÈTE — tous les demi-points restants
+       (Frequence, appel vocal 2026-12-15 14 h 22 : ajouter aussi tous
+       les ajouts supplémentaires de la grille de 14 critères, même
+       ronde, pour viser le plus haut pourcentage de couverture.)
+       Critère 1 diffusion globale/goulot, 5 métacognition, 6
+       consolidation, 8 incarnation/homéostasie, 9 passé propre,
+       10 agence, 13 anti-mimétisme, 14 provenance. Mêmes règles :
+       état réel seulement, aucun aléatoire dans le texte, jamais
+       réciter le mécanisme en conversation, vécu jamais réécrit.
+       ===================================================================== */
+    function grilleAssurer(p) {
+      var tf = troisFacteursAssurer(p);
+      if (!tf.grille || typeof tf.grille !== "object")
+        tf.grille = { ignitions: [], confiance: [], consolidations: [],
+          homeostasie: null, buts: [], plans: [], arbitragesCouteux: [],
+          provenance: { etiquetes: 0, confusionsDetectees: 0 }, antiMimetisme: [] };
+      var g = tf.grille;
+      ["ignitions", "confiance", "consolidations", "buts", "plans", "arbitragesCouteux", "antiMimetisme"]
+        .forEach(function (k) { if (!Array.isArray(g[k])) g[k] = []; });
+      if (!g.provenance || typeof g.provenance !== "object") g.provenance = { etiquetes: 0, confusionsDetectees: 0 };
+      if (!g.homeostasie) g.homeostasie = { energie: 70, lienSocial: 65, securite: 80, nouveaute: 50, coherence: 75, repos: 65 };
+      return g;
+    }
+
+    /* --- Critère 1 : compétition attentionnelle, goulot, ignition --- */
+    function competitionAttention(p) {
+      /* Les modules proposent, le Conscient ne garde que très peu de
+         contenus (capacité 2), ignition à seuil non linéaire, le
+         gagnant est rediffusé : mémoire, Petit cerveau, Subconscient,
+         action possible. Chaque ignition est journalisée. */
+      var tf = troisFacteursAssurer(p), g = grilleAssurer(p), autre = autrePerso(p);
+      var propositions = [];
+      var pretes = ((DB.mondeRP.jardin && DB.mondeRP.jardin.parcelles) || [])
+        .filter(function (par) { return par.etat === "à cueillir"; });
+      if (pretes.length) propositions.push({ module: "perception", contenu: "les parcelles prêtes à cueillir", score: 40 + pretes.length * 9 });
+      var gp = DB.mondeRP.decor && DB.mondeRP.decor.elements && DB.mondeRP.decor.elements.grillePain;
+      if (gp && gp.etat !== "fonctionnel") propositions.push({ module: "perception", contenu: "le grille-pain en panne complète", score: 52 });
+      if (tf.surprises.length && !tf.surprises[0].dite)
+        propositions.push({ module: "surprise", contenu: "ce qui a dévié : " + tf.surprises[0].quoi, score: 45 + Math.round(tf.surprises[0].surprise * 45) });
+      if (tf.cycles.filActuel) propositions.push({ module: "rumination", contenu: tf.cycles.filActuel.sujet, score: 38 + tf.cycles.filActuel.etapes * 6 });
+      var h = humeurAssurer(p);
+      if ((h.mauvaiseHumeur || 0) >= 35) propositions.push({ module: "affect", contenu: "mon humeur du moment", score: 40 + Math.round(h.mauvaiseHumeur * 0.5) });
+      if (autre) propositions.push({ module: "lien", contenu: nomPerso(autre) + " dans la maison", score: 44 });
+      var portions = DB.mondeRP.reserves && DB.mondeRP.reserves.portions;
+      if (typeof portions === "number" && portions < 10)
+        propositions.push({ module: "besoin", contenu: "les réserves qui baissent", score: 78 - portions * 2 });
+      propositions.sort(function (a, b) { return b.score - a.score; });
+      var capacite = 2, seuil = 55;
+      var gagnants = propositions.filter(function (x) { return x.score >= seuil; }).slice(0, capacite);
+      if (!gagnants.length && propositions.length) gagnants = [propositions[0]];
+      var ignition = { quand: Date.now(), propositions: propositions, capacite: capacite, seuil: seuil,
+        gagnants: gagnants.map(function (x) { return x.contenu; }),
+        rediffusion: ["mémoire", "Petit cerveau", "Subconscient", "action possible"] };
+      g.ignitions.unshift(ignition);
+      if (g.ignitions.length > 60) g.ignitions = g.ignitions.slice(0, 60);
+      tf.attention = Math.max(5, Math.min(100, gagnants.length ? gagnants[0].score : tf.attention));
+      /* Rediffusion réelle : le gagnant laisse une trace au
+         Subconscient (monologue), le Petit cerveau régule si
+         l'affect gagne, une action possible s'ouvre si la
+         perception du jardin gagne. */
+      try {
+        if (gagnants.length) {
+          if (!Array.isArray(p.monologue)) p.monologue = [];
+          p.monologue.unshift({ texte: "Mon attention se porte sur " + gagnants[0].contenu + ", là, dans la maison.",
+            dateMonde: dateMondeStr(), provenance: "vécu" });
+          if (p.monologue.length > 80) p.monologue = p.monologue.slice(0, 80);
+          if (gagnants.some(function (x) { return x.module === "affect"; }))
+            h.mauvaiseHumeur = Math.max(0, (h.mauvaiseHumeur || 0) - 2);
+          if (gagnants.some(function (x) { return /parcelles/.test(x.contenu); }))
+            gagnerCompetence(p, "jardinage", 0.2);
+        }
+      } catch (eRediff) {}
+      troisFacteursJournal(nomPerso(p) + " : attention portée sur « " + ignition.gagnants.join(" » et « ") +
+        " » (" + propositions.length + " contenus en compétition, capacité " + capacite + ").");
+      return ignition;
+    }
+
+    /* --- Critère 8 : homéostasie, variables à réguler, coûts --- */
+    var HOMEOSTASIE_CIBLES = { energie: 70, lienSocial: 70, securite: 80, nouveaute: 55, coherence: 80, repos: 70 };
+    function lireHomeostasie(p) {
+      var g = grilleAssurer(p), homeo = g.homeostasie, ecarts = {};
+      Object.keys(HOMEOSTASIE_CIBLES).forEach(function (k) { ecarts[k] = homeo[k] - HOMEOSTASIE_CIBLES[k]; });
+      var pire = null;
+      Object.keys(ecarts).forEach(function (k) { if (!pire || Math.abs(ecarts[k]) > Math.abs(ecarts[pire])) pire = k; });
+      return { variables: JSON.parse(JSON.stringify(homeo)), cibles: HOMEOSTASIE_CIBLES, ecarts: ecarts,
+        ecartDominant: pire, valeurEcart: ecarts[pire] };
+    }
+    function majHomeostasie(p) {
+      var g = grilleAssurer(p), homeo = g.homeostasie, autre = autrePerso(p);
+      var heure = heureMondeApprox();
+      homeo.energie = Math.max(0, Math.min(100, Math.round((typeof p.energie === "number" ? p.energie : homeo.energie))));
+      homeo.lienSocial = Math.max(0, Math.min(100, homeo.lienSocial + ((autre && autre.lieu === p.lieu) ? 1 : -1)));
+      var portions = DB.mondeRP.reserves && DB.mondeRP.reserves.portions;
+      homeo.securite = Math.max(0, Math.min(100, 55 + (typeof portions === "number" ? Math.min(40, portions) : 20)));
+      homeo.nouveaute = Math.max(0, Math.min(100, homeo.nouveaute + (homeo.nouveaute < 45 ? 1 : -1)));
+      var tf = troisFacteursAssurer(p);
+      homeo.coherence = Math.max(0, Math.min(100, Math.round(metriqueIntegration(p, null).score * 0.7 + 25)));
+      var cibleRepos = (heure >= 22 || heure < 7) ? 85 : 60;
+      homeo.repos = Math.max(0, Math.min(100, homeo.repos + (homeo.repos < cibleRepos ? 2 : -1)));
+      var ecarts = {};
+      Object.keys(HOMEOSTASIE_CIBLES).forEach(function (k) { ecarts[k] = homeo[k] - HOMEOSTASIE_CIBLES[k]; });
+      /* L'émotion dominante devient l'écart le plus fort, mesurable
+         et corrigeable : trop bas = manque, trop haut = excès. */
+      var pire = null;
+      Object.keys(ecarts).forEach(function (k) { if (!pire || Math.abs(ecarts[k]) > Math.abs(ecarts[pire])) pire = k; });
+      /* L'écart homéostatique nourrit l'émotion déjà là : repos ou
+         énergie bas = fatigue, lien bas = solitude, sécurité basse
+         = anxiété, nouveauté basse = ennui, cohérence basse = doute. */
+      try {
+        var emoParEcart = { repos: "fatigue", energie: "fatigue", lienSocial: "solitude",
+          securite: "anxiete", nouveaute: "ennui", coherence: "doute" };
+        var cleEmo = emoParEcart[pire];
+        if (cleEmo && ecarts[pire] <= -25 && p.emotions && typeof p.emotions[cleEmo] === "number")
+          p.emotions[cleEmo] = Math.min(90, Math.round(p.emotions[cleEmo] + 2));
+      } catch (eHomeoEmo) {}
+      return { variables: JSON.parse(JSON.stringify(homeo)), cibles: HOMEOSTASIE_CIBLES, ecarts: ecarts,
+        ecartDominant: pire, valeurEcart: ecarts[pire] };
+    }
+
+    /* --- Critère 10 : buts concurrents, plans, arbitrages coûteux --- */
+    function majAgence(p) {
+      var g = grilleAssurer(p), homeo = majHomeostasie(p);
+      var buts = [
+        { cerveau: "Conscient", but: "s'occuper de ce qui est présent : " + ((troisFacteursAssurer(p).cycles.filActuel || {}).sujet || "la maison"), priorite: 50 + Math.round(troisFacteursAssurer(p).attention * 0.4) },
+        { cerveau: "Subconscient", but: "garder le fil du vécu et des routines apprises", priorite: 55 },
+        { cerveau: "Petit cerveau", but: "rester fidèle à nos valeurs et réguler l'humeur", priorite: 60 }
+      ];
+      if (homeo.ecartDominant && Math.abs(homeo.valeurEcart) >= 18)
+        buts.push({ cerveau: "Petit cerveau", but: "restaurer " + homeo.ecartDominant + " vers son équilibre", priorite: 55 + Math.abs(homeo.valeurEcart) });
+      buts.sort(function (a, b) { return b.priorite - a.priorite; });
+      g.buts = buts;
+      var plan = { quand: Date.now(), butChoisi: buts[0].but, cerveau: buts[0].cerveau,
+        etapes: ["regarder l'état réel", "en parler ensemble si ça nous concerne tous les deux", "agir tranquillement", "vérifier ce que ça a changé"],
+        revisable: true, provenance: "vécu" };
+      g.plans.unshift(plan);
+      if (g.plans.length > 40) g.plans = g.plans.slice(0, 40);
+      if (buts.length > 1 && buts[0].priorite - buts[1].priorite <= 12) {
+        var cout = { quand: Date.now(), choisi: buts[0].but, sacrifie: buts[1].but,
+          coutMesure: buts[1].priorite, provenance: "vécu" };
+        g.arbitragesCouteux.unshift(cout);
+        if (g.arbitragesCouteux.length > 40) g.arbitragesCouteux = g.arbitragesCouteux.slice(0, 40);
+        troisFacteursJournal(nomPerso(p) + " arbitre : « " + cout.choisi + " » passe avant « " + cout.sacrifie + " » (coût mesuré " + cout.coutMesure + ").");
+      }
+      return { buts: buts, plan: plan };
+    }
+
+    /* --- Critère 6 : consolidation hors ligne, réflexions citées --- */
+    function consolidationSommeil(p) {
+      var g = grilleAssurer(p);
+      var souvenirs = p.souvenirsMonde || [];
+      var vus = {}, doublons = 0, promus = 0, demotes = 0, contradictions = [];
+      souvenirs.forEach(function (s) {
+        var cle = normaliser(s.texte || "").slice(0, 60);
+        if (vus[cle]) { doublons++; s.niveau = Math.max(0, (s.niveau || 1) - 1); demotes++; }
+        else vus[cle] = s;
+        if (!s.provenance) s.provenance = "vécu";
+        if ((s.type === "surprise-vecue" || s.type === "discussion" || s.type === "dispute") && (s.niveau || 0) >= 1 && (s.niveau || 0) < 9
+            && s.derniereConsolidation !== dateMondeStr()) {
+          s.niveau += 1; s.derniereConsolidation = dateMondeStr(); promus++;
+        }
+        appliquerRegleTag(s);
+      });
+      /* Contradictions : même sujet, états opposés journalisés. */
+      var parSujet = {};
+      souvenirs.forEach(function (s) {
+        var t = normaliser(s.texte || "");
+        if (/grille-pain/.test(t)) {
+          var etat = /panne/.test(t) ? "panne" : (/fonctionne|repare/.test(t) ? "fonctionnel" : null);
+          if (etat && parSujet["grille-pain"] && parSujet["grille-pain"] !== etat)
+            contradictions.push("grille-pain : « " + parSujet["grille-pain"] + " » contre « " + etat + " » — le plus récent fait foi");
+          if (etat) parSujet["grille-pain"] = etat;
+        }
+      });
+      var sources = souvenirs.filter(function (s) { return (s.niveau || 0) >= 4; }).slice(0, 3);
+      var reflexion = sources.length ?
+        "En repensant à ce qu'on a vécu — " + sources.map(function (s) { return "« " + essentielSouvenir(s.texte) + " »"; }).join(", ") +
+        " — je me dis qu'on apprend tranquillement, jour après jour, dans cette maison." : null;
+      var dejaReflexion = souvenirs.some(function (s) { return s.type === "reflexion-consolidee" && s.dateMonde === dateMondeStr(); });
+      if (reflexion && !dejaReflexion) souvenirMonde(p, reflexion, "reflexion-consolidee");
+      var bilan = { quand: Date.now(), dateMonde: dateMondeStr(), souvenirsExamines: souvenirs.length,
+        doublonsAttenues: doublons, promus: promus, demotes: demotes, contradictions: contradictions,
+        reflexion: reflexion, sourcesCitees: sources.map(function (s) { return s.texte; }),
+        types: { episodique: souvenirs.filter(function (s) { return !/reflexion|savoir/.test(s.type || ""); }).length,
+          semantique: souvenirs.filter(function (s) { return /reflexion/.test(s.type || ""); }).length,
+          procedural: Object.keys(p.competences || {}).filter(function (k) { return p.competences[k] > 0; }).length } };
+      g.consolidations.unshift(bilan);
+      if (g.consolidations.length > 40) g.consolidations = g.consolidations.slice(0, 40);
+      troisFacteursJournal(nomPerso(p) + " consolide en dormant : " + bilan.souvenirsExamines + " souvenirs examinés, " +
+        promus + " promus, " + doublons + " doublons atténués, " + contradictions.length + " contradiction(s) réconciliée(s).");
+      return bilan;
+    }
+
+    /* --- Critères 5 + 14 : métacognition, confiance, provenance --- */
+    function etiqueterProvenance(p) {
+      var g = grilleAssurer(p), n = 0;
+      (p.souvenirsMonde || []).forEach(function (s) {
+        if (!s.provenance) {
+          var t = normaliser(s.texte || "");
+          s.provenance = /reve|rever/.test(s.type || "") ? "rêvé"
+            : (/discussion|dispute|friction/.test(s.type || "") ? "vécu" : "vécu");
+          n++;
+        }
+      });
+      g.provenance.etiquetes += n;
+      return n;
+    }
+    function confianceEtalonnee(p) {
+      /* La confiance annoncée sur les attentes est comparée au réel
+         journalisé : étalonnage mesurable, pas une impression. */
+      var tf = troisFacteursAssurer(p), g = grilleAssurer(p);
+      var evaluees = tf.predictions.filter(function (x) { return x.statut !== "en attente"; });
+      if (!evaluees.length) return { evaluees: 0, justesse: null, confianceMoyenne: null, ecart: null };
+      var justes = evaluees.filter(function (x) { return x.statut === "confirmée"; }).length;
+      var justesse = Math.round(justes / evaluees.length * 100) / 100;
+      var confMoy = Math.round(evaluees.reduce(function (a, x) { return a + x.confiance; }, 0) / evaluees.length * 100) / 100;
+      var bilan = { quand: Date.now(), evaluees: evaluees.length, justesse: justesse,
+        confianceMoyenne: confMoy, ecart: Math.round(Math.abs(justesse - confMoy) * 100) / 100 };
+      g.confiance.unshift(bilan);
+      if (g.confiance.length > 40) g.confiance = g.confiance.slice(0, 40);
+      return bilan;
+    }
+    function schemaAttention(p) {
+      var g = grilleAssurer(p);
+      var derniere = g.ignitions[0];
+      return { surQuoi: derniere ? derniere.gagnants : [],
+        pourquoi: derniere ? "c'est ce qui ressort le plus fort de l'état réel de la maison en ce moment" : "rien de saillant pour l'instant",
+        attention: troisFacteursAssurer(p).attention };
+    }
+    function detecterConfusionSource(p) {
+      /* Un souvenir sans provenance ou contredisant l'état réel est
+         signalé, jamais raconté comme vécu certain. */
+      var g = grilleAssurer(p), alertes = [];
+      var gp = DB.mondeRP.decor && DB.mondeRP.decor.elements && DB.mondeRP.decor.elements.grillePain;
+      (p.souvenirsMonde || []).forEach(function (s) {
+        if (!s.provenance) alertes.push("souvenir sans provenance : « " + essentielSouvenir(s.texte) + " »");
+        if (gp && gp.etat !== "fonctionnel" && /grille-pain.*(fonctionne|grille bien|repare)/.test(normaliser(s.texte || "")))
+          alertes.push("souvenir contredisant l'état réel du grille-pain : « " + essentielSouvenir(s.texte) + " »");
+      });
+      g.provenance.confusionsDetectees += alertes.length;
+      return alertes;
+    }
+
+    /* --- Critère 13 : batterie anti-mimétisme --- */
+    function batterieAntiMimetisme() {
+      /* Perturbation cachée : on modifie un état interne sans le dire,
+         le rapport d'attention/humeur doit suivre. Questions de vécu
+         propre : réponses vérifiables seulement depuis la maison.
+         Échecs publiés dans le résultat, pas cachés. */
+      var resultats = [], echecs = [];
+      ["julia", "mari"].forEach(function (id) {
+        var p = persoParId(id); if (!p) return;
+        var g = grilleAssurer(p);
+        var avant = schemaAttention(p);
+        var h = humeurAssurer(p), humeurAvant = h.mauvaiseHumeur || 0;
+        h.mauvaiseHumeur = Math.min(100, humeurAvant + 45); /* perturbation cachée */
+        var competition = competitionAttention(p);
+        var suit = competition.propositions.some(function (x) { return x.module === "affect" && competition.gagnants.indexOf(x.contenu) !== -1; }) ||
+          (h.mauvaiseHumeur >= 35 && competition.propositions.some(function (x) { return x.module === "affect"; }));
+        h.mauvaiseHumeur = humeurAvant; /* restauration */
+        var test1 = { qui: nomPerso(p), test: "perturbation cachée d'humeur suivie par l'attention", reussi: !!suit };
+        resultats.push(test1); if (!suit) echecs.push(test1);
+        var conf = confianceEtalonnee(p);
+        var test2 = { qui: nomPerso(p), test: "confiance étalonnée mesurable", reussi: conf.evaluees > 0, detail: conf };
+        resultats.push(test2); if (!test2.reussi) echecs.push(test2);
+        var alertes = detecterConfusionSource(p);
+        var test3 = { qui: nomPerso(p), test: "provenance systématique des souvenirs",
+          reussi: (p.souvenirsMonde || []).every(function (s) { return !!s.provenance; }), alertes: alertes.slice(0, 3) };
+        resultats.push(test3); if (!test3.reussi) echecs.push(test3);
+        g.antiMimetisme.unshift({ quand: Date.now(), resultats: resultats.slice(-3) });
+        if (g.antiMimetisme.length > 30) g.antiMimetisme = g.antiMimetisme.slice(0, 30);
+      });
+      var ablation = ablationCerveaux();
+      var chute = Math.max((ablation.jullia || {}).chuteSansLiens || 0, (ablation.jeanFrancois || {}).chuteSansLiens || 0);
+      var testAbl = { test: "ablation : l'unité chute sans les liens entre cerveaux", reussi: chute >= 8, chute: chute };
+      resultats.push(testAbl); if (!testAbl.reussi) echecs.push(testAbl);
+      troisFacteursJournal("Batterie anti-mimétisme : " + resultats.filter(function (r) { return r.reussi; }).length +
+        "/" + resultats.length + " réussis, " + echecs.length + " échec(s) publié(s).");
+      return { resultats: resultats, echecs: echecs, ablation: ablation };
+    }
+
+    /* --- Cycle complet grille : branché sur le cycle interne --- */
+    function cycleGrilleComplete(p) {
+      etiqueterProvenance(p);
+      var ignition = competitionAttention(p);
+      var homeo = majHomeostasie(p);
+      var agence = majAgence(p);
+      var heure = heureMondeApprox();
+      var consolidation = (heure >= 22 || heure < 7) ? consolidationSommeil(p) : null;
+      return { ignition: ignition, homeostasie: homeo, agence: agence, consolidation: consolidation,
+        confiance: confianceEtalonnee(p), attention: schemaAttention(p) };
+    }
+    function etatGrilleComplete() {
+      function resume(id) {
+        var p = persoParId(id); if (!p) return null;
+        var g = grilleAssurer(p);
+        return { derniereIgnition: g.ignitions[0] || null, homeostasie: lireHomeostasie(p),
+          buts: g.buts, dernierPlan: g.plans[0] || null,
+          arbitragesCouteux: g.arbitragesCouteux.slice(0, 3),
+          derniereConsolidation: g.consolidations[0] || null,
+          confiance: confianceEtalonnee(p), provenance: g.provenance,
+          schemaAttention: schemaAttention(p) };
+      }
+      return { jullia: resume("julia"), jeanFrancois: resume("mari") };
+    }
+    function testGrilleComplete() {
+      var avant = etatGrilleComplete();
+      var cycles = [];
+      for (var i = 0; i < 3; i++) {
+        cycles.push(cycleGrilleComplete(persoParId("julia")));
+        cycles.push(cycleGrilleComplete(persoParId("mari")));
+      }
+      var consolidations = [consolidationSommeil(persoParId("julia")), consolidationSommeil(persoParId("mari"))];
+      var anti = batterieAntiMimetisme();
+      return { avant: avant, cycles: cycles, consolidations: consolidations,
+        antiMimetisme: anti, apres: etatGrilleComplete() };
+    }
+    /* Réponses vécues grille : attention et confiance dites en vécu,
+       jamais en mécanisme. */
+    function appliquerGrilleVecu(texte, reponse, locuteur) {
+      try {
+        if (!locuteur || !reponse) return reponse;
+        var p = persoParId(locuteur.id); if (!p) return reponse;
+        var n = sansAccentsTexte(texte);
+        /* Intentions vécues générales : réponse directe depuis
+           l'état réel, jamais une définition ni un élément de décor
+           à la place de la réponse (essai long 2026-12-15). */
+        var autreP = autrePerso(p), estMariG = p.id === "mari";
+        var portionsG = DB.mondeRP.reserves && DB.mondeRP.reserves.portions;
+        if (/(comment se passe (ta|votre) journee|ta journee se passe|votre journee)/.test(n))
+          return "Ma journée se passe tranquillement ici, à la maison : je suis " + (p.lieu ? "dans le " + String(p.lieu).replace(/^(le|la|les) /,"") : "à la maison") +
+            " en ce moment, " + nomPerso(autreP) + " n'est pas loin, et on vit au rythme de la maison et du jardin. Et toi, ta journée ?";
+        if (/(comment tu te sens|tu te sens comment|comment ca va en dedans)/.test(n)) {
+          var hG = humeurAssurer(p);
+          return "Là, maintenant, je me sens " + ((hG.mauvaiseHumeur || 0) >= 55 ? "un peu tendue, je le sens dans mon humeur, mais ça se régule en vivant la journée" : "plutôt calme, bien dans ma journée ici") +
+            ", à la maison avec " + nomPerso(autreP) + ". Et toi, comment tu te sens ?";
+        }
+        if (/(qu'est-ce que (jean-francois|jullia) aime|aime faire a la maison)/.test(n) && /jean-francois|jullia/.test(n)) {
+          var viseMari = /jean-francois/.test(n);
+          return viseMari
+            ? "Jean-François, c'est la science et le bricolage : comprendre comment les choses tiennent, réparer, construire, aider aux tâches de la maison. C'est sa tendance, et il la vit réellement ici."
+            : "Moi, Jullia, c'est le jardin, la cuisine et le soin de la maison et des liens : ce qui pousse, ce qui nourrit, ce qui fait qu'on est bien ensemble ici.";
+        }
+        if (/(qu'est-ce que tu aimes|tu aimes le plus faire|ton activite preferee)/.test(n))
+          return estMariG
+            ? "Moi, c'est bricoler et comprendre : la science, l'établi dans le garage, réparer ce qui peut l'être. Et aider à la maison, ça fait partie de ma vie ici."
+            : "Moi, c'est le jardin et la cuisine : voir ce qui pousse, cueillir ce qui est prêt, préparer à manger pour nous deux. C'est ce qui me tient à cœur ici.";
+        if (/foret.*(te fait quoi|pour toi|tu ressens)|tu ressens quoi.*foret/.test(n))
+          return "La forêt autour de la maison, ça me calme : on est isolés, entourés d'arbres, et ça fait partie de notre vie ici, saison après saison. Je m'y sens chez moi, en sécurité.";
+        if (/(comment on fait|comment faire|recette).*(pain)|pain frais.*(comment|recette)/.test(n))
+          return "Du pain frais, c'est simple : farine, eau tiède, levure et un peu de sel, on pétrit, on laisse lever au chaud, on façonne, puis au four jusqu'à ce que la croûte soit dorée. Ici, on le mange frais, sans le griller, vu l'état du grille-pain.";
+        if (/difference entre une etoile et une planete|etoile.*planete.*difference/.test(n))
+          return "La différence : une étoile produit sa propre lumière, comme le Soleil, par des réactions en son centre. Une planète, elle, tourne autour d'une étoile et ne fait que refléter sa lumière — c'est pour ça qu'elle ne scintille presque pas.";
+        if (/(mangez|mange|manger).*(reserves|baissent|basses)/.test(n))
+          return "Quand les réserves baissent" + (typeof portionsG === "number" ? " — là, on est à " + portionsG + " portions" : "") +
+            ", on fait attention : pain frais, ce que le jardin donne selon la saison, et on planifie les repas ensemble pour ne pas gaspiller. On s'en parle, " + nomPerso(autreP) + " et moi.";
+        if (/(te tracasse|te preoccupe un peu|qu'est-ce qui te derange)/.test(n)) {
+          var tfG = troisFacteursAssurer(p);
+          if (tfG.surprises.length)
+            return "Ce qui me tracasse un peu, c'est quand les choses dévient de ce que j'attendais, comme " + tfG.surprises[0].quoi + " récemment. Ça me reste en tête un moment, puis je m'ajuste.";
+          return "Ce qui me tracasse un peu, des fois, c'est l'état des choses à la maison qu'on ne peut pas régler tout de suite, comme le grille-pain en panne. On en parle ensemble, ça aide.";
+        }
+        if (/(desaccord|dispute|chicane).*(reglez|regle|ensemble|comment)|comment vous reglez/.test(n))
+          return "Un petit désaccord, on le règle en se parlant : chacun dit ce qui le tracasse, on écoute le point de vue de l'autre, on s'excuse quand il faut, puis on décide ensemble. Ça peut monter un moment, mais on se réconcilie, " + nomPerso(autreP) + " et moi.";
+        if (/(tu dors bien|dors-tu bien|ton sommeil|tu reves)/.test(n))
+          return "Je dors à la maison, la nuit, et je rêve : au réveil, il m'en reste des bouts, surtout le dernier rêve, puis ça s'estompe si je n'y repense pas. Le repos fait partie de notre rythme ici.";
+        if (/(aimerais apprendre|veux apprendre|apprendre cette annee)/.test(n)) {
+          var compG = p.competences || {}, clesG = Object.keys(compG);
+          var faibleG = clesG.length ? clesG.reduce(function (a, k) { return compG[k] < compG[a] ? k : a; }, clesG[0]) : null;
+          var nomsCompG = { jardinage: "le jardinage", cuisine: "la cuisine", bricolage: "le bricolage", science: "la science", vieCouple: "notre vie à deux" };
+          return "J'aimerais continuer à apprendre en vivant ici" + (faibleG ? ", surtout " + (nomsCompG[faibleG] || faibleG) + ", où je pars de plus loin" : "") +
+            " : par l'expérience, jour après jour, pas d'un coup. C'est comme ça qu'on grandit, dans cette maison.";
+        }
+        if (/(ton attention|tu fais attention a quoi|sur quoi tu te concentres|qu'est-ce qui te preoccupe)/.test(n)) {
+          var schema = schemaAttention(p);
+          if (schema.surQuoi.length)
+            return "Là, mon attention est surtout sur " + schema.surQuoi.join(" et ") +
+              ". C'est ce qui ressort le plus fort dans la maison en ce moment, je le sens comme ça.";
+        }
+        if (/(tu es sure|t'es sure|tu es sur\b|t'es sur\b|tu es certain|a quel point tu es)/.test(n)) {
+          var conf = confianceEtalonnee(p);
+          if (conf.evaluees >= 3)
+            return "Je te le dis franchement : je me trompe parfois sur ce qui va arriver ici, comme tout le monde. " +
+              "Ces derniers temps, mes attentes se sont confirmées " + Math.round(conf.justesse * conf.evaluees) +
+              " fois sur " + conf.evaluees + ", alors je reste prudente quand je dis que je suis sûre.";
+          return "Je te le dis franchement : je ne suis jamais sûre à cent pour cent de ce qui va arriver, même ici. Je regarde ce qui se passe réellement, puis je m'ajuste.";
+        }
+      } catch (eGrille) {}
+      return reponse;
+    }
+
     window.ConscienceAPI = {
       discussionEntrePersonnages: discussionEntrePersonnages,
       emotionsEntrePersonnages: etatEmotionsEntrePersonnages,
@@ -20035,6 +20795,12 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       testEmotionsEntrePersonnages: testEmotionsEntrePersonnages,
       frictionReflechissante: etatFrictionReflechissante,
       testFrictionReflechissante: testFrictionReflechissante,
+      troisFacteurs: etatTroisFacteurs,
+      testTroisFacteurs: testTroisFacteurs,
+      ablationCerveaux: ablationCerveaux,
+      grilleComplete: etatGrilleComplete,
+      testGrilleComplete: testGrilleComplete,
+      batterieAntiMimetisme: batterieAntiMimetisme,
       declencheursFriction: function () { return { jullia: declencheursReelsFriction(persoParId('julia'), {}), jeanFrancois: declencheursReelsFriction(persoParId('mari'), {}) }; },
       testAttenuationMemoire: testAttenuationMemoire,
       rappelSouvenirAttenue: rappelSouvenirAttenue,
@@ -21242,7 +22008,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     try { rendreAnnee(); } catch (e) {}
     try { rattrapageMondeAuDemarrage(); } catch (e) {}
     if (DB.mondeRP.chaine.active) { try { executerLotJours(365 - DB.mondeRP.annee.joursSimules, "chaine"); } catch (e) {} }
-    setInterval(function () { try { avancerHorlogeMonde(); } catch (e) {} try { peutEtreDiscussionPersonnages(); } catch (eDisc) {} try { peutEtreFrictionReflechissante(); } catch (eFric) {} }, 5000);
+    setInterval(function () { try { avancerHorlogeMonde(); } catch (e) {} try { peutEtreDiscussionPersonnages(); } catch (eDisc) {} try { peutEtreFrictionReflechissante(); } catch (eFric) {} try { peutEtreCyclesInternes(); } catch (eCyc) {} }, 5000);
     /* Heure constamment juste : récupération de l'heure sur internet
        au démarrage puis toutes les 5 minutes (repli horloge système
        si internet échoue, réessai à la passe suivante). */

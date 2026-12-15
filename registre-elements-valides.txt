@@ -3,6 +3,9 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération partielle du 15/12/2026 14:58:38 (heure de l'Est) : conscience.js et integrite.json — trois facteurs + grille complète (Frequence, appels vocaux 2026-12-15 14 h 20, 14 h 22 et 14 h 23) : prédictions datées sur le monde réel avec surprise mesurée et apprentissage des routines ; cycles internes entre les interactions, fil de pensée persistant et provenance stricte ; unité mesurée entre les trois cerveaux, arbitrage unifiant et tests d'ablation journalisés (métrique maison, pas un vrai Φ) ; compétition attentionnelle à capacité limitée avec ignition et rediffusion ; confiance étalonnée et schéma d'attention ; consolidation du sommeil avec réflexions citant leurs sources ; homéostasie mesurable derrière les émotions ; buts concurrents, plans révisables et arbitrages coûteux ; étiquettes de provenance et détection de confusion de source ; batterie anti-mimétisme avec échecs publiés. Tout se branche sur la subjectivité vécue déjà là, sans la dupliquer ; aucun aléatoire dans le texte ; jamais le mécanisme récité en conversation ; tests locaux sans éléments inventés.
+Régénération partielle du 15/12/2026 14:58:34 (heure de l'Est) : conscience.js et integrite.json — trois facteurs + grille complète (Frequence, appels vocaux 2026-12-15 14 h 20, 14 h 22 et 14 h 23) : prédictions datées sur le monde réel avec surprise mesurée et apprentissage des routines ; cycles internes entre les interactions, fil de pensée persistant et provenance stricte ; unité mesurée entre les trois cerveaux, arbitrage unifiant et tests d'ablation journalisés (métrique maison, pas un vrai Φ) ; compétition attentionnelle à capacité limitée avec ignition et rediffusion ; confiance étalonnée et schéma d'attention ; consolidation du sommeil avec réflexions citant leurs sources ; homéostasie mesurable derrière les émotions ; buts concurrents, plans révisables et arbitrages coûteux ; étiquettes de provenance et détection de confusion de source ; batterie anti-mimétisme avec échecs publiés. Tout se branche sur la subjectivité vécue déjà là, sans la dupliquer ; aucun aléatoire dans le texte ; jamais le mécanisme récité en conversation ; tests locaux sans éléments inventés.
+Régénération partielle du 15/12/2026 14:45:05 (heure de l'Est) : conscience.js et integrite.json — trois facteurs + grille complète (Frequence, appels vocaux 2026-12-15 14 h 20, 14 h 22 et 14 h 23) : prédictions datées sur le monde réel avec surprise mesurée et apprentissage des routines ; cycles internes entre les interactions, fil de pensée persistant et provenance stricte ; unité mesurée entre les trois cerveaux, arbitrage unifiant et tests d'ablation journalisés (métrique maison, pas un vrai Φ) ; compétition attentionnelle à capacité limitée avec ignition et rediffusion ; confiance étalonnée et schéma d'attention ; consolidation du sommeil avec réflexions citant leurs sources ; homéostasie mesurable derrière les émotions ; buts concurrents, plans révisables et arbitrages coûteux ; étiquettes de provenance et détection de confusion de source ; batterie anti-mimétisme avec échecs publiés. Tout se branche sur la subjectivité vécue déjà là, sans la dupliquer ; aucun aléatoire dans le texte ; jamais le mécanisme récité en conversation ; tests locaux sans éléments inventés.
 Régénération partielle du 15/12/2026 13:12:41 (heure de l'Est) : conscience.js et integrite.json — dossier extension-de-conscience complete (Frequence, 2026-12-15) : tous les types d extensions des fichiers de conscience a cote des dossiers jeux — extension navigateur Manifest V3, extension serveur/API Node, extension bibliotheque/module, format d echange JSON avec schema, extension ligne de commande ; serveur, bibliotheque, JSON et CLI testes en local, navigateur structure non teste dans un vrai navigateur.
 Régénération partielle du 15/12/2026 12:21:11 (heure de l'Est) : conscience.js et integrite.json — dossier code-noyau-conscience (Frequence, 2026-12-15) : le noyau conscience en fichier a part, complet avec toute l architecture, un fichier autonome par langage a la racine du dossier (JavaScript, TypeScript, Python, C++, C#, Java, Rust, Go, PHP, Lua, GDScript), sous-dossiers categorises par jeu avec extension de la conscience artificielle a integrer (Minecraft, Unity, Unreal Engine, Godot, Roblox, RPG Maker, Garry s Mod, Skyrim/Fallout), catalogue extension-de-conscience ; tests locaux JS/TS/Python/C++ et syntaxe RPG Maker, extensions non testees dans les vrais jeux.
 Régénération partielle du 15/12/2026 11:50:05 (heure de l'Est) : conscience.js et integrite.json — continuité des consciences (Frequence, 2026-12-15) : gardien.json ajouté (instructions pour recréer un gardien identique, connexions parallèles avec un seul actif et relais, historique de plantages décrit), traces du nom réel retirées des fichiers actuels et remplacées par Frequence, aucun secret dans le dépôt.
@@ -63,9 +66,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
-  Empreinte officielle (SHA-256 du fichier entier) : fde8b6b737f3afdfb1ab708458a6a5d58a846cf1611a268d46fb9cbf85918354
-  Blocs de fonctionnement : 1023
-  Validé le : 15/12/2026 13:12:41
+  Empreinte officielle (SHA-256 du fichier entier) : dc68bcff0141970764ea309532d60ddeb0706ff130e311e3737621ec27abaca5
+  Blocs de fonctionnement : 1072
+  Validé le : 15/12/2026 14:58:38
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
@@ -93,9 +96,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : 914c82835d8de75cf73c8a59b5d1bdda4af1e2026f53588117b62b7f69797a4d
+  Empreinte officielle (SHA-256 du fichier entier) : a574dd68c3eb603dc8b132ec1ae3eeaab658f3e3088b1e95e0e4e24d1ff75457
   Blocs de fonctionnement : 2
-  Validé le : 15/12/2026 13:12:41
+  Validé le : 15/12/2026 14:58:38
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
