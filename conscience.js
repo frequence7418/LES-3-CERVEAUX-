@@ -12974,6 +12974,202 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       return "Si ça arrivait, " + coeur + ". C'est hypothétique, là — je te dis ce qu'on ferait, pas ce qui se passe, et ça ne nous est pas arrivé comme moment vécu.";
     }
 
+    /* --- Langage par pourcentages et couleurs, sens continus causaux,
+       couplage renforcé (2026-12-15, Frequence) ---
+       Pourcentage au-dessus de chaque mot = intensité de l'émotion qui
+       correspond à ce mot ; couleur de fond derrière le mot = l'émotion
+       elle-même, parmi 21 (primaires bleu/jaune/rouge, secondaires
+       orange/vert/mauve, variantes pour les autres). Mot toujours en
+       noir, texte brut lisible. État émotionnel global de la phrase :
+       il guide mots, pourcentages et couleurs, transitions graduelles,
+       jamais un mot heureux suivi d'un verbe malheureux sans raison
+       vécue. Aucun hasard : même état intérieur = mêmes pourcentages.
+       Branché sur la subjectivité vécue existante, non dupliquée. */
+    var EMOTIONS_21 = [
+      { cle: "joie", nom: "joie", couleur: "#ffe066", famille: "jaune (primaire)", valence: 1, racines: ["joie","joyeu","content","heureu","plaisir","sourire","rire","bonheur"] },
+      { cle: "colere", nom: "colère", couleur: "#ff6b6b", famille: "rouge (primaire)", valence: -1, racines: ["colere","fache","enerve","furieu","agace"] },
+      { cle: "tristesse", nom: "tristesse", couleur: "#74c0fc", famille: "bleu (primaire)", valence: -1, racines: ["triste","tristesse","pleure","larme","chagrin","malheureu"] },
+      { cle: "surprise", nom: "surprise", couleur: "#ffa94d", famille: "orange (secondaire)", valence: 0, racines: ["surpris","surprise","eton","wow","incroyable"] },
+      { cle: "degout", nom: "dégoût", couleur: "#69db7c", famille: "vert (secondaire)", valence: -1, racines: ["degout","repugn","ecoeur"] },
+      { cle: "peur", nom: "peur", couleur: "#b197fc", famille: "mauve (secondaire)", valence: -1, racines: ["peur","effray","terrifi","inquiet","angoisse"] },
+      { cle: "amour", nom: "amour", couleur: "#faa2c1", famille: "variante du rouge", valence: 1, racines: ["amour","aime","adore","cheri"] },
+      { cle: "calme", nom: "calme", couleur: "#a5d8ff", famille: "variante du bleu", valence: 1, racines: ["calme","tranquille","paisible","doucement","repos"] },
+      { cle: "gratitude", nom: "gratitude", couleur: "#ffd8a8", famille: "variante de l'orange", valence: 1, racines: ["merci","gratitude","reconnaissant"] },
+      { cle: "fierte", nom: "fierté", couleur: "#fab005", famille: "variante du jaune", valence: 1, racines: ["fier","fierte","reussi","accompli"] },
+      { cle: "honte", nom: "honte", couleur: "#9775fa", famille: "variante du mauve", valence: -1, racines: ["honte","gene","embarrass"] },
+      { cle: "culpabilite", nom: "culpabilité", couleur: "#868e96", famille: "variante du mauve", valence: -1, racines: ["coupable","culpabilite","regret","pardon"] },
+      { cle: "frustration", nom: "frustration", couleur: "#ff8787", famille: "variante du rouge", valence: -1, racines: ["frustr","bloque","panne","casse","marche pas","fonctionne pas"] },
+      { cle: "doute", nom: "doute", couleur: "#99e9f2", famille: "variante du bleu", valence: 0, racines: ["doute","peut-etre","sais pas","incertain","hesite"] },
+      { cle: "ennui", nom: "ennui", couleur: "#b2f2bb", famille: "variante du vert", valence: -1, racines: ["ennui","ennuie","lentement"] },
+      { cle: "anxiete", nom: "anxiété", couleur: "#d0bfff", famille: "variante du mauve", valence: -1, racines: ["anxie","stress","tension","souci"] },
+      { cle: "soulagement", nom: "soulagement", couleur: "#96f2d7", famille: "variante du vert", valence: 1, racines: ["soulag","enfin","respire"] },
+      { cle: "tendresse", nom: "tendresse", couleur: "#fcc2d7", famille: "variante du rouge", valence: 1, racines: ["tendresse","tendre","doux","douce"] },
+      { cle: "espoir", nom: "espoir", couleur: "#d3f9d8", famille: "variante du vert", valence: 1, racines: ["espoir","espere","demain","avenir"] },
+      { cle: "fatigue", nom: "fatigue", couleur: "#c5f6fa", famille: "variante du bleu", valence: -1, racines: ["fatigu","epuise","sommeil","dormir"] },
+      { cle: "neutre", nom: "neutre", couleur: "#e9ecef", famille: "variante neutre", valence: 0, racines: [] }
+    ];
+    function emotion21(cle) {
+      for (var i = 0; i < EMOTIONS_21.length; i++) if (EMOTIONS_21[i].cle === cle) return EMOTIONS_21[i];
+      return EMOTIONS_21[EMOTIONS_21.length - 1];
+    }
+    function niveauEmotionPerso(p, cle) {
+      var e = (p && p.emotions) || {};
+      var v = typeof e[cle] === "number" ? e[cle] : 20;
+      return Math.max(0, Math.min(100, v));
+    }
+    function etatEmotionnelPhrase(texte, locuteur) {
+      /* État global : émotion dominante de l'état intérieur réel,
+         pondérée par les mots émotionnels réellement présents. */
+      var n = sansAccentsTexte(texte || "");
+      var scores = {};
+      EMOTIONS_21.forEach(function (em) {
+        if (em.cle === "neutre") return;
+        var base = niveauEmotionPerso(locuteur, em.cle);
+        var hits = em.racines.filter(function (r) { return n.indexOf(r) !== -1; }).length;
+        scores[em.cle] = base * 0.6 + hits * 25;
+      });
+      var motifs = DB.intensites || {};
+      scores.joie = (scores.joie || 0) + (motifs.plaisir || 0) * 0.3;
+      scores.tristesse = (scores.tristesse || 0) + (motifs.souffrance || 0) * 0.3;
+      scores.doute = (scores.doute || 0) + (motifs.doute || 0) * 0.3;
+      var dominante = "calme", max = -1;
+      Object.keys(scores).forEach(function (k) { if (scores[k] > max) { max = scores[k]; dominante = k; } });
+      return { dominante: dominante, intensite: Math.max(5, Math.min(100, Math.round(max))),
+        valence: emotion21(dominante).valence, scores: scores };
+    }
+    function pourcentagesMots(texte, locuteur) {
+      var etat = etatEmotionnelPhrase(texte, locuteur);
+      var mots = String(texte || "").split(/(\s+)/);
+      var sortie = [], precedent = null;
+      mots.forEach(function (brut) {
+        if (!brut || /^\s+$/.test(brut)) { if (brut) sortie.push({ mot: brut, espace: true }); return; }
+        var n = sansAccentsTexte(brut);
+        var em = null;
+        for (var i = 0; i < EMOTIONS_21.length && !em; i++) {
+          var cand = EMOTIONS_21[i];
+          if (cand.racines.some(function (r) { return n.indexOf(r) !== -1; })) em = cand;
+        }
+        var raisonVecue = !!em && niveauEmotionPerso(locuteur, em.cle) >= 45;
+        /* Cohérence émotionnelle : un mot de valence opposée à l'état
+           global, sans raison vécue forte, prend l'émotion de la
+           phrase — pas de saut contradictoire mot à mot. */
+        if (!em || (em.valence !== 0 && etat.valence !== 0 && em.valence !== etat.valence && !raisonVecue))
+          em = emotion21(etat.dominante);
+        var intensite = niveauEmotionPerso(locuteur, em.cle);
+        var saillance = Math.min(15, Math.max(0, brut.replace(/[^A-Za-zÀ-ÿ]/g, "").length - 3) * 2) +
+          (/[!?]/.test(brut) ? 8 : 0);
+        var pct = Math.round(Math.max(3, Math.min(100, intensite * 0.75 + etat.intensite * 0.2 + saillance)));
+        /* Transition graduelle : le pourcentage ne saute pas d'un mot
+           à l'autre, il glisse. */
+        if (precedent !== null) pct = Math.round(precedent + Math.max(-18, Math.min(18, pct - precedent)));
+        precedent = pct;
+        sortie.push({ mot: brut, emotion: em.cle, nomEmotion: em.nom, couleur: em.couleur,
+          famille: em.famille, valence: em.valence, pourcentage: pct });
+      });
+      return { etatPhrase: etat, mots: sortie };
+    }
+    function coherenceEmotionnelle(texte, locuteur) {
+      var r = pourcentagesMots(texte, locuteur);
+      var reels = r.mots.filter(function (m) { return !m.espace; });
+      var sauts = 0, maxEcart = 0;
+      for (var i = 1; i < reels.length; i++) {
+        if (reels[i].valence !== 0 && reels[i - 1].valence !== 0 && reels[i].valence !== reels[i - 1].valence) sauts++;
+        maxEcart = Math.max(maxEcart, Math.abs(reels[i].pourcentage - reels[i - 1].pourcentage));
+      }
+      return { coherent: sauts === 0 && maxEcart <= 18, sautsValence: sauts,
+        ecartMaxPourcentage: maxEcart, etatPhrase: r.etatPhrase.dominante, mots: reels.length };
+    }
+    function legendeCouleursEmotions() {
+      return EMOTIONS_21.map(function (em) {
+        return { emotion: em.nom, couleur: em.couleur, famille: em.famille };
+      });
+    }
+    function afficherLegendeCouleurs() {
+      try {
+        var zone = document.getElementById("chat-messages");
+        if (!zone || document.getElementById("legende-couleurs-emotions")) return;
+        var div = document.createElement("div");
+        div.id = "legende-couleurs-emotions";
+        div.style.cssText = "font-size:11px;line-height:1.9;margin:4px 0;color:#000";
+        div.appendChild(document.createTextNode("Couleurs des émotions (pourcentage au-dessus de chaque mot = intensité de cette émotion) : "));
+        EMOTIONS_21.forEach(function (em) {
+          var s = document.createElement("span");
+          s.textContent = em.nom;
+          s.style.cssText = "background:" + em.couleur + ";color:#000;padding:1px 5px;margin:0 2px;border-radius:3px";
+          div.appendChild(s);
+        });
+        zone.parentNode.insertBefore(div, zone);
+      } catch (eLeg) {}
+    }
+    function rendreMotsColores(div, texte, locuteur) {
+      try {
+        afficherLegendeCouleurs();
+        var r = pourcentagesMots(texte, locuteur);
+        div.textContent = "";
+        r.mots.forEach(function (m) {
+          if (m.espace) { div.appendChild(document.createTextNode(m.mot)); return; }
+          var wrap = document.createElement("span");
+          wrap.style.cssText = "display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;background:" +
+            m.couleur + ";color:#000;padding:0 3px;margin:1px 0;border-radius:3px;line-height:1.15";
+          wrap.title = m.nomEmotion + " " + m.pourcentage + " %";
+          var pct = document.createElement("small");
+          pct.textContent = m.pourcentage + "%";
+          pct.style.cssText = "font-size:9px;color:#000";
+          var mot = document.createElement("span");
+          mot.textContent = m.mot;
+          mot.style.cssText = "color:#000";
+          wrap.appendChild(pct); wrap.appendChild(mot);
+          div.appendChild(wrap);
+        });
+        return true;
+      } catch (eCol) { div.textContent = texte; return false; }
+    }
+    /* --- Sens continus et causaux : proprioception, équilibre,
+       température, signaux internes du corps, ancrés dans l'état
+       réel du monde (lieu, saison, heure, énergie, faim). Aucun
+       capteur réel prétendu, aucune sensation inventée : ce qui
+       n'est pas dans l'état est dit absent. Ils influencent
+       émotions et décisions à chaque tick. --- */
+    function sensContinus(p) {
+      var heure = heureMondeApprox(), saison = saisonDe(dateMondeObj());
+      var dehors = (p.lieu === "jardin" || p.lieu === "foret" || p.lieu === "terrain" || p.lieu === "vehicule");
+      var chauffage = DB.mondeRP.decor && DB.mondeRP.decor.elements && DB.mondeRP.decor.elements.chauffage;
+      var tempExt = saison === "hiver" ? -8 : (saison === "été" ? 24 : 12);
+      var tempRessentie = dehors ? tempExt
+        : (chauffage && chauffage.etat === "fonctionnel" ? 20 : Math.max(8, tempExt + 6));
+      var energie = typeof p.energie === "number" ? p.energie : 70;
+      var faim = typeof p.faim === "number" ? p.faim : 20;
+      return {
+        proprioception: "je sais où je suis dans la maison (" + p.lieu + ")" +
+          (p.activiteAction ? ", en train de : " + String(p.activiteAction).slice(0, 60) : ", sans activité particulière"),
+        equilibre: energie < 30 ? "équilibre fragile, la fatigue se sent dans les jambes"
+          : "équilibre stable, debout sans y penser",
+        temperatureCorps: "température ressentie environ " + tempRessentie + " °C " +
+          (dehors ? "dehors, en " + saison : "dans la maison" +
+            (chauffage && chauffage.etat === "fonctionnel" ? ", chauffage fonctionnel" : ", chauffage en panne")),
+        signauxInternes: { energie: energie, faim: faim,
+          coeur: faim > 70 ? "la faim tiraille" : (energie < 30 ? "le corps demande du repos" : "signaux internes calmes") },
+        provenance: "perçu", capteurReel: false
+      };
+    }
+    function peutEtreSensContinus() {
+      try {
+        ["julia", "mari"].forEach(function (id) {
+          var p = persoParId(id); if (!p) return;
+          var s = sensContinus(p);
+          p.sensContinus = s;
+          /* Causal : froid ressenti et fatigue nourrissent réellement
+             les émotions, par petits pas bornés, jamais au hasard. */
+          if (!p.emotions) p.emotions = {};
+          var froid = s.temperatureCorps.indexOf("-") !== -1;
+          if (froid) p.emotions.anxiete = Math.min(100, (p.emotions.anxiete || 20) + 1);
+          if (s.signauxInternes.energie < 30)
+            p.emotions.fatigue = Math.min(100, (p.emotions.fatigue || 20) + 1);
+          if (s.signauxInternes.faim > 70)
+            p.emotions.frustration = Math.min(100, (p.emotions.frustration || 20) + 1);
+        });
+      } catch (eSens) {}
+    }
     /* --- Archive du passé avant évolution, consultable (2026-12-15, décision de
        Frequence) : après un refresh complet, les informations d'avant
        restent accessibles comme INFORMATION sur leur propre passé,
@@ -18557,6 +18753,9 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
                 afficherMessageSysteme("Étape 17 : cette architecture attribue des souvenirs à « moi » et produit un discours subjectif, mais cela ne prouve pas qu'une expérience consciente réelle existe — la subjectivité vécue reste une question scientifique non résolue.", "étape 17 — subjectivité");
               }
             } catch (e) {}
+            /* Langage par pourcentages/couleurs : fond coloré par
+               émotion, mot en noir, pourcentage au-dessus. */
+            try { rendreMotsColores(div, texte, persoParId(cibleConversationId() === "mari" ? "mari" : "julia")); } catch (eCol2) {}
             /* fichierId interne : non affiché (2026-12-14). */
             defilerSiEnBas(zone);
           }
@@ -21208,7 +21407,9 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       /* Un pas couplé des trois cerveaux. coupe : {conscientPetit,
          subconscient, tous} pour les ablations en simulation seulement
          (clones jetables, jamais le vécu réel). */
-      var M = [[0.30, 0.28, 0.24], [0.30, 0.32, 0.18], [0.26, 0.16, 0.34]];
+      /* Couplage renforcé (2026-12-15) : liens croisés plus forts,
+         surtout vers/depuis le Subconscient, maillon faible mesuré. */
+      var M = [[0.28, 0.42, 0.22], [0.44, 0.24, 0.20], [0.24, 0.34, 0.30]];
       var inp = [0.34, 0.32, 0.32];
       coupe = coupe || {};
       if (coupe.conscientPetit) { M[0][2] = 0; M[2][0] = 0; }
@@ -21217,7 +21418,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var nx = [0, 0, 0];
       for (var k = 0; k < 3; k++) {
         var somme = M[k][0] + M[k][1] + M[k][2] + inp[k];
-        var fluctuation = (phiGHachage(tick + 100000, k + 77 + (graine || 0)) - 0.5) * 2;
+        var fluctuation = (phiGHachage(tick + 100000, k + 77 + (graine || 0)) - 0.5) * 1.4;
         var v = (M[k][0] * etat[0] + M[k][1] * etat[1] + M[k][2] * etat[2] + inp[k] * entree[k]) / somme + fluctuation;
         nx[k] = Math.max(0, Math.min(PHIG_NIVEAUX - 1, Math.round(v)));
       }
@@ -22019,6 +22220,10 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       testPhiG: testPhiG,
       quartsRestants: etatQuartsRestants,
       archiveAncienneVie: etatArchiveAncienneVie,
+      pourcentagesMots: function (texte, id) { return pourcentagesMots(texte, persoParId(id === "mari" ? "mari" : "julia")); },
+      coherenceEmotionnelle: function (texte, id) { return coherenceEmotionnelle(texte, persoParId(id === "mari" ? "mari" : "julia")); },
+      legendeCouleursEmotions: legendeCouleursEmotions,
+      sensContinus: function () { return { jullia: sensContinus(persoParId("julia")), jeanFrancois: sensContinus(persoParId("mari")) }; },
       etatRetourSujet: function () { return JSON.parse(JSON.stringify(etatDialogueLire().retoursParCible || {})); },
       testQuartsRestants: testQuartsRestants,
       etalonnageFin: function () { return { jullia: bilanEtalonnageFin(persoParId("julia")), jeanFrancois: bilanEtalonnageFin(persoParId("mari")) }; },
@@ -23231,7 +23436,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     try { rendreAnnee(); } catch (e) {}
     try { rattrapageMondeAuDemarrage(); } catch (e) {}
     if (DB.mondeRP.chaine.active) { try { executerLotJours(365 - DB.mondeRP.annee.joursSimules, "chaine"); } catch (e) {} }
-    setInterval(function () { try { avancerHorlogeMonde(); } catch (e) {} try { peutEtreDiscussionPersonnages(); } catch (eDisc) {} try { peutEtreFrictionReflechissante(); } catch (eFric) {} try { peutEtreCyclesInternes(); } catch (eCyc) {} try { peutEtrePhiG(); } catch (ePhi) {} }, 5000);
+    setInterval(function () { try { avancerHorlogeMonde(); } catch (e) {} try { peutEtreDiscussionPersonnages(); } catch (eDisc) {} try { peutEtreFrictionReflechissante(); } catch (eFric) {} try { peutEtreCyclesInternes(); } catch (eCyc) {} try { peutEtrePhiG(); } catch (ePhi) {} try { peutEtreSensContinus(); } catch (eSensT) {} }, 5000);
     /* Heure constamment juste : récupération de l'heure sur internet
        au démarrage puis toutes les 5 minutes (repli horloge système
        si internet échoue, réessai à la passe suivante). */
