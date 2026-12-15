@@ -1,7 +1,7 @@
 
     (function () {
       var fenetre = document.getElementById("fenetre-nouvelle-instance");
-      /* INVERSION (Jimmy, 2026-12-02) : le bouton « Créer une nouvelle
+      /* INVERSION (Frequence, 2026-12-02) : le bouton « Créer une nouvelle
          conscience artificielle » est à DROITE ; le bouton « Générer une
          nouvelle maison » est à GAUCHE (câblé par le module du quartier).
          RÉPARATION POP-UP : la fenêtre est exemptée de la veille

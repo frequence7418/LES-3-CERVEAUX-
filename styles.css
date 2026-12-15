@@ -98,7 +98,7 @@
          DROITE : boîte de communication (l'utilisateur écrit, les réponses s'affichent). */
       .admin-veille { display: none !important; }
 
-      /* ---------- Les deux boutons TOUJOURS VISIBLES (Jimmy, 2026-12-02) ----------
+      /* ---------- Les deux boutons TOUJOURS VISIBLES (Frequence, 2026-12-02) ----------
          La rangée des deux boutons devient une barre FIXE en bas de l'écran :
          elle reste visible et cliquable en permanence, peu importe où on est
          rendu dans le défilement de la page. Fond opaque cohérent avec le
@@ -117,7 +117,7 @@
       }
       #rangee-boutons-bas.admin-veille { display: flex !important; }
       body { padding-bottom: 158px; }
-      /* ---------- Barre d'onglets des consciences (Jimmy, 2026-12-02) ----------
+      /* ---------- Barre d'onglets des consciences (Frequence, 2026-12-02) ----------
          Juste AU-DESSUS des deux gros boutons, dans la même zone fixe en bas :
          [Général] [Jullia] [Mari] puis les emplacements des autres consciences.
          30 emplacements répartis sur la largeur ; un emplacement est INVISIBLE

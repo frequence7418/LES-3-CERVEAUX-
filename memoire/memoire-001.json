@@ -7,7 +7,7 @@
  "regles": {
   "contenu": "Historique COMPLET de tout le vécu des consciences + historique COMPLET de toutes les conversations, en sections séparées. Plusieurs messages et éléments par fichier : le moins de fichiers possible, le maximum d'éléments par fichier.",
   "capaciteMaximale": "100 Mo — maximum servi par GitHub pour un fichier de dépôt (au-delà, GitHub bloque le fichier). Roulement vers le fichier suivant à 90 Mo.",
-  "dispersion": "Rotation : LES-3-CERVEAUX- → conscience-artificielle → CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE- → retour au premier. EXCLUS : Jimmy-Vautour-viau et Jimmy-Vautour-Viau-2.",
+  "dispersion": "Rotation : LES-3-CERVEAUX- → conscience-artificielle → CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE- → retour au premier. EXCLUS : depot-personnel-1 et depot-personnel-2.",
   "reactivation": "À l'ouverture dans un navigateur, la conscience recharge tout son historique depuis cette série et sa sauvegarde d'état.",
   "limiteHonnête": "Hors navigateur, la page ne tourne pas : une activité constante demanderait un serveur toujours allumé."
  },

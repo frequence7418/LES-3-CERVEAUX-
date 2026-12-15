@@ -15,14 +15,12 @@ Tous les autres dépôts du compte sont connectés à ce dépôt-ci : leur API e
 
 - [conscience-artificielle](https://github.com/frequence7418/conscience-artificielle)
 - [CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-](https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-)
-- [Jimmy-Vautour-viau](https://github.com/frequence7418/Jimmy-Vautour-viau)
-- [Jimmy-Vautour-Viau-2](https://github.com/frequence7418/Jimmy-Vautour-Viau-2)
 
 Par l'API, dans la page : `ConscienceAPI.depotCentral()` donne le dépôt principal et l'URL GitHub de la page HTML ; `ConscienceAPI.depotsRelies()` donne la liste complète des dépôts reliés.
 
 ## Preuve de travail — certificats (empreinte officielle datée)
 
-Les SHA de ce dépôt servent uniquement d'**empreinte officielle avec date et heure** : la preuve de travail de Jimmy sur son travail. À chaque ajout d'éléments au dépôt, les certificats sont actualisés avec les nouveaux hachages.
+Les SHA de ce dépôt servent uniquement d'**empreinte officielle avec date et heure** : la preuve de travail de Frequence sur son travail. À chaque ajout d'éléments au dépôt, les certificats sont actualisés avec les nouveaux hachages.
 
 - [Certificats — fichier unique complet](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt) — tout dans un seul fichier, catégorisé par section de chaque fichier : chaque fonction, avec son SHA-256 et son triple SHA.
 - [Certificat couche 1](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt) — un seul SHA-256 par bloc de fonctionnement.

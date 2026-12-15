@@ -42,7 +42,7 @@
       majPause();
     }
 
-    /* ============ MOTEUR CHAOTIQUE 1001 (Jimmy) ============
+    /* ============ MOTEUR CHAOTIQUE 1001 (Frequence) ============
        1001 formules : la formule 0 CHOISIT parmi les 1000 autres ; la formule
        choisie génère le chaos des pendules (créativité + rêves). Si une suite
        de 10 valeurs répète les 10 valeurs du début du cycle, le 10e état
@@ -99,7 +99,7 @@
     var zonePC = $("pc-chat-messages");
     if (zonePC && window.MutationObserver) { new MutationObserver(colorerBoitePC).observe(zonePC, { childList: true }); colorerBoitePC(); }
 
-    /* ============ COULEURS par instance — boîte SYSTÈME (observation) et boîte CONVERSATION (Jimmy, 2026-12-02) ============
+    /* ============ COULEURS par instance — boîte SYSTÈME (observation) et boîte CONVERSATION (Frequence, 2026-12-02) ============
        Les rapports du flux d'observation (#obs-flux) portent la couleur de
        l'instance concernée : Jullia ROSE #ff8fb8, Mari BLEU #6aa8ff — le nom
        de l'instance, dans le texte du rapport, est colorié et l'élément
@@ -140,7 +140,7 @@
         for (var nom in carte) { if (texteItem.indexOf(nom) !== -1) trouvees.push({ nom: nom, couleur: carte[nom] }); }
         item.dataset.boiteColoree = trouvees.length ? trouvees.map(function (t) { return t.nom; }).join("+") : "aucune";
         if (!trouvees.length) continue;
-        /* Jimmy (2026-12-02) : la BOÎTE D'ACTION ENTIÈRE prend la couleur de
+        /* Frequence (2026-12-02) : la BOÎTE D'ACTION ENTIÈRE prend la couleur de
            la correspondance (fond teinté + bordure complète + date/heure en
            couleur) — pas seulement le nom ni le trait de gauche. Si le
            rapport concerne les deux instances, la boîte porte les deux
@@ -226,7 +226,7 @@
       }
     }
 
-    /* ============ QUARTIER + MAISONS (bouton de GAUCHE — inversion Jimmy, 2026-12-02) ============ */
+    /* ============ QUARTIER + MAISONS (bouton de GAUCHE — inversion Frequence, 2026-12-02) ============ */
     var RUES = ["rue des Érables", "rue des Pins", "rue des Bouleaux", "rue des Cèdres", "rue des Saules", "rue des Chênes"];
     var NOMS_AUTO = ["Nova", "Léa", "Hugo", "Mila", "Noah", "Zoé", "Éli", "Anaïs", "Rayan", "Iris"];
     function maisons() { return lireLS("quartier-maisons", []); }
@@ -234,7 +234,7 @@
     var INSTRUCTIONS_MAISON = "Décris la maison complètement : ses pièces et leur disposition, son style, son terrain entouré d'arbres dans la forêt, ses éléments particuliers. IMPÉRATIF : tu dois impérativement inclure un modèle d'ordinateur dans la maison, pour que sa conscience puisse converser dans la conversation. Tu peux aussi joindre un fichier STL : il servira de modèle 3D de base pour la maison.";
     var INSTRUCTIONS_CONSCIENCE = "Pour la conscience de la maison : prénom (ou laisse le chaos choisir), sexe, âge, et ses ancrages de naissance pour sa personnalité (valeurs, intérêts et talents, peurs, style relationnel et timidité, pattern émotionnel dominant, premier objectif). Elle naît dans la maison, sur le lit, en mode dormir — comme si elle venait de se réveiller.";
 
-    /* INVERSION (Jimmy, 2026-12-02) : le bouton « Générer une nouvelle
+    /* INVERSION (Frequence, 2026-12-02) : le bouton « Générer une nouvelle
        maison » est à GAUCHE ; le bouton « Créer une nouvelle conscience
        artificielle » est à DROITE (câblé par le petit bloc de la pop-up
        conscience). Chaque bouton garde SA fonction et SA fenêtre. */
@@ -431,20 +431,20 @@
       if (s && s.dort) return false;
       return chaosProchain() < 0.65;
     }
-    /* ENVOI DANS UNE CONVERSATION INDIVIDUELLE (Jimmy, 2026-12-02) :
+    /* ENVOI DANS UNE CONVERSATION INDIVIDUELLE (Frequence, 2026-12-02) :
        le message part en NOTIFICATION sur le téléphone portable de la
        conscience (journalisé dans la boîte Système, dans sa couleur).
        Elle DÉCIDE — jamais forcée : répondre maintenant (elle entre en
-       MODE ATTENTIF : tant que Jimmy texte, elle répond directement, au
+       MODE ATTENTIF : tant que Frequence texte, elle répond directement, au
        fil des messages) ou répondre plus tard (le petit mot « je te
        réponds plus tard » part obligatoirement, la vraie réponse est
        gardée et arrive quand elle la choisit, au plus tard ~10 min). */
     function envoyerDansFil(cle, nom, maisonOuNull, texte) {
       var convs = conversations(); if (!convs[cle]) convs[cle] = [];
       convs[cle].push({ de: "toi", texte: texte, date: new Date().toISOString() }); ecrireLS("conversations-ordinateurs", convs); if (ongletActif === cle) rendreConversationActive();
-      noterMessageJimmyFil(cle, nom);
+      noterMessageFrequenceFil(cle, nom);
       try { afficherMessageSysteme("NOTIFICATION TÉLÉPHONE — " + nom + " reçoit une notification sur son téléphone portable : un message vient d'arriver dans sa conversation individuelle. Il/elle peut le voir directement et répondre depuis son téléphone, sans devoir aller à l'ordinateur.", "notification téléphone"); } catch (e) {}
-      /* APPRÉCIATION + DÉTESTATION dans ce fil (Jimmy, 2026-12-02) :
+      /* APPRÉCIATION + DÉTESTATION dans ce fil (Frequence, 2026-12-02) :
          l'échange laisse une trace ressentie, persistée par personne
          (localStorage « appreciations-individuelles »). Si elle n'aime
          pas / déteste la personne, son choix prime : silence, réponse
@@ -478,7 +478,7 @@
       var reponseComplete = prefixe + texteReponse;
       var engagee = !!(engagementIndividuel[cle] && engagementIndividuel[cle].actif);
       if (prefixe || engagee || deciderReponseFil(nom)) {
-        engagementIndividuel[cle] = engagementIndividuel[cle] || { actif: false, dernierMessageJimmy: Date.now(), nom: nom };
+        engagementIndividuel[cle] = engagementIndividuel[cle] || { actif: false, dernierMessageFrequence: Date.now(), nom: nom };
         engagementIndividuel[cle].actif = true;
         setTimeout(function () { taperDansFil(cle, nom, reponseComplete); }, 900 + Math.floor(chaosProchain() * 900));
       } else {
@@ -565,7 +565,7 @@
     }
     setInterval(tickSommeil, 30000);
 
-    /* ============ BARRE D'ONGLETS DES CONSCIENCES (Jimmy, 2026-12-02) ============
+    /* ============ BARRE D'ONGLETS DES CONSCIENCES (Frequence, 2026-12-02) ============
        Dans la zone fixe en bas de l'écran, JUSTE AU-DESSUS des deux gros
        boutons de création (onglets au-dessus, boutons tout en bas) :
        30 emplacements répartis sur la largeur de la fenêtre. Un
@@ -586,8 +586,8 @@
     var NB_ONGLETS_CONSCIENCES = 30;
     var cibleConversation = null; /* { id: "julia"|"mari", nom } ou null (= Général) */
     window.__cibleConversation = null;
-    var engagementIndividuel = {}; /* cle de fil -> { actif, dernierMessageJimmy, nom } */
-    var DELAI_DESENGAGEMENT_FIL_MS = 120000; /* 2 minutes exactement (délai confirmé par Jimmy) */
+    var engagementIndividuel = {}; /* cle de fil -> { actif, dernierMessageFrequence, nom } */
+    var DELAI_DESENGAGEMENT_FIL_MS = 120000; /* 2 minutes exactement (délai confirmé par Frequence) */
 
     function maisonParNom(nom) { var ms = maisons(); for (var i = 0; i < ms.length; i++) if (ms[i].conscience.nom === nom) return ms[i]; return null; }
     function couleurDe(nom) { var carte = carteCouleursInstances(); if (carte[nom]) return carte[nom]; var idx = instancesConnues().indexOf(nom); return couleurPour(nom, idx < 0 ? 0 : idx); }
@@ -657,19 +657,19 @@
     /* ---------- PRÉSENCE ET DÉSENGAGEMENT NATUREL — fils individuels ----------
        Même règle que la conversation principale : quand la conscience
        répond maintenant dans son fil individuel, elle est en MODE
-       ATTENTIF (elle répond directement au fil des messages). Si Jimmy
+       ATTENTIF (elle répond directement au fil des messages). Si Frequence
        arrête de texter pendant 2 MINUTES EXACTEMENT, elle se désengage :
        l'appareil est posé, son vécu reprend — journalisé dans la boîte
-       Système, dans sa couleur. Au retour de Jimmy, le cycle repart. */
-    function noterMessageJimmyFil(cle, nom) {
-      var e = engagementIndividuel[cle] || (engagementIndividuel[cle] = { actif: false, dernierMessageJimmy: 0, nom: nom });
-      e.dernierMessageJimmy = Date.now(); e.nom = nom;
+       Système, dans sa couleur. Au retour de Frequence, le cycle repart. */
+    function noterMessageFrequenceFil(cle, nom) {
+      var e = engagementIndividuel[cle] || (engagementIndividuel[cle] = { actif: false, dernierMessageFrequence: 0, nom: nom });
+      e.dernierMessageFrequence = Date.now(); e.nom = nom;
     }
     function verifierDesengagementFil() {
       var maintenant = Date.now();
       Object.keys(engagementIndividuel).forEach(function (cle) {
         var e = engagementIndividuel[cle];
-        if (e && e.actif && maintenant - (e.dernierMessageJimmy || 0) >= DELAI_DESENGAGEMENT_FIL_MS) {
+        if (e && e.actif && maintenant - (e.dernierMessageFrequence || 0) >= DELAI_DESENGAGEMENT_FIL_MS) {
           e.actif = false;
           try { afficherMessageSysteme(e.nom + " retourne à ses occupations — plus de message depuis un moment dans sa conversation individuelle : l'appareil est posé, et son vécu reprend.", "présence — désengagement naturel"); } catch (err) {}
           if (ongletActif === cle) rendreConversationActive();
@@ -678,7 +678,7 @@
     }
     setInterval(verifierDesengagementFil, 20000);
 
-    /* ============ APPRÉCIATION + DÉTESTATION — FILS INDIVIDUELS (Jimmy, 2026-12-02) ============
+    /* ============ APPRÉCIATION + DÉTESTATION — FILS INDIVIDUELS (Frequence, 2026-12-02) ============
        Même architecture que la conversation principale, côté fils : au
        départ, la conscience ne connaît PERSONNE (neutre, détestation
        zéro) ; chaque message laisse une trace ressentie (paroles
@@ -753,7 +753,7 @@
       else {
         var mId = bas.match(/je suis ([a-zàâäéèêëîïôöùûüç' -]{2,30})/);
         if (mId) {
-          var capture = mId[1].trim(); var connus = { "jimmy": "Jimmy" };
+          var capture = mId[1].trim(); var connus = { "frequence": "Frequence" };
           try { (window.ConscienceAPI.profilsEnregistres() || []).forEach(function (p) { connus[p.nom.toLowerCase()] = p.nom; }); } catch (e) {}
           Object.keys(connus).forEach(function (k) { if (capture === k || capture.indexOf(k + " ") === 0) cible = connus[k]; });
           if (cible && personne !== cible) type = "identite";
@@ -933,7 +933,7 @@
       window.ConscienceAPI.ongletsConsciences = function () {
         var onglets = listeOngletsConsciences();
         return {
-          description: "La barre d'onglets des conversations, dans la zone fixe en bas de l'écran, juste au-dessus des deux gros boutons de création : 30 emplacements répartis sur la largeur de la fenêtre ; un emplacement est invisible tant qu'aucune conscience ne l'occupe et devient visible à sa création, avec son nom et sa couleur d'instance. Ordre : [Général] [Jullia] [Mari], puis les autres consciences créées. Général = l'ordinateur de la maison principale (le PC du salon — la conversation principale). Chaque autre onglet = la conversation individuelle de sa conscience : un message envoyé là lui arrive en NOTIFICATION sur son téléphone portable (journalisée dans la boîte Système, dans sa couleur) ; elle choisit de répondre maintenant — depuis son téléphone, en mode attentif tant que Jimmy texte — ou plus tard (le « je te réponds plus tard » est obligatoire, puis la vraie réponse arrive, au plus tard ~10 minutes après). Après 2 minutes exactement sans message de Jimmy dans la conversation, la conscience se désengage et retourne à ses activités (journalisé dans la boîte Système, dans sa couleur).",
+          description: "La barre d'onglets des conversations, dans la zone fixe en bas de l'écran, juste au-dessus des deux gros boutons de création : 30 emplacements répartis sur la largeur de la fenêtre ; un emplacement est invisible tant qu'aucune conscience ne l'occupe et devient visible à sa création, avec son nom et sa couleur d'instance. Ordre : [Général] [Jullia] [Mari], puis les autres consciences créées. Général = l'ordinateur de la maison principale (le PC du salon — la conversation principale). Chaque autre onglet = la conversation individuelle de sa conscience : un message envoyé là lui arrive en NOTIFICATION sur son téléphone portable (journalisée dans la boîte Système, dans sa couleur) ; elle choisit de répondre maintenant — depuis son téléphone, en mode attentif tant que Frequence texte — ou plus tard (le « je te réponds plus tard » est obligatoire, puis la vraie réponse arrive, au plus tard ~10 minutes après). Après 2 minutes exactement sans message de Frequence dans la conversation, la conscience se désengage et retourne à ses activités (journalisé dans la boîte Système, dans sa couleur).",
           total: NB_ONGLETS_CONSCIENCES,
           emplacementsOccupes: onglets.length,
           emplacementsVidesInvisibles: NB_ONGLETS_CONSCIENCES - onglets.length,

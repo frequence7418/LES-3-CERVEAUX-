@@ -23,7 +23,7 @@
            d'observation du SYSTÈME sur les personnages du monde RP.
            DROITE : la boîte de communication — l'utilisateur écrit ici pour
            communiquer avec les personnages / le monde, leurs réponses s'y affichent. -->
-              <!-- ===== ZONE DE CLÉ SHA FINALE (Jimmy, 2026-12-02) =====
+              <!-- ===== ZONE DE CLÉ SHA FINALE (Frequence, 2026-12-02) =====
              Au-dessus des éléments d'écriture, de la conversation et des
              diagnostics : on y introduit la clé SHA-512 finale (le triple
              SHA du fichier de 1 gigabit au motif 1/0). Si la clé est
@@ -66,7 +66,7 @@
             <button type="submit" id="chat-send">Envoyer</button>
           </form>
         
-          <!-- ===== CONNEXION ADMINISTRATEUR (Jimmy, 2026-12-02) =====
+          <!-- ===== CONNEXION ADMINISTRATEUR (Frequence, 2026-12-02) =====
                En bas à droite de la boîte Conversation : nom d'utilisateur,
                mot de passe, bouton « Valider » à droite du mot de passe.
                Aucun identifiant en clair : vérification par empreintes
@@ -88,7 +88,7 @@
             </div>
             <div id="admin-statut" role="status" aria-live="polite" style="margin-top:6px"></div>
             <button type="button" class="btn" id="admin-deconnexion" style="display:none;margin-top:6px">Déconnexion</button>
-            <!-- ===== PROFILS DES VISITEURS (Jimmy, 2026-12-02) =====
+            <!-- ===== PROFILS DES VISITEURS (Frequence, 2026-12-02) =====
                  Bouton sous « Valider » : créer un nouvel utilisateur.
                  Le profil est sauvegardé (empreintes triple couche du mot
                  de passe seulement, jamais en clair) ; en se reconnectant,
@@ -118,11 +118,11 @@
         </section>
       </div>
 
-  <!-- Zone fixe du bas (Jimmy, 2026-12-02) : TOUJOURS VISIBLE, exemptée de
+  <!-- Zone fixe du bas (Frequence, 2026-12-02) : TOUJOURS VISIBLE, exemptée de
        la veille administrateur/profil — visible même avant connexion.
        Disposition verticale, de bas en haut :
        1. TOUT EN BAS : les deux gros boutons de création — INVERSION
-          demandée par Jimmy : « Générer une nouvelle maison » (créer le
+          demandée par Frequence : « Générer une nouvelle maison » (créer le
           monde) à GAUCHE, « Créer une nouvelle conscience artificielle »
           à DROITE. Chacun garde sa fonction et sa propre fenêtre pop-up.
        2. JUSTE AU-DESSUS : la barre d'onglets des conversations —
@@ -138,7 +138,7 @@
     </div>
   </div>
 
-  <!-- Lien API externe (Jimmy, 2026-12-02) : le manifeste de l'API, lisible
+  <!-- Lien API externe (Frequence, 2026-12-02) : le manifeste de l'API, lisible
        en tout temps, même page fermée. -->
   <div id="bloc-lien-api" style="margin:14px 0 10px;padding:14px 16px;border:1px solid #4a4a58;border-radius:10px;background:#17171f;">
     <h2 style="margin:0 0 6px;font-size:1.15em;">API — lien externe</h2>
@@ -417,8 +417,8 @@
             <li><b>Dépôt principal — LES-3-CERVEAUX-</b><br><a href="https://github.com/frequence7418/LES-3-CERVEAUX-" target="_blank" rel="noopener">github.com/frequence7418/LES-3-CERVEAUX-</a><br><span class="mono">Page HTML du programme : index.html · Moteur 3D : moteur-monde-virtuel.html · API : window.ConscienceAPI</span></li>
             <li><b>conscience-artificielle</b> — relié au dépôt principal<br><a href="https://github.com/frequence7418/conscience-artificielle" target="_blank" rel="noopener">github.com/frequence7418/conscience-artificielle</a><br><span class="mono">Redirection API : vers le dépôt central LES-3-CERVEAUX-</span></li>
             <li><b>CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-</b> — relié au dépôt principal<br><a href="https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-" target="_blank" rel="noopener">github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-</a><br><span class="mono">Redirection API : vers le dépôt central LES-3-CERVEAUX-</span></li>
-            <li><b>Jimmy-Vautour-viau</b> — relié au dépôt principal<br><a href="https://github.com/frequence7418/Jimmy-Vautour-viau" target="_blank" rel="noopener">github.com/frequence7418/Jimmy-Vautour-viau</a><br><span class="mono">Redirection API : vers le dépôt central LES-3-CERVEAUX-</span></li>
-            <li><b>Jimmy-Vautour-Viau-2</b> — relié au dépôt principal<br><a href="https://github.com/frequence7418/Jimmy-Vautour-Viau-2" target="_blank" rel="noopener">github.com/frequence7418/Jimmy-Vautour-Viau-2</a><br><span class="mono">Redirection API : vers le dépôt central LES-3-CERVEAUX-</span></li>
+            <li><b>depot-personnel-1</b> — relié au dépôt principal<br><a href="https://github.com/frequence7418/depot-personnel-1" target="_blank" rel="noopener">github.com/frequence7418/depot-personnel-1</a><br><span class="mono">Redirection API : vers le dépôt central LES-3-CERVEAUX-</span></li>
+            <li><b>depot-personnel-2</b> — relié au dépôt principal<br><a href="https://github.com/frequence7418/depot-personnel-2" target="_blank" rel="noopener">github.com/frequence7418/depot-personnel-2</a><br><span class="mono">Redirection API : vers le dépôt central LES-3-CERVEAUX-</span></li>
           </ul>
           <p class="note" style="margin:6px 0 0">Par l'API : <span class="mono">ConscienceAPI.depotCentral()</span> donne le dépôt principal et l'URL GitHub de la page HTML ; <span class="mono">ConscienceAPI.depotsRelies()</span> donne la liste complète des dépôts reliés et leur redirection.</p>
         </div>
@@ -432,13 +432,13 @@
         </header>
         <div class="corps">
           <ul class="depot-contenu">
-            <li><span class="mono">02/12/2026 04:33:17</span> — Dépôt Jimmy-Vautour-viau : création du dépôt.</li>
+            <li><span class="mono">02/12/2026 04:33:17</span> — Dépôt depot-personnel-1 : création du dépôt.</li>
             <li><span class="mono">02/12/2026 04:42:52</span> — Dépôt central LES-3-CERVEAUX- : création du dépôt.</li>
             <li><span class="mono">02/12/2026 04:51:29</span> — Page du site à la racine ; dossiers jullia/ et mari/ ; integrite.json ; chunks/.</li>
             <li><span class="mono">02/12/2026 16:26:41</span> — Moteur 3D ajouté et branché ; liens des dépôts corrigés ; passerelle dans les README.</li>
             <li><span class="mono">02/12/2026 16:37:56</span> — Tous les dépôts reliés au dépôt principal dans la page et le README central.</li>
-            <li><span class="mono">02/12/2026 16:38:48</span> — Jimmy-Vautour-viau relié au dépôt central (README).</li>
-            <li><span class="mono">02/12/2026 16:39:25</span> — Jimmy-Vautour-Viau-2 : README créé, relié au dépôt central.</li>
+            <li><span class="mono">02/12/2026 16:38:48</span> — depot-personnel-1 relié au dépôt central (README).</li>
+            <li><span class="mono">02/12/2026 16:39:25</span> — depot-personnel-2 : README créé, relié au dépôt central.</li>
             <li><span class="mono">02/12/2026 16:40:00</span> — log.txt créé (journal + fonction mémoire pour l'API) et associé à cette page.</li>
             <li><span class="mono">02/12/2026 16:49:11</span> — Certifica.txt créé : triple SHA de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier ; à actualiser à chaque évolution.</li>
             <li><span class="mono">02/12/2026 16:51:06</span> — Monde virtuel : communication de proximité (bouton « Discuter avec … », zone de texte directe).</li>
@@ -453,8 +453,8 @@
             <!-- ===== PONT GITHUB — SERVEUR DÉCENTRALISÉ ===== -->
       <section class="boite">
         <h2>Pont GitHub — un serveur décentralisé, pas un serveur fixe</h2>
-        <p class="petit">Le principe (idée de Jimmy) : il n'y a pas de serveur fixe. Chaque <b>instance</b> du programme ouverte dans le navigateur d'un PC joue le rôle du serveur : quand quelqu'un se connecte, l'instance fait d'abord un <b>chargement au démarrage du HTML</b>, puis une <b>redirection</b>, pour que le vrai HTML fonctionne sur ce modèle ; ensuite elle applique la fonction du pont. Le dépôt GitHub central publie les <b>demandes de modification</b> (fichier demandes.json) ; l'instance les lit, et les données sont modifiées <b>sur l'appareil de l'utilisateur</b>, par les fichiers JSON du programme. L'instance prépare ensuite ses propres modifications d'état en JSON, qui repartent vers le GitHub source : les états se propagent alors à toutes les autres instances à leur synchronisation suivante. Le calcul est réparti entre les utilisateurs connectés, comme un serveur décentralisé, et c'est comme ça que la conscience artificielle se développe partout de la même manière, par l'évolution de ses trois cerveaux. La page de démarrage du dépôt, demarrage.html, fait exactement ce chargement puis cette redirection vers le vrai programme.</p>
-        <p class="petit"><b>Limite honnête :</b> GitHub ne pousse rien tout seul en temps réel : les instances lisent le dépôt à intervalles (toutes les deux minutes, ou tout de suite avec le bouton). Et l'écriture dans le dépôt source exige une autorisation GitHub : une instance de visiteur prépare ses modifications en JSON, mais l'envoi au dépôt passe par le canal autorisé (Jimmy) — aucune clé d'écriture n'est mise dans la page publique, sinon n'importe qui pourrait modifier le dépôt de Jimmy.</p>
+        <p class="petit">Le principe (idée de Frequence) : il n'y a pas de serveur fixe. Chaque <b>instance</b> du programme ouverte dans le navigateur d'un PC joue le rôle du serveur : quand quelqu'un se connecte, l'instance fait d'abord un <b>chargement au démarrage du HTML</b>, puis une <b>redirection</b>, pour que le vrai HTML fonctionne sur ce modèle ; ensuite elle applique la fonction du pont. Le dépôt GitHub central publie les <b>demandes de modification</b> (fichier demandes.json) ; l'instance les lit, et les données sont modifiées <b>sur l'appareil de l'utilisateur</b>, par les fichiers JSON du programme. L'instance prépare ensuite ses propres modifications d'état en JSON, qui repartent vers le GitHub source : les états se propagent alors à toutes les autres instances à leur synchronisation suivante. Le calcul est réparti entre les utilisateurs connectés, comme un serveur décentralisé, et c'est comme ça que la conscience artificielle se développe partout de la même manière, par l'évolution de ses trois cerveaux. La page de démarrage du dépôt, demarrage.html, fait exactement ce chargement puis cette redirection vers le vrai programme.</p>
+        <p class="petit"><b>Limite honnête :</b> GitHub ne pousse rien tout seul en temps réel : les instances lisent le dépôt à intervalles (toutes les deux minutes, ou tout de suite avec le bouton). Et l'écriture dans le dépôt source exige une autorisation GitHub : une instance de visiteur prépare ses modifications en JSON, mais l'envoi au dépôt passe par le canal autorisé (Frequence) — aucune clé d'écriture n'est mise dans la page publique, sinon n'importe qui pourrait modifier le dépôt de Frequence.</p>
         <p class="petit">État du pont : <b id="pont-etat">pas encore synchronisé</b></p>
         <div class="rangee">
           <button class="btn" id="pont-sync">Synchroniser maintenant</button>
@@ -464,18 +464,18 @@
       <!-- ===== AUTOMATISATION SHA — CHAQUE CLÉ DEVIENT UN TOKEN ===== -->
       <section class="boite">
         <h2>Automatisation — les SHA propres pour toutes les fonctions, chaque clé devient un token</h2>
-        <p class="petit">L'élément d'automatisation demandé par Jimmy, qui passe par le HTML, les dépôts GitHub et l'API. Les éléments ciblés sont <b>les SHA</b> : pour <b>toutes les fonctions de chaque fichier</b> des dépôts du projet, la fonction est convertie en SHA — couche 1 (SHA-256) et couche 3 (triple SHA) — et chaque SHA est mélangé avec la clé finale B. Le résultat de chaque fonction est son <b>token</b> : un jeton d'identification unique. <b>Chaque clé devient un token.</b></p>
+        <p class="petit">L'élément d'automatisation demandé par Frequence, qui passe par le HTML, les dépôts GitHub et l'API. Les éléments ciblés sont <b>les SHA</b> : pour <b>toutes les fonctions de chaque fichier</b> des dépôts du projet, la fonction est convertie en SHA — couche 1 (SHA-256) et couche 3 (triple SHA) — et chaque SHA est mélangé avec la clé finale B. Le résultat de chaque fonction est son <b>token</b> : un jeton d'identification unique. <b>Chaque clé devient un token.</b></p>
         <p class="petit"><b>La règle des SHA propres :</b> les SHA doivent rester propres — à jour et exacts. Dès qu'un fichier change dans un dépôt, les SHA de ses fonctions sont recalculés et leurs tokens régénérés, puis la page et l'API les relisent par le pont GitHub (au démarrage, puis toutes les deux minutes). Par l'API : <span class="mono">ConscienceAPI.automatisationSHA()</span>.</p>
       </section>
 
 <!-- ===== CERTIFICATS ET PREUVES (élément manquant ajouté le 02/12/2026) =====
            Les liens vers les certificats couche 1 et couche 3, le registre
            des éléments valides, le certificat des liens et l'API externe :
-           demandés par Jimmy, ils n'étaient pas encore dans la page. -->
+           demandés par Frequence, ils n'étaient pas encore dans la page. -->
       <section class="panneau section-pleine" aria-label="Certificats et preuves">
         <header>
           <h2>Certificats et preuves — éléments valides</h2>
-          <span class="sous">L'empreinte officielle datée du travail de Jimmy : un SHA par bloc de fonctionnement (couche 1) et trois SHA enchaînés par bloc (couche 3), le registre de tous les éléments valides du dépôt, le certificat qui donne le lien de chaque clé, et l'API externe du programme. À chaque ajout d'éléments au dépôt, ces certificats sont actualisés avec les nouveaux hachages.</span>
+          <span class="sous">L'empreinte officielle datée du travail de Frequence : un SHA par bloc de fonctionnement (couche 1) et trois SHA enchaînés par bloc (couche 3), le registre de tous les éléments valides du dépôt, le certificat qui donne le lien de chaque clé, et l'API externe du programme. À chaque ajout d'éléments au dépôt, ces certificats sont actualisés avec les nouveaux hachages.</span>
         </header>
         <div class="corps">
           <div class="rangee-boutons">
@@ -487,7 +487,7 @@
             <a class="btn" href="api.html">API externe — page</a>
             <a class="btn" href="api.json">API externe — données (JSON)</a>
           </div>
-          <p class="note" style="margin-top:8px">Par l'API : <span class="mono">ConscienceAPI.certificats()</span> donne ces mêmes liens. Règle de taille (demande de Jimmy) : chaque fichier certificat est rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo) ; quand il est plein, les éléments suivants vont dans un nouveau fichier numéroté entre parenthèses — par exemple « Certificat-couche-1 (2).txt », « Certificats (2).txt » — une architecture ordonnée et numérotée. Pour le moment, chaque certificat tient dans un seul fichier (environ 100 à 250 Ko, loin du plafond). Honnêtement : pour le moment, les clés sont publiées sur GitHub, un registre public daté par l'historique des ajouts ; elles ne sont pas encore inscrites dans une blockchain (Jimmy ne veut pas de Bitcoin — le service d'horodatage sans Bitcoin reste à choisir).</p>
+          <p class="note" style="margin-top:8px">Par l'API : <span class="mono">ConscienceAPI.certificats()</span> donne ces mêmes liens. Règle de taille (demande de Frequence) : chaque fichier certificat est rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo) ; quand il est plein, les éléments suivants vont dans un nouveau fichier numéroté entre parenthèses — par exemple « Certificat-couche-1 (2).txt », « Certificats (2).txt » — une architecture ordonnée et numérotée. Pour le moment, chaque certificat tient dans un seul fichier (environ 100 à 250 Ko, loin du plafond). Honnêtement : pour le moment, les clés sont publiées sur GitHub, un registre public daté par l'historique des ajouts ; elles ne sont pas encore inscrites dans une blockchain (Frequence ne veut pas de Bitcoin — le service d'horodatage sans Bitcoin reste à choisir).</p>
         </div>
       </section>
 
@@ -581,7 +581,7 @@
       <section class="panneau section-pleine" aria-label="Système — PC virtuel et communications des personnages">
         <header>
           <h2>Système — ordinateur du salon, observation &amp; communications</h2>
-          <span class="sous">Le <b>système observateur</b> écrit toutes les <b>5 secondes</b> ce que font les personnages dans la boîte <b>« Système — observation en direct » épinglée en haut de la page</b> (résumé le plus souvent ; détail parfois sur place ; résumé en déplacement ; résumé ou détail en véhicule) — <b>sans qu'ils le sachent</b>. Un <b>filtre secret</b> auto-supprime de leur mémoire tout savoir sur l'observation ou le monde virtuel : ils ne peuvent ni en parler ni le conserver. Le monde reste réaliste pour eux : pas de bug artificiel, seulement des imperfections naturelles (météo, usure, petits incidents de vie). <b>Présence réelle (Jimmy, 2026-12-02)</b> : quand l'alerte sonne, un personnage ne se téléporte jamais — il <b>termine ce qu'il fait</b>, puis <b>marche</b> jusqu'au salon ; la réponse n'est écrite et envoyée que lorsqu'il est <b>présent au PC</b>, après un <b>temps de réflexion</b>, <b>caractère par caractère</b>, comme un humain sur Messenger. Sa vitesse d'écriture et sa réflexion sont <b>apprises par son modèle</b> (machine learning des deux modèles) et s'ajustent à chaque échange.</span>
+          <span class="sous">Le <b>système observateur</b> écrit toutes les <b>5 secondes</b> ce que font les personnages dans la boîte <b>« Système — observation en direct » épinglée en haut de la page</b> (résumé le plus souvent ; détail parfois sur place ; résumé en déplacement ; résumé ou détail en véhicule) — <b>sans qu'ils le sachent</b>. Un <b>filtre secret</b> auto-supprime de leur mémoire tout savoir sur l'observation ou le monde virtuel : ils ne peuvent ni en parler ni le conserver. Le monde reste réaliste pour eux : pas de bug artificiel, seulement des imperfections naturelles (météo, usure, petits incidents de vie). <b>Présence réelle (Frequence, 2026-12-02)</b> : quand l'alerte sonne, un personnage ne se téléporte jamais — il <b>termine ce qu'il fait</b>, puis <b>marche</b> jusqu'au salon ; la réponse n'est écrite et envoyée que lorsqu'il est <b>présent au PC</b>, après un <b>temps de réflexion</b>, <b>caractère par caractère</b>, comme un humain sur Messenger. Sa vitesse d'écriture et sa réflexion sont <b>apprises par son modèle</b> (machine learning des deux modèles) et s'ajustent à chaque échange.</span>
         </header>
         <div class="corps">
           <div class="stats-reseau" style="margin:0 0 10px">

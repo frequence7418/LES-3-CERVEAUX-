@@ -1,6 +1,6 @@
 NOTE DE RENVOI — ancien fichier Certifica.txt
 
-Le certificat unique « Certifica.txt » est remplacé, à la demande de Jimmy, par DEUX fichiers :
+Le certificat unique « Certifica.txt » est remplacé, à la demande de Frequence, par DEUX fichiers :
 - « Certificat-couche-1.txt » : un seul SHA par bloc de fonctionnement (le SHA-256).
 - « Certificat-couche-3.txt » : trois SHA enchaînés par bloc (SHA-256, puis SHA-512, puis SHA-512).
 Chaque bloc porte aussi son mélange avec la clé B, qui permet de reconstruire la clé originale de chaque fonction dès qu'on a la clé B.

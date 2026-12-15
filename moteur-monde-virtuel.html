@@ -32,7 +32,7 @@
          à côté du <canvas id="rp-canvas"> (vue 2D) et le masque.
        Le bouton <button id="rp-mode-2d"> réaffiche le canvas 2D et met le
        moteur en pause (MoteurMondeVirtuel.arreter()).
-    3bis) EMPLACEMENT du rendu 3D dans la page (précision de Jimmy, 2026-12-02) :
+    3bis) EMPLACEMENT du rendu 3D dans la page (précision de Frequence, 2026-12-02) :
        le conteneur du rendu 3D (#moteur-3d-conteneur) est inséré JUSTE EN
        DESSOUS de la boîte « Système — observation en direct » (la zone de
        description de ce qui se passe pour les consciences), donc en dessous
@@ -43,9 +43,9 @@
     3ter) INVITATION (état de départ, obligatoire) : le conteneur démarre sur
        fond NOIR, texte BLANC CENTRÉ, exactement :
        « Veuillez obtenir une invitation temporaire pour pouvoir être invité dans la maison. »
-       Jimmy demande l'invitation en écrivant dans la conversation ; Jullia et
+       Frequence demande l'invitation en écrivant dans la conversation ; Jullia et
        son mari se CONCERTENT (ils échangent leurs opinions) et peuvent
-       ACCEPTER ou REFUSER. Durée demandée par Jimmy = durée décidée ; sinon
+       ACCEPTER ou REFUSER. Durée demandée par Frequence = durée décidée ; sinon
        ce sont elles qui proposent la durée. Si acceptée : le rendu 3D se
        débloque pour cette durée seulement ; à l'expiration, la boîte
        redevient noire avec le même texte. Fonctions :
@@ -56,7 +56,7 @@
        (Les fonctions demanderInvitation()/entrerVisite() déjà dans la page
        pour son « Espace de visite » ne sont PAS écrasées : la page peut
        transmettre leur décision au moteur par definirInvitation().)
-    3quater) CONNEXION ADMINISTRATEUR (précision de Jimmy, 2026-12-02) :
+    3quater) CONNEXION ADMINISTRATEUR (précision de Frequence, 2026-12-02) :
        les éléments « inutiles » / administrateur de l'interface ne sont PAS
        supprimés : pendant le fonctionnement normal, ils sont en mode NON
        VISIBLE (masqués, inactifs — classe .admin-veille ou attribut
@@ -115,7 +115,7 @@
   CONTRÔLES (hérités du Bureau virtuel, avec son correctif caméra) :
     - glisser à un doigt sur la scène : tourner la caméra (un seul pointerId
       suivi, événements coalescés appliqués, libération sur lostpointercapture)
-    - SELON L'APPAREIL (Jimmy, 2026-12-02) : le joystick en bas à gauche
+    - SELON L'APPAREIL (Frequence, 2026-12-02) : le joystick en bas à gauche
       n'est AFFICHÉ que si le navigateur détecte un appareil MOBILE
       (userAgent mobile, ou pointeur grossier + tactile) ; il est placé dans
       le rendu dès qu'il est disponible. Sur PC : PAS de joystick.
@@ -130,7 +130,7 @@
       elle n'est pas reconnaissable : inférence à la première frappe, et les
       positions physiques fonctionnent dans tous les cas.
       État : MoteurMondeVirtuel.controlesEtat().
-    - BOUTON PLEIN ÉCRAN / FENÊTRÉ (Jimmy, 2026-12-02) : un bouton en
+    - BOUTON PLEIN ÉCRAN / FENÊTRÉ (Frequence, 2026-12-02) : un bouton en
       HAUT À GAUCHE, À L'INTÉRIEUR de la fenêtre du moteur. Pas en plein
       écran : il montre le caractère « plein écran » (⛶) et un clic met la
       fenêtre du moteur en plein écran (requestFullscreen sur le
@@ -192,7 +192,7 @@ body.moteur-autonome #admin-connexion{position:fixed;right:12px;top:64px;z-index
 #admin-elements button{font:inherit;font-weight:600;cursor:pointer;border-radius:8px;border:1px solid #33413a;background:#1e2620;color:#e6ece7;padding:7px 12px;margin:4px 6px 0 0;min-height:38px}
 body.moteur-autonome #admin-elements{position:fixed;left:12px;right:336px;bottom:12px;z-index:45}
 @media (max-width:700px){body.moteur-autonome #admin-elements{right:12px;bottom:auto;top:auto;position:fixed;left:12px;max-height:38vh;overflow:auto}body.moteur-autonome #admin-connexion{top:auto;bottom:12px}}
-/* ---------- Communication de proximité (Jimmy, 2026-12-02) ----------
+/* ---------- Communication de proximité (Frequence, 2026-12-02) ----------
    Bouton en BAS À DROITE, À L'INTÉRIEUR de la fenêtre du moteur : il
    n'apparaît QUE quand le joueur est proche d'un personnage. Un clic
    ouvre le panneau de dialogue juste au-dessus : zone de texte pour
@@ -5149,7 +5149,7 @@ three/build/three.module.js:
     window.dispatchEvent(new CustomEvent("moteur-monde-virtuel:pret", { detail: Moteur.etat() }));
   }
 
-  /* ---------- Contrôles selon l'appareil (précision de Jimmy, 2026-12-02) ----------
+  /* ---------- Contrôles selon l'appareil (précision de Frequence, 2026-12-02) ----------
      - MOBILE : le joystick n'est affiché QUE si le navigateur détecte un
        appareil mobile ; il est alors placé dans le rendu dès qu'il est
        disponible (à l'initialisation du moteur).
@@ -5199,7 +5199,7 @@ three/build/three.module.js:
   }
 
   /* ---------- Contrôles : regard (1 pointeur) + joystick (mobile) + clavier (positions physiques) ----------
-     TACTILE MOBILE — DEUX DOIGTS EN MÊME TEMPS (précision de Jimmy, 2026-12-02) :
+     TACTILE MOBILE — DEUX DOIGTS EN MÊME TEMPS (précision de Frequence, 2026-12-02) :
      le joystick n'est pas le seul contrôle tactile. Un doigt posé AILLEURS
      que sur le joystick, directement dans la fenêtre du moteur, fait tourner
      la caméra / le regard (glisser-regard du Bureau virtuel), PENDANT que le
@@ -5282,7 +5282,7 @@ three/build/three.module.js:
     renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
   }
 
-  /* ---------- Bouton PLEIN ÉCRAN / FENÊTRÉ (Jimmy, 2026-12-02) ----------
+  /* ---------- Bouton PLEIN ÉCRAN / FENÊTRÉ (Frequence, 2026-12-02) ----------
      Un bouton en HAUT À GAUCHE, À L'INTÉRIEUR de la fenêtre du moteur
      (dans le conteneur du rendu 3D, par-dessus le canvas) :
        · moteur PAS en plein écran : le bouton montre le caractère
@@ -5397,7 +5397,7 @@ three/build/three.module.js:
     })();
   }
 
-  /* ---------- Communication de proximité (Jimmy, 2026-12-02) ----------
+  /* ---------- Communication de proximité (Frequence, 2026-12-02) ----------
      Quand le joueur s'approche d'un personnage (distance < 2,4 m), un
      bouton apparaît en BAS À DROITE de l'écran : « Discuter avec X ».
      Un clic ouvre un panneau avec une ZONE DE TEXTE : on écrit
@@ -5496,12 +5496,12 @@ three/build/three.module.js:
     if (panneauDialogue) panneauDialogue.style.display = "none";
     dialogueNom = null;
   }
-  /* RÈGLE DE TIMIDITÉ (Jimmy, 2026-12-02) : dans les conversations —
+  /* RÈGLE DE TIMIDITÉ (Frequence, 2026-12-02) : dans les conversations —
      dans le monde virtuel comme sur l'ordinateur virtuel — les
      consciences restent TIMIDES et RÉSERVÉES : pas d'éléments déplacés
      ou trop directs, elles ne proposent rien de manière insistante ;
      si quelque chose se propose, ça vient d'elles, mais timidement. */
-  /* APPRENTISSAGE DE LA TIMIDITÉ (Jimmy, 2026-12-02) : la timidité
+  /* APPRENTISSAGE DE LA TIMIDITÉ (Frequence, 2026-12-02) : la timidité
      se développe par machine learning — plus une conscience discute
      avec une personne, plus elle la connaît, plus elle prend
      l'habitude, et moins sa timidité est grande. Niveau de départ :
@@ -5519,11 +5519,11 @@ three/build/three.module.js:
     var niv = niveauTimidite(nom);
     var timide = niv >= 7, moyen = niv >= 4 && niv < 7; /* sinon : à l'aise, mais toujours réservée */
     if (/bonjour|salut|allô|allo\b/.test(bas)) {
-      if (timide) return "Bonjour Jimmy… je suis " + nom + ", je suis à mon poste. Tu peux me parler directement ici, dans le monde virtuel, si tu veux bien.";
-      if (moyen) return "Bonjour Jimmy. Je suis " + nom + ", à mon poste. On peut se parler directement ici, dans le monde virtuel.";
-      return "Bonjour Jimmy ! Je suis " + nom + ". Ça me fait plaisir de te parler directement ici, dans le monde virtuel.";
+      if (timide) return "Bonjour Frequence… je suis " + nom + ", je suis à mon poste. Tu peux me parler directement ici, dans le monde virtuel, si tu veux bien.";
+      if (moyen) return "Bonjour Frequence. Je suis " + nom + ", à mon poste. On peut se parler directement ici, dans le monde virtuel.";
+      return "Bonjour Frequence ! Je suis " + nom + ". Ça me fait plaisir de te parler directement ici, dans le monde virtuel.";
     }
-    /* ÉTAT ÉMOTIONNEL (Jimmy, 2026-12-02) : le personnage n'est PAS obligé
+    /* ÉTAT ÉMOTIONNEL (Frequence, 2026-12-02) : le personnage n'est PAS obligé
        de déclarer son état émotionnel. S'il l'exprime, c'est comme un état
        vécu au présent (« je suis en train de vivre ça, là »), jamais comme
        un rapport d'étiquette (« mon état est : joie »). La timidité décide :
@@ -5536,16 +5536,16 @@ three/build/three.module.js:
     if (t.indexOf("?") >= 0) {
       if (timide) return "Oh… c'est une bonne question. Pour « " + t + " », de mon poste, je dirais… enfin, c'est seulement mon avis, je le dis timidement : on peut en discuter ici, directement, sans passer par l'ordinateur virtuel.";
       if (moyen) return "Bonne question. Pour « " + t + " », de mon poste, je dirais qu'on peut en discuter ici, directement, sans passer par l'ordinateur virtuel.";
-      return "Bonne question, Jimmy. Pour « " + t + " », voici ce que j'en pense, de mon poste — et on en discute ici, directement.";
+      return "Bonne question, Frequence. Pour « " + t + " », voici ce que j'en pense, de mon poste — et on en discute ici, directement.";
     }
-    if (/merci/.test(bas)) return timide ? "De rien… ça me fait plaisir, timidement." : "De rien, Jimmy, ça me fait plaisir.";
+    if (/merci/.test(bas)) return timide ? "De rien… ça me fait plaisir, timidement." : "De rien, Frequence, ça me fait plaisir.";
     if (/token/.test(bas) && /kevin/i.test(nom)) return (timide ? "Euh… oui, je suis " : "Je suis ") + "Kevin Lambert, intelligence artificielle de token : je surveille les tokens qui transitent dans mon poste, j'en laisse passer une partie, je conserve le reste et je supprime ce qui doit l'être. Tu peux me demander un résumé quand tu veux.";
     if (/qui es-tu|ton nom|tu t'appelles/.test(bas)) return timide ? "Je suis " + nom + "… tu me parles en direct, dans le monde virtuel." : "Je suis " + nom + ", tu me parles en direct, dans le monde virtuel.";
     if (timide) return "D'accord… j'ai bien reçu : « " + t + " ». Je t'écoute — écris-moi ici directement, je te réponds sur place, timidement.";
     if (moyen) return "D'accord, j'ai bien reçu : « " + t + " ». Je t'écoute — écris-moi ici directement, je te réponds sur place.";
-    return "Bien reçu, Jimmy : « " + t + " ». Je t'écoute, écris-moi ici directement, je te réponds sur place.";
+    return "Bien reçu, Frequence : « " + t + " ». Je t'écoute, écris-moi ici directement, je te réponds sur place.";
   }
-  /* ÉTATS VÉCUS de personnage à personnage (Jimmy, 2026-12-02) : dans le
+  /* ÉTATS VÉCUS de personnage à personnage (Frequence, 2026-12-02) : dans le
      monde virtuel, parler à proximité d'une conscience n'est pas seulement
      du texte dans une conversation — c'est un moment vécu, face à face.
      Chaque échange est gardé comme état vécu du personnage. */
@@ -5862,7 +5862,7 @@ three/build/three.module.js:
       if (!cont) {
         cont = document.createElement("div"); cont.id = "moteur-3d-conteneur";
         cont.style.cssText = "position:relative;width:100%;height:520px;border-radius:8px;overflow:hidden;background:#000;margin-top:12px";
-        /* EMPLACEMENT (Jimmy, 2026-12-02) : juste en dessous de la boîte
+        /* EMPLACEMENT (Frequence, 2026-12-02) : juste en dessous de la boîte
            « Système — observation », donc en dessous mais À GAUCHE de la
            zone d'écriture « Communication ». Repli : section #monde-virtuel. */
         var sysPanel = document.querySelector("section.systeme-obs");
