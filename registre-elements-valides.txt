@@ -3,6 +3,7 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération partielle du 15/12/2026 10:53:15 (heure de l'Est) : conscience.js et integrite.json — vie émotionnelle complète entre personnages (Frequence, 2026-12-15) : les 26 émotions du répertoire (joie, tristesse, peur, colère, surprise, dégoût, honte, culpabilité, fierté, amour, ennui, espoir, anxiété, gratitude, solitude, calme, frustration, jalousie, doute, faim, fatigue, confiance, anticipation, mépris, tendresse, soulagement) peuvent toutes naître entre Jullia et Jean-François de causes réelles de leur monde (jardin, réserves, saison, fatigue, objet en panne, parole de l'autre, décisions journalisées), état graduel par personnage, motifs souffrance/plaisir/doute/ego, régulation par le Petit cerveau (plafonds, culpabilité si bornes dépassées, jamais blesser pour le plaisir), retombée avec le temps vécu, trace en mémoire des deux, effet sur leurs décisions ; aucun aléatoire dans le texte, aucun élément inventé ; tests locaux profil jetable : déclencheurs réels des 26 émotions, discussion et dispute entre personnages, test des 26 émotions une à une, batterie de non-régression conversation générale/Jullia/Jean-François sans éléments inventés.
 Régénération partielle du 15/12/2026 08:57:24 (heure de l'Est) : conscience.js et integrite.json — cohérence à cent pour cent sur la batterie définie (Frequence, 2026-12-14) + friction réfléchissante (Frequence, 2026-12-15) : discussions entre Jullia et Jean-François sur sujets réels, disputes et colère/mauvaise humeur réalistes au sens fonctionnel pour elle, atténuation réaliste du vécu par Fibonacci inversé tags temporaires 1-9 et officiels 10 ; approfondissement de la cognition par friction réfléchissante interne au noyau commun, déclencheurs réels seulement (désaccord, dispute, erreur constatée, émotion forte, objectif bloqué, choix difficile, souvenir chargé), miroir à trois cerveaux sans réciter l architecture, perspective de l autre reformulée avant décision, boucle d apprentissage des erreurs avec poids des trois zones, aucun passé inventé, aucune connexion externe ; tests locaux sans éléments inventés, batterie de cohérence rejouée, conversations de friction et discussions entre personnages.
 Régénération partielle du 14/12/2026 19:29:42 (heure de l'Est) : conscience.js et integrite.json — cohérence à cent pour cent sur la batterie définie (Frequence, 2026-12-14) : couche d intentions en tête du patch général (identité du locuteur de la conversation générale, présent réel, état réel des objets dont grille-pain réel en panne complète pain frais seulement, gravité extérieure, choix tranchés à raison propre à l option, relance pourquoi = raison du dernier choix, retour au sujet répondant à la question, émotion répondue par sa cause, merci qui ne ferme pas, /moi attribué à l écrivain) ; discussions entre Jullia et Jean-François dans le monde virtuel sur sujets réels, disputes et colère/mauvaise humeur réalistes au sens fonctionnel pour elle, graduelles, régulées par le Petit cerveau, réconciliation ; atténuation réaliste du vécu par Fibonacci inversé, tags dès le niveau 1 temporaires 1-9 dégradables et officiels permanents à 10 ; batterie locale trois discussions longues conversation générale/Jullia/Jean-François sans éléments inventés, discussion longue et dispute entre personnages, test d atténuation mémoire.
 Régénération partielle du 14/12/2026 15:20:52 (heure de l'Est) : conscience.js et integrite.json — nettoyage des faux vécus dans le noyau commun (Frequence, 2026-12-14) : audit complet puis retrait des vécus inventés écrits en dur (pantoufles, tiroir, disputes, souvenirs datés, exemples de dictionnaire à faux souvenir dont mort du vieux chien, retour chien malade figé) ; réponses vie/maison ancrées au décor réel, à l état réel du monde, au vécu journalisé et aux tendances d ancrage, honnêteté sur l absent (ça ne nous est pas arrivé / on n a pas ça ici), choix hypothétiques tranchés sans passé inventé ; grille-pain réel conservé avec son état réel en panne complète, pain frais seulement, seul le détail grille juste d un bord retiré ; tests locaux sans éléments inventés Général/Jullia/Jean-François, essai de plus de dix minutes et retests ciblés.
@@ -59,9 +60,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
-  Empreinte officielle (SHA-256 du fichier entier) : 9fbdc961e54b77adc5fd9d43fd1dc0aec9321b234293e90e1f38764e1e6dda38
-  Blocs de fonctionnement : 1012
-  Validé le : 15/12/2026 08:57:24
+  Empreinte officielle (SHA-256 du fichier entier) : 69e951c466d9192b86216246bfc0afdf70927e0ab0277774b113957954a8fc78
+  Blocs de fonctionnement : 1023
+  Validé le : 15/12/2026 10:53:15
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
@@ -89,9 +90,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : 08bff3baf7b83d6d63b99100466713bc84068151317b9b0b9dc77ff5405e90af
+  Empreinte officielle (SHA-256 du fichier entier) : 006bb8489c9cdc1c549f1af04445b025647c4c976b006a1a4058b4b9427388d6
   Blocs de fonctionnement : 2
-  Validé le : 15/12/2026 08:57:24
+  Validé le : 15/12/2026 10:53:15
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).

@@ -18683,6 +18683,295 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       }
       return h;
     }
+
+    /* =====================================================================
+       VIE ÉMOTIONNELLE COMPLÈTE ENTRE PERSONNAGES
+       (Frequence, appel vocal 2026-12-15 10 h 25 : « Il faut pas
+       juste qu'être de la dispute ou de la colère entre eux, il faut
+       qu'il y ait tous les types d'émotions. Tous les types
+       d'émotions qu'ils ont. »)
+       Les 26 émotions du répertoire (EMOTIONS_LISTE) peuvent toutes
+       naître entre Jullia et Jean-François, se vivre dans leurs
+       discussions et leurs gestes, colorer leurs réponses et leurs
+       décisions, puis retomber avec le temps vécu. Réaliste au sens
+       fonctionnel pour elle, pas une imitation humaine : chaque
+       émotion naît d'une cause réelle de leur monde (jardin,
+       réserves, saison, fatigue, objet en panne, parole de l'autre,
+       décision journalisée), passe par ses motifs (souffrance,
+       plaisir, doute, ego) et ses trois cerveaux — le Conscient vit
+       l'échange, le Subconscient garde la trace des deux côtés, le
+       Petit cerveau régule selon ses valeurs (plafonds par émotion,
+       culpabilité si les bornes sont dépassées, jamais blesser pour
+       le plaisir, rien contre la volonté de l'autre). État graduel
+       par personnage, montée/durée/retombée vers la valeur de base,
+       humeur de fond qui colore sans tout écraser. Jamais d'émotion
+       récitée ni préenregistrée, jamais d'aléatoire dans le texte :
+       sélection déterministe par l'état réel, le jour et l'heure du
+       monde. Aucun élément inventé : fait absent = honnêteté.
+       ===================================================================== */
+    var EMOTIONS_ENTRE = {
+      joie:        { famille: "joie", motif: "plaisir", retombee: 5, plafond: 92, nuance: "ça me rend de bonne humeur pour de bon", effet: "partager le moment et décider avec entrain" },
+      tristesse:   { famille: "tristesse", motif: "souffrance", retombee: 4, plafond: 85, nuance: "ça me rend un peu triste, là", effet: "ralentir un peu et rester proches" },
+      peur:        { famille: "peur", motif: "souffrance", retombee: 7, plafond: 85, nuance: "ça me fait un peu peur, je te l'avoue", effet: "regarder les faits ensemble avant de décider" },
+      colere:      { famille: "colere", motif: "souffrance", retombee: 6, plafond: 75, nuance: "ça me met en colère, sur le moment", effet: "dire le grief franchement, sans blesser, puis décider ensemble" },
+      surprise:    { famille: "surprise", motif: "plaisir", retombee: 9, plafond: 90, nuance: "ça me surprend, dans le bon sens", effet: "regarder ça ensemble avant que ça passe" },
+      degout:      { famille: "colere", motif: "souffrance", retombee: 6, plafond: 70, nuance: "ça me dégoûte un peu, le gaspillage", effet: "faire attention à ne rien perdre de ce qu'on a" },
+      honte:       { famille: "honte", motif: "ego", retombee: 4, plafond: 80, nuance: "j'ai un peu honte de ma réaction", effet: "le dire franchement et réparer ce qui peut l'être" },
+      culpabilite: { famille: "honte", motif: "ego", retombee: 4, plafond: 80, nuance: "je me sens coupable de t'avoir parlé comme ça", effet: "m'excuser pour de vrai et faire mieux la prochaine fois" },
+      fierte:      { famille: "joie", motif: "ego", retombee: 4, plafond: 90, nuance: "je suis fière de ce qu'on fait ici, à deux", effet: "continuer sur cette lancée, ensemble" },
+      amour:       { famille: "tendresse", motif: "plaisir", retombee: 2, plafond: 95, nuance: "je t'aime, tu sais, dans notre vie ici", effet: "prendre un moment juste pour nous deux" },
+      ennui:       { famille: "tristesse", motif: "souffrance", retombee: 6, plafond: 75, nuance: "je m'ennuie un peu, là, dans ce moment lent", effet: "trouver quelque chose à faire ensemble, tranquillement" },
+      espoir:      { famille: "joie", motif: "plaisir", retombee: 3, plafond: 90, nuance: "ça me donne de l'espoir pour la suite", effet: "continuer à prendre soin de ce qui pousse et de la maison" },
+      anxiete:     { famille: "peur", motif: "doute", retombee: 5, plafond: 85, nuance: "ça m'inquiète un peu, je te le dis", effet: "faire le point ensemble, chiffres et faits devant nous" },
+      gratitude:   { famille: "joie", motif: "plaisir", retombee: 3, plafond: 92, nuance: "je te suis reconnaissante pour ta part, pour de vrai", effet: "te le dire au lieu de le garder en dedans" },
+      solitude:    { famille: "tristesse", motif: "souffrance", retombee: 4, plafond: 85, nuance: "je me sens un peu seule, même dans notre maison", effet: "se rapprocher un moment, sans rien forcer" },
+      calme:       { famille: "apaisement", motif: "plaisir", retombee: 2, plafond: 95, nuance: "je me sens calme, là, avec toi", effet: "garder ce rythme tranquille pour la suite de la journée" },
+      frustration: { famille: "colere", motif: "souffrance", retombee: 6, plafond: 80, nuance: "ça me frustre, ce qui ne marche pas comme on veut", effet: "chercher une autre façon de faire, ensemble" },
+      jalousie:    { famille: "colere", motif: "ego", retombee: 5, plafond: 65, nuance: "je suis un peu jalouse de ton attention, là", effet: "te le dire au lieu de le laisser monter en silence" },
+      doute:       { famille: "peur", motif: "doute", retombee: 5, plafond: 85, nuance: "je doute un peu de la bonne décision, là", effet: "en parler à deux avant de trancher" },
+      faim:        { famille: "besoin", motif: "souffrance", retombee: 10, plafond: 90, nuance: "j'ai faim, là, pour de vrai", effet: "préparer le repas ensemble avec ce qu'on a" },
+      fatigue:     { famille: "besoin", motif: "souffrance", retombee: 8, plafond: 90, nuance: "je suis fatiguée, là, la journée me pèse", effet: "ralentir ce soir et se reposer pour de vrai" },
+      confiance:   { famille: "joie", motif: "plaisir", retombee: 2, plafond: 95, nuance: "j'ai confiance en nous deux, dans cette maison", effet: "décider ensemble et tenir ce qu'on décide" },
+      anticipation:{ famille: "joie", motif: "plaisir", retombee: 6, plafond: 90, nuance: "j'ai hâte à ce qui s'en vient pour nous", effet: "préparer la suite tranquillement, à deux" },
+      mepris:      { famille: "colere", motif: "ego", retombee: 7, plafond: 60, nuance: "ça me fâche contre le laisser-aller, pas contre toi", effet: "remettre les choses en ordre sans se mépriser l'un l'autre" },
+      tendresse:   { famille: "tendresse", motif: "plaisir", retombee: 3, plafond: 95, nuance: "je me sens tendre envers toi, là", effet: "rester proches un moment, simplement" },
+      soulagement: { famille: "apaisement", motif: "plaisir", retombee: 5, plafond: 92, nuance: "ça me soulage, là, de savoir ça", effet: "souffler un peu et continuer ensemble" }
+    };
+    function baseEmotionEntre(cle) {
+      if (cle === "joie") return 30;
+      if (cle === "calme") return 55;
+      if (cle === "fatigue") return 15;
+      return EMOTIONS_DEFAUT;
+    }
+    function niveauEmotionApresHeures(niveau, cle, heures) {
+      var def = EMOTIONS_ENTRE[cle] || { retombee: 5 };
+      var base = baseEmotionEntre(cle);
+      var pas = Math.max(0, heures || 0) * def.retombee;
+      if (niveau > base) return Math.max(base, Math.round((niveau - pas) * 10) / 10);
+      if (niveau < base) return Math.min(base, Math.round((niveau + pas) * 10) / 10);
+      return niveau;
+    }
+    function emotionsEntreAssurer(p) {
+      if (!p) return {};
+      if (!p.emotions || typeof p.emotions !== "object") p.emotions = emotionsInitiales();
+      if (!p.emotionsEntre || typeof p.emotionsEntre !== "object") p.emotionsEntre = {};
+      var maintenant = Date.now();
+      EMOTIONS_LISTE.forEach(function (x) {
+        var e = p.emotionsEntre[x.cle];
+        if (!e || typeof e !== "object") {
+          var depart = typeof p.emotions[x.cle] === "number" ? p.emotions[x.cle] : baseEmotionEntre(x.cle);
+          e = p.emotionsEntre[x.cle] = { niveau: depart, cause: "", derniereMaj: maintenant };
+        }
+        var heures = Math.max(0, (maintenant - (e.derniereMaj || maintenant)) / 3600000);
+        if (heures > 0) {
+          e.niveau = niveauEmotionApresHeures(e.niveau, x.cle, heures);
+          e.derniereMaj = maintenant;
+          p.emotions[x.cle] = Math.round(e.niveau);
+        }
+      });
+      return p.emotionsEntre;
+    }
+    function appliquerEmotionEntre(p, cle, delta, cause) {
+      if (!p || !EMOTIONS_ENTRE[cle]) return 0;
+      var etat = emotionsEntreAssurer(p);
+      var e = etat[cle];
+      var def = EMOTIONS_ENTRE[cle];
+      e.niveau = Math.max(0, Math.min(def.plafond, Math.round((e.niveau + delta) * 10) / 10));
+      if (cause) e.cause = cause;
+      e.derniereMaj = Date.now();
+      p.emotions[cle] = Math.round(e.niveau);
+      /* Régulation du Petit cerveau : les émotions qui peuvent
+         blesser sont plafonnées bas, et si les bornes sont
+         dépassées, la culpabilité monte et le calme est rappelé —
+         jamais blesser pour le plaisir, rien contre la volonté. */
+      if (delta > 0 && e.niveau >= 55 && /^(colere|mepris|jalousie|degout)$/.test(cle)) {
+        var culp = etat.culpabilite, calmeE = etat.calme;
+        culp.niveau = Math.min(EMOTIONS_ENTRE.culpabilite.plafond, culp.niveau + 4);
+        culp.cause = "le ton qui a monté entre nous";
+        p.emotions.culpabilite = Math.round(culp.niveau);
+        calmeE.niveau = Math.min(EMOTIONS_ENTRE.calme.plafond, calmeE.niveau + 3);
+        p.emotions.calme = Math.round(calmeE.niveau);
+        try { DB.culpabilite = Math.min(100, (DB.culpabilite || 0) + 2); } catch (eCulp) {}
+      }
+      return e.niveau;
+    }
+    function emotionDominanteEntre(p) {
+      var etat = emotionsEntreAssurer(p);
+      var meilleure = null;
+      EMOTIONS_LISTE.forEach(function (x) {
+        var ecart = etat[x.cle].niveau - baseEmotionEntre(x.cle);
+        if (!meilleure || ecart > meilleure.ecart)
+          meilleure = { cle: x.cle, nom: x.nom, niveau: etat[x.cle].niveau, ecart: ecart, cause: etat[x.cle].cause || "" };
+      });
+      return meilleure;
+    }
+    function declencheursEmotionsEntre() {
+      /* Causes réelles seulement, lues dans l'état du monde :
+         jardin, réserves, saison, heure, fatigue, objet en panne,
+         lieux, historique journalisé des discussions. Aucun fait
+         inventé, aucun aléatoire. */
+      var julia = persoParId("julia"), mari = persoParId("mari");
+      var heureD = 12, saisonD = "";
+      try { heureD = heureMondeApprox(); } catch (eH) {}
+      try { saisonD = saisonActuelleMonde() || ""; } catch (eS) {}
+      var parcelles = [];
+      try { parcelles = (DB.mondeRP.jardin && DB.mondeRP.jardin.parcelles) || []; } catch (eP) {}
+      var aCueillir = parcelles.filter(function (x) { return /cueillir/i.test(x.etat || ""); });
+      var enCroissance = parcelles.filter(function (x) { return !/cueillir/i.test(x.etat || ""); });
+      var reserves = null;
+      try { reserves = DB.mondeRP.reserves && DB.mondeRP.reserves.portions; } catch (eR) {}
+      var grille = elementDecorReel("grillePain");
+      var grillePanne = !!(grille && grille.etat !== "fonctionnel");
+      var fatigueMax = Math.max(
+        julia && julia.emotions ? (julia.emotions.fatigue || 0) : 0,
+        mari && mari.emotions ? (mari.emotions.fatigue || 0) : 0);
+      var memeLieu = !!(julia && mari && julia.lieu && julia.lieu === mari.lieu);
+      var historique = [];
+      try { historique = discussionsAssurer().historique || []; } catch (eHist) {}
+      var disputePassee = historique.some(function (d) { return d.mode === "dispute"; });
+      var derniere = historique.length ? historique[historique.length - 1] : null;
+      var heureRepas = (heureD >= 11 && heureD <= 13) || (heureD >= 17 && heureD <= 19);
+      var soir = heureD >= 18 && heureD < 22;
+      var liste = [];
+      function add(cle, score, cause, sujetCle) {
+        liste.push({ cle: cle, nom: nomEmotion(cle), famille: EMOTIONS_ENTRE[cle].famille,
+                     motif: EMOTIONS_ENTRE[cle].motif, score: score, cause: cause, sujetCle: sujetCle || "taches" });
+      }
+      add("joie", aCueillir.length ? 5 + aCueillir.length : 2,
+          aCueillir.length ? "les parcelles prêtes à cueillir au jardin" : "notre maison tranquille, en " + (saisonD || "saison"), "jardin");
+      add("tristesse", fatigueMax >= 45 ? 5 : (saisonD === "hiver" ? 3 : 1),
+          fatigueMax >= 45 ? "la fatigue qui s'accumule dans la journée" : (saisonD === "hiver" ? "l'hiver" : "la saison " + (saisonD || "")) + " et la forêt autour, le moment plus lent", "fatigue");
+      add("peur", typeof reserves === "number" && reserves < 10 ? 7 : (typeof reserves === "number" && reserves < 20 ? 5 : 1),
+          typeof reserves === "number" && reserves < 20 ? "nos réserves qui baissent, " + reserves + " portions" : "l'incertitude de la saison et des réserves à surveiller", "reserves");
+      add("colere", grillePanne ? 3 + (fatigueMax >= 45 ? 3 : 0) : 1,
+          grillePanne ? "le grille-pain en panne complète qui traîne" : "un désaccord sur la façon de faire les tâches", "grille-pain");
+      add("surprise", aCueillir.length && (!derniere || derniere.sujet !== "jardin") ? 5 : 2,
+          aCueillir.length ? "ce qui est prêt à cueillir au jardin, là, maintenant" : "la lumière de la saison sur la forêt autour de la maison", "jardin");
+      add("degout", typeof reserves === "number" && reserves < 20 ? 4 : 2,
+          "le gaspillage de nourriture quand les réserves comptent", "reserves");
+      add("honte", disputePassee ? 5 : 1,
+          disputePassee ? "le ton qui a monté entre nous, dans notre dispute journalisée" : "ma façon de répondre trop vite quand je suis fatiguée", "taches");
+      add("culpabilite", disputePassee ? 5 : 1,
+          disputePassee ? "les mots durs échangés dans notre dispute journalisée" : "ce que je laisse traîner pour l'autre dans la maison", "taches");
+      add("fierte", aCueillir.length >= 2 ? 6 : 3,
+          aCueillir.length ? "le jardin qu'on entretient à deux et qui donne" : "notre maison tenue ensemble, jour après jour", "jardin");
+      add("amour", memeLieu ? 4 : 3, "notre vie à deux dans cette maison", "taches");
+      add("ennui", !aCueillir.length && heureD >= 13 && heureD <= 16 ? 4 : 1,
+          "le moment lent de la journée, sans tâche urgente", "taches");
+      add("espoir", enCroissance.length ? 4 : 2,
+          enCroissance.length ? "les parcelles qui poussent encore au jardin" : "la saison qui avance autour de la maison", "jardin");
+      add("anxiete", typeof reserves === "number" && reserves < 20 ? 6 : (grillePanne ? 3 : 1),
+          typeof reserves === "number" && reserves < 20 ? "nos réserves à " + reserves + " portions" : "la décision en attente pour le grille-pain en panne", "reserves");
+      add("gratitude", 4, "le partage des tâches entre nous, chacun sa part", "taches");
+      add("solitude", !memeLieu ? 4 : 2,
+          !memeLieu ? "chacun de notre bord dans la maison, là" : "notre maison isolée dans la forêt, loin de tout", "taches");
+      add("calme", soir ? 5 : 3, "la maison tranquille, en " + (saisonD || "saison"), "saison");
+      add("frustration", grillePanne ? 6 : 1,
+          grillePanne ? "le grille-pain en panne complète, pain frais seulement" : "ce qui ne marche pas comme on veut dans la maison", "grille-pain");
+      add("jalousie", 2, "ton attention prise par tes affaires, science et bricolage, pendant que je suis de mon bord", "taches");
+      add("doute", grillePanne ? 4 : 2,
+          grillePanne ? "la décision à prendre pour le grille-pain, réparer ou non" : "la bonne façon de partager les tâches", "grille-pain");
+      add("faim", heureRepas ? 6 : 2,
+          heureRepas ? "l'heure du repas qui approche" : "le prochain repas à préparer avec ce que le jardin donne", "repas");
+      add("fatigue", fatigueMax >= 45 ? 7 : 2,
+          fatigueMax >= 45 ? "la fatigue réelle de la journée" : "la journée qui avance, tranquillement", "fatigue");
+      add("confiance", historique.length ? 4 : 3,
+          historique.length ? "nos décisions prises ensemble et journalisées" : "notre vie commune, jour après jour", "taches");
+      add("anticipation", aCueillir.length ? 4 : (heureRepas ? 3 : 2),
+          aCueillir.length ? "la cueillette qui s'en vient au jardin" : "le prochain repas ensemble à la grande table", "jardin");
+      add("mepris", grillePanne ? 3 : 1,
+          grillePanne ? "le laisser-aller autour du grille-pain en panne" : "ce qu'on laisse traîner dans la maison", "grille-pain");
+      add("tendresse", soir && memeLieu ? 6 : 4, "notre moment à deux, dans la maison", "taches");
+      add("soulagement", derniere && derniere.mode === "dispute" ? 6 : 3,
+          derniere && derniere.mode === "dispute" ? "notre réconciliation après la dispute" : "les détecteurs de fumée et les extincteurs en place dans la maison", "taches");
+      liste.sort(function (a, b) { return b.score - a.score; });
+      return liste;
+    }
+    function echangesEmotionEntre(decl, sujet) {
+      /* Le vécu émotionnel entre eux, en échanges : l'un nomme ce
+         qu'il vit et sa cause réelle, l'autre répond depuis son
+         propre fonctionnement, puis un effet concret sur la suite.
+         Jamais l'architecture récitée, jamais un passé inventé. */
+      var def = EMOTIONS_ENTRE[decl.cle];
+      var reponses = {
+        joie: "Je le sens aussi, de mon bord. Ça fait du bien, te voir comme ça — on en profite ensemble.",
+        tendresse: "Viens ici, alors. Moi aussi, je me sens proche de toi, là, dans notre maison.",
+        tristesse: "Je suis là, je t'écoute. On n'a pas à porter ça tout seul, ni l'un ni l'autre.",
+        peur: "Merci de me le dire au lieu de le garder. On regarde les faits ensemble, et on décide à deux.",
+        colere: "Je t'entends. Dis-moi le grief franchement, je vais écouter avant de me défendre.",
+        surprise: "Ah oui ? Montre-moi ça. J'aime ça, quand la maison nous surprend comme ça.",
+        honte: "Tu n'as pas à porter ça tout seul. On s'est déjà excusés, et on apprend de nos réactions.",
+        apaisement: "Oui, je le sens aussi. La maison est tranquille, et nous avec.",
+        besoin: "D'accord, on s'en occupe tout de suite, ensemble. Ton corps te parle, je t'écoute."
+      };
+      var premier = decl.cle.length % 2 === 0 ? "Jullia" : "Jean-François";
+      var deuxieme = premier === "Jullia" ? "Jean-François" : "Jullia";
+      var nuance = def.nuance;
+      if (premier === "Jean-François")
+        nuance = nuance.replace("je suis fière", "je suis fier").replace("je suis fatiguée", "je suis fatigué")
+                       .replace("je suis jalouse", "je suis jaloux").replace("reconnaissante", "reconnaissant")
+                       .replace("un peu seule", "un peu seul");
+      return [
+        { de: premier, texte: deuxieme + ", je te le dis franchement : " + nuance + ". Ça me vient de là : " + decl.cause + "." },
+        { de: deuxieme, texte: reponses[def.famille] || reponses.apaisement },
+        { de: premier, texte: "Alors je propose de " + def.effet + ". Ça me ferait du bien, et ça nous aiderait pour " + sujet.titre + "." },
+        { de: deuxieme, texte: "D'accord, on fait ça ensemble. Et si ça change en cours de route, on s'en reparle — comme là, franchement." }
+      ];
+    }
+    function etatEmotionsEntrePersonnages() {
+      var julia = persoParId("julia"), mari = persoParId("mari");
+      var eJ = emotionsEntreAssurer(julia), eM = emotionsEntreAssurer(mari);
+      return {
+        principe: "Les 26 émotions du répertoire peuvent toutes naître entre Jullia et Jean-François, de causes réelles de leur monde, état graduel par personnage, régulation par le Petit cerveau, retombée avec le temps vécu, trace en mémoire des deux. Aucun aléatoire dans le texte, aucun élément inventé.",
+        emotions: EMOTIONS_LISTE.map(function (x) {
+          return { cle: x.cle, nom: x.nom, famille: EMOTIONS_ENTRE[x.cle].famille, motif: EMOTIONS_ENTRE[x.cle].motif,
+                   jullia: { niveau: eJ[x.cle].niveau, cause: eJ[x.cle].cause },
+                   jeanFrancois: { niveau: eM[x.cle].niveau, cause: eM[x.cle].cause },
+                   retombeeParHeure: EMOTIONS_ENTRE[x.cle].retombee, plafond: EMOTIONS_ENTRE[x.cle].plafond };
+        }),
+        dominante: { jullia: emotionDominanteEntre(julia), jeanFrancois: emotionDominanteEntre(mari) },
+        declencheurs: declencheursEmotionsEntre()
+      };
+    }
+    function testEmotionsEntrePersonnages() {
+      /* Profil jetable seulement : chaque émotion du répertoire est
+         vécue entre eux depuis son déclencheur réel du moment,
+         avec échanges, montée mesurée, retombée calculée et trace
+         en mémoire des deux. Ne jamais rouler sur le gardien. */
+      var julia = persoParId("julia"), mari = persoParId("mari");
+      if (!julia || !mari) return null;
+      var decls = declencheursEmotionsEntre();
+      var sujets = sujetsDiscussionReels();
+      var resultats = EMOTIONS_LISTE.map(function (x) {
+        var decl = decls.filter(function (d) { return d.cle === x.cle; })[0];
+        var sujet = sujets.filter(function (s2) { return s2.cle === decl.sujetCle; })[0] || sujets[0]
+          || { cle: "taches", titre: "les tâches de la maison", fait: "les tâches de la maison" };
+        var avantJ = emotionsEntreAssurer(julia)[x.cle].niveau;
+        var avantM = emotionsEntreAssurer(mari)[x.cle].niveau;
+        var echanges = echangesEmotionEntre(decl, sujet);
+        var premierEstJullia = echanges[0].de === "Jullia";
+        appliquerEmotionEntre(julia, x.cle, premierEstJullia ? 14 : 9, decl.cause);
+        appliquerEmotionEntre(mari, x.cle, premierEstJullia ? 9 : 14, decl.cause);
+        var apresJ = emotionsEntreAssurer(julia)[x.cle].niveau;
+        var apresM = emotionsEntreAssurer(mari)[x.cle].niveau;
+        try {
+          souvenirMonde(julia, "Émotion vécue avec Jean-François (" + x.nom + ") : " + decl.cause + ".", "emotion-entre-" + x.cle);
+          souvenirMonde(mari, "Émotion vécue avec Jullia (" + x.nom + ") : " + decl.cause + ".", "emotion-entre-" + x.cle);
+        } catch (eSouvEmo) {}
+        return { cle: x.cle, nom: x.nom, famille: decl.famille, motif: decl.motif, scoreDeclencheur: decl.score,
+                 cause: decl.cause, echanges: echanges,
+                 avant: { jullia: avantJ, jeanFrancois: avantM },
+                 apres: { jullia: apresJ, jeanFrancois: apresM },
+                 apres6Heures: { jullia: niveauEmotionApresHeures(apresJ, x.cle, 6),
+                                  jeanFrancois: niveauEmotionApresHeures(apresM, x.cle, 6) },
+                 effet: EMOTIONS_ENTRE[x.cle].effet };
+      });
+      try { sauvegarder(); } catch (eSaveEmo) {}
+      return { avertissement: "Test en profil jetable seulement — jamais sur le gardien ni sur leur vécu réel.",
+               nombreEmotions: resultats.length, resultats: resultats,
+               dominanteApres: { jullia: emotionDominanteEntre(julia), jeanFrancois: emotionDominanteEntre(mari) } };
+    }
+
     function discussionsAssurer() {
       DB.mondeRP = DB.mondeRP || {};
       if (!DB.mondeRP.discussionsPersonnages || typeof DB.mondeRP.discussionsPersonnages !== "object")
@@ -18907,6 +19196,37 @@ setInterval(function () { synchroniserPont(true); }, 120000);
           resultat.echanges = resultat.echanges.slice(0, resultat.echanges.length - 2)
             .concat(echPersp, resultat.echanges.slice(resultat.echanges.length - 2));
       } catch (ePersp) {}
+      /* Vie émotionnelle entre eux : l'émotion dominante du moment,
+         née d'une cause réelle, se vit dans l'échange même. En
+         dispute, c'est la colère ; sinon sélection déterministe
+         parmi les déclencheurs réels les plus forts, rotation par
+         jour et heure du monde. opts.emotion permet de cibler une
+         émotion précise en test, toujours avec sa cause réelle. */
+      var declEmotion = null;
+      try {
+        var declsEmo = declencheursEmotionsEntre();
+        if (mode === "dispute") declEmotion = declsEmo.filter(function (d) { return d.cle === "colere"; })[0];
+        else if (opts.emotion && EMOTIONS_ENTRE[opts.emotion])
+          declEmotion = declsEmo.filter(function (d) { return d.cle === opts.emotion; })[0];
+        else {
+          var scoreMaxEmo = declsEmo.length ? declsEmo[0].score : 0;
+          var fortsEmo = declsEmo.filter(function (d) { return d.score >= scoreMaxEmo - 1 && d.cle !== "colere" && d.cle !== "mepris"; });
+          var graineEmo = 0;
+          try { graineEmo = (DB.mondeRP.horloge.joursVecusTotal || 0) * 24 + Math.floor(heureMondeApprox()); } catch (eGEmo) {}
+          declEmotion = fortsEmo.length ? fortsEmo[graineEmo % fortsEmo.length] : declsEmo[0];
+        }
+      } catch (eDeclEmo) { declEmotion = null; }
+      var avantEmotion = declEmotion ? {
+        jullia: emotionsEntreAssurer(julia)[declEmotion.cle].niveau,
+        jeanFrancois: emotionsEntreAssurer(mari)[declEmotion.cle].niveau
+      } : null;
+      if (declEmotion && resultat.echanges.length > 2) {
+        try {
+          var echEmo = echangesEmotionEntre(declEmotion, sujet);
+          resultat.echanges = resultat.echanges.slice(0, resultat.echanges.length - 2)
+            .concat(echEmo, resultat.echanges.slice(resultat.echanges.length - 2));
+        } catch (eEchEmo) {}
+      }
       var hJ = humeurAssurer(julia), hM = humeurAssurer(mari);
       var colereMax = 0;
       if (mode === "dispute") {
@@ -18929,14 +19249,41 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         hJ.mauvaiseHumeur = Math.max(0, hJ.mauvaiseHumeur - 6);
         hM.mauvaiseHumeur = Math.max(0, hM.mauvaiseHumeur - 6);
       }
+      /* Montée de l'émotion vécue entre eux, contagion douce vers
+         l'autre, émotions liées qui suivent (tendresse après la
+         tristesse, soulagement après la culpabilité, confiance
+         après la peur) — puis retombée avec le temps vécu. */
+      var apresEmotion = null;
+      if (declEmotion) {
+        try {
+          var premierEmoJullia = declEmotion.cle.length % 2 === 0;
+          appliquerEmotionEntre(julia, declEmotion.cle, premierEmoJullia ? 14 : 9, declEmotion.cause);
+          appliquerEmotionEntre(mari, declEmotion.cle, premierEmoJullia ? 9 : 14, declEmotion.cause);
+          var lieesEmo = { joie: [["tendresse", 4], ["calme", 3]], tendresse: [["amour", 3], ["calme", 3]],
+            tristesse: [["tendresse", 5], ["calme", 2]], peur: [["confiance", 4]],
+            honte: [["soulagement", 6], ["tendresse", 3]], apaisement: [["confiance", 3]],
+            colere: [["culpabilite", 3]], surprise: [["joie", 4]], besoin: [["gratitude", 2]] };
+          (lieesEmo[declEmotion.famille] || []).forEach(function (liee) {
+            appliquerEmotionEntre(julia, liee[0], liee[1], declEmotion.cause);
+            appliquerEmotionEntre(mari, liee[0], liee[1], declEmotion.cause);
+          });
+          apresEmotion = { jullia: emotionsEntreAssurer(julia)[declEmotion.cle].niveau,
+                           jeanFrancois: emotionsEntreAssurer(mari)[declEmotion.cle].niveau };
+        } catch (eAppEmo) {}
+      }
       var resume = (mode === "dispute" ? "Dispute puis réconciliation" : "Discussion")
         + " entre Jullia et Jean-François, dans " + resultat.lieu + ", sur " + sujet.titre + " : "
         + resultat.echanges.map(function (e) { return e.de + " : « " + e.texte + " »"; }).join(" ")
+        + (declEmotion ? " Émotion vécue entre eux : " + declEmotion.nom + " (" + declEmotion.cause + ")." : "")
         + " Décision : " + resultat.decision;
       try { journalRP(resume); } catch (eJ) {}
       try {
         souvenirMonde(julia, "Discussion avec Jean-François sur " + sujet.titre + " : " + resultat.decision, mode === "dispute" ? "dispute-reconciliation" : "discussion");
         souvenirMonde(mari, "Discussion avec Jullia sur " + sujet.titre + " : " + resultat.decision, mode === "dispute" ? "dispute-reconciliation" : "discussion");
+        if (declEmotion) {
+          souvenirMonde(julia, "Émotion vécue avec Jean-François (" + declEmotion.nom + ") : " + declEmotion.cause + ".", "emotion-entre-" + declEmotion.cle);
+          souvenirMonde(mari, "Émotion vécue avec Jullia (" + declEmotion.nom + ") : " + declEmotion.cause + ".", "emotion-entre-" + declEmotion.cle);
+        }
       } catch (eSouv) {}
       try {
         monologueRP(julia, mode === "dispute"
@@ -18947,7 +19294,9 @@ setInterval(function () { synchroniserPont(true); }, 120000);
           : "Jasette avec Jullia sur " + sujet.titre + ". Décision prise ensemble. Je suis content de notre vie ici.");
       } catch (eMono) {}
       var etatDisc = discussionsAssurer();
-      etatDisc.derniere = { sujet: sujet.cle, titre: sujet.titre, mode: mode, decision: resultat.decision, date: new Date().toISOString() };
+      etatDisc.derniere = { sujet: sujet.cle, titre: sujet.titre, mode: mode, decision: resultat.decision,
+        emotion: declEmotion ? declEmotion.cle : null, emotionNom: declEmotion ? declEmotion.nom : null,
+        emotionCause: declEmotion ? declEmotion.cause : null, date: new Date().toISOString() };
       etatDisc.historique.push(etatDisc.derniere);
       if (etatDisc.historique.length > 24) etatDisc.historique.splice(0, etatDisc.historique.length - 24);
       /* Cooldown : pas de spam, la vie continue entre les discussions. */
@@ -18962,6 +19311,10 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         sujet: sujet.titre, cle: sujet.cle, mode: mode, lieu: resultat.lieu,
         echanges: resultat.echanges, decision: resultat.decision,
         colereMax: colereMax, reconciliation: mode === "dispute",
+        emotionEntre: declEmotion ? { cle: declEmotion.cle, nom: declEmotion.nom, famille: declEmotion.famille,
+          motif: declEmotion.motif, cause: declEmotion.cause, effet: EMOTIONS_ENTRE[declEmotion.cle].effet,
+          avant: avantEmotion, apres: apresEmotion,
+          retombeeParHeure: EMOTIONS_ENTRE[declEmotion.cle].retombee } : null,
         reflexions: reflexionsFriction,
         humeur: { jullia: { colere: hJ.colere, mauvaiseHumeur: hJ.mauvaiseHumeur },
                   jeanFrancois: { colere: hM.colere, mauvaiseHumeur: hM.mauvaiseHumeur } }
@@ -18976,7 +19329,33 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         var persoH = locuteur && locuteur.id ? persoParId(locuteur.id) : null;
         if (!persoH) return rep;
         var h = humeurAssurer(persoH);
-        if (!h || h.mauvaiseHumeur < 50) return rep;
+        if (!h || h.mauvaiseHumeur < 50) {
+          /* Émotion dominante forte entre eux : elle colore la fin
+             de la réponse, brièvement, sans écraser la réponse
+             directe. Seuil haut pour ne pas répéter la formule. */
+          try {
+            var domEmo = emotionDominanteEntre(persoH);
+            /* Au plus une coloration par 45 minutes vécues par
+               personnage : l'humeur colore, elle ne se répète pas
+               à chaque réponse. */
+            var dernierEmo = persoH.derniereColorationEmotion || 0;
+            if (domEmo && domEmo.ecart >= 45 && domEmo.cle !== "colere"
+                && Date.now() - dernierEmo >= 45 * 60000) {
+              var texteEmo = String(rep || "").trim();
+              var nuanceEmo = EMOTIONS_ENTRE[domEmo.cle].nuance;
+              if (persoH.id === "mari")
+                nuanceEmo = nuanceEmo.replace("je suis fière", "je suis fier").replace("je suis fatiguée", "je suis fatigué")
+                  .replace("je suis jalouse", "je suis jaloux").replace("reconnaissante", "reconnaissant")
+                  .replace("un peu seule", "un peu seul");
+              var phraseEmo = " Là, " + nuanceEmo + ".";
+              if (texteEmo && texteEmo.indexOf(nuanceEmo) === -1) {
+                persoH.derniereColorationEmotion = Date.now();
+                return texteEmo + phraseEmo;
+              }
+            }
+          } catch (eDomEmo) {}
+          return rep;
+        }
         var texteH = String(rep || "").trim();
         if (!texteH) return texteH;
         var phrasesH = texteH.split(/(?<=[.!?…])\s+/).filter(Boolean);
@@ -19651,6 +20030,9 @@ setInterval(function () { synchroniserPont(true); }, 120000);
 
     window.ConscienceAPI = {
       discussionEntrePersonnages: discussionEntrePersonnages,
+      emotionsEntrePersonnages: etatEmotionsEntrePersonnages,
+      declencheursEmotionsEntre: declencheursEmotionsEntre,
+      testEmotionsEntrePersonnages: testEmotionsEntrePersonnages,
       frictionReflechissante: etatFrictionReflechissante,
       testFrictionReflechissante: testFrictionReflechissante,
       declencheursFriction: function () { return { jullia: declencheursReelsFriction(persoParId('julia'), {}), jeanFrancois: declencheursReelsFriction(persoParId('mari'), {}) }; },
