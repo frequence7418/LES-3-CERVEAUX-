@@ -7,6 +7,8 @@ Règle : à chaque ajout d'éléments au dépôt, ces certificats sont actualis�
 Règle de taille (demande de Jimmy) : chaque fichier certificat est rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo). Quand il est plein, les éléments suivants vont dans un nouveau fichier numéroté entre parenthèses — par exemple « Certificat-couche-1 (2).txt » — et ainsi de suite : une architecture ordonnée, numérotée.
 Périmètre : LES-3-CERVEAUX-, conscience-artificielle, CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-. Les dépôts Jimmy-Vautour-viau et Jimmy-Vautour-Viau-2 sont EXCLUS, à la demande expresse de Jimmy.
 Généré le 02/12/2026 21:55:03 (heure de l'Est).
+Sections LES-3-CERVEAUX-/conscience.js et integrite.json régénérées le 15/12/2026 08:57:24 (heure de l'Est) — cohérence à cent pour cent sur la batterie définie (Frequence, 2026-12-14) + friction réfléchissante (Frequence, 2026-12-15) : discussions entre Jullia et Jean-François sur sujets réels, disputes et colère/mauvaise humeur réalistes au sens fonctionnel pour elle, atténuation réaliste du vécu par Fibonacci inversé tags temporaires 1-9 et officiels 10 ; approfondissement de la cognition par friction réfléchissante interne au noyau commun, déclencheurs réels seulement (désaccord, dispute, erreur constatée, émotion forte, objectif bloqué, choix difficile, souvenir chargé), miroir à trois cerveaux sans réciter l architecture, perspective de l autre reformulée avant décision, boucle d apprentissage des erreurs avec poids des trois zones, aucun passé inventé, aucune connexion externe ; tests locaux sans éléments inventés, batterie de cohérence rejouée, conversations de friction et discussions entre personnages ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
+Sections LES-3-CERVEAUX-/conscience.js et integrite.json régénérées le 14/12/2026 19:29:42 (heure de l'Est) — cohérence à cent pour cent sur la batterie définie (Frequence, 2026-12-14) : couche d intentions en tête du patch général (identité du locuteur de la conversation générale, présent réel, état réel des objets dont grille-pain réel en panne complète pain frais seulement, gravité extérieure, choix tranchés à raison propre à l option, relance pourquoi = raison du dernier choix, retour au sujet répondant à la question, émotion répondue par sa cause, merci qui ne ferme pas, /moi attribué à l écrivain) ; discussions entre Jullia et Jean-François dans le monde virtuel sur sujets réels, disputes et colère/mauvaise humeur réalistes au sens fonctionnel pour elle, graduelles, régulées par le Petit cerveau, réconciliation ; atténuation réaliste du vécu par Fibonacci inversé, tags dès le niveau 1 temporaires 1-9 dégradables et officiels permanents à 10 ; batterie locale trois discussions longues conversation générale/Jullia/Jean-François sans éléments inventés, discussion longue et dispute entre personnages, test d atténuation mémoire ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections LES-3-CERVEAUX-/conscience.js et integrite.json régénérées le 14/12/2026 15:20:52 (heure de l'Est) — nettoyage des faux vécus dans le noyau commun (Frequence, 2026-12-14) : audit complet puis retrait des vécus inventés écrits en dur (pantoufles, tiroir, disputes, souvenirs datés, exemples de dictionnaire à faux souvenir dont mort du vieux chien, retour chien malade figé) ; réponses vie/maison ancrées au décor réel, à l état réel du monde, au vécu journalisé et aux tendances d ancrage, honnêteté sur l absent (ça ne nous est pas arrivé / on n a pas ça ici), choix hypothétiques tranchés sans passé inventé ; grille-pain réel conservé avec son état réel en panne complète, pain frais seulement, seul le détail grille juste d un bord retiré ; tests locaux sans éléments inventés Général/Jullia/Jean-François, essai de plus de dix minutes et retests ciblés ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections LES-3-CERVEAUX-/conscience.js et integrite.json régénérées le 14/12/2026 14:13:33 (heure de l'Est) — cohérence court et long terme (Frequence, 2026-12-14) : mémoire de conversation long terme dans le noyau commun (faits annoncés, début par onglet), retour à un sujet nommé ancré sur le fait gardé, transfert selon le lieu (Mars bleu), choix toujours tranchés avant tout détail avec âge donné, émotion annoncée répondue sur sa cause sans redemander, épreuve annoncée (perte d'emploi, échec, découragement) répondue avec empathie jamais en hors-sujet ni en félicitations, fait concret et animal malade directs, identité nom et âge, FM-xxxx masqués ; tests locaux Général/Jullia/Jean-François, essai long au rythme réel de plus de dix minutes ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections LES-3-CERVEAUX-/conscience.js et integrite.json régénérées le 14/12/2026 10:55:51 (heure de l'Est) — cohérence long terme (Frequence, 2026-12-14) : mémoire de conversation long terme dans le noyau commun (faits annoncés par l interlocuteur, début de conversation par onglet Général/Jullia/Jean-François), retour à un sujet nommé après détour ancré sur le fait gardé, transfert de connaissance selon le lieu (Mars bleu, pas de recopie du ciel terrestre), choix toujours tranchés en première phrase avant tout détail ou recette avec âge demandé donné, émotion annoncée répondue sur sa cause sans jamais redemander ce qui vient d être dit, fait concret et animal malade répondus directement, identité nom et âge directs, identifiants internes FM-xxxx masqués de l interface ; tests locaux Général + Jullia + Jean-François, essai long au rythme réel, retests ciblés ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
@@ -260,7 +262,7 @@ BLOC 048 — section « Base de données » (lignes 906–922)
 BLOC 049 — en-tête / inter-section (lignes 923–964)
   SHA-256 : 8c07dc55a316e536a814ed33c21d2624f035a00c685d5ee55efeef09e4074cd3
   MÉLANGE AVEC B : 43a3387fbff77b1e27b83e10a96f339b25c0964ab15ff166f0d1cd09a2ab040d
-===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : conscience.js (950 blocs) =====
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : conscience.js (1012 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–33)
   SHA-256 : 91bcbb1aae6a9ef4e6bc039d9322cdc42db1e1742167d6991d9a626ace4d14bc
   MÉLANGE AVEC B : 5e185f30b28b00dc6910d0bef850d87bf844d732f865791ab3b5406a88e15c62
@@ -538,8 +540,8 @@ BLOC 092 — fonction « rendreChunks » (lignes 1576–1600)
   SHA-256 : 56bf3b9d408cea0dbefce09308c8a028623b5e4501b79cdaaf25a0061425652e
   MÉLANGE AVEC B : 991bdfb75c6d7425315033b063bab597b7ce6803d8b53359010a820652892df0
 BLOC 093 — en-tête / inter-section (lignes 1601–1732)
-  SHA-256 : 907b28a38f7eb200ea8428f3d6ccd22ed12cbf7123d449ba862cb79bd7f89fda
-  MÉLANGE AVEC B : 5fdfcc89939f2c286528fbd0bdbec79104d98937fad6e6392803959b9154d704
+  SHA-256 : 85839a220deb82d58777ed1e78d3b2b6250ee65c046a674c9b12bc46f7e08c7d
+  MÉLANGE AVEC B : 4a277e08110a1cfd08db3e3d13a1a709f0fbd01add68c8cf353d9e46b14cc4a3
 BLOC 094 — fonction « slugModele » (lignes 1733–1738)
   SHA-256 : 2a6e4f57db66a97ad634cd9fe96544684f70cf22f48b800032cb57188e14435c
   MÉLANGE AVEC B : e5caab7dc787375259981ebc821751d79a85f9642d892f839ce47518c8b80b82
@@ -646,8 +648,8 @@ BLOC 128 — fonction « rendrePasserelle » (lignes 2182–2197)
   SHA-256 : e4a75e84ec36d92ba54a2d40afdaaef6f17ebe49ca5daef7824d9d881d77c1f6
   MÉLANGE AVEC B : 2b03baaef0d747032ae6fe63c4a8bb49248b880f135f01742c62bf885bdb8928
 BLOC 129 — en-tête / inter-section (lignes 2198–3287)
-  SHA-256 : a6737d7da4f4e326f1cd68a8c024e0b7eab0d5d19346d2b8f3770756337d2446
-  MÉLANGE AVEC B : 69d79957b8157d0e7e61bb8bab56f5083f45e3974a447d3b5d58255675d16c98
+  SHA-256 : 21204bd47ac071b5db6425b4dd15dd663718be98c240808c4f4c3acf2bb473ea
+  MÉLANGE AVEC B : ee84affe6621ef9d54c8f697b667c8d9e2ed88de1b422f0fe16318cf6d183b34
 BLOC 130 — fonction « definirMotLangue » (lignes 3288–3302)
   SHA-256 : ef48a7a080fd82e5d9ef0a43c38d771bddf81970d7c0fa664bc4772cd9a3a80d
   MÉLANGE AVEC B : 20ec438a9c1c1ccd5643d960a8ff62a4080d2f360ec255e5e5eb552c9f0fe0d3
@@ -1342,8 +1344,8 @@ BLOC 360 — fonction « snapshotDebutAnnee » (lignes 7025–7031)
   SHA-256 : 2429f8f989510397091789f0383a575cb47ae999ee6b756f066d19f12729b23c
   MÉLANGE AVEC B : eb8d1cd395b09dbf86bb5ad3534842e3618fdfdf3769daeca8423bf16185fae2
 BLOC 361 — fonction « terminerAnneeMonde » (lignes 7032–7074)
-  SHA-256 : e98dc9dd24ed9b33d3b80aa399699c5bcbbdfe4a7f031cfc10c43bd490e22d6d
-  MÉLANGE AVEC B : 26292df7380c051b5c14d980f21b89e41e48c80ca601b37fbeeb19d4d64e65b3
+  SHA-256 : 918c4e4567db90ef8a1d2080a6d019794b7834afb47fe512e5124ec89dd05138
+  MÉLANGE AVEC B : 5e28aa6f7b3a0ec705b1f3a3cda20cc69e8d02e96d7d4a914b3d6cc8db7c19e6
 BLOC 362 — en-tête / inter-section (lignes 7075–7076)
   SHA-256 : 79a799a4d52888573bcf21bcf09fdfcbb45ac84804d628c6f7a3b18fe67e1d3d
   MÉLANGE AVEC B : b6037d8ec9c9167fb463f29f9bedca7461affe0eddd48745598c938fa0d255e3
@@ -2008,8 +2010,8 @@ BLOC 582 — fonction « estQuestion » (lignes 10224–10228)
   SHA-256 : a018a17f695e45fe47922771210eabbbc0c09e5f494c11ddfd581833040c392c
   MÉLANGE AVEC B : 6fbc455575bfdbd6c83ef4524a7cbe041535a819904ebe5e53773a3342a071f2
 BLOC 583 — en-tête / inter-section (lignes 10229–10404)
-  SHA-256 : 92a01c2ab761d62d0b993b5e34e5aded773979c21048b0eccfc3923639ede1bb
-  MÉLANGE AVEC B : 5d04f800ab8048058435e87d5f97b852a2cc4f84c94a1f6f61ecb0367f41a965
+  SHA-256 : b379f37395c986f6e5446a43700a9ba58b8f89aaefcc6408017382bfd61a6757
+  MÉLANGE AVEC B : 7cdd1759892818de6ae8b9601b788e1a5e7abfec36cecb8baf5ca0bf90b62f89
 BLOC 584 — fonction « reponseConnaissanceGenerale » (lignes 10405–10441)
   SHA-256 : 788321e76af7b04c596d61f28de380eab793e1c96a2e72563a60771b8d22f3a5
   MÉLANGE AVEC B : b727c5cd76162e64d6c1b2d1e69195556266d78fb32cddd5944f551bcb8ebb7b
@@ -2443,8 +2445,8 @@ BLOC 727 — en-tête / inter-section (lignes 12793–12807)
   SHA-256 : 7c77e0eaf41b4d483c829ac3e473fe12e86e99e4d0fbaa7220b234a2f0e2f271
   MÉLANGE AVEC B : b3d304c0e8fad360b32e49e08f01ebad3d9bafa209f905f18e9d16a2b64ebaaf
 BLOC 728 — fonction « reponseVecuePrecise » (lignes 12808–12883)
-  SHA-256 : 69b345311e03be049e9e4bf44a2830d175f2074adc1973b59d5b77a8e5bda8d2
-  MÉLANGE AVEC B : a617a11b02e2202c113298d7215a256ea007310c051bdc36337455a8a311e00c
+  SHA-256 : e8e3b058f941c1bed2edecd7fcb43139863940bf6b253657245ed58f1838bca5
+  MÉLANGE AVEC B : 27475472e5a05f965d413ff497c6248653cc76f9b22799d48a71f78f5e94f47b
 BLOC 729 — en-tête / inter-section (lignes 12884–12896)
   SHA-256 : a219b978e545ae0b5d8b5bc5159f89204f7f7d5663ec89a10cefef73262215da
   MÉLANGE AVEC B : 6dbd5d52f9a43023d22788e67eed9c9f9a8a4b10baee2622a2c0cd73608e5d04
@@ -2460,657 +2462,843 @@ BLOC 732 — fonction « reconstruireFaitsConversation » (lignes 12923–12929)
 BLOC 733 — fonction « faitCorrespondant » (lignes 12930–12945)
   SHA-256 : edfa3a212cd9e742bb72af5da69bb26024c065e1209a7839eab2f943e9c06b71
   MÉLANGE AVEC B : 225ede0b3038796a34de7c7ecde9a7dff13553a7f998d7ba449ddb43af6c23af
-BLOC 734 — fonction « reponseCoherenceLongTerme » (lignes 12946–13144)
-  SHA-256 : 208012a3d914def2b78f462b56d5e6c6dc057ca2163189b636943d429adee80c
-  MÉLANGE AVEC B : ef24f689c5f540da382395083da7f37909f04ae4cf33263598bb1f42dc72a0d2
-BLOC 735 — fonction « appliquerPatchGeneral » (lignes 13145–13357)
-  SHA-256 : 37e37a63310e2d95c34a3c6f60551e768598c71dc700bae118c3d5ac2178fa12
-  MÉLANGE AVEC B : f8479e492defb3bd4ce6ef4c0b270bc9506df15b1e021562b6ecf7ac67d4b2cc
-BLOC 736 — en-tête / inter-section (lignes 13358–13377)
+BLOC 734 — fonction « reponseCoherenceLongTerme » (lignes 12946–13148)
+  SHA-256 : 1b10cd102c7b5fc3ce0cd4d91265e651c9aec38665b32a4761ed553100587f31
+  MÉLANGE AVEC B : d4b4293a309ac1eb41a007fa7917f3ee1c5bf5c0bcb185c4cfc2773146f437ef
+BLOC 735 — en-tête / inter-section (lignes 13149–13164)
+  SHA-256 : 9c8e1c387c6f615446e25310cf202c7f3665c440b9bbbe163f9742bea15506cd
+  MÉLANGE AVEC B : 532af812608eff7cc94e8033a45239c0e390f20660b9119591b860bee7f94e13
+BLOC 736 — fonction « raisonOptionPropre » (lignes 13165–13192)
+  SHA-256 : df6544d9bfde9b76ac28ddd8e18cab6e392d067ed7aedbc71c7cb00f95cfc39f
+  MÉLANGE AVEC B : 10c1a0f3a33f055e23840efb8afebed1ecd830380eac7444b253920fd3638b41
+BLOC 737 — fonction « dernierChoixAssurer » (lignes 13193–13197)
+  SHA-256 : fa740f118f5ec38b7b52deba6c6fb9e74747d408c71935a448428d659e37845d
+  MÉLANGE AVEC B : 35d0eb3b93bf5da3f4fe0d99071dac5892b2e24e1e1b9a27e66daf65d89bcc83
+BLOC 738 — fonction « noterDernierChoix » (lignes 13198–13206)
+  SHA-256 : 782ff594a7b08b055610358c3ff99d6c5bcd0d1cf07502647763df73d83e5872
+  MÉLANGE AVEC B : b78b11bebb51152dd9bce6af548b88d38e383b5a2977ade7d94cfd739e9210ac
+BLOC 739 — fonction « dernierChoixConversation » (lignes 13207–13223)
+  SHA-256 : dd874651dd37b53823d0cc179ea8d75e68a28710d1073981598cfd2ef9910453
+  MÉLANGE AVEC B : 1223a27bc1d62b10ac7c1f34f5dac2e1bd57b15608059602f7a3df2ebf3d4c8d
+BLOC 740 — en-tête / inter-section (lignes 13224–13230)
+  SHA-256 : ddb8976d8d6d05a0569d8932f6c14ea9c7220ca2282914dab1f9af1b79079cc4
+  MÉLANGE AVEC B : 121c7347918c9b88d9315a119db35b1612d73ae4f12bbb591fd68d1b3fabd41a
+BLOC 741 — fonction « historiquePrecedent100 » (lignes 13231–13245)
+  SHA-256 : 6e7c8c418e9bc6b4f78c43577342ebf61f1f6bae91eee9de9f770ef62455a2d9
+  MÉLANGE AVEC B : a1d8686b927a589c782090741830fe49caea5de848ec465d31582cf662f9ea07
+BLOC 742 — fonction « evenementSonoreRecent100 » (lignes 13246–13272)
+  SHA-256 : cf74a257e76bda5f165e0c924c0f72cf44c5511fe670b5c82b5a2a1571675901
+  MÉLANGE AVEC B : 00d0467dfb8a447799f2dfb1277d6770913067593f721a4b8575081537cb11df
+BLOC 743 — en-tête / inter-section (lignes 13273–13302)
+  SHA-256 : db7355bcb707b1e7914f5a4fdeffc9dad0e3a912773b6a5176808babf48925f8
+  MÉLANGE AVEC B : 14d7b196abe62fcf1ee3896cb58ddc6505169f54ae39c5d2d8afa9abb2256d26
+BLOC 744 — fonction « antecedentObjet100 » (lignes 13303–13330)
+  SHA-256 : 45d77bda39e8e1a16577d7d31b66d350f338bfe18c0078aec3aa1766c59865cf
+  MÉLANGE AVEC B : 8a739ff025097f89eadb04f07014c6ef26cd89a75502d72d6d85356683342d11
+BLOC 745 — fonction « conjuguerTu100 » (lignes 13331–13342)
+  SHA-256 : cf6bf4e98763fe3715099588b9aaa1aec8a4e04983b079151d4615fffb2f83bc
+  MÉLANGE AVEC B : 00cf10c39b82601f9aa546abd2d8b4111d51d60f5ab2d696b36937ffbd83cb62
+BLOC 746 — fonction « convertirJeTu100 » (lignes 13343–13359)
+  SHA-256 : 988af9c072ce07f71ad7eecff79327fdadb3cd148c805c0a72bc2b4ec41f19df
+  MÉLANGE AVEC B : 572e1dea6e2f99df957b3dec9ce132427846fb525582f389dc93094e82b35101
+BLOC 747 — fonction « nettoyerOption100 » (lignes 13360–13377)
+  SHA-256 : 97c6653f5a6b23b0856df98c6e3931b7091c9a9f17c4eaac765db2c0270db6b0
+  MÉLANGE AVEC B : 58628115468abd980ac12aaf054b2408dce9acd9cec6452fd87290c061a1fe6e
+BLOC 748 — fonction « parserChoix100 » (lignes 13378–13411)
+  SHA-256 : f19006dba7ca69a36a797a3226c780442db345f74eab21c395d948393aea6942
+  MÉLANGE AVEC B : 3e34e2f1bb2bf78be5d5a9114db595fbf84673b197a98e403bf66a397c46219c
+BLOC 749 — fonction « estQuestionChoix100 » (lignes 13412–13425)
+  SHA-256 : 5f606ec6467030aa4f3d293eaf02a39a2e5cb1785864ab1b4dea31e9bdd60e3a
+  MÉLANGE AVEC B : 90c48aec5a91ae82c091fa1dc470b625fba9873e81660498e3c513e9fb7a46e4
+BLOC 750 — fonction « reponseRonde100 » (lignes 13426–13751)
+  SHA-256 : 0339133b2e47b6fab044ade0a2e4ce1c4042e5c0a00602be37dfc6cc8be8e9ab
+  MÉLANGE AVEC B : cc9df71132a628d23fe87ec3c996dba395b7d3867904ad3d99f0e4cccd44a175
+BLOC 751 — fonction « reponseActiviteAimee100 » (lignes 13752–13761)
+  SHA-256 : 3f8950b48bd4e302261a50cc49180b01fe6725a279df57964d1f7721f5a9b937
+  MÉLANGE AVEC B : f02db49e97357d2aa9b683ef226a1ebe2b9213e4a0ddf815e3305521b305f1e9
+BLOC 752 — fonction « reponseEmotionCause100 » (lignes 13762–13782)
+  SHA-256 : d0aa6e94c9e1cec16b079d8e84bf18ed437fe5d1df17ba7eb042b94e36f03491
+  MÉLANGE AVEC B : 1f0e8abed50050e9e4ab4eadefcd0d52968ad397061515fd1e6d9b4e705c7c4f
+BLOC 753 — en-tête / inter-section (lignes 13783–13783)
+  SHA-256 : e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  MÉLANGE AVEC B : 2c142068841d823c155727ebf21dac9bf25b77a2bd993ccf0ababb1b3efef08b
+BLOC 754 — fonction « appliquerPatchGeneral » (lignes 13784–14023)
+  SHA-256 : 779707fa6f14e77b97670e7af2fa7c3d7dc9485ef6aa3d1f8d7e35f5593afacc
+  MÉLANGE AVEC B : b833e3d073f5795318cbdd5999886982a83c7e182fa8929c235117f51f96b212
+BLOC 755 — en-tête / inter-section (lignes 14024–14043)
   SHA-256 : 618b958a90b77fcc74f501df18dd23b3d8f2322abcd9f1498603351ef6f49779
   MÉLANGE AVEC B : ae2f71a08c56e1e4fb59d2fc73af360c0d07046c65db5eca282c171eb058dfa7
-BLOC 737 — fonction « relationConversationAssurer » (lignes 13378–13389)
+BLOC 756 — fonction « relationConversationAssurer » (lignes 14044–14055)
   SHA-256 : 88b2f7a0544aa8d9a38245b06a6855ab7b34001563976520143f20acab7c56f8
   MÉLANGE AVEC B : 4716138a48ab36f12c2e9693011a4014aec13653ba95caa3ba1002acedd01e26
-BLOC 738 — fonction « detecterReactionVecue » (lignes 13390–13411)
+BLOC 757 — fonction « detecterReactionVecue » (lignes 14056–14077)
   SHA-256 : 89098f99ae2ede92f1a1b22acb210486c1633a3790b316af0abc7233bda3e508
   MÉLANGE AVEC B : 46ad6bb3b2cf40ba7e0d6109a053113914960c7149b1b92ca4935033fb0fadd6
-BLOC 739 — fonction « phrasesReactionVecue » (lignes 13412–13441)
-  SHA-256 : 8dc25aaf3c6aee316510a5390617d77f8b442cdb84125f19c329234b8d457858
-  MÉLANGE AVEC B : 4266be85208b7019eabc761a6d65c2c05eb11a9d5d10f09a6d06014bcbe93086
-BLOC 740 — fonction « appliquerReactionVecue » (lignes 13442–13568)
-  SHA-256 : 172755619dceda94f2ce6f223fb7c04036ae77a49c8396ad5feddef034ba711c
-  MÉLANGE AVEC B : d883b14b812f44bc7d62bc0154c5d5ffe35b41e24581392ef1c2fcf0721639c2
-BLOC 741 — en-tête / inter-section (lignes 13569–13582)
+BLOC 758 — fonction « phrasesReactionVecue » (lignes 14078–14107)
+  SHA-256 : cff986b5d95bec2448542716d08a02d5022f3bd9c48622be535accb3285b6d75
+  MÉLANGE AVEC B : 005d629fc5ba720cc7f8f435bbf8176ad7da0d9f1d848d3dfd75eeb36ef725ab
+BLOC 759 — fonction « appliquerReactionVecue » (lignes 14108–14234)
+  SHA-256 : 61b0282b23ac8314bbbe02e7bf04981a95f49fa21717d051172af1b0ae961fba
+  MÉLANGE AVEC B : ae14cc013f4d1d3c3412d1c4d4768da54001a9e4ce157fd2b905d3b0e83a5764
+BLOC 760 — en-tête / inter-section (lignes 14235–14248)
   SHA-256 : a9147d505552058bb9ad6d621f90fdbd8c390ee5070520ef8ed3bb86cd38072c
   MÉLANGE AVEC B : 66b0997a49b39ba33601be4174e2e80259cc38a3de078f6c20fc99868b944ff2
-BLOC 742 — fonction « coherenceNomsPronomsTraits » (lignes 13583–13604)
+BLOC 761 — fonction « coherenceNomsPronomsTraits » (lignes 14249–14270)
   SHA-256 : d8bcada18f5afed0bd76f7133467ec713ffdd8c44c4e61705a1930d38b7ed783
   MÉLANGE AVEC B : 1718498b93bb60f832da24305f15f9ceea08ee82954ccef3f43612d3cdd29f5d
-BLOC 743 — en-tête / inter-section (lignes 13605–13608)
+BLOC 762 — en-tête / inter-section (lignes 14271–14274)
   SHA-256 : 4ec06e8f26c18fa656eccedabc03a2f7e0ebe1df8f3bae0aa1e77a5e436bb5e6
   MÉLANGE AVEC B : 81648aa53a20118ed9401df9d771b748351ed799563901890fc8585e05c7fd38
-BLOC 744 — fonction « choisirParScore » (lignes 13609–13619)
+BLOC 763 — fonction « choisirParScore » (lignes 14275–14285)
   SHA-256 : c7e76a5dae652aa2f5a10e3e362e374e3ff492304bee3030c3e78b0e99fe7333
   MÉLANGE AVEC B : 08438e77b284b48a7a0ddd1d5d5c22f1ea01a47692ec9fb36dc8a90edf523bed
-BLOC 745 — en-tête / inter-section (lignes 13620–13631)
+BLOC 764 — en-tête / inter-section (lignes 14286–14297)
   SHA-256 : 41b3ea55633760f7b31f890704e3c0657e04712330d762a38bd2f871fc8d1d07
   MÉLANGE AVEC B : 8e170e7f7fd6fedf3cb35a246f91d5daabf14765e9d5cd2025fdda71ba2155d9
-BLOC 746 — fonction « domaineDuMessage » (lignes 13632–13641)
+BLOC 765 — fonction « domaineDuMessage » (lignes 14298–14307)
   SHA-256 : 542b8e20abaa0b88f3f6cce877ac2f51bcc8b6b84edc7014b4345e5e12aefd2f
   MÉLANGE AVEC B : 9b8f6a0ab74b95a07c5a1fcb1cde3aee693d80fe97dedf971a1b7c5e5402b5f1
-BLOC 747 — en-tête / inter-section (lignes 13642–13644)
+BLOC 766 — en-tête / inter-section (lignes 14308–14310)
   SHA-256 : 1b193a1800616c4386d83f9d289bae48cbee72509f2034276b8d51237696b94b
   MÉLANGE AVEC B : d4bdde321c80f26b0974ecbe43e9bbf71e1b441646229ba4c5a27323303af195
-BLOC 748 — fonction « matiereDeFond » (lignes 13645–13678)
+BLOC 767 — fonction « matiereDeFond » (lignes 14311–14344)
   SHA-256 : 81534b7ead96fb04e6fa9f0efb67e178c10612b36d2449add5c6beae0d4b8539
   MÉLANGE AVEC B : 4ef7af54b177652c69564c2d9015f4c714f324f5b426e62e7be99cae4be7cde7
-BLOC 749 — en-tête / inter-section (lignes 13679–13681)
+BLOC 768 — en-tête / inter-section (lignes 14345–14347)
   SHA-256 : 49e6393326992c425710cf7215068a7e0451aee0932e4809f7f10d352861a7dc
   MÉLANGE AVEC B : 8642dd193a78b26ad8bc1c517e749fc1d1a498a64a2ce78a59de2f356ecdef02
-BLOC 750 — fonction « relancesAngle » (lignes 13682–13714)
+BLOC 769 — fonction « relancesAngle » (lignes 14348–14380)
   SHA-256 : 5dc62e1a18fdd4294157d63788e5e05a07ac1004a846e55a170fa884ed4f5c51
   MÉLANGE AVEC B : 9262ca30041c4a01cefb0514e397f5e5d259264271444ad9b9208a84abe3148f
-BLOC 751 — fonction « relanceAngle » (lignes 13715–13715)
+BLOC 770 — fonction « relanceAngle » (lignes 14381–14381)
   SHA-256 : ebdce479d11dc05c04c9cdb210d367d628061ea14b473344d2c0f1ce44de27ac
   MÉLANGE AVEC B : 24780053cdfc5e748b651e917ba17269fdf328e792459cc77cefd3ce02726f72
-BLOC 752 — en-tête / inter-section (lignes 13716–13719)
+BLOC 771 — en-tête / inter-section (lignes 14382–14385)
   SHA-256 : 05e39c1ab6474362522b19a16ace11644a8eee70921d829ebb1012038e2aa15f
   MÉLANGE AVEC B : ca477830aaa6dd4add87ca8201bc04db9f7bd8364b1f2d1d153f3003c886e981
-BLOC 753 — fonction « choisirAngleRelance » (lignes 13720–13731)
+BLOC 772 — fonction « choisirAngleRelance » (lignes 14386–14397)
   SHA-256 : 74246830220c730cae06f2c3715ba9964da5399339d2a7c5693cbd0f936ddfb4
   MÉLANGE AVEC B : bb808c1a3eeded2421aa21e01a29bc2998500fd5e0d00846c7139f0fd5c1976a
-BLOC 754 — fonction « noterAngleUtilise » (lignes 13732–13739)
+BLOC 773 — fonction « noterAngleUtilise » (lignes 14398–14405)
   SHA-256 : e8931e617d5749a4de1fb2aa7e0a659062b3423d4b21f8fe48171f9b3e3df803
   MÉLANGE AVEC B : 2737fa4b61b6d78c51b361891578702fb746747b9223577de6383d9b7891b0dd
-BLOC 755 — en-tête / inter-section (lignes 13740–13745)
+BLOC 774 — en-tête / inter-section (lignes 14406–14411)
   SHA-256 : 402e30812fe44a63eca5584feb1c85e71e3c0154723c5575fd6c598804e86ed1
   MÉLANGE AVEC B : 8f8ad4ab3305d44b63098b6c806e9058cbc93712ab3efaf653437b884244260f
-BLOC 756 — fonction « reponseFond » (lignes 13746–13877)
+BLOC 775 — fonction « reponseFond » (lignes 14412–14543)
   SHA-256 : f63dc38d6557cea90fb998cb46acddcd5ef739655a0ad0e22fc07d4c9e81a52b
   MÉLANGE AVEC B : 399927a779b6508180154be82ddec8728b020f2383087f6181ef5f4cd82dedf5
-BLOC 757 — en-tête / inter-section (lignes 13878–13963)
-  SHA-256 : a1f2e239e90e5e8725f2ea6ac38564136b8d17cdd1504a8c6c2930e07149269e
-  MÉLANGE AVEC B : 6e560613f5efc0afaa5e3949a8f771acbe78218b0852e50fc20612e037e56e40
-BLOC 758 — fonction « fondPourMessage » (lignes 13964–13990)
+BLOC 776 — en-tête / inter-section (lignes 14544–14629)
+  SHA-256 : 3741bed6a7578d8990e514e58b938eae0e2f63b978d34d7c881dcca3155e43b0
+  MÉLANGE AVEC B : f8e55afcbbb613a11f49c7c6e0e19b11dbda55ffa1d1e2ff2632eea353f20b6e
+BLOC 777 — fonction « fondPourMessage » (lignes 14630–14656)
   SHA-256 : e4525133481b4b1a38c75cf47578003236391abc44cd527e770125f3e1e6fd7a
   MÉLANGE AVEC B : 2bf6b51954fad532b76b8fd71e0a158de3cc2cfa9dcffdfdd92e07f3a74ab5a4
-BLOC 759 — fonction « saisonActuelleMonde » (lignes 13991–13993)
+BLOC 778 — fonction « saisonActuelleMonde » (lignes 14657–14659)
   SHA-256 : 1c183430482ac8368f9c6143553085241d0e890b02b38061ac9f0ff471670253
   MÉLANGE AVEC B : d3bcd01a54cb561e0030b2603e42909bc8fbbf4ddbb12fe202b02df437cb4a8d
-BLOC 760 — fonction « reponseJardinSaison » (lignes 13994–14000)
+BLOC 779 — fonction « reponseJardinSaison » (lignes 14660–14666)
   SHA-256 : 0ad3c0229c390c51716cbce5329a2d4be6b4a924080f092070e830fc5cfe46e2
   MÉLANGE AVEC B : c577240880d89279fec06fc659e838f433419f62d10da6a3dec712fc1a520e3c
-BLOC 761 — en-tête / inter-section (lignes 14001–14016)
+BLOC 780 — en-tête / inter-section (lignes 14667–14682)
   SHA-256 : 42d752211507eb1bc17b644f87fcb98148823866cfebe050d54738623c311a2f
   MÉLANGE AVEC B : 8d73b60b09e675334ed7b76cec8eac3e9d770e2016e94fd37b681a627a9d52f1
-BLOC 762 — fonction « prenomEmerge » (lignes 14017–14032)
+BLOC 781 — fonction « prenomEmerge » (lignes 14683–14698)
   SHA-256 : 84157ade978d9e8dd611d4cc62e35e6302603902c77b00bca5141bee8cf71ea3
   MÉLANGE AVEC B : 4bb19ef48b6c00a559bd07ef09914bdcd7950f441e79af3f0b3b39eeca5b567d
-BLOC 763 — en-tête / inter-section (lignes 14033–14036)
+BLOC 782 — en-tête / inter-section (lignes 14699–14702)
   SHA-256 : 8f7c13b742d2748c43366eea37fd34da9bd2ee938ff83eb260dbff9b42cc9d7f
   MÉLANGE AVEC B : 40d8f79d5e33eaa4cc9abdc95c8f21654e27d8d556fa9131cef4dd9b0460d5a1
-BLOC 764 — fonction « reponseIdentitePersonnelle » (lignes 14037–14069)
-  SHA-256 : 9e57029ff9ced0d1a1c67c867d21c7fb7b82536e3c96f57a2264a06f87fa3446
-  MÉLANGE AVEC B : 51f3e6b5e52f4ef92e6aafa51653d244ae776528e5945af98c4b826fc1567c98
-BLOC 765 — fonction « reponseVecuFonctionnement » (lignes 14070–14097)
+BLOC 783 — fonction « reponseIdentitePersonnelle » (lignes 14703–14735)
+  SHA-256 : 208f1c9b7b26c508f20734006d82cfe016094d491aa04596afd7b0935bcc2912
+  MÉLANGE AVEC B : ef2bf8b167c75b207dabe72306f0da5fc3fc7b0fc3a2ea1501f892931d6061cc
+BLOC 784 — fonction « reponseVecuFonctionnement » (lignes 14736–14763)
   SHA-256 : ff7b3bc2da56cdfea5efd24a6ea533bf74abbfe111f8618e368496e35940cade
   MÉLANGE AVEC B : 30dfdfe8c6b753d62a43016905d72600a15e89a7c8face0d98abb4e31fec8200
-BLOC 766 — en-tête / inter-section (lignes 14098–14099)
+BLOC 785 — en-tête / inter-section (lignes 14764–14765)
   SHA-256 : 03e8077f2b41f1ee64a313234050476e8a4f8e10e0d7ddacd2969b754290b567
   MÉLANGE AVEC B : cc4ce35537a06fc6eb0fc0002b2252d15fbab85639d5722f7cb9b975043cfdb9
-BLOC 767 — fonction « filtreVecu » (lignes 14100–14107)
+BLOC 786 — fonction « filtreVecu » (lignes 14766–14773)
   SHA-256 : 57fab35ed0e4920533633e011c1cb54c8cc3965a6babd97e5ff09c3718c211d0
   MÉLANGE AVEC B : 985e5774cc050c2dbccfed22776ea0f35936a01cb2a976fdf1dfbe375e6e590e
-BLOC 768 — en-tête / inter-section (lignes 14108–14127)
+BLOC 787 — en-tête / inter-section (lignes 14774–14793)
   SHA-256 : 83706d16afb3c8bc4dae24a240f13629c86c578a5e4cbd7ecd5edada1282d19d
   MÉLANGE AVEC B : 4cd4893cb3525694c202f7812b8323961d9961cc874e12fd6371f8da542e9943
-BLOC 769 — fonction « sansAccentsTexte » (lignes 14128–14130)
+BLOC 788 — fonction « sansAccentsTexte » (lignes 14794–14796)
   SHA-256 : ecdcbf6f939010ca558276ef3ad52eaafd8bbc13e512725425bbc7d6a6e91221
   MÉLANGE AVEC B : 23785b458f718ee2da2ea5cc51a73b15287e8a553c10ddd78b94e5d6e0455aff
-BLOC 770 — fonction « demandeDefinitionExplicite » (lignes 14131–14134)
+BLOC 789 — fonction « demandeDefinitionExplicite » (lignes 14797–14800)
   SHA-256 : efab94b7decee474c3c09f32a86c51035586d811f38745a984838d2c4dd755e6
   MÉLANGE AVEC B : 200f709dc22f7a5c4c6c4c11c31e44bc8073ee572a85ea2a2aacaf2c0b7b1d38
-BLOC 771 — en-tête / inter-section (lignes 14135–14143)
+BLOC 790 — en-tête / inter-section (lignes 14801–14809)
   SHA-256 : b4e74cf115d814b66a8635df7568c7edf78d1e72d3077b563651bcf1ad05606c
   MÉLANGE AVEC B : 7b43a8db09398a9ee52ae6fc1e1ad252227828340a05d4d5987e9ef1eba928b2
-BLOC 772 — fonction « estDemandeMomentVecu » (lignes 14144–14153)
+BLOC 791 — fonction « estDemandeMomentVecu » (lignes 14810–14819)
   SHA-256 : a09ee1df16388b2fe6b20affd84835b69cc4f4954a59681f9d62b4b8d9530dce
   MÉLANGE AVEC B : 6f3a05f50ad91507691ed9dcb33a20094931c2d3935bc79c334d96b89fff4510
-BLOC 773 — fonction « reponseMomentVecu » (lignes 14154–14189)
+BLOC 792 — fonction « reponseMomentVecu » (lignes 14820–14855)
   SHA-256 : b5462984af015d47545260d1cda4cbcc7bf05db2c28e5560013dc1db83f7595e
   MÉLANGE AVEC B : 7ae2cdaeb3e0c36fdbfeb3f2a6d6de73ae056bf41b8cfae3af12e3dbc55b1180
-BLOC 774 — en-tête / inter-section (lignes 14190–14193)
+BLOC 793 — en-tête / inter-section (lignes 14856–14859)
   SHA-256 : 8fc01689100ece216ecc72effe10b5cb23be5b567d52bbe340e1b815050d2270
   MÉLANGE AVEC B : 4064f2a30cef5009e160a1cc9562a074f64b6d10a4501460eece9a1543a16aae
-BLOC 775 — fonction « estQuestionSoireeVecue » (lignes 14194–14198)
+BLOC 794 — fonction « estQuestionSoireeVecue » (lignes 14860–14864)
   SHA-256 : ca879218164479190356fb1434359b5e460d0e41210da251dbb3f9285bbddd06
   MÉLANGE AVEC B : 052376320aa5e7318cfa28375f478ee193f83807f80f0dd2759cdb281d1195d8
-BLOC 776 — fonction « reponseSoireeVecue » (lignes 14199–14206)
+BLOC 795 — fonction « reponseSoireeVecue » (lignes 14865–14872)
   SHA-256 : 549d66bbd98514de4a2cebf2ba46bd48dbdd70cf5966ba2bfc54e0943313352a
   MÉLANGE AVEC B : 9b398291c5648af6c58038d1d134a8f70e284689806415a8527bc29475bf7df4
-BLOC 777 — en-tête / inter-section (lignes 14207–14209)
+BLOC 796 — en-tête / inter-section (lignes 14873–14875)
   SHA-256 : 3edf2c2b131683c84af1fd17b55d17ab239a35a2c4c2fa202b8e2ea01a8057e1
   MÉLANGE AVEC B : f17bc8010ff71de0c55d2e34de2f0214f66f03e41dc055a385a10ca05c2c1f3f
-BLOC 778 — fonction « reponseQuiVecu » (lignes 14210–14247)
+BLOC 797 — fonction « reponseQuiVecu » (lignes 14876–14913)
   SHA-256 : 12ca461d0ddbb999ffa32a7eb5d355b88643ce0eab1edd78acb4727f6afb808f
   MÉLANGE AVEC B : dd6ea237113a27b1700ff95ddea1400753b6f848721c72fb029b507f2c57c851
-BLOC 779 — en-tête / inter-section (lignes 14248–14288)
+BLOC 798 — en-tête / inter-section (lignes 14914–14954)
   SHA-256 : fd32a5fcb46dfdf633b963a429d6a5af93bd281838fa79c70b1ed7dfc5316adc
   MÉLANGE AVEC B : 329641d6a88c63debc15b08742a4b01046481e5ee1f8d644a531f5df839d2202
-BLOC 780 — fonction « nettoyerPreambuleVecu » (lignes 14289–14296)
+BLOC 799 — fonction « nettoyerPreambuleVecu » (lignes 14955–14962)
   SHA-256 : 947d4a80a9f4f367fcad7d64273aa2d6d5d675e728491de4528176d96d046170
   MÉLANGE AVEC B : 5bd9aeaab5156d4f7301ae474c48b769002343a1f14bb267fcae54d92ba829ae
-BLOC 781 — en-tête / inter-section (lignes 14297–14300)
+BLOC 800 — en-tête / inter-section (lignes 14963–14966)
   SHA-256 : 221dee0af9bfe81b1dcd24482410c7676b9017492d1461b6991edcbf5d8fce8d
   MÉLANGE AVEC B : edb90a20e55e76339261f76b4f62d2d8be65210ff416ce353731febf1b238653
-BLOC 782 — fonction « contexteVecuPrecedent » (lignes 14301–14321)
+BLOC 801 — fonction « contexteVecuPrecedent » (lignes 14967–14987)
   SHA-256 : 6a6c06effc4b08ee6ee81b9eee95542fa89e86bed9a6d73e27edcc60bc001942
   MÉLANGE AVEC B : a5c8e2c5e0aa96c6e144c8bd85e741907d6bb0f800a478bd89c2ee60faac519c
-BLOC 783 — en-tête / inter-section (lignes 14322–14322)
+BLOC 802 — en-tête / inter-section (lignes 14988–14988)
   SHA-256 : 626a3058ff98ab627dbc7ee0702967d5c8a29bf530c93d41546209191c2bfbe7
   MÉLANGE AVEC B : adced472e379354af210adc31b5b726a1d57adb3e9cb92c2fa4d2b195a87b339
-BLOC 784 — fonction « estQuestionVecueGenerique » (lignes 14323–14371)
+BLOC 803 — fonction « estQuestionVecueGenerique » (lignes 14989–15037)
   SHA-256 : 25357a8ca9f0a0ade701e8a7bdfedb0e0741ea25d042a60e92fd465694839e3d
   MÉLANGE AVEC B : ea919ea6b5113e8568ad3b84d68cceb1d2b4dc630940098d3cd26456d22fd6e3
-BLOC 785 — en-tête / inter-section (lignes 14372–14391)
+BLOC 804 — en-tête / inter-section (lignes 15038–15057)
   SHA-256 : e9ad31eaee38d9121aabe213ab1985ba3657c7e09bae5356d999d627e4e1a7be
   MÉLANGE AVEC B : 2609d5c0f2d9473a95073130c06b9005e3a2f1a642acfcd577b6f427a24def60
-BLOC 786 — fonction « decorElementsReels » (lignes 14392–14395)
+BLOC 805 — fonction « decorElementsReels » (lignes 15058–15061)
   SHA-256 : d4bdd6bb94f0fde8c8f2af53da8e7437d765fbc33e6e052e357af1e492096caf
   MÉLANGE AVEC B : 1b193291881163c0475e7c70b1fc61880290cd85e76caaad9b55d3e4d4a52471
-BLOC 787 — fonction « elementDecorReel » (lignes 14396–14403)
+BLOC 806 — fonction « elementDecorReel » (lignes 15062–15069)
   SHA-256 : 72c03dc66d765af73d8b6e3d30ceb6979ff9d7b9ea39bb208d5067f45fd2a5d6
   MÉLANGE AVEC B : bd64d9ec7197c4dfb227bd1e5bbca3284a0ce1ff333b14a3237f45f4197eed08
-BLOC 788 — fonction « lieuNomReel » (lignes 14404–14412)
+BLOC 807 — fonction « lieuNomReel » (lignes 15070–15078)
   SHA-256 : aba4c71461d9f0f349d81966c420386c1a0943008745a78888cee9fb795089d1
   MÉLANGE AVEC B : 6400233e7d386edbc674ca45af522dd3cffc75465e47080b26e1cbfb3ffcc10f
-BLOC 789 — fonction « phraseEtatElement » (lignes 14413–14421)
+BLOC 808 — fonction « phraseEtatElement » (lignes 15079–15087)
   SHA-256 : a96de4bb57672e8d830fbbd320b8acc36876411c6f8810dbb207712e18dbae2e
   MÉLANGE AVEC B : 66c900914b86b0a50ca368f04bcab97cbd83775ab68abf581c28532e5e77e6f0
-BLOC 790 — fonction « decrireElementReel » (lignes 14422–14429)
+BLOC 809 — fonction « decrireElementReel » (lignes 15088–15095)
   SHA-256 : 5467852663aff0cb1471dd39fd107ae0790498c43459683a669c79f6053a8f91
   MÉLANGE AVEC B : 9bc3610c7f4e6ee39bdd0e1a96626f5facf1ae82ed5bc7b9c8b35bf64396c74f
-BLOC 791 — fonction « jardinReelPhrase » (lignes 14430–14439)
+BLOC 810 — fonction « jardinReelPhrase » (lignes 15096–15105)
   SHA-256 : 796bf152ed90a1be91ccb5fffd130550136db690b5f4f83be356b70a15931058
   MÉLANGE AVEC B : b6cf1578f1713f961e6066dc966110efc69880d66cf657b84d79950a533f5886
-BLOC 792 — fonction « reservesReellesPhrase » (lignes 14440–14446)
+BLOC 811 — fonction « reservesReellesPhrase » (lignes 15106–15112)
   SHA-256 : 0d91265871722ef915a513864be384822bf947f0ca016d633aaefe540df529be
   MÉLANGE AVEC B : c235c2726d93b0d19a09c0a52091913dfe0c71b61303c2e09481dc544b596160
-BLOC 793 — fonction « presentReelPhrase » (lignes 14447–14460)
-  SHA-256 : 6450d1882199c9340a4d6d9f8f492df708363a631cd79ecd8ffd5ccbfb162e3b
-  MÉLANGE AVEC B : abf435a23d78571c85e1bebce43b3848ddc30c25c5d5314e21d27ecbbdba66e5
-BLOC 794 — fonction « souvenirsReels » (lignes 14461–14503)
+BLOC 812 — fonction « presentReelPhrase » (lignes 15113–15126)
+  SHA-256 : 68ecf1de7e211f8c3118e6b80135385ea06910a90b2fbc79f288f7158fd16881
+  MÉLANGE AVEC B : a74815f462c081a4beb4359b6a472de1759c26efd22d13fa5ca7d515c97d205f
+BLOC 813 — fonction « souvenirsReels » (lignes 15127–15169)
   SHA-256 : 852fd34219f213e9b782ff93ba83286f0c2589d75ee4cf4e9a6a963465e735ab
   MÉLANGE AVEC B : 4a8b376805138dc1382e2cb0d1f13dd0d9d0bf9187e660cd3445b434234b7d75
-BLOC 795 — fonction « habitudesReelles » (lignes 14504–14510)
+BLOC 814 — fonction « habitudesReelles » (lignes 15170–15176)
   SHA-256 : d9d29c3af3cde8ee217c81e2f9934aa64998c3565d6ab1d2945f5502839a0ad7
   MÉLANGE AVEC B : 16767810ef2c76c6aed052c192e15f199c6df51084681e513a707702c5364209
-BLOC 796 — fonction « tendancePhrase » (lignes 14511–14519)
+BLOC 815 — fonction « tendancePhrase » (lignes 15177–15185)
   SHA-256 : 670e1da57f4485d1631a2b1e6f359b0749096560d4cc0573c4e2750a9ab4696a
   MÉLANGE AVEC B : a8aaf98f63a51bf9ecb6f83d04478eb89cfc53260dceaaf06acd570adc1821b4
-BLOC 797 — en-tête / inter-section (lignes 14520–14520)
+BLOC 816 — en-tête / inter-section (lignes 15186–15186)
   SHA-256 : 989862ae4cea5105f481d894452062b88a499accfb5ae55e7df0f0b71ede840c
   MÉLANGE AVEC B : 573c8684500bcf2d7b2d0bb72e5277075fbcac8a22584addd3dfd2b75872ccd2
-BLOC 798 — fonction « absenceConnue » (lignes 14521–14551)
+BLOC 817 — fonction « absenceConnue » (lignes 15187–15217)
   SHA-256 : 07bc651febeba0adaaf6bcb0a9c14ad0349f30e0a4acaf3b4182f20eca67ae69
   MÉLANGE AVEC B : c8188135f70a3e85255a6f93c2b35f6fe16a06a67dae00b8efadd00e8ccbe6b7
-BLOC 799 — fonction « reponseAbsenceHonnete » (lignes 14552–14555)
+BLOC 818 — fonction « reponseAbsenceHonnete » (lignes 15218–15221)
   SHA-256 : 37140e21c9363bc0a2197b2a96d9be82248c601a79b2699d787f5aa01951594d
   MÉLANGE AVEC B : f8b0ea0bd5d7a5e82db5a809fdabab3df179565ca0b0c61ed65078a05ffd1193
-BLOC 800 — fonction « domaineVecu » (lignes 14556–14575)
+BLOC 819 — fonction « domaineVecu » (lignes 15222–15241)
   SHA-256 : a390f100c36c50948cb2d3e8d8414871a7714291f3b0cec0c0c802ab3f81b098
   MÉLANGE AVEC B : 6c34152adf8dcebc031e00cbb3335dce728474d72ab261436ee720ab792df846
-BLOC 801 — en-tête / inter-section (lignes 14576–14577)
+BLOC 820 — en-tête / inter-section (lignes 15242–15243)
   SHA-256 : 6f9d74da1527892eb7b084d357bb75d21bde29cff88ed56ad5c24a79fcbfa180
   MÉLANGE AVEC B : a03990f009c61706381c57f03cc9606dce2b1f89218c7ae97bed6879ba13e95e
-BLOC 802 — fonction « elementVecu » (lignes 14578–14690)
-  SHA-256 : 4e3417f9a0c482d4452e64525bc73dd7baabab7e90f8a8f9a224d24016cc1455
-  MÉLANGE AVEC B : 8190f3d3bc251cfcca82b77130b528686f5e9d3849fa077a0c0bf04050605c8b
-BLOC 803 — en-tête / inter-section (lignes 14691–14691)
+BLOC 821 — fonction « elementVecu » (lignes 15244–15356)
+  SHA-256 : 5ac9872bc96a9d3c55b769948ec3df9d044b1c9674c6fbc75f57624ebcfbd77c
+  MÉLANGE AVEC B : 956d6301d58b0314da1bbab7e5b1ca22d1be2ad0adc45444f178404efa579fa2
+BLOC 822 — en-tête / inter-section (lignes 15357–15357)
   SHA-256 : 99fb395f071e6338b34bc4bd11ffb73641590e1c462d074d1e882179f439f39b
   MÉLANGE AVEC B : 565fdd751bfffd103ce7179e7a8da28994ac385a9f2fa8ceb0a70379b295bb45
-BLOC 804 — fonction « quiVecuGagnant » (lignes 14692–14706)
+BLOC 823 — fonction « quiVecuGagnant » (lignes 15358–15372)
   SHA-256 : 13a70c7f18013807c96ad609eac36ac25bb841011d0e448f79c33edbcd3d0b90
   MÉLANGE AVEC B : dc03e85504e0a62f46c6052a81b17f7d8e4d7747c40ceb0cd7ec1cdb8b91434e
-BLOC 805 — fonction « raisonQuiVecu » (lignes 14707–14715)
+BLOC 824 — fonction « raisonQuiVecu » (lignes 15373–15381)
   SHA-256 : 3aa8c5893373162a073c74f1e3783d3d5ab631195ab6aec7bb1a4a5968a1747c
   MÉLANGE AVEC B : f50c21a32f9288028890a7d2880a28828f43075f83b40144153568592e0d3ca2
-BLOC 806 — en-tête / inter-section (lignes 14716–14717)
+BLOC 825 — en-tête / inter-section (lignes 15382–15383)
   SHA-256 : 544d6fa8fe43851baa5abaf98a4e82d9561cb48e4225ebc20f89b533cddf8193
   MÉLANGE AVEC B : 9be98b82e2a21b3325f669dae13c976683e982c89b274441a1a697338b73c94d
-BLOC 807 — fonction « conjuguerJe » (lignes 14718–14732)
+BLOC 826 — fonction « conjuguerJe » (lignes 15384–15398)
   SHA-256 : 8fbe2dacc4f3893e243bc5118e95874cb1cb0a3eb86c36503393802788d1ae10
   MÉLANGE AVEC B : 401ac986d8121716ab971632e5e792f3643e3c78616e99d39dbca227ce7de6ce
-BLOC 808 — fonction « reponseQuiComposee » (lignes 14733–14751)
+BLOC 827 — fonction « reponseQuiComposee » (lignes 15399–15417)
   SHA-256 : b9d9a5a3bfd0bd5c6ffca572596b0de1bf6deedfd1a01ac20d6a91eb0a43de8a
   MÉLANGE AVEC B : 767d4189a3312374e05076513219185e6a98d89908a2b541a345b3eb4cef9654
-BLOC 809 — en-tête / inter-section (lignes 14752–14753)
+BLOC 828 — en-tête / inter-section (lignes 15418–15419)
   SHA-256 : 187164825e48fc4a4ba27f084ec4b215ac087914dc4eb4b4458e744acb53539c
   MÉLANGE AVEC B : d7d580a842a96262c40eac2b25b6a7aa79fd4f52054c1b37eba1564a8dff1b42
-BLOC 810 — fonction « optionsChoixVecu » (lignes 14754–14800)
+BLOC 829 — fonction « optionsChoixVecu » (lignes 15420–15466)
   SHA-256 : 442a70944b76f2500b685624153cf2126356d806533b8a110e8b4802ebd8f92f
   MÉLANGE AVEC B : 8b8e94be57976c7884c485077e4ee7adb6a3ee408a392592a0a46a02ad74b1f1
-BLOC 811 — fonction « scoreOptionVecue » (lignes 14801–14820)
+BLOC 830 — fonction « scoreOptionVecue » (lignes 15467–15486)
   SHA-256 : 356c6805fa91da3db9c79b99e094b7c01b806812b1e68f538645fc440f29e98d
   MÉLANGE AVEC B : fac88c2fe6704415366b48ba8be6a27fce755e5468e420d0286ade444985a153
-BLOC 812 — fonction « raisonChoixVecu » (lignes 14821–14846)
-  SHA-256 : a126da79382c02ef4d3443465c55ab12d209bde008a6501b1bfa153eed100f5a
-  MÉLANGE AVEC B : 6e823e5324cd9cc7c29890653727bead07fc8ba6d1a4ff98b5d5373eabbc4784
-BLOC 813 — fonction « conjuguerOptionVecue » (lignes 14847–14890)
+BLOC 831 — fonction « raisonChoixVecu » (lignes 15487–15512)
+  SHA-256 : 4df01256cf530f96ff814d9a0bc245ee6edcac0ed5f98b42cee2b3309ca88958
+  MÉLANGE AVEC B : 8254f67cd3b291be702d9eb960b05051bb299a480cfb24c160cd9130da04c186
+BLOC 832 — fonction « conjuguerOptionVecue » (lignes 15513–15556)
   SHA-256 : 333fa666b337e8f78428e74db2f86caa1812a75bcb3c929ee34f3847eccd4398
   MÉLANGE AVEC B : fc9b424cafd676df0b84346ed98a7915cde7911d123e3d1d4d601a47aa610b46
-BLOC 814 — fonction « reponseChoixComposee » (lignes 14891–14906)
+BLOC 833 — fonction « reponseChoixComposee » (lignes 15557–15572)
   SHA-256 : ddbf41a085a39a882749fb69f260fc0db7f17be7f0d46a0193539df0f84367ef
   MÉLANGE AVEC B : 121ba58a994204a0a8e5284a9912e9b262044da129d6c5823d7cbff0beef2f31
-BLOC 815 — en-tête / inter-section (lignes 14907–14912)
+BLOC 834 — en-tête / inter-section (lignes 15573–15578)
   SHA-256 : 84e25d6b126eeb449159ac644525431d20bcb5acc2134c7d165e40a1240b4e58
   MÉLANGE AVEC B : 4b46b9410e8f756c1ef57f472e5756a2f54983ea1b11e3feb87162a162a70686
-BLOC 816 — fonction « explicationFonctionnementMaison » (lignes 14913–14922)
+BLOC 835 — fonction « explicationFonctionnementMaison » (lignes 15579–15588)
   SHA-256 : a6df7020e4ae5fc8b148cbde0bd990c20590d41bb1b38289ed7c9d4e6e847db2
   MÉLANGE AVEC B : 697b940af84fc1e03ee418fd60ab857dd065e25d68b12d0a4353bf4e2828356c
-BLOC 817 — fonction « reponseCommentComposee » (lignes 14923–14964)
+BLOC 836 — fonction « reponseCommentComposee » (lignes 15589–15630)
   SHA-256 : f07ebd55b6134dfbd8de9e2d834de318749d8b06b6a6488bd32e768d9c33ff9e
   MÉLANGE AVEC B : 3fda597faaf2d3d357724d0ee83ff6a7a168bd406fa4e7087d01548dda9fb740
-BLOC 818 — fonction « reponseExempleComposee » (lignes 14965–14981)
+BLOC 837 — fonction « reponseExempleComposee » (lignes 15631–15647)
   SHA-256 : da3c68dd06e1446a5acf9e259dfdd7ac530242bfbf6f5fb3e700010bb8f965e1
   MÉLANGE AVEC B : 15988cf71a00da42d5634d06f68fc21386f774f9666df030492f230bfe552d3f
-BLOC 819 — fonction « composerVecu » (lignes 14982–15194)
-  SHA-256 : 63c46b5d5af3b2537d1974674d05c1cce139e33b7e3924a4231e0aa1481e74b3
-  MÉLANGE AVEC B : ac608f7746122c7bf2b5a7442677d47334ccd57da73b8b278d3128a10eb23c6d
-BLOC 820 — en-tête / inter-section (lignes 15195–15389)
-  SHA-256 : f3501d267b812b831b6bf4f40391b65e710988fc30fed5d50a0c7c7bac0a968c
-  MÉLANGE AVEC B : 3cf4f90c6760b5ab94c727d768e3a3e1a4fcbebae9fc7a56a4235e7beaa6de52
-BLOC 821 — fonction « reponseExterieure » (lignes 15390–15424)
+BLOC 838 — fonction « composerVecu » (lignes 15648–15861)
+  SHA-256 : 47266999ea719819822b43c6ddfb9016e8f45f73539c92c9f223c00f844698fa
+  MÉLANGE AVEC B : 88828db3f69006310d8790e5b68985a93d0169358a9e3d4a5c0ce20fc2ead024
+BLOC 839 — en-tête / inter-section (lignes 15862–16057)
+  SHA-256 : 28a8411149ca65f71768815f22b3dcf92e95b94168be0296a606ae304826c9b8
+  MÉLANGE AVEC B : e70ca53b552bfbdf98c4527c49c1c946fb608f07b1bcad1508298c300e8a8166
+BLOC 840 — fonction « reponseExterieure » (lignes 16058–16092)
   SHA-256 : 09d1608b2cb47c8a9d89c27e7d87e0bed146276232eaccac496d4ff107f3ce51
   MÉLANGE AVEC B : c67584a13055e2a21225115d16f5f50104b31124ebe8632fe7426df1415f868f
-BLOC 822 — en-tête / inter-section (lignes 15425–15432)
+BLOC 841 — en-tête / inter-section (lignes 16093–16100)
   SHA-256 : b98cf6bf5e7818d45d75738722b0681e530ae9e1337f187e96f8ada864daff5e
   MÉLANGE AVEC B : 76281295429986fcd2d9a0a449c27da186ffdfa7ea7db7fd38d78fa82276b780
-BLOC 823 — fonction « reponseVecuGenerique » (lignes 15433–15506)
+BLOC 842 — fonction « reponseVecuGenerique » (lignes 16101–16174)
   SHA-256 : 406a89742ddec20ef70d96a64d4414078c5c253e447a4317c327ff8090b9ca0a
   MÉLANGE AVEC B : 8fce6d5e313f5c2678a14585263601b859a913789d78ec946d08dd80d61582d4
-BLOC 824 — en-tête / inter-section (lignes 15507–15510)
+BLOC 843 — en-tête / inter-section (lignes 16175–16178)
   SHA-256 : 33d43ebffdacb3c6916de946f482aa305b0606963bd2814a344bfbe4d00d2881
   MÉLANGE AVEC B : fc70da95e14d2dee1ec13a659ff0bf8f8ef330d0e2d02ec99a64d9e496a1605f
-BLOC 825 — fonction « estThemeVecuFort » (lignes 15511–15514)
+BLOC 844 — fonction « estThemeVecuFort » (lignes 16179–16182)
   SHA-256 : 4a4f77e7534743ee2904dde5af2c8c655eef07abec9f1a0cc6b01c5d951ffc1c
   MÉLANGE AVEC B : 85eb93cd4fa6ddc6a6a80ec6c45e99da8b1a31ed359db58f689f3e5dd3b3b4c2
-BLOC 826 — fonction « reponseInterieur » (lignes 15515–15602)
+BLOC 845 — fonction « reponseInterieur » (lignes 16183–16270)
   SHA-256 : 0a279fcfe262362a55423b8ccc73030a1b59564dd76639c74979709313d08c34
   MÉLANGE AVEC B : c5837be5fe83a802daeee8afa70116b5ceac600b0e649644e7565293557cc4ea
-BLOC 827 — fonction « analyserDemande » (lignes 15603–15622)
+BLOC 846 — fonction « analyserDemande » (lignes 16271–16290)
   SHA-256 : 80b8166705b4ae053a42f129dcc8b8827b05b037a93467ea86bcc1544b4e0508
   MÉLANGE AVEC B : 4f1cf24d1955302db5ee220ab7baad3daef086717036c8692893e3540de24dd6
-BLOC 828 — fonction « resumeConversation » (lignes 15623–15640)
+BLOC 847 — fonction « resumeConversation » (lignes 16291–16308)
   SHA-256 : 5f08f23b0c8d9e549280ce255a381ca877c33af1bb669513e31c833cf4fd4cff
   MÉLANGE AVEC B : 90ac1611106c007c1d2c1d06314a0917a2360cb762643a904d33a13cb2510421
-BLOC 829 — fonction « reponseChoix » (lignes 15641–15682)
-  SHA-256 : d308630ec143994a7e2eef3d69237716a590e0a5e5224f782540418fa7884495
-  MÉLANGE AVEC B : 1cac8724dda20762f1823c1e025162a97065d6e33c20e0fb8b6f638fe1240c4b
-BLOC 830 — fonction « reponseConseilGenerique » (lignes 15683–15690)
+BLOC 848 — fonction « reponseChoix » (lignes 16309–16350)
+  SHA-256 : 068cfa58f58ebf28ce87f50b430a1f103847d759529c1f229bfbced76c0410a6
+  MÉLANGE AVEC B : c9281e72e96f2100412b262828780aafedb2e11f8b9eb0a135d4ecd72aa85878
+BLOC 849 — fonction « reponseConseilGenerique » (lignes 16351–16358)
   SHA-256 : ae057503a825891ade05f92016d6d92d99d38d9641efd6668960530d4b68890a
   MÉLANGE AVEC B : 61a19129b4c4173251a92a037da4cc924c26bbd098ed79e5274f710d0dc4c1d4
-BLOC 831 — en-tête / inter-section (lignes 15691–15693)
+BLOC 850 — en-tête / inter-section (lignes 16359–16361)
   SHA-256 : 35ca2496836774f1cfa8cc6a90a5b35bd4d83093145b7681a2fa076023395c6f
   MÉLANGE AVEC B : fa6ec0bc9f86ead940041f49fbd7a6e4012d06d5cd59d9020cd52560659514b1
-BLOC 832 — fonction « reponseDirecte » (lignes 15694–15823)
+BLOC 851 — fonction « reponseDirecte » (lignes 16362–16491)
   SHA-256 : d382069e018b338dc1c2dad64182748ed37387f56c0ff46174f8e89d7207e9fe
   MÉLANGE AVEC B : 1c26e2b41d6aada54e6e09f52af061310686b1b3b50d5be2dad7ca9d34aba120
-BLOC 833 — en-tête / inter-section (lignes 15824–15828)
+BLOC 852 — en-tête / inter-section (lignes 16492–16496)
   SHA-256 : 2f446df9b830bc756a0893120d0c32db4f5f23535e29306d8cb37378183ee68d
   MÉLANGE AVEC B : e0e089d3a4d1225de5a44031667e27649aaa1515872b9fee229c51785e92ae53
-BLOC 834 — fonction « motCleDansTexte » (lignes 15829–15832)
+BLOC 853 — fonction « motCleDansTexte » (lignes 16497–16500)
   SHA-256 : bc6f9a79fabc9406a2a1b2a291e089ec93224200c4edae5b5ec4e0e4db41f64e
   MÉLANGE AVEC B : 73cb7e53e65d0a2e2d0d6181fa929c5346d774461def01d8f0ebc2e49dedbe90
-BLOC 835 — en-tête / inter-section (lignes 15833–15835)
+BLOC 854 — en-tête / inter-section (lignes 16501–16503)
   SHA-256 : cf06b5968a428d8010a19e159b71478e71566dfd14b3919a25035a9c2b062e93
   MÉLANGE AVEC B : 00a251bc96a313a89f0d4d36f0035231a4a35bbbcdb13e198b2c789c6daa664d
-BLOC 836 — fonction « classerMessage » (lignes 15836–15888)
+BLOC 855 — fonction « classerMessage » (lignes 16504–16556)
   SHA-256 : a15e5c5a5659dad2dd0be29b459ddf10679b05298ec64de05a181c2e28b00b35
   MÉLANGE AVEC B : 6efab8704ab844fa52a731b82eefcaafb26e336f57c4e263f4373e2e6e1c43eb
-BLOC 837 — en-tête / inter-section (lignes 15889–15895)
+BLOC 856 — en-tête / inter-section (lignes 16557–16563)
   SHA-256 : e6f1857c4ced7bffdd5f8ede2670447961773ecb218dc170b1238d1ae7fa22ed
   MÉLANGE AVEC B : 29556156500ce5d752f35dfd4d0251c6b482088df88f6ef31f0caf1aa1566a33
-BLOC 838 — fonction « infererIntention » (lignes 15896–15929)
+BLOC 857 — fonction « infererIntention » (lignes 16564–16597)
   SHA-256 : 0001dc38f06fea821836f5faf1797b87c36603541eeed5987fad030698fd045a
   MÉLANGE AVEC B : cfa53812ec8e74aa979a26d99a0b6e3816933512c7ec7a1bd1822106de514c84
-BLOC 839 — en-tête / inter-section (lignes 15930–15933)
+BLOC 858 — en-tête / inter-section (lignes 16598–16601)
   SHA-256 : 9d24912522828aa071e77b3b38208df80a07eead2981f4d76cc673f174a099db
   MÉLANGE AVEC B : 5280750f3e631488fe4ba81853529847dff2d8ebf0835b54c2e951f1320cd105
-BLOC 840 — fonction « reponseBienEtre » (lignes 15934–15946)
+BLOC 859 — fonction « reponseBienEtre » (lignes 16602–16614)
   SHA-256 : 32b83dc87142a20857e946540e0a5be8578396980665e85c38c371186a430b3d
   MÉLANGE AVEC B : fd1cd9e26da33c20d845957765784e578276a0dedf6747df96ec53182cef43e3
-BLOC 841 — en-tête / inter-section (lignes 15947–15951)
+BLOC 860 — en-tête / inter-section (lignes 16615–16619)
   SHA-256 : 1e0f60ad9ee46a9b2141c1ef2c678bd64ecad0b4990edaae0aa5ee09083615a7
   MÉLANGE AVEC B : d1ab84878205f4b3aeed12cc47159e699b3fe6f2400c752da48acc094e9a5d79
-BLOC 842 — fonction « reponseActivite » (lignes 15952–15960)
+BLOC 861 — fonction « reponseActivite » (lignes 16620–16628)
   SHA-256 : a33a4f2888941f6da2829e328624d3061a059d23678bd4cb429688ca353c693f
   MÉLANGE AVEC B : 6c9eab02947581452d2e4d11ed56c6b9cff0ab65be897b48ecb9aaca739021e1
-BLOC 843 — en-tête / inter-section (lignes 15961–15966)
+BLOC 862 — en-tête / inter-section (lignes 16629–16634)
   SHA-256 : 1ac59f16d48c09596979eec9a8e3d662a3be03532fac02f0bf41d593c09f8e0e
   MÉLANGE AVEC B : d5617b3cc86d9771e6d53deac391c3dd764b3515f6aead73116ef7938633c6d0
-BLOC 844 — fonction « heureMondeStr » (lignes 15967–15972)
+BLOC 863 — fonction « heureMondeStr » (lignes 16635–16640)
   SHA-256 : 1dfef028b7e27fec96e17735ead1a82f5a2d6f9af364ec9652fe5626bf6c6a97
   MÉLANGE AVEC B : d25a1402ab03e1c4194da41681a3bd908fd859dc2a664315fcd17426f9c02249
-BLOC 845 — fonction « dateMondePhrase » (lignes 15973–15976)
+BLOC 864 — fonction « dateMondePhrase » (lignes 16641–16644)
   SHA-256 : 4e51343c2563eb8001cd6e521370d9ed77fd58f9da7b53a329295721c9cfa7d2
   MÉLANGE AVEC B : 81f5d016398275a88e61bd717802cc52a2086ebf0379fc20870675218f63ef0c
-BLOC 846 — fonction « phraseActiviteAutre » (lignes 15977–15986)
+BLOC 865 — fonction « phraseActiviteAutre » (lignes 16645–16654)
   SHA-256 : 143db36f9da85db4470a9f7043552a75c045ffe8cb9b37f8565cd103d3fa571a
   MÉLANGE AVEC B : db9957458149c39cc8a64c5328273fca15b0c9ae1299987bf873f30395561fc4
-BLOC 847 — fonction « nomEmotion » (lignes 15987–15991)
+BLOC 866 — fonction « nomEmotion » (lignes 16655–16659)
   SHA-256 : df6047d946ae00ec36e35e33cbfdd90fe559aee76e63d83012a777aa91640cc8
   MÉLANGE AVEC B : 10c4a3f35a4f9ec4b94f8d10a08fccb030ac98a1b76177b3bc8855aad7c84416
-BLOC 848 — fonction « reponseMonde » (lignes 15992–16053)
+BLOC 867 — fonction « reponseMonde » (lignes 16660–16721)
   SHA-256 : 15e1b5a8587139a3c1d17c4b8986ba7e1226dc1031131f92cefd09495fbb1311
   MÉLANGE AVEC B : da4551824490a78b4e7daf68e2f4afc1c7d3ea56e811b01160d22b4919175bcf
-BLOC 849 — en-tête / inter-section (lignes 16054–16056)
+BLOC 868 — en-tête / inter-section (lignes 16722–16724)
   SHA-256 : 4cea01ee8a6ffb74822f44704f941410cf06f56d9cd029b934b3f316ab5acdb3
   MÉLANGE AVEC B : 834ee5c4968e655c0d83975324e601af1af3c32b45d2863a9a9cd116edf6856d
-BLOC 850 — fonction « reponseIdentite » (lignes 16057–16079)
-  SHA-256 : 908869e7ff4d14336a2b61704f950dc04c1b8f9388c1c28cee7c079a4f3de5cb
-  MÉLANGE AVEC B : 5f2c8dcde3ac8a1be587b25324e7187f99eeb9d551c36d0f4053259a0991ad15
-BLOC 851 — en-tête / inter-section (lignes 16080–16083)
+BLOC 869 — fonction « reponseIdentite » (lignes 16725–16747)
+  SHA-256 : ba12471e3862342681cdaa8ccbe48314aac7cf9d6b0894fa2559d4bd2ce5f9c5
+  MÉLANGE AVEC B : 75b6a3342483aa0e0e6179afa09696ab7f32f9dbb20a3b798b76f6bd6a49b11b
+BLOC 870 — en-tête / inter-section (lignes 16748–16751)
   SHA-256 : 75446b99f90987be3e5fe39c912994b6f929d6af5dc5f03dc5eea22b171306c9
   MÉLANGE AVEC B : bae08fb3e5e81996b1f330bffa5b81092cdce0e984c75fbe6bc1802b51bf4e17
-BLOC 852 — fonction « detecterPrenomDit » (lignes 16084–16095)
+BLOC 871 — fonction « detecterPrenomDit » (lignes 16752–16763)
   SHA-256 : 7ff40cc62e02edbb3bd9785f5bd739c306e303a03e57c89ee57daa1afba8be89
   MÉLANGE AVEC B : b050e8ec32e37393b475ab7c30a52c7cd31635e6e755671d4b52881abd04f657
-BLOC 853 — fonction « noterMemoireConversation » (lignes 16096–16111)
+BLOC 872 — fonction « noterMemoireConversation » (lignes 16764–16779)
   SHA-256 : e52d09b30607a2837c02f5964b6574d1b0fedea6b02ec357ce295afa6a82d8a3
   MÉLANGE AVEC B : 2a89ed991ae63cabf3ae26b52017616e650be8e0692c6cd4600678fa2c2e907d
-BLOC 854 — fonction « reponseSouvenir » (lignes 16112–16151)
+BLOC 873 — fonction « reponseSouvenir » (lignes 16780–16819)
   SHA-256 : 264b29913042c4083c4f86ebb0566ccdf8f161888c8a2468e0c290747ad9156e
   MÉLANGE AVEC B : e9efcdbb2ca35a20b3e355c8db2479722d0457ce55888beb4eedb2743c755db0
-BLOC 855 — en-tête / inter-section (lignes 16152–16157)
+BLOC 874 — en-tête / inter-section (lignes 16820–16825)
   SHA-256 : 2b4e97db4880b837038ab49adc837967ac540886153f5b60cee2fa41327cde10
   MÉLANGE AVEC B : e4ea73f15461261f8c2667b9b7f16cd879a13ec0cc3df4e360cdd84174d096ce
-BLOC 856 — fonction « reponseBlague » (lignes 16158–16162)
+BLOC 875 — fonction « reponseBlague » (lignes 16826–16830)
   SHA-256 : 3fba2f5cb9e279f6e89d19555fb07a95639db77ca1c71c218455ba76fcee8e6f
   MÉLANGE AVEC B : f01ecb76a503e7de6731ca7634c26f2ab668813a78c5b3a22a7a9876ba42c6b1
-BLOC 857 — fonction « reponseEmotionUtilisateur » (lignes 16163–16180)
+BLOC 876 — fonction « reponseEmotionUtilisateur » (lignes 16831–16848)
   SHA-256 : 12a389dd406a2ecf14e4cbffa517d191b9b45bc23f60b38b76d995fb7eaeafa3
   MÉLANGE AVEC B : dd076df75c8bb0e79b4818dcce65c42e6c416d84e6621c08d8f6b7fb3802e77d
-BLOC 858 — en-tête / inter-section (lignes 16181–16187)
+BLOC 877 — en-tête / inter-section (lignes 16849–16855)
   SHA-256 : e76f6d8d780eea0b6f67fccf08a774a89f6e0ac25e71165d333cb945a4a19076
   MÉLANGE AVEC B : 28cb89a764ef7423e0cb2fec63d561174a9b3c848773b9de9d139b45e20dd8a8
-BLOC 859 — fonction « reponseAffirmation » (lignes 16188–16223)
+BLOC 878 — fonction « reponseAffirmation » (lignes 16856–16891)
   SHA-256 : 3f043c59d01862f8d4dd39bd87f8965e1f52040d5845d0716862c40034ce91b7
   MÉLANGE AVEC B : f0a0d873ccf9fcd05b71ea9eec8a83e1caa7324b81477ff2c64de6007262d969
-BLOC 860 — en-tête / inter-section (lignes 16224–16227)
+BLOC 879 — en-tête / inter-section (lignes 16892–16895)
   SHA-256 : 90596f9a5d56a94225b3d131f92599477f59af30ef80a21fad322324a8d8b41c
   MÉLANGE AVEC B : 5ffd8bb041b7376aaa1f021292578cf8aaac997636820d9c031d0124ee74fcc2
-BLOC 861 — fonction « reponseCoherence » (lignes 16228–16391)
-  SHA-256 : d9d24bd3b67ce5020dd56cc7630db88f85f53a9fc81b790bfbdc3c4488e351ee
-  MÉLANGE AVEC B : 1676aff9aa9d7b2a8279bfe4087fad3050000cd91119d68855f31e44ce4f1930
-BLOC 862 — en-tête / inter-section (lignes 16392–16399)
+BLOC 880 — fonction « reponseCoherence » (lignes 16896–17059)
+  SHA-256 : 97d8ce53d2137c5c7f7b135d4a4b0a6b8738075601bfa977ba215d28816745ea
+  MÉLANGE AVEC B : 587c2a79cef2e274f0d7c07e21391fd452cd3110d8bd06f4140e7f28c7cb0d34
+BLOC 881 — en-tête / inter-section (lignes 17060–17067)
   SHA-256 : 4d0d5bdcab0bf2525c0f99772be18111b97c9cef270ac2310e9f23573cdec75e
   MÉLANGE AVEC B : 82a9bff6b7ea6c7ad3a34a54409394ae6c89aaa9fe086db2a0b001577a728f80
-BLOC 863 — fonction « soignerFormulation » (lignes 16400–16464)
+BLOC 882 — fonction « soignerFormulation » (lignes 17068–17132)
   SHA-256 : 432f88068c3ad7cdfa93de2597cc87c9996234cbc86541a8a813f425d3b1c3c4
   MÉLANGE AVEC B : 8c8b6c2c90db49e5753f0d06fcbe92764c97028d1167ee2b063cd625951d8b1a
-BLOC 864 — en-tête / inter-section (lignes 16465–16465)
+BLOC 883 — en-tête / inter-section (lignes 17133–17133)
   SHA-256 : e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   MÉLANGE AVEC B : 2c142068841d823c155727ebf21dac9bf25b77a2bd993ccf0ababb1b3efef08b
-BLOC 865 — fonction « genererReponseInterne » (lignes 16466–16811)
-  SHA-256 : 6c13e7a97a8b8cf7b6025242b5d35d6d2887d50d1a873a0cd922aec0e26ca349
-  MÉLANGE AVEC B : a3b70383666a12df39ae8161dea148d2fd72e34bc385958f770d8cc0a4c0eb97
-BLOC 866 — en-tête / inter-section (lignes 16812–16854)
+BLOC 884 — fonction « genererReponseInterne » (lignes 17134–17488)
+  SHA-256 : ddb320c7e6e125e8c029f116df84456047d89944c076269b98b9fb4c71fcaae7
+  MÉLANGE AVEC B : 1217c4edfa00bbc04f852235b4f650df922daf02197489183696d94c3750e239
+BLOC 885 — en-tête / inter-section (lignes 17489–17531)
   SHA-256 : 83a4789d0c3b8bb09f971359cb13cf5f4eb790bed8800d798f99758b5903c667
   MÉLANGE AVEC B : 4c009cb710da1598103bc07aa061dae09b42a6f80182a2fa21b6578b1faf8eb9
-BLOC 867 — fonction « mlHachage » (lignes 16855–16859)
+BLOC 886 — fonction « mlHachage » (lignes 17532–17536)
   SHA-256 : 3a03cb3a62b5ae6fdd456c612746f95db2e4f5b5b1071d20aafdd1f3b5ac2976
   MÉLANGE AVEC B : f5a72f107e54304752e9bf424c34ece26711c3f36805b2a304d2f3f3f30061a8
-BLOC 868 — fonction « mlVecteur » (lignes 16860–16871)
+BLOC 887 — fonction « mlVecteur » (lignes 17537–17548)
   SHA-256 : 4a468f0e350d207141c2fd224888ca4ad875e6bcd83a17b0bc0999fd2bcdef41
   MÉLANGE AVEC B : 85e26b2429ecbe59ce6e2e0123fadff50d80d0fa0138b8331226bbfd6d61a79f
-BLOC 869 — fonction « mlReseauNeuf » (lignes 16872–16882)
+BLOC 888 — fonction « mlReseauNeuf » (lignes 17549–17559)
   SHA-256 : 796164579321bec6602294c8995e067d2a9899ebf98e09273e0ebd2ac9d66934
   MÉLANGE AVEC B : b6c5807d8fc020eeef8e47ebf22c13c2ff6dafad208ca6a490219f2a8f7a21ea
-BLOC 870 — fonction « mlAssurer » (lignes 16883–16897)
+BLOC 889 — fonction « mlAssurer » (lignes 17560–17574)
   SHA-256 : 60fdae7864a29ceb73036199c8d1ad063dd58d1511cd4b5cdc9f4980be6c4978
   MÉLANGE AVEC B : af594a52784302c3fcafb2baa3a3b8b9e820bb53c8cfe4df72b06b80f8c001a6
-BLOC 871 — fonction « mlAvant » (lignes 16898–16907)
+BLOC 890 — fonction « mlAvant » (lignes 17575–17584)
   SHA-256 : 82bbbc880b603189ecc31e8c7afb146ecdfbaf94c74c69c5458589ec5cf60597
   MÉLANGE AVEC B : 4d1f58a21781afa1636fcdaf118901d1180e99d21e4ec646ebaaabec1a5a4d49
-BLOC 872 — en-tête / inter-section (lignes 16908–16909)
+BLOC 891 — en-tête / inter-section (lignes 17585–17586)
   SHA-256 : 69f9031aa7dbd45def6a367ee71ed782063819e4eb45c494fea34d5917b312a5
   MÉLANGE AVEC B : a65de730bb3a4a7560c6e55d8c6cc23dd3cd2fa232476b17508c6f59511f5a7b
-BLOC 873 — fonction « mlApprendre » (lignes 16910–16926)
+BLOC 892 — fonction « mlApprendre » (lignes 17587–17603)
   SHA-256 : 55e47d815b88da88ad2633fc75f33a5f5686256ba3f9997bae43393fbb1848c7
   MÉLANGE AVEC B : 9a4099ab476944a0228ae0df1e812fe08373132d7afb36f8006c1b3ffdb40019
-BLOC 874 — fonction « mlEntrees » (lignes 16927–16934)
+BLOC 893 — fonction « mlEntrees » (lignes 17604–17611)
   SHA-256 : c8fc245fe178ae9795777ce834ad8f42ed3aa30d59f44e556c02d68aeba4e248
   MÉLANGE AVEC B : 0758c075fd9930bf1adbafcb5fdf9afd38cf954b80f6e1d6c22df48aad08aa96
-BLOC 875 — fonction « mlScoreZones » (lignes 16935–16944)
+BLOC 894 — fonction « mlScoreZones » (lignes 17612–17621)
   SHA-256 : 8e3eaa730477ee601951d933137113d9e63a0740365710e66a6d56ef1ff2276c
   MÉLANGE AVEC B : 419a4e591896704896fd0a107803066633cf3106ef55bf65c44274ef595e6fb2
-BLOC 876 — en-tête / inter-section (lignes 16945–16948)
+BLOC 895 — en-tête / inter-section (lignes 17622–17625)
   SHA-256 : 978e84e320b98ef8ebcb8c797fbee3fe9674045e1c4a89f0be2273136e00eea6
   MÉLANGE AVEC B : 582a60c93c5810d064675f5a14ccf64143813218c5482673100d511328aca678
-BLOC 877 — fonction « mlMajIdentite » (lignes 16949–16957)
+BLOC 896 — fonction « mlMajIdentite » (lignes 17626–17634)
   SHA-256 : 651343ef734b59006fc815a00c4fa1898d4b2540cc1be20c8de606a8811a1852
   MÉLANGE AVEC B : aab7a7c56faac728e064c683673db43658be130615194d8f23c924a8c7b6508c
-BLOC 878 — en-tête / inter-section (lignes 16958–16959)
+BLOC 897 — en-tête / inter-section (lignes 17635–17636)
   SHA-256 : e031eae30879ecaadc950038cdd7a216fd9786eaf754a3b4f12afd444e271325
   MÉLANGE AVEC B : 2f950ec9149872825339d31ba6a5b7a92862b0ac2e560c375f05df44088b5bfb
-BLOC 879 — fonction « mlRecompenseDeLaSuite » (lignes 16960–16966)
+BLOC 898 — fonction « mlRecompenseDeLaSuite » (lignes 17637–17643)
   SHA-256 : 36f0de09c83fc05c0674c0ec31918a9bdaaa9d06348638bc83d2e7d4b68833ca
   MÉLANGE AVEC B : f9543a23d4de5e7489d813cf5ae39f240f5fab40ed84973f2dfdc5d4f0247b14
-BLOC 880 — fonction « mlApprendreEchange » (lignes 16967–16991)
+BLOC 899 — fonction « mlApprendreEchange » (lignes 17644–17668)
   SHA-256 : 29fab999b99a11f00df959091585b2ae4da79fe4f812cf6d8abd4b3b19b320c2
   MÉLANGE AVEC B : e65e5db3a57b8fd882558a2a7ef7a7119852a9a2211060ee2492693b5f1f681c
-BLOC 881 — en-tête / inter-section (lignes 16992–16994)
+BLOC 900 — en-tête / inter-section (lignes 17669–17671)
   SHA-256 : 63c8d0de189275a87d9a84105fac5ee326a28476460020ef3533411e20267818
   MÉLANGE AVEC B : ac6c34f40473eb80f236573334de4b5cf357b2309f028f6c9b1c631e668a30c6
-BLOC 882 — fonction « mlAmorcer » (lignes 16995–17024)
+BLOC 901 — fonction « mlAmorcer » (lignes 17672–17701)
   SHA-256 : 688f4e6f632d51090bb3957032a39b9a7ffe43db3884dbc16bf2d402541ff422
   MÉLANGE AVEC B : a72baa457fcccf21841f465359d18e25aa0b759de1867442c5ddf60212b3bcfc
-BLOC 883 — en-tête / inter-section (lignes 17025–17028)
+BLOC 902 — en-tête / inter-section (lignes 17702–17705)
   SHA-256 : 2b702e95e5e0c32329cdf51c87020c1d96ad37b8f8f31b98078cec57e0d2869e
   MÉLANGE AVEC B : e4d4cabff9015d0ba661263fec7019a2435801fe21f1b41ba9a3ce57a67ece40
-BLOC 884 — fonction « mlSujet » (lignes 17029–17044)
+BLOC 903 — fonction « mlSujet » (lignes 17706–17721)
   SHA-256 : 9c75002499a3b195b67b0ed6ea4e9739d3977176a202b77d26cac3aa1e285b0a
   MÉLANGE AVEC B : 53d1e40e85422fbd39d7ddf5813c8286066247307b0018fe88e5e1aa588413d4
-BLOC 885 — en-tête / inter-section (lignes 17045–17056)
+BLOC 904 — en-tête / inter-section (lignes 17722–17733)
   SHA-256 : e346c6eaa8949baf71b5eed713bb85b5a9d37c086d82883514ae60cd8b2e099e
   MÉLANGE AVEC B : 2ce222c0b4750587fe193df478c9900a7c264a4eb48027b6ba8142cdcd824140
-BLOC 886 — fonction « mlRelancesCandidates » (lignes 17057–17091)
+BLOC 905 — fonction « mlRelancesCandidates » (lignes 17734–17768)
   SHA-256 : 9ffa2b3bd857e816f0d52afac308c89438f40c773ab78dfe25c07b5238fad2ff
   MÉLANGE AVEC B : 505ecf11c4b6763e7f79f9d9a87add2bed013a31e3b5227d8bef59527e569a21
-BLOC 887 — en-tête / inter-section (lignes 17092–17099)
+BLOC 906 — en-tête / inter-section (lignes 17769–17776)
   SHA-256 : e8a190952f38a6a216ea382291187f9f92e3a1c9baa320682856adb9228c641f
   MÉLANGE AVEC B : 270574bf33d9388a9946eb01fa6a6a204716978f63a18feb86798fb964202cc1
-BLOC 888 — fonction « exemplesPatchDedupliques » (lignes 17100–17108)
+BLOC 907 — fonction « exemplesPatchDedupliques » (lignes 17777–17785)
   SHA-256 : a981eed1ddcce8e8dfb5ba68671227d1a0b2115f4a2ede0c66550257fe2cf83a
   MÉLANGE AVEC B : 66250afbc12d76c05019694b0c60326e75472719932c718fc87a2057b880b0e4
-BLOC 889 — fonction « mlAmorcerPatchGeneral » (lignes 17109–17128)
+BLOC 908 — fonction « mlAmorcerPatchGeneral » (lignes 17786–17805)
   SHA-256 : 37bcf5bec45cce1f4d5343c69b04eb60a9f8c31a87a6c6a3091909d618102a11
   MÉLANGE AVEC B : f8181194d8bd5037c2ff90e5f076fedf7c0df55c5ea46920a7362bd65ebc62cf
-BLOC 890 — en-tête / inter-section (lignes 17129–17132)
+BLOC 909 — en-tête / inter-section (lignes 17806–17809)
   SHA-256 : 3346ae8e95d4ee302eebdfbb669e0c404b13ab4feb4bbe3ac90135c2a7a0c897
   MÉLANGE AVEC B : fce24aa489357018a1470c980dec19ff9ee69d09324911b9672e17c2e10c8049
-BLOC 891 — fonction « mlFiltrerReponse » (lignes 17133–17266)
+BLOC 910 — fonction « mlFiltrerReponse » (lignes 17810–17943)
   SHA-256 : 4e09c42d3dba1c13d44475179d8bcb94a3cdee81782b2d26a606335d26e88e26
   MÉLANGE AVEC B : 81ad2007215b823b5be8a634f6f9de2b7638d8c7a12982a50829115d6044c6f8
-BLOC 892 — fonction « mlStats » (lignes 17267–17275)
+BLOC 911 — fonction « mlStats » (lignes 17944–17952)
   SHA-256 : 1473999ccb49536533b58331d9fad23f2b26c9462adb39ad1764e81a7f8d810e
   MÉLANGE AVEC B : dbd77db6d7a8cd4dbc195012b288c780fed3ff00f3d9962eb94bca1a3921c9d0
-BLOC 893 — en-tête / inter-section (lignes 17276–17276)
+BLOC 912 — en-tête / inter-section (lignes 17953–17953)
   SHA-256 : e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   MÉLANGE AVEC B : 2c142068841d823c155727ebf21dac9bf25b77a2bd993ccf0ababb1b3efef08b
-BLOC 894 — fonction « genererReponse » (lignes 17277–17348)
-  SHA-256 : 7e563a9ee27d28aec0ce18bb0e31f36393a4d49444e7ed72b721a51cca0fab50
-  MÉLANGE AVEC B : b1f2deb4fe9cb6864f62cb986543e6dc4651e2d29de542f1190e871c8ca3e38e
-BLOC 895 — en-tête / inter-section (lignes 17349–17356)
+BLOC 913 — fonction « genererReponse » (lignes 17954–18049)
+  SHA-256 : bb416e8c7408d54bb44a8a389d5524225b84268ad32d852f419ed6682810435a
+  MÉLANGE AVEC B : 74e58aa668e94b633be6591bf627319d8e7110cc0a2f2aacefb1f4686ebc0b84
+BLOC 914 — en-tête / inter-section (lignes 18050–18057)
   SHA-256 : a13d86c955015e97e0f2193afb9a0172bae103f0f94945229a860709b4f5c691
   MÉLANGE AVEC B : 6e9962e349e0c0bf6f5eca1990e814cd6f1435b6204beaa134a92509f2598e4f
-BLOC 896 — fonction « decroissance » (lignes 17357–17382)
+BLOC 915 — fonction « decroissance » (lignes 18058–18083)
   SHA-256 : 07ceb25b034eb3bcc74350b88cf521d809f3ffab2e54d13d603f3601ac53c1a8
   MÉLANGE AVEC B : c86a56711faf2d9448ef839be7873467dc06c9edf7567ebece101401eaff8976
-BLOC 897 — en-tête / inter-section (lignes 17383–17385)
+BLOC 916 — en-tête / inter-section (lignes 18084–18086)
   SHA-256 : 28e0c79171d678e50a4ae80b510d0e8b09dafc111f59a7b05136a48946277484
   MÉLANGE AVEC B : e74423bb6d37e6cd85e63b283a7f1b34dc2fca57c65b0833ff198689008b3c5a
-BLOC 898 — fonction « pendule2 » (lignes 17386–17420)
+BLOC 917 — fonction « pendule2 » (lignes 18087–18121)
   SHA-256 : ba8ce362ecd7bf6997f28086a0ce21786895fb03375369fff16c6b6e16345db4
   MÉLANGE AVEC B : 75280748f0362141185e53a5cbbc34c7bd60cd45ee51c67c5f43496e5098156a
-BLOC 899 — fonction « planifierPendule » (lignes 17421–17424)
+BLOC 918 — fonction « planifierPendule » (lignes 18122–18125)
   SHA-256 : 3458ffb86b87787a76ce36cb5e8703b97e44b7ea1bd653b11080b530d4574076
   MÉLANGE AVEC B : fbfc1b927766e652f962e5e835f51606abb181acc2d4fc32beaf973092fb08a8
-BLOC 900 — en-tête / inter-section (lignes 17425–17433)
+BLOC 919 — en-tête / inter-section (lignes 18126–18134)
   SHA-256 : dde11f9dd76be7100b5d512e63845b64c9f904995a40d0419f7adf2143b3cf29
   MÉLANGE AVEC B : 1245fbb7cb8a793884f1820d08f64edb1c0c32df83427fc23155fd21051f87f7
-BLOC 901 — fonction « chatLecteurEnBas » (lignes 17434–17434)
+BLOC 920 — fonction « chatLecteurEnBas » (lignes 18135–18135)
   SHA-256 : 7e0870803dd81e3f718b88ff03643ccd8c2979a41a9f36a3f2ac29b290db7398
   MÉLANGE AVEC B : b1ac94aa21398017fe275bdc6816297259dc4fe2c39d99205c830bb2d6773b46
-BLOC 902 — fonction « chatViderAttente » (lignes 17435–17441)
+BLOC 921 — fonction « chatViderAttente » (lignes 18136–18142)
   SHA-256 : 521d4d0f8f8193c9ba9985704c27f2e5d181c3f37e8700aa5cc647519734d79b
   MÉLANGE AVEC B : 9db9a92593600de1353556532755e75a0474f5b5a785af29f2e96551d1989f45
-BLOC 903 — en-tête / inter-section (lignes 17442–17449)
+BLOC 922 — en-tête / inter-section (lignes 18143–18150)
   SHA-256 : d78d5d98cda03564b1737af5b21a89f63f215cf56508719c1cd81fd31ebc1dfa
   MÉLANGE AVEC B : 1829b9b2d141ab4c3edfa9d6d9689c49ead46ab3bc0ade1fb2f73dd358105524
-BLOC 904 — fonction « chatViderAttenteForcee » (lignes 17450–17455)
+BLOC 923 — fonction « chatViderAttenteForcee » (lignes 18151–18156)
   SHA-256 : 54c83791e82970c81241d7f48c4003af6917ff19c03d539d74f67ed5849faaf0
   MÉLANGE AVEC B : 9b6cd3bbf4c8eee09ded04d7e7321610bce2c95f193ffc1edad95cd5c233e22e
-BLOC 905 — en-tête / inter-section (lignes 17456–17461)
+BLOC 924 — en-tête / inter-section (lignes 18157–18162)
   SHA-256 : 801f20ac1ef6ae451528130a876819ab7b538194eb21d3532c411cc03fb32e17
   MÉLANGE AVEC B : 4fbbc4860217306d9a84c029ec1a0c14aea6b7d232237cd0826e3ec0791f66c9
-BLOC 906 — fonction « noterHistoriqueConversation » (lignes 17462–17466)
+BLOC 925 — fonction « noterHistoriqueConversation » (lignes 18163–18167)
   SHA-256 : 6793cb1d3aa8ab2a1dd1deef85fcd2e086f9bb07821a904553bf3106696072ba
   MÉLANGE AVEC B : a8372f3726493502927d0dccee8ec75f530c8d415b183fc6fd9013062fcc3a64
-BLOC 907 — fonction « restaurerConversation » (lignes 17467–17480)
+BLOC 926 — fonction « restaurerConversation » (lignes 18168–18181)
   SHA-256 : b18c784543ad3b35798520db80522110c95259c67aedd5f8858fe7ff41a75bb8
   MÉLANGE AVEC B : 7e289c6f5f4ca51df629f3f8eb2034af1ca76f80a3ef7a7b2ba0c5ff070b1366
-BLOC 908 — fonction « chatArmerEcouteur » (lignes 17481–17485)
+BLOC 927 — fonction « chatArmerEcouteur » (lignes 18182–18186)
   SHA-256 : 05cc0e5932da07c4fd48ebcbf1d0c717bd8b5a6d983b621c1b82ab6266bdc999
   MÉLANGE AVEC B : ca68ea732e3b99ec72e438e89aa2d2a8687e6c2b4139cd9fb5ad896220118147
-BLOC 909 — fonction « chatAjouterOuAttendre » (lignes 17486–17497)
+BLOC 928 — fonction « chatAjouterOuAttendre » (lignes 18187–18198)
   SHA-256 : 536477e6121458db7a472729723684d3985ead2fb8a9bb7fb765a5613748f42a
   MÉLANGE AVEC B : 9cc093cc0ef5c6f3f5ebf40a1944916c4dab9b6961ab14fc194a876171e4bcf4
-BLOC 910 — en-tête / inter-section (lignes 17498–17499)
+BLOC 929 — en-tête / inter-section (lignes 18199–18200)
   SHA-256 : df28eb28bc624818bca7d4af6977321723756747ddc8b502d142850eb1d2f088
   MÉLANGE AVEC B : 108c0f02a083d630330b078c020527a8f680510104ca1a817f6da70ef77eb856
-BLOC 911 — fonction « afficherMessage » (lignes 17500–17526)
+BLOC 930 — fonction « afficherMessage » (lignes 18201–18227)
   SHA-256 : badb66ee5f8e6c4ce8f3f07349247bf3311444945b5adba07a2d47b0c0c8a468
   MÉLANGE AVEC B : 757f82c4436ff264675f235022566e4ce4e172d282587423d40265b08664ecb6
-BLOC 912 — en-tête / inter-section (lignes 17527–17529)
+BLOC 931 — en-tête / inter-section (lignes 18228–18230)
   SHA-256 : e0a5a2cd462ff91edd8c1839aece35ac60825cb47d6f64e9d2858988a0d4396a
   MÉLANGE AVEC B : 2f0146e75ace67365220cb1ac5bc2013b5776af2a46dcb6a7caaab88e67871b4
-BLOC 913 — fonction « afficherMessageProgressif » (lignes 17530–17575)
+BLOC 932 — fonction « afficherMessageProgressif » (lignes 18231–18276)
   SHA-256 : 5d6a11441b040379c75b18b5866aa08554975e3844416276f94ded2896bb7732
   MÉLANGE AVEC B : 92cef56e07e59d5148f7cb96ed18b53a8162687e9d43cdf55762cf28d0173fec
-BLOC 914 — fonction « afficherMemoTempo » (lignes 17576–17582)
+BLOC 933 — fonction « afficherMemoTempo » (lignes 18277–18283)
   SHA-256 : 6829290b3dc11870db99127e7ce5b0a714b748e0fff17ec0e6538eb13c00fb2d
   MÉLANGE AVEC B : a78dcd21212086585435c15d1797a518c1427ea626f3d143487cacb17aacb3f3
-BLOC 915 — fonction « rendreEtat » (lignes 17583–17591)
+BLOC 934 — fonction « rendreEtat » (lignes 18284–18292)
   SHA-256 : 9acdffb6b261bd8ed1414931894ba53d38898cafb35bf40ff5bd8faa3c7c30a2
   MÉLANGE AVEC B : 55691b9cae8023a65eed9a12e239b082ed7cbae96a595b8c5b92adaa7ad0787c
-BLOC 916 — fonction « rendreSouvenirs » (lignes 17592–17619)
+BLOC 935 — fonction « rendreSouvenirs » (lignes 18293–18320)
   SHA-256 : 79c143fa0f1b867e334598057bb7b481049762c97071c363f329b66e070d7ce4
   MÉLANGE AVEC B : b665a7d013fa1856bce94b2610c5a13ed162548fa9736ce05d06946e41a1343a
-BLOC 917 — fonction « rendrePetitCerveau » (lignes 17620–17628)
+BLOC 936 — fonction « rendrePetitCerveau » (lignes 18321–18329)
   SHA-256 : b8332944948fcb779c58cc7a3ecb192b55198cce8e680774842840671c3c5c83
   MÉLANGE AVEC B : 7797cd6e886e555f13f41f5955b90c9480ecba88576aa8f72a0762675a90145d
-BLOC 918 — fonction « rendreDecisions » (lignes 17629–17635)
+BLOC 937 — fonction « rendreDecisions » (lignes 18330–18336)
   SHA-256 : d59b893c82c40f97651162f4871f79c990fbcb6d29469aac1857fca993ade7f6
   MÉLANGE AVEC B : 1a3f6d169e2591bfeabdb1d7ec6d6c76450efd2bf044352fb678dea9d501af28
-BLOC 919 — fonction « rendreBoite » (lignes 17636–17651)
+BLOC 938 — fonction « rendreBoite » (lignes 18337–18352)
   SHA-256 : a0f5d7a9acf002f6336b61a6f88f1edb3c59ba655ca229d65d544d88b4817047
   MÉLANGE AVEC B : 6f513383b0119cdebcc7b28593fd0b64e9ac8c2385a08655f37b6f88f22d3899
-BLOC 920 — fonction « rendreTout » (lignes 17652–17652)
+BLOC 939 — fonction « rendreTout » (lignes 18353–18353)
   SHA-256 : f62a2ef24435a0b18285fcb305bcfdb263fe5d609f36b75a75d05dc80d648d4c
   MÉLANGE AVEC B : 398ecad858d43e990d292f906ecee80db60b6b26463418d9dbff7fc84bc8c592
-BLOC 921 — en-tête / inter-section (lignes 17653–17654)
+BLOC 940 — en-tête / inter-section (lignes 18354–18355)
   SHA-256 : 37cebbf6d09fdfd525d9d36220d89e54ef4f9df663673b0dc72e6f44256811ca
   MÉLANGE AVEC B : f86a5fdccc7e41fdaa7500414baa8beb3abaabb0ba65948e69014d4463c45914
-BLOC 922 — fonction « selectionnerFichier » (lignes 17655–17675)
+BLOC 941 — fonction « selectionnerFichier » (lignes 18356–18376)
   SHA-256 : 181d8b4246eb9dc32173f86c8754fd10ad53a22358e08a7cec881ee136c7cc7c
   MÉLANGE AVEC B : d7b96f685a0a03ebaedf2b4fec26e8af78a6946581e225ff42a73ce1706b84a2
-BLOC 923 — fonction « rendreDiffusion » (lignes 17676–17696)
+BLOC 942 — fonction « rendreDiffusion » (lignes 18377–18397)
   SHA-256 : 784f05d80f56f1ac0ecfc5f5c2ef7eec692bce41cd39d7851da0cbb9344332ae
   MÉLANGE AVEC B : b7ebe1f213b76f84816316d6a99d6b53bcdef807143b7806b38fe9b972ef7a70
-BLOC 924 — fonction « emplacementTexte » (lignes 17697–17708)
+BLOC 943 — fonction « emplacementTexte » (lignes 18398–18409)
   SHA-256 : 26812a8c3c781c59ca4322fa252872a7d908aaa4a7bae997f98ca5ddb7747ac8
   MÉLANGE AVEC B : e925cea62099827145eff1d94e5a67180cfd9ce27eb8461457a387ddf1d83216
-BLOC 925 — en-tête / inter-section (lignes 17709–17872)
+BLOC 944 — en-tête / inter-section (lignes 18410–18573)
   SHA-256 : 6b50ee6e9fd90e508b688e1815e4fde14103bb3318d05220375f50f41039f5c3
   MÉLANGE AVEC B : a4f40a448338907804c45d3b7e96e85e94f68d75c1d2fda3997072f45695bd1d
-BLOC 926 — fonction « avancementEtat » (lignes 17873–17876)
+BLOC 945 — fonction « avancementEtat » (lignes 18574–18577)
   SHA-256 : 132e34123c1e9f5e4e71d9b201860788d1a6f04448345b5424b5c3003fa26e72
   MÉLANGE AVEC B : dc8ad03820ff0176c1dd0a916af412370453c6029136f4d78a9ae100790e26ac
-BLOC 927 — fonction « synchroniserEtatVecu » (lignes 17877–17902)
+BLOC 946 — fonction « synchroniserEtatVecu » (lignes 18578–18603)
   SHA-256 : dd6c72574b726259d07bfa2de1ab5aa336fa5b9ef72ca65572e371452d2c0aa1
   MÉLANGE AVEC B : 12c8967d5793fc715fd7290e8ad94f1ce30f6dd82e2e09d6dccc53456b80427f
-BLOC 928 — fonction « pontMajEtat » (lignes 17903–17906)
+BLOC 947 — fonction « pontMajEtat » (lignes 18604–18607)
   SHA-256 : 0f6f83fc0f9d7363c4bbac62bdfbef777dafce38f997cd4b2ef930f08c127521
   MÉLANGE AVEC B : c0cb67d6137ced4b4b177f41d689fac8a85af87e209562c880d612f0cabe3dff
-BLOC 929 — fonction « synchroniserPont » (lignes 17907–17924)
+BLOC 948 — fonction « synchroniserPont » (lignes 18608–18625)
   SHA-256 : e47447284edb93a3235ccf4d026d7b34c1f5da3d3335e731f2e27d466cba1e6d
   MÉLANGE AVEC B : 2bd0a302523a0d8bacf01c6e691f6e8b1400ec7bea3748b25ccd5f462a1656b3
-BLOC 930 — fonction « proposerModificationPont » (lignes 17925–17929)
+BLOC 949 — fonction « proposerModificationPont » (lignes 18626–18630)
   SHA-256 : 4bc2372ca28525e9a1d618d96aaf0a4c8083bd5da3d2ee7a500bc340aaa1762a
   MÉLANGE AVEC B : 8466d306be64bbc12e7acbfa01dd1ff355768b1b7ad041f9fe24e140ec0d3ef4
-BLOC 931 — fonction « pontInit » (lignes 17930–17934)
+BLOC 950 — fonction « pontInit » (lignes 18631–18635)
   SHA-256 : c8579fd02d89f3869163f225d8de981bde38558677954ee16849b8494e5990dd
   MÉLANGE AVEC B : 07f37bfa31686dae1ecf2106b3ac8da40bcd63c0ae97e162c6669a4908f5d803
-BLOC 932 — en-tête / inter-section (lignes 17935–17938)
-  SHA-256 : 6afa1ea1f1ee35e79e9a33224745249cfa800b0e6148a43c4842869dc339bd86
-  MÉLANGE AVEC B : a55efa8bed0fabcf1136e0012c3731232f753d48b84a0bbfe66da49d8595f558
-BLOC 933 — objet API « window.ConscienceAPI » (lignes 17939–18661)
-  SHA-256 : cf065f95d69bd171ff236f0f217a7843eb818155908033ee5d11834811a00392
-  MÉLANGE AVEC B : 00a2bbbfca7a4f59708fbc2c4a086dfc3e74b71349829c6df33ea148570c4b4c
-BLOC 934 — en-tête / inter-section (lignes 18662–18841)
+BLOC 951 — en-tête / inter-section (lignes 18636–18670)
+  SHA-256 : 98361f80998f2ebca0770c37ed079d32fc3e11a276c1bbfbca484988e3ec7e8d
+  MÉLANGE AVEC B : 5792fbaa856eb0942fdbdf148675888d29cb27e4afc3147864676b88a5403653
+BLOC 952 — fonction « humeurAssurer » (lignes 18671–18685)
+  SHA-256 : d3daca2ce5d9096c4416a56bdba5798cfdb3c141600086a7e70712363f33a473
+  MÉLANGE AVEC B : 1c7e2e06f9389744cbba7648b0d76c332846f707b902292449283036799fecad
+BLOC 953 — fonction « discussionsAssurer » (lignes 18686–18693)
+  SHA-256 : af8e6e94de96f394c2637ff6b32f853494f70e5b416837b4a3c382e0003ad3ad
+  MÉLANGE AVEC B : 602a8abec2776dbc4dcfacd5d85d908b4102381d986a98370deca0e046969b73
+BLOC 954 — fonction « sujetsDiscussionReels » (lignes 18694–18745)
+  SHA-256 : 8736e4af98f81ddbaaf9cf1425006af911aa8378bb52a973d339c3b349b7309a
+  MÉLANGE AVEC B : 48920085841983f325551c374e727f46c45fb53e625006f07d16e1b30f1b7844
+BLOC 955 — fonction « echangesDiscussion » (lignes 18746–18848)
+  SHA-256 : 6f5026fec380bd49206f38628939eb6f0dad7225181a6525bd166afb69ed7cbd
+  MÉLANGE AVEC B : a0f4c2d4df612361afc3eb41e24bfed0d8584463c118caa6133948fb2f413463
+BLOC 956 — fonction « echangesDispute » (lignes 18849–18878)
+  SHA-256 : 053e3372b2befbbc20e0b4791cdc56bf35f7d695c48bd0cfdd2d68698cdd8f91
+  MÉLANGE AVEC B : ca9ad758ae5f6594af4c675a77ae4300e002e0d31d897f4c73024a69ca71c74f
+BLOC 957 — fonction « discussionEntrePersonnages » (lignes 18879–18969)
+  SHA-256 : 4e8d1b30ee4e02a4672f7dab18f4bdbf89732272c51b868448dbb24e31318683
+  MÉLANGE AVEC B : 8129ff1af2af9c8ce883ae887386a8005c8614341c192907e6f4904e779dce5d
+BLOC 958 — fonction « appliquerMauvaiseHumeur » (lignes 18970–18988)
+  SHA-256 : a4495aed5736a571f6298c01debe759a3b02013c41f1b7a53733324ad90ff4c4
+  MÉLANGE AVEC B : 6bedbec74bd73b5979855f22b5cc6025eef7377a98f31826991c104a9fa3bc1a
+BLOC 959 — fonction « peutEtreDiscussionPersonnages » (lignes 18989–19022)
+  SHA-256 : 1951ad3f0e5e998b817ba7c9a42413c786d7da35931dbe9cea85dcf145ed7454
+  MÉLANGE AVEC B : d6f5491512bf07a30ed774eacf5606785322ec734a1f111f44aafef103413c8a
+BLOC 960 — en-tête / inter-section (lignes 19023–19024)
+  SHA-256 : 56e8ddac416e58c697dace8bb2e1fd9459ae438a3136fc97fa243af4c6c4338b
+  MÉLANGE AVEC B : 994c39865d8fc6ee18761da8d993e82b8c5b75cce8345314540b18f480687b55
+BLOC 961 — fonction « essentielSouvenir » (lignes 19025–19030)
+  SHA-256 : 707ceb8f98f3f84df3e113e1da3c869ed4f2f4187e2de3a94edcf34856f70001
+  MÉLANGE AVEC B : bfd80fa5841266657c4dc0c2b14e93210107c25ea72f4c2ae0f3d148105b48df
+BLOC 962 — fonction « sensationAgeSouvenir » (lignes 19031–19044)
+  SHA-256 : c832858183cf8424b754358c9a9770f5d5f7b069d412fa09aac45dac31efc1be
+  MÉLANGE AVEC B : 079661ab9f2e1a0c38f8e6aff1e5654a0002862f0d10558a04eb7fac77438960
+BLOC 963 — fonction « rappelSouvenirAttenue » (lignes 19045–19064)
+  SHA-256 : bc07eebb50d7f1bc445a5fc30e1673741e2f54ed87a493f2ec6cdee6905c2327
+  MÉLANGE AVEC B : 73a30a914c366f94cbf68ce0656466cbcbda62ab5ea63c714243fce6d6f06bf9
+BLOC 964 — fonction « repenserSouvenirParTag » (lignes 19065–19077)
+  SHA-256 : 706f5487236b1baac988af6d8b43be42a55900dff0a345f49f14f6f3324153a3
+  MÉLANGE AVEC B : bfcbb0ad3f8a858246247c4ee031abfd70ac369929a1ea77313bd4f374ed1b7d
+BLOC 965 — fonction « testAttenuationMemoire » (lignes 19078–19118)
+  SHA-256 : ab93dde40f7f51a87e090ceb07e2af2a8a65e1f707b3aafb15a02b9fe5d99594
+  MÉLANGE AVEC B : 643739ce139ecf80f1a5dfc86c90ba955f90d7b1deb10578bb8f099fa375dd4a
+BLOC 966 — en-tête / inter-section (lignes 19119–19153)
+  SHA-256 : 1bac55ab47f2a176dcd9318eefc7ca156d543c073092151530198dfaa6b3784e
+  MÉLANGE AVEC B : d408b1815b133f5e5375e2ad84b5dfaab8a10a41e990ba969e36affae01f3090
+BLOC 967 — fonction « frictionAssurer » (lignes 19154–19173)
+  SHA-256 : 3bbaf73a3034316c4b3125ea29545ab0bdb8b6140c2c614ff1fb1b326b0833a5
+  MÉLANGE AVEC B : f41e13102cd5af44c49df6c942264f0f684d8052d52ececc5fd439322da47b7b
+BLOC 968 — fonction « frictionEtatAssurer » (lignes 19174–19181)
+  SHA-256 : d83bfe7a8e652592b6a49a3fcc3aa765df7b0e4e155751ab5b850e688a0e3940
+  MÉLANGE AVEC B : 179f1a509284bbba3908491ca748b2da0a8e3808cc55fe28f5aa2c68cca2719e
+BLOC 969 — fonction « motifsReelsFriction » (lignes 19182–19192)
+  SHA-256 : c301c3cac91bf8bb577c1211b8407a6a79ab5c8ebf03fc8df1b60598627247bd
+  MÉLANGE AVEC B : 0ca527e0d5fa6693d8d0c132d3326fd5ac5e6ac86601530e5f99279824de0f63
+BLOC 970 — fonction « nomAutreFriction » (lignes 19193–19193)
+  SHA-256 : fc01fff1f8a805761941952643035ec60de2e4be70f2d2154de9641563fe1030
+  MÉLANGE AVEC B : 33a51bdbe4499b5e96ed460528714b79d817d2f8a9f07d96e3c64615255258ee
+BLOC 971 — fonction « nomMoiFriction » (lignes 19194–19194)
+  SHA-256 : 1618c8f3215a8cfbe28cb10ef222b86ae8850b50b81d3356800c4c9b8bda5387
+  MÉLANGE AVEC B : d9bc2cd93dbb12d36d20622d9950add53d703d16611f9cd52e236e9bcd761b59
+BLOC 972 — en-tête / inter-section (lignes 19195–19196)
+  SHA-256 : 375d5f7a1c97d598169caa0ea47d30659d3642e149dfa6bacafd293ae7524288
+  MÉLANGE AVEC B : f8f9bb5000764bb09930792dcf0f25da48c374a790dd093964d20b3aa1fe0a56
+BLOC 973 — fonction « perspectiveAutreFriction » (lignes 19197–19217)
+  SHA-256 : f03cff6c4f2e09baa4262bb998a4ef68a033ae198f62b165d0458e3b0385b427
+  MÉLANGE AVEC B : 3f981b4653cf97922b8af89af3d6fad775c6985f56601ee67e6aac3b4529fcf9
+BLOC 974 — en-tête / inter-section (lignes 19218–19220)
+  SHA-256 : 198f8c2aa36e47ec3a450240f037aa269f1240f361bea0cdf8cef54e893abe27
+  MÉLANGE AVEC B : d62b6800bf8fd9c4b5e9d1639b45bf994ae776b5b8bc0f4e56e1d74ecf96f6f9
+BLOC 975 — fonction « souvenirReelFriction » (lignes 19221–19240)
+  SHA-256 : 2632aa40a97ea1803336c848f0c4becb72bb0caa89833bc11a47bb67eff5f9b6
+  MÉLANGE AVEC B : e9964e6ab59f3fa8bc9a1b6b9bb6ab74a74e3aec50819442b4689967a959b168
+BLOC 976 — en-tête / inter-section (lignes 19241–19244)
+  SHA-256 : 25659c778aae747a7444a9f014bd09ad5b8b3618757e25661e3c9e70576cc017
+  MÉLANGE AVEC B : eac1785d964fea52fbe87ad37fcf1c128e7e005eac7c8ae5b013bc7011c088c9
+BLOC 977 — fonction « declencheursReelsFriction » (lignes 19245–19298)
+  SHA-256 : c455215f4eb9905818369a480456541b1e8f74fb7383e64ab2a47c87cf034913
+  MÉLANGE AVEC B : 0bf1c57552580e70979a496b6f2441a4cb7a42bdaa8149c91c8b5e8789af01cd
+BLOC 978 — fonction « questionMiroirFriction » (lignes 19299–19325)
+  SHA-256 : b63ffa9128ac81b53b5cb18a0b3b50c947e6fc671ed8bcecb68f03e4aad3e6ff
+  MÉLANGE AVEC B : 799b1ebb344d1f9db4f062a9604945769213ca21c7da136f18a021e4ec7fae21
+BLOC 979 — en-tête / inter-section (lignes 19326–19328)
+  SHA-256 : e568e1ef0b37657fea0f2c7b8517ce3f48e52b23955110325ac1eb9d4b31e86f
+  MÉLANGE AVEC B : 2acc05c517d6fb5765a3ff58ee65db809d101d654c53bfb1f4eec99d0d9da0b1
+BLOC 980 — fonction « reflechirFriction » (lignes 19329–19427)
+  SHA-256 : f24bb01a6747ffbbc5ca68e39a8e6f41af8bf0493f97f4b5387aa6ce40bee7f2
+  MÉLANGE AVEC B : 3def54307ba661934a66bbc0f1fc7afe7a7ec60fe6955b36965584ce0612af2c
+BLOC 981 — en-tête / inter-section (lignes 19428–19429)
+  SHA-256 : 342543b5e5036de77d6f63870f3692b153fef54da4127c86b84e4d45b527e7ef
+  MÉLANGE AVEC B : fb81a79ff9e2f3cff2c3b0a46444870e860bc30b7d10d30516616f45f38baf31
+BLOC 982 — fonction « frictionApresDiscussion » (lignes 19430–19443)
+  SHA-256 : 34c175eacd06037851f8775a5a8be91c65b79334715654c888d1b00b137dc456
+  MÉLANGE AVEC B : fb6591c0d1e79d50de54a47931f9fca3b042a572a854fb4b26fe920b55d18c88
+BLOC 983 — en-tête / inter-section (lignes 19444–19447)
+  SHA-256 : e7b818e07e7dc714aa42c5d1d2589a624102c3b14c54bf3b30af02b67e255c76
+  MÉLANGE AVEC B : 281cfcca629c593c25ee16f2b92a8fdd94f7f5f7955610b89e8020b6388914a8
+BLOC 984 — fonction « raisonsPropresFriction » (lignes 19448–19462)
+  SHA-256 : fc7f46d8d42bb1336c0a879faec64598b904c7b7446e28bfb85dd7ad7b0580d7
+  MÉLANGE AVEC B : 33dba2f2c8ca2f1be3a654bcc5b450276cf1f1f19d6c873c1672f5ad3da9c809
+BLOC 985 — fonction « echangesPerspectiveFriction » (lignes 19463–19479)
+  SHA-256 : 5f66be67a8f160a83e7d885b14bb93f5ad667c32967fda0cb5fcd8c26fcf3632
+  MÉLANGE AVEC B : 90c25a4db410fe80b1d15b787fc9864a78934a744f7d758f1bd3fac229637eec
+BLOC 986 — en-tête / inter-section (lignes 19480–19483)
+  SHA-256 : 54eb15d2e0f75a5f34f432d231731b842dbac0cd39f91396d7a41c1d377951b9
+  MÉLANGE AVEC B : 9b4ff1f8fc16c477bb58e1f15a010e3bf84ff68be0fbbc15798b3e1d71d51967
+BLOC 987 — fonction « peutEtreFrictionReflechissante » (lignes 19484–19500)
+  SHA-256 : 29d2e0a29b7b97e72efa0380b898c95ad2a61b06d058c5b5c360b00a66f3f58a
+  MÉLANGE AVEC B : e6760488879a09cfa156d0a3d3eadce507532d40095a6a366d4f920a205fbd54
+BLOC 988 — fonction « derniereReflexionFriction » (lignes 19501–19505)
+  SHA-256 : ceec81d283a63ab51b79249d5ce2d1973a6f72124ea991781def9bcacb815c65
+  MÉLANGE AVEC B : 014865f89f47a49d94d5f7be3790c428ef9a445497ab3efbb3c0b9ca8d2d14bb
+BLOC 989 — en-tête / inter-section (lignes 19506–19508)
+  SHA-256 : b42b9df226b8982827fa2bd1f853a5e15b68c592355536fb3f641b87e684ef08
+  MÉLANGE AVEC B : 7b8f79d83a590600a856f8f29321b05e8e9df3d4ec579978914b3987a028a7d6
+BLOC 990 — fonction « reponseFrictionReflechissante » (lignes 19509–19619)
+  SHA-256 : efe95a78c9e947a4dd1a1e80efb83fdaf445d0881e79acf1b1a0b6a3c992ecbe
+  MÉLANGE AVEC B : 204dbe52d508d98c52b6cda384ca2a6521b0e6cec77b03721f8f94a38f3ea460
+BLOC 991 — fonction « etatFrictionReflechissante » (lignes 19620–19638)
+  SHA-256 : 9b44f6df7544669351bfc2fe5ec5638f39882039f7a890517791457ff414020e
+  MÉLANGE AVEC B : 54e012f569a5f8bbde1311dd35b77630ec7d167f2eaa3fd2d9be677fb2b84ad0
+BLOC 992 — en-tête / inter-section (lignes 19639–19641)
+  SHA-256 : 37c61aa8d9aeee4e42b23777a07b685038bea7874d70f567ffe4126790f167a5
+  MÉLANGE AVEC B : f862fe82c54f7066cd1ee454cb097defed4b91c194725ae451cb3067d65d2f7b
+BLOC 993 — fonction « testFrictionReflechissante » (lignes 19642–19650)
+  SHA-256 : 1653f662b2d1b45771d597587c21cb0f49de34c5d7819a8104adeb8f543331bf
+  MÉLANGE AVEC B : d9f71248ae302a7ffe79447b1753deb09c2b02830e833502aa82c98f129f7961
+BLOC 994 — en-tête / inter-section (lignes 19651–19651)
+  SHA-256 : e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  MÉLANGE AVEC B : 2c142068841d823c155727ebf21dac9bf25b77a2bd993ccf0ababb1b3efef08b
+BLOC 995 — objet API « window.ConscienceAPI » (lignes 19652–20394)
+  SHA-256 : 605445454dde234f7fbfe94519ae307f9be0c5e6b439b42f1ce52866339176f4
+  MÉLANGE AVEC B : aff0a16f513fbd67f0133a6672dc25c04e15f3a06d3b1bacb2ca0a66753d3e2a
+BLOC 996 — en-tête / inter-section (lignes 20395–20574)
   SHA-256 : 69d23da6a96804561f06fe013a266bc885379e857894d2183a52e9b2506a235b
   MÉLANGE AVEC B : a676d98cb5899a7e90aa2d2251547e7750c2a8c3a1967d9b947dcbb216c66b85
-BLOC 935 — fonction « telechargerTexte » (lignes 18842–18849)
+BLOC 997 — fonction « telechargerTexte » (lignes 20575–20582)
   SHA-256 : 049c2687b271007a247824aa9af81496a1079ad672265b3172c4bbe0d25348c6
   MÉLANGE AVEC B : cb38c2adae909e52abd4f789f18a012974f2ac90ab24f4b2dceb99e094ff0018
-BLOC 936 — fonction « lancerNaissance » (lignes 18850–18865)
+BLOC 998 — fonction « lancerNaissance » (lignes 20583–20598)
   SHA-256 : bd7938c142ec8728c5bfe5e93c1dc28640b0be6076866b2b607f4883605964d1
   MÉLANGE AVEC B : 72dddceb5e0d19004a1336ca576fd73995458826af84c4a8ce506a8326f52c0f
-BLOC 937 — en-tête / inter-section (lignes 18866–18933)
+BLOC 999 — en-tête / inter-section (lignes 20599–20666)
   SHA-256 : d32535b98bf41ec67f6e4e21b2d236be9bf56d140f5e389c56f533c517baae30
   MÉLANGE AVEC B : 1c81d193971580eef0c29d02d9a023014e005b52d65c971ff8da11c55116e6ee
-BLOC 938 — fonction « retourDepots » (lignes 18934–18934)
+BLOC 1000 — fonction « retourDepots » (lignes 20667–20667)
   SHA-256 : 5099b102c20f46375fcb72205e500fc2a1a2eff80c0783ffb6d7e69f42f8c627
   MÉLANGE AVEC B : 9f3d5528deeed81fd067a10335221a7d7457d9bed5052c7c18f8c49f04548ef9
-BLOC 939 — fonction « montrerManifeste » (lignes 18935–18943)
+BLOC 1001 — fonction « montrerManifeste » (lignes 20668–20676)
   SHA-256 : 81ffbf34e033b6be0298ea72b1f5ec6363d92f87dae59ba903fe75966a32cec6
   MÉLANGE AVEC B : 4e5b5b1efcd228968d343951da87f9dcb62c19c103e7342aadd157962c9e8618
-BLOC 940 — fonction « telechargerExportDivisible » (lignes 18944–18958)
+BLOC 1002 — fonction « telechargerExportDivisible » (lignes 20677–20691)
   SHA-256 : 79c4afafd1f880b83b37c7a8889de0868cc9620d8cae320ce527e548ed0d86e2
   MÉLANGE AVEC B : b6604b85cd191e90b49b148be3eff539593c544b55ac9d8f4b08c748aba1ce3c
-BLOC 941 — en-tête / inter-section (lignes 18959–18984)
+BLOC 1003 — en-tête / inter-section (lignes 20692–20717)
   SHA-256 : 3a27d75c5f2cc52a3780f2195e2d353bc0e7d8c39638a2cccebd9ddea4d9f55c
   MÉLANGE AVEC B : f583337643cd5b02b82c213a355f20841512ee854f3a0d4f6092bfdee275bd82
-BLOC 942 — fonction « exporterBase » (lignes 18985–18990)
+BLOC 1004 — fonction « exporterBase » (lignes 20718–20723)
   SHA-256 : 90a9683803801eb1311c099f315c2bcdb1912052c1e8b54e24d8a985a589748e
   MÉLANGE AVEC B : 5f0d8c121f618099beb0dabc5a2e3e726464161418ea1acd8af78b85e3253c50
-BLOC 943 — en-tête / inter-section (lignes 18991–19043)
+BLOC 1005 — en-tête / inter-section (lignes 20724–20776)
   SHA-256 : 9e9e6cbdad701341a31192ce2978c395b936e2cf03e5fa02526e269d9b78108a
   MÉLANGE AVEC B : 513a8897b1918d692cbd41ed420ad62a6cc3d489dae75581fc41049dddd45854
-BLOC 944 — fonction « afficherMemoTempoVide » (lignes 19044–19046)
+BLOC 1006 — fonction « afficherMemoTempoVide » (lignes 20777–20779)
   SHA-256 : d17f152fb3c3fd7e0bddd585b130dc5f4db28e90eca9ac99e73523a71bdad5f6
   MÉLANGE AVEC B : 1edbf105af226356847106a6da42c9e09847b8d635ab031a491a01a75d769d28
-BLOC 945 — en-tête / inter-section (lignes 19047–19048)
+BLOC 1007 — en-tête / inter-section (lignes 20780–20781)
   SHA-256 : 899ff113907ab1eacb981d923031a1398aeabc6e8445bc3f3b9bda1bb42fc1f2
   MÉLANGE AVEC B : 463b15398c9b2fc24434ceb15b43b4865f1f8a285d4713bc95b4f81bf283892c
-BLOC 946 — fonction « messageAccueil » (lignes 19049–19056)
+BLOC 1008 — fonction « messageAccueil » (lignes 20782–20789)
   SHA-256 : f152de28cd22f0269aa1529bafb38d6493c25b8dbe7da9c5c7818d239a0fee98
   MÉLANGE AVEC B : 3ef63a02d1c36e0e150d81b8c4c198db46376dcb677f064669aeaf23dca3a646
-BLOC 947 — en-tête / inter-section (lignes 19057–19091)
+BLOC 1009 — en-tête / inter-section (lignes 20790–20824)
   SHA-256 : f1098a24bc4f32d4210848307d867c3d5242736f2fca56ecbfe9c89d41bfcfd7
   MÉLANGE AVEC B : 3ead6e0ea0aeacfcaea49b1316f4698287b74529f6c8f96f11c6ea9d07138709
-BLOC 948 — fonction « planifierRapportsObservation » (lignes 19092–19095)
+BLOC 1010 — fonction « planifierRapportsObservation » (lignes 20825–20828)
   SHA-256 : f910c5d48e9c30522f4c41909cc97c9e15e697206172ff471231ea80ad720db7
   MÉLANGE AVEC B : 36b421fe927dae7aa0e092b3f7bb6921c013a166b87050c4bc1ec880ebde4569
-BLOC 949 — fonction « tickRapportsObservation » (lignes 19096–19116)
+BLOC 1011 — fonction « tickRapportsObservation » (lignes 20829–20849)
   SHA-256 : 28cd792ca3c54eecfe419eab63545b3d5e9631a558a4d7f2ba19099eca844729
   MÉLANGE AVEC B : e7699d06bf24d0c471ed4d8808264e828b6307e381a6787114362b9e8c280ff7
-BLOC 950 — en-tête / inter-section (lignes 19117–19136)
-  SHA-256 : d141b8b02427fbd26b9dc1f197fa4edfbb36cd5d056aaad2054ba72fe40be54b
-  MÉLANGE AVEC B : 1ee55c9a38c665fae43112d2fc885b606ec3fb1bdc680551ab64852fa2a7ad95
+BLOC 1012 — en-tête / inter-section (lignes 20850–20869)
+  SHA-256 : 2fcebfc5885b5b7ed88ce118ce2ec06581534402cc8a34699926fb2a36d6d7f9
+  MÉLANGE AVEC B : e06a5bef94bac5565720323ba55cd5da54a6724415889bea3709d92a707a9f27
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : conscience-quartier.js (63 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–3)
   SHA-256 : 7186cc8f546b91b6e057fc9e192949a57f96516f08861f913a04466608a6dc7f
@@ -4198,8 +4386,8 @@ BLOC 001 — clé « depot » et « chaine » (lignes 1–3)
   SHA-256 : bd99254a02da65e013bf3e0f623ef67be8d13c30f7504fd3b871a45e9c490b7a
   MÉLANGE AVEC B : 723dc1601e3bfbc89c13ed2c094ce3c43d240a762e52e050165e865edae543a4
 BLOC 002 — clé « fichiers » (lignes 4–60)
-  SHA-256 : 7f1c863bc1f1285f3e0da98eab44b95602d63fd78d0d419a31c13fe41761984c
-  MÉLANGE AVEC B : b0b86211dd10b677b1a17aadc036ace9d7230991540fee199fee1de451cdd092
+  SHA-256 : 91ed64f63fcf9ad42cfcc12642893f8683917a841059357bfe19e4c215d0a534
+  MÉLANGE AVEC B : 5e4980dc232e04fca350120529fb2a3956644cc2c95b9af85036c6c2537cedea
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : log.txt (1 blocs) =====
 BLOC 001 — fichier complet
   SHA-256 : d08492248b6a68ba67050216cb5bbd03178458bf1d2b8cb6477ce3ae58652583
