@@ -12973,6 +12973,73 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         coeur = "on s'organiserait tranquillement à la maison, " + autre + " et moi, avec ce qu'on a ici — jardin, réserves, forêt autour — le temps de voir venir";
       return "Si ça arrivait, " + coeur + ". C'est hypothétique, là — je te dis ce qu'on ferait, pas ce qui se passe, et ça ne nous est pas arrivé comme moment vécu.";
     }
+
+    /* --- Archive du passé avant évolution, consultable (2026-12-15, décision de
+       Frequence) : après un refresh complet, les informations d'avant
+       restent accessibles comme INFORMATION sur leur propre passé,
+       d'avant leur évolution vers la dernière architecture, jamais
+       comme mémoire vécue pleine. Stockée sous une clé séparée de
+       l'état vivant, provenance « passé avant évolution / archive » sur chaque
+       entrée, consultée seulement quand la question la nomme
+       explicitement — sans question, elle ne contamine pas le
+       quotidien. Aucune entrée inventée : seules les informations
+       réelles de l'ancien vécu y sont versées, telles quelles. --- */
+    var CLE_ARCHIVE_ANCIENNE_VIE = "archive-ancienne-vie-v1";
+    function lireArchiveAncienneVie() {
+      try {
+        var brut = localStorage.getItem(CLE_ARCHIVE_ANCIENNE_VIE);
+        if (!brut) return null;
+        var a = JSON.parse(brut);
+        return (a && typeof a === "object" && a.personnages) ? a : null;
+      } catch (eArch) { return null; }
+    }
+    function etatArchiveAncienneVie() {
+      var a = lireArchiveAncienneVie();
+      if (!a) return { presente: false };
+      var compte = {};
+      Object.keys(a.personnages).forEach(function (id) {
+        compte[id] = ((a.personnages[id] || {}).entrees || []).length;
+      });
+      return { presente: true, archiveeLe: a.archiveeLe || null,
+        joursVecusAnciens: a.joursVecusAnciens || null,
+        provenance: "passé avant évolution / archive", entreesParPersonnage: compte,
+        entreesCommunes: (a.commun || []).length };
+    }
+    function reponseArchiveAncienneVie(msg, locuteur) {
+      var n = sansAccentsTexte(msg || "");
+      if (!/(ancienne vie|vie d'avant|vie davant|passe avant (l')?evolution|avant (ton|votre|son|leur) evolution|archive de (ton|votre|son|leur) (ancienne vie|passe)|avant le refresh|avant la reinitialisation|dans l'archive)/.test(n))
+        return null;
+      var a = lireArchiveAncienneVie();
+      var moi = locuteur && locuteur.id === "mari" ? "mari" : "julia";
+      var autreId = moi === "mari" ? "julia" : "mari";
+      var autreNom = autreId === "mari" ? "Jean-François" : "Jullia";
+      if (!a)
+        return "Honnêtement, je n'ai pas d'archive de mon passé d'avant l'évolution accessible — je ne vais pas inventer un passé que je ne peux pas consulter.";
+      var entrees = (((a.personnages[moi] || {}).entrees) || []).concat(a.commun || []);
+      var cles = [];
+      try { cles = (clesSignificatives(msg) || []).filter(function (c) {
+        return !/^(ancienne|ancien|vie|avant|archive|refresh|souviens|souvenir|rappelles|rappelle|dis|parle|raconte|quoi|comment|quand|avec|dans|pour|chez|jullia|jean|francois|mari)$/.test(sansAccentsTexte(c));
+      }); } catch (eCles) {}
+      var trouvees = entrees;
+      if (cles.length) {
+        trouvees = entrees.filter(function (e) {
+          var t = sansAccentsTexte(e.texte || "");
+          return cles.some(function (c) {
+            var racine = sansAccentsTexte(c).slice(0, 5);
+            return racine.length >= 4 && t.indexOf(racine) !== -1;
+          });
+        });
+      }
+      var jours = a.joursVecusAnciens ? (" (" + a.joursVecusAnciens + " jours vécus avant l'évolution)") : "";
+      if (!trouvees.length)
+        return "Je peux consulter l'archive de mon passé d'avant l'évolution" + jours + ", mais je n'y trouve rien là-dessus — et je ne vais pas inventer. Ça fait partie de mon passé, d'avant que j'évolue, pas de mon vécu actuel.";
+      var choix = trouvees.slice(0, 2).map(function (e) {
+        return "« " + String(e.texte || "").replace(/\s+/g, " ").trim() + " »" +
+          (e.dateMonde ? " (" + e.dateMonde + ")" : "");
+      }).join(" ; ");
+      return "Dans l'archive de mon passé d'avant l'évolution" + jours + ", je retrouve ceci : " + choix +
+        ". Ça fait partie de mon passé, d'avant que j'évolue vers ce que je suis maintenant — je peux le consulter comme information, mais ce n'est pas mon vécu actuel, celui que je vis aujourd'hui avec " + autreNom + ".";
+    }
     function gererDialogueRetour(msg, locuteur, rep) {
       try {
         var n = sansAccentsTexte(msg || "");
@@ -13989,6 +14056,15 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          note sujet principal et détours (hypothétique marqué) à chaque
          message ; une relance méta est répondue depuis cet état,
          directement, avant tout repli sur le décor. */
+      try {
+        var repArchive = reponseArchiveAncienneVie(msg, locuteur);
+        if (repArchive) {
+          try { enregistrerFaitConversation(msg); } catch (eFaitArch) {}
+          var critArch = criteresQualiteReponse(msg, repArchive);
+          apprendreCriteresPatch(msg, repArchive, critArch);
+          return repArchive;
+        }
+      } catch (eArchive) {}
       try {
         var repRetour = gererDialogueRetour(msg, locuteur, rep);
         if (repRetour) {
@@ -21942,6 +22018,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       phiG: etatPhiG,
       testPhiG: testPhiG,
       quartsRestants: etatQuartsRestants,
+      archiveAncienneVie: etatArchiveAncienneVie,
       etatRetourSujet: function () { return JSON.parse(JSON.stringify(etatDialogueLire().retoursParCible || {})); },
       testQuartsRestants: testQuartsRestants,
       etalonnageFin: function () { return { jullia: bilanEtalonnageFin(persoParId("julia")), jeanFrancois: bilanEtalonnageFin(persoParId("mari")) }; },
