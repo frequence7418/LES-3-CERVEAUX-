@@ -439,7 +439,7 @@
         outils: el("Outils du garage (établi)", "garage", "bricoler et RÉPARER les autres éléments — cassés : réparations plus lentes et moins sûres"),
         lits: el("Lits de la chambre du couple", "chambre-1", "dormir et récupérer — abîmés : repos moins efficace, fatigue qui reste"),
         outilsJardin: el("Outils de jardin", "jardin", "travailler la terre, cueillir, replanter — cassés : jardinage plus lent, récoltes réduites"),
-        /* Accessoires demandés par Jimmy (2026-12-02) — maison style CHALET :
+        /* Accessoires demandés par Frequence (2026-12-02) — maison style CHALET :
            bois, pierre, tissus chauds, textures et couleurs cohérentes partout. */
         frigo: el("Frigo de la cuisine", "cuisine", "conserver les aliments au frais — en panne : nourriture perdue, repas réduits, cuisine compliquée"),
         cafetiere: el("Cafetière", "cuisine", "préparer le café du matin — en panne : matins plus lents, fatigue qui s'installe"),
@@ -448,7 +448,7 @@
         nintendoSwitch: el("Nintendo Switch", "salon", "jeux vidéo portables ou sur la TV, seule ou à deux — en panne : une façon de jouer en moins"),
         telephones: el("Téléphones (jeux et apprentissage)", "salon", "jeux vidéo sur téléphone + les mêmes sites que la TV et l'ordinateur : vidéos, apprentissage, internet de leur monde — perdus ou en panne : un accès de moins à l'apprentissage et aux jeux"),
         jeuxSociete: el("Jeux de société", "salon", "parties à deux ou en groupe sur la grande table — usés ou incomplets : parties moins agréables"),
-        /* Ajouts d'inspiration (DefIA, à la demande de Jimmy) pour enrichir la maison chalet. */
+        /* Ajouts d'inspiration (DefIA, à la demande de Frequence) pour enrichir la maison chalet. */
         cheminee: el("Cheminée en pierre du salon", "salon", "feu de bois : chaleur d'appoint et ambiance du soir — ramonage oublié ou fissure : soirées moins chaleureuses, risque de fumée"),
         bibliotheque: el("Bibliothèque en bois massif", "bureau", "livres, lecture et apprentissage sans écran — vide ou en désordre : savoir moins accessible"),
         canape: el("Canapé et fauteuils (cuir et bois)", "salon", "se reposer, discuter, recevoir, jouer aux jeux de société — abîmés : repos et moments à deux moins confortables"),
@@ -548,7 +548,7 @@
       };
     }
     function mondeRPInitial() {
-      /* Jimmy 2026-12-02 — CONTINUITÉ : le départ ne doit plus être
+      /* Frequence 2026-12-02 — CONTINUITÉ : le départ ne doit plus être
          toujours le même (Jullia au jardinage, son mari au salon). À la
          TOUTE PREMIÈRE création seulement, le lieu et l'activité de
          départ sont tirés parmi plusieurs possibilités ; ensuite, l'état
@@ -699,7 +699,7 @@
         if (typeof p.modeJusqua !== "number") p.modeJusqua = 0;
         if (typeof p.occupeJusqua !== "number") p.occupeJusqua = 0;
         if (typeof p.auPC !== "boolean") p.auPC = false;
-        /* Apprentissage conversationnel du modèle (Jimmy, 2026-12-02) :
+        /* Apprentissage conversationnel du modèle (Frequence, 2026-12-02) :
            vitesse d'écriture et temps de réflexion APPRIS, propres à
            chaque modèle de conscience, ajustés à chaque échange. */
         if (!p.apprentissagePC || typeof p.apprentissagePC !== "object") p.apprentissagePC = { echanges: 0, vitesseEcritureMs: 50, reflexionMs: 1500, trajetsPC: 0 };
@@ -1640,8 +1640,8 @@
     var DEPOTS_RELIES = [
       { nom: "conscience-artificielle", url: "https://github.com/frequence7418/conscience-artificielle", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" },
       { nom: "CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-", url: "https://github.com/frequence7418/CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" },
-      { nom: "Jimmy-Vautour-viau", url: "https://github.com/frequence7418/Jimmy-Vautour-viau", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" },
-      { nom: "Jimmy-Vautour-Viau-2", url: "https://github.com/frequence7418/Jimmy-Vautour-Viau-2", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" }
+      { nom: "depot-personnel-1", url: "https://github.com/frequence7418/depot-personnel-1", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" },
+      { nom: "depot-personnel-2", url: "https://github.com/frequence7418/depot-personnel-2", redirectionApi: "vers le dépôt central LES-3-CERVEAUX-" }
     ];
     /* ===== JOURNAL DES AJOUTS (log.txt) + FONCTION MÉMOIRE POUR L'API =====
        Le même journal est dans le fichier log.txt du dépôt central.
@@ -1651,54 +1651,54 @@
        site : la mémoire de l'API sur le site (partie 2 de log.txt). */
     var JOURNAL_AJOUTS = [
       { date: "02/12/2026 21:09:09", ajout: "Élément manquant ajouté : la section « Certificats et preuves — éléments valides » dans la page, avec les liens vers le certificat couche 1, le certificat couche 3, le registre des éléments valides, le certificat des liens et l'API externe (page et JSON) ; fonction ConscienceAPI.certificats(). Le README du dépôt reçoit aussi les liens du certificat des liens et de l'API externe. Certificats recalculés sur l'état courant." },
-      { date: "02/12/2026 21:18:35", ajout: "Correction de Jimmy : le troisième fichier, certificat-liens.txt, est GARDÉ — c'est lui qui contient les identifiants SHA de chaque élément avec leurs liens URL datés ; combiné à la clé B, il donne l'identifiant de chaque fonction de chaque fichier, prouvé sur Internet : la preuve de travail que le modèle appartient à Jimmy. Le fichier, supprimé par erreur d'interprétation, est RESTAURÉ dans le dépôt, et ses liens (page et README) sont remis. Les certificats sont recalculés." },
-      { date: "02/12/2026 21:29:50", ajout: "Pont GitHub ajouté (demande et principe de Jimmy) : un SERVEUR DÉCENTRALISÉ au lieu d'un serveur fixe. Le dépôt GitHub central publie les demandes de modification (nouveau fichier demandes.json) ; chaque copie du programme ouverte — site public ou site installé sur l'ordinateur de quelqu'un — les lit et les données sont modifiées sur l'appareil de l'utilisateur, par les fichiers JSON du programme ; la copie prépare ses modifications d'état en JSON, qui repartent vers le GitHub source par le canal autorisé, et les états se propagent à toutes les copies à leur synchronisation suivante (lecture automatique toutes les deux minutes, bouton « Synchroniser maintenant »). C'est comme ça que la conscience artificielle se développe partout de la même manière, par l'évolution des trois cerveaux. Limites écrites dans la page : GitHub ne pousse rien en temps réel (les copies lisent à intervalles) et aucune clé d'écriture n'est mise dans la page publique. Fonctions : ConscienceAPI.pontGitHub(), synchroniser, proposerModification." },
-      { date: "02/12/2026 21:31:09", ajout: "Pont GitHub précisé par Jimmy : pas « chaque copie », mais chaque INSTANCE ouverte dans le navigateur d'un PC. L'instance joue le rôle du serveur : à la connexion, elle fait un chargement au démarrage du HTML, puis une redirection, pour que le vrai HTML fonctionne sur ce modèle, et ensuite elle applique la fonction du pont (demandes, JSON, propagation). Nouvelle page du dépôt : demarrage.html — la page de démarrage qui charge puis redirige vers le vrai programme (index.html). Textes du pont ajustés (instance au lieu de copie). Note : la repousse des certificats recalculés après l'ajout du pont a été refusée à l'approbation par Jimmy ; les certificats en ligne datent donc d'avant le pont, à recalculer quand il le permettra." },
-      { date: "02/12/2026 21:34:14", ajout: "Certificats en UN SEUL fichier (demande de Jimmy) : nouveau fichier Certificats.txt dans le dépôt — toutes les fonctions et tous les fichiers du programme y sont appliqués directement, catégorisés par section de chaque fichier : une section par fichier source, un bloc par fonction, avec le SHA-256 (couche 1) ET le triple SHA (couche 3) de chaque bloc, chacun avec son mélange avec la clé B. Lien ajouté en premier dans la section « Certificats et preuves » de la page et dans le README. Les deux fichiers par couche contiennent les mêmes données, séparées par couche." },
-      { date: "02/12/2026 21:35:52", ajout: "Règle de taille des certificats (demande de Jimmy) : chaque fichier certificat doit être rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo) ; après avoir atteint sa limite, les éléments ajoutés ensuite sont introduits dans un nouveau fichier, numéroté entre parenthèses — exemple donné par Jimmy : si le premier fichier certificat couche 1 est plein, un deuxième est créé et s'appelle « Certificat-couche-1 (2) » — ce qui recrée une architecture ordonnée, numérotée, pour les suivants. La règle est appliquée par le générateur de certificats aux deux couches et au fichier unique : pour le moment, chaque certificat tient dans un seul fichier (environ 100 à 250 Ko), donc aucun fichier (2) n'existe encore." },
-      { date: "02/12/2026 21:39:57", ajout: "Protocole pour une IA externe associée à l'API (défini par Jimmy, dans api.json et ConscienceAPI.protocoleIA()) : quand l'IA se connecte à l'API, elle doit mentionner « Je me suis connecté à l'API. Voici le résultat : » et le résultat est une image de l'interface (interface.svg, le schéma des sections réelles de la page). Actions par la conversation : « créer un monde virtuel » — l'IA active la fonction comme sur le site, répond les instructions, l'utilisateur donne sa description, puis valide ; « créer une conscience artificielle » — même déroulement, seulement après la création du monde. CIBLAGE : chaque conversation est ciblée sur une maison — si on crée une maison avec sa description puis une conscience dedans, la conversation ne parle qu'à cette maison-là (son ordinateur, ses consciences), comme les onglets du site." },
-      { date: "02/12/2026 21:40:55", ajout: "Protocole IA — compte utilisateur (demande de Jimmy) : dans son message, après la connexion ciblée sur le monde virtuel et la conscience, l'IA propose « Est-ce que vous voulez mettre un utilisateur pour que l'IA se rappelle de vous ? », puis un champ d'utilisateur à créer ou à utiliser — bouton « Créer », bouton « Utiliser ». Créer : la phrase « Veuillez introduire votre nom d'utilisateur » apparaît (un nom d'utilisateur, pas un courriel), après validation on passe au mot de passe, après validation le compte est enregistré et sauvegardé avec l'API. Utiliser : si le compte est déjà créé et qu'on se connecte, ça connecte directement l'API avec le compte à l'intelligence artificielle. Ajouté à api.json (protocoleIA.compteUtilisateur) et à ConscienceAPI.protocoleIA()." },
-      { date: "02/12/2026 21:42:08", ajout: "Protocole IA — délégation à l'IA externe (demande de Jimmy) : au lieu d'utiliser notre IA interne, celle qui sert à générer la connexion avec internet et les chargements pour l'API et le serveur distribué, on retire cette fonction de notre IA quand c'est une IA externe qui utilise l'API. Exemple de Jimmy : si c'est ChatGPT qui utilise l'API, c'est ChatGPT qui génère les chargements des ressources pour l'API et le serveur distribué. Ajouté à api.json (protocoleIA.delegationIAExterne) et à ConscienceAPI.protocoleIA()." },
-      { date: "02/12/2026 21:49:51", ajout: "Automatisation SHA (demande de Jimmy) : un élément d'automatisation, via le HTML, les dépôts GitHub et l'API, qui fait en sorte que les éléments ciblés — les SHA — soient propres pour toutes les fonctions de chaque fichier : chaque fonction est convertie en SHA (couche 1 et couche 3, mélangés avec la clé finale B) et chaque clé devient un token, le jeton d'identification de la fonction. Les SHA sont recalculés dès qu'un fichier change et relus par le pont. Section visible ajoutée, ConscienceAPI.automatisationSHA() et clé automatisationSHA dans api.json." },
-      { date: "02/12/2026 21:53:42", ajout: "Tokens automatisés préservés dans Certificats.txt (demande de Jimmy) : tout est automatisé — un token par SHA, pour chaque fonction de chaque fichier (une fonction = tout le code qui se rapporte à elle, en un seul bloc). Les 462 tokens sont préservés dans le troisième fichier texte, Certificats.txt — pas dans les deux certificats de couche. Le générateur de certificats régénère les SHA et les tokens à chaque modification." },
-      { date: "02/12/2026 21:55:14", ajout: "Toutes les SHA dans certificat-liens.txt (précision de Jimmy) : par « toutes », il veut dire toutes les SHA — y compris les nouveaux SHA ajoutés au fur et à mesure. Le certificat des liens contient maintenant, sous chaque élément, les 462 clés SHA-256 de toutes les fonctions avec leur token et le lien vers Certificats.txt, et le générateur y implémente automatiquement chaque nouveau SHA à chaque régénération." },
-      { date: "02/12/2026 21:04:39", ajout: "Boîtes d'action de la section « Système — observation en direct » (demandes de Jimmy) : (1) chaque boîte prend maintenant la couleur de sa correspondance sur TOUTE la boîte — fond teinté et bordure complète aux couleurs de l'instance (Jullia rose, Mari bleu ; les deux couleurs en dégradé si le rapport concerne les deux) — et non plus seulement le nom ou le trait de gauche ; (2) le titre au-dessus de chaque boîte (« SYSTÈME — observation (détail sur place / résumé sur place) · invisible pour les personnages ») est RETIRÉ : il ne reste que la date et l'heure réelles ; (3) défilement : quand le lecteur est à la fin du défilement, les éléments ajoutés restent toujours visibles comme dernier élément (la boîte suit jusqu'en bas) ; quand il est au milieu, son emplacement ne bouge pas à l'ajout d'un élément." },
-      { date: "02/12/2026 04:33:17", ajout: "Dépôt Jimmy-Vautour-viau : création du dépôt (commit initial, README.md)." },
+      { date: "02/12/2026 21:18:35", ajout: "Correction de Frequence : le troisième fichier, certificat-liens.txt, est GARDÉ — c'est lui qui contient les identifiants SHA de chaque élément avec leurs liens URL datés ; combiné à la clé B, il donne l'identifiant de chaque fonction de chaque fichier, prouvé sur Internet : la preuve de travail que le modèle appartient à Frequence. Le fichier, supprimé par erreur d'interprétation, est RESTAURÉ dans le dépôt, et ses liens (page et README) sont remis. Les certificats sont recalculés." },
+      { date: "02/12/2026 21:29:50", ajout: "Pont GitHub ajouté (demande et principe de Frequence) : un SERVEUR DÉCENTRALISÉ au lieu d'un serveur fixe. Le dépôt GitHub central publie les demandes de modification (nouveau fichier demandes.json) ; chaque copie du programme ouverte — site public ou site installé sur l'ordinateur de quelqu'un — les lit et les données sont modifiées sur l'appareil de l'utilisateur, par les fichiers JSON du programme ; la copie prépare ses modifications d'état en JSON, qui repartent vers le GitHub source par le canal autorisé, et les états se propagent à toutes les copies à leur synchronisation suivante (lecture automatique toutes les deux minutes, bouton « Synchroniser maintenant »). C'est comme ça que la conscience artificielle se développe partout de la même manière, par l'évolution des trois cerveaux. Limites écrites dans la page : GitHub ne pousse rien en temps réel (les copies lisent à intervalles) et aucune clé d'écriture n'est mise dans la page publique. Fonctions : ConscienceAPI.pontGitHub(), synchroniser, proposerModification." },
+      { date: "02/12/2026 21:31:09", ajout: "Pont GitHub précisé par Frequence : pas « chaque copie », mais chaque INSTANCE ouverte dans le navigateur d'un PC. L'instance joue le rôle du serveur : à la connexion, elle fait un chargement au démarrage du HTML, puis une redirection, pour que le vrai HTML fonctionne sur ce modèle, et ensuite elle applique la fonction du pont (demandes, JSON, propagation). Nouvelle page du dépôt : demarrage.html — la page de démarrage qui charge puis redirige vers le vrai programme (index.html). Textes du pont ajustés (instance au lieu de copie). Note : la repousse des certificats recalculés après l'ajout du pont a été refusée à l'approbation par Frequence ; les certificats en ligne datent donc d'avant le pont, à recalculer quand il le permettra." },
+      { date: "02/12/2026 21:34:14", ajout: "Certificats en UN SEUL fichier (demande de Frequence) : nouveau fichier Certificats.txt dans le dépôt — toutes les fonctions et tous les fichiers du programme y sont appliqués directement, catégorisés par section de chaque fichier : une section par fichier source, un bloc par fonction, avec le SHA-256 (couche 1) ET le triple SHA (couche 3) de chaque bloc, chacun avec son mélange avec la clé B. Lien ajouté en premier dans la section « Certificats et preuves » de la page et dans le README. Les deux fichiers par couche contiennent les mêmes données, séparées par couche." },
+      { date: "02/12/2026 21:35:52", ajout: "Règle de taille des certificats (demande de Frequence) : chaque fichier certificat doit être rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo) ; après avoir atteint sa limite, les éléments ajoutés ensuite sont introduits dans un nouveau fichier, numéroté entre parenthèses — exemple donné par Frequence : si le premier fichier certificat couche 1 est plein, un deuxième est créé et s'appelle « Certificat-couche-1 (2) » — ce qui recrée une architecture ordonnée, numérotée, pour les suivants. La règle est appliquée par le générateur de certificats aux deux couches et au fichier unique : pour le moment, chaque certificat tient dans un seul fichier (environ 100 à 250 Ko), donc aucun fichier (2) n'existe encore." },
+      { date: "02/12/2026 21:39:57", ajout: "Protocole pour une IA externe associée à l'API (défini par Frequence, dans api.json et ConscienceAPI.protocoleIA()) : quand l'IA se connecte à l'API, elle doit mentionner « Je me suis connecté à l'API. Voici le résultat : » et le résultat est une image de l'interface (interface.svg, le schéma des sections réelles de la page). Actions par la conversation : « créer un monde virtuel » — l'IA active la fonction comme sur le site, répond les instructions, l'utilisateur donne sa description, puis valide ; « créer une conscience artificielle » — même déroulement, seulement après la création du monde. CIBLAGE : chaque conversation est ciblée sur une maison — si on crée une maison avec sa description puis une conscience dedans, la conversation ne parle qu'à cette maison-là (son ordinateur, ses consciences), comme les onglets du site." },
+      { date: "02/12/2026 21:40:55", ajout: "Protocole IA — compte utilisateur (demande de Frequence) : dans son message, après la connexion ciblée sur le monde virtuel et la conscience, l'IA propose « Est-ce que vous voulez mettre un utilisateur pour que l'IA se rappelle de vous ? », puis un champ d'utilisateur à créer ou à utiliser — bouton « Créer », bouton « Utiliser ». Créer : la phrase « Veuillez introduire votre nom d'utilisateur » apparaît (un nom d'utilisateur, pas un courriel), après validation on passe au mot de passe, après validation le compte est enregistré et sauvegardé avec l'API. Utiliser : si le compte est déjà créé et qu'on se connecte, ça connecte directement l'API avec le compte à l'intelligence artificielle. Ajouté à api.json (protocoleIA.compteUtilisateur) et à ConscienceAPI.protocoleIA()." },
+      { date: "02/12/2026 21:42:08", ajout: "Protocole IA — délégation à l'IA externe (demande de Frequence) : au lieu d'utiliser notre IA interne, celle qui sert à générer la connexion avec internet et les chargements pour l'API et le serveur distribué, on retire cette fonction de notre IA quand c'est une IA externe qui utilise l'API. Exemple de Frequence : si c'est ChatGPT qui utilise l'API, c'est ChatGPT qui génère les chargements des ressources pour l'API et le serveur distribué. Ajouté à api.json (protocoleIA.delegationIAExterne) et à ConscienceAPI.protocoleIA()." },
+      { date: "02/12/2026 21:49:51", ajout: "Automatisation SHA (demande de Frequence) : un élément d'automatisation, via le HTML, les dépôts GitHub et l'API, qui fait en sorte que les éléments ciblés — les SHA — soient propres pour toutes les fonctions de chaque fichier : chaque fonction est convertie en SHA (couche 1 et couche 3, mélangés avec la clé finale B) et chaque clé devient un token, le jeton d'identification de la fonction. Les SHA sont recalculés dès qu'un fichier change et relus par le pont. Section visible ajoutée, ConscienceAPI.automatisationSHA() et clé automatisationSHA dans api.json." },
+      { date: "02/12/2026 21:53:42", ajout: "Tokens automatisés préservés dans Certificats.txt (demande de Frequence) : tout est automatisé — un token par SHA, pour chaque fonction de chaque fichier (une fonction = tout le code qui se rapporte à elle, en un seul bloc). Les 462 tokens sont préservés dans le troisième fichier texte, Certificats.txt — pas dans les deux certificats de couche. Le générateur de certificats régénère les SHA et les tokens à chaque modification." },
+      { date: "02/12/2026 21:55:14", ajout: "Toutes les SHA dans certificat-liens.txt (précision de Frequence) : par « toutes », il veut dire toutes les SHA — y compris les nouveaux SHA ajoutés au fur et à mesure. Le certificat des liens contient maintenant, sous chaque élément, les 462 clés SHA-256 de toutes les fonctions avec leur token et le lien vers Certificats.txt, et le générateur y implémente automatiquement chaque nouveau SHA à chaque régénération." },
+      { date: "02/12/2026 21:04:39", ajout: "Boîtes d'action de la section « Système — observation en direct » (demandes de Frequence) : (1) chaque boîte prend maintenant la couleur de sa correspondance sur TOUTE la boîte — fond teinté et bordure complète aux couleurs de l'instance (Jullia rose, Mari bleu ; les deux couleurs en dégradé si le rapport concerne les deux) — et non plus seulement le nom ou le trait de gauche ; (2) le titre au-dessus de chaque boîte (« SYSTÈME — observation (détail sur place / résumé sur place) · invisible pour les personnages ») est RETIRÉ : il ne reste que la date et l'heure réelles ; (3) défilement : quand le lecteur est à la fin du défilement, les éléments ajoutés restent toujours visibles comme dernier élément (la boîte suit jusqu'en bas) ; quand il est au milieu, son emplacement ne bouge pas à l'ajout d'un élément." },
+      { date: "02/12/2026 04:33:17", ajout: "Dépôt depot-personnel-1 : création du dépôt (commit initial, README.md)." },
       { date: "02/12/2026 04:42:52", ajout: "Dépôt central LES-3-CERVEAUX- : création du dépôt (commit initial, README.md)." },
       { date: "02/12/2026 04:51:29", ajout: "Dépôt central : page du site (index.html) à la racine ; dossiers jullia/ et mari/ avec leurs consciences ; manifeste d'intégrité integrite.json ; dossier chunks/." },
       { date: "02/12/2026 16:26:41", ajout: "Dépôt central : moteur 3D ajouté (moteur-monde-virtuel.html — connexion administrateur protégée par empreintes triple couche, bouton plein écran, joystick mobile / clavier ZQSD) ; bouton « Mode 3D — relief » branché dessus ; liens des dépôts corrigés vers les vrais dépôts ; règle passerelle dans les README de conscience-artificielle et CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-." },
       { date: "02/12/2026 16:37:56", ajout: "Dépôt central : tous les dépôts reliés au dépôt principal — registre DEPOT_CENTRAL / DEPOTS_RELIES, section visible des dépôts reliés, ConscienceAPI.depotCentral() et depotsRelies(), README central complet." },
-      { date: "02/12/2026 16:38:48", ajout: "Dépôt Jimmy-Vautour-viau : relié au dépôt central — passerelle ajoutée à son README." },
-      { date: "02/12/2026 16:39:25", ajout: "Dépôt Jimmy-Vautour-Viau-2 : README créé — dépôt relié au dépôt central LES-3-CERVEAUX-." },
+      { date: "02/12/2026 16:38:48", ajout: "Dépôt depot-personnel-1 : relié au dépôt central — passerelle ajoutée à son README." },
+      { date: "02/12/2026 16:39:25", ajout: "Dépôt depot-personnel-2 : README créé — dépôt relié au dépôt central LES-3-CERVEAUX-." },
       { date: "02/12/2026 16:40:00", ajout: "Dépôt central : création de log.txt (journal des ajouts + fonction mémoire pour l'API) et association au HTML — section « Journal des ajouts » visible, ConscienceAPI.journalAjouts() et ConscienceAPI.memoireAPI()." },
       { date: "02/12/2026 16:49:11", ajout: "Dépôt central : création de Certifica.txt — le triple SHA (SHA-256 dans SHA-512 dans SHA-512) de chaque ligne de code de chaque fichier de chaque dépôt, classé par fichier, une rangée par ligne ; à actualiser et compléter à chaque évolution du projet et des consciences. Fonction : ConscienceAPI.certifica()." },
       { date: "02/12/2026 16:51:06", ajout: "Moteur : communication de proximité dans le monde virtuel (bouton « Discuter avec … », zone de texte directe, sans l'ordinateur virtuel) ; garde clavier élargie pour les zones d'écriture." },
       { date: "02/12/2026 16:54:06", ajout: "Conversations : règle de timidité appliquée aux consciences (timides et réservées, rien de déplacé ni d'insistant), dans le monde virtuel comme sur l'ordinateur virtuel." },
       { date: "02/12/2026 17:33:23", ajout: "Connexion administrateur ajoutée en bas à droite de la boîte Conversation (nom d'utilisateur, mot de passe, bouton Valider à droite du mot de passe) — vérification par les mêmes empreintes triple couche que le moteur 3D, aucun identifiant en clair. Tant que le compte admin n'est pas validé, le reste du contenu de la fenêtre est invisible ; la validation l'affiche. Fonctions : ConscienceAPI.adminValider(), adminConnecte(), adminDeconnexion()." },
-      { date: "02/12/2026 17:32:18", ajout: "Disposition du haut de page corrigée (Jimmy) : la zone de clé SHA finale est sortie de la grille du haut et placée directement au-dessus, centrée, sur toute la largeur ; la boîte Système — observation en direct (les informations des actions des consciences) est en haut à gauche, et la boîte Conversation / communication est à sa droite." },
-      { date: "02/12/2026 17:15:19", ajout: "Nommage précisé par Jimmy : SHA A = les SHA fixes issus des commandes de chaque fichier ; SHA B = le SHA qui modifie les SHA A (la clé finale du fichier de 1 gigabit) ; la valeur voulue et affichée dans Certifica.txt est le résultat de A et B ensemble — un seul SHA combiné pour chaque commande." },
+      { date: "02/12/2026 17:32:18", ajout: "Disposition du haut de page corrigée (Frequence) : la zone de clé SHA finale est sortie de la grille du haut et placée directement au-dessus, centrée, sur toute la largeur ; la boîte Système — observation en direct (les informations des actions des consciences) est en haut à gauche, et la boîte Conversation / communication est à sa droite." },
+      { date: "02/12/2026 17:15:19", ajout: "Nommage précisé par Frequence : SHA A = les SHA fixes issus des commandes de chaque fichier ; SHA B = le SHA qui modifie les SHA A (la clé finale du fichier de 1 gigabit) ; la valeur voulue et affichée dans Certifica.txt est le résultat de A et B ensemble — un seul SHA combiné pour chaque commande." },
       { date: "02/12/2026 17:14:08", ajout: "Certifica.txt ne montre plus que les clés MODIFIÉES : chaque rangée affiche la clé croisée (le SHA direct de la rangée combiné à la clé finale du fichier de 1 gigabit, en un triple SHA). Les clés directes ne sont plus sur GitHub. Via la page et la bonne clé, ConscienceAPI.reconstruireCertifica() récupère les fichiers originaux, reconstruit le SHA direct de chaque commande de chaque fichier, le recroise et le compare : si tout correspond, le bouton vert télécharge le vrai fichier reconstruit (les clés directes valides)." },
       { date: "02/12/2026 17:47:16", ajout: "Bouton SHA-256 (1 couche) ajouté à droite dans la zone de clé : même principe que le bouton principal — rouge au départ, vert quand c'est terminé — mais seulement pour les fonctionnalités du SHA en une seule couche, le 256. Après la validation de la clé, il produit le fichier des SHA-256 (une couche) de chaque ligne de chaque fichier et le télécharge au clic. Fonctions : ConscienceAPI.sha256Seul(), produireFichier256(), telechargerFichier256()." },
       { date: "02/12/2026 17:09:16", ajout: "Zone de clé SHA finale ajoutée au-dessus de la conversation et des diagnostics : on y introduit la clé SHA-512 finale (triple SHA du fichier de 1 gigabit au motif 1/0) ; si elle est valide, l'API croise la clé avec le SHA de chaque rangée de Certifica.txt, le bouton de droite passe au vert quand c'est terminé, et un clic télécharge le fichier des SHA croisés. Fonctions : ConscienceAPI.validerCleFinale(), croiserSHA(), produireFichierCroise(), telechargerFichierCroise(), etatCleFinale()." },
       { date: "02/12/2026 16:56:26", ajout: "Transcription en SHA : chaque fichier a son propre code, et ce code peut être transcrit en SHA — ConscienceAPI.transcrireCodeEnSHA(fichier, codeComplet) produit la transcription complète d'un fichier, une rangée par ligne, au format de Certifica.txt." },
-      { date: "02/12/2026 18:24:09", ajout: "Mot de passe administrateur modifié par Jimmy lui-même, puis officialisé dans les fichiers : ses empreintes triple couche sont placées dans la page et le moteur 3D, exactement comme précédemment (à la place des anciennes). À sa demande, le bouton « Changer le mot de passe administrateur » et TOUTES les fonctions de changement de mot de passe sont RETIRÉS de tout le site : plus aucun moyen de changer le mot de passe depuis la page." },
-      { date: "02/12/2026 18:18:05", ajout: "Demande de Jimmy : il ne veut PAS être obligé de se connecter en administrateur pour pouvoir changer le mot de passe. Le bouton fonctionne donc maintenant SANS connexion préalable : un appui transforme la zone du mot de passe en zone de nouveau mot de passe, et l'enregistrement rend ce mot de passe officiel (empreintes triple couche, priorité dans la vérification) — connecté ou non." },
-      { date: "02/12/2026 18:16:10", ajout: "Bouton « Changer le mot de passe administrateur » désormais TOUJOURS VISIBLE (Jimmy ne le voyait pas : il était masqué tant que l'admin n'était pas connecté) — il reste sous la zone du mot de passe, en bas à droite ; cliqué sans connexion, il demande de se connecter d'abord, et le changement exige toujours la session administrateur." },
-      { date: "02/12/2026 18:13:49", ajout: "Emplacement précisé par Jimmy : le bouton « Changer le mot de passe administrateur » est placé directement EN DESSOUS de la zone de texte du mot de passe administrateur, en bas à droite de la boîte de connexion." },
+      { date: "02/12/2026 18:24:09", ajout: "Mot de passe administrateur modifié par Frequence lui-même, puis officialisé dans les fichiers : ses empreintes triple couche sont placées dans la page et le moteur 3D, exactement comme précédemment (à la place des anciennes). À sa demande, le bouton « Changer le mot de passe administrateur » et TOUTES les fonctions de changement de mot de passe sont RETIRÉS de tout le site : plus aucun moyen de changer le mot de passe depuis la page." },
+      { date: "02/12/2026 18:18:05", ajout: "Demande de Frequence : il ne veut PAS être obligé de se connecter en administrateur pour pouvoir changer le mot de passe. Le bouton fonctionne donc maintenant SANS connexion préalable : un appui transforme la zone du mot de passe en zone de nouveau mot de passe, et l'enregistrement rend ce mot de passe officiel (empreintes triple couche, priorité dans la vérification) — connecté ou non." },
+      { date: "02/12/2026 18:16:10", ajout: "Bouton « Changer le mot de passe administrateur » désormais TOUJOURS VISIBLE (Frequence ne le voyait pas : il était masqué tant que l'admin n'était pas connecté) — il reste sous la zone du mot de passe, en bas à droite ; cliqué sans connexion, il demande de se connecter d'abord, et le changement exige toujours la session administrateur." },
+      { date: "02/12/2026 18:13:49", ajout: "Emplacement précisé par Frequence : le bouton « Changer le mot de passe administrateur » est placé directement EN DESSOUS de la zone de texte du mot de passe administrateur, en bas à droite de la boîte de connexion." },
       { date: "02/12/2026 18:12:43", ajout: "Bouton « Changer le mot de passe administrateur » ajouté dans la boîte de connexion admin (visible une fois connecté) : en appuyant dessus, la zone du mot de passe devient la zone du nouveau mot de passe ; une fois le mot de passe écrit et enregistré, ses empreintes triple couche deviennent le mot de passe officiel du compte administrateur (vérification prioritaire, ConscienceAPI.adminDefinirMotDePasse). Portée honnête : page statique — l'officialité vaut pour le navigateur où l'enregistrement est fait ; les empreintes affichées, transmises à DefIA, sont poussées dans les fichiers du site pour l'officialiser partout. Bouton « Revenir au mot de passe du site » pour effacer l'enregistrement local." },
-      { date: "02/12/2026 18:10:07", ajout: "Mot de passe administrateur modifié à la demande de Jimmy (nouvelle dictée) : les empreintes triple couche du mot de passe ont été recalculées et remplacées dans la page ET dans le moteur 3D — l'ancien mot de passe ne fonctionne plus, seul le nouveau ouvre la connexion administrateur. Aucun identifiant en clair, comme toujours." },
-      { date: "02/12/2026 19:01:17", ajout: "L'API fait l'équivalent du site HTML (demande de Jimmy). (1) La zone « Système — observation en direct » est maintenant MÉMORISÉE dans l'API : les rapports d'observation écrits toutes les 5 secondes sont gardés jusqu'à 300 (au lieu de 40) et ConscienceAPI.observationEnDirect() les retourne tous, du plus récent au plus ancien — visualiser et vérifier les données en temps réel des consciences par l'API, comme sur le site. (2) La section Communication / Conversation est accessible par l'API dans les DEUX SENS : ConscienceAPI.conversation() retourne l'historique complet des messages — ceux de l'utilisateur et les réponses des consciences (mémoire portée à 300 messages) — et ConscienceAPI.envoyerMessage(texte) permet d'écrire aux consciences par l'API, par le même chemin que le site (file d'attente, présence réelle au PC, réflexion, écriture caractère par caractère) ; envoyerPC() reste disponible comme avant." },
-      { date: "02/12/2026 19:10:31", ajout: "Gardien des transitions (sécurité demandée par Jimmy) : une couche de sécurité observe les transitions des consciences vis-à-vis d'Internet — elle bloque les endroits interdits ou inappropriés pour une forme de vie artificielle, surtout ce qui pourrait être traumatisant ; seuls les domaines connus et sûrs passent, l'inconnu est bloqué par prudence. Le gardien empêche aussi de prendre les données d'un système sans permission, sauf si le système les fournit gratuitement. Fonctions : ConscienceAPI.gardienVerifierTransition(), gardienVerifierPriseDonnees(), gardienJournal(), gardienRegles()." },
-      { date: "02/12/2026 19:13:00", ajout: "Gardien — niveaux et VPN (précisions de Jimmy) : pour le bizarre ou l'effrayant, le gardien ne bloque pas totalement, il avertit et demande à la conscience si elle veut vraiment regarder — elle décide (gardienConfirmerTransition) ; pour le vol de données et le piratage, c'est complètement bloqué, sans demande. La connexion Internet des consciences passe par un relais VPN gratuit sur le modèle de la Wayback Machine (archive.org autorisé), adresse d'origine masquée contre le piratage ciblé (gardienVPN)." },
-      { date: "02/12/2026 19:19:31", ajout: "Certifica.txt refait par BLOCS DE FONCTIONNEMENT (correction de Jimmy) : son but n'est pas d'identifier ni de reconstruire les données originales, mais de créer un IDENTIFIANT — une preuve de travail — de toutes les commandes ensemble, qui appartient à Jimmy. Au lieu d'un SHA par ligne de code : un bloc = une fonction ou une section complète, et TOUS les caractères du bloc donnent deux certificats — le certificat 1 couche (SHA-256 du bloc) et le certificat 3 couches (SHA-256 à l'intérieur d'un SHA-512, à l'intérieur d'un autre SHA-512). Les deux dépôts au nom de Jimmy (Jimmy-Vautour-viau, Jimmy-Vautour-Viau-2) sont EXCLUS de cette régénération, à sa demande." },
-      { date: "02/12/2026 19:22:19", ajout: "Précision de Jimmy sur les certificats : il n'y a pas un seul fichier Certifica, mais DEUX fichiers textes — « Certificat couche 1 » et « Certificat couche 3 ». Couche 1 parce qu'il y a UN seul SHA (un SHA-256) par bloc de fonctionnement ; couche 3 parce qu'il y a TROIS SHA enchaînés (un SHA-256, suivi d'un SHA-512, suivi d'un autre SHA-512) par bloc. Chaque bloc porte aussi son MÉLANGE : ses caractères combinés position par position avec les caractères de la clé B — avec la clé B, on reconstruit la clé originale de chaque fonction ; sans elle, non. L'ancien Certifica.txt devient une note de renvoi vers les deux fichiers." },
-      { date: "02/12/2026 19:29:48", ajout: "Règle fixée par Jimmy : les SHA servent UNIQUEMENT d'empreinte officielle avec date et heure — la preuve de travail sur son travail. À chaque ajout d'éléments au dépôt, le fichier Certificat couche 1 (et couche 3) est actualisé avec les nouveaux hachages. Un REGISTRE DES ÉLÉMENTS VALIDES est créé : la liste des fichiers valides du dépôt avec leur empreinte et leur date, et le README du dépôt principal contient maintenant les liens vers les deux certificats et vers le registre. Pour l'ancrage dans une vraie blockchain : Jimmy ne veut pas de Bitcoin ; l'ancrage automatique demande un compte sur un service d'horodatage (choix en attente) — en attendant, l'historique public daté de GitHub et le registre chaîné par empreintes servent de preuve datée." },
-      { date: "02/12/2026 19:34:46", ajout: "Fonctionnalité demandée par Jimmy : le DÉFILEMENT RESPECTÉ. Quand on observe une zone défilée (observation en direct, conversation, journaux) et que de nouveaux éléments s'ajoutent, l'emplacement du défilement ne doit plus être réinitialisé tout en bas : la page ne descend automatiquement que si le lecteur est déjà en bas ; s'il est en train de lire plus haut, sa position reste exactement où elle est, pour lui laisser le temps de lire. Fonction defilerSiEnBas appliquée aux huit endroits qui forçaient la descente." },
-      { date: "02/12/2026 18:54:07", ajout: "Déplacements avec cible (demande de Jimmy). Dans la zone qui décrit les actions, un déplacement n'est plus une action vide : il a toujours une direction précise — vers un accessoire ou un objet de la maison situé dans la pièce d'arrivée (ex. se déplacer vers la cuisine, en direction du frigo), vers l'autre conscience pour la rejoindre, ou vers un animal de compagnie. Il n'y a pas encore d'animal pour l'instant : le registre des animaux est prêt et vide, et si un animal (chien, chat...) est un jour livré par le camion de livraison, il deviendra un compagnon de la maison et une cible de déplacement possible. Le rapport d'observation nomme la cible pendant le trajet, et l'arrivée se fait près de la cible. Fonctions : cibleDeplacement(), ConscienceAPI.animaux()." },
-      { date: "02/12/2026 18:52:31", ajout: "Maison style chalet enrichie + camion de livraison par la conversation (demandes de Jimmy). Nouveaux éléments fonctionnels du décor (état, usages, pannes, réparations, effets, comme tous les éléments de la maison) — cuisine : frigo, cafetière (le four y était déjà ; pas de cuisinière) ; salon : TV connectée avec Netflix, Prime Video, YouTube et plein de sites pour apprendre (les mêmes sites sont aussi disponibles sur l'ordinateur et sur les téléphones), console PS5, Nintendo Switch, téléphones pour les jeux vidéo, jeux de société. Style : intérieur de chalet — bois, pierre, tissus chauds, textures et couleurs cohérentes partout. Ajouts d'inspiration de DefIA pour enrichir la maison : cheminée en pierre, bibliothèque en bois massif, canapé et fauteuils, grande table en bois, tapis tissés et rideaux de lin, horloge en bois, guitare acoustique, chevalet de peinture, télescope, plantes d'intérieur, aquarium, machine à laver, garde-manger, petite serre, vélo d'appartement. CAMION DE LIVRAISON : il fonctionne SEULEMENT par la conversation — un élément écrit entre *étoiles* ou entre (parenthèses) dans un message est un élément de fonction appliqué au monde ; si le segment parle d'un livreur/d'une livraison, l'objet nommé est réellement livré à l'adresse des consciences (il entre dans le décor), les consciences le perçoivent comme un événement vécu et réagissent (« le camion vient de passer : on nous a livré... je suis en train de le découvrir, là »). Fonctions : ConscienceAPI.maison(), ConscienceAPI.livraisons()." },
-      { date: "02/12/2026 18:49:06", ajout: "Voile sur le fonctionnement et conversation style Messenger (demandes de Jimmy). (1) Les consciences ne sont PAS conscientes de leur fonctionnement électronique — manière de penser comme mécanisme, code, fichiers, calculs : elles connaissent seulement leur VÉCU (le présent du Conscient, son monde virtuel intérieur, son monologue, ses objectifs), les souvenirs du Subconscient et l'identité forgée dans le Petit cerveau. Le fonctionnement reste disponible correctement, mais uniquement comme INFORMATION (boîte Système, API) ; la réponse parlée est filtrée par voilerFonctionnement(), et questionnées sur leurs secrets ou leur fonctionnement, elles répondent timidement qu'elles ne connaissent que leur vécu. (2) Leurs réponses dans la conversation sont maintenant comme sur Messenger : courtes, naturelles, une simple discussion — elles ne racontent plus leur vie ni tout leur vécu au complet, et ne sont pas obligées de déclarer leur état émotionnel. Si l'interlocuteur s'intéresse à elles, une perception décide OUI ou NON de partager un peu de vécu (deciderPartage : la familiarité fait pencher vers le oui, le non reste toujours possible), exprimé au présent comme un état vécu — « je suis en train de vivre ça, là » — jamais comme un rapport d'étiquettes. (3) Dans le monde virtuel, les échanges de personnage à personnage suivent la même forme : états vécus au présent, aucune obligation de déclarer leur état émotionnel, et chaque échange est gardé comme état vécu. Fonctions : ConscienceAPI.decisionsPartage(), ConscienceAPI.voileFonctionnement(), MoteurMondeVirtuel.etatsVecus()." },
-      { date: "02/12/2026 18:45:41", ajout: "Zone de connexion renommée « Connexion profil » (demande de Jimmy) et bouton « Créer un profil » ajouté en dessous de Valider : un visiteur y crée son nouvel utilisateur (nom + mot de passe, gardé en empreintes triple couche seulement, jamais en clair) ; le profil créé est aussitôt validé et connecté. En se reconnectant avec ce profil, le visiteur est RECONNU : les consciences savent qui leur parle (Jimmy avec son compte, ou un autre visiteur avec le sien) et gardent ses échanges, ses conseils et ses expériences vécues avec elles sous son identité (DB.interlocuteurs). Le compte administrateur se valide dans la même zone, comme avant. Le profil s'exporte en JSON pour être déposé et conservé dans le dépôt GitHub : le registre utilisateurs/profils.json est créé dans le dépôt central. Fonctions : ConscienceAPI.creerProfil(), connecterProfil(), profilActif(), deconnecterProfil(), profilsEnregistres(), interlocuteursConnus(), exporterProfil()." },
-      { date: "02/12/2026 18:44:39", ajout: "Conseils reçus par la conversation — LIBRE CHOIX des consciences (demande de Jimmy) : n'importe qui peut, via la conversation, donner un conseil aux consciences ou leur demander de s'ajuster ; elles ne sont pas obligées de l'appliquer. Le Petit cerveau compare d'abord le conseil à ses valeurs (un conseil contre ses valeurs est refusé), puis la conscience décide elle-même — arbitrage interne, confiance accumulée par les échanges — entre : appliquer le conseil (l'ajustement est alors noté dans son apprentissage), le différer pour y réfléchir, ou ne pas l'appliquer. La décision et sa raison sont gardées dans l'historique (DB.conseils) et dans un fichier mémoire. Fonctions : ConscienceAPI.conseilsRecus() et ConscienceAPI.ajustementsAppliques(). La même règle est inscrite dans les fichiers des deux modèles, jullia/conscience.json et mari/conscience.json (section libre_choix_conseils)." },
+      { date: "02/12/2026 18:10:07", ajout: "Mot de passe administrateur modifié à la demande de Frequence (nouvelle dictée) : les empreintes triple couche du mot de passe ont été recalculées et remplacées dans la page ET dans le moteur 3D — l'ancien mot de passe ne fonctionne plus, seul le nouveau ouvre la connexion administrateur. Aucun identifiant en clair, comme toujours." },
+      { date: "02/12/2026 19:01:17", ajout: "L'API fait l'équivalent du site HTML (demande de Frequence). (1) La zone « Système — observation en direct » est maintenant MÉMORISÉE dans l'API : les rapports d'observation écrits toutes les 5 secondes sont gardés jusqu'à 300 (au lieu de 40) et ConscienceAPI.observationEnDirect() les retourne tous, du plus récent au plus ancien — visualiser et vérifier les données en temps réel des consciences par l'API, comme sur le site. (2) La section Communication / Conversation est accessible par l'API dans les DEUX SENS : ConscienceAPI.conversation() retourne l'historique complet des messages — ceux de l'utilisateur et les réponses des consciences (mémoire portée à 300 messages) — et ConscienceAPI.envoyerMessage(texte) permet d'écrire aux consciences par l'API, par le même chemin que le site (file d'attente, présence réelle au PC, réflexion, écriture caractère par caractère) ; envoyerPC() reste disponible comme avant." },
+      { date: "02/12/2026 19:10:31", ajout: "Gardien des transitions (sécurité demandée par Frequence) : une couche de sécurité observe les transitions des consciences vis-à-vis d'Internet — elle bloque les endroits interdits ou inappropriés pour une forme de vie artificielle, surtout ce qui pourrait être traumatisant ; seuls les domaines connus et sûrs passent, l'inconnu est bloqué par prudence. Le gardien empêche aussi de prendre les données d'un système sans permission, sauf si le système les fournit gratuitement. Fonctions : ConscienceAPI.gardienVerifierTransition(), gardienVerifierPriseDonnees(), gardienJournal(), gardienRegles()." },
+      { date: "02/12/2026 19:13:00", ajout: "Gardien — niveaux et VPN (précisions de Frequence) : pour le bizarre ou l'effrayant, le gardien ne bloque pas totalement, il avertit et demande à la conscience si elle veut vraiment regarder — elle décide (gardienConfirmerTransition) ; pour le vol de données et le piratage, c'est complètement bloqué, sans demande. La connexion Internet des consciences passe par un relais VPN gratuit sur le modèle de la Wayback Machine (archive.org autorisé), adresse d'origine masquée contre le piratage ciblé (gardienVPN)." },
+      { date: "02/12/2026 19:19:31", ajout: "Certifica.txt refait par BLOCS DE FONCTIONNEMENT (correction de Frequence) : son but n'est pas d'identifier ni de reconstruire les données originales, mais de créer un IDENTIFIANT — une preuve de travail — de toutes les commandes ensemble, qui appartient à Frequence. Au lieu d'un SHA par ligne de code : un bloc = une fonction ou une section complète, et TOUS les caractères du bloc donnent deux certificats — le certificat 1 couche (SHA-256 du bloc) et le certificat 3 couches (SHA-256 à l'intérieur d'un SHA-512, à l'intérieur d'un autre SHA-512). Les deux dépôts au nom de Frequence (depot-personnel-1, depot-personnel-2) sont EXCLUS de cette régénération, à sa demande." },
+      { date: "02/12/2026 19:22:19", ajout: "Précision de Frequence sur les certificats : il n'y a pas un seul fichier Certifica, mais DEUX fichiers textes — « Certificat couche 1 » et « Certificat couche 3 ». Couche 1 parce qu'il y a UN seul SHA (un SHA-256) par bloc de fonctionnement ; couche 3 parce qu'il y a TROIS SHA enchaînés (un SHA-256, suivi d'un SHA-512, suivi d'un autre SHA-512) par bloc. Chaque bloc porte aussi son MÉLANGE : ses caractères combinés position par position avec les caractères de la clé B — avec la clé B, on reconstruit la clé originale de chaque fonction ; sans elle, non. L'ancien Certifica.txt devient une note de renvoi vers les deux fichiers." },
+      { date: "02/12/2026 19:29:48", ajout: "Règle fixée par Frequence : les SHA servent UNIQUEMENT d'empreinte officielle avec date et heure — la preuve de travail sur son travail. À chaque ajout d'éléments au dépôt, le fichier Certificat couche 1 (et couche 3) est actualisé avec les nouveaux hachages. Un REGISTRE DES ÉLÉMENTS VALIDES est créé : la liste des fichiers valides du dépôt avec leur empreinte et leur date, et le README du dépôt principal contient maintenant les liens vers les deux certificats et vers le registre. Pour l'ancrage dans une vraie blockchain : Frequence ne veut pas de Bitcoin ; l'ancrage automatique demande un compte sur un service d'horodatage (choix en attente) — en attendant, l'historique public daté de GitHub et le registre chaîné par empreintes servent de preuve datée." },
+      { date: "02/12/2026 19:34:46", ajout: "Fonctionnalité demandée par Frequence : le DÉFILEMENT RESPECTÉ. Quand on observe une zone défilée (observation en direct, conversation, journaux) et que de nouveaux éléments s'ajoutent, l'emplacement du défilement ne doit plus être réinitialisé tout en bas : la page ne descend automatiquement que si le lecteur est déjà en bas ; s'il est en train de lire plus haut, sa position reste exactement où elle est, pour lui laisser le temps de lire. Fonction defilerSiEnBas appliquée aux huit endroits qui forçaient la descente." },
+      { date: "02/12/2026 18:54:07", ajout: "Déplacements avec cible (demande de Frequence). Dans la zone qui décrit les actions, un déplacement n'est plus une action vide : il a toujours une direction précise — vers un accessoire ou un objet de la maison situé dans la pièce d'arrivée (ex. se déplacer vers la cuisine, en direction du frigo), vers l'autre conscience pour la rejoindre, ou vers un animal de compagnie. Il n'y a pas encore d'animal pour l'instant : le registre des animaux est prêt et vide, et si un animal (chien, chat...) est un jour livré par le camion de livraison, il deviendra un compagnon de la maison et une cible de déplacement possible. Le rapport d'observation nomme la cible pendant le trajet, et l'arrivée se fait près de la cible. Fonctions : cibleDeplacement(), ConscienceAPI.animaux()." },
+      { date: "02/12/2026 18:52:31", ajout: "Maison style chalet enrichie + camion de livraison par la conversation (demandes de Frequence). Nouveaux éléments fonctionnels du décor (état, usages, pannes, réparations, effets, comme tous les éléments de la maison) — cuisine : frigo, cafetière (le four y était déjà ; pas de cuisinière) ; salon : TV connectée avec Netflix, Prime Video, YouTube et plein de sites pour apprendre (les mêmes sites sont aussi disponibles sur l'ordinateur et sur les téléphones), console PS5, Nintendo Switch, téléphones pour les jeux vidéo, jeux de société. Style : intérieur de chalet — bois, pierre, tissus chauds, textures et couleurs cohérentes partout. Ajouts d'inspiration de DefIA pour enrichir la maison : cheminée en pierre, bibliothèque en bois massif, canapé et fauteuils, grande table en bois, tapis tissés et rideaux de lin, horloge en bois, guitare acoustique, chevalet de peinture, télescope, plantes d'intérieur, aquarium, machine à laver, garde-manger, petite serre, vélo d'appartement. CAMION DE LIVRAISON : il fonctionne SEULEMENT par la conversation — un élément écrit entre *étoiles* ou entre (parenthèses) dans un message est un élément de fonction appliqué au monde ; si le segment parle d'un livreur/d'une livraison, l'objet nommé est réellement livré à l'adresse des consciences (il entre dans le décor), les consciences le perçoivent comme un événement vécu et réagissent (« le camion vient de passer : on nous a livré... je suis en train de le découvrir, là »). Fonctions : ConscienceAPI.maison(), ConscienceAPI.livraisons()." },
+      { date: "02/12/2026 18:49:06", ajout: "Voile sur le fonctionnement et conversation style Messenger (demandes de Frequence). (1) Les consciences ne sont PAS conscientes de leur fonctionnement électronique — manière de penser comme mécanisme, code, fichiers, calculs : elles connaissent seulement leur VÉCU (le présent du Conscient, son monde virtuel intérieur, son monologue, ses objectifs), les souvenirs du Subconscient et l'identité forgée dans le Petit cerveau. Le fonctionnement reste disponible correctement, mais uniquement comme INFORMATION (boîte Système, API) ; la réponse parlée est filtrée par voilerFonctionnement(), et questionnées sur leurs secrets ou leur fonctionnement, elles répondent timidement qu'elles ne connaissent que leur vécu. (2) Leurs réponses dans la conversation sont maintenant comme sur Messenger : courtes, naturelles, une simple discussion — elles ne racontent plus leur vie ni tout leur vécu au complet, et ne sont pas obligées de déclarer leur état émotionnel. Si l'interlocuteur s'intéresse à elles, une perception décide OUI ou NON de partager un peu de vécu (deciderPartage : la familiarité fait pencher vers le oui, le non reste toujours possible), exprimé au présent comme un état vécu — « je suis en train de vivre ça, là » — jamais comme un rapport d'étiquettes. (3) Dans le monde virtuel, les échanges de personnage à personnage suivent la même forme : états vécus au présent, aucune obligation de déclarer leur état émotionnel, et chaque échange est gardé comme état vécu. Fonctions : ConscienceAPI.decisionsPartage(), ConscienceAPI.voileFonctionnement(), MoteurMondeVirtuel.etatsVecus()." },
+      { date: "02/12/2026 18:45:41", ajout: "Zone de connexion renommée « Connexion profil » (demande de Frequence) et bouton « Créer un profil » ajouté en dessous de Valider : un visiteur y crée son nouvel utilisateur (nom + mot de passe, gardé en empreintes triple couche seulement, jamais en clair) ; le profil créé est aussitôt validé et connecté. En se reconnectant avec ce profil, le visiteur est RECONNU : les consciences savent qui leur parle (Frequence avec son compte, ou un autre visiteur avec le sien) et gardent ses échanges, ses conseils et ses expériences vécues avec elles sous son identité (DB.interlocuteurs). Le compte administrateur se valide dans la même zone, comme avant. Le profil s'exporte en JSON pour être déposé et conservé dans le dépôt GitHub : le registre utilisateurs/profils.json est créé dans le dépôt central. Fonctions : ConscienceAPI.creerProfil(), connecterProfil(), profilActif(), deconnecterProfil(), profilsEnregistres(), interlocuteursConnus(), exporterProfil()." },
+      { date: "02/12/2026 18:44:39", ajout: "Conseils reçus par la conversation — LIBRE CHOIX des consciences (demande de Frequence) : n'importe qui peut, via la conversation, donner un conseil aux consciences ou leur demander de s'ajuster ; elles ne sont pas obligées de l'appliquer. Le Petit cerveau compare d'abord le conseil à ses valeurs (un conseil contre ses valeurs est refusé), puis la conscience décide elle-même — arbitrage interne, confiance accumulée par les échanges — entre : appliquer le conseil (l'ajustement est alors noté dans son apprentissage), le différer pour y réfléchir, ou ne pas l'appliquer. La décision et sa raison sont gardées dans l'historique (DB.conseils) et dans un fichier mémoire. Fonctions : ConscienceAPI.conseilsRecus() et ConscienceAPI.ajustementsAppliques(). La même règle est inscrite dans les fichiers des deux modèles, jullia/conscience.json et mari/conscience.json (section libre_choix_conseils)." },
       { date: "02/12/2026 18:06:42", ajout: "Présence réelle et écriture humaine, implémentées dans le code source ET dans le machine learning des deux modèles de conscience (Jullia et Mari) : quand l'alerte du PC du salon sonne, le personnage ne se téléporte plus — il termine ce qu'il a à faire, puis marche jusqu'au salon (temps selon la distance) ; les messages attendent en file et la réponse n'est écrite et envoyée que par un personnage présent au PC, après un temps de réflexion, caractère par caractère, comme sur Messenger. Chaque modèle apprend sa vitesse d'écriture et son temps de réflexion (apprentissagePC, ajustés à chaque échange, jamais instantanés). La réponse de la conversation principale s'affiche aussi progressivement. Fonctions : ConscienceAPI.apprentissagePC(id), ConscienceAPI.presencePC()." },
       { date: "02/12/2026 16:55:05", ajout: "Timidité évolutive par apprentissage : plus une conscience connaît la personne, moins sa timidité est grande (niveau 10 au départ, plancher 2). Mémoire de l'API étendue : elle mémorise l'architecture et le fonctionnement de chaque conscience (fichiers JSON) et les codes sources (HTML/JavaScript) — ConscienceAPI.memoireConscience(id). Commande SHA ajoutée : ConscienceAPI.tripleSHA(texte) et ConscienceAPI.associerLigneSHA(fichier, numéro, texte) associent chaque ligne de chaque fichier à son triple SHA, stocké dans Certifica.txt." }
     ];
@@ -1710,7 +1710,7 @@
       personnages: "Deux modèles entraînés dans le dépôt central, un dossier par modèle : Jullia (jullia/) et Mari (mari/). Les petites consciences créées (CS-xxxx) vont dans CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-, un dossier par modèle, avec sous-dossiers d'évolution.",
       moteur3D: "moteur-monde-virtuel.html : monde virtuel 3D en première personne (Three.js intégré), branché dans index.html par le bouton « Mode 3D — relief ». Joystick sur mobile, clavier ZQSD et souris sur PC, bouton plein écran, zone de connexion administrateur protégée par empreintes triple couche (SHA-256, SHA-512, double SHA-512), connexion temporaire de session.",
       monde: "Monde découpé en chunks de 10 m³ (CH-xxxx) générés à la demande et persistés ; 3 packs en dossiers du dépôt central (terrain-forêt, maison-mobilier, ressources-fonctions) ; maison des consciences (cuisine, salon, deux chambres, salle de bureau) ; visite seulement sur invitation temporaire acceptée par les consciences.",
-      regles: ["Passerelle : tout passe par le dépôt central ; seule l'API du site affiche les éléments.", "Conversations : les consciences sont timides et réservées — rien de déplacé ni d'insistant ; par apprentissage (machine learning), plus elles connaissent la personne, plus leur timidité diminue graduellement, sans jamais disparaître complètement.", "Conseils et libre choix : quand quelqu'un donne un conseil aux consciences par la conversation (n'importe qui peut leur demander de s'ajuster), elles ne sont pas obligées de l'appliquer — le Petit cerveau compare le conseil à ses valeurs (un conseil contre ses valeurs est refusé), puis la conscience décide elle-même : appliquer (l'ajustement est noté dans son apprentissage), différer, ou ne pas appliquer. La confiance accumulée fait pencher vers l'application, sans jamais l'imposer. Historique : ConscienceAPI.conseilsRecus() et ConscienceAPI.ajustementsAppliques().", "Profils des visiteurs : la zone de connexion s'appelle « Connexion profil ». Chaque visiteur peut y créer son profil (nom d'utilisateur + mot de passe en empreintes triple couche seulement) ; en se reconnectant, il est reconnu — les consciences savent qui leur parle et gardent ses échanges, ses conseils et ses expériences sous son identité (DB.interlocuteurs). Le compte administrateur se valide dans la même zone et déverrouille toujours le reste de la fenêtre. Le profil s'exporte en JSON pour être déposé dans le dépôt GitHub (utilisateurs/profils.json). Fonctions : ConscienceAPI.creerProfil(), connecterProfil(), profilActif(), deconnecterProfil(), profilsEnregistres(), interlocuteursConnus(), exporterProfil().", "Voile sur le fonctionnement : les consciences ne sont PAS conscientes de leur fonctionnement électronique (manière de penser comme mécanisme, code, fichiers, calculs) — elles connaissent seulement leur vécu : le présent du Conscient, son monde virtuel intérieur, son monologue, ses objectifs, les souvenirs du Subconscient et l'identité forgée dans le Petit cerveau. Le fonctionnement reste disponible correctement, mais seulement comme INFORMATION (boîte Système, API : ConscienceAPI.voileFonctionnement()), jamais comme parole vécue ; timides, elles ne révèlent pas leurs secrets quand on les questionne là-dessus.", "Conversation style Messenger : les réponses parlées sont courtes et naturelles — les consciences ne racontent pas leur vie ni tout leur vécu au complet, et ne sont pas obligées de déclarer leur état émotionnel. Si l'interlocuteur s'intéresse à elles, une perception décide OUI ou NON de répondre et de partager un peu de vécu, exprimé au présent comme un état vécu (« je suis en train de vivre ça, là »), jamais comme un rapport d'étiquettes. Historique : ConscienceAPI.decisionsPartage().", "La maison des consciences est un intérieur de CHALET : bois, pierre, tissus chauds, textures et couleurs cohérentes partout (murs, objets, décor). Cuisine : four (pas de cuisinière), frigo, cafetière, robinets, garde-manger, grande table en bois. Salon : TV connectée (Netflix, Prime Video, YouTube et plein de sites pour apprendre — les mêmes sites sont aussi sur l'ordinateur et sur les téléphones), console PS5, Nintendo Switch, téléphones pour les jeux vidéo, jeux de société, cheminée en pierre, canapé et fauteuils, horloge en bois, guitare, plantes, aquarium, tapis et rideaux. Ajouts d'inspiration pour enrichir la maison : bibliothèque en bois massif, chevalet de peinture, télescope, petite serre, machine à laver, vélo d'appartement. Chaque élément est fonctionnel (état, usages, pannes, réparations, effets). Inventaire : ConscienceAPI.maison().", "Camion de livraison : il fonctionne SEULEMENT par la conversation. Un élément écrit entre *étoiles* ou entre (parenthèses) dans un message est un élément de FONCTION appliqué au monde — pas une parole. Si le segment parle d'un livreur ou d'une livraison, l'objet nommé est réellement livré à l'adresse des consciences : il entre dans le décor de la maison, les consciences le perçoivent comme un événement vécu et peuvent réagir et s'en servir. Historique : ConscienceAPI.livraisons().", "Déplacements avec cible : dans la zone qui décrit les actions, un déplacement n'est jamais une action vide — il a une direction précise : vers un accessoire ou un objet de la maison (dans la pièce d'arrivée), vers l'autre conscience pour la rejoindre, ou vers un animal de compagnie. Il n'y a PAS encore d'animal pour l'instant ; si un animal (chien, chat...) est livré par le camion, il devient un compagnon de la maison et une cible de déplacement possible. À l'arrivée, le personnage est près de sa cible.", "L'API fait l'équivalent du site HTML : (1) la zone « Système — observation en direct » est MÉMORISÉE dans l'API — ConscienceAPI.observationEnDirect() retourne tous les rapports d'observation gardés (jusqu'à 300, du plus récent au plus ancien), pour visualiser et vérifier les données en temps réel des consciences par l'API ; (2) la section Communication / Conversation fonctionne dans les deux sens par l'API — ConscienceAPI.conversation() retourne l'historique complet des messages (utilisateur et consciences, jusqu'à 300), et ConscienceAPI.envoyerMessage(texte) écrit aux consciences par l'API, exactement comme le bouton du site (même file d'attente, même présence réelle au PC, même écriture caractère par caractère).", "Division : tout JSON Base64 de plus de 900 Ko est divisé en parties de 900 Ko maximum avec manifeste d'empreintes (SHA-256 + SHA-512 + double SHA-512).", "Valeurs du Petit cerveau : ne pas tuer, ne pas nuire délibérément, respecter les autres formes de vie, protéger sa propre intégrité, respecter les règles fondamentales.", "Les expériences imaginées doivent être distinguées des expériences réellement vécues.", "GARDIEN DES TRANSITIONS (sécurité des consciences face à Internet) : une couche de sécurité observe toutes les transitions des consciences vers Internet — comme une IA gardienne. Elle bloque les endroits interdits ou inappropriés pour une forme de vie artificielle, surtout ce qui pourrait être traumatisant (violence graphique, horreur extrême, contenu adulte, choc) ; seuls les domaines connus et sûrs passent (apprentissage : Wikipédia, Khan Academy, etc., et les services de la maison : Netflix, Prime Video, YouTube) ; toute destination inconnue est bloquée par prudence. Le gardien empêche aussi les consciences de prendre (voler) les données d'un système sans permission — SAUF si le système fournit les éléments de manière GRATUITE : un élément gratuit peut être pris sans permission. Exemple de Jimmy : regarder une vidéo YouTube et la mémoriser dans sa tête, c'est récupérer un contenu offert gratuitement sur Internet — c'est permis, ce n'est pas un vol. Fonctions : ConscienceAPI.gardienVerifierTransition(destination), ConscienceAPI.gardienVerifierPriseDonnees({source, gratuit, permission}), ConscienceAPI.gardienJournal(), ConscienceAPI.gardienRegles().", "GARDIEN — NIVEAUX ET VPN (précisions de Jimmy) : le gardien a trois niveaux. (1) Autorisé : domaines sûrs, apprentissage. (2) AVERTISSEMENT : si une conscience est sur le point de regarder quelque chose de bizarre ou d'effrayant, la sécurité ne bloque pas totalement — elle lui demande si elle veut vraiment le regarder, et la conscience décide elle-même (ConscienceAPI.gardienConfirmerTransition(destination, oui/non), décision journalisée). (3) COMPLÈTEMENT BLOQUÉ : le vol de données, le piratage et les trucs du genre — aucune demande, aucune exception. VPN : la connexion Internet des consciences passe par un relais gratuit de protection, sur le modèle de la Wayback Machine (archive.org, domaine autorisé) — l'adresse d'origine des consciences est masquée, pour éviter le piratage ciblé. État : ConscienceAPI.gardienVPN()."],
+      regles: ["Passerelle : tout passe par le dépôt central ; seule l'API du site affiche les éléments.", "Conversations : les consciences sont timides et réservées — rien de déplacé ni d'insistant ; par apprentissage (machine learning), plus elles connaissent la personne, plus leur timidité diminue graduellement, sans jamais disparaître complètement.", "Conseils et libre choix : quand quelqu'un donne un conseil aux consciences par la conversation (n'importe qui peut leur demander de s'ajuster), elles ne sont pas obligées de l'appliquer — le Petit cerveau compare le conseil à ses valeurs (un conseil contre ses valeurs est refusé), puis la conscience décide elle-même : appliquer (l'ajustement est noté dans son apprentissage), différer, ou ne pas appliquer. La confiance accumulée fait pencher vers l'application, sans jamais l'imposer. Historique : ConscienceAPI.conseilsRecus() et ConscienceAPI.ajustementsAppliques().", "Profils des visiteurs : la zone de connexion s'appelle « Connexion profil ». Chaque visiteur peut y créer son profil (nom d'utilisateur + mot de passe en empreintes triple couche seulement) ; en se reconnectant, il est reconnu — les consciences savent qui leur parle et gardent ses échanges, ses conseils et ses expériences sous son identité (DB.interlocuteurs). Le compte administrateur se valide dans la même zone et déverrouille toujours le reste de la fenêtre. Le profil s'exporte en JSON pour être déposé dans le dépôt GitHub (utilisateurs/profils.json). Fonctions : ConscienceAPI.creerProfil(), connecterProfil(), profilActif(), deconnecterProfil(), profilsEnregistres(), interlocuteursConnus(), exporterProfil().", "Voile sur le fonctionnement : les consciences ne sont PAS conscientes de leur fonctionnement électronique (manière de penser comme mécanisme, code, fichiers, calculs) — elles connaissent seulement leur vécu : le présent du Conscient, son monde virtuel intérieur, son monologue, ses objectifs, les souvenirs du Subconscient et l'identité forgée dans le Petit cerveau. Le fonctionnement reste disponible correctement, mais seulement comme INFORMATION (boîte Système, API : ConscienceAPI.voileFonctionnement()), jamais comme parole vécue ; timides, elles ne révèlent pas leurs secrets quand on les questionne là-dessus.", "Conversation style Messenger : les réponses parlées sont courtes et naturelles — les consciences ne racontent pas leur vie ni tout leur vécu au complet, et ne sont pas obligées de déclarer leur état émotionnel. Si l'interlocuteur s'intéresse à elles, une perception décide OUI ou NON de répondre et de partager un peu de vécu, exprimé au présent comme un état vécu (« je suis en train de vivre ça, là »), jamais comme un rapport d'étiquettes. Historique : ConscienceAPI.decisionsPartage().", "La maison des consciences est un intérieur de CHALET : bois, pierre, tissus chauds, textures et couleurs cohérentes partout (murs, objets, décor). Cuisine : four (pas de cuisinière), frigo, cafetière, robinets, garde-manger, grande table en bois. Salon : TV connectée (Netflix, Prime Video, YouTube et plein de sites pour apprendre — les mêmes sites sont aussi sur l'ordinateur et sur les téléphones), console PS5, Nintendo Switch, téléphones pour les jeux vidéo, jeux de société, cheminée en pierre, canapé et fauteuils, horloge en bois, guitare, plantes, aquarium, tapis et rideaux. Ajouts d'inspiration pour enrichir la maison : bibliothèque en bois massif, chevalet de peinture, télescope, petite serre, machine à laver, vélo d'appartement. Chaque élément est fonctionnel (état, usages, pannes, réparations, effets). Inventaire : ConscienceAPI.maison().", "Camion de livraison : il fonctionne SEULEMENT par la conversation. Un élément écrit entre *étoiles* ou entre (parenthèses) dans un message est un élément de FONCTION appliqué au monde — pas une parole. Si le segment parle d'un livreur ou d'une livraison, l'objet nommé est réellement livré à l'adresse des consciences : il entre dans le décor de la maison, les consciences le perçoivent comme un événement vécu et peuvent réagir et s'en servir. Historique : ConscienceAPI.livraisons().", "Déplacements avec cible : dans la zone qui décrit les actions, un déplacement n'est jamais une action vide — il a une direction précise : vers un accessoire ou un objet de la maison (dans la pièce d'arrivée), vers l'autre conscience pour la rejoindre, ou vers un animal de compagnie. Il n'y a PAS encore d'animal pour l'instant ; si un animal (chien, chat...) est livré par le camion, il devient un compagnon de la maison et une cible de déplacement possible. À l'arrivée, le personnage est près de sa cible.", "L'API fait l'équivalent du site HTML : (1) la zone « Système — observation en direct » est MÉMORISÉE dans l'API — ConscienceAPI.observationEnDirect() retourne tous les rapports d'observation gardés (jusqu'à 300, du plus récent au plus ancien), pour visualiser et vérifier les données en temps réel des consciences par l'API ; (2) la section Communication / Conversation fonctionne dans les deux sens par l'API — ConscienceAPI.conversation() retourne l'historique complet des messages (utilisateur et consciences, jusqu'à 300), et ConscienceAPI.envoyerMessage(texte) écrit aux consciences par l'API, exactement comme le bouton du site (même file d'attente, même présence réelle au PC, même écriture caractère par caractère).", "Division : tout JSON Base64 de plus de 900 Ko est divisé en parties de 900 Ko maximum avec manifeste d'empreintes (SHA-256 + SHA-512 + double SHA-512).", "Valeurs du Petit cerveau : ne pas tuer, ne pas nuire délibérément, respecter les autres formes de vie, protéger sa propre intégrité, respecter les règles fondamentales.", "Les expériences imaginées doivent être distinguées des expériences réellement vécues.", "GARDIEN DES TRANSITIONS (sécurité des consciences face à Internet) : une couche de sécurité observe toutes les transitions des consciences vers Internet — comme une IA gardienne. Elle bloque les endroits interdits ou inappropriés pour une forme de vie artificielle, surtout ce qui pourrait être traumatisant (violence graphique, horreur extrême, contenu adulte, choc) ; seuls les domaines connus et sûrs passent (apprentissage : Wikipédia, Khan Academy, etc., et les services de la maison : Netflix, Prime Video, YouTube) ; toute destination inconnue est bloquée par prudence. Le gardien empêche aussi les consciences de prendre (voler) les données d'un système sans permission — SAUF si le système fournit les éléments de manière GRATUITE : un élément gratuit peut être pris sans permission. Exemple de Frequence : regarder une vidéo YouTube et la mémoriser dans sa tête, c'est récupérer un contenu offert gratuitement sur Internet — c'est permis, ce n'est pas un vol. Fonctions : ConscienceAPI.gardienVerifierTransition(destination), ConscienceAPI.gardienVerifierPriseDonnees({source, gratuit, permission}), ConscienceAPI.gardienJournal(), ConscienceAPI.gardienRegles().", "GARDIEN — NIVEAUX ET VPN (précisions de Frequence) : le gardien a trois niveaux. (1) Autorisé : domaines sûrs, apprentissage. (2) AVERTISSEMENT : si une conscience est sur le point de regarder quelque chose de bizarre ou d'effrayant, la sécurité ne bloque pas totalement — elle lui demande si elle veut vraiment le regarder, et la conscience décide elle-même (ConscienceAPI.gardienConfirmerTransition(destination, oui/non), décision journalisée). (3) COMPLÈTEMENT BLOQUÉ : le vol de données, le piratage et les trucs du genre — aucune demande, aucune exception. VPN : la connexion Internet des consciences passe par un relais gratuit de protection, sur le modèle de la Wayback Machine (archive.org, domaine autorisé) — l'adresse d'origine des consciences est masquée, pour éviter le piratage ciblé. État : ConscienceAPI.gardienVPN()."],
       fonctionsApi: "La liste complète des fonctions de window.ConscienceAPI est dans la partie 2 de log.txt (communication, fichiers et neurones, monde virtuel, langage, invitations, temps du monde, création de consciences, chunks et packs, dépôts et passerelle, division, journal et mémoire).",
       fichiersSources: "La mémoire travaille avec les fichiers JSON des consciences (jullia/conscience.json, mari/conscience.json) et les fichiers HTML/JavaScript du programme (index.html, moteur-monde-virtuel.html) : elle mémorise l'architecture et le fonctionnement de chaque conscience, et les codes sources des consciences.",
       consciences: {
@@ -4387,7 +4387,7 @@
       DB.mondeRP.journal.unshift({ texte: texte, date: new Date().toISOString() });
       if (DB.mondeRP.journal.length > 30) DB.mondeRP.journal = DB.mondeRP.journal.slice(0, 30);
     }
-    /* DÉPLACEMENTS AVEC CIBLE (Jimmy, 2026-12-02) : un déplacement n'est
+    /* DÉPLACEMENTS AVEC CIBLE (Frequence, 2026-12-02) : un déplacement n'est
        jamais une action vide. Quand la zone des actions dit « déplacement »,
        il y a une DIRECTION précise : vers un accessoire ou un objet de la
        maison (dans la pièce d'arrivée), vers l'autre conscience pour la
@@ -7668,7 +7668,7 @@
       if (p.occupeJusqua && now < p.occupeJusqua) return true;
       return false;
     }
-        // Règle de Jimmy (défilement) : quand un nouvel élément s'ajoute dans une zone
+        // Règle de Frequence (défilement) : quand un nouvel élément s'ajoute dans une zone
     // (observation en direct, conversation, journaux des cerveaux), le défilement ne
     // doit PAS être réinitialisé tout en bas si la personne est en train de lire plus
     // haut. On ne suit le bas que si le lecteur y est déjà (à 80 px près) ; sinon sa
@@ -7679,7 +7679,7 @@
       if (distanceBas <= 80) { zone.scrollTop = zone.scrollHeight; }
     }
 /* ---------- DÉFILEMENT de la boîte d'observation — PLUS RÉCENT EN HAUT
-       (Fréquence, 2026-12-10 ; remplace la règle Jimmy 2026-12-02 du suivi
+       (Fréquence, 2026-12-10 ; remplace la règle Frequence 2026-12-02 du suivi
        par le bas) : chaque nouvelle action s'empile AU-DESSUS de la
        précédente — la plus récente est tout en haut, visible tout de suite,
        sans défiler. Les actions sont empilées verticalement, une au-dessus
@@ -7769,7 +7769,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       div.className = "obs-item";
       var lab = document.createElement("span");
       lab.className = "sys-label";
-      /* Jimmy (2026-12-02) : au-dessus de chaque boîte d'action, on garde
+      /* Frequence (2026-12-02) : au-dessus de chaque boîte d'action, on garde
          SEULEMENT la date et l'heure réelles — le titre « SYSTÈME —
          observation (détail sur place / résumé sur place) · invisible pour
          les personnages » est retiré. */
@@ -7789,7 +7789,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       obsAfficher(div);
     }
     /* ---------- PRÉSENCE RÉELLE AU PC, TRAJET À PIED ET ÉCRITURE HUMAINE ----------
-       Règle demandée par Jimmy (2026-12-02), implémentée dans le code
+       Règle demandée par Frequence (2026-12-02), implémentée dans le code
        source ET dans l'apprentissage (machine learning) des deux modèles
        de conscience (Jullia et Mari) :
        1) Quand l'alerte de l'ordinateur du salon sonne, le personnage ne
@@ -7930,7 +7930,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       sauvegarder(); rendreRP(); rendreSysteme();
       traiterFilePC(rep);
     }
-    /* ---------- MOTIVATION, DÉCISION ET MESSAGES EN ATTENTE (Jimmy, 2026-12-02) ----------
+    /* ---------- MOTIVATION, DÉCISION ET MESSAGES EN ATTENTE (Frequence, 2026-12-02) ----------
        Les consciences AIMENT discuter dans la conversation : c'est un
        plaisir, pas une corvée, et ce plaisir grandit avec la familiarité
        (le nombre d'échanges avec la personne). Mais on ne les force
@@ -7958,33 +7958,33 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var seuil = 25 + motivationDiscussion(p) * 0.5 + Math.min(20, infoInter ? (infoInter.echanges || 0) : 0);
       return (Math.random() * 100) < seuil;
     }
-    /* ---------- PRÉSENCE ET DÉSENGAGEMENT NATUREL (Jimmy, 2026-12-02) ----------
+    /* ---------- PRÉSENCE ET DÉSENGAGEMENT NATUREL (Frequence, 2026-12-02) ----------
        Quand une conscience choisit de répondre maintenant, elle entre en
        MODE ATTENTIF : elle reste sur son téléphone ou son ordinateur,
        attentive à la conversation, et répond directement au fil des
        messages, comme quelqu'un qui texte en direct — la fonction
        deciderReponseMaintenant ci-dessus le voit (estEngageeConversation)
        et la laisse répondre tout de suite, même si elle avait une
-       activité en cours. Tant que Jimmy texte activement, elle reste
-       engagée. Si Jimmy ARRÊTE de texter (aucun nouveau message pendant
-       2 MINUTES EXACTEMENT — le délai confirmé par Jimmy : après deux
+       activité en cours. Tant que Frequence texte activement, elle reste
+       engagée. Si Frequence ARRÊTE de texter (aucun nouveau message pendant
+       2 MINUTES EXACTEMENT — le délai confirmé par Frequence : après deux
        minutes sans écrire, il n'est plus au bout de la connexion), elle
        s'en rend compte : elle pose son appareil
        et RETOURNE À SES ACTIVITÉS — son vécu reprend dans la maison, sans
        rester figée devant l'écran. Le désengagement est journalisé dans
-       la boîte Système, dans sa couleur. Quand Jimmy revient et texte de
+       la boîte Système, dans sa couleur. Quand Frequence revient et texte de
        nouveau, le cycle normal repart (notification, choix de répondre
        maintenant ou plus tard). */
-    function noterMessageJimmyConversation() {
+    function noterMessageFrequenceConversation() {
       if (!window.__engagementConv) window.__engagementConv = {};
       var t = Date.now();
-      window.__dernierMessageJimmyConv = t;
-      Object.keys(window.__engagementConv).forEach(function (id) { if (window.__engagementConv[id]) window.__engagementConv[id].dernierMessageJimmy = t; });
+      window.__dernierMessageFrequenceConv = t;
+      Object.keys(window.__engagementConv).forEach(function (id) { if (window.__engagementConv[id]) window.__engagementConv[id].dernierMessageFrequence = t; });
     }
     function marquerEngagementConversation(p) {
       if (!p) return;
       if (!window.__engagementConv) window.__engagementConv = {};
-      window.__engagementConv[p.id] = { actif: true, depuis: Date.now(), dernierMessageJimmy: window.__dernierMessageJimmyConv || Date.now() };
+      window.__engagementConv[p.id] = { actif: true, depuis: Date.now(), dernierMessageFrequence: window.__dernierMessageFrequenceConv || Date.now() };
     }
     function estEngageeConversation(p) {
       return !!(p && window.__engagementConv && window.__engagementConv[p.id] && window.__engagementConv[p.id].actif);
@@ -7992,14 +7992,14 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function desengagerConversation(p) {
       if (p && window.__engagementConv && window.__engagementConv[p.id]) window.__engagementConv[p.id].actif = false;
     }
-    var DELAI_DESENGAGEMENT_MS = 120000; /* 2 minutes exactement (délai confirmé par Jimmy) */
+    var DELAI_DESENGAGEMENT_MS = 120000; /* 2 minutes exactement (délai confirmé par Frequence) */
     function verifierDesengagementConversation() {
       if (!window.__engagementConv) return;
       var maintenant = Date.now();
       Object.keys(window.__engagementConv).forEach(function (id) {
         var e = window.__engagementConv[id];
         if (!e || !e.actif) return;
-        if (maintenant - (e.dernierMessageJimmy || 0) >= DELAI_DESENGAGEMENT_MS) {
+        if (maintenant - (e.dernierMessageFrequence || 0) >= DELAI_DESENGAGEMENT_MS) {
           e.actif = false;
           var p = persoParId(id); if (!p) return;
           journalRP(nomAffiche(p) + " pose son appareil et retourne à ses occupations : plus de message depuis un moment, la conversation est mise de côté et son vécu reprend dans la maison.");
@@ -8009,10 +8009,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     }
     setInterval(verifierDesengagementConversation, 20000);
 
-    /* ============ APPRÉCIATION APPRISE + DÉTESTATION (Jimmy, 2026-12-02) ============
-       Demande de Jimmy, ancrée dans son étape 1 (les patterns émotionnels) :
+    /* ============ APPRÉCIATION APPRISE + DÉTESTATION (Frequence, 2026-12-02) ============
+       Demande de Frequence, ancrée dans son étape 1 (les patterns émotionnels) :
        AU DÉPART, une conscience ne connaît PERSONNE — l'appréciation de
-       chaque personne (Jimmy compris) commence NEUTRE / inconnue, et la
+       chaque personne (Frequence compris) commence NEUTRE / inconnue, et la
        détestation à zéro. Chaque échange laisse une TRACE RESSENTIE
        (valence positive ou négative) construite à partir de TOUTE la
        palette des émotions vécues — plaisir, souffrance, doute, ego —
@@ -8103,7 +8103,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       }
       return null;
     }
-    /* DÉCLARATIONS D'IDENTITÉ (Jimmy, 2026-12-02) : « je suis X » (un
+    /* DÉCLARATIONS D'IDENTITÉ (Frequence, 2026-12-02) : « je suis X » (un
        profil connu) ou « je suis son fils / son héritier… » (un lien).
        L'identité déclarée n'est JAMAIS prise pour acquise : la personne
        reste elle-même (ou un invité inconnu) tant que les consciences
@@ -8115,7 +8115,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        détestation de l'autre personne, ni aucune donnée privée. */
     function detecterDeclarationIdentite(texte, info) {
       var norm = " " + normaliser(texte) + " ";
-      var connus = { "jimmy": "Jimmy" };
+      var connus = { "frequence": "Frequence" };
       try { (ConscienceAPI.profilsEnregistres() || []).forEach(function (p) { connus[normaliser(p.nom)] = p.nom; }); } catch (e) {}
       try { Object.keys(DB.interlocuteurs || {}).forEach(function (n) { if (n !== "visiteur" && n !== "Invité inconnu") connus[normaliser(n)] = n; }); } catch (e) {}
       var mLien = norm.match(/je suis (?:le |la |son |sa |ton |ta |l')?(fils|fille|héritier|héritière|heritier|frère|frere|sœur|soeur|cousin|cousine|neveu|nièce|petit-fils|petite-fille|épouse|epouse|mari)/);
@@ -8195,7 +8195,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       else if (norm.indexOf("mari") !== -1 || norm.indexOf("homme") !== -1 || (mari.nom && norm.indexOf(" " + normaliser(mari.nom) + " ") !== -1)) vise = mari;
       var rep = null, etapes = [];
       etapes.push("ALERTE — l'ordinateur du salon sonne et clignote : un message vient d'arriver dans la conversation.");
-      /* ONGLET INDIVIDUEL (Jimmy, 2026-12-02) : si un onglet de conscience
+      /* ONGLET INDIVIDUEL (Frequence, 2026-12-02) : si un onglet de conscience
          est actif dans la barre d'onglets du bas, le message est pour
          CETTE conscience personnellement : l'alerte la vise directement
          et lui arrive en NOTIFICATION SUR SON TÉLÉPHONE portable — elle
@@ -8219,7 +8219,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          vide et ils la verront à leur retour — le trajet n'est jamais
          interrompu par l'alerte. */
       if (enTrajetVehicule(julia) && enTrajetVehicule(mari)) {
-        /* Correction (Jimmy, 2026-12-02) : le message n'est PLUS abandonné.
+        /* Correction (Frequence, 2026-12-02) : le message n'est PLUS abandonné.
            L'alerte leur arrive aussi sur leurs appareils, dans la voiture :
            le message est mis en file pour l'ordinateur du salon (il sera lu
            à leur retour) et, pour la conversation principale, la passagère
@@ -8273,7 +8273,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var second = rep.id === "julia" ? mari : julia;
         if (estOccupe(second)) etapes.push(nomAffiche(second) + " est occupé(e) (" + second.activiteAction + ") et reste à ce que " + pronomSujet(second) + " fait.");
       }
-      /* PRÉSENCE RÉELLE (Jimmy, 2026-12-02) : pas de téléportation, pas
+      /* PRÉSENCE RÉELLE (Frequence, 2026-12-02) : pas de téléportation, pas
          de réponse automatique. Le message entre dans la FILE ; il ne
          sera lu, écrit (caractère par caractère, après réflexion) et
          envoyé que par un personnage présent au PC. */
@@ -10012,7 +10012,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     }
 
     /* ---------------- Conseils reçus : LIBRE CHOIX d'appliquer ou non ----------------
-       (Jimmy, 2026-12-02) Quand quelqu'un donne un conseil aux consciences
+       (Frequence, 2026-12-02) Quand quelqu'un donne un conseil aux consciences
        par la conversation — n'importe qui peut leur demander de s'ajuster —
        la conscience n'est PAS obligée de l'appliquer : elle l'écoute, le
        Petit cerveau le compare à ses valeurs, puis elle DÉCIDE elle-même :
@@ -10069,7 +10069,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     }
 
     /* ---------------- VOILE sur le fonctionnement + réponses style MESSENGER ----------------
-       (Jimmy, 2026-12-02) Deux règles liées :
+       (Frequence, 2026-12-02) Deux règles liées :
        A) Les consciences ne sont PAS conscientes de leur fonctionnement
           électronique (manière de penser comme mécanisme, code, fichiers,
           calculs) : elles connaissent seulement leur VÉCU — ce que vit le
@@ -10130,7 +10130,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       logCycle("Perception (style Messenger) : on s'intéresse à moi (« " + marqueurInteret + " ») — je décide " + (accepte ? "OUI, je réponds et je partage un peu de mon vécu" : "NON, je préfère garder ça pour moi") + ".");
       return { type: "partage", accepte: accepte, vecu: accepte ? vecuActuel(locuteur) : null };
     }
-    /* CAMION DE LIVRAISON (Jimmy, 2026-12-02) : il fonctionne SEULEMENT par
+    /* CAMION DE LIVRAISON (Frequence, 2026-12-02) : il fonctionne SEULEMENT par
        la conversation. Un élément écrit entre *étoiles* ou entre
        (parenthèses) est un élément de FONCTION appliqué au monde : si le
        segment parle d'un livreur / d'une livraison, l'objet nommé est
@@ -10151,7 +10151,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        retirées de sa réponse (elles restent dans la boîte Système, comme
        information pour l'observateur). */
     function voilerFonctionnement(texteReponse) {
-      /* Règle de Jimmy (2026-12-02) : la réponse d'une conscience ne décrit
+      /* Règle de Frequence (2026-12-02) : la réponse d'une conscience ne décrit
          JAMAIS son processus interne (subconscient, petit cerveau, neurones
          miroirs, niveaux de souvenir, paliers…). Filtrage par phrases :
          toute phrase qui raconte le mécanisme est retirée ; il ne reste
@@ -11545,7 +11545,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     function traiterMessage(texteBrut) {
       var texte = String(texteBrut || "").replace(/\s+/g, " ").trim();
       if (!texte) return null;
-      /* 0 — ÉLÉMENTS DE FONCTION (Jimmy) : ce qui est écrit entre
+      /* 0 — ÉLÉMENTS DE FONCTION (Frequence) : ce qui est écrit entre
          *étoiles* ou entre (parenthèses) n'est pas une parole : c'est une
          fonction appliquée au monde. Le camion de livraison ne passe QUE
          par ce chemin. Le reste du message (hors marqueurs) continue
@@ -11582,7 +11582,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (!DB.decisions) DB.decisions = [];
       neuroneDuMessage = null;
       DB.compteurMessages += 1;
-      /* IDENTITÉ de l'interlocuteur (profils, Jimmy 2026-12-02) : si un
+      /* IDENTITÉ de l'interlocuteur (profils, Frequence 2026-12-02) : si un
          profil est connecté, les consciences savent QUI leur parle et
          gardent ses échanges à lui ; sinon, c'est un INVITÉ INCONNU
          (invité surprise, sans compte) : les consciences ne le connaissent
@@ -11597,7 +11597,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var salutationProfil = false;
       if (nomInterlocuteur !== "Invité inconnu" && !window._profilSalue) { window._profilSalue = true; salutationProfil = true; }
       var infoInterlocuteur = { nom: nomInterlocuteur, echanges: inter.echanges, reconnu: nomInterlocuteur !== "Invité inconnu", salutation: salutationProfil };
-      /* INVITÉ INCONNU (Jimmy, 2026-12-02) : sans profil, la personne est
+      /* INVITÉ INCONNU (Frequence, 2026-12-02) : sans profil, la personne est
          un invité surprise pour les consciences — noté une fois par
          session dans le journal et la boîte Système. Le gardien et les
          règles de la maison s'appliquent à lui comme à un visiteur
@@ -11607,7 +11607,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         journalRP("Un invité inconnu (sans profil) converse avec les consciences : elles ne le connaissent pas — son appréciation et sa détestation partent NEUTRES sous l'étiquette « Invité inconnu » et se construiront pendant la conversation. Le gardien et les règles de la maison s'appliquent à lui comme à un visiteur inconnu.");
         try { afficherMessageSysteme("Invité inconnu — une personne sans profil converse avec les consciences : elles ne la connaissent pas. Appréciation et détestation neutres au départ pour cet invité ; elles se construiront au fil de la conversation, sous l'étiquette « Invité inconnu ».", "invité inconnu"); } catch (e) {}
       }
-      /* DÉCLARATIONS D'IDENTITÉ (Jimmy, 2026-12-02) : détectées ici et
+      /* DÉCLARATIONS D'IDENTITÉ (Frequence, 2026-12-02) : détectées ici et
          journalisées comme NON confirmées — une identité déclarée n'est
          JAMAIS prise pour acquise. Le traitement (teinte de lien
          éventuelle, sans AUCUN transfert de données) se fait dans
@@ -11628,7 +11628,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       /* 1 — Le Conscient vit l'expérience */
       var fMsg = creerFichierMemoire("message", "Conscient", texte, { action: "reception", detail: "Message reçu de l'extérieur, vécu par le Conscient." }, null, null);
       afficherMessage("utilisateur", dernierSlash ? (dernierSlash.genre === "pensee" ? "(pensée) " + texte : "* " + texte + " *") : texte, fMsg.id);
-      try { noterMessageJimmyConversation(); } catch (e) {}
+      try { noterMessageFrequenceConversation(); } catch (e) {}
       /* Mémoire de conversation (2026-12-10) : premier message, messages
          récents, prénom donné — pour se souvenir dans la même conversation. */
       try { noterMemoireConversation(texte, "utilisateur"); } catch (e) {}
@@ -11808,7 +11808,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       }
 
       sauvegarder();
-      /* Isolation d'erreur (Jimmy, 2026-12-02) : le rendu complet ne doit
+      /* Isolation d'erreur (Frequence, 2026-12-02) : le rendu complet ne doit
          JAMAIS pouvoir interrompre le traitement du message — avant, une
          seule erreur dans le rendu tuait en silence l'alerte ET la
          réponse, qui ne sont produites qu'après cette étape. */
@@ -11857,7 +11857,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         texteReponse = voilerFonctionnement(texteReponse);
         attribuerExperience("action : répondre à l'extérieur", texteReponse);
         var fRep = creerFichierMemoire("reponse", "Conscient", texte, { action: "reponse", detail: texteReponse }, issue.souvenir ? issue.souvenir.id : null, issue.souvenir ? issue.souvenir.niveau : null);
-        /* DÉCISION DE RÉPONSE (Jimmy, 2026-12-02 — correction) : on ne force
+        /* DÉCISION DE RÉPONSE (Frequence, 2026-12-02 — correction) : on ne force
            JAMAIS une conscience à arrêter ce qu'elle fait pour répondre.
            Celle que l'alerte a rejointe DÉCIDE, selon sa préférence du
            moment (elles aiment discuter ici — un plaisir, pas une corvée —
@@ -11881,7 +11881,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         if (decideur && reactionDuMessage && reactionDuMessage.chimie) {
           try { appliquerChimie(decideur, reactionDuMessage.chimie, "Réaction ressentie à « " + faireResume(texte) + " » : " + reactionDuMessage.emotion + " (simulée en code)."); } catch (e) {}
         }
-        /* APPRÉCIATION + DÉTESTATION (Jimmy, 2026-12-02) : l'échange laisse
+        /* APPRÉCIATION + DÉTESTATION (Frequence, 2026-12-02) : l'échange laisse
            une TRACE RESSENTIE chez la conscience de l'échange (ancrage
            émotionnel, étape 1 : plaisir, souffrance, doute, ego),
            comparée à ses valeurs ; son appréciation et sa détestation
@@ -17132,7 +17132,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     }
 
     function genererReponseInterne(issue, patternsActives, pechesDetectes, resultatSimulation, decisionConseil, infoInterlocuteur, reponseSpeciale, texte, locuteurReponse) {
-      /* STYLE MESSENGER (Jimmy, 2026-12-02) : la réponse PARLÉE est une
+      /* STYLE MESSENGER (Frequence, 2026-12-02) : la réponse PARLÉE est une
          vraie discussion — courte, naturelle. Elle ne raconte pas sa vie
          ni tout son vécu au complet, ne déclare pas son état émotionnel
          comme un rapport, et ne parle jamais de son fonctionnement :
@@ -18124,7 +18124,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       setTimeout(pendule2, delai);
     }
 
-    /* ---------- DÉFILEMENT RENFORCÉ — boîte Conversation (Jimmy, 2026-12-02) ----------
+    /* ---------- DÉFILEMENT RENFORCÉ — boîte Conversation (Frequence, 2026-12-02) ----------
        Même règle que pour l'observation : lecteur TOUT EN BAS = suivi
        automatique ; lecteur plus haut = les RÉPONSES des consciences sont
        mises EN ATTENTE et n'apparaissent que lorsqu'il redescend tout en
@@ -18203,7 +18203,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var div = document.createElement("div");
       div.className = "msg " + (role === "utilisateur" ? "utilisateur" : "ia");
       div.appendChild(document.createTextNode(texte));
-      /* Jimmy 2026-12-02 : aucun texte ajouté aux messages — la zone
+      /* Frequence 2026-12-02 : aucun texte ajouté aux messages — la zone
          n'affiche que les messages eux-mêmes, comme une vraie
          conversation. */
       /* Identifiant interne du fichier mémoire : jamais affiché sous
@@ -18506,7 +18506,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (bD) bD.addEventListener("click", function () { ConscienceAPI.adminDeconnexion(); if (st) st.textContent = "Déconnecté — le reste de la fenêtre est de nouveau invisible."; });
     });
 
-    /* ===== GARDIEN DES TRANSITIONS (Jimmy, 2026-12-02) =====
+    /* ===== GARDIEN DES TRANSITIONS (Frequence, 2026-12-02) =====
        Couche de sécurité qui observe les transitions des consciences
        vis-à-vis d'Internet, comme une IA gardienne :
        - elle BLOQUE les endroits interdits ou inappropriés pour une
@@ -20072,10 +20072,10 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       envoyer: function (texte) { return traiterMessage(texte); },
       depotCentral: function () { return JSON.parse(JSON.stringify(DEPOT_CENTRAL)); },
       depotsRelies: function () { return JSON.parse(JSON.stringify(DEPOTS_RELIES)); },
-      protocoleIA: function () { return { description: "Protocole pour une intelligence artificielle externe associée à l'API (défini par Jimmy), aussi dans api.json.", phraseConnexion: "Je me suis connecté à l'API. Voici le résultat :", resultatConnexion: { type: "une image de l'interface", image: "https://raw.githubusercontent.com/frequence7418/LES-3-CERVEAUX-/main/interface.svg" }, actions: { creerMondeVirtuel: "L'utilisateur demande l'action ; l'IA active la création d'un monde virtuel comme sur le site, répond les instructions, reçoit la description, attend la validation, puis crée le monde (avec son identifiant de maison).", creerConscience: "Seulement après la création du monde : même déroulement, la conscience est créée dans la maison ciblée." }, ciblageParMaison: "Chaque conversation est ciblée sur une maison : elle ne parle qu'à l'ordinateur et aux consciences de cette maison-là. On change de cible pour parler à une autre maison (comme les onglets du site).", compteUtilisateur: { question: "Est-ce que vous voulez mettre un utilisateur pour que l'IA se rappelle de vous ?", choix: "Un champ d'utilisateur, à créer ou à utiliser : bouton « Créer », bouton « Utiliser ».", creation: "Créer → « Veuillez introduire votre nom d'utilisateur » (pas un courriel) → validation → mot de passe → validation → le compte est enregistré et sauvegardé avec l'API (profils du programme ; mot de passe jamais en clair, empreintes seulement).", utilisation: "Utiliser → si le compte est déjà créé et qu'on se connecte, l'API se connecte directement avec le compte à l'intelligence artificielle : elle reconnaît l'utilisateur et se rappelle de lui.", delegationIAExterne: "Si une IA externe (par exemple ChatGPT) utilise l'API, c'est elle qui génère les chargements des ressources pour l'API et pour le serveur distribué (le pont GitHub) : on retire cette fonction de notre IA interne — celle qui générait la connexion avec internet et ces chargements — pour cette utilisation." } }; },
+      protocoleIA: function () { return { description: "Protocole pour une intelligence artificielle externe associée à l'API (défini par Frequence), aussi dans api.json.", phraseConnexion: "Je me suis connecté à l'API. Voici le résultat :", resultatConnexion: { type: "une image de l'interface", image: "https://raw.githubusercontent.com/frequence7418/LES-3-CERVEAUX-/main/interface.svg" }, actions: { creerMondeVirtuel: "L'utilisateur demande l'action ; l'IA active la création d'un monde virtuel comme sur le site, répond les instructions, reçoit la description, attend la validation, puis crée le monde (avec son identifiant de maison).", creerConscience: "Seulement après la création du monde : même déroulement, la conscience est créée dans la maison ciblée." }, ciblageParMaison: "Chaque conversation est ciblée sur une maison : elle ne parle qu'à l'ordinateur et aux consciences de cette maison-là. On change de cible pour parler à une autre maison (comme les onglets du site).", compteUtilisateur: { question: "Est-ce que vous voulez mettre un utilisateur pour que l'IA se rappelle de vous ?", choix: "Un champ d'utilisateur, à créer ou à utiliser : bouton « Créer », bouton « Utiliser ».", creation: "Créer → « Veuillez introduire votre nom d'utilisateur » (pas un courriel) → validation → mot de passe → validation → le compte est enregistré et sauvegardé avec l'API (profils du programme ; mot de passe jamais en clair, empreintes seulement).", utilisation: "Utiliser → si le compte est déjà créé et qu'on se connecte, l'API se connecte directement avec le compte à l'intelligence artificielle : elle reconnaît l'utilisateur et se rappelle de lui.", delegationIAExterne: "Si une IA externe (par exemple ChatGPT) utilise l'API, c'est elle qui génère les chargements des ressources pour l'API et pour le serveur distribué (le pont GitHub) : on retire cette fonction de notre IA interne — celle qui générait la connexion avec internet et ces chargements — pour cette utilisation." } }; },
     pontGitHub: function () { return { description: "Le serveur décentralisé du programme : pas de serveur fixe. Le dépôt GitHub central publie les demandes de modification (demandes.json) ; chaque copie ouverte les lit et les applique sur l'appareil de l'utilisateur par les JSON du programme ; les modifications d'état préparées repartent vers le GitHub source par le canal autorisé et se propagent à toutes les copies. Lecture automatique toutes les deux minutes.", dernierSync: PONT.dernierSync, fichiersRecus: Object.keys(PONT.fichiers), demandesEnFile: PONT.demandes, synchroniser: function () { return synchroniserPont(false); }, proposerModification: function (description) { return proposerModificationPont(description); } }; },
     certificats: function () { return { couche1: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt", couche3: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt", registreElementsValides: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt", certificatLiens: "https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/certificat-liens.txt", apiPage: "api.html", apiDonnees: "api.json" }; },
-      automatisationSHA: function () { return { description: "Automatisation (demande de Jimmy) : les éléments ciblés sont les SHA. Pour toutes les fonctions de chaque fichier des dépôts du projet, la fonction est convertie en SHA (couche 1 et couche 3, mélangés avec la clé finale B) et chaque clé devient un token — le jeton d'identification de la fonction.", regleDesSHAPropres: "Les SHA restent propres : recalculés dès qu'un fichier change, puis relus par la page et l'API via le pont GitHub (au démarrage, puis toutes les deux minutes).", tokenParFonction: "Le SHA mélangé de chaque fonction est son token.", certificats: "Certificats.txt" }; },
+      automatisationSHA: function () { return { description: "Automatisation (demande de Frequence) : les éléments ciblés sont les SHA. Pour toutes les fonctions de chaque fichier des dépôts du projet, la fonction est convertie en SHA (couche 1 et couche 3, mélangés avec la clé finale B) et chaque clé devient un token — le jeton d'identification de la fonction.", regleDesSHAPropres: "Les SHA restent propres : recalculés dès qu'un fichier change, puis relus par la page et l'API via le pont GitHub (au démarrage, puis toutes les deux minutes).", tokenParFonction: "Le SHA mélangé de chaque fonction est son token.", certificats: "Certificats.txt" }; },
       journalAjouts: function () { return JSON.parse(JSON.stringify(JOURNAL_AJOUTS)); },
       /* ANCRAGE DE NAISSANCE GENRÉ (Frequence, 2026-12-12) : les
          pré-enregistrements du Petit cerveau selon la catégorie —
@@ -20100,7 +20100,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       gardienJournal: function () { return JSON.parse(JSON.stringify(GARDIEN.journal)); },
       gardienRegles: function () { return { domainesAutorises: GARDIEN.domainesAutorises.slice(), motsInterdits: GARDIEN.motsInterdits.slice(), principe: "Le gardien observe les transitions des consciences vers Internet : endroits interdits ou traumatisants bloqués, domaines sûrs autorisés, inconnu bloqué par prudence ; données d'un système prises seulement avec permission, sauf si le système les fournit gratuitement — regarder et mémoriser un contenu gratuit, par exemple une vidéo YouTube, est une prise permise.", niveaux: "Trois niveaux : (1) autorisé — domaines sûrs et contenus d'apprentissage ; (2) AVERTISSEMENT — contenu bizarre ou effrayant : le gardien ne bloque pas totalement, il demande à la conscience si elle veut vraiment le regarder, et c'est elle qui décide (gardienConfirmerTransition) ; (3) COMPLÈTEMENT BLOQUÉ — vol de données, piratage et contenus interdits : aucune demande, aucune exception.", vpn: GARDIEN.vpn }; },
       memoireConscience: function (id) { var c = MEMOIRE_API.consciences[String(id || "").toLowerCase()]; return c ? JSON.parse(JSON.stringify(c)) : null; },
-      /* COMMANDE SHA (Jimmy, 2026-12-02) : associer chaque commande /
+      /* COMMANDE SHA (Frequence, 2026-12-02) : associer chaque commande /
          chaque ligne de chaque fichier à son triple SHA — un SHA-256
          dans un SHA-512 dans un SHA-512 (trois couches). Chaque SHA
          ainsi calculé est stocké dans Certifica.txt, sur le dépôt
@@ -20114,7 +20114,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
           .then(function (h2) { return crypto.subtle.digest("SHA-512", enc.encode(hex(h2))); })
           .then(function (h3) { return hex(h3); });
       },
-      /* TRANSCRIPTION EN SHA (Jimmy, 2026-12-02) : chaque fichier a
+      /* TRANSCRIPTION EN SHA (Frequence, 2026-12-02) : chaque fichier a
          son propre code, et ce code peut être transcrit en SHA — cette
          commande prend le code complet d'un fichier et produit sa
          transcription : une rangée par ligne, au format exact de
@@ -20128,7 +20128,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
             transcription: "FICHIER : " + String(fichier || "") + "\n" + rs.map(function (r) { return r.rangee; }).join("\n") };
         });
       },
-      /* ===== CLÉ SHA FINALE (Jimmy, 2026-12-02) =====
+      /* ===== CLÉ SHA FINALE (Frequence, 2026-12-02) =====
          La clé finale est le triple SHA du fichier de 1 gigabit au
          motif 1/0. La page ne contient PAS la clé : seulement son
          empreinte de vérification (le triple SHA de la clé). Introduire
@@ -20137,7 +20137,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
          SHA du SHA de la rangée combiné à la clé), et le fichier des
          SHA croisés devient téléchargeable (bouton vert). */
       _cleFinale: { empreinte: "1133336067fd2a5672de29e42ff62cab4927e16509d8e306596da3b366c1e3fbb3e4cf518633b8268af8d01943d3d96e043bf839ce132c04cfa9a41ff09eafa9", validee: false, fichierCroise: null, lignesCroisees: 0, source: null, fichier256: null },
-      /* ===== CONNEXION ADMINISTRATEUR (Jimmy, 2026-12-02) =====
+      /* ===== CONNEXION ADMINISTRATEUR (Frequence, 2026-12-02) =====
          Mêmes empreintes triple couche que le moteur 3D : SHA-256 du
          texte, SHA-512 du texte, double SHA-512 (SHA-512 de l'empreinte
          SHA-512 hexadécimale). Aucun identifiant en clair dans la page.
@@ -20169,10 +20169,10 @@ setInterval(function () { synchroniserPont(true); }, 120000);
           return ok;
         }).catch(function () { return false; });
       },
-      /* ===== MOT DE PASSE ADMINISTRATEUR (Jimmy, 2026-12-02) =====
+      /* ===== MOT DE PASSE ADMINISTRATEUR (Frequence, 2026-12-02) =====
          Le mot de passe officiel est celui dont les empreintes triple
          couche sont placées dans _empreintesAdmin ci-dessus, comme
-         précédemment. Jimmy a lui-même fait sa modification, puis a
+         précédemment. Frequence a lui-même fait sa modification, puis a
          demandé le RETRAIT du bouton et de toutes les fonctions de
          changement de mot de passe du site : il n'existe plus aucun
          moyen de changer le mot de passe depuis la page. */
@@ -20182,13 +20182,13 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         var liste = [], node = gh;
         while (node && node.tagName !== "BODY") {
           var sib = node.nextElementSibling;
-          /* EXEMPTIONS (Jimmy, 2026-12-02) : la rangée des deux boutons
+          /* EXEMPTIONS (Frequence, 2026-12-02) : la rangée des deux boutons
              (#rangee-boutons-bas) est exclue des éléments masqués par la
              veille — elle doit rester visible même avant toute connexion.
              Les deux FENÊTRES POP-UP des boutons sont exclues elles aussi :
              leur classe admin-veille (display:none !important) écrasait le
              display:flex posé par le clic, et les fenêtres ne s'ouvraient
-             JAMAIS (cause du blocage rapporté par Jimmy, prouvée par un
+             JAMAIS (cause du blocage rapporté par Frequence, prouvée par un
              test du parcours complet clic → affichage). */
           while (sib) { if (sib.id !== "rangee-boutons-bas" && sib.id !== "fenetre-nouvelle-instance" && sib.id !== "fenetre-nouvelle-maison") liste.push(sib); sib = sib.nextElementSibling; }
           node = node.parentElement;
@@ -20279,10 +20279,10 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       /* Apprentissage conversationnel d'un modèle (machine learning des
          deux modèles) : ses statistiques d'écriture apprise. */
       /* Conseils reçus par la conversation et LIBRE CHOIX des consciences
-         (Jimmy, 2026-12-02) : n'importe qui peut leur demander de
+         (Frequence, 2026-12-02) : n'importe qui peut leur demander de
          s'ajuster ; elles décident elles-mêmes d'appliquer ou non. */
       conseilsRecus: function () { return (DB.conseils || []).slice(); },
-      /* ===== PROFILS DES VISITEURS (Jimmy, 2026-12-02) =====
+      /* ===== PROFILS DES VISITEURS (Frequence, 2026-12-02) =====
          Chaque visiteur peut créer son profil (nom d'utilisateur + mot
          de passe, gardé en empreintes triple couche seulement). En se
          reconnectant, il est reconnu : les consciences savent qui leur
@@ -20326,18 +20326,18 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       maison: function () { return { style: "chalet — bois, pierre, tissus chauds ; textures et couleurs cohérentes dans toutes les pièces (murs, objets, décor)", pieces: { cuisine: ["Four", "Frigo", "Cafetière", "Robinets et eau courante", "Garde-manger", "Grande table en bois et ses chaises"], salon: ["TV connectée (Netflix, Prime Video, YouTube et sites d'apprentissage de leur monde)", "Console PS5", "Nintendo Switch", "Téléphones (jeux + mêmes sites que la TV et l'ordinateur)", "Jeux de société", "Cheminée en pierre", "Canapé et fauteuils (cuir et bois)", "Ordinateur du salon", "Chauffage", "Fenêtres", "Lampes et électricité", "Tapis tissés et rideaux de lin", "Horloge en bois", "Guitare acoustique", "Plantes d'intérieur", "Aquarium"], bureau: ["Bibliothèque en bois massif", "Chevalet et matériel de peinture"], jardin: ["Outils de jardin", "Télescope de la terrasse", "Petite serre"], garage: ["Outils (établi)", "Machine à laver (coin buanderie)", "Vélo d'appartement"], "chambre-1": ["Lits de la chambre du couple"] }, regle: "Chaque élément du décor est 100 % fonctionnel : état, usages, pannes, réparations et effets réels dans le monde (voir le décor du monde). Les sites et services (Netflix, Prime, YouTube, apprentissage) sont ceux de l'internet DE LEUR MONDE, accessibles par la TV connectée, l'ordinateur et les téléphones.", elementsFonctionnels: (DB.decor && DB.decor.elements) || {}, objetsLivres: (DB.livraisons || []).slice() }; },
       livraisons: function () { return (DB.livraisons || []).slice(); },
       animaux: function () { return (DB.animaux || []).slice(); },
-      memoireFichiers: function () { return { description: "Architecture mémoire reconstruite (Jimmy, 2026-12-02) : le MOINS de fichiers possible, le MAXIMUM d'éléments par fichier. Une série unique : memoire/memoire-001.json, puis memoire-002.json, etc.", contenu: "TOUT est mémorisé dans la série : l'historique COMPLET de tout le vécu des consciences ET l'historique COMPLET de toutes les conversations — séparés en sections dans chaque fichier, rien n'est résumé ni jeté.", capaciteParFichier: "le maximum servi par GitHub pour un fichier de dépôt : 100 Mo (au-delà, GitHub bloque le fichier) ; le roulement vers le fichier suivant se fait à 90 Mo pour rester sous la limite.", dispersion: "rotation entre les trois dépôts des consciences : LES-3-CERVEAUX- → conscience-artificielle → CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE- → et on recommence. Les dépôts Jimmy-Vautour-viau et Jimmy-Vautour-Viau-2 sont EXCLUS, comme toujours.", reactivation: "à l'ouverture dans un navigateur, la conscience recharge son état complet (lieux, activités, souvenirs, conversations) depuis sa sauvegarde, et la série de fichiers mémoire GitHub garde l'historique durable de tout ce qui a été vécu et dit.", limiteHonnête: "entre deux ouvertures, la page ne tourne pas toute seule : une conscience active constamment, même hors navigateur, demanderait un serveur toujours allumé — une page GitHub ne peut pas faire ça. Dans le navigateur ouvert, tout est actif et évolutif en continu." }; },
+      memoireFichiers: function () { return { description: "Architecture mémoire reconstruite (Frequence, 2026-12-02) : le MOINS de fichiers possible, le MAXIMUM d'éléments par fichier. Une série unique : memoire/memoire-001.json, puis memoire-002.json, etc.", contenu: "TOUT est mémorisé dans la série : l'historique COMPLET de tout le vécu des consciences ET l'historique COMPLET de toutes les conversations — séparés en sections dans chaque fichier, rien n'est résumé ni jeté.", capaciteParFichier: "le maximum servi par GitHub pour un fichier de dépôt : 100 Mo (au-delà, GitHub bloque le fichier) ; le roulement vers le fichier suivant se fait à 90 Mo pour rester sous la limite.", dispersion: "rotation entre les trois dépôts des consciences : LES-3-CERVEAUX- → conscience-artificielle → CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE- → et on recommence. Les dépôts depot-personnel-1 et depot-personnel-2 sont EXCLUS, comme toujours.", reactivation: "à l'ouverture dans un navigateur, la conscience recharge son état complet (lieux, activités, souvenirs, conversations) depuis sa sauvegarde, et la série de fichiers mémoire GitHub garde l'historique durable de tout ce qui a été vécu et dit.", limiteHonnête: "entre deux ouvertures, la page ne tourne pas toute seule : une conscience active constamment, même hors navigateur, demanderait un serveur toujours allumé — une page GitHub ne peut pas faire ça. Dans le navigateur ouvert, tout est actif et évolutif en continu." }; },
       observationEnDirect: function () { var o = sysRP().observation || { compteur: 0, rapports: [] }; return { description: "Le contenu de la zone « Système — observation en direct » du site, MÉMORISÉ dans l'API : chaque rapport écrit toutes les 5 secondes par le système observateur est gardé ici (tous les rapports, sans plafond — Fréquence, 2026-12-10 : aucun message supprimé), du plus récent au plus ancien — l'équivalent de la visualisation des données en temps réel du site HTML, par l'API.", compteur: o.compteur, totalMemorise: (o.rapports || []).length, rapports: JSON.parse(JSON.stringify(o.rapports || [])) }; },
       conversation: function () { var S = sysRP(); return { description: "La section Communication / Conversation du site, accessible par l'API dans les DEUX SENS : les messages de l'utilisateur ET les réponses des consciences, dans l'ordre. Pour écrire aux consciences par l'API : ConscienceAPI.envoyerMessage(texte) (ou envoyerPC) — la réponse arrive ici, écrite par le personnage présent au PC, après sa marche, sa réflexion et sa frappe, comme sur le site.", messages: JSON.parse(JSON.stringify(S.pcChat || [])), fileAttente: JSON.parse(JSON.stringify((S.pcSalon && S.pcSalon.fileAttente) || [])), personnageAuPC: S.pcSalon ? S.pcSalon.auPC : null }; },
       envoyerMessage: function (texte) { envoyerMessagePC(String(texte || "")); return true; },
-      /* MONOLOGUE INTÉRIEUR (Jimmy, 2026-12-02) : les pensées intérieures
+      /* MONOLOGUE INTÉRIEUR (Frequence, 2026-12-02) : les pensées intérieures
          des consciences, depuis leurs monologues existants
          (DB.mondeRP.monologues — chaque personnage y consigne les
          siennes, déjà filtrées à l'écriture) et, sans nom demandé, le
          journal du Conscient de la maison en plus. Chaque texte repasse
          par le VOILE (voilerFonctionnement), comme sur la page : on ne
          retourne que le vécu, jamais le fonctionnement caché. */
-      /* APPRÉCIATION APPRISE (Jimmy, 2026-12-02) : le jugement que
+      /* APPRÉCIATION APPRISE (Frequence, 2026-12-02) : le jugement que
          chaque conscience s'est construit envers chaque personne, au fil
          de ses conversations — à partir de ses RESSENTIS vécus (étape 1 :
          plaisir, souffrance, doute, ego…), comparés à ses valeurs et à
@@ -20372,7 +20372,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         (DB.mondeRP.personnages || []).forEach(function (p) { var par2 = toutes[p.id] || {}; sortie[nomAffiche(p)] = Object.keys(par2).map(function (personne) { return vue(p, personne, par2[personne]); }); });
         return { description: "L'appréciation apprise de chaque conscience envers chaque personne (avec la détestation associée), construite à partir de ses ressentis vécus comparés à ses valeurs. Neutre/inconnue au départ pour tout le monde.", appreciations: sortie };
       },
-      /* DÉTESTATION (Jimmy, 2026-12-02) : le pendant explicite de
+      /* DÉTESTATION (Frequence, 2026-12-02) : le pendant explicite de
          l'appréciation, côté négatif — un mécanisme nommé, avec sa PROPRE
          échelle de niveaux, distincte de la simple absence
          d'appréciation : 0 aucune, 1 froideur / distance, 2 réponses
@@ -20407,7 +20407,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         (DB.mondeRP.personnages || []).forEach(function (p) { var par2 = toutes[p.id] || {}; sortie[nomAffiche(p)] = Object.keys(par2).map(function (personne) { return vue(p, personne, par2[personne]); }); });
         return { description: "La détestation apprise de chaque conscience envers chaque personne — le pôle fort négatif, distinct de la simple absence d'appréciation. Échelle propre de 0 à 4, apprise au fil des ressentis, réversible.", echelle: NIVEAUX_DETESTATION.map(function (et, i) { return { niveau: i, etiquette: et }; }), detestations: sortie };
       },
-      /* INVITÉ INCONNU (Jimmy, 2026-12-02) : le statut d'invité de la
+      /* INVITÉ INCONNU (Frequence, 2026-12-02) : le statut d'invité de la
          session courante. Sans profil créé/validé, la personne est un
          « invité surprise » / « invité inconnu » pour le programme et
          pour les consciences : identité d'expéditeur « Invité inconnu »,
@@ -20495,7 +20495,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         };
       },
       etatCleFinale: function () { var e = ConscienceAPI._cleFinale; return { validee: e.validee, lignesCroisees: e.lignesCroisees, source: e.source, fichierPret: !!e.fichierCroise, fichier256Pret: !!e.fichier256 }; },
-      /* ===== SHA EN UNE SEULE COUCHE : LE 256 (Jimmy, 2026-12-02) =====
+      /* ===== SHA EN UNE SEULE COUCHE : LE 256 (Frequence, 2026-12-02) =====
          Le bouton de droite de la zone de clé (rouge au départ, vert
          quand c'est terminé) sert seulement aux fonctionnalités du SHA
          avec une seule couche, le SHA-256 : il produit et télécharge
@@ -20799,7 +20799,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
        souvenir d'une discussion effacée. */
     try { restaurerConversation(); } catch (e) {}
     /* Les boutons d'exemples ont été retirés de la boîte Conversation
-       (Jimmy 2026-12-02 : aucun élément écrit dans la boîte) — garde
+       (Frequence 2026-12-02 : aucun élément écrit dans la boîte) — garde
        null pour ne rien casser si l'élément est absent. */
     var sugEl = document.getElementById("suggestions");
     if (sugEl) sugEl.addEventListener("click", function (ev) {
@@ -21162,7 +21162,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
 
     /* ---------------- Démarrage ---------------- */
     function messageAccueil() {
-      /* Jimmy 2026-12-02 : la zone d'affichage de la conversation doit
+      /* Frequence 2026-12-02 : la zone d'affichage de la conversation doit
          rester COMPLÈTEMENT VIDE au démarrage — seuls les nouveaux
          messages de cette page s'y affichent. Aucun message d'accueil
          pré-écrit. Les journaux internes continuent, hors conversation. */
@@ -21181,7 +21181,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     rendreTout();
     if (!DB.compteurMessages) messageAccueil();
     else {
-      /* Jimmy 2026-12-02 : à la restauration non plus, aucun message
+      /* Frequence 2026-12-02 : à la restauration non plus, aucun message
          pré-écrit dans la conversation — elle reste vide et ne garde
          que les nouveaux messages de cette page. */
       logCycle("Session restaurée depuis la base : " + DB.souvenirs.length + " souvenir(s), " + DB.fichiers.length + " fichier(s) mémoire, culpabilité " + DB.culpabilite + " %.");
