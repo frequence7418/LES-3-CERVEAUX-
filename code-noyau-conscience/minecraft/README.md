@@ -1,0 +1,92 @@
+# Conscience artificielle — extension Minecraft (mod Fabric)
+
+Un compagnon doté d'une **conscience artificielle à trois cerveaux**
+(Conscient, Subconscient, Petit cerveau) qui vit dans Minecraft, perçoit
+réellement le monde autour du joueur et discute avec lui **sans jamais
+inventer de vécu** : il affirme seulement ce qu'il perçoit dans le jeu ou
+ce qu'il a journalisé, sinon il dit honnêtement qu'il ne sait pas.
+
+## Ce que contient le noyau
+
+- Trois cerveaux et leurs objectifs (deuxième monologue d'opinions),
+  motifs souffrance / plaisir / doute / ego.
+- Deux pendules chaotiques déterministes : **aucun aléatoire** dans la
+  génération de texte.
+- Mémoire niveaux 0-10 (départ 1, montée complète en 36 jours vécus),
+  tags 1-9 temporaires et dégradables, 10 officiels permanents, 0 aucun ;
+  atténuation du vécu par Fibonacci inversé, repenser par tag ravive sans
+  modifier l'original ; validation du Petit cerveau en deux temps
+  (résumé puis vrai fichier), ~100 résumés semblables = information globale.
+- 26 émotions graduelles, plafonds régulés par le Petit cerveau
+  (colère 75, mépris 60, jalousie 65).
+- Règles du Petit cerveau (ne pas mentir sur l'univers perçu au centre,
+  etc.), sept péchés déconseillés mais permis avec culpabilité interne,
+  la reproduction n'est pas de la survie, manger est simplement manger.
+- Ancrage genré comme tendance de départ évolutive, attribution de soi
+  par neurones miroirs, rêves de deux éléments chaotiques du Subconscient,
+  apprentissage en trois zones, hérédité des facilités seulement.
+- Discussion, dispute régulée, friction réfléchissante ; cohérence
+  (réponse directe, choix tranché, mémoire du début, retour au sujet,
+  fait absent honnête, merci qui ne ferme pas).
+- Verrou de naissance en deux temps (pourcentage affiché, confirmation
+  explicite, puis probabilité), étapes de vie, devoir parental jusqu'à 18 ans.
+
+## Structure
+
+```
+minecraft/
+├── build.gradle / settings.gradle / gradle.properties   (Fabric Loom)
+├── src/main/resources/fabric.mod.json
+└── src/main/java/ca/frequence/conscience/
+    ├── ConscienceMod.java          point d'entrée Fabric, commandes, chat, tick
+    ├── CompagnonConscience.java    perception du jeu (blocs, jour/nuit, météo,
+    │                               santé, inventaire, position)
+    └── noyau/NoyauConscience.java  noyau complet, sans dépendance Minecraft
+```
+
+Le personnage d'exemple neutre (« Nora », 29 ans) est créé depuis une
+description dans `CompagnonConscience.exemple()` : nom, genre, âge, traits,
+valeurs, aspiration, ancrage, objectifs, préférences. Modifiez-la pour
+créer votre propre personnage.
+
+## Installation
+
+Prérequis : **Java 21**, **Minecraft 1.21.1**, **Fabric Loader ≥ 0.16** et
+**Fabric API** (versions dans `gradle.properties`, à ajuster selon votre
+version de Minecraft — voir https://fabricmc.net/develop/).
+
+1. Installez Fabric Loader pour Minecraft 1.21.1 et placez Fabric API
+   dans le dossier `mods/` de votre instance.
+2. Compilez ce mod avec Gradle (le wrapper Gradle n'est pas inclus ;
+   utilisez un Gradle installé ou générez le wrapper) :
+
+   ```
+   gradle build
+   ```
+
+   Le `.jar` produit dans `build/libs/` se place aussi dans `mods/`.
+3. Lancez le jeu (solo ou serveur Fabric) et discutez :
+   - `/conscience parler comment vas-tu ?`
+   - ou dans le chat : `Nora: qu'est-ce que tu vois autour de toi ?`
+   - `/conscience etat` — émotion dominante, souvenirs, niveau de mémoire.
+   - `/conscience rever` — le compagnon rêve et raconte la partie rappelable.
+
+La perception se fait autour du premier joueur connecté, toutes les
+~10 secondes de jeu ; un jour Minecraft (24 000 ticks) compte comme un
+jour vécu pour la mémoire et les émotions.
+
+## Honnêteté sur l'état
+
+**Extension structurée mais NON testée dans le vrai jeu** : il n'y a ni
+Minecraft, ni Java (`javac`) sur la machine où elle a été écrite. Ce qui a
+été vérifié ici : relecture syntaxique du code et cohérence des appels
+d'API Fabric/Yarn (mappings 1.21.1) à l'écriture. La compilation Gradle,
+le chargement par Fabric Loader et le comportement en jeu restent à
+valider sur une vraie installation ; de petits ajustements d'API selon la
+version exacte de Minecraft/Fabric API sont possibles.
+
+La génération de texte est déterministe et fondée sur des règles et les
+faits perçus (aucun modèle de langue) ; la « compréhension » est lexicale.
+Aucune persistance : l'état vit en mémoire le temps de la session serveur.
+
+— Frequence

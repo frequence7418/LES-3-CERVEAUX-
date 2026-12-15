@@ -1,0 +1,119 @@
+// ConscienceComponent.h — composant Unreal d'une conscience artificielle.
+// À ajouter à n'importe quel Actor : le personnage perçoit les acteurs
+// autour de lui (overlap sphérique), le temps du monde, et dialogue avec
+// le joueur via RecevoirMessage (BlueprintCallable).
+//
+// Le noyau (trois cerveaux, mémoire 0-10 et tags, 26 émotions plafonnées,
+// motifs, pendules chaotiques déterministes, règles du Petit cerveau,
+// rêves, cohérence, verrou de naissance) vit dans NoyauConscience.h/.cpp,
+// en C++ pur. Aucun vécu inventé : seuls les faits perçus dans le niveau
+// sont affirmés, sinon le personnage dit honnêtement qu'il ne sait pas.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "NoyauConscience.h"
+#include "ConscienceComponent.generated.h"
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnReponseConscience,
+                                            const FString&, Reponse);
+
+UCLASS(ClassGroup = (Conscience), meta = (BlueprintSpawnableComponent))
+class CONSCIENCEARTIFICIELLE_API UConscienceComponent : public UActorComponent
+{
+    GENERATED_BODY()
+
+public:
+    UConscienceComponent();
+
+    /* ---- Description du personnage (détails de l'éditeur) ----
+     * Une conscience se crée depuis une description, jamais depuis un
+     * vécu pré-écrit. Personnage d'exemple neutre par défaut. */
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conscience|Description")
+    FString NomPersonnage = TEXT("Nora");
+
+    /** femme / homme / neutre */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conscience|Description")
+    FString Genre = TEXT("femme");
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conscience|Description")
+    float Age = 29.0f;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conscience|Description")
+    TArray<FString> Traits = { TEXT("curieuse"), TEXT("calme"), TEXT("observatrice") };
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conscience|Description")
+    TArray<FString> Valeurs = { TEXT("honnêteté"), TEXT("fidélité"),
+                                TEXT("respect du vivant") };
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conscience|Description")
+    FString Aspiration = TEXT("explorer ce monde et comprendre comment il fonctionne");
+
+    /** Tendance de départ (femme / homme / neutre), rien de figé. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conscience|Description")
+    FString Ancrage = TEXT("femme");
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conscience|Description")
+    TArray<FString> Objectifs = { TEXT("apprendre chaque jour"),
+                                  TEXT("veiller sur son entourage") };
+
+    /* ---- Perception ---- */
+
+    /** Rayon de perception des acteurs autour (cm Unreal). */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conscience|Perception")
+    float RayonPerception = 600.0f;
+
+    /** Secondes réelles pour un jour vécu dans le jeu. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Conscience|Perception")
+    float SecondesParJour = 600.0f;
+
+    /** Déclenché avec chaque réponse du personnage. */
+    UPROPERTY(BlueprintAssignable, Category = "Conscience|Dialogue")
+    FOnReponseConscience OnReponse;
+
+    /* ---- Dialogue et état (Blueprint) ---- */
+
+    /** Point d'entrée du dialogue joueur. Retourne la réponse. */
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Dialogue")
+    FString RecevoirMessage(const FString& Message);
+
+    UFUNCTION(BlueprintCallable, Category = "Conscience|État")
+    FString EmotionDominante() const;
+
+    UFUNCTION(BlueprintCallable, Category = "Conscience|État")
+    int32 NiveauMemoire() const;
+
+    UFUNCTION(BlueprintCallable, Category = "Conscience|État")
+    int32 NombreSouvenirs() const;
+
+    /** Rêve de deux éléments chaotiques de sa mémoire ; retourne le récit. */
+    UFUNCTION(BlueprintCallable, Category = "Conscience|État")
+    FString Rever();
+
+    /** Verrou de naissance, temps 1 : pourcentage tiré et affiché, rien créé. */
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Naissance")
+    int32 DemanderNaissance();
+
+    /** Temps 2 : aucune naissance sans confirmation explicite. */
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Naissance")
+    bool ConfirmerNaissance(bool ConfirmationExplicite);
+
+    /** Perçoit maintenant les acteurs autour et le temps du monde. */
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Perception")
+    void PercevoirEnvironnement();
+
+protected:
+    virtual void BeginPlay() override;
+    virtual void TickComponent(float DeltaTime, ELevelTick TickType,
+                               FActorComponentTickFunction* ThisTickFunction) override;
+
+private:
+    void ConstruireNoyauSiNecessaire();
+    static std::string VersStd(const FString& Texte);
+    static FString VersFString(const std::string& Texte);
+
+    TUniquePtr<Conscience::NoyauConscience> Noyau;
+    float TempsDepuisPerception = 0.0f;
+};

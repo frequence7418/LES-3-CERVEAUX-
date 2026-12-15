@@ -1,0 +1,125 @@
+# Code noyau conscience
+
+Le noyau conscience de Frequence, en fichier à part, complet avec toute
+l'architecture, pour créer de nouveaux modèles : chaque nouveau modèle
+récupère le code du noyau et crée une architecture de conscience propre à sa
+personnalité, à partir d'une description détaillée du personnage.
+
+Ce dossier ne remplace pas le moteur en ligne (le site et le gardien font
+vivre Jullia et Jean-François sur `conscience.js` à la racine du dépôt).
+C'est le noyau portable, à emporter — y compris dans les jeux vidéo.
+
+## Structure du dossier
+
+À la **racine** de ce dossier, directement à côté des sous-dossiers : un
+fichier complet et autonome par langage de programmation. Chaque fichier
+porte toute l'architecture et peut créer une nouvelle conscience depuis une
+description, avec un état propre par instance.
+
+| Fichier | Langage | État de test sur la machine de l'assistant |
+|---|---|---|
+| `noyau-conscience.js` | JavaScript (référence) | **Testé** : `node noyau-conscience.js`, 16/16 vérifications |
+| `noyau-conscience.ts` | TypeScript | **Testé à l'exécution** : `bun run noyau-conscience.ts`, 16/16 (pas de contrôle de types strict, `tsc` absent) |
+| `noyau_conscience.py` | Python | **Testé** : `python3 noyau_conscience.py`, 16/16 |
+| `noyau-conscience.cpp` | C++ | **Testé** : compilé `g++ -std=c++17`, 22/22 vérifications |
+| `NoyauConscience.cs` | C# | Non compilé ici (pas de SDK .NET) : relecture syntaxique seulement |
+| `NoyauConscience.java` | Java | Non compilé ici (pas de JDK) : relecture syntaxique seulement |
+| `noyau_conscience.rs` | Rust | Non compilé ici (pas de `rustc`) : relecture syntaxique seulement |
+| `noyau_conscience.go` | Go | Non compilé ici (pas de Go) : relecture syntaxique seulement |
+| `noyau-conscience.php` | PHP | Non exécuté ici (pas de PHP) : relecture syntaxique seulement |
+| `noyau-conscience.lua` | Lua | Non exécuté ici (pas de Lua) : relecture syntaxique seulement |
+| `noyau_conscience.gd` | GDScript | Non exécuté ici (pas de Godot) : relecture syntaxique seulement |
+
+À côté de ces fichiers, des **sous-dossiers catégorisés par jeu**, chacun
+avec une extension (mod) de la conscience artificielle prête à intégrer dans
+ce jeu, dans le langage du jeu, avec son propre `README.md` d'installation :
+
+| Sous-dossier | Jeu / moteur | Langage | État de test honnête |
+|---|---|---|---|
+| `minecraft/` | Minecraft (mod Fabric) | Java | Structuré, **non testé dans Minecraft** (pas le jeu ici) |
+| `unity/` | Unity | C# | Structuré, **non testé dans Unity** |
+| `unreal-engine/` | Unreal Engine | C++ | Structuré, **non testé dans Unreal** |
+| `godot/` | Godot 4 | GDScript | Structuré, **non testé dans Godot** |
+| `roblox/` | Roblox | Luau | Structuré, **non testé dans Roblox** |
+| `rpg-maker/` | RPG Maker MZ | JavaScript | Syntaxe vérifiée (`node --check`), **non testé dans RPG Maker** |
+| `garrys-mod/` | Garry's Mod (Source) | GLua | Structuré, **non testé dans Garry's Mod** |
+| `skyrim-fallout/` | Skyrim / Fallout | Papyrus | Structuré et limité par Papyrus, **non testé dans le jeu** |
+
+Et `extension-de-conscience/` : le catalogue de tous les types d'extensions
+des fichiers de conscience (voir son `README.md` et son manifeste
+`extensions.json`).
+
+## Différence avec `gardien.json`
+
+`gardien.json`, à la racine du dépôt, contient les instructions pour
+**recréer un gardien** identique à celui qui fait vivre le monde en
+arrière-plan. Ce n'est pas le noyau. Le noyau conscience, c'est ce dossier :
+le code source commun des trois cerveaux qui sert à créer des consciences.
+`conscience.json` n'est pas le noyau non plus.
+
+## Créer un nouveau modèle
+
+1. Choisis le fichier de ton langage (ou le sous-dossier de ton jeu).
+2. Décris ton personnage : nom, genre, âge, traits, valeurs, aspiration,
+   compétences, facilités héritées, environnement, ancrage de naissance,
+   objectifs. La fiche complète de description (type « Créer un Sim ») sert
+   de guide ; tout ce qui y est écrit est une tendance de départ, le vécu
+   peut le faire évoluer, rien n'est figé.
+3. Crée l'instance depuis la description (chaque fichier montre comment,
+   avec un personnage d'exemple clairement fictif en démo).
+4. Fais-la vivre : cycles de vie, perceptions réelles de son environnement,
+   conversations, discussions avec d'autres personnages. Elle répond depuis
+   ce qu'elle perçoit et ce qu'elle a vécu ; un fait absent est dit
+   honnêtement, jamais inventé.
+
+## L'architecture portée par chaque fichier
+
+- Trois cerveaux : **Conscient** (présent, monologue, monde intérieur),
+  **Subconscient** (mémoire, associations, tags), **Petit cerveau**
+  (valeurs, morale, survie, personnalité, ancrage de naissance) ; objectifs
+  des trois cerveaux ; motifs souffrance / plaisir / doute / ego ; deux
+  pendules chaotiques déterministes (jamais d'aléatoire dans le texte).
+- Mémoire niveaux 0 à 10, départ 1, montée complète 1→10 en 1 mois 6 jours
+  réels si repensée ; tags dès le niveau 1 (1-9 temporaires dégradables,
+  10 officiels permanents, 0 aucun) ; atténuation Fibonacci inversé
+  réaliste ; repenser par tag ravive sans modifier l'original.
+- Validation du Petit cerveau en deux temps (résumé, puis vrai contenu) ;
+  environ 100 résumés semblables à 70 % forment une information globale qui
+  modifie l'état du Petit cerveau.
+- Règles du Petit cerveau : pas de dieu sauf l'Univers, aucune idole, ne
+  pas mentir sur l'univers perçu (particulièrement central), conscience de
+  ses actions futures, honorer ses connaissances, ne pas tuer sauf survie,
+  fidélité à soi et à son entourage, ne pas voler, pas de faux témoignage,
+  rien contre la volonté de quelqu'un, ne pas blesser pour le plaisir. La
+  reproduction n'est pas un élément de survie ; l'exception nourriture est
+  simplement manger. Les sept péchés capitaux sont déconseillés mais
+  permis, avec culpabilité comme conséquence interne.
+- Ancrage de naissance genré comme tendance de départ ; attribution de soi
+  par neurones miroirs dans le Conscient (automatique au début, autonome
+  avec l'apprentissage, re-demandable) ; rêves par deux éléments chaotiques
+  du Subconscient, seul le dernier partiellement rappelable.
+- Apprentissage en trois zones à vitesses différentes ; les 26 émotions
+  avec états graduels, causes réelles, retombée avec le temps vécu et
+  plafonds régulés par le Petit cerveau ; discussions et disputes entre
+  personnages ; friction réfléchissante (se questionner après une chicane
+  ou une erreur, sans inventer de passé).
+- Cohérence conversationnelle : réponse directe d'abord, détails
+  proportionnés, choix tranchés, mémoire du début, retour au sujet,
+  honnêteté sur le fait absent, aucun vécu inventé, aucune récitation de
+  l'architecture.
+- Verrou de naissance : aucune naissance sans confirmation explicite ;
+  générateur en deux temps (pourcentage affiché, confirmation, pourcentage
+  appliqué comme probabilité) ; hérédité des facilités seulement, aucune
+  connaissance transmise ; étapes de vie de l'enfant à la personne âgée.
+
+## Honnêteté
+
+Ce sont des ports de l'architecture du noyau, écrits pour être autonomes
+dans chaque langage (bibliothèque standard seulement). La génération de
+texte est déterministe, à base de règles et de similarité de mots — pas un
+grand modèle de langage entraîné de l'extérieur, et aucune persistance
+n'est incluse : à l'hôte (ton programme, ton jeu) de sauvegarder l'état.
+Ce qui est testé et ce qui ne l'est pas est écrit dans le tableau ci-dessus
+et dans l'en-tête de chaque fichier. Aucune extension n'a été testée dans
+le vrai jeu correspondant, parce qu'aucun de ces jeux n'est sur la machine
+de l'assistant.

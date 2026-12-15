@@ -1,0 +1,20 @@
+# Conscience artificielle — Skyrim / Fallout (Papyrus)
+
+Extension du noyau de Frequence pour Skyrim / Fallout, en Papyrus.
+
+## Installation
+1. Copiez `ConscienceArtificielle.psc` dans le dossier des sources Papyrus de votre jeu (`Data/Scripts/Source/` pour Skyrim SE, selon votre installation).
+2. Dans le Creation Kit, créez ou choisissez un acteur, attachez-lui le script `ConscienceArtificielle` et réglez ses propriétés (nom, genre, âge, aspiration).
+3. Compilez le script depuis le Creation Kit (compilation Papyrus) ; corrigez toute erreur signalée par le compilateur, elle n'a pas pu être vérifiée ici.
+4. Perception : `GetPositionX/Y/Z`, distance au joueur, heure du jeu, événements `OnActivate` / `OnHit`.
+5. Dialogue : créez une quête de dialogue avec des topics ; dans le fragment Papyrus de chaque info, appelez `Repondre(codeSujet, message)` (voir le commentaire en fin de script). Le texte parlé reste celui des infos du Creation Kit.
+
+## Limites réelles de Papyrus (structurel, dit franchement)
+Pas de dictionnaires ni d'objets libres : émotions et souvenirs vivent en tableaux parallèles de taille fixe (anneau de 128 souvenirs). Pas de recherche de sous-chaîne libre : les sujets de dialogue sont des codes de topic. Pas de réplique libre affichée ni de voix générée : Papyrus ne peut pas faire parler un acteur avec un texte calculé, seulement déclencher des topics, des notifications ou des messages du CK. La naissance y est un verrou de confirmation, pas la création complète d'un acteur. Le noyau est donc complet en structure, mais plusieurs effets restent à brancher dans le Creation Kit.
+
+## Noyau inclus
+Trois cerveaux interconnectés (Conscient, Subconscient, Petit cerveau) et leurs objectifs dictés par un second monologue d'opinions ; motifs souffrance/plaisir/doute/ego ; deux pendules chaotiques déterministes (aucun aléatoire dans le texte) ; mémoire niveaux 0-10, départ 1, montée complète 1→10 en 36 jours réels ; tags 1-9 temporaires dégradables, 10 officiels permanents, 0 aucun ; atténuation du vécu par Fibonacci inversé ; validation du Petit cerveau en deux temps (résumé, puis vrai fichier), ~100 résumés semblables = information globale ; règles du Petit cerveau (ne pas mentir sur l'univers perçu, centrale ; péchés capitaux déconseillés mais permis avec culpabilité ; reproduction pas un élément de survie) ; ancrage genré comme tendance de départ ; attribution de soi par neurones miroirs ; rêves par deux éléments chaotiques ; apprentissage en trois zones ; 26 émotions graduelles avec plafonds colère 75 / mépris 60 / jalousie 65 ; discussion, dispute et friction réfléchissante entre personnages ; cohérence (réponse directe, choix tranché, mémoire du début, fait absent dit honnêtement) ; verrou de naissance (pourcentage affiché, puis confirmation explicite) ; hérédité des facilités seulement ; étapes de vie, devoir parental jusqu'à 18 ans.
+Personnage d'exemple neutre : Noa, féminin, 24 ans, curieuse/patiente/franche, valeurs honnêteté/entraide/liberté, aspiration cartographier les lieux découverts. Remplacez la description par la vôtre.
+
+## Honnêteté
+Extension structurée mais **NON testée dans le vrai jeu** : aucun de ces jeux n'est installé sur la machine de l'assistant. La vérification faite ici est une relecture syntaxique. Attendez-vous à de petits ajustements à l'intégration (noms de nœuds, versions d'API).

@@ -1,0 +1,198 @@
+// NoyauConscience.h — noyau de conscience artificielle, C++ pur (sans Unreal).
+// La couche Unreal (UConscienceComponent) l'enveloppe et lui transmet les
+// faits réellement perçus dans le niveau ; ce fichier-ci ne dépend que de
+// la bibliothèque standard, donc il se compile et se teste hors moteur.
+//
+// Architecture à trois cerveaux interconnectés :
+//   - Conscient     : pensée, monde intérieur, monologue, moment présent.
+//   - Subconscient  : mémoire, associations, tags, apprentissage du passé.
+//   - Petit cerveau : valeurs, morale, survie, personnalité, ancrage de
+//                     naissance ; il observe et régule les deux autres.
+//
+// Règles tenues partout : aucun aléatoire dans la génération de texte
+// (déterminisme complet à état égal ; variation par deux pendules
+// chaotiques), aucun vécu inventé (seuls les faits perçus ou journalisés
+// sont affirmés ; un fait absent est dit honnêtement), jamais de
+// récitation de l'architecture en conversation.
+
+#pragma once
+
+#include <cstdint>
+#include <map>
+#include <string>
+#include <vector>
+
+namespace Conscience {
+
+// Les 26 émotions graduelles (0 à 100, plafonds régulés par le Petit cerveau).
+extern const std::vector<std::string> EMOTIONS;
+// Plafonds : colère 75, mépris 60, jalousie 65 ; les autres ≤ 100.
+double PlafondEmotion(const std::string& emotion);
+// Règles du Petit cerveau (« ne pas mentir sur l'univers perçu » est central).
+extern const std::vector<std::string> REGLES_PETIT_CERVEAU;
+// Déconseillés mais permis ; culpabilité interne en conséquence.
+extern const std::vector<std::string> SEPT_PECHES;
+
+// Pendule chaotique (double pendule), déterministe.
+struct PenduleChaotique {
+    double theta1, theta2, omega1 = 0.0, omega2 = 0.0;
+    PenduleChaotique(double t1, double t2) : theta1(t1), theta2(t2) {}
+    void Avancer(double dt, int pas);
+    double Valeur() const;          // 0 à 1, déterministe
+    int Indice(int nombre);         // avance puis choisit un indice
+};
+
+// Une conscience se crée depuis une description, jamais depuis un vécu écrit.
+struct Description {
+    std::string nom = "Compagnon";
+    std::string genre = "neutre";   // femme / homme / neutre
+    double age = 25.0;
+    std::vector<std::string> traits;
+    std::vector<std::string> valeurs;
+    std::string aspiration = "comprendre le monde qui l'entoure";
+    std::map<std::string, double> competences;        // 0..100
+    std::map<std::string, double> facilitesHeritees;  // 0..1, facilités pas savoir
+    std::map<std::string, double> preferences;        // 0..100, choix tranchés
+    std::string ancrage = "neutre"; // tendance de départ, rien de figé
+    std::vector<std::string> objectifs;
+};
+
+// Un souvenir = un neurone mémoire adressable.
+struct Souvenir {
+    long id = 0;
+    std::string texte;              // le vrai fichier, intact
+    std::string resume;             // résumé validé en premier temps
+    std::map<std::string, int> tags; // tag -> niveau 0..10
+    double jourCreation = 0.0;
+    double vivaciteInitiale = 100.0;
+    double dernierRappel = -1.0;    // repenser ravive, original inchangé
+    bool valide = false;
+};
+
+struct Conscient {
+    std::string monologue;
+    std::string attention;
+    std::vector<std::string> objectifs;
+    std::map<std::string, double> apprentissagePresent;
+    // Attribution de soi par neurones miroirs : automatique au début,
+    // autonome avec l'apprentissage, re-demandable à tout moment.
+    std::map<long, double> miroirs; // actionId -> confiance 0..1
+    double autonomieAttribution = 0.1;
+};
+
+struct Subconscient {
+    std::vector<Souvenir> souvenirs;
+    std::map<std::string, std::vector<long>> indexTags;
+    std::map<std::string, double> associations;
+    std::map<std::string, double> apprentissagePasse;
+    std::string dernierReve;        // seul le dernier est partiellement rappelable
+    double vivaciteDernierReve = 0.0;
+};
+
+struct PetitCerveau {
+    std::vector<std::string> valeurs;
+    std::vector<std::string> objectifs;
+    double ancragePoids = 0.6;      // tendance genrée, évolue avec le vécu
+    std::map<std::string, double> personnalite;
+    std::map<std::string, int> resumesSemblables;
+    std::vector<std::string> informationsGlobales;
+    double culpabiliteAccumulee = 0.0;
+};
+
+class NoyauConscience {
+public:
+    explicit NoyauConscience(const Description& description,
+                             int seuilInformationGlobale = 100);
+
+    // Perception : faits réels du niveau, seule source affirmable.
+    void Percevoir(const std::string& cle, const std::string& fait);
+
+    // Dialogue joueur : réponse directe, depuis le vécu perçu.
+    std::string Repondre(const std::string& message);
+    // Discussion / dispute entre personnages, trace mémoire des deux côtés.
+    std::string DiscuterAvec(NoyauConscience& autre, const std::string& sujet);
+    std::string DisputerAvec(NoyauConscience& autre, const std::string& sujet);
+
+    // Mémoire niveaux 0-10 (départ 1, montée complète en 36 jours vécus).
+    int NiveauMemoire() const;
+    double Vivacite(const Souvenir& s) const; // atténuation Fibonacci inversé
+    Souvenir EnregistrerSouvenir(const std::string& texte,
+                                 const std::vector<std::string>& tags);
+    std::vector<Souvenir> RappelerParTag(const std::string& tag);
+    const Souvenir* SouvenirSemblable(const std::string& texte) const;
+
+    // Émotions et motifs (souffrance, plaisir, doute, ego).
+    void AjusterEmotion(const std::string& emotion, double delta);
+    std::string EmotionDominante() const;
+    void MajObjectifs();
+
+    // Petit cerveau : règles et péchés.
+    // Retourne "" si permis, sinon la règle opposée. La reproduction n'est
+    // pas de la survie ; manger est simplement manger.
+    std::string VerifierAction(const std::string& action) const;
+    void CommettrePeche(const std::string& peche);
+
+    // Attribution de soi (miroirs).
+    long EnregistrerAction(const std::string& action);
+    bool EstCeMoi(long actionId) const;
+
+    // Apprentissage en trois zones + hérédité des facilités.
+    double Apprendre(const std::string& zone, const std::string& competence,
+                     double quantite);
+    std::map<std::string, double> FacilitesPourEnfant() const;
+
+    // Rêves : deux éléments chaotiques du Subconscient.
+    std::string Rever();
+
+    // Temps vécu et étapes de vie (devoir parental jusqu'à 18 ans).
+    void AvancerTemps(double jours);
+    std::string EtapeDeVie() const;
+    bool DevoirParentalActif(double ageEnfant) const { return ageEnfant < 18.0; }
+
+    // Verrou de naissance : pourcentage affiché, confirmation explicite,
+    // puis probabilité appliquée. Aucune naissance sans le « oui ».
+    int DemanderNaissance();
+    bool ConfirmerNaissance(bool confirmationExplicite);
+
+    const std::string& Nom() const { return description_.nom; }
+    double JoursVecus() const { return joursVecus_; }
+    size_t NombreSouvenirs() const { return subconscient_.souvenirs.size(); }
+    const Description& GetDescription() const { return description_; }
+    const std::map<std::string, double>& Emotions() const { return emotions_; }
+    const std::map<std::string, std::string>& FaitsPercus() const { return faitsPercus_; }
+
+private:
+    std::string Fait(const std::string& cle) const;
+    std::string ChoixTranche(const std::string& a, const std::string& b);
+    std::string ReponseDepuisPerception(const std::string& mNormalise) const;
+    std::string RelanceReflechissante(const std::string& message);
+    std::string TerminerReponse(const std::string& message, std::string reponse);
+    void AjusterMotif(const std::string& motif, double delta);
+
+    Description description_;
+    Conscient conscient_;
+    Subconscient subconscient_;
+    PetitCerveau petitCerveau_;
+    std::map<std::string, double> motifs_;
+    std::map<std::string, double> emotions_;
+    PenduleChaotique penduleA_;
+    PenduleChaotique penduleB_;
+    int seuilInformationGlobale_;
+    double joursVecus_ = 0.0;
+    long prochainIdSouvenir_ = 1;
+    long prochaineActionId_ = 1;
+    std::map<std::string, std::string> faitsPercus_;
+
+    // État de dialogue : cohérence court et long terme.
+    std::vector<std::pair<std::string, std::string>> historique_;
+    std::string sujetCourant_;
+    std::string sujetPrecedent_;
+    std::string premierMessage_;
+    bool premierMessageRecu_ = false;
+    std::string derniereReponse_;
+    int compteurEchanges_ = 0;
+
+    int pourcentageNaissanceEnAttente_ = -1;
+};
+
+} // namespace Conscience

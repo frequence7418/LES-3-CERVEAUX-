@@ -1,0 +1,17 @@
+# Conscience artificielle — Roblox (Luau)
+
+Extension du noyau de Frequence pour Roblox.
+
+## Installation
+1. Dans Roblox Studio, créez un `ModuleScript` nommé `ConscienceArtificielle` dans `ServerScriptService` et collez-y `ConscienceArtificielle.lua`.
+2. Créez un `Script` dans `ServerScriptService` et collez-y `ServeurExemple.lua`.
+3. Placez un `Model` de personnage nommé `Noa` (avec `HumanoidRootPart`) dans le workspace, ou changez le nom dans le script serveur.
+4. Perception : workspace et joueurs proches (rayon en studs), heure du jeu via `Lighting.ClockTime`.
+5. Dialogue : chat de proximité et `RemoteEvent` `DialogueConscience` dans `ReplicatedStorage` (créé automatiquement s'il est absent) ; côté client, `FireServer(message)` et écoutez `OnClientEvent`.
+
+## Noyau inclus
+Trois cerveaux interconnectés (Conscient, Subconscient, Petit cerveau) et leurs objectifs dictés par un second monologue d'opinions ; motifs souffrance/plaisir/doute/ego ; deux pendules chaotiques déterministes (aucun aléatoire dans le texte) ; mémoire niveaux 0-10, départ 1, montée complète 1→10 en 36 jours réels ; tags 1-9 temporaires dégradables, 10 officiels permanents, 0 aucun ; atténuation du vécu par Fibonacci inversé ; validation du Petit cerveau en deux temps (résumé, puis vrai fichier), ~100 résumés semblables = information globale ; règles du Petit cerveau (ne pas mentir sur l'univers perçu, centrale ; péchés capitaux déconseillés mais permis avec culpabilité ; reproduction pas un élément de survie) ; ancrage genré comme tendance de départ ; attribution de soi par neurones miroirs ; rêves par deux éléments chaotiques ; apprentissage en trois zones ; 26 émotions graduelles avec plafonds colère 75 / mépris 60 / jalousie 65 ; discussion, dispute et friction réfléchissante entre personnages ; cohérence (réponse directe, choix tranché, mémoire du début, fait absent dit honnêtement) ; verrou de naissance (pourcentage affiché, puis confirmation explicite) ; hérédité des facilités seulement ; étapes de vie, devoir parental jusqu'à 18 ans.
+Personnage d'exemple neutre : Noa, féminin, 24 ans, curieuse/patiente/franche, valeurs honnêteté/entraide/liberté, aspiration cartographier les lieux découverts. Remplacez la description par la vôtre.
+
+## Honnêteté
+Extension structurée mais **NON testée dans le vrai jeu** : aucun de ces jeux n'est installé sur la machine de l'assistant. La vérification faite ici est une relecture syntaxique. Attendez-vous à de petits ajustements à l'intégration (noms de nœuds, versions d'API).

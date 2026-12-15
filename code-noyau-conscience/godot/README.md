@@ -1,0 +1,17 @@
+# Conscience artificielle — Godot 4 (GDScript)
+
+Extension du noyau de Frequence pour Godot 4.
+
+## Installation
+1. Copiez `conscience_artificielle.gd` dans votre projet Godot 4.
+2. Créez un nœud `Node3D`, attachez-lui le script (ou instanciez la classe `ConscienceArtificielle`, déclarée par `class_name`).
+3. Réglez nom, genre, âge, traits, valeurs et aspiration dans l'inspecteur (`@export`).
+4. Perception : mettez les objets perceptibles dans le groupe `perceptible` et le joueur dans le groupe `joueur` ; optionnellement, assignez une `Area3D` enfant à `zone_perception` ; `regarder_devant()` fait un raycast de regard.
+5. Dialogue : appelez `repondre(message)` depuis votre UI, ou écoutez le signal `reponse_dialogue`.
+
+## Noyau inclus
+Trois cerveaux interconnectés (Conscient, Subconscient, Petit cerveau) et leurs objectifs dictés par un second monologue d'opinions ; motifs souffrance/plaisir/doute/ego ; deux pendules chaotiques déterministes (aucun aléatoire dans le texte) ; mémoire niveaux 0-10, départ 1, montée complète 1→10 en 36 jours réels ; tags 1-9 temporaires dégradables, 10 officiels permanents, 0 aucun ; atténuation du vécu par Fibonacci inversé ; validation du Petit cerveau en deux temps (résumé, puis vrai fichier), ~100 résumés semblables = information globale ; règles du Petit cerveau (ne pas mentir sur l'univers perçu, centrale ; péchés capitaux déconseillés mais permis avec culpabilité ; reproduction pas un élément de survie) ; ancrage genré comme tendance de départ ; attribution de soi par neurones miroirs ; rêves par deux éléments chaotiques ; apprentissage en trois zones ; 26 émotions graduelles avec plafonds colère 75 / mépris 60 / jalousie 65 ; discussion, dispute et friction réfléchissante entre personnages ; cohérence (réponse directe, choix tranché, mémoire du début, fait absent dit honnêtement) ; verrou de naissance (pourcentage affiché, puis confirmation explicite) ; hérédité des facilités seulement ; étapes de vie, devoir parental jusqu'à 18 ans.
+Personnage d'exemple neutre : Noa, féminin, 24 ans, curieuse/patiente/franche, valeurs honnêteté/entraide/liberté, aspiration cartographier les lieux découverts. Remplacez la description par la vôtre.
+
+## Honnêteté
+Extension structurée mais **NON testée dans le vrai jeu** : aucun de ces jeux n'est installé sur la machine de l'assistant. La vérification faite ici est une relecture syntaxique. Attendez-vous à de petits ajustements à l'intégration (noms de nœuds, versions d'API).

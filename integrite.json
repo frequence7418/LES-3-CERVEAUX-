@@ -61,6 +61,282 @@
             "sha512": "0585cee27beeebdf7b811cc8736c1afee7b19ac1b9020d000b698802e0ea33dc4b37f5ec0b4672c12963f95881d56f0432707ec48baa9516e4eb0d572c1eaf28",
             "deuxieme_sha512": "7ea4834f1cfa5fab414e5883affe9981f09b17623340239a67802c83134af9115023c56f4b54c4d4218ccd6e5527e11c0eca4abf87e00206ee040678a7378e1a",
             "taille_octets": 50231
+        },
+        "code-noyau-conscience/NoyauConscience.cs": {
+            "sha256": "9927aa5039de7c0ffa3bbb24eae5903b1d7c6569326bbe682aaea733e805127f",
+            "sha512": "0b66d252a402869707e229181cbc0eb5cbb77d5fe6c64d141288cc567ed978388a431f2eb524a30819092977c7a4837f0e077e074648e77fdc877483388f4f63",
+            "deuxieme_sha512": "c8591b78e3edce720389cc204ce792dc98cd427c204e372f417928dc7fde246322412b0c0d2641eb5b91fcae309b9964527de7bef37f5b1dd6a43d8e602e7936",
+            "taille_octets": 51031
+        },
+        "code-noyau-conscience/NoyauConscience.java": {
+            "sha256": "87ecefc14a82d178596b867a206bc60c50d723f9df95231f527f8db0824ec5f9",
+            "sha512": "2e1c0421874898250b3f460ccb9a042f4dabd0c9d35b55aa139872457fe99f3bbf13781e60eee2ab04a456b837856c33ad0b7c3034d83f47df4c34c1cb47f5ac",
+            "deuxieme_sha512": "c9f46ba16970c20c34ee0d1e33f8130b38c62a0e17e4c2848b98e2c69c9ed391829ca7c0ed6ad481db102735e1025db852a6af0159f27993009f9e5aee056eca",
+            "taille_octets": 47688
+        },
+        "code-noyau-conscience/README.md": {
+            "sha256": "ac01af593991046100093c7855de8a51969f1217ede5819a8864d64a4964a958",
+            "sha512": "ecf2d18e95fd0a76a199f577b82283c49859f9dce929f65e3697166f234815ee48132a1d33c4c495d9703eb5b56a21e5de38499048a69bbd15ba9d87ec038309",
+            "deuxieme_sha512": "293c12e7a435d83c0a512fbf135ccec8e6a22ffbb5f7f895e9e7448a87fce3bc9d875761b7ac4e69daf8e58f5848e1bf9f8c4a65a7eec29298d6568b22bfbc25",
+            "taille_octets": 7835
+        },
+        "code-noyau-conscience/extension-de-conscience/README.md": {
+            "sha256": "22c0aeebd9ee806d790618e1b58b0531a371555f478909c7bd0df9c9f8a599ba",
+            "sha512": "5308b875c5f214b454c589c2b57a2d377f62e3aa15a0788ddada6ad51480045e4df9712eba0ea6b0abf8c571e8fbfab10a98320e6844e5ce43b2b2eb74ee2200",
+            "deuxieme_sha512": "ca3ebc39f90c9be8c5a904642387a2cd820c0210a1efe9c18c90952ee4790424d2bcde8de6015201f9b0effe775d22077637e12428c6078d53820264190a0b87",
+            "taille_octets": 3065
+        },
+        "code-noyau-conscience/extension-de-conscience/extensions.json": {
+            "sha256": "29fab5be74440c6737bf7df46907ba061a9d05ae8ee0f41b8a97e9d9794618b4",
+            "sha512": "d25a471e72d162933d69b9c7b43b49ef88747a79bb3ed906c9764f3f6223f8d2a43a54101b1960bad37ce535c200278bc60cfdc80f53ff37d187db151fed6d73",
+            "deuxieme_sha512": "3ceb9d53afc64b31f562783ebf9b8a97177d2da0859dadf24941d2cdcb1787b9baed105f4b87d3f44c29a3153c9bf8e19da0496f40db6bc469d6682dc035b912",
+            "taille_octets": 3319
+        },
+        "code-noyau-conscience/garrys-mod/README.md": {
+            "sha256": "65497e227628a265c153c8a39d2cf34217a288685ec1cb17fc202355ea4decde",
+            "sha512": "d9eeb74cc7d61ccf6bee147f5f1b2e5af69dc9128744247372dcb36bf0b37791dc9609b7dddf38a31d1df7badde8ecbe8ecb19fab0e7b615b04c2190436c1cbb",
+            "deuxieme_sha512": "2e55fc564331993891bf9c3ddde39873b4d90bec1f59c66b5bb80211e0ccebb851e49f42c363afa7427a3ec2a508f41032e50834794ed2a2dd412f3503e7c389",
+            "taille_octets": 2605
+        },
+        "code-noyau-conscience/garrys-mod/lua/autorun/conscience_artificielle.lua": {
+            "sha256": "cbd33a118a7c82ebd3113f782e1cb7ebf707b172723c9d232373dc72a6b96c5f",
+            "sha512": "3cf7f3d75d80351ca4f9ad009bc65c5d148a84eeb837fb2098eeabb3949147fb3b33fa8de1121f97c9dbbf6a27b33e6c6e9c822400ae477497cb8735cb0ff212",
+            "deuxieme_sha512": "6648ea8ca84ee671fc4e26408d4a48f164480098a84325bc72f8cb2e5347c5a25410154762ac791036b125e9b0a9277921ce841944e3dc2f658ff4b8bb158757",
+            "taille_octets": 12744
+        },
+        "code-noyau-conscience/garrys-mod/lua/entities/conscience_artificielle/cl_init.lua": {
+            "sha256": "c4a426677cec1a668b18f8f070b66db03d7b360284366e63f25247da7a5c6865",
+            "sha512": "eb1c9a59e4a277754b3a32fa2dadcc19d71a8086924202c817833bd2caf0b8081fc709f6f62078a0b51855ed309e771c65853b1f2b6ed79af4cab6953995ed1e",
+            "deuxieme_sha512": "0684433cd95e32a3f061c4a0e8169e0d2ebe2799950693ce56c02397952b3ca5c19501ee1d5e9c10e9ea13e9512c265d4f072859944181925a5b1d405094b953",
+            "taille_octets": 65
+        },
+        "code-noyau-conscience/garrys-mod/lua/entities/conscience_artificielle/init.lua": {
+            "sha256": "d4f680f4ac8bf7a8a9f29da9ee7156a15e557b3cde2f9c1b7fd45e902ff543c6",
+            "sha512": "33665cf3b7e61d0b016643ed54af5dc1f5812026d73e59f77863547afe09d32a82bdae8235af509494c2803970c555ac134472c8f3401f56d0147579662f2917",
+            "deuxieme_sha512": "791d47610def6f991077dc7650949d6153ef0aca170a716f1d86c832972b2b3afd116636c0e5eaa998f45da3d5a0201acf557e6b9df26a2524595ebc18da9214",
+            "taille_octets": 1439
+        },
+        "code-noyau-conscience/garrys-mod/lua/entities/conscience_artificielle/shared.lua": {
+            "sha256": "61fe56136b4f438a351642e07ee30bfda399561de1636221a54ca0c5c8d1ee9a",
+            "sha512": "f4d8f0195d243a6568305b70e2833ec814a8d2e37e45ee23fd39697e783cacf5167a61251f8252f1f73e28cc471cc98457747a9aea69393eca8f05bfc23c58ad",
+            "deuxieme_sha512": "7d9b07dd8de09f8cd9643b69621f863c065ef7a37128a78c837edbcdbe8b9c6c427f102b0fba305c5c0b236c3e621b45163de6b536b8d9719de97237a1bba545",
+            "taille_octets": 175
+        },
+        "code-noyau-conscience/godot/README.md": {
+            "sha256": "a5fbf6fd8a21a4f0d115b0d622afcd7306f53e97e050ceae8cbb22478ceab2f1",
+            "sha512": "d6e30903e9551f49451ed012cc22d87d75b7a8b27b46b047ff0cd5b63a5e3cb5c7844594fa9909c996cb4b87b709e9a86c18c5f2300a3d28a969b1f06a3eddc3",
+            "deuxieme_sha512": "3cd9924ce2bc2b9a5d94c29f898be916249a5a5a16bcf2617edc5eb4fe886ba66e40e2233a33d8c1f440a55b9c09db3b56e1dd910f79edfa02e5ab9ac1aed382",
+            "taille_octets": 2562
+        },
+        "code-noyau-conscience/godot/conscience_artificielle.gd": {
+            "sha256": "e334802ed5c082eb5abc340cc3e83a6e59ecd14e47891e606d51926aa44f439b",
+            "sha512": "3dd99e51cfb4fe3de5853ca0baadaf67672e153e1f859ad8f67d8b7372254307466956b406cd09b284930168b911da96f78f870c64e7f655f80f1d8c9753e2b4",
+            "deuxieme_sha512": "5f4e0de0b04a982992315d98373de3dd6bf58be7c88bbd2424b7e8a2cc4835fbfcf0408d2c95ee8e3f816a40c005a9e32490593b0a5241aadcf65f18accb48a1",
+            "taille_octets": 15190
+        },
+        "code-noyau-conscience/minecraft/README.md": {
+            "sha256": "05ecfe3ef0f5649c0c82660f22999f30de16045a8492539f36da6e65580f08fd",
+            "sha512": "36f3f8f04acae2e695843c21dbc5a5e415527f3e851489fca482020df85c639b288188d268182e586e90559187d6bcd5dbac83300b9939c64c235fabfda5c7ba",
+            "deuxieme_sha512": "6e849da28a0fe2f908da3cfa5064b401725450e3a45f4cfca41d28cf29155e8936e68108bc1e7878394e10b39386cbf7ae2b39c4d418cd71b15ba2b1ebcb23c2",
+            "taille_octets": 4609
+        },
+        "code-noyau-conscience/minecraft/build.gradle": {
+            "sha256": "3cceb2601f3fdf42648ca24411e23fc521a7d416461e6e81bc6d17c5d856a9a8",
+            "sha512": "5bb452b2cfedc3cb2713ef6c102b34bce48b8b23a7dcc475118ef3edc7bfb27930a446d2fe724316f9c0505c90bec1856da02b1fe58a6f94aef5723f1a17c141",
+            "deuxieme_sha512": "108bed2d678aa5d75664a2d535cd11b3fc92ebc2222f4db9c42567ce39873d8cf98f632453116b1c18243022773ba744250a6f253d188fb50b44d67004c5ab88",
+            "taille_octets": 1010
+        },
+        "code-noyau-conscience/minecraft/gradle.properties": {
+            "sha256": "46dcf56190837bb9114f3c6b1c865173c431104af628688c8c4a10592a4387cd",
+            "sha512": "f0a21548ac33c94f597f4757efc3a7e64cf70cd5cb301ed59e6a86324fdf15998f93b6c3f6907e20a0aea7ab56341784f3e5df7a0793522ef156df5ae868dc20",
+            "deuxieme_sha512": "5658ee1df9f3ea4c70eca50054b3ad60700f84467bc44533748b643b27dab06e3b0b557ef09ba86e606ce1b305daa73bd4176acd88942a4b4a58dd0ba3259b48",
+            "taille_octets": 359
+        },
+        "code-noyau-conscience/minecraft/settings.gradle": {
+            "sha256": "4c28c740287d32b2a4bd4d4b56b9f1bc2ae91a32977b9b0c550cebe4b67ec5b3",
+            "sha512": "4a79bbf1e17f6780fc051adf7a38e93253ef7d130d3c5ad8ada829a3492c4f370e1f30e6ca3054f277da80b842c37bc20e951989f048806b3e8672f1d5cf0d36",
+            "deuxieme_sha512": "5fdca689630251b26db9dda4523aa15362c9679812e69145de2e00ff818cf59641029fd3af728dadbc2578e4cbafe87f40d11ae2b15d3fe6eb8b2e243c14c7bf",
+            "taille_octets": 200
+        },
+        "code-noyau-conscience/minecraft/src/main/java/ca/frequence/conscience/CompagnonConscience.java": {
+            "sha256": "3307ca41e488356bc145d1f4c89cbd7705283be8da63812c32664f1294f66836",
+            "sha512": "4e1611664a6463d7a289071ae709a105557292c9c27f33be37d51323d9104f47b54990e9f42cb03b86296743e889597eb522ecdc1bdc39f25d3b3682a9cec0d5",
+            "deuxieme_sha512": "a67af130ed5a1e5ab41b932e6e23e649a5d7cc59bd1776706f06c0d937869b1d4dba11a9fe55ec695f6ed192d5980bc63f4f7c8591bb2c68d65ea5344abafd98",
+            "taille_octets": 6736
+        },
+        "code-noyau-conscience/minecraft/src/main/java/ca/frequence/conscience/ConscienceMod.java": {
+            "sha256": "c9ce589f8064ad87483e9a90bf87fde63aad23f723b3db7e45114b90903de0b6",
+            "sha512": "20848fa32d03a29191b6aa3253eb012c6be3e5980c2e38cf83ec7917470bb3bdaeeca3b2448bc86321c689d7289a0c46ac7597b16a5f598f5ba2953c9de7464e",
+            "deuxieme_sha512": "f25278b6f7a0c77927bfa72c3da48857088a8d208935d23af9f9a7a30a18e9135787eede233ef44546fdd1f6b1e114ec9ae787136aad6c9fdca606b4d89dcd78",
+            "taille_octets": 4569
+        },
+        "code-noyau-conscience/minecraft/src/main/java/ca/frequence/conscience/noyau/NoyauConscience.java": {
+            "sha256": "a505459e8599d5e62dc01017ad851529a1290793a2373d5776196dbc32f37e0a",
+            "sha512": "f2c33d6fb0ae9cd6df52ccba6126e1112e14171c05b2fa3aca5f1a4e943adab46b0bcf16bcbf5eba15227fc3d428faa32330c17b38efd37e610677f7db1adc5b",
+            "deuxieme_sha512": "5c7152e9873a2364a55c61827ccbfaef7c23207ad32ddd1f01724088a99ef3219bfc1b3d5a29e3e72bc5a070848f8dc9265dd22abd752b88ee58fc448e56d821",
+            "taille_octets": 41567
+        },
+        "code-noyau-conscience/minecraft/src/main/resources/fabric.mod.json": {
+            "sha256": "c1f275574fc51801c4bd58e5fe51c0c8bf580b5c37460cf70a0978f2f2dcae91",
+            "sha512": "3c003e73d2917300aa4c05ae2807fdb138338bdfc9b110dc7598af7c751f3cabab105264d0882d1ddc58b7d8b367ce1965123f943249e32195b94ea4d770a313",
+            "deuxieme_sha512": "a5c6c536b0567b2355b0162dcb07b89615c41031d6764f767e4dcca18f63021d0a8f38c323a7c1ba6793bc8eb8d8db7eed6d0012c73fae5256f63d88c7600b00",
+            "taille_octets": 560
+        },
+        "code-noyau-conscience/noyau-conscience.cpp": {
+            "sha256": "391ff501ff8f60c817339584c63ed724e4d8e95b51dd5fe563cea2a2d101d110",
+            "sha512": "f9fd34d553ef847b2385182f3ef26db9d6dec2fa3cba00a42877dd89d94ed7d38d751f7d477bb796244239fa34a8ca9bffb137d8b31491ef1aefa8a06f4e369e",
+            "deuxieme_sha512": "22132734e77fd867d6b6ce5bbb145dd039dc91f7e2cbead7ef38e2df73b662676185cad34e5360bceff53deb58cc27dfab003d70dcfcc739fa8c38318b45f97f",
+            "taille_octets": 54116
+        },
+        "code-noyau-conscience/noyau-conscience.js": {
+            "sha256": "f9a558ac38601c6cd4ba663359829b90079069974e0a26b053bc6019763081a8",
+            "sha512": "3ef83875a0c9b8dc5b03a0bb060944728bcbf2a92dfdebfda382678e0a0539f0e19d707569b403018f38cab1621be46613207e73ecb084d52d6c056c1fed8ac3",
+            "deuxieme_sha512": "ed3db629cc488f3f793ccf07bc7f3e883fb114c5597048f3786f4139922d938dbccba32bfc8131f50b6aab2468a31efdba990a98351256853f63f3cefa846da9",
+            "taille_octets": 51984
+        },
+        "code-noyau-conscience/noyau-conscience.lua": {
+            "sha256": "8749ad4f23140955512e6ca7d46ee14209f83ebaa8f19d9f76209362dfd5a41b",
+            "sha512": "0b5105c0bdca06dfd5dbcdcbf480f0f8abcad144831e768a3a9ee9c522ed57335341f18b581c1a558acebd1112ae5fb34e885940451117275f9a12be3397e9ab",
+            "deuxieme_sha512": "d3e07cb411d6f92166a9835c0beef37632b55ec407e748dc962e2d2239c9e1f181010e78bd67b1188fce33388f252ec592c0960ed74622ee7facef037f02e31b",
+            "taille_octets": 59112
+        },
+        "code-noyau-conscience/noyau-conscience.php": {
+            "sha256": "9e12a837ee4a4250ab8235d2651f1ad1ee8cf617673d441b0be8cf8a20ff3d14",
+            "sha512": "8dc24796f85fd2cef83c23216c3d30b8ac28a44d75f4e4bebf701e22d54f78825f0ccba0e1ddda85d0b88ad5fdd3fa4ae5c241ff2e60717be8ae38724c67441a",
+            "deuxieme_sha512": "9a8b3ba4cc441c448220dbb9fd6142f5a207f42cd294e05ec6c4d538222b2b4261a7ce7d594d3ba3cf6eff0892784abf9d40ef99fcad642fde73b3e0b9f8ba0a",
+            "taille_octets": 61912
+        },
+        "code-noyau-conscience/noyau-conscience.ts": {
+            "sha256": "e0801ad6211ffcf05cc87af34393b8a3612608d1a5f33a11e07c3b8d794fc332",
+            "sha512": "9ead6978738d9f33f6709146ed996294b61fcf0114762d2d58eca8e157f344e42120ca9e2f907c6ba482197e1edf6a937748db96f05ca009eb8b8753ee7c3e8d",
+            "deuxieme_sha512": "944384042da93f12879a883439a055b0f0b5a3135b449af971ca3045c56e627bbe1eaad9e51ff4e2ecb277a910c190e8e051c21a64ba3b13694e526de90c8b17",
+            "taille_octets": 55348
+        },
+        "code-noyau-conscience/noyau_conscience.gd": {
+            "sha256": "1ab9d419b642c4562214a8ea0c13fd3f4b5c24ec1abd21c49558fcf26569ec88",
+            "sha512": "4cacc2437faf56fda7d8437885955f32211bb3fee88bd1fb706f28f696699bcca38bd240653b0dab0c18c7adfbe0f90ee3bdc45f7c1f007e8b50ff59939ed4d8",
+            "deuxieme_sha512": "bcc23bc00cf5ccf4284c46ca69d5c7bc5e963c58c2a06a708e1e4224eeab0c10348a466e163092d897c58624a9928165b5b02ad688e3036745a8f99a2bb42ac7",
+            "taille_octets": 57663
+        },
+        "code-noyau-conscience/noyau_conscience.go": {
+            "sha256": "099cf86b5f36df707e740964a7f38ecdbc86131457dd5fec779273b8a172e96b",
+            "sha512": "fcd01e6e20fd1119dfa3fe36fa5577a64b195ad595572a032d50ed5e285bd0d729b675c1eaea17068e7105cf34d2e9053da7c7a1ff67b2c8f41b4a40fd8c80ab",
+            "deuxieme_sha512": "36d1ba9af704fe8415d9b3f483f371259a5698385c3814bf5a1f8a5ccd9d635e3dfe089dd3cc7fa84c1e254aad0d2b0a642dbd4b82b1bdac2a09c758e978bd23",
+            "taille_octets": 58554
+        },
+        "code-noyau-conscience/noyau_conscience.py": {
+            "sha256": "add232f65cfe48ad4cbfb8249fd0ebf3751ca4df5709697c2b53a14d8dc7c256",
+            "sha512": "97298af8368cbd0448013ea32c9a09a5d84b5f51001e33344f1ab9c00007a3c734d66320aa6d3eaad5c9c97349ee2917a73a88f4f114a04aae62aa3cbb1374d1",
+            "deuxieme_sha512": "215f2e137f67c35173f95d744beed8cfc86966e7948161a6d40476c8fe57844c1c3fd507bd707932369ce19748e84afe79df995380bc3e1dce348f462f749a1f",
+            "taille_octets": 56585
+        },
+        "code-noyau-conscience/noyau_conscience.rs": {
+            "sha256": "5bae589f4bff91bf51242bfc6f91f39d34a1e7d8c38f15a50af52c129ec61cf9",
+            "sha512": "1ed33b789a8c425693b326153b183846a069a3aee1a3b3e9bb0f0bbee5e034610957db2f00b533d1921a5ad4fd5995ce2378d187fc2d817c0f9beaacfde7315a",
+            "deuxieme_sha512": "84be9537ab0962cb423aba5aa36973a74bcc7f9cc8b9c586fd6929e30b9a136f1c6953ce893dc786e21689412ba07c73081e546c3c2fb108364a6031b7e861a8",
+            "taille_octets": 54983
+        },
+        "code-noyau-conscience/roblox/ConscienceArtificielle.lua": {
+            "sha256": "ecb1403f0f3121229111855845fdd829ec7ef14409ce5511fd45330a992f9bfa",
+            "sha512": "f846243fa0204170d2cd97a85cdb2bb8c03d96b83751c42cd6911314dce576e3d0513afa2addffbab8eab617c24f94b22bdea9333ed050e22412afb6ff67030d",
+            "deuxieme_sha512": "66628bc244a232a226ed2251b919a2b4a729ad44e5b2f3d67ac4651109f5e4130641072569feac1cef151ffc7703a96d8e6b3ebe1010d0f9b879ee45231f3cff",
+            "taille_octets": 13928
+        },
+        "code-noyau-conscience/roblox/README.md": {
+            "sha256": "5354e560bf4cc94e81f6536deed230dd3e7ee0b79ef7b94c3b2e265f2852ccb8",
+            "sha512": "18d6ae6d2307ba441b8c90c5eaf7e85dc19296a2b534f4fee7c28cac13cbbc938411bf7a30b68d2e0b727c15b286174e7da4d192c9607a8d01c365f97d28f044",
+            "deuxieme_sha512": "fc90fedbbdef22443c6a72b581493bf00d6d4da52ab44a64e5565bc114efcbf75967c7f71666f36f207128cf7913545498517cc0e0cbf4fdc52fc78e491e77fe",
+            "taille_octets": 2609
+        },
+        "code-noyau-conscience/roblox/ServeurExemple.lua": {
+            "sha256": "c7a860c5778c151dd3e4253f3371b87800c0bf3cf12b3b2eacc628b4a216681a",
+            "sha512": "d502eba74509079e8dd9dfcf329723845ee0009460a3898d6ab51d766e06cc9bea8339c074503e53d56a2f1ab1d08fdd5e74ea8e556823b0e7b5dae2b650ccc2",
+            "deuxieme_sha512": "3b7c58223cb9320653711f7f4be9c18af41c6d859e9a5e6abd2b0ced17a88724de3fc49a2f2df3e1f61fe093f254bd6d017ddec898ffc3918c51dc1f5b8b9218",
+            "taille_octets": 2232
+        },
+        "code-noyau-conscience/rpg-maker/ConscienceArtificielle.js": {
+            "sha256": "e79bf5b05b82de673cadba7fa2ce92f63a447b612f3803f20c6d1f06ee9b6b5d",
+            "sha512": "10efaf0f6d3c3c5dc2044ca81e0b235d3223da4fd7dc6e772708cf08d0441efe3acbe22d65a110ad0ca9e2c559844aa9bf7f4f5db78a2bc610646e3a0fd55584",
+            "deuxieme_sha512": "18880f8776d1c5fd97b3c149dd071a6eeca05a8796a082049aaedd8e1d14c63dc51bb9f1e58b35346496a166b925a9c22d20ded6b03affda36391ab8064b5b5e",
+            "taille_octets": 14784
+        },
+        "code-noyau-conscience/rpg-maker/README.md": {
+            "sha256": "6edd219715fb14668871f8dbd07f63a3b587607ff83138cdf310b570cc618088",
+            "sha512": "bc25ddb30bbd5822e7f2110d02f109e1e56aeda116db852853227270304e362dcfb12e02723607b785823e2bc12c6e14a83e165c3e6707b3c268f57e6d4b2507",
+            "deuxieme_sha512": "f48e73740980156f373ff59a39b6c76de28f3a1cc0c76cee3c064b703d98cf578213777a06eb3c9f4d66b9d9788ecc413699a2af9e57a0b8948a033c9d9d1ee7",
+            "taille_octets": 2632
+        },
+        "code-noyau-conscience/skyrim-fallout/ConscienceArtificielle.psc": {
+            "sha256": "f09bba3b2215ac755ca8b8c0c887d48e9de7f77903b5363903eb545601511373",
+            "sha512": "cbb844aaa457def65611f19209a715644b11d130822e07118a0adea5cb6211ba64ff50e457640fe4ca6f7bcd08164788b35650b3949e4a52fccae78d3fb12924",
+            "deuxieme_sha512": "48967235d3046f46cb53dd76416fe4bdd5d27b3a618d288de835d5f4443f721bdcd60abd7a58822c55d29ea7c6eb0ff2fae2ea52019f1a7f07a07809a9a4ce37",
+            "taille_octets": 15189
+        },
+        "code-noyau-conscience/skyrim-fallout/README.md": {
+            "sha256": "2dbd0a3d800eaf87938a9de50c654c3fe58c3a70b25f4cb302cff9a28fe40584",
+            "sha512": "5ba59f8e9a04a96d090837672081e4adf199f4548a0faf3715f1f0d41b18723d65d0da6a51fbaaa44b0fb77923437e62c7e01194f2daec4342a7761e9ebf928c",
+            "deuxieme_sha512": "c1b0fd5cb24d183100141c5d2d5db7f25c24791d07bfd181185a5edba5620328b360f1f4c69da7372aeae447b4a0c6051e5ff14cb57bf4234ded2ccc3e9567e8",
+            "taille_octets": 3471
+        },
+        "code-noyau-conscience/unity/ConscienceArtificielle.cs": {
+            "sha256": "4f45ab90afb2a9778a50b9d292f04a1cdf686bdffbe2f92a3b92a6dc0e3750fd",
+            "sha512": "b9a3cec7c065e0e798ebd629837dcb44971497cfb30613638ef88492e60e9b5b765b69b1436948bcb5dc913db0def26884df9107d54050e086484d9bedf98004",
+            "deuxieme_sha512": "f6bd2632c3feafb2638ee3dd0b4dfc67d41859cbc5e2688aee15850cc57f7e27e2fb946664e78d0502badc1c9c4ea90357bbada69444a41d81491554b87daadd",
+            "taille_octets": 41451
+        },
+        "code-noyau-conscience/unity/README.md": {
+            "sha256": "836c0a784182b464076b08f132e20ce55b5dc83173b2291f68d69aa9ddb481d5",
+            "sha512": "bd5719ed0896b32d0802ccee46eabca102ecf9d1993d7072b0956b020b881d30213a784aa4687c53e068f3ab926f6fc1b69ba89bbb599a2569f9d8ddd4f58be7",
+            "deuxieme_sha512": "cbe7ad13e87e53245829fb0db5140bd8758330cc85efc61d7673fed46f895e79bd78afc03e517e52470f179a928a3395b5400682e2162ae5b1743558aca213c9",
+            "taille_octets": 3943
+        },
+        "code-noyau-conscience/unreal-engine/ConscienceArtificielle.uplugin": {
+            "sha256": "f5d7a2a3957238bf4fa236d94748d4696270cca051124502d4c32e37a6b9d7ce",
+            "sha512": "b4d5e73f4d961952ad10a40273d31664d15b4edbab46f5bc26c1a865155a92b42655b093f6ae5edf49e801e73d0633e8f7f47c54d1dd1d5413b6e58e9eb23bff",
+            "deuxieme_sha512": "201dccf83fb4c85ebc009c76f5b5f8a68f246060db31e61c14140e60635fbdcb57462f943503058a10a0d49297dcc2530e960e91135e75a2e08f3244b39fc875",
+            "taille_octets": 528
+        },
+        "code-noyau-conscience/unreal-engine/README.md": {
+            "sha256": "f533c169f062cdf3cf7d1a43d9717355831829b68c27b788fbf35cc3b6bcc20b",
+            "sha512": "e54ac294cc8fc48186cd56c40d67c3e792606226a60c086695a33e641114180bce7b4e2ec090ba8b71055f77cf2b18d1ef9a219b197c0e78df74b54a7a9c3bcf",
+            "deuxieme_sha512": "ad5353561c14a012143e8921c43023713503aa26fc41ba6fd0ba38e3fe4f1bb4284f939d3cde4dc1230aa5ce56887c3cab8eadc2f95fe4d727c1456dbd2b3a9b",
+            "taille_octets": 5300
+        },
+        "code-noyau-conscience/unreal-engine/Source/ConscienceArtificielle/ConscienceArtificielle.Build.cs": {
+            "sha256": "8f24b27c9f8d0f57672f2b018da29491fd0b6b9360cfbe98c0c0e71475919fb6",
+            "sha512": "f987daa6c65e3a23e6fec6202432c359effa9d1e31a233268a8ef056b780e8a4ba63736add69078962d3226f2ccdbe8793d9a93a76fae0680235fde68e4c6c9f",
+            "deuxieme_sha512": "ca324fd763b2c30a1baaa845fec29420547172e276b353bd603186ed09dfda2f7fdec01ed7aaa38477741bb77a1a1c94ecbb84432d5be67599018344bd62e106",
+            "taille_octets": 595
+        },
+        "code-noyau-conscience/unreal-engine/Source/ConscienceArtificielle/Private/ConscienceArtificielleModule.cpp": {
+            "sha256": "a073dc16c2f0edd88663c7b693e3c362a5fb653a9aca84a6f3fa6f76104d827b",
+            "sha512": "f35b103cda0c6b9e4183d4393a707b3937f84c5b7903d6a41d67378fe52071fa3fbb316e800044d87dd85886190cd75eedb06c8cf8c9ec1d81e306586df4dc43",
+            "deuxieme_sha512": "a47e776c797ddbbc76e4999e746a270fd4104b9b04750032187b53d1d3d1b2c5b583c8be8c73365f5add57e35bc507eee3a204d2d1c082947d768a0b7349e2e9",
+            "taille_octets": 163
+        },
+        "code-noyau-conscience/unreal-engine/Source/ConscienceArtificielle/Private/ConscienceComponent.cpp": {
+            "sha256": "19bca13c5faa49d8a0d1c166c79045b59a895395474b10aecf8b03cee9e10826",
+            "sha512": "aad73e28aceae15f894ab57d45f749b06936188f3d66af224d187b003d1863c7fee96d34888c3ffd7ae4a56d2d9f31187dd055c963745debd4dee9e1f7638abc",
+            "deuxieme_sha512": "e51431f5c36393a8883ff8a173b67ced6ecb3bb2e5c3fcd4a6641254d0904e0ed8c763a63bc2961ea0a0cad15f9c31ff1142781c5481ee28081f3d7e5cee56dc",
+            "taille_octets": 5642
+        },
+        "code-noyau-conscience/unreal-engine/Source/ConscienceArtificielle/Private/NoyauConscience.cpp": {
+            "sha256": "1396287faa76b3b617bef1cb5ea8b2251ef5627bed90e48b4dd4bda443c7b050",
+            "sha512": "d4fbd871ee8f085e73807284e3bf0297f82c1373db510db92093ed03d95c60192c55cb6b44c9b6e4ff6497faec88bf49c626a803d7d32618779a75be1f5cbe0c",
+            "deuxieme_sha512": "e9d2a6537292a9b5e9026b5f67357c1ef8e9311712dd239ad4b1febed8cff6cae62d1040903ae079a5cc083aae919e903912ae5662b2fa67f13cf48f4130bdfa",
+            "taille_octets": 29279
+        },
+        "code-noyau-conscience/unreal-engine/Source/ConscienceArtificielle/Public/ConscienceComponent.h": {
+            "sha256": "04ce79e2e0f08cd4445cad775da13092df5810812cf85bbb0fbfc5423eec038e",
+            "sha512": "4fa2d6263abb52304633071ca239678298f09406cecb0c7c3aad1b579137140836773168abe3a2c813143d146384d6f9f40f481244264a6f6a024fc3e0b0b9d2",
+            "deuxieme_sha512": "eab8f4c4c893773f46f3beedd571d87637b8601ec3cc3e72f30a6ddbbc0c58bf78618c2db873646f835aa57a8181c6409a42ca70c04425f6a13355f56a966a25",
+            "taille_octets": 5048
+        },
+        "code-noyau-conscience/unreal-engine/Source/ConscienceArtificielle/Public/NoyauConscience.h": {
+            "sha256": "fd135da30aa78c90606b10dfee1643886a52bae8dbd196882ded0758fd6f40a3",
+            "sha512": "4d39063361bbdc6649b3516e22fcd5d68e59c6cc16bd10d759b6430ef6a7dd780db27580bbfc2c7ec5f0adeda58c5de81115d529ec9181945fefee5d36f7a125",
+            "deuxieme_sha512": "3b1761bb35ab200a23b63fd9de571b99ac26201b31cc84c22f0da077afcd374d7fa866fb9d769f03216acb216e8d1b06e99e225da1d8281feda3558141ca5d0f",
+            "taille_octets": 8582
         }
     }
 }

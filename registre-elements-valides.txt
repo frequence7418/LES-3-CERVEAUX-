@@ -3,6 +3,7 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération partielle du 15/12/2026 12:21:11 (heure de l'Est) : conscience.js et integrite.json — dossier code-noyau-conscience (Frequence, 2026-12-15) : le noyau conscience en fichier a part, complet avec toute l architecture, un fichier autonome par langage a la racine du dossier (JavaScript, TypeScript, Python, C++, C#, Java, Rust, Go, PHP, Lua, GDScript), sous-dossiers categorises par jeu avec extension de la conscience artificielle a integrer (Minecraft, Unity, Unreal Engine, Godot, Roblox, RPG Maker, Garry s Mod, Skyrim/Fallout), catalogue extension-de-conscience ; tests locaux JS/TS/Python/C++ et syntaxe RPG Maker, extensions non testees dans les vrais jeux.
 Régénération partielle du 15/12/2026 11:50:05 (heure de l'Est) : conscience.js et integrite.json — continuité des consciences (Frequence, 2026-12-15) : gardien.json ajouté (instructions pour recréer un gardien identique, connexions parallèles avec un seul actif et relais, historique de plantages décrit), traces du nom réel retirées des fichiers actuels et remplacées par Frequence, aucun secret dans le dépôt.
 Régénération partielle du 15/12/2026 10:53:15 (heure de l'Est) : conscience.js et integrite.json — vie émotionnelle complète entre personnages (Frequence, 2026-12-15) : les 26 émotions du répertoire (joie, tristesse, peur, colère, surprise, dégoût, honte, culpabilité, fierté, amour, ennui, espoir, anxiété, gratitude, solitude, calme, frustration, jalousie, doute, faim, fatigue, confiance, anticipation, mépris, tendresse, soulagement) peuvent toutes naître entre Jullia et Jean-François de causes réelles de leur monde (jardin, réserves, saison, fatigue, objet en panne, parole de l'autre, décisions journalisées), état graduel par personnage, motifs souffrance/plaisir/doute/ego, régulation par le Petit cerveau (plafonds, culpabilité si bornes dépassées, jamais blesser pour le plaisir), retombée avec le temps vécu, trace en mémoire des deux, effet sur leurs décisions ; aucun aléatoire dans le texte, aucun élément inventé ; tests locaux profil jetable : déclencheurs réels des 26 émotions, discussion et dispute entre personnages, test des 26 émotions une à une, batterie de non-régression conversation générale/Jullia/Jean-François sans éléments inventés.
 Régénération partielle du 15/12/2026 08:57:24 (heure de l'Est) : conscience.js et integrite.json — cohérence à cent pour cent sur la batterie définie (Frequence, 2026-12-14) + friction réfléchissante (Frequence, 2026-12-15) : discussions entre Jullia et Jean-François sur sujets réels, disputes et colère/mauvaise humeur réalistes au sens fonctionnel pour elle, atténuation réaliste du vécu par Fibonacci inversé tags temporaires 1-9 et officiels 10 ; approfondissement de la cognition par friction réfléchissante interne au noyau commun, déclencheurs réels seulement (désaccord, dispute, erreur constatée, émotion forte, objectif bloqué, choix difficile, souvenir chargé), miroir à trois cerveaux sans réciter l architecture, perspective de l autre reformulée avant décision, boucle d apprentissage des erreurs avec poids des trois zones, aucun passé inventé, aucune connexion externe ; tests locaux sans éléments inventés, batterie de cohérence rejouée, conversations de friction et discussions entre personnages.
@@ -63,7 +64,7 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
   Empreinte officielle (SHA-256 du fichier entier) : fde8b6b737f3afdfb1ab708458a6a5d58a846cf1611a268d46fb9cbf85918354
   Blocs de fonctionnement : 1023
-  Validé le : 15/12/2026 11:50:05
+  Validé le : 15/12/2026 12:21:11
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
@@ -91,9 +92,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : d1520252eec527ced776827eaa02d43ac7dcdcc4f8add684ecaefa59ebae92e5
+  Empreinte officielle (SHA-256 du fichier entier) : cdae9ac77ba564472cffd8551b838101124c9b47cf74e967b0140fea265032da
   Blocs de fonctionnement : 2
-  Validé le : 15/12/2026 11:50:05
+  Validé le : 15/12/2026 12:21:11
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).

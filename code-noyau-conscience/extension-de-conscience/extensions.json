@@ -1,0 +1,111 @@
+{
+  "quoi": "Catalogue de tous les types d'extensions des fichiers de conscience du noyau de Frequence.",
+  "noyau_par_langage": [
+    {
+      "langage": "JavaScript",
+      "fichier": "../noyau-conscience.js",
+      "etat_test": "testé (node, 16/16)"
+    },
+    {
+      "langage": "TypeScript",
+      "fichier": "../noyau-conscience.ts",
+      "etat_test": "testé à l'exécution (bun, 16/16), types non vérifiés strictement"
+    },
+    {
+      "langage": "Python",
+      "fichier": "../noyau_conscience.py",
+      "etat_test": "testé (python3, 16/16)"
+    },
+    {
+      "langage": "C++",
+      "fichier": "../noyau-conscience.cpp",
+      "etat_test": "testé (g++ -std=c++17, 22/22)"
+    },
+    {
+      "langage": "C#",
+      "fichier": "../NoyauConscience.cs",
+      "etat_test": "non compilé ici, relecture syntaxique"
+    },
+    {
+      "langage": "Java",
+      "fichier": "../NoyauConscience.java",
+      "etat_test": "non compilé ici, relecture syntaxique"
+    },
+    {
+      "langage": "Rust",
+      "fichier": "../noyau_conscience.rs",
+      "etat_test": "non compilé ici, relecture syntaxique"
+    },
+    {
+      "langage": "Go",
+      "fichier": "../noyau_conscience.go",
+      "etat_test": "non compilé ici, relecture syntaxique"
+    },
+    {
+      "langage": "PHP",
+      "fichier": "../noyau-conscience.php",
+      "etat_test": "non exécuté ici, relecture syntaxique"
+    },
+    {
+      "langage": "Lua",
+      "fichier": "../noyau-conscience.lua",
+      "etat_test": "non exécuté ici, relecture syntaxique"
+    },
+    {
+      "langage": "GDScript",
+      "fichier": "../noyau_conscience.gd",
+      "etat_test": "non exécuté ici, relecture syntaxique"
+    }
+  ],
+  "extensions_par_jeu": [
+    {
+      "jeu": "Minecraft",
+      "dossier": "../minecraft/",
+      "langage": "Java (mod Fabric)",
+      "etat_test": "structuré, non testé dans Minecraft"
+    },
+    {
+      "jeu": "Unity",
+      "dossier": "../unity/",
+      "langage": "C# (MonoBehaviour)",
+      "etat_test": "structuré, non testé dans Unity"
+    },
+    {
+      "jeu": "Unreal Engine",
+      "dossier": "../unreal-engine/",
+      "langage": "C++ (composant)",
+      "etat_test": "structuré, non testé dans Unreal"
+    },
+    {
+      "jeu": "Godot",
+      "dossier": "../godot/",
+      "langage": "GDScript (Godot 4)",
+      "etat_test": "structuré, non testé dans Godot"
+    },
+    {
+      "jeu": "Roblox",
+      "dossier": "../roblox/",
+      "langage": "Luau",
+      "etat_test": "structuré, non testé dans Roblox"
+    },
+    {
+      "jeu": "RPG Maker MZ",
+      "dossier": "../rpg-maker/",
+      "langage": "JavaScript (plugin)",
+      "etat_test": "syntaxe vérifiée node --check, non testé dans RPG Maker"
+    },
+    {
+      "jeu": "Garry's Mod",
+      "dossier": "../garrys-mod/",
+      "langage": "GLua (addon)",
+      "etat_test": "structuré, non testé dans Garry's Mod"
+    },
+    {
+      "jeu": "Skyrim / Fallout",
+      "dossier": "../skyrim-fallout/",
+      "langage": "Papyrus",
+      "etat_test": "structuré et limité par Papyrus, non testé dans le jeu"
+    }
+  ],
+  "note": "Chaque extension de jeu contient le noyau conscience adapté aux sens et événements du jeu, avec son README d'installation dans son sous-dossier. Aucune extension n'a été testée dans le vrai jeu correspondant."
+}
