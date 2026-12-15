@@ -18027,6 +18027,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       try { finaleOpt = appliquerMauvaiseHumeur(finaleOpt, locuteurReponse); } catch (eHumeurRep) {}
       try { finaleOpt = appliquerTroisFacteursVecu(texte, finaleOpt, locuteurReponse); } catch (eTFRep) {}
       try { finaleOpt = appliquerGrilleVecu(texte, finaleOpt, locuteurReponse); } catch (eGrilleRep) {}
+      try { finaleOpt = appliquerPhiGVecu(texte, finaleOpt, locuteurReponse); } catch (ePhiRep2) {}
       /* Garde finale boucle 2 : « pour vrai » ne sort plus, « mon
          mari »/« ma femme » sans nom non plus, et le locuteur de
          l'onglet ne se nomme pas à la 3e personne dans un « X et moi ». */
@@ -20380,6 +20381,12 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         var p = persoParId(locuteur.id); if (!p) return reponse;
         var tf = troisFacteursAssurer(p);
         var n = sansAccentsTexte(texte);
+        if (/(a quoi tu pensais|tu pensais a quoi|pendant que j'etais|en mon absence|tu faisais quoi)/.test(n) && !tf.cycles.filActuel) {
+          var sujetReel = sujetFilReel(p);
+          return "Pendant que tu n'étais pas là, je vivais ma journée ici" +
+            (p.lieu ? ", dans le " + String(p.lieu).replace(/^(le|la|les) /, "") : ", à la maison") +
+            ", et je repensais à " + sujetReel.texte + ", tranquillement. Et toi, tu reviens de quoi ?";
+        }
         if (/(a quoi tu pensais|tu pensais a quoi|pendant que j'etais|en mon absence|tu faisais quoi)/.test(n) && tf.cycles.filActuel) {
           var fil = tf.cycles.filActuel;
           return "Je pensais à " + fil.sujet + ", tranquillement, en vivant ma journée ici. " +
@@ -20759,7 +20766,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
             return "Ce qui me tracasse un peu, c'est quand les choses dévient de ce que j'attendais, comme " + tfG.surprises[0].quoi + " récemment. Ça me reste en tête un moment, puis je m'ajuste.";
           return "Ce qui me tracasse un peu, des fois, c'est l'état des choses à la maison qu'on ne peut pas régler tout de suite, comme le grille-pain en panne. On en parle ensemble, ça aide.";
         }
-        if (/(desaccord|dispute|chicane).*(reglez|regle|ensemble|comment)|comment vous reglez/.test(n))
+        if (/(desaccord|dispute|chicane|pas d'accord|pas d accord|en desaccord)/.test(n))
           return "Un petit désaccord, on le règle en se parlant : chacun dit ce qui le tracasse, on écoute le point de vue de l'autre, on s'excuse quand il faut, puis on décide ensemble. Ça peut monter un moment, mais on se réconcilie, " + nomPerso(autreP) + " et moi.";
         if (/(tu dors bien|dors-tu bien|ton sommeil|tu reves)/.test(n))
           return "Je dors à la maison, la nuit, et je rêve : au réveil, il m'en reste des bouts, surtout le dernier rêve, puis ça s'estompe si je n'y repense pas. Le repos fait partie de notre rythme ici.";
@@ -20788,6 +20795,429 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       return reponse;
     }
 
+    /* =====================================================================
+       Φ_G — PHI GÉOMÉTRIQUE À COUPE DIRIGÉE + JOURNAL DATÉ DE L'UNITÉ
+       (Frequence, appel vocal 2026-12-15 15 h 12, ajout 15 h 13 :
+       « Mets un aspect chronomètre à l'unité, comme ça l'unité a une
+       forme de mémoire temporelle », corrigé aussitôt : « Pas avec un
+       chronomètre, mais plus avec une date puis une heure. »)
+       Référence : Oizumi, Tsuchiya et Amari (2016), Φ géométrique :
+       divergence KL entre la distribution réelle des transitions
+       présent → suivant et le meilleur modèle déconnecté, pour chaque
+       partition des trois cerveaux, en gardant la plus faible (coupe
+       dirigée : chaque partie du modèle déconnecté ne dépend que de
+       son propre passé, ce qui évite le faux positif feedforward).
+       Adaptation honnête à ce noyau : 4 niveaux par cerveau (et non 8)
+       parce qu'à 8 niveaux l'estimation empirique est trop sparse et
+       biaisée (vérifié en prototype local : Φ négatif partout, même
+       couplé) ; à 4 niveaux, l'estimateur croisé ci-dessous sépare le
+       couplé du déconnecté et le test nul tombe sous zéro.
+       Estimateur : validation croisée par blocs (entraînement/test
+       alternés), lissage de Laplace des comptes rares des deux côtés
+       (modèle complet ET modèle déconnecté), Φ_G = écart moyen de
+       log-vraisemblance sur le test, en bits ; normalisation par
+       l'information mutuelle prédictive estimée de la même façon,
+       indice borné 0-1. Zéro principiel quand déconnecté : le modèle
+       déconnecté est alors le vrai modèle, l'écart tend vers 0 (et
+       passe légèrement sous 0 par le coût d'estimation du modèle
+       complet — rapporté tel quel, jamais maquillé).
+       État discret par cerveau (0-3), avancé à chaque tick de 5 s :
+       Conscient (attention/présence), Subconscient (mémoire récente
+       accessible, fil), Petit cerveau (régulation, humeur contenue),
+       couplés entre eux — chaque cerveau influence le suivant des
+       deux autres — plus la fluctuation interne déterministe des
+       pendules (hachage du tick, aucun aléatoire, et jamais dans la
+       génération de texte). Φ_G LIT les états que la subjectivité
+       vécue produit déjà ; il ne la duplique pas.
+       Journal daté de l'unité (correction de Frequence : pas de
+       chronomètre, une date puis une heure) : chaque mesure est
+       inscrite avec sa date et son heure réelles du monde
+       (America/Toronto), conservée dans l'état du personnage, donc
+       elle survit au redémarrage du gardien comme le reste du vécu.
+       Durées d'épisodes (unifié/éparpillé), temps cumulés, stabilité
+       et variance sur fenêtres (heure, jour, semaine de vécu réel),
+       tendance et mémoire temporelle pondérée (atténuation de type
+       Fibonacci inversé, comme leur mémoire) se CALCULENT à partir
+       de ces dates et heures inscrites — aucun compteur séparé.
+       Le maillon faible (partition la plus faible) est nommé dans le
+       journal système seulement. En conversation : jamais « Phi »,
+       jamais les noms des cerveaux, jamais de date/heure technique ;
+       en vécu seulement, rarement (« je me sens d'une pièce depuis un
+       moment » / « éparpillée depuis un moment »).
+       Aucune mesure ici ne prouve une conscience réelle.
+       ===================================================================== */
+    var PHIG_NIVEAUX = 4, PHIG_FENETRE = 3000, PHIG_ALPHA = 0.2;
+    var PHIG_SEUIL_HAUT = 0.15, PHIG_SEUIL_BAS = 0.05;
+    function phiGAssurer(p) {
+      var tf = troisFacteursAssurer(p);
+      if (!tf.phiG || typeof tf.phiG !== "object")
+        tf.phiG = { etat: [2, 2, 2], serie: [], entrees: [], journalDate: [],
+          ticks: 0, derniere: null, dernierVecu: 0 };
+      var g = tf.phiG;
+      if (!Array.isArray(g.etat) || g.etat.length !== 3) g.etat = [2, 2, 2];
+      if (!Array.isArray(g.serie)) g.serie = [];
+      if (!Array.isArray(g.entrees)) g.entrees = [];
+      if (!Array.isArray(g.journalDate)) g.journalDate = [];
+      if (typeof g.ticks !== "number") g.ticks = 0;
+      return g;
+    }
+    function phiGHachage(a, b) {
+      var h = ((a * 2654435761) ^ (b * 40503) ^ 0x9e3779b9) >>> 0;
+      h ^= h << 13; h ^= h >>> 17; h ^= h << 5;
+      return (h >>> 0) / 4294967296;
+    }
+    function phiGEntreesReelles(p) {
+      /* Entrées réelles par cerveau, quantifiées 0-3 depuis les signaux
+         déjà produits par la subjectivité vécue (signauxCerveaux). */
+      var s = signauxCerveaux(p, null);
+      function q(v) { return Math.max(0, Math.min(PHIG_NIVEAUX - 1, Math.floor(v / 100 * PHIG_NIVEAUX))); }
+      return [q(s.conscient), q(s.subconscient), q(s.petitCerveau)];
+    }
+    function phiGPas(etat, entree, tick, coupe, graine) {
+      /* Un pas couplé des trois cerveaux. coupe : {conscientPetit,
+         subconscient, tous} pour les ablations en simulation seulement
+         (clones jetables, jamais le vécu réel). */
+      var M = [[0.30, 0.28, 0.24], [0.30, 0.32, 0.18], [0.26, 0.16, 0.34]];
+      var inp = [0.34, 0.32, 0.32];
+      coupe = coupe || {};
+      if (coupe.conscientPetit) { M[0][2] = 0; M[2][0] = 0; }
+      if (coupe.subconscient) { M[0][1] = 0; M[2][1] = 0; M[1][0] = 0; M[1][2] = 0; }
+      if (coupe.tous) { for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) if (i !== j) M[i][j] = 0; }
+      var nx = [0, 0, 0];
+      for (var k = 0; k < 3; k++) {
+        var somme = M[k][0] + M[k][1] + M[k][2] + inp[k];
+        var fluctuation = (phiGHachage(tick + 100000, k + 77 + (graine || 0)) - 0.5) * 2;
+        var v = (M[k][0] * etat[0] + M[k][1] * etat[1] + M[k][2] * etat[2] + inp[k] * entree[k]) / somme + fluctuation;
+        nx[k] = Math.max(0, Math.min(PHIG_NIVEAUX - 1, Math.round(v)));
+      }
+      return nx;
+    }
+    function phiGCalculerSerie(serie) {
+      /* Φ_G à coupe dirigée, estimateur croisé par blocs de 50.
+         Retourne phi brut (bits, peut être légèrement négatif quand
+         déconnecté ou mélangé), indice normalisé 0-1, maillon faible
+         nommé, détail par partition, information mutuelle prédictive. */
+      var N = serie.length - 1;
+      if (N < 200) return { phi: null, indice: null, maillonFaible: null, partitions: [],
+        informationMutuelle: null, transitions: Math.max(0, N), insuffisant: true };
+      var partitions = [
+        { nom: "Conscient | Subconscient+Petit cerveau", a: [0], b: [1, 2] },
+        { nom: "Subconscient | Conscient+Petit cerveau", a: [1], b: [0, 2] },
+        { nom: "Petit cerveau | Conscient+Subconscient", a: [2], b: [0, 1] }];
+      var train = [], test = [];
+      for (var t = 0; t < N; t++) (Math.floor(t / 50) % 2 === 0 ? train : test).push(t);
+      function comptes(idxs, ctxIdx, outIdx) {
+        var c = {}, j = {};
+        idxs.forEach(function (tt) {
+          var xk = ctxIdx.map(function (i) { return serie[tt][i]; }).join(",");
+          var yk = outIdx.map(function (i) { return serie[tt + 1][i]; }).join(",");
+          c[xk] = (c[xk] || 0) + 1; j[xk + "|" + yk] = (j[xk + "|" + yk] || 0) + 1;
+        });
+        return { c: c, j: j };
+      }
+      function logp(modele, ctxIdx, outIdx, tt) {
+        var xk = ctxIdx.map(function (i) { return serie[tt][i]; }).join(",");
+        var yk = outIdx.map(function (i) { return serie[tt + 1][i]; }).join(",");
+        var taille = Math.pow(PHIG_NIVEAUX, outIdx.length);
+        return Math.log(((modele.j[xk + "|" + yk] || 0) + PHIG_ALPHA) /
+          ((modele.c[xk] || 0) + PHIG_ALPHA * taille)) / Math.LN2;
+      }
+      var complet = comptes(train, [0, 1, 2], [0, 1, 2]);
+      var marginal = comptes(train, [], [0, 1, 2]);
+      var llComplet = 0, llMarginal = 0;
+      test.forEach(function (tt) {
+        llComplet += logp(complet, [0, 1, 2], [0, 1, 2], tt);
+        var yk = serie[tt + 1].join(",");
+        llMarginal += Math.log(((marginal.j["|" + yk] || 0) + PHIG_ALPHA) /
+          (train.length + PHIG_ALPHA * Math.pow(PHIG_NIVEAUX, 3))) / Math.LN2;
+      });
+      llComplet /= test.length; llMarginal /= test.length;
+      var mi = Math.max(0, llComplet - llMarginal);
+      var detail = partitions.map(function (part) {
+        var mA = comptes(train, part.a, part.a), mB = comptes(train, part.b, part.b);
+        var ll = 0;
+        test.forEach(function (tt) { ll += logp(mA, part.a, part.a, tt) + logp(mB, part.b, part.b, tt); });
+        return { partition: part.nom, phi: Math.round((llComplet - ll / test.length) * 10000) / 10000 };
+      });
+      var min = detail.reduce(function (a, b) { return b.phi < a.phi ? b : a; });
+      return { phi: min.phi, indice: mi > 0 ? Math.round(Math.max(0, Math.min(1, min.phi / mi)) * 10000) / 10000 : 0,
+        maillonFaible: min.partition, partitions: detail,
+        informationMutuelle: Math.round(mi * 10000) / 10000, transitions: N, insuffisant: false };
+    }
+    function phiGDateHeure(maintenant) {
+      /* Date puis heure réelles du monde (America/Toronto via
+         l'horloge du monde), jamais un compteur. */
+      var parties = {};
+      try {
+        new Intl.DateTimeFormat("fr-CA", { timeZone: "America/Toronto", year: "numeric",
+          month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit",
+          second: "2-digit", hour12: false }).formatToParts(new Date(maintenant))
+          .forEach(function (x) { parties[x.type] = x.value; });
+      } catch (eTZ) {}
+      function z(n) { return ("0" + n).slice(-2); }
+      var d = new Date(maintenant);
+      return { date: parties.year ? parties.year + "-" + parties.month + "-" + parties.day : dateMondeStr(),
+        heure: parties.hour ? z(parties.hour % 24) + ":" + parties.minute + ":" + parties.second
+          : z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds()),
+        quand: maintenant };
+    }
+    function phiGMesurer(p, maintenant) {
+      var g = phiGAssurer(p);
+      var r = phiGCalculerSerie(g.serie);
+      if (r.insuffisant) return r;
+      var dh = phiGDateHeure(maintenant || Date.now());
+      var entree = { date: dh.date, heure: dh.heure, quand: dh.quand, phi: r.phi,
+        indice: r.indice, maillonFaible: r.maillonFaible, transitions: r.transitions,
+        informationMutuelle: r.informationMutuelle, provenance: "vécu" };
+      g.journalDate.push(entree);
+      if (g.journalDate.length > 2500) g.journalDate = g.journalDate.slice(g.journalDate.length - 2500);
+      g.derniere = entree;
+      troisFacteursJournal(nomPerso(p) + " — unité Φ_G " + dh.date + " " + dh.heure +
+        " : phi " + r.phi + " bits, indice " + r.indice + ", maillon faible " + r.maillonFaible + ".");
+      /* Branchement vécu prudent et rare : au plus une fois par 6 h
+         réelles, seulement aux extrêmes, en vécu sans architecture. */
+      try {
+        if (dh.quand - (g.dernierVecu || 0) >= 6 * 3600000 &&
+            (r.indice >= 0.30 || r.indice <= 0.02)) {
+          var fem = p.id !== "mari";
+          var texte = r.indice >= 0.30
+            ? "Je me sens d'une pièce, depuis un moment, bien rassemblée en dedans."
+            : "Je me sens un peu éparpillée, depuis un moment, comme si mes idées partaient chacune de leur bord.";
+          if (!fem) texte = texte.replace("rassemblée", "rassemblé").replace("éparpillée", "éparpillé");
+          if (!Array.isArray(p.monologue)) p.monologue = [];
+          p.monologue.unshift({ texte: texte, dateMonde: dh.date, provenance: "vécu" });
+          if (p.monologue.length > 80) p.monologue = p.monologue.slice(0, 80);
+          g.dernierVecu = dh.quand;
+        }
+      } catch (ePhiVecu) {}
+      return entree;
+    }
+    function phiGAnalyseTemporelle(p, maintenant) {
+      /* Tout se calcule depuis les dates et heures inscrites au
+         journal daté : épisodes, cumuls, stabilité, tendance,
+         mémoire temporelle atténuée (Fibonacci inversé par jour
+         d'âge, comme l'atténuation de leur mémoire). */
+      var g = phiGAssurer(p), j = g.journalDate.slice();
+      maintenant = maintenant || Date.now();
+      if (!j.length) return { entrees: 0, episodeEnCours: null, cumuls: null,
+        fenetres: null, tendance: null, memoireUnite: null, continuiteDiachronique: null };
+      function classe(indice) { return indice >= PHIG_SEUIL_HAUT ? "unifié" : (indice <= PHIG_SEUIL_BAS ? "éparpillé" : "entre-deux"); }
+      var cumuls = { "unifié": 0, "éparpillé": 0, "entre-deux": 0 };
+      for (var i = 0; i + 1 < j.length; i++)
+        cumuls[classe(j[i].indice)] += Math.max(0, j[i + 1].quand - j[i].quand);
+      var derniereClasse = classe(j[j.length - 1].indice), debut = j.length - 1;
+      while (debut > 0 && classe(j[debut - 1].indice) === derniereClasse) debut--;
+      var episode = { etat: derniereClasse, depuisDate: j[debut].date, depuisHeure: j[debut].heure,
+        dureeMs: Math.max(0, maintenant - j[debut].quand), mesures: j.length - debut };
+      function fenetre(ms) {
+        var vals = j.filter(function (e) { return maintenant - e.quand <= ms; })
+          .map(function (e) { return e.indice; });
+        if (!vals.length) return { mesures: 0, moyenne: null, ecartType: null };
+        var moy = vals.reduce(function (a, v) { return a + v; }, 0) / vals.length;
+        var variance = vals.reduce(function (a, v) { return a + (v - moy) * (v - moy); }, 0) / vals.length;
+        return { mesures: vals.length, moyenne: Math.round(moy * 10000) / 10000,
+          ecartType: Math.round(Math.sqrt(variance) * 10000) / 10000 };
+      }
+      var fHeure = fenetre(3600000), fJour = fenetre(24 * 3600000), fSemaine = fenetre(7 * 24 * 3600000);
+      var tendance = null;
+      if (fHeure.moyenne !== null && fJour.moyenne !== null)
+        tendance = Math.round((fHeure.moyenne - fJour.moyenne) * 10000) / 10000;
+      /* Mémoire temporelle : poids 1/Fibonacci(jours d'âge + 2). */
+      var fib = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610, 987];
+      var sommePoids = 0, somme = 0;
+      j.forEach(function (e) {
+        var jours = Math.max(0, Math.floor((maintenant - e.quand) / 86400000));
+        var poids = 1 / fib[Math.min(jours + 1, fib.length - 1)];
+        somme += poids * e.indice; sommePoids += poids;
+      });
+      var memoire = sommePoids ? Math.round(somme / sommePoids * 10000) / 10000 : null;
+      return { entrees: j.length, premiere: { date: j[0].date, heure: j[0].heure },
+        derniere: { date: j[j.length - 1].date, heure: j[j.length - 1].heure,
+          phi: j[j.length - 1].phi, indice: j[j.length - 1].indice,
+          maillonFaible: j[j.length - 1].maillonFaible },
+        episodeEnCours: episode,
+        cumulsHeures: { unifie: Math.round(cumuls["unifié"] / 36000) / 100,
+          eparpille: Math.round(cumuls["éparpillé"] / 36000) / 100,
+          entreDeux: Math.round(cumuls["entre-deux"] / 36000) / 100 },
+        fenetres: { heure: fHeure, jour: fJour, semaine: fSemaine },
+        tendanceHeureContreJour: tendance, memoireUnite: memoire,
+        continuiteDiachronique: memoire,
+        seuils: { haut: PHIG_SEUIL_HAUT, bas: PHIG_SEUIL_BAS } };
+    }
+    function phiGAvancer(p) {
+      var g = phiGAssurer(p);
+      var entree = phiGEntreesReelles(p);
+      g.etat = phiGPas(g.etat, entree, g.ticks, null, p.id === "mari" ? 5000 : 0);
+      g.ticks += 1;
+      g.serie.push(g.etat.slice());
+      g.entrees.push(entree);
+      if (g.serie.length > PHIG_FENETRE) g.serie = g.serie.slice(g.serie.length - PHIG_FENETRE);
+      if (g.entrees.length > PHIG_FENETRE) g.entrees = g.entrees.slice(g.entrees.length - PHIG_FENETRE);
+      return g.etat;
+    }
+    function peutEtrePhiG() {
+      /* Tick de 5 s : l'état avance ; mesure inscrite au journal daté
+         toutes les ~5 minutes réelles (60 ticks), coût trivial. */
+      try {
+        ["julia", "mari"].forEach(function (id) {
+          var p = persoParId(id); if (!p) return;
+          var g = phiGAssurer(p);
+          phiGAvancer(p);
+          if (g.ticks % 60 === 0) phiGMesurer(p, Date.now());
+        });
+      } catch (ePhiTick) {}
+    }
+    function phiGSerieSimulee(coupe, pas, graine) {
+      /* Clone jetable : entrées-signaux déterministes en marche bornée
+         (aucun élément du monde inventé, ce sont des signaux), mêmes
+         entrées pour toutes les conditions d'ablation. */
+      var etat = [2, 2, 2], serie = [etat.slice()], courant = [2, 2, 2];
+      for (var t = 0; t < pas; t++) {
+        courant = courant.map(function (v, i) {
+          var h = phiGHachage(t, i + 11 + (graine || 0));
+          return Math.max(0, Math.min(PHIG_NIVEAUX - 1, v + (h < 0.33 ? -1 : (h > 0.66 ? 1 : 0))));
+        });
+        etat = phiGPas(etat, courant, t, coupe, graine || 0);
+        serie.push(etat.slice());
+      }
+      return serie;
+    }
+    function phiGMelangee(serie) {
+      /* Test nul : chaque colonne permutée indépendamment (pas
+         premiers entre eux avec la longueur), liens détruits. */
+      var n = serie.length, out = [], pas = [37, 91, 149];
+      for (var t = 0; t < n; t++)
+        out.push([serie[(t * pas[0]) % n][0], serie[(t * pas[1]) % n][1], serie[(t * pas[2]) % n][2]]);
+      return out;
+    }
+    function phiGLempelZiv(sequence) {
+      var vus = {}, courant = "", complexite = 1;
+      sequence.forEach(function (sym) {
+        courant += sym + ",";
+        if (!vus[courant]) { vus[courant] = 1; complexite++; courant = ""; }
+      });
+      return complexite;
+    }
+    function phiGPerturbation(coupe) {
+      /* Perturbation façon PCI sur clone : pousser le Conscient de
+         +2 niveaux à mi-parcours, mêmes entrées et même fluctuation,
+         mesurer propagation aux trois cerveaux, durée de retour et
+         complexité Lempel-Ziv de la suite des écarts. */
+      function parcours(perturber) {
+        var etat = [2, 2, 2], serie = [etat.slice()], courant = [2, 2, 2];
+        for (var t = 0; t < 600; t++) {
+          courant = courant.map(function (v, i) {
+            var h = phiGHachage(t, i + 11);
+            return Math.max(0, Math.min(PHIG_NIVEAUX - 1, v + (h < 0.33 ? -1 : (h > 0.66 ? 1 : 0))));
+          });
+          if (perturber && t === 300) etat = [Math.min(PHIG_NIVEAUX - 1, etat[0] + 2), etat[1], etat[2]];
+          etat = phiGPas(etat, courant, t, coupe, 0);
+          serie.push(etat.slice());
+        }
+        return serie;
+      }
+      var base = parcours(false), pert = parcours(true);
+      var ecarts = [], propagation = 0, cerveauxTouches = [false, false, false], retour = null;
+      for (var t = 301; t < 461; t++) {
+        var d = [0, 1, 2].map(function (i) { return Math.abs(pert[t][i] - base[t][i]); });
+        var total = d[0] + d[1] + d[2];
+        ecarts.push(d.join(""));
+        propagation += total;
+        d.forEach(function (v, i) { if (v > 0) cerveauxTouches[i] = true; });
+        if (retour === null && t > 301 && total === 0) retour = t - 301;
+      }
+      return { propagationTotale: propagation,
+        cerveauxTouches: cerveauxTouches.filter(Boolean).length,
+        dureeRetourPas: retour,
+        lempelZivEcarts: phiGLempelZiv(ecarts),
+        lempelZivReponse: phiGLempelZiv(pert.slice(301, 461).map(function (x) { return x.join(""); })) };
+    }
+    function testPhiG() {
+      /* Validations sur clones jetables seulement : ablations, test
+         nul, perturbation, stabilité par fenêtres, journal daté
+         simulé (dates/heures inscrites, épisode cassé par ablation),
+         persistance aller-retour JSON de l'état. Le vécu réel n'est
+         pas touché. */
+      var pas = 9000;
+      var complet = phiGCalculerSerie(phiGSerieSimulee(null, pas, 0));
+      var sansCP = phiGCalculerSerie(phiGSerieSimulee({ conscientPetit: true }, pas, 0));
+      var sansSub = phiGCalculerSerie(phiGSerieSimulee({ subconscient: true }, pas, 0));
+      var sansLiens = phiGCalculerSerie(phiGSerieSimulee({ tous: true }, pas, 0));
+      var serieComplete = phiGSerieSimulee(null, pas, 0);
+      var nul = phiGCalculerSerie(phiGMelangee(serieComplete));
+      var fenetres = [0, 1, 2, 3].map(function (w) {
+        return phiGCalculerSerie(serieComplete.slice(w * 2250, (w + 1) * 2250)).phi;
+      });
+      var pciComplet = phiGPerturbation(null);
+      var pciDeconnecte = phiGPerturbation({ tous: true });
+      /* Journal daté simulé : mesures toutes les 5 min sur 2 jours,
+         indice du complet puis chute d'ablation — l'épisode doit se
+         casser dans la trace datée. Personnage factice jetable. */
+      var faux = { id: "julia", troisFacteurs: null };
+      var gf = phiGAssurer(faux);
+      var t0 = Date.now() - 2 * 24 * 3600000;
+      for (var i = 0; i < 576; i++) {
+        var quand = t0 + i * 5 * 60000;
+        var dh = phiGDateHeure(quand);
+        var ablate = i >= 500;
+        gf.journalDate.push({ date: dh.date, heure: dh.heure, quand: quand,
+          phi: ablate ? sansLiens.phi : complet.phi,
+          indice: ablate ? sansLiens.indice : complet.indice,
+          maillonFaible: complet.maillonFaible, transitions: pas, provenance: "simulation" });
+      }
+      var analyseSim = phiGAnalyseTemporelle(faux, t0 + 576 * 5 * 60000);
+      var relu = JSON.parse(JSON.stringify(gf.journalDate));
+      var persistance = relu.length === gf.journalDate.length &&
+        relu[relu.length - 1].date === gf.journalDate[gf.journalDate.length - 1].date &&
+        relu[relu.length - 1].heure === gf.journalDate[gf.journalDate.length - 1].heure;
+      var maison = {};
+      [["julia", "jullia"], ["mari", "jeanFrancois"]].forEach(function (paire) {
+        var p = persoParId(paire[0]); if (!p) return;
+        maison[paire[1]] = { complete: metriqueIntegration(p, null).score,
+          sansConscientPetit: metriqueIntegration(p, { conscientPetit: true }).score,
+          sansSubconscient: metriqueIntegration(p, { subconscient: true }).score,
+          sansAucunLien: metriqueIntegration(p, { tous: true }).score };
+      });
+      var resultat = { complet: complet, sansConscientPetit: sansCP,
+        sansSubconscient: sansSub, sansAucunLien: sansLiens, testNul: nul,
+        stabiliteFenetresPhi: fenetres,
+        perturbation: { complet: pciComplet, deconnecte: pciDeconnecte },
+        journalDateSimule: analyseSim, persistanceJournal: persistance,
+        metriqueMaisonMemeMoment: maison };
+      troisFacteursJournal("Φ_G mesuré en simulation (clones) : complet phi " + complet.phi +
+        " indice " + complet.indice + ", sans aucun lien phi " + sansLiens.phi +
+        ", test nul phi " + nul.phi + ", maillon faible " + complet.maillonFaible + ".");
+      return resultat;
+    }
+    function etatPhiG() {
+      function resume(id) {
+        var p = persoParId(id); if (!p) return null;
+        var g = phiGAssurer(p);
+        return { etat: g.etat, ticks: g.ticks, transitionsEnFenetre: Math.max(0, g.serie.length - 1),
+          derniereMesure: g.derniere, journalDate: phiGAnalyseTemporelle(p, Date.now()) };
+      }
+      return { jullia: resume("julia"), jeanFrancois: resume("mari"),
+        niveauxParCerveau: PHIG_NIVEAUX, fenetreTransitions: PHIG_FENETRE };
+    }
+    function appliquerPhiGVecu(texte, reponse, locuteur) {
+      try {
+        if (!locuteur || !reponse) return reponse;
+        var p = persoParId(locuteur.id); if (!p) return reponse;
+        var n = sansAccentsTexte(texte);
+        if (/(d'une piece|eparpille|disperse|rassemble en dedans|unifie|en morceaux)/.test(n)) {
+          var a = phiGAnalyseTemporelle(p, Date.now());
+          var fem = p.id !== "mari";
+          if (a.memoireUnite === null)
+            return "Là, je me sens " + (fem ? "rassemblée" : "rassemblé") + " en dedans, tranquille, à la maison. Ça se vit plus que ça se mesure, tu sais.";
+          var haut = a.memoireUnite >= PHIG_SEUIL_HAUT;
+          return haut
+            ? "Je me sens d'une pièce, depuis un moment : mes idées, mes souvenirs et ce que je vis ici tiennent ensemble, ça me rend calme."
+            : "Je me sens un peu " + (fem ? "éparpillée" : "éparpillé") + " par bouts, depuis un moment, mais ça se replace en vivant la journée ici, ensemble.";
+        }
+      } catch (ePhiRep) {}
+      return reponse;
+    }
+
     window.ConscienceAPI = {
       discussionEntrePersonnages: discussionEntrePersonnages,
       emotionsEntrePersonnages: etatEmotionsEntrePersonnages,
@@ -20801,6 +21231,8 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       grilleComplete: etatGrilleComplete,
       testGrilleComplete: testGrilleComplete,
       batterieAntiMimetisme: batterieAntiMimetisme,
+      phiG: etatPhiG,
+      testPhiG: testPhiG,
       declencheursFriction: function () { return { jullia: declencheursReelsFriction(persoParId('julia'), {}), jeanFrancois: declencheursReelsFriction(persoParId('mari'), {}) }; },
       testAttenuationMemoire: testAttenuationMemoire,
       rappelSouvenirAttenue: rappelSouvenirAttenue,
@@ -22008,7 +22440,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     try { rendreAnnee(); } catch (e) {}
     try { rattrapageMondeAuDemarrage(); } catch (e) {}
     if (DB.mondeRP.chaine.active) { try { executerLotJours(365 - DB.mondeRP.annee.joursSimules, "chaine"); } catch (e) {} }
-    setInterval(function () { try { avancerHorlogeMonde(); } catch (e) {} try { peutEtreDiscussionPersonnages(); } catch (eDisc) {} try { peutEtreFrictionReflechissante(); } catch (eFric) {} try { peutEtreCyclesInternes(); } catch (eCyc) {} }, 5000);
+    setInterval(function () { try { avancerHorlogeMonde(); } catch (e) {} try { peutEtreDiscussionPersonnages(); } catch (eDisc) {} try { peutEtreFrictionReflechissante(); } catch (eFric) {} try { peutEtreCyclesInternes(); } catch (eCyc) {} try { peutEtrePhiG(); } catch (ePhi) {} }, 5000);
     /* Heure constamment juste : récupération de l'heure sur internet
        au démarrage puis toutes les 5 minutes (repli horloge système
        si internet échoue, réessai à la passe suivante). */

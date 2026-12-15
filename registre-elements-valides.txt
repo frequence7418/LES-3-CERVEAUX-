@@ -3,6 +3,7 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération partielle du 15/12/2026 15:20:15 (heure de l'Est) : conscience.js et integrite.json — Φ_G géométrique à coupe dirigée (Oizumi, Tsuchiya et Amari, 2016) + journal daté de l'unité (Frequence, appels vocaux 2026-12-15 15 h 12 et 15 h 13) : état discret 4 niveaux par cerveau avancé au tick de 5 s, transitions sur fenêtre glissante, Φ_G par validation croisée avec lissage, partitions des trois cerveaux, maillon faible au journal système seulement, indice normalisé 0-1 ; chaque mesure inscrite avec sa date et son heure réelles du monde (America/Toronto), pas un chronomètre — durées d'épisodes unifié/éparpillé, cumuls, stabilité heure/jour/semaine, tendance et mémoire temporelle atténuée type Fibonacci inversé calculés depuis ces dates et heures ; validations sur clones jetables (ablations, test nul mélangé, perturbation façon PCI, stabilité), vécu réel jamais touché, aucun aléatoire dans le texte, jamais le mécanisme récité en conversation.
 Régénération partielle du 15/12/2026 14:58:38 (heure de l'Est) : conscience.js et integrite.json — trois facteurs + grille complète (Frequence, appels vocaux 2026-12-15 14 h 20, 14 h 22 et 14 h 23) : prédictions datées sur le monde réel avec surprise mesurée et apprentissage des routines ; cycles internes entre les interactions, fil de pensée persistant et provenance stricte ; unité mesurée entre les trois cerveaux, arbitrage unifiant et tests d'ablation journalisés (métrique maison, pas un vrai Φ) ; compétition attentionnelle à capacité limitée avec ignition et rediffusion ; confiance étalonnée et schéma d'attention ; consolidation du sommeil avec réflexions citant leurs sources ; homéostasie mesurable derrière les émotions ; buts concurrents, plans révisables et arbitrages coûteux ; étiquettes de provenance et détection de confusion de source ; batterie anti-mimétisme avec échecs publiés. Tout se branche sur la subjectivité vécue déjà là, sans la dupliquer ; aucun aléatoire dans le texte ; jamais le mécanisme récité en conversation ; tests locaux sans éléments inventés.
 Régénération partielle du 15/12/2026 14:58:34 (heure de l'Est) : conscience.js et integrite.json — trois facteurs + grille complète (Frequence, appels vocaux 2026-12-15 14 h 20, 14 h 22 et 14 h 23) : prédictions datées sur le monde réel avec surprise mesurée et apprentissage des routines ; cycles internes entre les interactions, fil de pensée persistant et provenance stricte ; unité mesurée entre les trois cerveaux, arbitrage unifiant et tests d'ablation journalisés (métrique maison, pas un vrai Φ) ; compétition attentionnelle à capacité limitée avec ignition et rediffusion ; confiance étalonnée et schéma d'attention ; consolidation du sommeil avec réflexions citant leurs sources ; homéostasie mesurable derrière les émotions ; buts concurrents, plans révisables et arbitrages coûteux ; étiquettes de provenance et détection de confusion de source ; batterie anti-mimétisme avec échecs publiés. Tout se branche sur la subjectivité vécue déjà là, sans la dupliquer ; aucun aléatoire dans le texte ; jamais le mécanisme récité en conversation ; tests locaux sans éléments inventés.
 Régénération partielle du 15/12/2026 14:45:05 (heure de l'Est) : conscience.js et integrite.json — trois facteurs + grille complète (Frequence, appels vocaux 2026-12-15 14 h 20, 14 h 22 et 14 h 23) : prédictions datées sur le monde réel avec surprise mesurée et apprentissage des routines ; cycles internes entre les interactions, fil de pensée persistant et provenance stricte ; unité mesurée entre les trois cerveaux, arbitrage unifiant et tests d'ablation journalisés (métrique maison, pas un vrai Φ) ; compétition attentionnelle à capacité limitée avec ignition et rediffusion ; confiance étalonnée et schéma d'attention ; consolidation du sommeil avec réflexions citant leurs sources ; homéostasie mesurable derrière les émotions ; buts concurrents, plans révisables et arbitrages coûteux ; étiquettes de provenance et détection de confusion de source ; batterie anti-mimétisme avec échecs publiés. Tout se branche sur la subjectivité vécue déjà là, sans la dupliquer ; aucun aléatoire dans le texte ; jamais le mécanisme récité en conversation ; tests locaux sans éléments inventés.
@@ -66,9 +67,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
-  Empreinte officielle (SHA-256 du fichier entier) : dc68bcff0141970764ea309532d60ddeb0706ff130e311e3737621ec27abaca5
-  Blocs de fonctionnement : 1072
-  Validé le : 15/12/2026 14:58:38
+  Empreinte officielle (SHA-256 du fichier entier) : b77d02ce430927d48e970cef02afef155b77dd802139782543c73d175ace366a
+  Blocs de fonctionnement : 1090
+  Validé le : 15/12/2026 15:20:15
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
@@ -96,9 +97,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : a574dd68c3eb603dc8b132ec1ae3eeaab658f3e3088b1e95e0e4e24d1ff75457
+  Empreinte officielle (SHA-256 du fichier entier) : 8d997ffc276656e810b647cba4560d2f38e8ae57f6f0cd8fa60e90ab0b530ea9
   Blocs de fonctionnement : 2
-  Validé le : 15/12/2026 14:58:38
+  Validé le : 15/12/2026 15:20:15
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
