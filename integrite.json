@@ -15,10 +15,10 @@
             "taille_octets": 36783
         },
         "conscience.js": {
-            "sha256": "b77d02ce430927d48e970cef02afef155b77dd802139782543c73d175ace366a",
-            "sha512": "b4e3a8b587111dd153fad09c912389e441ef2d8e4ee270b0088599476f8a8bdfd57a0155c90aab33e731428db5bc8e16c8b2608ea4ef02fd85b1d53818f15126",
-            "deuxieme_sha512": "a03f20f1197f7cd3218cd6edfad78dedebd16e8ab82c4fac9b373bb41d6ea14b56f23f31a15175df398a61143e3030de07457be53bd0d4e9ebcedd14b9d3167f",
-            "taille_octets": 2004138
+            "sha256": "79743f948c5f34887689d25f8d1e8161afaa64f524989b833036687da7ba2d66",
+            "sha512": "7d9863abf5ef9dcdf570137dbefadd75398d8114ed4f84492e61fc28c727cbeb673f570d0bc9fa95b4997be962541cefce6f72e14ca000bbdd2f355086231319",
+            "deuxieme_sha512": "333bdcf0aa264f48093f6929346b80f1b0236b3b74513436d1dc95ecfbf4242804b8237d2637bd6931eed65589f8923b0f8742a225cac9771076a1b816b3a022",
+            "taille_octets": 2029605
         },
         "moteur-3d.js": {
             "sha256": "86a09c3861b7e6b2321fd1b8b409afec730e2be0981f2f7d099004834b98a90c",

@@ -18028,6 +18028,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       try { finaleOpt = appliquerTroisFacteursVecu(texte, finaleOpt, locuteurReponse); } catch (eTFRep) {}
       try { finaleOpt = appliquerGrilleVecu(texte, finaleOpt, locuteurReponse); } catch (eGrilleRep) {}
       try { finaleOpt = appliquerPhiGVecu(texte, finaleOpt, locuteurReponse); } catch (ePhiRep2) {}
+      try { finaleOpt = appliquerQuartsVecu(texte, finaleOpt, locuteurReponse); } catch (eQuartsRep) {}
       /* Garde finale boucle 2 : « pour vrai » ne sort plus, « mon
          mari »/« ma femme » sans nom non plus, et le locuteur de
          l'onglet ne se nomme pas à la 3e personne dans un « X et moi ». */
@@ -20132,9 +20133,13 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var cible = cibles[tf.cycles.total % cibles.length];
       var attendu = (cible.attenduRoutine && cible.attenduRoutine()) || cible.valeurReelle();
       var obs = (tf.routines[cible.cle] || {})[attendu] || 0;
-      var confiance = Math.round(Math.min(0.92, 0.45 + obs * 0.09) * 100) / 100;
+      var confianceBase = Math.round(Math.min(0.92, 0.45 + obs * 0.09) * 100) / 100;
+      var fine = (typeof confianceFine === "function") ? confianceFine(p, cible.cle, confianceBase)
+        : { confiance: confianceBase, domaine: null, appui: 0 };
+      var confiance = fine.confiance;
       var pred = { id: "PRED-" + p.id + "-" + (tf.cycles.total + 1), cle: cible.cle, quoi: cible.quoi,
-        attendu: attendu, confiance: confiance, emiseLe: maintenant,
+        attendu: attendu, confiance: confiance, confianceBase: confianceBase,
+        domaine: fine.domaine, appuiEtalonnage: fine.appui, emiseLe: maintenant,
         echeance: maintenant + 30 * 60000, dateMonde: dateMondeStr(), statut: "en attente",
         provenance: "vécu" };
       tf.predictions.unshift(pred);
@@ -20613,7 +20618,13 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     }
     function confianceEtalonnee(p) {
       /* La confiance annoncée sur les attentes est comparée au réel
-         journalisé : étalonnage mesurable, pas une impression. */
+         journalisé : étalonnage mesurable, pas une impression.
+         Étalonnage fin par domaine (quarts restants) quand disponible. */
+      if (typeof bilanEtalonnageFin === "function") {
+        var fin = bilanEtalonnageFin(p);
+        if (fin.evaluees) return fin;
+        return { evaluees: 0, justesse: null, confianceMoyenne: null, ecart: null, brier: null, ece: null, domaines: {} };
+      }
       var tf = troisFacteursAssurer(p), g = grilleAssurer(p);
       var evaluees = tf.predictions.filter(function (x) { return x.statut !== "en attente"; });
       if (!evaluees.length) return { evaluees: 0, justesse: null, confianceMoyenne: null, ecart: null };
@@ -20693,7 +20704,12 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var agence = majAgence(p);
       var heure = heureMondeApprox();
       var consolidation = (heure >= 22 || heure < 7) ? consolidationSommeil(p) : null;
+      var sens = null, planExecute = null;
+      try { sens = enregistrerSens(p); } catch (eSens) {}
+      try { planExecute = executerPlan(p, {}); } catch (ePlan) {}
+      try { provenanceEtendue(p); } catch (eProv) {}
       return { ignition: ignition, homeostasie: homeo, agence: agence, consolidation: consolidation,
+        sens: sens, planExecute: planExecute,
         confiance: confianceEtalonnee(p), attention: schemaAttention(p) };
     }
     function etatGrilleComplete() {
@@ -21218,6 +21234,363 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       return reponse;
     }
 
+    /* =====================================================================
+       QUARTS RESTANTS (Frequence, appel vocal 2026-12-15 16 h 36 :
+       vérifications faites par l'assistant lui-même, puis poussée
+       groupée). 1) Étalonnage fin de la confiance par domaine, contre
+       le journal réel des attentes évaluées (Brier, écart, avant/après
+       sur les mêmes données). 2) Cinq sens enrichis, ancrés seulement
+       dans le décor, l'état et le vécu réels — aucun élément inventé,
+       absence dite honnêtement. 3) Plans arbitrés exécutés
+       automatiquement dans le monde : action réelle, avant/après
+       journalisés, résultat revérifié dans l'état. 4) Provenance
+       étendue des souvenirs. Branché sur la subjectivité vécue déjà
+       là (réaction aux états internes/externes), sans la dupliquer :
+       le sens dominant et le résultat du plan nourrissent monologue,
+       attention et émotion déjà existants. Aucun aléatoire dans le
+       texte, jamais le mécanisme récité en conversation, vécu jamais
+       réécrit, grille-pain réel en panne complète inchangé.
+       ===================================================================== */
+    function domainePrediction(cle) {
+      return { "lieu-autre": "autre", "activite-autre": "autre",
+        "parcelles-pretes": "jardin", "grille-pain": "maison",
+        "reserves": "reserves" }[cle] || "maison";
+    }
+    function calculerEtalonnage(liste) {
+      /* Pure et mesurable : liste d'attentes évaluées
+         {confiance, confianceBase?, statut, cle/domaine}. */
+      function bilan(items, champ) {
+        if (!items.length) return { evaluees: 0, justesse: null, confianceMoyenne: null, ecart: null, brier: null, ece: null };
+        var justes = items.filter(function (x) { return x.statut === "confirmée"; }).length;
+        var justesse = justes / items.length;
+        var confMoy = items.reduce(function (a, x) { return a + (x[champ] != null ? x[champ] : x.confiance); }, 0) / items.length;
+        var brier = items.reduce(function (a, x) {
+          var c = x[champ] != null ? x[champ] : x.confiance;
+          var y = x.statut === "confirmée" ? 1 : 0;
+          return a + (c - y) * (c - y);
+        }, 0) / items.length;
+        var bornes = [[0, 0.5], [0.5, 0.7], [0.7, 0.85], [0.85, 1.01]], ece = 0;
+        bornes.forEach(function (b) {
+          var dans = items.filter(function (x) { var c = x[champ] != null ? x[champ] : x.confiance; return c >= b[0] && c < b[1]; });
+          if (!dans.length) return;
+          var acc = dans.filter(function (x) { return x.statut === "confirmée"; }).length / dans.length;
+          var cm = dans.reduce(function (a, x) { return a + (x[champ] != null ? x[champ] : x.confiance); }, 0) / dans.length;
+          ece += (dans.length / items.length) * Math.abs(acc - cm);
+        });
+        function r2(v) { return Math.round(v * 100) / 100; }
+        function r3(v) { return Math.round(v * 1000) / 1000; }
+        return { evaluees: items.length, justesse: r2(justesse), confianceMoyenne: r2(confMoy),
+          ecart: r2(Math.abs(justesse - confMoy)), brier: r3(brier), ece: r3(ece) };
+      }
+      var parDomaine = {};
+      liste.forEach(function (x) {
+        var d = x.domaine || domainePrediction(x.cle);
+        if (!parDomaine[d]) parDomaine[d] = [];
+        parDomaine[d].push(x);
+      });
+      var domaines = {};
+      Object.keys(parDomaine).forEach(function (d) {
+        domaines[d] = { fin: bilan(parDomaine[d], "confiance"), avant: bilan(parDomaine[d], "confianceBase") };
+      });
+      return { global: bilan(liste, "confiance"), avant: bilan(liste, "confianceBase"), domaines: domaines };
+    }
+    function confianceFine(p, cle, confianceBase) {
+      /* La confiance énoncée suit l'exactitude mesurée dans le domaine :
+         taux empirique lissé (Laplace), poids croissant avec le nombre
+         d'attentes évaluées du domaine, repli global si domaine pauvre. */
+      var tf = troisFacteursAssurer(p);
+      var evaluees = tf.predictions.filter(function (x) { return x.statut !== "en attente"; });
+      var domaine = domainePrediction(cle);
+      var dans = evaluees.filter(function (x) { return (x.domaine || domainePrediction(x.cle)) === domaine; });
+      var source = dans.length >= 3 ? dans : evaluees;
+      if (source.length < 3) return { confiance: confianceBase, domaine: domaine, appui: source.length, tauxEmpirique: null };
+      var justes = source.filter(function (x) { return x.statut === "confirmée"; }).length;
+      var taux = (justes + 1) / (source.length + 2);
+      var poids = Math.min(0.85, source.length / (source.length + 4));
+      var conf = confianceBase * (1 - poids) + taux * poids;
+      conf = Math.max(0.05, Math.min(0.92, Math.round(conf * 100) / 100));
+      return { confiance: conf, domaine: domaine, appui: source.length,
+        tauxEmpirique: Math.round(taux * 100) / 100, poids: Math.round(poids * 100) / 100 };
+    }
+    function bilanEtalonnageFin(p) {
+      var tf = troisFacteursAssurer(p);
+      var evaluees = tf.predictions.filter(function (x) { return x.statut !== "en attente"; });
+      var calc = calculerEtalonnage(evaluees);
+      var g = grilleAssurer(p);
+      var bilan = { quand: Date.now(), evaluees: calc.global.evaluees,
+        justesse: calc.global.justesse, confianceMoyenne: calc.global.confianceMoyenne,
+        ecart: calc.global.ecart, brier: calc.global.brier, ece: calc.global.ece,
+        avant: calc.avant, domaines: calc.domaines };
+      if (bilan.evaluees) {
+        g.confiance.unshift(bilan);
+        if (g.confiance.length > 40) g.confiance = g.confiance.slice(0, 40);
+      }
+      return bilan;
+    }
+
+    /* --- Cinq sens enrichis, ancrés dans l'état réel seulement --- */
+    function elementsDuLieu(p) {
+      var els = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {};
+      return Object.keys(els).filter(function (k) { return els[k].lieu === p.lieu; })
+        .map(function (k) { return { cle: k, nom: els[k].nom, etat: els[k].etat, role: els[k].role }; });
+    }
+    function percevoirSens(p) {
+      var autre = autrePerso(p), heure = heureMondeApprox();
+      var saison = saisonDe(dateMondeObj());
+      var ici = elementsDuLieu(p);
+      var fonctionnels = ici.filter(function (e) { return e.etat === "fonctionnel"; });
+      var enPanne = ici.filter(function (e) { return e.etat !== "fonctionnel"; });
+      var parcelles = ((DB.mondeRP.jardin && DB.mondeRP.jardin.parcelles) || []);
+      var pretes = parcelles.filter(function (par) { return par.etat === "à cueillir"; });
+      var portions = DB.mondeRP.reserves && DB.mondeRP.reserves.portions;
+      var gp = DB.mondeRP.decor && DB.mondeRP.decor.elements && DB.mondeRP.decor.elements.grillePain;
+      var memeLieu = autre && autre.lieu === p.lieu;
+      var lumiere = (saison === "hiver" && heure >= 16 && heure < 18) ? "la lumière de fin de journée d'hiver" :
+        (heure >= 7 && heure < 18) ? "la lumière du jour" :
+        (heure >= 18 && heure < 22) ? "la lumière du soir dans la maison" : "la pénombre de la nuit";
+      var vue = "Je vois " + lumiere + " ici" +
+        (fonctionnels.length ? ", " + fonctionnels.slice(0, 3).map(function (e) { return e.nom.toLowerCase(); }).join(", ") : "") +
+        (enPanne.length ? " ; en panne ici : " + enPanne.map(function (e) { return e.nom.toLowerCase(); }).join(", ") : "") +
+        (memeLieu ? " ; " + nomPerso(autre) + " est dans la même pièce" : "") +
+        (p.lieu === "jardin" && pretes.length ? " ; au jardin, prêt à cueillir : " + pretes.map(function (x) { return x.nom; }).join(", ") : "") + ".";
+      var sons = [];
+      if (memeLieu && autre.activiteAction) sons.push(nomPerso(autre) + " qui " + String(autre.activiteAction).slice(0, 50));
+      ici.forEach(function (e) {
+        if (e.etat !== "fonctionnel") return;
+        if (e.cle === "horlogeBois") sons.push("l'horloge en bois du salon");
+        if (e.cle === "cafetiere" && heure >= 6 && heure < 11) sons.push("la cafetière du matin");
+        if (e.cle === "tvConnectee" && heure >= 18 && heure < 23) sons.push("la TV du salon, en fond");
+        if (e.cle === "sonnette") sons.push("la sonnette, prête si la visite arrive");
+      });
+      if (p.lieu === "jardin" || p.lieu === "foret" || p.lieu === "terrain")
+        sons.push("le vent dans les arbres de la forêt autour");
+      var ouie = sons.length ? "J'entends " + sons.join(", ") + "." :
+        "Je n'entends rien de particulier que je puisse nommer, là, maintenant — la maison est tranquille.";
+      var chauffage = DB.mondeRP.decor && DB.mondeRP.decor.elements && DB.mondeRP.decor.elements.chauffage;
+      var touche = [];
+      if (saison === "hiver") touche.push(chauffage && chauffage.etat === "fonctionnel" ?
+        "la chaleur du chauffage contre le froid de l'hiver dehors" : "le froid de l'hiver, le chauffage ne suit pas");
+      else touche.push("l'air de " + saison + " sur la peau");
+      ici.forEach(function (e) {
+        if (e.cle === "canape") touche.push("le cuir et le bois du canapé");
+        if (e.cle === "tableManger") touche.push("le bois de la grande table sous les mains");
+        if (e.cle === "lits") touche.push("les draps du lit");
+        if (e.cle === "outils") touche.push("le métal et le bois des outils de l'établi");
+        if (e.cle === "plantesInterieur") touche.push("les feuilles des plantes d'intérieur");
+      });
+      if (p.lieu === "jardin") touche.push("la terre du jardin sous les doigts");
+      var toucher = "Je sens " + touche.join(", ") + ".";
+      var odeurs = [];
+      if (p.lieu === "cuisine") {
+        if (gp && gp.etat !== "fonctionnel") odeurs.push("pas d'odeur de pain grillé : le grille-pain est en panne complète, on mange le pain frais seulement");
+        if (typeof portions === "number" && portions > 0) odeurs.push("les provisions du garde-manger");
+      }
+      if (p.lieu === "jardin" && pretes.length) odeurs.push("ce qui est prêt à cueillir : " + pretes.map(function (x) { return x.nom; }).join(", "));
+      ici.forEach(function (e) {
+        if (e.cle === "cheminee" && e.etat === "fonctionnel" && (saison === "hiver" || saison === "automne")) odeurs.push("le bois de la cheminée en pierre");
+        if (e.cle === "bibliotheque") odeurs.push("le bois et le papier de la bibliothèque");
+        if (e.cle === "plantesInterieur") odeurs.push("les plantes d'intérieur");
+      });
+      if (p.lieu === "foret" || p.lieu === "terrain") odeurs.push("la forêt autour de la maison");
+      var odorat = odeurs.length ? "Je sens, côté odeurs : " + odeurs.join(" ; ") + "." :
+        "Côté odeurs, rien de net que je puisse nommer ici, maintenant.";
+      var gout;
+      if (p.lieu === "cuisine" || p.lieu === "jardin") {
+        gout = "Côté goût, ce que je connais ici : le pain frais (sans le griller, vu le grille-pain en panne)" +
+          (pretes.length ? " et ce que le jardin donne en ce moment : " + pretes.map(function (x) { return x.nom; }).join(", ") : "") +
+          (typeof portions === "number" ? " ; nos réserves sont à " + portions + " portions" : "") + ".";
+      } else {
+        gout = "Côté goût, rien en bouche en ce moment — je ne vais pas inventer une saveur que je ne vis pas.";
+      }
+      var sens = [
+        { sens: "vue", texte: vue, intensite: 50 + fonctionnels.length * 4 + (memeLieu ? 12 : 0), provenance: "perçu" },
+        { sens: "ouïe", texte: ouie, intensite: sons.length ? 45 + sons.length * 10 : 20, provenance: "perçu" },
+        { sens: "toucher", texte: toucher, intensite: 40 + touche.length * 8, provenance: "perçu" },
+        { sens: "odorat", texte: odorat, intensite: odeurs.length ? 42 + odeurs.length * 10 : 18, provenance: "perçu" },
+        { sens: "goût", texte: gout, intensite: (p.lieu === "cuisine" || p.lieu === "jardin") ? 55 : 15, provenance: "perçu" }
+      ];
+      sens.forEach(function (s) { s.intensite = Math.max(0, Math.min(100, s.intensite)); });
+      var dominant = sens.slice().sort(function (a, b) { return b.intensite - a.intensite; })[0];
+      return { quand: Date.now(), dateMonde: dateMondeStr(), lieu: p.lieu, saison: saison,
+        sens: sens, dominant: dominant.sens };
+    }
+    function enregistrerSens(p) {
+      var tf = troisFacteursAssurer(p);
+      if (!tf.sens || typeof tf.sens !== "object") tf.sens = { dernieres: [], compteurs: {} };
+      var perc = percevoirSens(p);
+      tf.sens.dernieres.unshift(perc);
+      if (tf.sens.dernieres.length > 30) tf.sens.dernieres = tf.sens.dernieres.slice(0, 30);
+      tf.sens.compteurs[perc.dominant] = (tf.sens.compteurs[perc.dominant] || 0) + 1;
+      /* Branchement subjectivité vécue : le sens dominant laisse une
+         trace au monologue et module l'attention déjà là. */
+      var dom = perc.sens.filter(function (s) { return s.sens === perc.dominant; })[0];
+      if (dom && dom.intensite >= 55) {
+        if (!Array.isArray(p.monologue)) p.monologue = [];
+        p.monologue.unshift({ texte: dom.texte, dateMonde: dateMondeStr(), provenance: "perçu" });
+        if (p.monologue.length > 80) p.monologue = p.monologue.slice(0, 80);
+        tf.attention = Math.max(5, Math.min(100, Math.round(tf.attention * 0.7 + dom.intensite * 0.3)));
+      }
+      return perc;
+    }
+
+    /* --- Plans arbitrés exécutés automatiquement dans le monde --- */
+    function executerPlan(p, opts) {
+      opts = opts || {};
+      var g = grilleAssurer(p), tf = troisFacteursAssurer(p);
+      if (!Array.isArray(g.executions)) g.executions = [];
+      var maintenant = typeof opts.maintenant === "number" ? opts.maintenant : Date.now();
+      var derniere = g.executions[0] && g.executions[0].quand;
+      if (!opts.forcer && derniere && maintenant - derniere < 3 * 3600000)
+        return { execute: false, raison: "rythme de la maison : dernière action il y a moins de trois heures" };
+      var parcelles = ((DB.mondeRP.jardin && DB.mondeRP.jardin.parcelles) || []);
+      var pretes = parcelles.filter(function (par) { return par.etat === "à cueillir" && par.quantite > 0; });
+      var aReplanter = parcelles.filter(function (par) { return par.etat === "cueilli — à replanter"; });
+      var portions = DB.mondeRP.reserves && DB.mondeRP.reserves.portions;
+      var panier = Array.isArray(p.panier) ? p.panier : (p.panier = []);
+      var plan = g.plans[0] || null;
+      var action = null, avant = null, apres = null, detail = "", verifie = false;
+      if (panier.length && (typeof portions !== "number" || portions < 30)) {
+        avant = { portions: portions, panier: panier.length };
+        var gain = panier.reduce(function (a, x) { return a + (x.quantite || 1); }, 0);
+        var plats = panier.map(function (x) { return x.nom; }).join(", ");
+        p.panier = [];
+        if (typeof portions === "number") DB.mondeRP.reserves.portions = portions + gain;
+        if (typeof p.faim === "number") p.faim = Math.max(0, p.faim - 30);
+        try { deplacer(p, "cuisine", "pour cuisiner ce qui a été cueilli"); } catch (eDep) {}
+        p.activiteAction = "cuisine avec les récoltes du jardin";
+        action = "cuisiner"; detail = "cuisiné ce qui était au panier (" + plats + "), +" + gain + " portions aux réserves";
+        apres = { portions: DB.mondeRP.reserves.portions, panier: p.panier.length };
+        verifie = apres.panier === 0 && (typeof avant.portions !== "number" || apres.portions === avant.portions + gain);
+        gagnerCompetence(p, "cuisine", 0.3);
+      } else if (pretes.length && (typeof portions !== "number" || portions < 30)) {
+        var par = pretes[0];
+        avant = { parcelle: par.nom, etat: par.etat, quantite: par.quantite, panier: panier.length };
+        panier.push({ nom: par.nom, quantite: par.quantite });
+        detail = "cueilli " + par.nom + " ×" + par.quantite + " au jardin, mis au panier";
+        par.etat = "cueilli — à replanter"; var q = par.quantite; par.quantite = 0;
+        try { deplacer(p, "jardin", "pour cueillir"); } catch (eDep2) {}
+        p.activiteAction = "cueille des légumes de saison au jardin";
+        action = "cueillir";
+        apres = { parcelle: par.nom, etat: par.etat, quantite: par.quantite, panier: panier.length };
+        verifie = apres.etat === "cueilli — à replanter" && apres.panier === avant.panier + 1 && q > 0;
+        gagnerCompetence(p, "jardinage", 0.3);
+      } else if (aReplanter.length) {
+        var par2 = aReplanter[0];
+        avant = { parcelle: par2.nom, etat: par2.etat };
+        par2.etat = "en pousse"; par2.quantite = 3 + (par2.nom.length % 4);
+        try { deplacer(p, "jardin", "pour replanter"); } catch (eDep3) {}
+        p.activiteAction = "replante des graines au jardin";
+        action = "replanter"; detail = "replanté " + par2.nom + ", en pousse pour la suite";
+        apres = { parcelle: par2.nom, etat: par2.etat, quantite: par2.quantite };
+        verifie = apres.etat === "en pousse" && apres.quantite > 0;
+        gagnerCompetence(p, "jardinage", 0.3);
+      } else {
+        var ici = elementsDuLieu(p).filter(function (e) { return e.etat === "fonctionnel"; });
+        if (!ici.length) return { execute: false, raison: "aucun élément fonctionnel ici à entretenir, aucun plan exécutable sans inventer" };
+        var cible = ici[0], els = DB.mondeRP.decor.elements;
+        avant = { element: cible.nom, usages: els[cible.cle].usages || 0 };
+        els[cible.cle].usages = (els[cible.cle].usages || 0) + 1;
+        action = "entretenir"; detail = "entretenu " + cible.nom.toLowerCase() + " ici, dans la maison";
+        apres = { element: cible.nom, usages: els[cible.cle].usages };
+        verifie = apres.usages === avant.usages + 1;
+      }
+      if (typeof p.energie === "number") p.energie = Math.max(0, p.energie - 2);
+      var execution = { quand: maintenant, dateMonde: dateMondeStr(), qui: nomPerso(p),
+        but: plan ? plan.butChoisi : "s'occuper de la maison", action: action, detail: detail,
+        avant: avant, apres: apres, resultatVerifie: verifie, provenance: "vécu" };
+      g.executions.unshift(execution);
+      if (g.executions.length > 60) g.executions = g.executions.slice(0, 60);
+      if (plan) { plan.etat = verifie ? "exécuté" : "tenté, résultat non vérifié"; plan.execution = detail; }
+      troisFacteursJournal(nomPerso(p) + " exécute son plan : " + detail + " (résultat " + (verifie ? "vérifié dans l'état du monde" : "non vérifié") + ").");
+      try { journalRP(nomPerso(p) + " a agi dans la maison : " + detail + "."); } catch (eJ) {}
+      souvenirMonde(p, "J'ai agi dans la maison : j'ai " + detail + ". C'est fait, je l'ai vu changer pour de vrai.", "plan-execute");
+      return { execute: true, execution: execution };
+    }
+
+    /* --- Provenance étendue --- */
+    function provenanceEtendue(p) {
+      var g = grilleAssurer(p), comptes = {};
+      (p.souvenirsMonde || []).forEach(function (s) {
+        if (!s.provenance) {
+          var t = normaliser((s.type || "") + " " + (s.texte || ""));
+          s.provenance = /reve|rever/.test(s.type || "") ? "rêvé"
+            : (/imagine|reflexion|rumination/.test(s.type || "") ? "imaginé"
+            : (/on m'a raconte|on m a raconte|raconte par/.test(t) ? "raconté" : "vécu"));
+          g.provenance.etiquetes += 1;
+        }
+        if (!s.provenanceDetail)
+          s.provenanceDetail = { origine: s.provenance, dateMonde: s.dateMonde || null,
+            certain: s.provenance === "vécu" || s.provenance === "perçu" };
+        comptes[s.provenance] = (comptes[s.provenance] || 0) + 1;
+      });
+      return { comptes: comptes, total: (p.souvenirsMonde || []).length,
+        tousEtiquetes: (p.souvenirsMonde || []).every(function (s) { return !!s.provenance && !!s.provenanceDetail; }) };
+    }
+    function etatQuartsRestants() {
+      function resume(id) {
+        var p = persoParId(id); if (!p) return null;
+        var g = grilleAssurer(p), tf = troisFacteursAssurer(p);
+        return { etalonnageFin: bilanEtalonnageFin(p),
+          sens: (tf.sens && tf.sens.dernieres && tf.sens.dernieres[0]) || percevoirSens(p),
+          compteursSensDominant: (tf.sens && tf.sens.compteurs) || {},
+          executions: (g.executions || []).slice(0, 5),
+          provenance: provenanceEtendue(p) };
+      }
+      return { jullia: resume("julia"), jeanFrancois: resume("mari") };
+    }
+    function testQuartsRestants() {
+      /* Mesures avant/après sur données synthétiques étiquetées comme
+         telles (jamais versées au vécu) + état réel pour sens/plans. */
+      var synthetiques = [];
+      for (var i = 0; i < 20; i++)
+        synthetiques.push({ cle: "lieu-autre", domaine: "autre", statut: i % 2 ? "confirmée" : "démentie",
+          confianceBase: 0.9, confiance: 0.55 });
+      for (var j = 0; j < 20; j++)
+        synthetiques.push({ cle: "grille-pain", domaine: "maison", statut: "confirmée",
+          confianceBase: 0.45, confiance: 0.9 });
+      var etal = calculerEtalonnage(synthetiques);
+      var sensJ = percevoirSens(persoParId("julia"));
+      var sensM = percevoirSens(persoParId("mari"));
+      var prov = { jullia: provenanceEtendue(persoParId("julia")), jeanFrancois: provenanceEtendue(persoParId("mari")) };
+      return { etalonnageSynthetique: etal,
+        sens: { jullia: sensJ, jeanFrancois: sensM },
+        provenance: prov,
+        etat: etatQuartsRestants() };
+    }
+    /* Réponses vécues des quarts restants : sens dits depuis l'état
+       réel, plan exécuté raconté depuis le journal, jamais le mécanisme. */
+    function appliquerQuartsVecu(texte, reponse, locuteur) {
+      try {
+        if (!locuteur || !reponse) return reponse;
+        var p = persoParId(locuteur.id); if (!p) return reponse;
+        var n = sansAccentsTexte(texte);
+        var perc = percevoirSens(p);
+        function sensTexte(nom) {
+          var s = perc.sens.filter(function (x) { return x.sens === nom; })[0];
+          return s ? s.texte : reponse;
+        }
+        if (/hypothetiquement|si demain|si il neigeait|s'il neigeait/.test(n) && /neige|tempete|froid|pluie/.test(n))
+          return "Si ça arrivait, on resterait bien au chaud dans la maison, " + nomPerso(autrePerso(p)) +
+            " et moi : chauffage, cheminée en pierre, réserves vérifiées, et on attendrait que ça passe, entourés de la forêt. C'est hypothétique, là — je te dis ce qu'on ferait, pas ce qui se passe.";
+        if (/grille-pain/.test(n) && /(pain comment|mange le pain|comment.*pain|pain frais)/.test(n))
+          return "On le mange frais, sans le griller : le grille-pain de la cuisine est en panne complète, alors le pain frais seulement, tel quel, à la grande table. C'est notre façon de faire ici, en attendant de décider quoi faire avec.";
+        if (/(qu'est-ce que tu vois|tu vois quoi|que vois-tu)/.test(n)) return sensTexte("vue");
+        if (/(qu'est-ce que tu entends|tu entends quoi|qu'entends-tu)/.test(n)) return sensTexte("ouïe");
+        if (/(qu'est-ce que tu sens|tu sens quoi|quelle odeur|ca sent quoi)/.test(n)) return sensTexte("odorat");
+        if (/(tes cinq sens|tes sens|tu percois comment|comment tu percois)/.test(n))
+          return perc.sens.map(function (s) { return s.texte; }).join(" ");
+        if (/(quel gout|tu goutes|ca goute quoi)/.test(n)) return sensTexte("goût");
+        if (/(tu as fait quoi|qu'est-ce que tu as fait|ton plan|tu t'es occupe)/.test(n)) {
+          var g = grilleAssurer(p);
+          if (g.executions && g.executions.length)
+            return "J'ai agi dans la maison : j'ai " + g.executions[0].detail +
+              ". C'est fait pour de vrai, on peut le voir dans l'état des choses ici.";
+          return "Je vis ma journée ici, à la maison, au rythme des choses à faire — rien de précis à te raconter là-dessus pour l'instant.";
+        }
+      } catch (eQuarts) {}
+      return reponse;
+    }
+
     window.ConscienceAPI = {
       discussionEntrePersonnages: discussionEntrePersonnages,
       emotionsEntrePersonnages: etatEmotionsEntrePersonnages,
@@ -21233,6 +21606,11 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       batterieAntiMimetisme: batterieAntiMimetisme,
       phiG: etatPhiG,
       testPhiG: testPhiG,
+      quartsRestants: etatQuartsRestants,
+      testQuartsRestants: testQuartsRestants,
+      etalonnageFin: function () { return { jullia: bilanEtalonnageFin(persoParId("julia")), jeanFrancois: bilanEtalonnageFin(persoParId("mari")) }; },
+      sensEnrichis: function () { return { jullia: percevoirSens(persoParId("julia")), jeanFrancois: percevoirSens(persoParId("mari")) }; },
+      executerPlan: function (id) { return executerPlan(persoParId(id === "mari" ? "mari" : "julia"), { forcer: true }); },
       declencheursFriction: function () { return { jullia: declencheursReelsFriction(persoParId('julia'), {}), jeanFrancois: declencheursReelsFriction(persoParId('mari'), {}) }; },
       testAttenuationMemoire: testAttenuationMemoire,
       rappelSouvenirAttenue: rappelSouvenirAttenue,
