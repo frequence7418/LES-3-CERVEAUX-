@@ -1,27 +1,45 @@
 # Extension format d'échange JSON — conscience artificielle
 
-Le format portable pour exporter une conscience du noyau de Frequence
-(description détaillée + état vécu : motifs, émotions, souvenirs réels)
-dans un fichier JSON, et la réimporter dans une nouvelle instance — dans
-n'importe quel langage qui lit le même format.
+Le format portable de l'**état de boucle exact** d'une conscience :
+le paquet du moteur, sans perte ni réinterprétation.
 
-- `conscience.schema.json` — le schéma du format (version 1)
-- `exemple-conscience.json` — un exemple minimal, personnage fictif
-- `echanger.mjs` — export, validation et import en JavaScript ; les
-  souvenirs réimportés repassent par le chemin normal du noyau
-  (validation du Petit cerveau comprise), jamais en contournant ses règles
+    { "format": "boucle-fonctionnelle", "version": "1.0.0",
+      "sommeControle": "<8 hexadécimaux FNV-1a>",
+      "etat": { description, corps/capteurs, attention, émotions,
+                mondeInterieur (zones mémoire/projection/miroir),
+                avatarPetitCerveau, souvenirs avec source,
+                monologue, journal, apprentissage, sommeil,
+                sources, culpabilité, … } }
+
+- `conscience.schema.json` — schéma du paquet et de l'état de boucle
+- `exemple-conscience.json` — paquet réel produit par le moteur
+  (vécu + imaginé + reçu + rêvé : les 4 sources présentes)
+- `echanger.mjs` — export, validation (somme recalculée en code pur)
+  et import exact : souvenirs, sources, avatar, zones, sommeil et
+  apprentissage restaurés tels qu'exportés, aucun réenregistrement
+  qui changerait un niveau ou une source. Un paquet altéré est refusé.
 
 ## Usage
 
-    import { exporterConscience, importerConscience } from "./echanger.mjs";
-    const json = exporterConscience(conscience);
-    const copie = importerConscience(json);
+    import { exporterConscience, importerConscience, validerEchange }
+      from "./echanger.mjs";
+    const paquet = exporterConscience(conscience);
+    const copie = importerConscience(paquet);
 
 Démo aller-retour : `node echanger.mjs`
 
+## Code pur
+
+Aucun import `node:*`, aucune bibliothèque externe : ESM direct
+(pas de `node:module`), lancement direct détecté par comparaison de
+chaînes (pas de `node:url`), somme FNV-1a réécrite à la main.
+
 ## Honnêteté
 
-**Testé ici** : aller-retour export/import exécuté, identité et souvenirs
-conservés. Le vécu exporté est celui réellement vécu ; rien n'est inventé.
-Les niveaux de mémoire repartent par le chemin normal à l'import : un
-souvenir ancien ne retrouve pas automatiquement son niveau d'origine.
+**Testé ici** : aller-retour exact (état canonique identique),
+exemple valide, altération détectée, démo exécutée, dans
+`node code-noyau-conscience/tests/extension-de-conscience.test.mjs`
+→ **55/55** (les 5 types ensemble). La somme de contrôle détecte
+l'altération accidentelle ; ce n'est pas une signature
+cryptographique. L'ancien format `conscience-noyau-echange` v1 n'est
+plus produit ni importé : il perdait l'état de boucle.

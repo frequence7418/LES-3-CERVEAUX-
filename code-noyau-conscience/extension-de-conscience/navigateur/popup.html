@@ -4,17 +4,38 @@
 <meta charset="utf-8">
 <title>Conscience artificielle</title>
 <style>
-  body { font-family: sans-serif; width: 320px; margin: 12px; }
-  #journal { min-height: 120px; white-space: pre-wrap; }
-  #saisie { width: 100%; box-sizing: border-box; }
+  body { font-family: sans-serif; width: 340px; margin: 12px; }
+  #journal { min-height: 140px; max-height: 300px; overflow-y: auto; white-space: pre-wrap; }
+  #saisie, #paquet { width: 100%; box-sizing: border-box; }
+  #paquet { height: 56px; }
+  .boutons { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  button { flex: 1 1 auto; }
 </style>
 </head>
 <body>
 <h3 id="titre">Conscience artificielle</h3>
 <div id="journal"></div>
-<input id="saisie" type="text" placeholder="Écris-lui quelque chose, puis Entrée">
-<!-- Le noyau : copier ../../noyau-conscience.js dans ce dossier avant
-     de charger l'extension (voir README.md). -->
+<input id="saisie" type="text" placeholder="Écris un événement ou un message…">
+<div class="boutons">
+  <button id="btn-vivre" type="button">Vivre</button>
+  <button id="btn-imaginer" type="button">Imaginer</button>
+  <button id="btn-recevoir" type="button">Recevoir</button>
+  <button id="btn-parler" type="button">Parler</button>
+</div>
+<div class="boutons">
+  <button id="btn-rever" type="button">Rêver</button>
+  <button id="btn-consolider" type="button">Consolider</button>
+  <button id="btn-temps" type="button">+1 jour</button>
+  <button id="btn-indicateurs" type="button">Indicateurs</button>
+</div>
+<textarea id="paquet" placeholder="Paquet d'état exact (exporter / importer)"></textarea>
+<div class="boutons">
+  <button id="btn-exporter" type="button">Exporter l'état</button>
+  <button id="btn-importer" type="button">Importer l'état</button>
+</div>
+<!-- Copies synchronisées du moteur puis du noyau (voir README.md) :
+     l'ordre compte, le noyau lit le global BoucleFonctionnelle. -->
+<script src="boucle-fonctionnelle.js"></script>
 <script src="noyau-conscience.js"></script>
 <script src="popup.js"></script>
 </body>

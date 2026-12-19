@@ -143,3 +143,14 @@ Ce qui est testé et ce qui ne l'est pas est écrit dans le tableau ci-dessus
 et dans l'en-tête de chaque fichier. Aucune extension n'a été testée dans
 le vrai jeu correspondant, parce qu'aucun de ces jeux n'est sur la machine
 de l'assistant.
+
+## Phase 2 — boucle fonctionnelle partout, en code pur
+
+Tous les noyaux (JavaScript, TypeScript, Python, C++, C#, Java, Rust, Go,
+PHP, Lua, GDScript), toutes les extensions de `extension-de-conscience/`
+et toutes les extensions de jeu portent maintenant la boucle fonctionnelle
+validée, **sans bibliothèque externe, en code pur** : cœur pur séparé de
+l'intégration hôte/moteur, API native seulement pour
+événements/actions/persistance. État exact, imports restants justifiés et
+tests par langage/extension : voir `BOUCLE-FONCTIONNELLE.md`, section
+« Phase 2 ». Aucune extension de jeu n'a été testée dans le jeu réel ici.

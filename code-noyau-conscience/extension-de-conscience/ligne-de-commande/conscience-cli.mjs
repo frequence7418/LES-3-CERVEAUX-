@@ -1,21 +1,36 @@
 #!/usr/bin/env node
-// Extension ligne de commande du noyau conscience de Frequence.
-// Discuter avec une conscience créée depuis une description, dans un
-// terminal, sans interface graphique :
-//   node conscience-cli.mjs                 conversation interactive
-//   node conscience-cli.mjs --parler "..."  une seule réponse, puis sortie
-//   node conscience-cli.mjs --etat          résumé d'état, puis sortie
-// Commandes spéciales en interactif : /etat, /temps <jours>, /sortir
-// Personnage d'exemple clairement fictif ; remplace la description par la
-// tienne. La conscience répond depuis son vécu réel de la session ; un fait
-// absent est dit honnêtement, jamais inventé.
-import { createInterface } from "node:readline";
-import { createRequire } from "node:module";
+// Extension ligne de commande — branchée sur la boucle fonctionnelle.
+//
+// Code pur, sans bibliothèque externe et sans aucun import `node:*` :
+// l'entrée interactive lit `process.stdin` directement (tampon + découpe
+// en lignes à la main, à la place de `node:readline`), et le noyau /
+// moteur sont importés en ESM direct (à la place de `node:module`).
+//
+//   node conscience-cli.mjs                    interactif
+//   node conscience-cli.mjs --vivre "…"        événement vécu, boucle complète
+//   node conscience-cli.mjs --imaginer "…"     source « imagine »
+//   node conscience-cli.mjs --recevoir "…"     source « information-recue »
+//   node conscience-cli.mjs --parler "…"       réponse + cycle
+//   node conscience-cli.mjs --rever            rêve tissé du vécu (source « reve »)
+//   node conscience-cli.mjs --consolider       consolidation mémoire
+//   node conscience-cli.mjs --temps 2          rattrapage, sommeil/rêves inclus
+//   node conscience-cli.mjs --avatar humeur=calme posture=assise
+//   node conscience-cli.mjs --indicateurs      mesures honnêtes, sans %
+//   node conscience-cli.mjs --etat             résumé + indicateurs
+//   node conscience-cli.mjs --exporter         paquet d'état exact (JSON)
+//   node conscience-cli.mjs --importer '<json du paquet>'
+//
+// Interactif : texte libre = parler ; /vivre …, /imaginer …, /recevoir …,
+// /rever, /consolider, /temps <jours>, /avatar cle=valeur, /indicateurs,
+// /exporter, /importer <json>, /etat, /sortir.
+// Chaque événement ferme la boucle et le souvenir garde sa source :
+// vécu, imaginé, rêvé et reçu ne sont jamais confondus.
+// Personnage d'exemple clairement fictif ; aucune persistance disque
+// (exporter/importer est le mécanisme de persistance exacte).
+import noyau from "../../noyau-conscience.js";
+import boucle from "../../../boucle-fonctionnelle.js";
 
-const require = createRequire(import.meta.url);
-const { Conscience } = require("../../noyau-conscience.js");
-
-const conscience = new Conscience({
+const conscience = new noyau.Conscience({
   nom: "Nova Démo",
   genre: "femme",
   age: 29,
@@ -25,29 +40,139 @@ const conscience = new Conscience({
   environnement: { lieu: "un terminal de démonstration" }
 });
 
-const args = process.argv.slice(2);
-if (args[0] === "--etat") {
-  console.log(JSON.stringify(conscience.resumeEtat(), null, 2));
-  process.exit(0);
-}
-if (args[0] === "--parler") {
-  console.log(conscience.repondre(args.slice(1).join(" ")));
-  process.exit(0);
+function afficherCycle(cycle) {
+  console.log(`${conscience.nom} : ${cycle.monologue}`);
+  console.log(`[boucle ${cycle.etapes.join(" → ")}]`);
+  const souvenir = cycle.enregistrement && cycle.enregistrement.souvenir;
+  if (souvenir) console.log(`[souvenir ${souvenir.id} source=${souvenir.source} niveau=${souvenir.niveau}]`);
+  console.log(`[action ${cycle.actionBloquee ? "bloquée" : "exécutée"} : ${cycle.actionExecutee}]`);
 }
 
-console.log(`Tu parles à ${conscience.nom}. /etat, /temps <jours>, /sortir.`);
-const rl = createInterface({ input: process.stdin, output: process.stdout, prompt: "toi> " });
-rl.prompt();
-rl.on("line", (ligne) => {
-  const texte = ligne.trim();
-  if (texte === "/sortir") { rl.close(); return; }
-  if (texte === "/etat") {
-    console.log(JSON.stringify(conscience.resumeEtat(), null, 2));
-  } else if (texte.startsWith("/temps ")) {
-    conscience.avancerTemps(Number(texte.slice(7)) || 1);
-    console.log(`${conscience.nom} : jour vécu ${conscience.jourActuel}.`);
-  } else if (texte) {
-    console.log(`${conscience.nom} : ${conscience.repondre(texte)}`);
+function afficherIndicateurs() {
+  console.log(JSON.stringify(conscience.indicateursBoucle(), null, 2));
+}
+
+function analyserAvatar(morceaux) {
+  const changement = {};
+  for (const morceau of morceaux) {
+    const egal = morceau.indexOf("=");
+    if (egal > 0) changement[morceau.slice(0, egal)] = morceau.slice(egal + 1);
   }
-  rl.prompt();
-});
+  return changement;
+}
+
+function executer(commande, reste) {
+  const texte = reste.join(" ").trim();
+  switch (commande) {
+    case "vivre":
+      if (!texte) throw new Error("texte manquant");
+      afficherCycle(conscience.vivre({ texte, source: "vecu" }));
+      return true;
+    case "imaginer":
+      if (!texte) throw new Error("texte manquant");
+      afficherCycle(conscience.imaginer(texte));
+      return true;
+    case "recevoir":
+      if (!texte) throw new Error("texte manquant");
+      afficherCycle(conscience.recevoirInformation(texte));
+      return true;
+    case "parler": {
+      if (!texte) throw new Error("message manquant");
+      const { reponse, cycle } = conscience.repondreBoucle(texte);
+      console.log(`${conscience.nom} : ${reponse}`);
+      console.log(`[boucle ${cycle.etapes.join(" → ")}]`);
+      return true;
+    }
+    case "rever": {
+      const { reve, cycle } = conscience.reverBoucle();
+      console.log(`${conscience.nom} (rêve, source=reve) : ${reve.histoire}`);
+      console.log(`[rappel partiel : ${reve.rappel}]`);
+      console.log(`[boucle ${cycle.etapes.join(" → ")}]`);
+      return true;
+    }
+    case "consolider":
+      console.log(JSON.stringify(boucle.consolider(conscience.boucleEtat, {})));
+      return true;
+    case "temps": {
+      const jours = Number(reste[0]);
+      if (!Number.isFinite(jours) || jours < 0) throw new Error("jours doit être un nombre >= 0");
+      const rattrapage = conscience.avancerTempsBoucle(jours);
+      console.log(`[rattrapage ${rattrapage.jours} jour(s), ${rattrapage.reves.length} rêve(s), ${rattrapage.consolidations.length} consolidation(s)]`);
+      return true;
+    }
+    case "avatar": {
+      const avatar = conscience.controlerAvatarPetitCerveau(analyserAvatar(reste));
+      console.log(JSON.stringify({ etat: avatar.etat, humeur: avatar.humeur, posture: avatar.posture, lieu: avatar.lieu, interruptionsConscient: avatar.interruptionsConscient }));
+      return true;
+    }
+    case "indicateurs":
+      afficherIndicateurs();
+      return true;
+    case "etat":
+      console.log(JSON.stringify({ resume: conscience.resumeEtat(), indicateurs: conscience.indicateursBoucle() }, null, 2));
+      return true;
+    case "exporter":
+      console.log(conscience.exporterEtatBoucle());
+      return true;
+    case "importer": {
+      if (!texte) throw new Error("paquet JSON manquant");
+      conscience.importerEtatBoucle(texte); // lève si somme de contrôle invalide
+      console.log("[état importé, somme de contrôle valide]");
+      afficherIndicateurs();
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
+const args = process.argv.slice(2);
+if (args.length && args[0].startsWith("--")) {
+  try {
+    if (!executer(args[0].slice(2), args.slice(1))) {
+      console.error(`commande inconnue : ${args[0]}`);
+      process.exitCode = 2;
+    }
+  } catch (erreur) {
+    console.error(`erreur : ${erreur.message}`);
+    process.exitCode = 1;
+  }
+} else {
+  console.log(`Tu parles à ${conscience.nom}. Texte libre, ou /vivre /imaginer /recevoir /rever /consolider /temps <jours> /avatar cle=valeur /indicateurs /exporter /importer <json> /etat /sortir.`);
+  process.stdout.write("toi> ");
+  // Lecture de stdin en code pur : accumulation + découpe en lignes.
+  let tampon = "";
+  let termine = false;
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (morceau) => {
+    tampon += morceau;
+    let coupe;
+    while ((coupe = tampon.indexOf("\n")) >= 0) {
+      const ligne = tampon.slice(0, coupe).trim();
+      tampon = tampon.slice(coupe + 1);
+      if (traiterLigne(ligne)) { termine = true; process.stdin.pause(); return; }
+      process.stdout.write("toi> ");
+    }
+  });
+  process.stdin.on("end", () => {
+    if (!termine && tampon.trim()) traiterLigne(tampon.trim());
+  });
+
+  function traiterLigne(ligne) {
+    if (!ligne) return false;
+    if (ligne === "/sortir") return true;
+    try {
+      if (ligne.startsWith("/")) {
+        const morceaux = ligne.slice(1).split(/\s+/);
+        if (!executer(morceaux[0], morceaux.slice(1))) {
+          console.log(`commande inconnue : /${morceaux[0]}`);
+        }
+      } else {
+        executer("parler", [ligne]);
+      }
+    } catch (erreur) {
+      console.log(`erreur : ${erreur.message}`);
+    }
+    return false;
+  }
+}

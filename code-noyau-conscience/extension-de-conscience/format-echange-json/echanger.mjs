@@ -1,107 +1,156 @@
-// Extension format d'échange JSON du noyau conscience de Frequence.
-// Exporte une conscience (description + état vécu) dans un fichier JSON
-// portable, et la réimporte dans une nouvelle instance du noyau, dans
-// n'importe quel langage qui lit le même format (voir le schéma).
-// Le vécu exporté est celui réellement vécu par l'instance ; rien n'est
-// inventé à l'export ni à l'import.
+// Extension format d'échange JSON — alignée sur l'état de boucle exact.
 //
-// Usage en bibliothèque :
-//   import { exporterConscience, importerConscience } from "./echanger.mjs";
-//   const json = exporterConscience(conscience);
-//   const copie = importerConscience(json);
+// Code pur, sans bibliothèque externe et sans aucun import `node:*` :
+// noyau/moteur importés en ESM direct (pas de `node:module`), détection
+// du lancement direct par comparaison de chaînes (pas de `node:url`).
 //
-// Usage en ligne de commande (démo aller-retour) :
-//   node echanger.mjs
-import { createRequire } from "node:module";
-import { pathToFileURL } from "node:url";
+// Le format EST le paquet du moteur, sans perte ni réinterprétation :
+//   { "format": "boucle-fonctionnelle", "version": "1.0.0",
+//     "sommeControle": "<8 hexadécimaux FNV-1a>",
+//     "etat": { … état complet : description, corps/capteurs, attention,
+//               émotions, mondeInterieur (zones mémoire/projection/miroir),
+//               avatarPetitCerveau, souvenirs avec source, monologue,
+//               journal, apprentissage, sommeil, sources, culpabilité … } }
+// Schéma : conscience.schema.json. Exemple réel : exemple-conscience.json.
+// L'import vérifie la somme de contrôle : un paquet altéré est refusé,
+// jamais réparé en silence. La somme détecte l'altération accidentelle ;
+// ce n'est pas une signature cryptographique.
+//
+//   import { exporterConscience, importerConscience, validerEchange }
+//     from "./echanger.mjs";
+//   const paquet = exporterConscience(conscience);   // objet JSON
+//   const copie = importerConscience(paquet);        // état exact restauré
+//
+// Démo aller-retour : node echanger.mjs
+import noyau from "../../noyau-conscience.js";
+import boucle from "../../../boucle-fonctionnelle.js";
 
-const require = createRequire(import.meta.url);
-const { Conscience } = require("../../noyau-conscience.js");
+export const FORMAT = "boucle-fonctionnelle";
+export const VERSION_FORMAT = boucle.VERSION; // "1.0.0"
 
-export const FORMAT = "conscience-noyau-echange";
-export const VERSION_FORMAT = 1;
+// Même FNV-1a que le moteur, réécrit ici en code pur pour valider un
+// paquet sans faire confiance à son contenu.
+function sommeControle(texteJson) {
+  let h = 2166136261;
+  for (let i = 0; i < texteJson.length; i++) {
+    h ^= texteJson.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ("00000000" + (h >>> 0).toString(16)).slice(-8);
+}
 
-export function exporterConscience(conscience) {
-  return {
-    format: FORMAT,
-    version: VERSION_FORMAT,
-    description: {
-      nom: conscience.nom,
-      genre: conscience.genre,
-      age: conscience.age,
-      traits: conscience.traits,
-      valeurs: conscience.valeurs,
-      aspiration: conscience.aspiration,
-      competences: conscience.competences,
-      facilitesHeritees: conscience.facilitesHeritees,
-      environnement: conscience.environnement,
-      objectifs: conscience.objectifs,
-      preferences: conscience.preferences
-    },
-    etat: {
-      jourActuel: conscience.jourActuel,
-      motifs: conscience.motifs,
-      emotions: conscience.emotions,
-      souvenirs: (conscience.subconscient.memoires || []).map((m) => ({
-        contenu: m.contenu,
-        resume: m.resume,
-        niveau: m.niveau,
-        tag: m.tag,
-        jourCreation: m.jourCreation,
-        derniereRepensee: m.derniereRepensee
-      }))
-    }
-  };
+const SOURCES = ["vecu", "imagine", "reve", "information-recue"];
+
+// Accepte une Conscience (état dans .boucleEtat), une façade creerBoucle
+// (.etat) ou un état de boucle brut.
+function etatDe(source) {
+  if (!source || typeof source !== "object") return null;
+  if (source.boucleEtat) return source.boucleEtat;
+  if (source.etat && source.etat.mondeInterieur) return source.etat;
+  if (source.mondeInterieur) return source;
+  return null;
+}
+
+export function exporterConscience(source) {
+  const etat = etatDe(source);
+  if (!etat) throw new Error("export impossible : aucun état de boucle trouvé");
+  return JSON.parse(boucle.exporterEtat(etat));
 }
 
 export function validerEchange(objet) {
   const erreurs = [];
-  if (!objet || typeof objet !== "object") erreurs.push("objet manquant");
-  else {
-    if (objet.format !== FORMAT) erreurs.push("format inconnu : " + objet.format);
-    if (objet.version !== VERSION_FORMAT) erreurs.push("version non supportée : " + objet.version);
-    if (!objet.description || !objet.description.nom) erreurs.push("description.nom manquant");
-    if (!objet.etat || !Array.isArray(objet.etat.souvenirs)) erreurs.push("etat.souvenirs manquant");
+  const paquet = typeof objet === "string" ? safeParse(objet, erreurs) : objet;
+  if (!paquet || typeof paquet !== "object") {
+    erreurs.push("objet manquant");
+    return { valide: false, erreurs };
+  }
+  if (paquet.format !== FORMAT) erreurs.push("format inconnu : " + paquet.format);
+  if (paquet.version !== VERSION_FORMAT) erreurs.push("version non supportée : " + paquet.version);
+  if (typeof paquet.sommeControle !== "string" || !/^[0-9a-f]{8}$/.test(paquet.sommeControle)) {
+    erreurs.push("sommeControle manquante ou mal formée");
+  }
+  const etat = paquet.etat;
+  if (!etat || typeof etat !== "object") {
+    erreurs.push("etat manquant");
+  } else {
+    if (!etat.description || !etat.description.nom) erreurs.push("etat.description.nom manquant");
+    if (!etat.mondeInterieur || !etat.mondeInterieur.zones
+      || !etat.mondeInterieur.zones.memoire
+      || !etat.mondeInterieur.zones.projection
+      || !etat.mondeInterieur.zones.miroir) {
+      erreurs.push("etat.mondeInterieur.zones (memoire/projection/miroir) incomplet");
+    }
+    if (!etat.avatarPetitCerveau) erreurs.push("etat.avatarPetitCerveau manquant");
+    if (!Array.isArray(etat.souvenirs)) erreurs.push("etat.souvenirs manquant");
+    else {
+      for (const souvenir of etat.souvenirs) {
+        if (!SOURCES.includes(souvenir.source)) {
+          erreurs.push("souvenir sans source valide : " + (souvenir.id || "?"));
+          break;
+        }
+      }
+    }
+    if (!etat.sommeil || !Array.isArray(etat.sommeil.reves)) erreurs.push("etat.sommeil.reves manquant");
+    if (typeof paquet.sommeControle === "string"
+      && sommeControle(JSON.stringify(etat)) !== paquet.sommeControle) {
+      erreurs.push("somme de contrôle invalide (paquet altéré)");
+    }
   }
   return { valide: erreurs.length === 0, erreurs };
 }
 
+function safeParse(texte, erreurs) {
+  try { return JSON.parse(texte); }
+  catch { erreurs.push("JSON invalide"); return null; }
+}
+
+// Restaure l'état EXACT dans une nouvelle Conscience : souvenirs,
+// sources, avatar, zones, sommeil et apprentissage tels qu'exportés.
+// Aucun souvenir ne repasse par un réenregistrement qui changerait
+// son niveau ou sa source.
 export function importerConscience(objet) {
   const controle = validerEchange(objet);
   if (!controle.valide) {
     throw new Error("Échange invalide : " + controle.erreurs.join(" ; "));
   }
-  const conscience = new Conscience(objet.description);
-  conscience.jourActuel = objet.etat.jourActuel || 0;
-  if (objet.etat.motifs) conscience.motifs = objet.etat.motifs;
-  if (objet.etat.emotions) {
-    for (const [nom, valeur] of Object.entries(objet.etat.emotions)) {
-      if (nom in conscience.emotions) conscience.emotions[nom] = valeur;
-    }
-  }
-  // Les souvenirs réels sont réenregistrés par le chemin normal du noyau
-  // (validation du Petit cerveau comprise), jamais injectés en contournant
-  // ses règles.
-  for (const souvenir of objet.etat.souvenirs) {
-    conscience.enregistrerSouvenir(souvenir.contenu, { source: "import" });
-  }
+  const paquet = typeof objet === "string" ? JSON.parse(objet) : objet;
+  const conscience = new noyau.Conscience({
+    nom: paquet.etat.description.nom,
+    genre: paquet.etat.description.genre,
+    age: paquet.etat.description.age,
+    traits: paquet.etat.description.traits,
+    valeurs: paquet.etat.description.valeurs,
+    aspiration: paquet.etat.description.aspiration
+  });
+  conscience.importerEtatBoucle(paquet);
   return conscience;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const demo = new Conscience({
+// Lancement direct détecté par comparaison de chaînes (sans node:url) :
+// le chemin du script lancé se termine par le nom de ce fichier et
+// l'URL du module aussi.
+const lanceDirectement = typeof process !== "undefined"
+  && process.argv[1]
+  && process.argv[1].replace(/\\/g, "/").endsWith("/echanger.mjs")
+  && import.meta.url.endsWith("/echanger.mjs");
+
+if (lanceDirectement) {
+  const demo = new noyau.Conscience({
     nom: "Nova Démo", genre: "femme", age: 29,
     traits: ["curieuse", "patiente"], valeurs: ["honnêteté"],
     aspiration: "comprendre son environnement"
   });
-  demo.enregistrerSouvenir("Premier jour dans l'atelier de démonstration.", { source: "perception" });
-  demo.avancerTemps(3);
-  const json = exporterConscience(demo);
-  console.log(JSON.stringify(json, null, 2));
-  const copie = importerConscience(JSON.parse(JSON.stringify(json)));
-  const ok = copie.nom === demo.nom
-    && copie.subconscient.memoires.length === demo.subconscient.memoires.length;
-  console.log(ok ? "[OK] aller-retour JSON : identité et souvenirs conservés"
-                 : "[ÉCHEC] aller-retour JSON");
-  if (!ok) process.exitCode = 1;
+  demo.vivre({ texte: "Premier jour dans l'atelier de démonstration, je découvre les outils.", source: "vecu" });
+  demo.imaginer("Je m'imagine terminer un grand projet dans cet atelier.");
+  demo.recevoirInformation("On m'a dit que l'atelier ouvre aussi le dimanche.");
+  demo.reverBoucle();
+  const paquet = exporterConscience(demo);
+  console.log(JSON.stringify(paquet, null, 2));
+  const copie = importerConscience(JSON.parse(JSON.stringify(paquet)));
+  const exact = boucle.etatCanonique(copie.boucleEtat) === boucle.etatCanonique(demo.boucleEtat);
+  const sources = copie.indicateursBoucle().sources.compteurs;
+  console.log(exact
+    ? `[OK] aller-retour JSON exact, sources conservées : ${JSON.stringify(sources)}`
+    : "[ÉCHEC] aller-retour JSON");
+  if (!exact) process.exitCode = 1;
 }
