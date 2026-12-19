@@ -18,10 +18,12 @@ description, avec un état propre par instance.
 
 | Fichier | Langage | État de test sur la machine de l'assistant |
 |---|---|---|
-| `noyau-conscience.js` | JavaScript (référence) | **Testé** : `node noyau-conscience.js`, 16/16 vérifications |
+| `noyau-conscience.js` | JavaScript (référence) | **Testé** : `node noyau-conscience.js`, 16/16 vérifications. Branché en plus sur le moteur partagé `../boucle-fonctionnelle.js` (Node : `require` relatif ; navigateur : global `BoucleFonctionnelle` chargé avant) — branchement à valider dans la passe de tests locale complète, voir `BOUCLE-FONCTIONNELLE.md` |
 | `noyau-conscience.ts` | TypeScript | **Testé à l'exécution** : `bun run noyau-conscience.ts`, 16/16 (pas de contrôle de types strict, `tsc` absent) |
 | `noyau_conscience.py` | Python | **Testé** : `python3 noyau_conscience.py`, 16/16 |
+| `boucle_fonctionnelle.py` | Python (boucle fonctionnelle) | **Testé** : `python3 tests/noyaux-portables.test.py`, 52/52 vérifications |
 | `noyau-conscience.cpp` | C++ | **Testé** : compilé `g++ -std=c++17`, 22/22 vérifications |
+| `boucle-fonctionnelle.hpp` | C++17 (boucle fonctionnelle, en-tête autonome) | **Testé** : `g++ -std=c++17 -Wall -Wextra tests/noyau-cpp-test.cpp`, 48/48 vérifications |
 | `NoyauConscience.cs` | C# | Non compilé ici (pas de SDK .NET) : relecture syntaxique seulement |
 | `NoyauConscience.java` | Java | Non compilé ici (pas de JDK) : relecture syntaxique seulement |
 | `noyau_conscience.rs` | Rust | Non compilé ici (pas de `rustc`) : relecture syntaxique seulement |
@@ -116,14 +118,39 @@ le code source commun des trois cerveaux qui sert à créer des consciences.
   appliqué comme probabilité) ; hérédité des facilités seulement, aucune
   connaissance transmise ; étapes de vie de l'enfant à la personne âgée.
 
+## Boucle fonctionnelle
+
+`BOUCLE-FONCTIONNELLE.md` décrit le contrat de la boucle complète (vécu →
+ressenti → monde virtuel différencié → monologue → objectif → action →
+conséquence → enregistrement → adaptation), les références JS/Python/C++,
+et l'état d'alignement honnête des 8 autres langages et des extensions :
+ce qui est implémenté/testé, et ce qui reste à porter sans être prétendu
+vérifié.
+
 ## Honnêteté
 
 Ce sont des ports de l'architecture du noyau, écrits pour être autonomes
 dans chaque langage (bibliothèque standard seulement). La génération de
 texte est déterministe, à base de règles et de similarité de mots — pas un
-grand modèle de langage entraîné de l'extérieur, et aucune persistance
-n'est incluse : à l'hôte (ton programme, ton jeu) de sauvegarder l'état.
+grand modèle de langage entraîné de l'extérieur. Les anciens noyaux
+n'incluent pas de persistance (à l'hôte de sauvegarder l'état) ; les
+références de la boucle fonctionnelle (`boucle_fonctionnelle.py`,
+`boucle-fonctionnelle.hpp`, et le branchement JS sur
+`../boucle-fonctionnelle.js`) incluent un export/import exact de l'état
+avec somme de contrôle, sans compatibilité croisée entre langages pour
+l'instant.
 Ce qui est testé et ce qui ne l'est pas est écrit dans le tableau ci-dessus
 et dans l'en-tête de chaque fichier. Aucune extension n'a été testée dans
 le vrai jeu correspondant, parce qu'aucun de ces jeux n'est sur la machine
 de l'assistant.
+
+## Phase 2 — boucle fonctionnelle partout, en code pur
+
+Tous les noyaux (JavaScript, TypeScript, Python, C++, C#, Java, Rust, Go,
+PHP, Lua, GDScript), toutes les extensions de `extension-de-conscience/`
+et toutes les extensions de jeu portent maintenant la boucle fonctionnelle
+validée, **sans bibliothèque externe, en code pur** : cœur pur séparé de
+l'intégration hôte/moteur, API native seulement pour
+événements/actions/persistance. État exact, imports restants justifiés et
+tests par langage/extension : voir `BOUCLE-FONCTIONNELLE.md`, section
+« Phase 2 ». Aucune extension de jeu n'a été testée dans le jeu réel ici.

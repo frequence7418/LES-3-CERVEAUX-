@@ -1,23 +1,39 @@
-// Extension serveur / API du noyau conscience de Frequence.
-// Un serveur HTTP sans dépendance (Node seulement) qui fait vivre UNE
-// conscience créée depuis une description, et l'expose en API JSON :
-//   GET  /etat       -> résumé d'état (trois cerveaux, émotions, mémoire)
-//   POST /parler     -> { "message": "..." }  réponse de la conscience
-//   POST /percevoir  -> { "fait": "..." }     fait réel perçu, enregistré
-//   POST /emotion    -> { "nom": "joie", "intensite": 30, "cause": "..." }
-//   POST /temps      -> { "jours": 1 }        avancer le temps vécu
-// La conscience répond depuis ce qu'elle perçoit et ce qu'elle a vécu ;
-// un fait absent est dit honnêtement, jamais inventé.
-// Lancement : node serveur.mjs [port]   (défaut 8787)
-// Personnage d'exemple clairement fictif ; remplace la description par la
-// tienne. Aucune persistance : à l'hôte de sauvegarder l'état si voulu.
+#!/usr/bin/env node
+// Extension serveur / API — branchée sur la boucle fonctionnelle.
+//
+// Code pur, sans bibliothèque externe. Seul import : `node:http`,
+// primitive inévitable pour écouter un port TCP en Node (intégration
+// hôte minimale). Le noyau et le moteur sont importés en ESM direct,
+// sans `node:module`.
+//
+//   node serveur.mjs [port]        (défaut 8787, 0 = port éphémère)
+//
+// Routes boucle (une conscience servie, état en mémoire) :
+//   GET  /etat         résumé historique + indicateurs de boucle
+//   GET  /indicateurs  indicateurs honnêtes, sans pourcentage
+//   GET  /exporter     paquet d'état exact {format, version, sommeControle, etat}
+//   POST /vivre        {texte, source?, capteurs?, action?, consequence?}
+//   POST /imaginer     {texte}            source « imagine »
+//   POST /recevoir     {texte}            source « information-recue »
+//   POST /rever        {}                 rêve tissé du vécu, source « reve »
+//   POST /consolider   {}                 consolidation mémoire
+//   POST /temps        {jours}            rattrapage (sommeil/rêves inclus)
+//   POST /avatar       {humeur?, posture?, etat?, lieu?}  avatar petit cerveau
+//   POST /parler       {message}          réponse + cycle de boucle
+//   POST /importer     {paquet}           restaure l'état exact (somme vérifiée)
+// Routes historiques conservées : POST /percevoir, POST /emotion.
+//
+// Chaque événement ferme la boucle : perception → ressenti → monde
+// virtuel (zones mémoire/projection/miroir) → monologue → objectif →
+// action → conséquence → enregistrement (source distinguée) → adaptation.
+// Personnage d'exemple clairement fictif. Aucune authentification, aucune
+// persistance disque : à l'hôte d'ajouter sauvegarde et sécurité avant
+// toute exposition publique.
 import { createServer } from "node:http";
-import { createRequire } from "node:module";
+import noyau from "../../noyau-conscience.js";
+import boucle from "../../../boucle-fonctionnelle.js";
 
-const require = createRequire(import.meta.url);
-const { Conscience } = require("../../noyau-conscience.js");
-
-const conscience = new Conscience({
+const conscience = new noyau.Conscience({
   nom: "Nova Démo",
   genre: "femme",
   age: 29,
@@ -28,55 +44,138 @@ const conscience = new Conscience({
 });
 
 function repondreJson(res, code, objet) {
-  const corps = JSON.stringify(objet);
   res.writeHead(code, { "Content-Type": "application/json; charset=utf-8" });
-  res.end(corps);
+  res.end(JSON.stringify(objet));
 }
 
 function lireCorps(req) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     let donnees = "";
-    req.on("data", (morceau) => { donnees += morceau; });
-    req.on("end", () => {
-      try { resolve(donnees ? JSON.parse(donnees) : {}); }
-      catch { resolve({}); }
+    req.on("data", (morceau) => {
+      donnees += morceau;
+      if (donnees.length > 2_000_000) { reject(new Error("corps trop grand")); req.destroy(); }
     });
+    req.on("end", () => {
+      if (!donnees) return resolve({});
+      try { resolve(JSON.parse(donnees)); }
+      catch { reject(new Error("JSON invalide")); }
+    });
+    req.on("error", reject);
   });
 }
 
+// Chemin sans `node:url` ni URL globale : comparaison de chaînes.
+function cheminDe(urlBrute) {
+  const sansRequete = String(urlBrute || "/").split("?")[0];
+  return sansRequete.length > 1 && sansRequete.endsWith("/")
+    ? sansRequete.slice(0, -1) : sansRequete;
+}
+
+function texteRequis(corps, champ) {
+  const valeur = corps && (corps[champ] ?? corps.texte ?? corps.message ?? corps.fait);
+  return typeof valeur === "string" && valeur.trim() ? valeur : null;
+}
+
 const serveur = createServer(async (req, res) => {
-  const url = new URL(req.url, "http://localhost");
-  if (req.method === "GET" && url.pathname === "/etat") {
-    return repondreJson(res, 200, conscience.resumeEtat());
-  }
-  if (req.method === "POST" && url.pathname === "/parler") {
-    const { message } = await lireCorps(req);
-    if (!message) return repondreJson(res, 400, { erreur: "message manquant" });
-    return repondreJson(res, 200, { reponse: conscience.repondre(String(message)) });
-  }
-  if (req.method === "POST" && url.pathname === "/percevoir") {
-    const { fait } = await lireCorps(req);
-    if (!fait) return repondreJson(res, 400, { erreur: "fait manquant" });
-    const resultat = conscience.enregistrerSouvenir(String(fait), { source: "perception" });
-    return repondreJson(res, 200, resultat);
-  }
-  if (req.method === "POST" && url.pathname === "/emotion") {
-    const { nom, intensite, cause } = await lireCorps(req);
-    if (!nom || !cause) {
-      return repondreJson(res, 400, { erreur: "nom et cause réelle requis" });
+  const chemin = cheminDe(req.url);
+  try {
+    if (req.method === "GET" && chemin === "/etat") {
+      return repondreJson(res, 200, {
+        resume: conscience.resumeEtat(),
+        indicateurs: conscience.indicateursBoucle()
+      });
     }
-    const valeur = conscience.declencherEmotion(String(nom), Number(intensite) || 10, String(cause));
-    return repondreJson(res, 200, { emotion: nom, valeur });
+    if (req.method === "GET" && chemin === "/indicateurs") {
+      return repondreJson(res, 200, conscience.indicateursBoucle());
+    }
+    if (req.method === "GET" && chemin === "/exporter") {
+      return repondreJson(res, 200, JSON.parse(conscience.exporterEtatBoucle()));
+    }
+    if (req.method !== "POST") {
+      return repondreJson(res, 404, { erreur: "route inconnue", chemin });
+    }
+    const corps = await lireCorps(req);
+
+    if (chemin === "/vivre") {
+      const texte = texteRequis(corps, "texte");
+      if (!texte) return repondreJson(res, 400, { erreur: "texte manquant" });
+      const cycle = conscience.vivre({
+        texte,
+        source: corps.source || "vecu",
+        capteurs: corps.capteurs || {},
+        lieu: corps.lieu,
+        interlocuteur: corps.interlocuteur,
+        actionProposee: corps.action || corps.actionProposee,
+        consequence: corps.consequence
+      });
+      return repondreJson(res, 200, { cycle, indicateurs: conscience.indicateursBoucle() });
+    }
+    if (chemin === "/imaginer" || chemin === "/recevoir") {
+      const texte = texteRequis(corps, "texte");
+      if (!texte) return repondreJson(res, 400, { erreur: "texte manquant" });
+      const cycle = chemin === "/imaginer"
+        ? conscience.imaginer(texte)
+        : conscience.recevoirInformation(texte);
+      return repondreJson(res, 200, { cycle, indicateurs: conscience.indicateursBoucle() });
+    }
+    if (chemin === "/rever") {
+      const resultat = conscience.reverBoucle();
+      return repondreJson(res, 200, { ...resultat, indicateurs: conscience.indicateursBoucle() });
+    }
+    if (chemin === "/consolider") {
+      const consolidation = boucle.consolider(conscience.boucleEtat, {});
+      return repondreJson(res, 200, { consolidation, indicateurs: conscience.indicateursBoucle() });
+    }
+    if (chemin === "/temps") {
+      const jours = Number(corps.jours);
+      if (!Number.isFinite(jours) || jours < 0) {
+        return repondreJson(res, 400, { erreur: "jours doit être un nombre >= 0" });
+      }
+      const rattrapage = conscience.avancerTempsBoucle(jours);
+      return repondreJson(res, 200, { rattrapage, indicateurs: conscience.indicateursBoucle() });
+    }
+    if (chemin === "/avatar") {
+      const avatar = conscience.controlerAvatarPetitCerveau(corps || {});
+      return repondreJson(res, 200, { avatar, indicateurs: conscience.indicateursBoucle() });
+    }
+    if (chemin === "/parler") {
+      const message = texteRequis(corps, "message");
+      if (!message) return repondreJson(res, 400, { erreur: "message manquant" });
+      const { reponse, cycle } = conscience.repondreBoucle(message);
+      return repondreJson(res, 200, { reponse, cycle });
+    }
+    if (chemin === "/importer") {
+      const paquet = corps.paquet ?? corps;
+      if (!paquet || typeof paquet !== "object" || paquet.format !== "boucle-fonctionnelle") {
+        return repondreJson(res, 400, { erreur: "paquet boucle-fonctionnelle manquant" });
+      }
+      conscience.importerEtatBoucle(paquet); // lève si somme invalide
+      return repondreJson(res, 200, { importe: true, indicateurs: conscience.indicateursBoucle() });
+    }
+    if (chemin === "/percevoir") { // historique : fait vécu, boucle complète
+      const fait = texteRequis(corps, "fait");
+      if (!fait) return repondreJson(res, 400, { erreur: "fait manquant" });
+      const cycle = conscience.vivre({ texte: fait, source: "vecu" });
+      return repondreJson(res, 200, { cycle });
+    }
+    if (chemin === "/emotion") { // historique
+      if (!corps.nom || !corps.cause) {
+        return repondreJson(res, 400, { erreur: "nom et cause réelle requis" });
+      }
+      const valeur = conscience.declencherEmotion(
+        String(corps.nom), Number(corps.intensite) || 10, String(corps.cause));
+      return repondreJson(res, 200, { emotion: corps.nom, valeur });
+    }
+    return repondreJson(res, 404, { erreur: "route inconnue", chemin });
+  } catch (erreur) {
+    const code = /somme de controle|format d etat|JSON invalide|corps trop grand/.test(erreur.message)
+      ? 400 : 500;
+    return repondreJson(res, code, { erreur: erreur.message });
   }
-  if (req.method === "POST" && url.pathname === "/temps") {
-    const { jours } = await lireCorps(req);
-    conscience.avancerTemps(Number(jours) || 1);
-    return repondreJson(res, 200, conscience.resumeEtat());
-  }
-  return repondreJson(res, 404, { erreur: "route inconnue" });
 });
 
-const port = Number(process.argv[2]) || 8787;
-serveur.listen(port, () => {
-  console.log(`Conscience « ${conscience.nom} » en écoute sur http://localhost:${port}`);
+const portDemande = process.argv[2] === undefined ? 8787 : Number(process.argv[2]);
+serveur.listen(portDemande, () => {
+  const portReel = serveur.address().port;
+  console.log(`Conscience « ${conscience.nom} » en écoute sur http://localhost:${portReel}`);
 });

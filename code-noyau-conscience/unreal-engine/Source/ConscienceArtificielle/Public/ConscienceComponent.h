@@ -14,6 +14,7 @@
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
 #include "NoyauConscience.h"
+#include "BoucleFonctionnelle.h"
 #include "ConscienceComponent.generated.h"
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnReponseConscience,
@@ -104,6 +105,21 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Conscience|Perception")
     void PercevoirEnvironnement();
 
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Boucle")
+    FString VivreEvenement(const FString& Texte, const FString& ActionProposee);
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Boucle")
+    FString Imaginer(const FString& Texte);
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Boucle")
+    FString RecevoirInformation(const FString& Texte);
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Boucle")
+    FString ReverBoucle();
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Boucle")
+    FString IndicateursBoucle();
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Boucle")
+    bool SauvegarderEtatBoucle();
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Boucle")
+    bool ChargerEtatBoucle();
+
 protected:
     virtual void BeginPlay() override;
     virtual void TickComponent(float DeltaTime, ELevelTick TickType,
@@ -111,6 +127,16 @@ protected:
 
 private:
     void ConstruireNoyauSiNecessaire();
+    // Boucle fonctionnelle (cœur pur BoucleFonctionnelle.h) : vécu ->
+    // ressenti -> monde virtuel zones mémoire/projection/miroir ->
+    // monologue -> objectif -> action -> conséquence -> enregistrement ->
+    // adaptation ; avatar petit cerveau, sources vécu/imaginé/rêvé/reçu,
+    // apprentissage trois zones, sommeil/rêves/consolidation, morale
+    // négation/contexte, culpabilité réparable, indicateurs honnêtes.
+    // L'API Unreal native ne sert qu'aux événements/persistance.
+    boucle_fonctionnelle::BoucleFonctionnelle Boucle;
+    bool BoucleInitialisee = false;
+    void InitialiserBoucle();
     static std::string VersStd(const FString& Texte);
     static FString VersFString(const std::string& Texte);
 

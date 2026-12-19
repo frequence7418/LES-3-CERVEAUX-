@@ -435,3 +435,114 @@ EndFunction
 ;    réplique libre affichée ni de voix).
 ; 3. Pour un affichage libre limité : Debug.Notification(reponse) ou un
 ;    Message du CK. C'est une limite réelle du moteur, dite honnêtement.
+
+; =====================================================================
+; Boucle fonctionnelle — version Papyrus réduite assumée (code pur
+; Papyrus, aucune bibliothèque externe ; API native du jeu seulement
+; pour les événements). Papyrus ne permet ni structures riches ni
+; sérialisation exacte : on porte le contrat en propriétés — zones
+; mémoire/projection/miroir différenciées, avatar du petit cerveau,
+; sources vécu/imaginé/rêvé/reçu comptées séparément, apprentissage
+; trois zones, culpabilité réparable/décroissante, sommeil/rêves/
+; consolidation, indicateurs honnêtes sans pourcentage de vraie
+; conscience. Persistance = propriétés du script (sauvegarde du jeu),
+; somme de contrôle simple sur les compteurs. NON testée en jeu réel.
+; =====================================================================
+Int Property BoucleSouvenirsVecus Auto
+Int Property BoucleSouvenirsImagines Auto
+Int Property BoucleSouvenirsReves Auto
+Int Property BoucleInformationsRecues Auto
+Float Property BoucleZoneMemoire Auto
+Float Property BoucleZoneProjection Auto
+Float Property BoucleZoneMiroir Auto
+Float Property BoucleAvatarEtat Auto
+Float Property BoucleAvatarReconstruction Auto
+Float Property BoucleCulpabilite Auto
+Float Property BoucleApprentissageConscient Auto
+Float Property BoucleApprentissageSubconscient Auto
+Float Property BoucleApprentissagePetitCerveau Auto
+String Property BoucleDernierMonologue Auto
+String Property BoucleDernierObjectif Auto
+Int Property BoucleSommeControle Auto
+
+Int Function BoucleCalculerSomme()
+    Return BoucleSouvenirsVecus * 3 + BoucleSouvenirsImagines * 5 + BoucleSouvenirsReves * 7 + BoucleInformationsRecues * 11 + (BoucleCulpabilite As Int)
+EndFunction
+
+; Morale négation/contexte, réduite aux motifs Papyrus (StringUtil natif).
+Bool Function BoucleActionBloquee(String action)
+    String a = action
+    If StringUtil.Find(a, "ne pas voler") >= 0 || StringUtil.Find(a, "voler vers") >= 0 || StringUtil.Find(a, "tuer le temps") >= 0
+        Return False
+    EndIf
+    If StringUtil.Find(a, "voler") >= 0 || StringUtil.Find(a, "tuer") >= 0 || StringUtil.Find(a, "mentir") >= 0 || StringUtil.Find(a, "trahir") >= 0
+        Return True
+    EndIf
+    Return False
+EndFunction
+
+; Boucle complète réduite : vécu -> ressenti -> zones -> monologue ->
+; objectif -> action (bloquée si morale) -> conséquence ->
+; enregistrement par source -> adaptation trois zones + avatar modulé
+; pendant l'enregistrement, sans interrompre le conscient.
+String Function VivreEvenementBoucle(String texte, String source, String actionProposee)
+    Float ressenti = 0.0
+    If StringUtil.Find(texte, "joie") >= 0 || StringUtil.Find(texte, "ami") >= 0
+        ressenti = 20.0
+    ElseIf StringUtil.Find(texte, "douleur") >= 0 || StringUtil.Find(texte, "peur") >= 0
+        ressenti = -20.0
+    EndIf
+    BoucleZoneMemoire = BoucleZoneMemoire * 0.9 + Math.Abs(ressenti)
+    BoucleZoneProjection = BoucleZoneProjection * 0.9 + 5.0
+    BoucleZoneMiroir = BoucleZoneMiroir * 0.9 + Math.Abs(BoucleAvatarEtat)
+    BoucleDernierMonologue = "Je vis : " + texte
+    BoucleDernierObjectif = actionProposee
+    Bool bloquee = BoucleActionBloquee(actionProposee)
+    If bloquee
+        BoucleDernierObjectif = "refuser : contraire a mes valeurs"
+    EndIf
+    If source == "vecu"
+        BoucleSouvenirsVecus += 1
+    ElseIf source == "imagine"
+        BoucleSouvenirsImagines += 1
+    ElseIf source == "reve"
+        BoucleSouvenirsReves += 1
+    Else
+        BoucleInformationsRecues += 1
+    EndIf
+    ; Avatar : effacement puis reconstruction renforçant l'identité.
+    BoucleAvatarEtat = BoucleAvatarEtat * 0.95 + ressenti * 0.05
+    BoucleAvatarReconstruction += 0.01
+    BoucleApprentissageConscient += 0.30
+    BoucleApprentissageSubconscient += 0.12
+    BoucleApprentissagePetitCerveau += 0.05
+    If StringUtil.Find(actionProposee, "paresse") >= 0
+        BoucleCulpabilite += 15.0
+    EndIf
+    BoucleSommeControle = BoucleCalculerSomme()
+    Return BoucleDernierMonologue
+EndFunction
+
+String Function ImaginerBoucle(String texte)
+    Return VivreEvenementBoucle(texte, "imagine", "simuler sans agir")
+EndFunction
+
+String Function RecevoirInformationBoucle(String texte)
+    Return VivreEvenementBoucle(texte, "information-recue", "verifier puis ranger")
+EndFunction
+
+; Sommeil : rêve marqué source reve, consolidation, culpabilité décroît.
+String Function ReverBoucle()
+    BoucleCulpabilite = BoucleCulpabilite * 0.9
+    Return VivreEvenementBoucle("reve tisse de mes souvenirs", "reve", "observer le reve")
+EndFunction
+
+Float Function ReparerCulpabiliteBoucle(String action)
+    Float avant = BoucleCulpabilite
+    BoucleCulpabilite = Math.Max(0.0, BoucleCulpabilite - 15.0)
+    Return avant - BoucleCulpabilite
+EndFunction
+
+String Function IndicateursBoucle()
+    Return "vecus=" + BoucleSouvenirsVecus + " imagines=" + BoucleSouvenirsImagines + " reves=" + BoucleSouvenirsReves + " recues=" + BoucleInformationsRecues + " ; indicateurs fonctionnels seulement, aucune preuve d experience subjective reelle."
+EndFunction

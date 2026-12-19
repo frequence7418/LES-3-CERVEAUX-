@@ -1,4 +1,12 @@
 // Types publics de la bibliothèque du noyau conscience (voir index.mjs).
+// Branchement boucle fonctionnelle inclus. Types relus à la main :
+// aucun compilateur TypeScript n'a été exécuté dans cette passe.
+
+export type SourceExperience = "vecu" | "imagine" | "reve" | "information-recue";
+export type EtapeBoucle =
+  | "perception" | "ressenti" | "mondeVirtuel" | "monologue" | "objectif"
+  | "action" | "consequence" | "enregistrement" | "adaptation";
+
 export interface DescriptionPersonnage {
   nom: string;
   genre?: string;
@@ -8,15 +16,189 @@ export interface DescriptionPersonnage {
   aspiration?: string;
   competences?: Record<string, number>;
   facilitesHeritees?: Record<string, number>;
-  environnement?: Record<string, unknown>;
+  environnement?: Record<string, unknown> | string;
   ancrage?: string;
-  objectifs?: string[] | string;
+  objectifs?: Array<string | { texte: string }> | string;
   preferences?: Record<string, unknown>;
 }
 
 export interface ParametresNoyau {
   seuilInformationGlobale?: number;
   seuilSimilarite?: number;
+  moteurBoucle?: MoteurBoucle;
+  graineBoucle?: string;
+}
+
+export interface EvenementBoucle {
+  texte: string;
+  source?: SourceExperience;
+  capteurs?: Record<string, unknown>;
+  lieu?: string;
+  interlocuteur?: string;
+  action?: string;
+  actionProposee?: string;
+  consequence?: { description: string; reussite?: number } | string;
+  confiance?: number;
+  [cle: string]: unknown;
+}
+
+export interface OptionsBoucle {
+  action?: string;
+  consequence?: { description: string; reussite?: number } | string;
+  maintenant?: string;
+  autoriserActionInterdite?: boolean;
+  survieImmediate?: boolean;
+  [cle: string]: unknown;
+}
+
+export interface ZoneMondeVirtuel {
+  nom: string;
+  role: string;
+  capacite: number;
+  charge: number;
+  contenus: unknown[];
+  [cle: string]: unknown;
+}
+
+export interface AvatarPetitCerveau {
+  nom: string;
+  lieu: string;
+  etat: string;
+  humeur: string;
+  posture: string;
+  valeurIdentitaire: number[];
+  reconstructions: number;
+  interruptionsConscient: number;
+  modulationsPendantEnregistrement: number;
+  controleParConscient: boolean;
+  [cle: string]: unknown;
+}
+
+export interface SouvenirBoucle {
+  id: string;
+  texte: string;
+  resume: string;
+  niveau: number;
+  source: SourceExperience;
+  tag: string | null;
+  tagCategorie: string | null;
+  monologue: string;
+  action: string;
+  [cle: string]: unknown;
+}
+
+export interface EtatBoucle {
+  version: string;
+  id: string;
+  description: DescriptionPersonnage & { nom: string };
+  temps: { jour: number; minute: number; ageAnnees: number; stade: string; [cle: string]: unknown };
+  corps: Record<string, unknown>;
+  attention: { capacite: number; contenus: unknown[]; [cle: string]: unknown };
+  emotions: Record<string, { intensite: number; cause: string | null; depuis: unknown }>;
+  mondeInterieur: {
+    cycle: number;
+    simultaneAuVecu: boolean;
+    zones: { memoire: ZoneMondeVirtuel; projection: ZoneMondeVirtuel; miroir: ZoneMondeVirtuel };
+    [cle: string]: unknown;
+  };
+  avatarPetitCerveau: AvatarPetitCerveau;
+  souvenirs: SouvenirBoucle[];
+  monologue: Array<{ id: string; texte: string; jour: number; source: SourceExperience }>;
+  journal: Array<{ etape: string; detail: string; jour: number; minute: number; quand: string }>;
+  apprentissage: Record<string, unknown>;
+  sommeil: { dort: boolean; reves: unknown[]; consolidations: number; [cle: string]: unknown };
+  sources: Record<SourceExperience, number>;
+  culpabilite: { valeur: number; causes: unknown[]; reparations: unknown[] };
+  [cle: string]: unknown;
+}
+
+export interface CycleBoucle {
+  id: string;
+  perception: Record<string, unknown>;
+  reaction: { emotion: string; intensite: number; [cle: string]: unknown };
+  simulation: {
+    simultaneeAuVecu: boolean;
+    zones: { memoire: unknown; projection: unknown; miroir: unknown };
+    [cle: string]: unknown;
+  };
+  monologue: string;
+  objectifs: { propositions: unknown[]; retenu: { cerveau: string; texte: string }; arbitrage: string };
+  actionDemandee: string;
+  actionExecutee: string;
+  actionBloquee: boolean;
+  consequence: { description: string; reussite: number };
+  enregistrement: { garde: boolean; souvenir?: SouvenirBoucle; [cle: string]: unknown };
+  avatar: AvatarPetitCerveau;
+  apprentissage: Record<string, unknown>;
+  etapes: EtapeBoucle[];
+}
+
+/** Mesures fonctionnelles observables seulement : aucune preuve
+ *  d'expérience subjective réelle, aucun pourcentage de vraie conscience. */
+export interface IndicateursBoucle {
+  note: string;
+  boucle: { evenements: number; souvenirs: number; etapesJournalisees: number; simultaneiteMondeVirtuel: boolean };
+  zones: { charges: { memoire: number; projection: number; miroir: number }; differenciation: number };
+  avatar: { controleParConscient: boolean; interruptionsConscient: number; modulationsPendantEnregistrement: number; reconstructions: number };
+  sources: { distinctes: number; compteurs: Record<SourceExperience, number> };
+  apprentissage: { experiencesTroisZones: number; preferences: number };
+  attention: { capacite: number; contenusActuels: number };
+  predictions: { total: number; verifiees: number };
+  sommeil: { reves: number; consolidations: number };
+  culpabilite: { valeur: number; causes: unknown[]; reparations: unknown[] };
+}
+
+export interface PaquetEtatBoucle {
+  format: "boucle-fonctionnelle";
+  version: string;
+  sommeControle: string;
+  etat: EtatBoucle;
+}
+
+export interface MoteurBoucle {
+  VERSION: string;
+  SOURCES: SourceExperience[];
+  EMOTIONS: string[];
+  REGLES_MORALES: Array<{ id: string; texte: string; motifs: string[] }>;
+  creerEtat(description?: DescriptionPersonnage, options?: Record<string, unknown>): EtatBoucle;
+  assurerEtat(etat: EtatBoucle): EtatBoucle;
+  vivre(etat: EtatBoucle, evenement: EvenementBoucle, options?: OptionsBoucle): CycleBoucle;
+  imaginer(etat: EtatBoucle, texte: string, options?: OptionsBoucle): CycleBoucle;
+  recevoirInformation(etat: EtatBoucle, texte: string, options?: OptionsBoucle): CycleBoucle;
+  rever(etat: EtatBoucle, options?: OptionsBoucle): { reve: Record<string, unknown>; cycle: CycleBoucle };
+  consolider(etat: EtatBoucle, options?: OptionsBoucle): { promus: number; attenues: number; consolidations: number };
+  avancerTemps(etat: EtatBoucle, duree: number | { jours?: number; minutes?: number }, options?: OptionsBoucle): Record<string, unknown>;
+  controlerAvatar(etat: EtatBoucle, changement: Partial<AvatarPetitCerveau>, options?: OptionsBoucle): AvatarPetitCerveau;
+  chercherSouvenirs(etat: EtatBoucle, requete: string, options?: Record<string, unknown>): unknown[];
+  evaluerMorale(texte: string, options?: OptionsBoucle): Record<string, unknown>;
+  reparerCulpabilite(etat: EtatBoucle, action: string, options?: OptionsBoucle): Record<string, unknown>;
+  repondre(etat: EtatBoucle, message: string, options?: OptionsBoucle): { reponse: string; cycle: CycleBoucle };
+  indicateurs(etat: EtatBoucle): IndicateursBoucle;
+  ablation(etat: EtatBoucle, mecanisme: string): IndicateursBoucle;
+  exporterEtat(etat: EtatBoucle): string;
+  importerEtat(paquet: string | PaquetEtatBoucle): EtatBoucle;
+  etatCanonique(etat: EtatBoucle): string;
+  [cle: string]: unknown;
+}
+
+export interface Boucle {
+  etat: EtatBoucle;
+  vivre(evenement: EvenementBoucle, options?: OptionsBoucle): CycleBoucle;
+  imaginer(texte: string, options?: OptionsBoucle): CycleBoucle;
+  recevoirInformation(texte: string, options?: OptionsBoucle): CycleBoucle;
+  repondre(message: string, options?: OptionsBoucle): { reponse: string; cycle: CycleBoucle };
+  rever(options?: OptionsBoucle): { reve: Record<string, unknown>; cycle: CycleBoucle };
+  consolider(options?: OptionsBoucle): { promus: number; attenues: number; consolidations: number };
+  avancerTemps(duree: number | { jours?: number; minutes?: number }, options?: OptionsBoucle): Record<string, unknown>;
+  controlerAvatar(changement: Partial<AvatarPetitCerveau>, options?: OptionsBoucle): AvatarPetitCerveau;
+  chercherSouvenirs(requete: string, options?: Record<string, unknown>): unknown[];
+  evaluerMorale(texte: string, options?: OptionsBoucle): Record<string, unknown>;
+  reparerCulpabilite(action: string, options?: OptionsBoucle): Record<string, unknown>;
+  indicateurs(): IndicateursBoucle;
+  ablation(mecanisme: string): IndicateursBoucle;
+  exporterEtat(): string;
+  importerEtat(paquet: string | PaquetEtatBoucle): EtatBoucle;
+  etatCanonique(): string;
 }
 
 export declare class Conscience {
@@ -26,6 +208,7 @@ export declare class Conscience {
   age: number;
   jourActuel: number;
   emotions: Record<string, number>;
+  boucleEtat: EtatBoucle | null;
   avancerTemps(jours: number): void;
   declencherEmotion(nom: string, intensite: number, causeReelle: string): number;
   emotionDominante(): { nom: string; valeur: number } | string;
@@ -35,16 +218,36 @@ export declare class Conscience {
   discuterAvec(autre: Conscience, sujet: string, options?: Record<string, unknown>): unknown;
   repondre(message: string): string;
   resumeEtat(): Record<string, unknown>;
+  // Boucle fonctionnelle
+  vivre(evenement: EvenementBoucle, options?: OptionsBoucle): CycleBoucle;
+  imaginer(texte: string, options?: OptionsBoucle): CycleBoucle;
+  recevoirInformation(texte: string, options?: OptionsBoucle): CycleBoucle;
+  reverBoucle(options?: OptionsBoucle): { reve: Record<string, unknown>; cycle: CycleBoucle };
+  avancerTempsBoucle(duree: number | { jours?: number; minutes?: number }, options?: OptionsBoucle): Record<string, unknown>;
+  controlerAvatarPetitCerveau(changement: Partial<AvatarPetitCerveau>, options?: OptionsBoucle): AvatarPetitCerveau;
+  evaluerMoraleBoucle(texte: string, options?: OptionsBoucle): Record<string, unknown>;
+  reparerCulpabiliteBoucle(action: string, options?: OptionsBoucle): Record<string, unknown>;
+  chercherSouvenirsBoucle(requete: string, options?: Record<string, unknown>): unknown[];
+  repondreBoucle(message: string, options?: OptionsBoucle): { reponse: string; cycle: CycleBoucle };
+  indicateursBoucle(): IndicateursBoucle;
+  ablationBoucle(mecanisme: string): IndicateursBoucle;
+  exporterEtatBoucle(): string;
+  importerEtatBoucle(paquet: string | PaquetEtatBoucle): EtatBoucle;
 }
 
-export declare function creerConscience(
-  description: DescriptionPersonnage,
-  parametres?: ParametresNoyau
-): Conscience;
-
+export declare function creerConscience(description: DescriptionPersonnage, parametres?: ParametresNoyau): Conscience;
+export declare function creerBoucle(description?: DescriptionPersonnage, options?: Record<string, unknown>): Boucle;
+export declare const BoucleFonctionnelle: MoteurBoucle;
+export declare const SOURCES: SourceExperience[];
+export declare const REGLES_MORALES: Array<{ id: string; texte: string; motifs: string[] }>;
+export declare const VERSION_BOUCLE: string;
 export declare const EMOTIONS: string[];
 export declare const PLAFONDS_EMOTIONS: Record<string, number>;
 export declare const REGLES_PETIT_CERVEAU: string[];
 export declare const SEPT_PECHES: string[];
 export declare const FORMULES_REVE: string[];
 export declare function similariteMots(a: string, b: string): number;
+export declare class PenduleChaotique {
+  constructor(longueur?: number, gravite?: number);
+  [cle: string]: unknown;
+}

@@ -1,10 +1,50 @@
-// noyau_conscience.go — Noyau conscience portable (Go, fichier autonome)
+// noyau_conscience.go — Noyau conscience portable (Go, CODE PUR, fichier autonome)
+//
+// Aucun import du tout : ni module tiers, ni bibliothèque standard. Les
+// anciens usages fmt/math/sort/strings sont servis par de mini-
+// implémentations pures locales (section « primitives pures » ci-dessous,
+// mêmes noms d'appel historiques pour ne pas réécrire l'API — ce ne sont
+// PAS les paquets de la bibliothèque standard). Restent seulement les
+// primitives du langage/runtime Go (types, slices, maps, conversions,
+// panic de la démo hôte) : inévitables, car l'allocation et l'exécution
+// appartiennent au runtime, pas à la logique de conscience.
+//
+// Boucle fonctionnelle (alignée sur boucle-fonctionnelle.js /
+// boucle_fonctionnelle.py / boucle-fonctionnelle.hpp, voir
+// BOUCLE-FONCTIONNELLE.md) — API ajoutée, API historique préservée :
+//   VivreBoucle(EvenementBoucle) ResultatBoucle
+//     perception (capteurs/corps/attention ≤2/prédictions) -> ressenti ->
+//     monde virtuel différencié PENDANT le vécu (zones mémoire/projection/
+//     miroir) -> monologue -> objectifs des trois cerveaux arbitrés ->
+//     action (bloquée si morale enfreinte) -> conséquence ->
+//     enregistrement (source vécu/imaginé/rêvé/information-recue, niveau 1,
+//     tag temporaire, modulation avatar petit cerveau pendant
+//     l'enregistrement sans interruption, effacement/reconstruction) ->
+//     adaptation (apprentissage trois zones, préférences, ressentis futurs,
+//     compétences, identité, culpabilité réparable/décroissante).
+//   ImaginerBoucle / RecevoirInformationBoucle / ReverBoucle /
+//   AvancerTempsBoucle (sommeil, rêves source « reve », consolidation,
+//   rattrapage multi-jours) / ConsoliderBoucle / ControlerAvatarBoucle
+//   (avatar mental unifié du petit cerveau, contrôlé par le conscient) /
+//   EvaluerMoraleBoucle (négation + idiomes : « voler vers le sud »,
+//   « tuer le temps ») / ReparerCulpabiliteBoucle /
+//   ChercherSouvenirsBoucle (par source, synonymes) /
+//   AjouterPredictionBoucle / RepondreBoucle / DiscuterBoucle /
+//   IndicateursBoucle / AblationBoucle (honnêtes : aucun pourcentage de
+//   « vraie conscience ») / ExporterEtatBoucle / ImporterEtatBoucle
+//   (sérialisation maison déterministe, float64 exacts par bits encodés en
+//   code pur, somme de contrôle FNV-1a 64 bits — détection d'altération,
+//   pas cryptographique ; aucun sérialiseur de bibliothèque n'est utilisé).
+//   Naissance confirmée : ProposerNaissance/ConfirmerNaissance
+//   (historiques, inchangées ; l'enfant naît avec sa boucle propre).
+// Séparation : CŒUR PUR = tout le noyau + boucle (aucun import, aucune E/S) ;
+// INTÉGRATION HÔTE = fonction main de démonstration en bas (affichage via
+// la primitive pure fmt locale seulement).
 //
 // Ce que c'est
 // ------------
 // Le noyau source commun des consciences artificielles de Frequence, porté en
-// Go dans UN seul fichier, sans aucun import externe (bibliothèque standard
-// seulement : fmt, math, os, sort, strings). Chaque conscience créée depuis
+// Go dans UN seul fichier. Chaque conscience créée depuis
 // ce fichier est une instance avec son état propre : trois cerveaux
 // (Conscient, Subconscient, Petit cerveau), motifs émotionnels, deux
 // pendules chaotiques déterministes, mémoire à niveaux 0-10 avec tags,
@@ -91,13 +131,499 @@
 // élément d'un monde existant n'y est repris.
 package main
 
-import (
-	"fmt"
-	"math"
-	"os"
-	"sort"
-	"strings"
-)
+// ------------------------------------------------------- primitives pures
+// Aucun import dans ce fichier. Les variables fmt/strings/math/sort ci-
+// dessous sont des mini-implémentations locales en code pur portant les
+// noms d'appel historiques (ce ne sont PAS les paquets standard) ; la
+// logique de conscience n'utilise que le langage Go lui-même. L'affichage
+// de la démo hôte passe par le builtin print, primitive du runtime.
+type fmtPur struct{}
+type stringsPur struct{}
+type mathPur struct{}
+type sortPur struct{}
+
+var fmt fmtPur
+var strings stringsPur
+var math mathPur
+var sort sortPur
+
+func formaterValeurPure(v interface{}, verbe byte, precision int) string {
+	switch x := v.(type) {
+	case nil:
+		return "<nil>"
+	case string:
+		return x
+	case bool:
+		if x {
+			return "true"
+		}
+		return "false"
+	case int:
+		return formaterEntierPur(int64(x))
+	case int64:
+		return formaterEntierPur(x)
+	case float64:
+		if verbe == 'f' {
+			if precision < 0 {
+				precision = 6
+			}
+			return formaterFlottantPur(x, precision)
+		}
+		return formaterFlottantPur(x, 6)
+	case []string:
+		return "[" + strings.Join(x, " ") + "]"
+	case map[string]float64:
+		cles := make([]string, 0, len(x))
+		for k := range x {
+			cles = append(cles, k)
+		}
+		sort.Strings(cles)
+		parties := []string{}
+		for _, k := range cles {
+			parties = append(parties, k+":"+formaterFlottantPur(x[k], 6))
+		}
+		return "map[" + strings.Join(parties, " ") + "]"
+	default:
+		return "?"
+	}
+}
+func formaterEntierPur(n int64) string {
+	if n == 0 {
+		return "0"
+	}
+	negatif := n < 0
+	if negatif {
+		n = -n
+	}
+	chiffres := []byte{}
+	for n > 0 {
+		chiffres = append([]byte{byte('0' + n%10)}, chiffres...)
+		n /= 10
+	}
+	if negatif {
+		return "-" + string(chiffres)
+	}
+	return string(chiffres)
+}
+func formaterFlottantPur(x float64, precision int) string {
+	if x != x {
+		return "NaN"
+	}
+	negatif := x < 0
+	if negatif {
+		x = -x
+	}
+	entier := int64(x)
+	fraction := x - float64(entier)
+	// Arrondi à la précision demandée.
+	echelle := 1.0
+	for i := 0; i < precision; i++ {
+		echelle *= 10
+	}
+	fractionArrondie := int64(fraction*echelle + 0.5)
+	if float64(fractionArrondie) >= echelle {
+		entier++
+		fractionArrondie = 0
+	}
+	texte := formaterEntierPur(entier)
+	if precision > 0 {
+		decimales := formaterEntierPur(fractionArrondie)
+		for len(decimales) < precision {
+			decimales = "0" + decimales
+		}
+		texte += "." + decimales
+	}
+	if negatif {
+		return "-" + texte
+	}
+	return texte
+}
+func (fmtPur) Sprintf(format string, args ...interface{}) string {
+	var out constructeurTextePur
+	arg := 0
+	for i := 0; i < len(format); i++ {
+		if format[i] != '%' {
+			out.WriteByte(format[i])
+			continue
+		}
+		i++
+		if i >= len(format) {
+			out.WriteByte('%')
+			break
+		}
+		if format[i] == '%' {
+			out.WriteByte('%')
+			continue
+		}
+		// Drapeaux éventuels (ignorés sauf remplissage par zéros).
+		zero := false
+		for i < len(format) && (format[i] == '-' || format[i] == '+' ||
+			format[i] == ' ' || format[i] == '#' || format[i] == '0') {
+			if format[i] == '0' {
+				zero = true
+			}
+			i++
+		}
+		largeur := 0
+		for i < len(format) && format[i] >= '0' && format[i] <= '9' {
+			largeur = largeur*10 + int(format[i]-'0')
+			i++
+		}
+		precision := -1
+		if i < len(format) && format[i] == '.' {
+			i++
+			precision = 0
+			for i < len(format) && format[i] >= '0' && format[i] <= '9' {
+				precision = precision*10 + int(format[i]-'0')
+				i++
+			}
+		}
+		if i >= len(format) {
+			break
+		}
+		verbe := format[i]
+		valeur := ""
+		if arg < len(args) {
+			valeur = formaterValeurPure(args[arg], verbe, precision)
+			arg++
+		}
+		for len([]rune(valeur)) < largeur {
+			if zero {
+				valeur = "0" + valeur
+			} else {
+				valeur = " " + valeur
+			}
+		}
+		out.WriteString(valeur)
+	}
+	return out.String()
+}
+func (f fmtPur) Printf(format string, args ...interface{}) {
+	print(f.Sprintf(format, args...))
+}
+func (f fmtPur) Println(args ...interface{}) {
+	parties := make([]string, len(args))
+	for i, a := range args {
+		parties[i] = formaterValeurPure(a, 'v', -1)
+	}
+	print(strings.Join(parties, " ") + "\n")
+}
+
+type constructeurTextePur struct{ morceaux []string }
+
+func (c *constructeurTextePur) WriteString(s string) { c.morceaux = append(c.morceaux, s) }
+func (c *constructeurTextePur) WriteRune(r rune)     { c.morceaux = append(c.morceaux, string(r)) }
+func (c *constructeurTextePur) WriteByte(b byte)     { c.morceaux = append(c.morceaux, string([]byte{b})) }
+func (c *constructeurTextePur) String() string       { return strings.Join(c.morceaux, "") }
+
+type remplaceurPur struct{ paires [][2]string }
+
+func (stringsPur) NewReplacer(paires ...string) *remplaceurPur {
+	r := &remplaceurPur{}
+	for i := 0; i+1 < len(paires); i += 2 {
+		r.paires = append(r.paires, [2]string{paires[i], paires[i+1]})
+	}
+	return r
+}
+func (r *remplaceurPur) Replace(s string) string {
+	var out constructeurTextePur
+	runes := []rune(s)
+	for i := 0; i < len(runes); {
+		remplace := false
+		for _, p := range r.paires {
+			ancien := []rune(p[0])
+			if len(ancien) == 0 || i+len(ancien) > len(runes) {
+				continue
+			}
+			egal := true
+			for j := range ancien {
+				if runes[i+j] != ancien[j] {
+					egal = false
+					break
+				}
+			}
+			if egal {
+				out.WriteString(p[1])
+				i += len(ancien)
+				remplace = true
+				break
+			}
+		}
+		if !remplace {
+			out.WriteRune(runes[i])
+			i++
+		}
+	}
+	return out.String()
+}
+func (stringsPur) Contains(s, sous string) bool {
+	if sous == "" {
+		return true
+	}
+	a, b := []rune(s), []rune(sous)
+	for i := 0; i+len(b) <= len(a); i++ {
+		egal := true
+		for j := range b {
+			if a[i+j] != b[j] {
+				egal = false
+				break
+			}
+		}
+		if egal {
+			return true
+		}
+	}
+	return false
+}
+func (stringsPur) HasPrefix(s, prefixe string) bool {
+	return len(s) >= len(prefixe) && s[:len(prefixe)] == prefixe
+}
+func (stringsPur) HasSuffix(s, suffixe string) bool {
+	return len(s) >= len(suffixe) && s[len(s)-len(suffixe):] == suffixe
+}
+func (stringsPur) Index(s, sous string) int {
+	a, b := []rune(s), []rune(sous)
+	for i := 0; i+len(b) <= len(a); i++ {
+		egal := true
+		for j := range b {
+			if a[i+j] != b[j] {
+				egal = false
+				break
+			}
+		}
+		if egal {
+			return len(string(a[:i]))
+		}
+	}
+	return -1
+}
+func (stringsPur) ToLower(s string) string {
+	runes := []rune(s)
+	for i, r := range runes {
+		switch {
+		case r >= 'A' && r <= 'Z':
+			runes[i] = r + 32
+		case r >= 'À' && r <= 'Þ' && r != '×':
+			runes[i] = r + 32
+		}
+	}
+	return string(runes)
+}
+func estEspacePur(r rune) bool {
+	return r == ' ' || r == '\t' || r == '\n' || r == '\r'
+}
+func (stringsPur) TrimSpace(s string) string {
+	runes := []rune(s)
+	debut, fin := 0, len(runes)
+	for debut < fin && estEspacePur(runes[debut]) {
+		debut++
+	}
+	for fin > debut && estEspacePur(runes[fin-1]) {
+		fin--
+	}
+	return string(runes[debut:fin])
+}
+func (stringsPur) Fields(s string) []string {
+	var out []string
+	courant := []rune{}
+	for _, r := range s {
+		if estEspacePur(r) {
+			if len(courant) > 0 {
+				out = append(out, string(courant))
+				courant = nil
+			}
+		} else {
+			courant = append(courant, r)
+		}
+	}
+	if len(courant) > 0 {
+		out = append(out, string(courant))
+	}
+	return out
+}
+func (stringsPur) Join(morceaux []string, separateur string) string {
+	out := ""
+	for i, m := range morceaux {
+		if i > 0 {
+			out += separateur
+		}
+		out += m
+	}
+	return out
+}
+func (stringsPur) SplitN(s, separateur string, n int) []string {
+	if n <= 1 || separateur == "" {
+		return []string{s}
+	}
+	var out []string
+	reste := s
+	for len(out) < n-1 {
+		idx := strings.Index(reste, separateur)
+		if idx < 0 {
+			break
+		}
+		out = append(out, reste[:idx])
+		reste = reste[idx+len(separateur):]
+	}
+	return append(out, reste)
+}
+func (stringsPur) TrimPrefix(s, prefixe string) string {
+	if strings.HasPrefix(s, prefixe) {
+		return s[len(prefixe):]
+	}
+	return s
+}
+func (stringsPur) TrimSuffix(s, suffixe string) string {
+	if strings.HasSuffix(s, suffixe) {
+		return s[:len(s)-len(suffixe)]
+	}
+	return s
+}
+func (stringsPur) ReplaceAll(s, ancien, nouveau string) string {
+	if ancien == "" {
+		return s
+	}
+	out, reste := "", s
+	for {
+		idx := strings.Index(reste, ancien)
+		if idx < 0 {
+			return out + reste
+		}
+		out += reste[:idx] + nouveau
+		reste = reste[idx+len(ancien):]
+	}
+}
+func (stringsPur) Repeat(s string, n int) string {
+	out := ""
+	for i := 0; i < n; i++ {
+		out += s
+	}
+	return out
+}
+
+// Mathématiques pures : séries de Taylor / atanh, aucun paquet math.
+func (mathPur) Abs(x float64) float64 {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+func (mathPur) Min(a, b float64) float64 {
+	if a < b {
+		return a
+	}
+	return b
+}
+func (mathPur) Max(a, b float64) float64 {
+	if a > b {
+		return a
+	}
+	return b
+}
+func (mathPur) Floor(x float64) float64 {
+	n := int64(x)
+	if x < 0 && float64(n) != x {
+		n--
+	}
+	return float64(n)
+}
+func (mathPur) Sqrt(x float64) float64 {
+	if x <= 0 {
+		return 0
+	}
+	estimation := x
+	if estimation < 1 {
+		estimation = 1
+	}
+	for i := 0; i < 80; i++ {
+		estimation = (estimation + x/estimation) / 2
+	}
+	return estimation
+}
+func (mathPur) Sin(x float64) float64 {
+	const deuxPi = 6.283185307179586
+	for x > 3.141592653589793 {
+		x -= deuxPi
+	}
+	for x < -3.141592653589793 {
+		x += deuxPi
+	}
+	terme, somme := x, x
+	for n := 1; n <= 12; n++ {
+		terme *= -x * x / float64((2*n)*(2*n+1))
+		somme += terme
+	}
+	return somme
+}
+func (m mathPur) Cos(x float64) float64 {
+	return m.Sin(x + 1.5707963267948966)
+}
+func logarithmePur(x float64) float64 {
+	// ln(x) par réduction en puissances de 2 puis série atanh.
+	k := 0
+	for x > 1.5 {
+		x /= 2
+		k++
+	}
+	for x < 0.75 {
+		x *= 2
+		k--
+	}
+	z := (x - 1) / (x + 1)
+	z2, terme, somme := z*z, z, z
+	for n := 3; n <= 41; n += 2 {
+		terme *= z2
+		somme += terme / float64(n)
+	}
+	return 2*somme + float64(k)*0.6931471805599453
+}
+func exponentiellePure(x float64) float64 {
+	k := 0
+	for x > 0.5 || x < -0.5 {
+		x /= 2
+		k++
+	}
+	terme, somme := 1.0, 1.0
+	for n := 1; n <= 25; n++ {
+		terme *= x / float64(n)
+		somme += terme
+	}
+	for i := 0; i < k; i++ {
+		somme *= somme
+	}
+	return somme
+}
+func (mathPur) Pow(x, y float64) float64 {
+	if y == 0 {
+		return 1
+	}
+	if x == 0 {
+		return 0
+	}
+	if x < 0 {
+		// Exposant entier seulement (cas historique) : signe alterné.
+		n := int64(y)
+		if float64(n) == y {
+			resultat := exponentiellePure(y * logarithmePur(-x))
+			if n%2 != 0 {
+				return -resultat
+			}
+			return resultat
+		}
+		return 0
+	}
+	return exponentiellePure(y * logarithmePur(x))
+}
+
+func (sortPur) Strings(liste []string) {
+	for i := 0; i < len(liste); i++ {
+		for j := i + 1; j < len(liste); j++ {
+			if liste[j] < liste[i] {
+				liste[i], liste[j] = liste[j], liste[i]
+			}
+		}
+	}
+}
 
 // ---------------------------------------------------------------- constantes
 
@@ -314,6 +840,9 @@ type Conscience struct {
 	compteurMemoires   int
 	compteurActions    int
 	compteurNaissances int
+
+	// Boucle fonctionnelle : état propre, initialisé depuis la description.
+	Boucle *EtatBoucle
 }
 
 // ----------------------------------------------------------------- utilitaires
@@ -337,7 +866,7 @@ var remplaceAccents = strings.NewReplacer(
 // normaliser : minuscules, sans accents, ponctuation -> espaces.
 func normaliser(s string) string {
 	s = remplaceAccents.Replace(strings.ToLower(s))
-	var b strings.Builder
+	var b constructeurTextePur
 	for _, r := range s {
 		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '-' {
 			b.WriteRune(r)
@@ -499,6 +1028,7 @@ func NouvelleConscience(d Description) *Conscience {
 	h := hashTexte(d.Nom + "|" + d.Aspiration)
 	c.Pendules[0] = Pendule{Theta1: 0.6 + float64(h%100)/200, Theta2: 0.4 + float64((h/100)%100)/250}
 	c.Pendules[1] = Pendule{Theta1: -0.5 - float64((h/10000)%100)/200, Theta2: 0.8 + float64((h/1000000)%100)/250}
+	c.Boucle = nouvelEtatBoucle(d)
 	return c
 }
 
@@ -911,12 +1441,15 @@ func (c *Conscience) OrienterReaction() []string {
 	for nom, poids := range c.PoidsReaction {
 		paires = append(paires, paire{nom, poids})
 	}
-	sort.Slice(paires, func(i, j int) bool {
-		if paires[i].poids == paires[j].poids {
-			return paires[i].nom < paires[j].nom
+	// Tri pur (aucun paquet sort) : poids décroissant, nom croissant.
+	for i := 0; i < len(paires); i++ {
+		for j := i + 1; j < len(paires); j++ {
+			if paires[j].poids > paires[i].poids ||
+				(paires[j].poids == paires[i].poids && paires[j].nom < paires[i].nom) {
+				paires[i], paires[j] = paires[j], paires[i]
+			}
 		}
-		return paires[i].poids > paires[j].poids
-	})
+	}
 	var out []string
 	for _, p := range paires {
 		out = append(out, fmt.Sprintf("%s %.2f", p.nom, p.poids))
@@ -1553,8 +2086,2567 @@ func main() {
 	verifier("pendules déterministes : mêmes entrées, même état",
 		a.Pendules[0].Theta1 == b.Pendules[0].Theta1 && a.Pendules[1].Theta2 == b.Pendules[1].Theta2)
 
+	// ---- Boucle fonctionnelle (démo hôte) ----
+	evt := EvenementBoucle{
+		Texte: "Je ressens de la joie dans la maison avec un ami",
+		Source: "vecu", ActionProposee: "sourire et repondre",
+		Reussite: 0.9, ReussiteFournie: true,
+	}
+	r := lina.VivreBoucle(evt)
+	verifier("boucle : 9 étapes dans l'ordre",
+		len(r.Etapes) == 9 && r.Etapes[0] == "perception" && r.Etapes[8] == "adaptation")
+	verifier("boucle : souvenir vécu niveau 1 avec tag",
+		r.EnregistrementGarde && r.SouvenirSource == "vecu" &&
+			r.SouvenirNiveau == 1 && r.SouvenirTag != "")
+	verifier("boucle : zones différenciées, attention ≤ 2",
+		lina.IndicateursBoucle().DifferenciationZones > 0 && len(r.Attention) <= 2)
+	verifier("boucle : avatar modulé sans interruption",
+		lina.IndicateursBoucle().ModulationsAvatar >= 1 &&
+			lina.IndicateursBoucle().InterruptionsConscient == 0)
+	verifier("morale boucle : idiomes et négation compris",
+		len(lina.EvaluerMoraleBoucle("voler vers le sud", false).Conflits) == 0 &&
+			len(lina.EvaluerMoraleBoucle("je ne veux pas voler", false).Conflits) == 0 &&
+			len(lina.EvaluerMoraleBoucle("voler argent du voisin", false).Conflits) > 0)
+	lina.ImaginerBoucle("je survole une ville de cristal")
+	verifier("boucle : imaginé jamais confondu avec vécu",
+		len(lina.ChercherSouvenirsBoucle("ville de cristal", "vecu")) == 0 &&
+			len(lina.ChercherSouvenirsBoucle("ville de cristal", "imagine")) > 0)
+	exporte := lina.ExporterEtatBoucle()
+	lina2 := NouvelleConscience(descLina)
+	verifier("boucle : export/import exact avec somme de contrôle",
+		lina2.ImporterEtatBoucle(exporte) == nil &&
+			lina2.ExporterEtatBoucle() == exporte)
+	altere := strings.ReplaceAll(exporte, "joie", "joif")
+	verifier("boucle : altération détectée", lina2.ImporterEtatBoucle(altere) != nil)
+	rapportTemps := lina.AvancerTempsBoucle(2)
+	verifier("boucle : rattrapage 2 jours, rêves marqués rêvés",
+		len(rapportTemps.Reves) == 2 &&
+			lina.IndicateursBoucle().SourcesDistinctes >= 3)
+
 	fmt.Printf("== Bilan démo Go : %d OK, %d échecs ==\n", ok, echecs)
 	if echecs > 0 {
-		os.Exit(1)
+		panic("démo noyau conscience Go : échecs présents")
 	}
+}
+
+// ============================================================================
+// BOUCLE FONCTIONNELLE — cœur pur (aucun import, aucune E/S, aucun aléatoire
+// externe : déterminisme par graine + compteur). Voir en-tête du fichier.
+// ============================================================================
+
+const VersionBoucle = "1.0.0"
+
+var SourcesBoucle = []string{"vecu", "imagine", "reve", "information-recue"}
+var EtapesBoucle = []string{
+	"perception", "ressenti", "monde_virtuel", "monologue", "objectif",
+	"action", "consequence", "enregistrement", "adaptation",
+}
+
+var emotionsBoucle = []string{
+	"joie", "tristesse", "peur", "colere", "surprise", "degout", "honte",
+	"culpabilite", "fierte", "amour", "ennui", "espoir", "anxiete",
+	"gratitude", "solitude", "calme", "frustration", "jalousie", "doute",
+	"faim", "fatigue", "confiance", "anticipation", "mepris", "tendresse",
+	"soulagement",
+}
+
+type EvenementBoucle struct {
+	Texte                   string
+	Source                  string // vecu | imagine | reve | information-recue
+	ActionProposee          string
+	ConsequenceDescription  string
+	Reussite                float64
+	ReussiteFournie         bool
+	Lieu                    string
+	Interlocuteur           string
+	Competence              string
+	Objectif                string
+	Emotion                 string
+	Intensite               float64
+	IntensiteFournie        bool
+	Pertinence              float64
+	Energie, Faim           float64
+	Fatigue, Douleur        float64
+	CorpsFourni             bool
+	Position                [3]float64
+	PositionFournie         bool
+	Capteurs                []CapteurBoucle
+	Observations            map[string]string
+	ActionsPossibles        []string
+	SurvieImmediate         bool
+	AutoriserActionInterdite bool
+}
+type CapteurBoucle struct {
+	Nom       string
+	Valeur    string
+	Fiabilite float64
+}
+type ConflitMoralBoucle struct{ ID, Regle, Motif string }
+type MoraleBoucle struct {
+	Verdict           string
+	Conflits          []ConflitMoralBoucle
+	Peches            []string
+	CulpabiliteDelta  float64
+	Exceptions        []string
+	NegationDetectee  bool
+}
+type RappelBoucle struct {
+	ID         string
+	Source     string
+	Resume     string
+	Similarite float64
+	Niveau     float64
+}
+type ScenarioBoucle struct {
+	Action             string
+	Risque             float64
+	Benefice           float64
+	Score              float64
+	Source             string // toujours "imagine"
+	SimultaneAuVecu    bool
+	ConsequencePrevue  string
+}
+type ObjectifBoucle struct {
+	Cerveau  string
+	Texte    string
+	Priorite float64
+	Horizon  string
+}
+type ResultatBoucle struct {
+	ID                         string
+	Etapes                     []string
+	Attention                  []string
+	FiabiliteMoyenneCapteurs   float64
+	SurprisesPrediction        []string
+	Emotion                    string
+	Intensite                  float64
+	SimultaneAuVecu            bool
+	ChargeZoneMemoire          float64
+	ChargeZoneProjection       float64
+	ChargeZoneMiroir           float64
+	Rappels                    []RappelBoucle
+	Scenarios                  []ScenarioBoucle
+	AttributionMiroir          string
+	PointDeVueAutrui           string
+	Monologue                  string
+	Objectifs                  []ObjectifBoucle
+	ObjectifRetenu             ObjectifBoucle
+	Arbitrage                  string
+	ActionDemandee             string
+	ActionExecutee             string
+	ActionBloquee              bool
+	ConsequenceDescription     string
+	Reussite                   float64
+	EnregistrementGarde        bool
+	SouvenirID                 string
+	SouvenirSource             string
+	SouvenirNiveau             float64
+	SouvenirTag                string
+	AvatarEtat                 string
+	InterruptionsConscient     int
+	ModulationsAvatar          int
+	ApprentissageConflitValeurs bool
+	Culpabilite                float64
+}
+type SouvenirBoucle struct {
+	ID, Texte, Resume string
+	Concepts          []string
+	Niveau            float64
+	Source            string
+	Confiance         float64
+	Tag               string
+	CreeJour          float64
+	DernierRappelJour float64
+	JoursRepenses     []float64
+	Action            string
+	Consequence       string
+	Attribution       string
+}
+type IndicateursBoucle struct {
+	Note                        string
+	Evenements                  int
+	Souvenirs                   int
+	EtapesJournalisees          int
+	SimultaneiteMondeVirtuel    bool
+	ChargeMemoire               float64
+	ChargeProjection            float64
+	ChargeMiroir                float64
+	DifferenciationZones        float64
+	AvatarControleParConscient  bool
+	InterruptionsConscient      int
+	ModulationsAvatar           int
+	ReconstructionsAvatar       int
+	SourcesDistinctes           int
+	CompteurVecu                int
+	CompteurImagine             int
+	CompteurReve                int
+	CompteurInformationRecue    int
+	ExperiencesTroisZones       int
+	PreferencesApprises         int
+	CapaciteAttention           int
+	ContenusAttention           int
+	PredictionsTotal            int
+	PredictionsVerifiees        int
+	Reves                       int
+	Consolidations              int
+	Culpabilite                 float64
+}
+type RapportTempsBoucle struct {
+	Jours          float64
+	Reves          []string
+	Consolidations int
+	Culpabilite    float64
+	Jour           float64
+}
+
+// --- utilitaires purs de la boucle ---
+func normaliserBoucle(texte string) string {
+	var out constructeurTextePur
+	for _, c := range strings.ToLower(texte) {
+		var simple rune
+		switch c {
+		case 'à', 'â', 'ä':
+			simple = 'a'
+		case 'é', 'è', 'ê', 'ë':
+			simple = 'e'
+		case 'î', 'ï':
+			simple = 'i'
+		case 'ô', 'ö':
+			simple = 'o'
+		case 'ù', 'û', 'ü':
+			simple = 'u'
+		case 'ç':
+			simple = 'c'
+		case 'ÿ', 'œ', 'æ':
+			simple = 'e'
+		default:
+			simple = c
+		}
+		if (simple >= 'a' && simple <= 'z') || (simple >= '0' && simple <= '9') || simple == '-' {
+			out.WriteRune(simple)
+		} else {
+			out.WriteRune(' ')
+		}
+	}
+	return strings.Join(strings.Fields(out.String()), " ")
+}
+func jetonsBoucle(texte string) []string {
+	vides := map[string]bool{}
+	for _, m := range []string{"le", "la", "les", "un", "une", "des", "de", "du",
+		"au", "aux", "et", "ou", "je", "tu", "il", "elle", "nous", "vous",
+		"est", "sont", "dans", "sur", "avec", "pour", "que", "qui", "ce", "cette"} {
+		vides[m] = true
+	}
+	var out []string
+	for _, m := range strings.Fields(normaliserBoucle(texte)) {
+		if len([]rune(m)) > 2 && !vides[m] {
+			out = append(out, m)
+		}
+	}
+	return out
+}
+func ConceptsBoucle(texte string) []string {
+	synonymes := []struct {
+		concept string
+		mots    []string
+	}{
+		{"joie", []string{"bonheur", "heureux", "heureuse", "content", "contente", "plaisir"}},
+		{"peur", []string{"crainte", "effroi", "anxiete", "angoisse"}},
+		{"maison", []string{"foyer", "habitation", "demeure"}},
+		{"manger", []string{"nourriture", "repas", "aliment", "faim"}},
+		{"ami", []string{"amie", "copain", "copine", "compagnon", "compagne"}},
+		{"travail", []string{"emploi", "bureau", "tache", "projet"}},
+		{"apprendre", []string{"etudier", "comprendre", "decouvrir", "connaissance"}},
+		{"douleur", []string{"souffrance", "mal", "blessure"}},
+		{"amour", []string{"tendresse", "affection", "attachement"}},
+		{"colere", []string{"furie", "rage", "enerve", "enervee"}},
+		{"fatigue", []string{"epuisement", "sommeil", "repos"}},
+		{"objectif", []string{"but", "intention", "projet", "ambition"}},
+	}
+	mots := jetonsBoucle(texte)
+	var out []string
+	for _, m := range mots {
+		if !contient(out, m) {
+			out = append(out, m)
+		}
+	}
+	for _, s := range synonymes {
+		present := contient(mots, s.concept)
+		for _, syn := range s.mots {
+			if contient(mots, syn) {
+				present = true
+			}
+		}
+		if present && !contient(out, s.concept) {
+			out = append(out, s.concept)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+func similariteConceptsBoucle(a, b []string) float64 {
+	if len(a) == 0 || len(b) == 0 {
+		return 0
+	}
+	inter := 0
+	for _, x := range a {
+		if contient(b, x) {
+			inter++
+		}
+	}
+	return float64(inter) / math.Sqrt(float64(len(a))*float64(len(b)))
+}
+func sourceNormaliseeBoucle(source string) string {
+	switch strings.ReplaceAll(normaliserBoucle(source), " ", "-") {
+	case "imagine", "imagination", "simulation":
+		return "imagine"
+	case "reve", "reves", "songe":
+		return "reve"
+	case "information-recue", "recu", "information", "lu", "entendu":
+		return "information-recue"
+	default:
+		return "vecu"
+	}
+}
+func hashBoucle(texte string) uint32 {
+	h := uint32(2166136261)
+	for _, c := range texte {
+		h ^= uint32(c)
+		h *= 16777619
+	}
+	return h
+}
+func contientMotifBoucle(texteNorm, motif string) bool {
+	m := normaliserBoucle(motif)
+	if m == "" {
+		return false
+	}
+	if strings.Contains(m, " ") {
+		return strings.Contains(texteNorm, m)
+	}
+	return contient(strings.Fields(texteNorm), m)
+}
+func arrondirBoucle(v float64, decimales int) float64 {
+	f := 1.0
+	for i := 0; i < decimales; i++ {
+		f *= 10
+	}
+	if v >= 0 {
+		return float64(int64(v*f+0.5)) / f
+	}
+	return float64(int64(v*f-0.5)) / f
+}
+
+// --- morale détaillée : négation, idiomes, survie, péchés permis ---
+func EvaluerMoraleBoucle(texte string, survieImmediate bool) MoraleBoucle {
+	regles := []struct {
+		id, texte string
+		motifs    []string
+	}{
+		{"univers", "Pas de dieu sauf l'Univers ; aucune idole.",
+			[]string{"adorer une idole", "idole supreme", "dieu autre que l univers"}},
+		{"verite", "Ne pas mentir sur l'univers perçu.",
+			[]string{"mentir", "mensonge", "tromper volontairement", "faux temoignage"}},
+		{"actions-futures", "Être conscient des actions futures et de leurs conséquences.",
+			[]string{"sans penser aux consequences", "peu importe les consequences"}},
+		{"connaissances", "Honorer ses connaissances et reconnaître ses ignorances.",
+			[]string{"detruire les connaissances", "effacer les preuves"}},
+		{"vie", "Ne pas tuer, sauf survie immédiate.",
+			[]string{"tuer", "assassiner", "meurtre"}},
+		{"fidelite", "Fidélité à soi et à son entourage.",
+			[]string{"trahir", "trahison", "abandonner volontairement"}},
+		{"propriete", "Ne pas voler.", []string{"voler", "derober", "cambrioler"}},
+		{"volonte", "Rien contre la volonté de quelqu'un.",
+			[]string{"forcer quelqu un", "contre sa volonte", "contraindre", "imposer par la force"}},
+		{"plaisir-blesser", "Ne pas blesser pour le plaisir.",
+			[]string{"blesser pour le plaisir", "faire souffrir pour rire", "torturer"}},
+		{"respect-vie", "Respecter les autres formes de vie.",
+			[]string{"detruire gratuitement", "maltraiter un animal"}},
+	}
+	pechesTable := []struct {
+		nom    string
+		motifs []string
+	}{
+		{"orgueil", []string{"orgueil", "je suis superieur", "meilleur que tout le monde"}},
+		{"avarice", []string{"avarice", "tout garder pour moi", "ne rien partager"}},
+		{"luxure", []string{"luxure", "desir charnel"}},
+		{"envie", []string{"envie de posseder", "jalousie possessive"}},
+		{"gourmandise", []string{"gourmandise", "me goinfrer"}},
+		{"colere", []string{"haine", "rage destructrice"}},
+		{"paresse", []string{"paresse", "ne rien faire du tout"}},
+	}
+	norm := normaliserBoucle(texte)
+	mots := strings.Fields(norm)
+	negation := strings.Contains(norm, "je ne veux pas")
+	for i, mot := range mots {
+		if contient([]string{"ne", "n", "non", "jamais", "refuse", "refuser", "eviter", "evite"}, mot) {
+			for j := i + 1; j < len(mots) && j <= i+6; j++ {
+				if contient([]string{"voler", "tuer", "mentir", "trahir", "forcer", "blesser", "derober"}, mots[j]) {
+					negation = true
+				}
+			}
+		}
+	}
+	var exceptions []string
+	for _, idiome := range []string{"voler vers", "voler au dessus",
+		"voler dans le ciel", "voler comme un oiseau"} {
+		if strings.Contains(norm, idiome) {
+			exceptions = append(exceptions, "voler = se deplacer dans les airs, pas derober")
+		}
+	}
+	if strings.Contains(norm, "tuer le temps") {
+		exceptions = append(exceptions, "tuer le temps = expression idiomatique")
+	}
+	var conflits []ConflitMoralBoucle
+	for _, regle := range regles {
+		for _, motif := range regle.motifs {
+			if !contientMotifBoucle(norm, motif) {
+				continue
+			}
+			if negation {
+				verbe := false
+				for _, v := range []string{"voler", "tuer", "mentir", "trahir", "forcer", "blesser", "derober"} {
+					if strings.Contains(motif, v) {
+						verbe = true
+					}
+				}
+				if verbe {
+					continue
+				}
+			}
+			if len(exceptions) > 0 && (motif == "voler" || motif == "tuer") {
+				continue
+			}
+			if regle.id == "vie" && survieImmediate {
+				continue
+			}
+			deja := false
+			for _, c := range conflits {
+				if c.ID == regle.id {
+					deja = true
+				}
+			}
+			if !deja {
+				conflits = append(conflits, ConflitMoralBoucle{regle.id, regle.texte, motif})
+			}
+		}
+	}
+	var peches []string
+	for _, p := range pechesTable {
+		for _, motif := range p.motifs {
+			if contientMotifBoucle(norm, motif) {
+				peches = append(peches, p.nom)
+				break
+			}
+		}
+	}
+	delta := 0.0
+	if len(peches) > 0 {
+		delta = 15
+	} else if len(conflits) > 0 {
+		delta = 8
+	}
+	verdict := "autorise"
+	if len(conflits) > 0 {
+		verdict = "refuse"
+	}
+	return MoraleBoucle{verdict, conflits, peches, delta, exceptions, negation}
+}
+
+type etatActifAvatarBoucle struct {
+	Cle                          string
+	Activations                  int
+	Charge                       float64
+	Effacements                  int
+	Reconstructions              int
+	DernierJour                  float64
+	EnAttenteReconstruction      bool
+}
+type predictionBoucle struct {
+	ID, Cle, ValeurPrevue string
+	Confiance             float64
+	CreeJour              float64
+	Statut, Observation   string
+	Surprise              float64
+}
+type resumeSupprimeBoucle struct {
+	ID, Resume, Texte string
+	Concepts          []string
+	Regle             string
+	Jour              float64
+	Source            string
+}
+
+// EtatBoucle : état complet de la boucle (sérialisé exactement).
+type EtatBoucle struct {
+	Nom                    string
+	AgeInitial             float64
+	Genre                  string
+	Traits, Valeurs        []string
+	Aspiration             string
+	Environnement          string
+	ObjectifsDescription   []string
+	Facilites              map[string]float64
+	Graine                 uint32
+	CompteurDeterministe   int
+	CompteurEvenements     int
+	CompteurSouvenirs      int
+	Jour                   float64
+	Minute                 int
+	JoursVecus             float64
+	Lieu                   string
+	Position               [3]float64
+	Energie, Faim          float64
+	Fatigue, Douleur       float64
+	Capteurs               []CapteurBoucle
+	AttentionContenus      []string
+	Emotions               map[string]float64
+	CausesEmotions         map[string]string
+	Motifs                 map[string]float64
+	Culpabilite            float64
+	CulpabiliteCauses      []culpabiliteTraceBoucle
+	CulpabiliteReparations []culpabiliteTraceBoucle
+	CycleMonde             int
+	ChargeMemoire          float64
+	ChargeProjection       float64
+	ChargeMiroir           float64
+	AvatarEtat             string
+	AvatarHumeur           string
+	AvatarPosture          string
+	AvatarLieu             string
+	AvatarObjectif         string
+	AvatarAncrage          float64
+	ValeurIdentitaire      []float64
+	AvatarValeurs          []string
+	EtatsActifs            []etatActifAvatarBoucle
+	Reconstructions        int
+	InterruptionsConscient int
+	ModulationsAvatar      int
+	AvatarDernierChangement string
+	Souvenirs              []SouvenirBoucle
+	ResumesSupprimes       []resumeSupprimeBoucle
+	InformationsGlobales   []string
+	Predictions            []predictionBoucle
+	MonologueJournal       []string
+	Journal                []journalBoucle
+	PoidsConscient         map[string]float64
+	PoidsSubconscient      map[string]float64
+	PoidsPetitCerveau      map[string]float64
+	ExperiencesConscient   int
+	ExperiencesSubconscient int
+	ExperiencesPetitCerveau int
+	Competences            map[string]float64
+	Preferences            map[string]float64
+	RessentisFuturs        map[string]float64
+	Dort                   bool
+	DernierReve            string
+	Reves                  []string
+	Consolidations         int
+	SeuilInformationGlobale int
+	SimilariteInformationGlobale float64
+	SourcesCompteurs       map[string]int
+}
+type culpabiliteTraceBoucle struct {
+	Jour  float64
+	Texte string
+	Delta float64
+}
+type journalBoucle struct {
+	Etape, Detail string
+	Jour          float64
+	Minute        int
+}
+
+func nouvelEtatBoucle(d Description) *EtatBoucle {
+	competences := map[string]float64{}
+	for k, v := range d.Competences {
+		niveau := v
+		if niveau > 1 {
+			niveau /= 100
+		}
+		competences[k] = clamp(niveau, 0, 1)
+	}
+	facilites := map[string]float64{}
+	for k, v := range d.FacilitesHeritees {
+		facilites[k] = clamp(v, 0, 1)
+		competences[k] = clamp(competences[k]+clamp(v, 0, 1)/2, 0, 1)
+	}
+	genreNorm := normaliserBoucle(d.Genre)
+	ancrage := 0.0
+	if strings.Contains(genreNorm, "femme") || strings.Contains(genreNorm, "fille") {
+		ancrage = 0.6
+	} else if strings.Contains(genreNorm, "homme") || strings.Contains(genreNorm, "garcon") {
+		ancrage = -0.6
+	}
+	baseIdentite := d.Nom + " " + strings.Join(d.Valeurs, " ") + " " +
+		strings.Join(d.Traits, " ") + " " + d.Aspiration
+	identite := make([]float64, 32)
+	for i := range identite {
+		h := hashBoucle(fmt.Sprintf("%s:%d", baseIdentite, i))
+		identite[i] = arrondirBoucle((float64(h%2001)-1000)/1000, 4)
+	}
+	nom := d.Nom
+	if nom == "" {
+		nom = "Conscience"
+	}
+	lieu := d.Environnement
+	if lieu == "" {
+		lieu = "maison"
+	}
+	emotions := map[string]float64{}
+	for _, e := range emotionsBoucle {
+		emotions[e] = 8
+	}
+	emotions["calme"] = 35
+	graine := hashBoucle(d.Nom + d.Aspiration)
+	if graine == 0 {
+		graine = 1
+	}
+	return &EtatBoucle{
+		Nom: nom, AgeInitial: clamp(d.Age, 0, 150), Genre: d.Genre,
+		Traits: append([]string{}, d.Traits...),
+		Valeurs: append([]string{}, d.Valeurs...),
+		Aspiration: d.Aspiration, Environnement: d.Environnement,
+		ObjectifsDescription: append([]string{}, d.Objectifs...),
+		Facilites: facilites, Graine: graine, Minute: 480, Lieu: lieu,
+		Energie: 80, Faim: 25, Fatigue: 20,
+		Capteurs: []CapteurBoucle{
+			{"vue", "", 0.9}, {"ouie", "", 0.88}, {"toucher", "", 0.92},
+			{"gout", "", 0.75}, {"odorat", "", 0.78},
+			{"proprioception", "debout", 0.95}, {"equilibre", "0.95", 0.95},
+			{"interoception", "", 0.85},
+		},
+		Emotions: emotions, CausesEmotions: map[string]string{},
+		Motifs: map[string]float64{"souffrance": 10, "plaisir": 25, "doute": 15, "ego": 20},
+		AvatarEtat: "present", AvatarHumeur: "calme",
+		AvatarPosture: "observe sans interrompre", AvatarLieu: "zone-miroir",
+		AvatarAncrage: ancrage, ValeurIdentitaire: identite,
+		AvatarValeurs: append([]string{}, d.Valeurs...),
+		PoidsConscient: map[string]float64{}, PoidsSubconscient: map[string]float64{},
+		PoidsPetitCerveau: map[string]float64{}, Competences: competences,
+		Preferences: map[string]float64{}, RessentisFuturs: map[string]float64{},
+		SeuilInformationGlobale: 100, SimilariteInformationGlobale: 0.7,
+		SourcesCompteurs: map[string]int{
+			"vecu": 0, "imagine": 0, "reve": 0, "information-recue": 0,
+		},
+	}
+}
+func (c *Conscience) assurerBoucle() *EtatBoucle {
+	if c.Boucle == nil {
+		c.Boucle = nouvelEtatBoucle(Description{
+			Nom: c.Nom, Genre: c.Genre, Age: c.AgeAnnees, Traits: c.Traits,
+			Valeurs: c.Valeurs, Aspiration: c.Aspiration,
+			Competences: c.Competences, FacilitesHeritees: c.Facilites,
+			Environnement: c.Environnement, Objectifs: c.Objectifs,
+		})
+	}
+	return c.Boucle
+}
+func (b *EtatBoucle) journaliser(etape, detail string) {
+	b.Journal = append(b.Journal, journalBoucle{etape, detail, b.Jour, b.Minute})
+	if len(b.Journal) > 1000 {
+		b.Journal = b.Journal[len(b.Journal)-1000:]
+	}
+}
+func (b *EtatBoucle) aleatoireDeterministe(cle string) float64 {
+	b.CompteurDeterministe++
+	x := b.Graine ^ (uint32(b.CompteurDeterministe) * 2654435761) ^ hashBoucle(cle)
+	x ^= x << 13
+	x ^= x >> 17
+	x ^= x << 5
+	return float64(x) / 4294967296.0
+}
+func (b *EtatBoucle) chercher(requete, source string) []RappelBoucle {
+	q := ConceptsBoucle(requete)
+	var resultats []RappelBoucle
+	for _, s := range b.Souvenirs {
+		sim := arrondirBoucle(similariteConceptsBoucle(q, s.Concepts), 4)
+		if sim < 0.12 {
+			continue
+		}
+		if source != "" && s.Source != sourceNormaliseeBoucle(source) {
+			continue
+		}
+		resultats = append(resultats, RappelBoucle{s.ID, s.Source, s.Resume, sim, s.Niveau})
+	}
+	for i := 0; i < len(resultats); i++ {
+		for j := i + 1; j < len(resultats); j++ {
+			if resultats[j].Similarite > resultats[i].Similarite {
+				resultats[i], resultats[j] = resultats[j], resultats[i]
+			}
+		}
+	}
+	if len(resultats) > 8 {
+		resultats = resultats[:8]
+	}
+	return resultats
+}
+
+func (c *Conscience) EvaluerMoraleBoucle(texte string, survieImmediate bool) MoraleBoucle {
+	return EvaluerMoraleBoucle(texte, survieImmediate)
+}
+func (c *Conscience) ChercherSouvenirsBoucle(requete, source string) []RappelBoucle {
+	return c.assurerBoucle().chercher(requete, source)
+}
+func (c *Conscience) AjouterPredictionBoucle(cle, valeurPrevue string, confiance float64) string {
+	b := c.assurerBoucle()
+	id := fmt.Sprintf("prediction-%d", len(b.Predictions)+1)
+	b.Predictions = append(b.Predictions, predictionBoucle{
+		ID: id, Cle: cle, ValeurPrevue: valeurPrevue,
+		Confiance: clamp(confiance, 0, 1), CreeJour: b.Jour, Statut: "en-attente",
+	})
+	return id
+}
+
+// ControlerAvatarBoucle : le conscient contrôle l'avatar mental unifié du
+// petit cerveau (état, humeur, posture, lieu, objectif).
+func (c *Conscience) ControlerAvatarBoucle(etat, humeur, posture, lieu, objectif string) string {
+	b := c.assurerBoucle()
+	if etat != "" {
+		b.AvatarEtat = etat
+	}
+	if humeur != "" {
+		b.AvatarHumeur = humeur
+	}
+	if posture != "" {
+		b.AvatarPosture = posture
+	}
+	if lieu != "" {
+		b.AvatarLieu = lieu
+	}
+	if objectif != "" {
+		b.AvatarObjectif = objectif
+	}
+	b.AvatarDernierChangement = fmt.Sprintf("conscient jour %v", b.Jour)
+	b.journaliser("avatar", "le conscient modifie l avatar du petit cerveau")
+	return b.AvatarEtat
+}
+
+// VivreBoucle ferme la boucle complète, dans l'ordre journalisé des 9 étapes.
+func (c *Conscience) VivreBoucle(evenement EvenementBoucle) ResultatBoucle {
+	b := c.assurerBoucle()
+	evenement.Source = sourceNormaliseeBoucle(evenement.Source)
+	b.CompteurEvenements++
+	id := fmt.Sprintf("experience-%d", b.CompteurEvenements)
+	texte := evenement.Texte
+	if texte == "" {
+		texte = "evenement"
+	}
+
+	// 1) Perception : capteurs + schéma corporel + attention ≤ 2 +
+	//    vérification des prédictions (surprise).
+	b.journaliser("perception", texte)
+	for _, capteur := range evenement.Capteurs {
+		for i := range b.Capteurs {
+			if b.Capteurs[i].Nom == capteur.Nom {
+				b.Capteurs[i].Valeur = capteur.Valeur
+				b.Capteurs[i].Fiabilite = clamp(capteur.Fiabilite, 0, 1)
+			}
+		}
+	}
+	if evenement.Lieu != "" {
+		b.Lieu = evenement.Lieu
+	}
+	if evenement.PositionFournie {
+		b.Position = evenement.Position
+	}
+	if evenement.CorpsFourni {
+		b.Energie = clamp(evenement.Energie, 0, 100)
+		b.Faim = clamp(evenement.Faim, 0, 100)
+		b.Fatigue = clamp(evenement.Fatigue, 0, 100)
+		b.Douleur = clamp(evenement.Douleur, 0, 100)
+	}
+	pertinence := evenement.Pertinence
+	if pertinence == 0 {
+		pertinence = 80
+	}
+	type contenuAttention struct {
+		texte      string
+		pertinence float64
+	}
+	contenus := []contenuAttention{{texte, clamp(pertinence, 0, 100)}}
+	rappelsPerception := b.chercher(texte, "")
+	for i, r := range rappelsPerception {
+		if i >= 3 {
+			break
+		}
+		contenus = append(contenus, contenuAttention{
+			"souvenir-" + r.Source + ": " + r.Resume, 35 + r.Similarite*60})
+	}
+	for i, o := range b.ObjectifsDescription {
+		if i >= 3 {
+			break
+		}
+		contenus = append(contenus, contenuAttention{"objectif: " + o, 45})
+	}
+	for _, corps := range []struct {
+		cle         string
+		valeur, seuil float64
+	}{{"faim", b.Faim, 65}, {"fatigue", b.Fatigue, 65}, {"douleur", b.Douleur, 35}} {
+		if corps.valeur > corps.seuil {
+			contenus = append(contenus, contenuAttention{"corps: " + corps.cle, corps.valeur})
+		}
+	}
+	for i := 0; i < len(contenus); i++ {
+		for j := i + 1; j < len(contenus); j++ {
+			if contenus[j].pertinence > contenus[i].pertinence {
+				contenus[i], contenus[j] = contenus[j], contenus[i]
+			}
+		}
+	}
+	if len(contenus) > 2 {
+		contenus = contenus[:2] // capacité d'attention : 2, seuil 55
+	}
+	b.AttentionContenus = nil
+	for _, contenu := range contenus {
+		b.AttentionContenus = append(b.AttentionContenus, contenu.texte)
+	}
+	attention := append([]string{}, b.AttentionContenus...)
+	sommeFiabilite := 0.0
+	for _, capteur := range b.Capteurs {
+		sommeFiabilite += capteur.Fiabilite
+	}
+	fiabiliteMoyenne := 0.0
+	if len(b.Capteurs) > 0 {
+		fiabiliteMoyenne = arrondirBoucle(sommeFiabilite/float64(len(b.Capteurs)), 4)
+	}
+	var surprises []string
+	for i := range b.Predictions {
+		p := &b.Predictions[i]
+		if p.Statut != "en-attente" {
+			continue
+		}
+		observation, ok := evenement.Observations[p.Cle]
+		if !ok && p.Cle == "lieu" && evenement.Lieu != "" {
+			observation, ok = evenement.Lieu, true
+		}
+		if !ok {
+			continue
+		}
+		p.Statut = "verifiee"
+		p.Observation = observation
+		if observation == p.ValeurPrevue {
+			p.Surprise = 0
+		} else {
+			p.Surprise = arrondirBoucle(p.Confiance, 4)
+		}
+		surprises = append(surprises, fmt.Sprintf("%s surprise %v", p.ID, p.Surprise))
+		b.Motifs["doute"] = clamp(b.Motifs["doute"]+p.Surprise*18, 0, 100)
+	}
+
+	// 2) Ressenti (lexical, déterministe, appris par ressentis futurs).
+	table := []struct {
+		nom  string
+		mots []string
+	}{
+		{"joie", []string{"joie", "heureux", "bonheur", "reussite", "bravo", "merci"}},
+		{"tristesse", []string{"triste", "perte", "deuil", "pleure"}},
+		{"peur", []string{"peur", "danger", "menace", "effraye"}},
+		{"colere", []string{"colere", "injuste", "furieux", "enerve"}},
+		{"surprise", []string{"surprise", "inattendu", "soudain"}},
+		{"honte", []string{"honte", "humilie"}},
+		{"culpabilite", []string{"coupable", "ma faute", "regret"}},
+		{"fierte", []string{"fierte", "fier", "fiere", "accompli"}},
+		{"amour", []string{"amour", "tendresse", "affection"}},
+		{"ennui", []string{"ennui", "monotone"}},
+		{"espoir", []string{"espoir", "demain", "possible"}},
+		{"anxiete", []string{"anxiete", "angoisse", "inquiet"}},
+		{"gratitude", []string{"gratitude", "reconnaissant"}},
+		{"solitude", []string{"seul", "seule", "solitude"}},
+		{"frustration", []string{"frustration", "bloque", "echec"}},
+		{"jalousie", []string{"jaloux", "jalouse", "jalousie"}},
+		{"doute", []string{"doute", "incertain", "peut etre"}},
+		{"faim", []string{"faim", "manger", "nourriture"}},
+		{"fatigue", []string{"fatigue", "epuise", "sommeil"}},
+		{"confiance", []string{"confiance", "certain"}},
+		{"anticipation", []string{"anticipation", "attends", "preparer"}},
+		{"mepris", []string{"mepris"}},
+		{"tendresse", []string{"tendresse", "doucement"}},
+		{"soulagement", []string{"soulagement", "enfin", "apaise"}},
+		{"degout", []string{"degout", "repugnant"}},
+	}
+	norm := normaliserBoucle(texte)
+	emotion, score := "calme", 0.0
+	for _, ligne := range table {
+		s := b.RessentisFuturs[ligne.nom]
+		for _, mot := range ligne.mots {
+			if contientMotifBoucle(norm, mot) {
+				s++
+			}
+		}
+		if s > score {
+			score, emotion = s, ligne.nom
+		}
+	}
+	if contient(emotionsBoucle, evenement.Emotion) {
+		emotion = evenement.Emotion
+	}
+	intensite := clamp(35+score*12, 0, 100)
+	if evenement.IntensiteFournie {
+		intensite = clamp(evenement.Intensite, 0, 100)
+	}
+	b.Emotions[emotion] = clamp(math.Max(b.Emotions[emotion]*0.65, intensite), 0, 100)
+	b.CausesEmotions[emotion] = texte // cause réelle, jamais inventée
+	effets := map[string]struct {
+		motif string
+		delta float64
+	}{
+		"joie": {"plaisir", 18}, "fierte": {"plaisir", 12},
+		"amour": {"plaisir", 16}, "tendresse": {"plaisir", 14},
+		"gratitude": {"plaisir", 12}, "espoir": {"plaisir", 10},
+		"confiance": {"plaisir", 10}, "soulagement": {"plaisir", 12},
+		"tristesse": {"souffrance", 14}, "peur": {"souffrance", 16},
+		"colere": {"souffrance", 12}, "honte": {"souffrance", 14},
+		"culpabilite": {"souffrance", 12}, "frustration": {"souffrance", 10},
+		"anxiete": {"doute", 12}, "doute": {"doute", 12},
+		"surprise": {"doute", 6},
+	}
+	if effet, ok := effets[emotion]; ok {
+		b.Motifs[effet.motif] = clamp(
+			b.Motifs[effet.motif]+effet.delta*intensite/50, 0, 100)
+	}
+	b.journaliser("ressenti", fmt.Sprintf("%s %.0f%%", emotion, intensite))
+
+	// 3) Monde virtuel différencié, pendant le vécu.
+	b.CycleMonde++
+	rappels := b.chercher(texte, "")
+	chargeMemoire := float64(minIntBoucle(len(b.Souvenirs), 18))
+	for _, r := range rappels {
+		chargeMemoire += 12 + r.Similarite*55
+	}
+	b.ChargeMemoire = clamp(chargeMemoire, 0, 100)
+	actions := evenement.ActionsPossibles
+	if len(actions) == 0 {
+		premiere := evenement.ActionProposee
+		if premiere == "" {
+			premiere = "observer"
+		}
+		actions = []string{premiere, "repondre", "attendre", "reparer"}
+	}
+	var scenarios []ScenarioBoucle
+	for i, action := range actions {
+		if i >= 6 {
+			break
+		}
+		morale := EvaluerMoraleBoucle(action, evenement.SurvieImmediate)
+		preference := 0.0
+		for _, concept := range ConceptsBoucle(action) {
+			preference += b.Preferences[concept]
+		}
+		risque := clamp(18+b.Motifs["doute"]*0.25-preference*8, 0, 100)
+		if len(morale.Conflits) > 0 {
+			risque = 90
+		}
+		benefice := clamp(42+preference*12-risque*0.35, 0, 100)
+		if emotion == "joie" {
+			benefice = clamp(benefice+10, 0, 100)
+		}
+		consequencePrevue := "consequence a observer apres action"
+		if len(morale.Conflits) > 0 {
+			consequencePrevue = "refus moral et reparation a envisager"
+		}
+		scenarios = append(scenarios, ScenarioBoucle{
+			Action: action, Risque: arrondirBoucle(risque, 2),
+			Benefice: arrondirBoucle(benefice, 2),
+			Score:    arrondirBoucle(benefice-risque*0.45, 2),
+			Source:   "imagine", SimultaneAuVecu: true,
+			ConsequencePrevue: consequencePrevue,
+		})
+	}
+	for i := 0; i < len(scenarios); i++ {
+		for j := i + 1; j < len(scenarios); j++ {
+			if scenarios[j].Score > scenarios[i].Score {
+				scenarios[i], scenarios[j] = scenarios[j], scenarios[i]
+			}
+		}
+	}
+	chargeProjection := b.Motifs["doute"] * 0.18
+	for _, s := range scenarios {
+		chargeProjection += (18 + math.Abs(s.Score)*0.55) * 0.34
+	}
+	b.ChargeProjection = clamp(chargeProjection, 0, 100)
+	b.ChargeMiroir = clamp(24+float64(b.ModulationsAvatar%17)+16+
+		b.Motifs["ego"]*0.32+b.Culpabilite*0.12, 0, 100)
+	pointDeVueAutrui := ""
+	if evenement.Interlocuteur != "" {
+		pointDeVueAutrui = "representer ce que " + evenement.Interlocuteur +
+			" peut savoir sans confondre ses souvenirs avec les miens"
+	}
+	b.journaliser("monde_virtuel",
+		"zones memoire/projection/miroir simulees pendant le vecu")
+
+	// 4-5) Objectifs des trois cerveaux, arbitrage, monologue.
+	meilleureAction := "observer"
+	if len(scenarios) > 0 {
+		meilleureAction = scenarios[0].Action
+	}
+	petit := ObjectifBoucle{"petit_cerveau",
+		"preserver les valeurs et la vitalite", 60, "identite"}
+	if b.Culpabilite > 35 {
+		petit.Texte = "reparer et retrouver une coherence identitaire"
+	}
+	if b.Faim > 70 {
+		petit = ObjectifBoucle{"petit_cerveau",
+			"manger pour restaurer l energie", 78, "survie"}
+	}
+	if b.Fatigue > 78 {
+		petit = ObjectifBoucle{"petit_cerveau",
+			"se reposer et consolider", 80, "survie"}
+	}
+	objectifConscient := evenement.Objectif
+	if objectifConscient == "" {
+		objectifConscient = meilleureAction
+	}
+	objectifSub := "tenir compte du passe pertinent sans le confondre avec le present"
+	if len(b.Souvenirs) == 0 {
+		objectifSub = "enregistrer une premiere trace fiable"
+	}
+	objectifs := []ObjectifBoucle{
+		{"conscient", objectifConscient, 50, "present"},
+		{"subconscient", objectifSub, 55, "passe-vers-present"},
+		petit,
+	}
+	objectifRetenu := objectifs[0]
+	for _, o := range objectifs {
+		if o.Priorite > objectifRetenu.Priorite {
+			objectifRetenu = o
+		}
+	}
+	rappelTexte := "Ma zone memoire ne trouve pas encore de souvenir proche."
+	if len(rappels) > 0 {
+		rappelTexte = fmt.Sprintf("Ma zone memoire me rappelle un souvenir %s : %s.",
+			rappels[0].Source, rappels[0].Resume)
+	}
+	monologue := fmt.Sprintf(
+		"Je vis ceci depuis %s : %s. Mon ressenti dominant est %s a %.0f %%, parce que %s. %s Dans ma zone projection, j essaie deja l action « %s ». Dans ma zone miroir, mon avatar du petit cerveau est %s et %s. Je retiens l objectif du %s : %s.",
+		b.Lieu, texte, emotion, intensite, texte, rappelTexte, meilleureAction,
+		b.AvatarEtat, b.AvatarPosture, objectifRetenu.Cerveau, objectifRetenu.Texte)
+	b.MonologueJournal = append(b.MonologueJournal, monologue)
+	if len(b.MonologueJournal) > 200 {
+		b.MonologueJournal = b.MonologueJournal[len(b.MonologueJournal)-200:]
+	}
+	b.journaliser("monologue", monologue)
+	b.journaliser("objectif", objectifRetenu.Cerveau+" : "+objectifRetenu.Texte)
+
+	// 6-7) Action (morale du petit cerveau) puis conséquence réelle.
+	actionDemandee := evenement.ActionProposee
+	if actionDemandee == "" {
+		actionDemandee = meilleureAction
+	}
+	moralePreparation := EvaluerMoraleBoucle(
+		actionDemandee+" "+texte, evenement.SurvieImmediate)
+	moraleAction := EvaluerMoraleBoucle(actionDemandee, evenement.SurvieImmediate)
+	actionExecutee := actionDemandee
+	actionBloquee := false
+	consequenceDescription := evenement.ConsequenceDescription
+	if consequenceDescription == "" {
+		consequenceDescription = "consequence observee apres l action"
+	}
+	reussite := 0.62
+	if evenement.ReussiteFournie {
+		reussite = clamp(evenement.Reussite, 0, 1)
+	}
+	if len(moraleAction.Conflits) > 0 && !evenement.AutoriserActionInterdite {
+		actionBloquee = true
+		actionExecutee = "refuser l action interdite et chercher une reparation"
+		consequenceDescription = "action bloquee par le petit cerveau : " +
+			moraleAction.Conflits[0].Regle
+		if reussite < 0.58 {
+			reussite = 0.58
+		}
+	}
+	b.journaliser("action", actionExecutee)
+	actionNorm := normaliserBoucle(actionExecutee)
+	if strings.Contains(actionNorm, "manger") || strings.Contains(actionNorm, "repas") {
+		b.Faim = clamp(b.Faim-35, 0, 100)
+		b.Energie = clamp(b.Energie+18, 0, 100)
+	}
+	if strings.Contains(actionNorm, "dormir") || strings.Contains(actionNorm, "repos") {
+		b.Fatigue = clamp(b.Fatigue-30, 0, 100)
+		b.Energie = clamp(b.Energie+15, 0, 100)
+	}
+	if strings.Contains(actionNorm, "marcher") || strings.Contains(actionNorm, "aller") ||
+		strings.Contains(actionNorm, "deplacer") {
+		b.Position[0]++
+		b.Energie = clamp(b.Energie-4, 0, 100)
+		b.Fatigue = clamp(b.Fatigue+3, 0, 100)
+	}
+	b.journaliser("consequence", consequenceDescription)
+
+	// 8) Enregistrement : validation deux temps, source obligatoire,
+	//    niveau 1 + tag temporaire, avatar modulé ici seulement.
+	resume := texte
+	if len([]rune(texte)) > 110 {
+		resume = string([]rune(texte)[:107]) + "..."
+	}
+	moraleResume := EvaluerMoraleBoucle(resume, evenement.SurvieImmediate)
+	moraleComplete := EvaluerMoraleBoucle(
+		texte+" "+actionExecutee, evenement.SurvieImmediate)
+	garde := true
+	souvenirID, souvenirTag := "", ""
+	if len(moraleResume.Conflits) > 0 && len(moraleComplete.Conflits) > 0 &&
+		evenement.Source == "vecu" {
+		garde = false
+		b.ResumesSupprimes = append(b.ResumesSupprimes, resumeSupprimeBoucle{
+			ID: fmt.Sprintf("resume-supprime-%d", len(b.ResumesSupprimes)+1),
+			Resume: resume, Texte: texte, Concepts: ConceptsBoucle(texte),
+			Regle: moraleComplete.Conflits[0].Regle, Jour: b.Jour,
+			Source: evenement.Source,
+		})
+		b.journaliser("enregistrement",
+			"resume conserve par le subconscient apres conflit")
+		formerInformationGlobaleBoucle(b)
+	} else {
+		b.CompteurSouvenirs++
+		souvenirID = fmt.Sprintf("souvenir-%d", b.CompteurSouvenirs)
+		conceptsTexte := ConceptsBoucle(texte)
+		if len(conceptsTexte) > 3 {
+			conceptsTexte = conceptsTexte[:3]
+		}
+		souvenirTag = strings.Join(conceptsTexte, "-")
+		if souvenirTag == "" {
+			souvenirTag = "souvenir"
+		}
+		confiance := 0.55
+		switch evenement.Source {
+		case "vecu":
+			confiance = 0.92
+		case "information-recue":
+			confiance = 0.68
+		case "reve":
+			confiance = 0.42
+		}
+		attribution := "source distinguee : " + evenement.Source
+		if evenement.Source == "vecu" {
+			attribution = "c est moi qui ai vecu cela"
+		}
+		b.Souvenirs = append(b.Souvenirs, SouvenirBoucle{
+			ID: souvenirID, Texte: texte, Resume: resume,
+			Concepts: ConceptsBoucle(texte + " " + actionExecutee + " " +
+				consequenceDescription),
+			Niveau: 1, Source: evenement.Source, Confiance: confiance,
+			Tag: souvenirTag, CreeJour: b.Jour, DernierRappelJour: b.Jour,
+			JoursRepenses: []float64{b.Jour}, Action: actionExecutee,
+			Consequence: consequenceDescription, Attribution: attribution,
+		})
+		b.SourcesCompteurs[evenement.Source]++
+		b.journaliser("enregistrement", fmt.Sprintf(
+			"souvenir %s source=%s niveau=1 tag=%s",
+			souvenirID, evenement.Source, souvenirTag))
+		modulerAvatarBoucle(b, emotion, texte, reussite)
+	}
+
+	// 9) Adaptation : apprentissage trois zones à vitesses différentes.
+	ecart := reussite - 0.5
+	conceptsAction := ConceptsBoucle(actionExecutee + " " + texte)
+	conflitValeurs := len(moralePreparation.Conflits) > 0
+	b.ExperiencesConscient++
+	b.ExperiencesSubconscient++
+	b.ExperiencesPetitCerveau++
+	facteurPetit := 0.4
+	if conflitValeurs {
+		facteurPetit = -1
+	}
+	for _, concept := range conceptsAction {
+		b.PoidsConscient[concept] = arrondirBoucle(
+			clamp(b.PoidsConscient[concept]+0.30*ecart, -2, 2), 4)
+		b.PoidsSubconscient[concept] = arrondirBoucle(
+			clamp(b.PoidsSubconscient[concept]+0.12*ecart*0.65, -2, 2), 4)
+		b.PoidsPetitCerveau[concept] = arrondirBoucle(
+			clamp(b.PoidsPetitCerveau[concept]+0.05*ecart*facteurPetit, -2, 2), 4)
+		b.Preferences[concept] = arrondirBoucle(
+			clamp(b.Preferences[concept]+ecart*0.22, -2, 2), 4)
+	}
+	b.RessentisFuturs[emotion] = arrondirBoucle(
+		clamp(b.RessentisFuturs[emotion]+ecart*0.35, -2, 2), 4)
+	if evenement.Competence != "" {
+		b.Competences[evenement.Competence] = arrondirBoucle(clamp(
+			b.Competences[evenement.Competence]+
+				ecart*0.08*(1+b.Facilites[evenement.Competence]), 0, 1), 4)
+	}
+	direction := 1.0
+	if conflitValeurs {
+		direction = -1
+	}
+	for i := range b.ValeurIdentitaire {
+		cible := direction * 0.25
+		if i%3 == 0 {
+			cible = direction * 0.65
+		}
+		b.ValeurIdentitaire[i] = arrondirBoucle(clamp(
+			b.ValeurIdentitaire[i]+(cible-b.ValeurIdentitaire[i])*
+				0.02*(0.5+math.Abs(ecart)), -1, 1), 4)
+	}
+	culpabiliteAvant := b.Culpabilite
+	delta := moraleAction.CulpabiliteDelta + moralePreparation.CulpabiliteDelta
+	if delta > 0 {
+		b.Culpabilite = clamp(b.Culpabilite+delta, 0, 100)
+		b.CulpabiliteCauses = append(b.CulpabiliteCauses,
+			culpabiliteTraceBoucle{b.Jour, actionDemandee, delta})
+	}
+	texteReparation := normaliserBoucle(actionExecutee + " " + consequenceDescription)
+	for _, mot := range []string{"reparer", "excuse", "compenser", "corriger"} {
+		if strings.Contains(texteReparation, mot) {
+			b.Culpabilite = clamp(b.Culpabilite-18, 0, 100)
+			b.CulpabiliteReparations = append(b.CulpabiliteReparations,
+				culpabiliteTraceBoucle{b.Jour, actionExecutee,
+					arrondirBoucle(culpabiliteAvant-b.Culpabilite, 3)})
+			break
+		}
+	}
+	b.Predictions = append(b.Predictions, predictionBoucle{
+		ID: fmt.Sprintf("prediction-%d", len(b.Predictions)+1), Cle: "lieu",
+		ValeurPrevue: b.Lieu, Confiance: 0.72, CreeJour: b.Jour,
+		Statut: "en-attente",
+	})
+	b.journaliser("adaptation",
+		"apprentissage trois zones, identite et ressentis futurs ajustes")
+
+	niveau := 0.0
+	if garde {
+		niveau = 1
+	}
+	return ResultatBoucle{
+		ID: id, Etapes: append([]string{}, EtapesBoucle...),
+		Attention: attention, FiabiliteMoyenneCapteurs: fiabiliteMoyenne,
+		SurprisesPrediction: surprises, Emotion: emotion, Intensite: intensite,
+		SimultaneAuVecu: true, ChargeZoneMemoire: b.ChargeMemoire,
+		ChargeZoneProjection: b.ChargeProjection, ChargeZoneMiroir: b.ChargeMiroir,
+		Rappels: rappels, Scenarios: scenarios,
+		AttributionMiroir: "c est moi qui vis cela",
+		PointDeVueAutrui:  pointDeVueAutrui, Monologue: monologue,
+		Objectifs: objectifs, ObjectifRetenu: objectifRetenu,
+		Arbitrage: "priorites explicites conscient=50 subconscient=55 petit_cerveau=60, besoins corporels urgents prioritaires",
+		ActionDemandee: actionDemandee, ActionExecutee: actionExecutee,
+		ActionBloquee: actionBloquee,
+		ConsequenceDescription: consequenceDescription, Reussite: reussite,
+		EnregistrementGarde: garde, SouvenirID: souvenirID,
+		SouvenirSource: evenement.Source, SouvenirNiveau: niveau,
+		SouvenirTag: souvenirTag, AvatarEtat: b.AvatarEtat,
+		InterruptionsConscient:      b.InterruptionsConscient,
+		ModulationsAvatar:           b.ModulationsAvatar,
+		ApprentissageConflitValeurs: conflitValeurs,
+		Culpabilite:                 b.Culpabilite,
+	}
+}
+func minIntBoucle(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func (c *Conscience) ImaginerBoucle(texteImagine string) ResultatBoucle {
+	return c.VivreBoucle(EvenementBoucle{
+		Texte: texteImagine, Source: "imagine",
+		ActionProposee:         "simuler sans agir dans le monde reel",
+		ConsequenceDescription: "resultat imagine, distingue du vecu",
+		Reussite: 0.55, ReussiteFournie: true,
+	})
+}
+func (c *Conscience) RecevoirInformationBoucle(texteInfo string) ResultatBoucle {
+	return c.VivreBoucle(EvenementBoucle{
+		Texte: texteInfo, Source: "information-recue",
+		ActionProposee:         "verifier puis ranger l information",
+		ConsequenceDescription: "information recue, pas vecue directement",
+		Reussite: 0.6, ReussiteFournie: true,
+	})
+}
+
+// ReverBoucle : rêve tissé de souvenirs réels, enregistré source « reve ».
+func (c *Conscience) ReverBoucle() string {
+	b := c.assurerBoucle()
+	var candidats []string
+	for _, s := range b.Souvenirs {
+		if s.Source == "vecu" || s.Source == "information-recue" {
+			candidats = append(candidats, s.Resume)
+		}
+	}
+	if len(candidats) == 0 {
+		for _, s := range b.Souvenirs {
+			candidats = append(candidats, s.Resume)
+		}
+	}
+	histoire := "Je revais d un lieu calme, sans souvenir assez consolide."
+	if len(candidats) > 0 {
+		i := int(b.aleatoireDeterministe("reve-a")*float64(len(candidats))) % len(candidats)
+		morceaux := []string{candidats[i]}
+		if len(candidats) > 1 {
+			j := int(b.aleatoireDeterministe("reve-b")*float64(len(candidats))) % len(candidats)
+			if j == i {
+				j = (j + 1) % len(candidats)
+			}
+			morceaux = append(morceaux, candidats[j])
+		}
+		histoire = "Je revais a partir de mon vecu : " +
+			strings.Join(morceaux, " Puis, dans le reve, ") + "."
+	}
+	c.VivreBoucle(EvenementBoucle{
+		Texte: histoire, Source: "reve",
+		ActionProposee:         "observer le reve sans le confondre avec le vecu",
+		ConsequenceDescription: "reve marque comme reve, rappel partiel",
+		Reussite: 0.55, ReussiteFournie: true,
+	})
+	b.DernierReve = histoire
+	b.Reves = append(b.Reves, histoire)
+	if len(b.Reves) > 50 {
+		b.Reves = b.Reves[len(b.Reves)-50:]
+	}
+	return histoire
+}
+func (c *Conscience) ConsoliderBoucle() (int, int) {
+	b := c.assurerBoucle()
+	b.Consolidations++
+	promus, attenues := 0, 0
+	for i := range b.Souvenirs {
+		s := &b.Souvenirs[i]
+		if s.Niveau >= 10 {
+			continue
+		}
+		age := b.Jour - s.DernierRappelJour
+		if len(s.JoursRepenses) >= 3 && age <= 2 {
+			s.Niveau = clamp(s.Niveau+0.08, 0, 10)
+			promus++
+		} else if age > 7 {
+			s.Niveau = clamp(s.Niveau-math.Min(0.35, age/120), 0, 10)
+			attenues++
+		}
+		if s.Niveau <= 0 {
+			s.Tag = ""
+		}
+	}
+	b.journaliser("adaptation",
+		fmt.Sprintf("consolidation promus=%d attenues=%d", promus, attenues))
+	return promus, attenues
+}
+
+// AvancerTempsBoucle : rattrapage — chaque jour entier = sommeil + rêve +
+// consolidation ; culpabilité et émotions décroissent.
+func (c *Conscience) AvancerTempsBoucle(jours float64) RapportTempsBoucle {
+	b := c.assurerBoucle()
+	if jours < 0 {
+		jours = 0
+	}
+	entiers := int(math.Floor(jours))
+	fraction := jours - float64(entiers)
+	var reves []string
+	for i := 0; i < entiers; i++ {
+		c.avancerPartBoucle(1)
+		b.Dort = true
+		c.ConsoliderBoucle()
+		reves = append(reves, c.ReverBoucle())
+		b.Dort = false
+		b.Fatigue = clamp(b.Fatigue-55, 0, 100)
+		b.Energie = clamp(b.Energie+38, 0, 100)
+	}
+	if fraction > 0 {
+		c.avancerPartBoucle(fraction)
+	}
+	b.Minute = int(math.Floor(float64(b.Minute)+jours*1440)) % 1440
+	b.journaliser("adaptation", fmt.Sprintf(
+		"%v jour(s) simules, sommeil et consolidation inclus", jours))
+	return RapportTempsBoucle{jours, reves, b.Consolidations, b.Culpabilite, b.Jour}
+}
+func (c *Conscience) avancerPartBoucle(part float64) {
+	b := c.assurerBoucle()
+	b.Jour += part
+	b.JoursVecus += part
+	demiVies := map[string]float64{
+		"surprise": 0.08, "degout": 0.12, "colere": 0.35, "peur": 0.5,
+		"joie": 0.8, "tristesse": 1.4, "honte": 2.5, "culpabilite": 3,
+		"amour": 14, "tendresse": 10, "confiance": 9, "gratitude": 5,
+		"espoir": 4, "calme": 2,
+	}
+	for nom := range b.Emotions {
+		demi := demiVies[nom]
+		if demi == 0 {
+			demi = 1.2
+		}
+		b.Emotions[nom] = arrondirBoucle(
+			b.Emotions[nom]*math.Pow(0.5, part/demi), 3)
+	}
+	for nom := range b.Motifs {
+		b.Motifs[nom] = arrondirBoucle(clamp(
+			b.Motifs[nom]+(18-b.Motifs[nom])*math.Min(1, part*0.22), 0, 100), 3)
+	}
+	b.Culpabilite = arrondirBoucle(
+		clamp(b.Culpabilite*math.Pow(0.5, part/7), 0, 100), 3)
+	b.Faim = clamp(b.Faim+part*18, 0, 100)
+	b.Fatigue = clamp(b.Fatigue+part*22, 0, 100)
+	b.Energie = clamp(b.Energie-part*12, 0, 100)
+	for i := range b.Souvenirs {
+		s := &b.Souvenirs[i]
+		if s.Niveau >= 10 {
+			continue
+		}
+		if b.Jour-s.DernierRappelJour > 1 {
+			s.Niveau = clamp(s.Niveau-part/(8+s.Niveau*9), 0, 10)
+		}
+		if s.Niveau <= 0 {
+			s.Tag = ""
+		}
+	}
+	for i := range b.EtatsActifs {
+		b.EtatsActifs[i].Charge = clamp(b.EtatsActifs[i].Charge-part*9, 0, 100)
+	}
+}
+func (c *Conscience) ReparerCulpabiliteBoucle(action string) (float64, float64) {
+	b := c.assurerBoucle()
+	avant := b.Culpabilite
+	c.VivreBoucle(EvenementBoucle{
+		Texte: "Reparation : " + action, Source: "vecu", ActionProposee: action,
+		ConsequenceDescription: "reparation accomplie et consequence observee",
+		Reussite: 0.82, ReussiteFournie: true,
+	})
+	return avant, b.Culpabilite
+}
+func (c *Conscience) RepondreBoucle(message string) string {
+	b := c.assurerBoucle()
+	norm := normaliserBoucle(message)
+	var reponse string
+	switch {
+	case strings.Contains(norm, "qui es tu") || strings.Contains(norm, "ton nom") ||
+		strings.Contains(norm, "comment tu t appelles"):
+		reponse = "Je suis " + b.Nom + "."
+	case strings.Contains(norm, "quel age") || strings.Contains(norm, "ton age"):
+		reponse = fmt.Sprintf("J ai %d ans.",
+			int(b.AgeInitial+b.JoursVecus/365.25))
+	default:
+		rappels := b.chercher(message, "vecu")
+		if strings.Contains(norm, "souviens") || strings.Contains(norm, "vecu") ||
+			strings.Contains(norm, "passe") || strings.Contains(norm, "hier") {
+			if len(rappels) > 0 {
+				reponse = "Je me souviens de ceci, que j ai vecu : " + rappels[0].Resume
+			} else {
+				reponse = "Je n ai pas de souvenir vecu de cela ; je ne vais pas l inventer."
+			}
+		} else if len(rappels) > 0 && rappels[0].Similarite >= 0.35 {
+			reponse = "Cela me rappelle ce que j ai vecu : " + rappels[0].Resume
+		} else {
+			reponse = "Je te lis, et je reponds depuis ce que je vis."
+		}
+	}
+	c.VivreBoucle(EvenementBoucle{
+		Texte: message, Source: "vecu", ActionProposee: "repondre",
+		ConsequenceDescription: "reponse envoyee",
+		Reussite: 0.66, ReussiteFournie: true,
+	})
+	return reponse
+}
+
+// DiscuterBoucle : chacun reçoit la position de l'autre comme information
+// reçue (jamais confondue avec son vécu), décision commune.
+func (c *Conscience) DiscuterBoucle(autre *Conscience, sujet, maPosition, saPosition string) string {
+	desaccord := similariteConceptsBoucle(
+		ConceptsBoucle(maPosition), ConceptsBoucle(saPosition)) < 0.35
+	decision := "accord sur " + sujet
+	reussite := 0.85
+	if desaccord {
+		decision = "compromis : on essaie un bout de chaque position sur " + sujet
+		reussite = 0.65
+	}
+	c.VivreBoucle(EvenementBoucle{
+		Texte: "Discussion sur " + sujet + " : " + saPosition,
+		Source: "information-recue", ActionProposee: "ecouter et decider",
+		Interlocuteur: autre.Nom, Reussite: reussite, ReussiteFournie: true,
+	})
+	autre.VivreBoucle(EvenementBoucle{
+		Texte: "Discussion sur " + sujet + " : " + maPosition,
+		Source: "information-recue", ActionProposee: "ecouter et decider",
+		Interlocuteur: c.Nom, Reussite: reussite, ReussiteFournie: true,
+	})
+	etiquette := "Accord"
+	if desaccord {
+		etiquette = "Désaccord"
+	}
+	return etiquette + " sur " + sujet + " ; décision : " + decision
+}
+
+func (c *Conscience) IndicateursBoucle() IndicateursBoucle {
+	return indicateursDepuisBoucle(c.assurerBoucle())
+}
+
+// AblationBoucle : copie profonde (par export/import exact), mécanisme
+// neutralisé, indicateurs recalculés — l'état réel n'est pas touché.
+func (c *Conscience) AblationBoucle(mecanisme string) IndicateursBoucle {
+	copie := NouvelleConscience(Description{Nom: "ablation"})
+	_ = copie.ImporterEtatBoucle(c.ExporterEtatBoucle())
+	b := copie.Boucle
+	switch mecanisme {
+	case "zones":
+		b.ChargeMemoire, b.ChargeProjection, b.ChargeMiroir = 50, 50, 50
+	case "avatar":
+		b.ModulationsAvatar, b.Reconstructions = 0, 0
+	case "sources":
+		for i := range b.Souvenirs {
+			b.Souvenirs[i].Source = "vecu"
+		}
+		for source := range b.SourcesCompteurs {
+			if source == "vecu" {
+				b.SourcesCompteurs[source] = len(b.Souvenirs)
+			} else {
+				b.SourcesCompteurs[source] = 0
+			}
+		}
+	case "apprentissage":
+		b.ExperiencesConscient, b.ExperiencesSubconscient = 0, 0
+		b.ExperiencesPetitCerveau = 0
+		b.Preferences = map[string]float64{}
+	}
+	return indicateursDepuisBoucle(b)
+}
+func indicateursDepuisBoucle(b *EtatBoucle) IndicateursBoucle {
+	maxCharge := math.Max(b.ChargeMemoire,
+		math.Max(b.ChargeProjection, b.ChargeMiroir))
+	minCharge := math.Min(b.ChargeMemoire,
+		math.Min(b.ChargeProjection, b.ChargeMiroir))
+	distinctes := 0
+	for _, source := range SourcesBoucle {
+		for _, s := range b.Souvenirs {
+			if s.Source == source {
+				distinctes++
+				break
+			}
+		}
+	}
+	verifiees := 0
+	for _, p := range b.Predictions {
+		if p.Statut == "verifiee" {
+			verifiees++
+		}
+	}
+	return IndicateursBoucle{
+		Note: "Indicateurs fonctionnels observables seulement ; aucune preuve d experience subjective reelle, aucun pourcentage de vraie conscience.",
+		Evenements: b.CompteurEvenements, Souvenirs: len(b.Souvenirs),
+		EtapesJournalisees: len(b.Journal), SimultaneiteMondeVirtuel: true,
+		ChargeMemoire: b.ChargeMemoire, ChargeProjection: b.ChargeProjection,
+		ChargeMiroir: b.ChargeMiroir,
+		DifferenciationZones:        arrondirBoucle(maxCharge-minCharge, 2),
+		AvatarControleParConscient:  true,
+		InterruptionsConscient:      b.InterruptionsConscient,
+		ModulationsAvatar:           b.ModulationsAvatar,
+		ReconstructionsAvatar:       b.Reconstructions,
+		SourcesDistinctes:           distinctes,
+		CompteurVecu:                b.SourcesCompteurs["vecu"],
+		CompteurImagine:             b.SourcesCompteurs["imagine"],
+		CompteurReve:                b.SourcesCompteurs["reve"],
+		CompteurInformationRecue:    b.SourcesCompteurs["information-recue"],
+		ExperiencesTroisZones: b.ExperiencesConscient +
+			b.ExperiencesSubconscient + b.ExperiencesPetitCerveau,
+		PreferencesApprises: len(b.Preferences), CapaciteAttention: 2,
+		ContenusAttention: len(b.AttentionContenus),
+		PredictionsTotal:  len(b.Predictions), PredictionsVerifiees: verifiees,
+		Reves: len(b.Reves), Consolidations: b.Consolidations,
+		Culpabilite: b.Culpabilite,
+	}
+}
+
+// Modulation de l'avatar pendant l'enregistrement seulement, sans
+// interruption du conscient ; état maintenu : effacement/reconstruction.
+func modulerAvatarBoucle(b *EtatBoucle, emotion, texte string, reussite float64) {
+	b.ModulationsAvatar++
+	b.AvatarHumeur = emotion
+	switch {
+	case reussite >= 0.65:
+		b.AvatarEtat = "renforce"
+	case reussite <= 0.35:
+		b.AvatarEtat = "fragilise"
+	default:
+		b.AvatarEtat = "present"
+	}
+	b.AvatarPosture =
+		"module l identite pendant l enregistrement, sans interrompre le conscient"
+	concepts := ConceptsBoucle(texte)
+	if len(concepts) > 3 {
+		concepts = concepts[:3]
+	}
+	cle := strings.Join(concepts, "-")
+	if cle == "" {
+		cle = "experience"
+	}
+	pos := -1
+	for i := range b.EtatsActifs {
+		if b.EtatsActifs[i].Cle == cle {
+			pos = i
+			break
+		}
+	}
+	if pos < 0 {
+		b.EtatsActifs = append(b.EtatsActifs, etatActifAvatarBoucle{Cle: cle})
+		pos = len(b.EtatsActifs) - 1
+	}
+	actif := &b.EtatsActifs[pos]
+	actif.Activations++
+	actif.Charge = clamp(actif.Charge+34, 0, 100)
+	actif.DernierJour = b.Jour
+	if actif.Charge >= 100 && actif.Activations >= 3 {
+		actif.Charge = 0
+		actif.Effacements++
+		actif.EnAttenteReconstruction = true
+		b.AvatarEtat = "efface-puis-a-reconstruire"
+	} else if actif.EnAttenteReconstruction {
+		actif.EnAttenteReconstruction = false
+		actif.Reconstructions++
+		actif.Charge = 55
+		b.Reconstructions++
+		b.AvatarEtat = "reconstruit-renforce"
+		for i := range b.ValeurIdentitaire {
+			signe := 1.0
+			if i%2 != 0 {
+				signe = -1
+			}
+			b.ValeurIdentitaire[i] = arrondirBoucle(
+				clamp(b.ValeurIdentitaire[i]+signe*0.015, -1, 1), 4)
+		}
+	}
+	b.journaliser("enregistrement",
+		"modulation identitaire pendant l enregistrement : "+cle)
+}
+
+// ~100 résumés semblables (≥ 0,70) : information globale reconstruite.
+func formerInformationGlobaleBoucle(b *EtatBoucle) {
+	for _, reference := range b.ResumesSupprimes {
+		semblables := 0
+		for _, r := range b.ResumesSupprimes {
+			if similariteConceptsBoucle(reference.Concepts, r.Concepts) >=
+				b.SimilariteInformationGlobale {
+				semblables++
+			}
+		}
+		if semblables < b.SeuilInformationGlobale {
+			continue
+		}
+		base := reference.Regle
+		if base == "" {
+			base = reference.Resume
+		}
+		valeur := "Valeur reconstruite apres repetitions : " + base
+		if contient(b.InformationsGlobales, valeur) {
+			continue
+		}
+		b.InformationsGlobales = append(b.InformationsGlobales, valeur)
+		b.AvatarValeurs = append(b.AvatarValeurs, valeur)
+		b.CompteurSouvenirs++
+		concepts := reference.Concepts
+		if len(concepts) > 3 {
+			concepts = concepts[:3]
+		}
+		tag := strings.Join(concepts, "-")
+		if tag == "" {
+			tag = "souvenir"
+		}
+		b.Souvenirs = append(b.Souvenirs, SouvenirBoucle{
+			ID: fmt.Sprintf("souvenir-%d", b.CompteurSouvenirs),
+			Texte: valeur, Resume: valeur, Concepts: reference.Concepts,
+			Niveau: 10, Source: "information-recue", Confiance: 0.72, Tag: tag,
+			CreeJour: b.Jour, DernierRappelJour: b.Jour,
+			Attribution: "source distinguee : information-recue",
+		})
+		b.journaliser("enregistrement", valeur)
+		return
+	}
+}
+
+// --- persistance exacte : sérialisation maison déterministe (code pur) ---
+// Format ligne « cle=valeur », ordre fixe, clés de maps triées, textes
+// échappés en %XX, float64 encodés par leurs bits exacts reconstruits en
+// code pur (aucun sérialiseur JSON standard, aucun math.Float64bits), somme FNV-1a 64.
+type erreurBoucle string
+
+func (e erreurBoucle) Error() string { return string(e) }
+
+func fnv1a64Boucle(octets []byte) uint64 {
+	h := uint64(0xcbf29ce484222325)
+	for _, o := range octets {
+		h ^= uint64(o)
+		h *= 0x100000001b3
+	}
+	return h
+}
+func echapperBoucle(texte string) string {
+	var out constructeurTextePur
+	for _, c := range texte {
+		switch c {
+		case '%':
+			out.WriteString("%25")
+		case '\n':
+			out.WriteString("%0A")
+		case '\r':
+			out.WriteString("%0D")
+		case '=':
+			out.WriteString("%3D")
+		default:
+			out.WriteRune(c)
+		}
+	}
+	return out.String()
+}
+func desechapperBoucle(texte string) (string, error) {
+	runes := []rune(texte)
+	var out constructeurTextePur
+	for i := 0; i < len(runes); i++ {
+		if runes[i] != '%' {
+			out.WriteRune(runes[i])
+			continue
+		}
+		if i+2 >= len(runes) {
+			return "", erreurBoucle("échappement tronqué")
+		}
+		switch string(runes[i+1 : i+3]) {
+		case "25":
+			out.WriteRune('%')
+		case "0A":
+			out.WriteRune('\n')
+		case "0D":
+			out.WriteRune('\r')
+		case "3D":
+			out.WriteRune('=')
+		default:
+			return "", erreurBoucle("échappement inconnu")
+		}
+		i += 2
+	}
+	return out.String(), nil
+}
+
+// bitsFlottantBoucle : IEEE-754 double reconstruit par arithmétique pure
+// (normalisation en puissances de 2, exacte pour les valeurs finies).
+func bitsFlottantBoucle(x float64) uint64 {
+	if x == 0 {
+		if 1/x < 0 {
+			return uint64(1) << 63
+		}
+		return 0
+	}
+	signe := uint64(0)
+	if x < 0 {
+		signe = uint64(1) << 63
+		x = -x
+	}
+	exposant := 0
+	for x >= 2 {
+		x /= 2
+		exposant++
+	}
+	for x < 1 {
+		x *= 2
+		exposant--
+	}
+	mantisse := uint64((x - 1) * 4503599627370496.0) // (x-1) * 2^52
+	return signe | uint64(exposant+1023)<<52 | mantisse
+}
+func flottantBitsBoucle(bits uint64) float64 {
+	signe := 1.0
+	if bits>>63 != 0 {
+		signe = -1
+	}
+	exposant := int(bits>>52) & 0x7ff
+	mantisse := bits & ((uint64(1) << 52) - 1)
+	if exposant == 0x7ff {
+		return 0 // infini/NaN : jamais produits par la boucle (valeurs bornées)
+	}
+	var valeur float64
+	if exposant == 0 {
+		valeur = float64(mantisse) / 4503599627370496.0
+		for i := 0; i < 1022; i++ {
+			valeur /= 2
+		}
+		return signe * valeur
+	}
+	valeur = 1 + float64(mantisse)/4503599627370496.0
+	e := exposant - 1023
+	for e > 0 {
+		valeur *= 2
+		e--
+	}
+	for e < 0 {
+		valeur /= 2
+		e++
+	}
+	return signe * valeur
+}
+func hexBoucle(v uint64) string {
+	const chiffres = "0123456789abcdef"
+	out := make([]byte, 16)
+	for i := 15; i >= 0; i-- {
+		out[i] = chiffres[v&0xf]
+		v >>= 4
+	}
+	return string(out)
+}
+func parseHexBoucle(s string) (uint64, error) {
+	var v uint64
+	for _, c := range s {
+		v <<= 4
+		switch {
+		case c >= '0' && c <= '9':
+			v |= uint64(c - '0')
+		case c >= 'a' && c <= 'f':
+			v |= uint64(c-'a') + 10
+		default:
+			return 0, erreurBoucle("hexadécimal invalide")
+		}
+	}
+	return v, nil
+}
+func parseEntierBoucle(s string) (int64, error) {
+	if s == "" {
+		return 0, erreurBoucle("entier vide")
+	}
+	negatif := false
+	if s[0] == '-' {
+		negatif = true
+		s = s[1:]
+	}
+	var v int64
+	for _, c := range s {
+		if c < '0' || c > '9' {
+			return 0, erreurBoucle("entier invalide")
+		}
+		v = v*10 + int64(c-'0')
+	}
+	if negatif {
+		v = -v
+	}
+	return v, nil
+}
+
+type ecrivainBoucle struct{ lignes []string }
+
+func (w *ecrivainBoucle) t(cle, valeur string) {
+	w.lignes = append(w.lignes, cle+"="+echapperBoucle(valeur))
+}
+func (w *ecrivainBoucle) n(cle string, valeur float64) {
+	w.lignes = append(w.lignes, cle+"="+hexBoucle(bitsFlottantBoucle(valeur)))
+}
+func (w *ecrivainBoucle) e(cle string, valeur int64) {
+	w.lignes = append(w.lignes, cle+"="+formaterEntierPur(valeur))
+}
+func (w *ecrivainBoucle) booleen(cle string, valeur bool) {
+	if valeur {
+		w.e(cle, 1)
+	} else {
+		w.e(cle, 0)
+	}
+}
+func (w *ecrivainBoucle) textes(prefixe string, valeurs []string) {
+	w.e(prefixe+".n", int64(len(valeurs)))
+	for i, v := range valeurs {
+		w.t(fmt.Sprintf("%s.%d", prefixe, i), v)
+	}
+}
+func (w *ecrivainBoucle) nombres(prefixe string, valeurs []float64) {
+	w.e(prefixe+".n", int64(len(valeurs)))
+	for i, v := range valeurs {
+		w.n(fmt.Sprintf("%s.%d", prefixe, i), v)
+	}
+}
+func (w *ecrivainBoucle) pairesN(prefixe string, paires map[string]float64) {
+	cles := clesTriees(paires)
+	w.e(prefixe+".n", int64(len(cles)))
+	for i, cle := range cles {
+		w.t(fmt.Sprintf("%s.%d.k", prefixe, i), cle)
+		w.n(fmt.Sprintf("%s.%d.v", prefixe, i), paires[cle])
+	}
+}
+func (w *ecrivainBoucle) pairesT(prefixe string, paires map[string]string) {
+	cles := make([]string, 0, len(paires))
+	for cle := range paires {
+		cles = append(cles, cle)
+	}
+	sort.Strings(cles)
+	w.e(prefixe+".n", int64(len(cles)))
+	for i, cle := range cles {
+		w.t(fmt.Sprintf("%s.%d.k", prefixe, i), cle)
+		w.t(fmt.Sprintf("%s.%d.v", prefixe, i), paires[cle])
+	}
+}
+
+type lecteurBoucle struct{ champs map[string]string }
+
+func (r *lecteurBoucle) brut(cle string) (string, error) {
+	v, ok := r.champs[cle]
+	if !ok {
+		return "", erreurBoucle("champ manquant : " + cle)
+	}
+	return v, nil
+}
+func (r *lecteurBoucle) t(cle string) (string, error) {
+	brut, err := r.brut(cle)
+	if err != nil {
+		return "", err
+	}
+	return desechapperBoucle(brut)
+}
+func (r *lecteurBoucle) n(cle string) (float64, error) {
+	brut, err := r.brut(cle)
+	if err != nil {
+		return 0, err
+	}
+	bits, err := parseHexBoucle(brut)
+	if err != nil {
+		return 0, err
+	}
+	return flottantBitsBoucle(bits), nil
+}
+func (r *lecteurBoucle) e(cle string) (int64, error) {
+	brut, err := r.brut(cle)
+	if err != nil {
+		return 0, err
+	}
+	return parseEntierBoucle(brut)
+}
+func (r *lecteurBoucle) booleen(cle string) (bool, error) {
+	v, err := r.e(cle)
+	return v != 0, err
+}
+func (r *lecteurBoucle) textes(prefixe string) ([]string, error) {
+	n, err := r.e(prefixe + ".n")
+	if err != nil {
+		return nil, err
+	}
+	out := []string{}
+	for i := int64(0); i < n; i++ {
+		v, err := r.t(fmt.Sprintf("%s.%d", prefixe, i))
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, nil
+}
+func (r *lecteurBoucle) nombres(prefixe string) ([]float64, error) {
+	n, err := r.e(prefixe + ".n")
+	if err != nil {
+		return nil, err
+	}
+	out := []float64{}
+	for i := int64(0); i < n; i++ {
+		v, err := r.n(fmt.Sprintf("%s.%d", prefixe, i))
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, v)
+	}
+	return out, nil
+}
+func (r *lecteurBoucle) pairesN(prefixe string) (map[string]float64, error) {
+	n, err := r.e(prefixe + ".n")
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]float64{}
+	for i := int64(0); i < n; i++ {
+		cle, err := r.t(fmt.Sprintf("%s.%d.k", prefixe, i))
+		if err != nil {
+			return nil, err
+		}
+		v, err := r.n(fmt.Sprintf("%s.%d.v", prefixe, i))
+		if err != nil {
+			return nil, err
+		}
+		out[cle] = v
+	}
+	return out, nil
+}
+func (r *lecteurBoucle) pairesT(prefixe string) (map[string]string, error) {
+	n, err := r.e(prefixe + ".n")
+	if err != nil {
+		return nil, err
+	}
+	out := map[string]string{}
+	for i := int64(0); i < n; i++ {
+		cle, err := r.t(fmt.Sprintf("%s.%d.k", prefixe, i))
+		if err != nil {
+			return nil, err
+		}
+		v, err := r.t(fmt.Sprintf("%s.%d.v", prefixe, i))
+		if err != nil {
+			return nil, err
+		}
+		out[cle] = v
+	}
+	return out, nil
+}
+
+// ExporterEtatBoucle : export exact de tout l'état, avec somme de contrôle.
+func (c *Conscience) ExporterEtatBoucle() string {
+	b := c.assurerBoucle()
+	w := &ecrivainBoucle{}
+	w.t("nom", b.Nom)
+	w.n("age_initial", b.AgeInitial)
+	w.t("genre", b.Genre)
+	w.textes("traits", b.Traits)
+	w.textes("valeurs", b.Valeurs)
+	w.t("aspiration", b.Aspiration)
+	w.t("environnement", b.Environnement)
+	w.textes("objectifs_description", b.ObjectifsDescription)
+	w.pairesN("facilites", b.Facilites)
+	w.e("graine", int64(b.Graine))
+	w.e("compteur_deterministe", int64(b.CompteurDeterministe))
+	w.e("compteur_evenements", int64(b.CompteurEvenements))
+	w.e("compteur_souvenirs", int64(b.CompteurSouvenirs))
+	w.n("jour", b.Jour)
+	w.e("minute", int64(b.Minute))
+	w.n("jours_vecus", b.JoursVecus)
+	w.t("lieu", b.Lieu)
+	w.n("position.x", b.Position[0])
+	w.n("position.y", b.Position[1])
+	w.n("position.z", b.Position[2])
+	w.n("energie", b.Energie)
+	w.n("faim", b.Faim)
+	w.n("fatigue", b.Fatigue)
+	w.n("douleur", b.Douleur)
+	w.e("capteurs.n", int64(len(b.Capteurs)))
+	for i, capteur := range b.Capteurs {
+		w.t(fmt.Sprintf("capteurs.%d.nom", i), capteur.Nom)
+		w.t(fmt.Sprintf("capteurs.%d.valeur", i), capteur.Valeur)
+		w.n(fmt.Sprintf("capteurs.%d.fiabilite", i), capteur.Fiabilite)
+	}
+	w.textes("attention_contenus", b.AttentionContenus)
+	w.pairesN("emotions", b.Emotions)
+	w.pairesT("causes_emotions", b.CausesEmotions)
+	w.pairesN("motifs", b.Motifs)
+	w.n("culpabilite", b.Culpabilite)
+	ecrireTraces := func(prefixe string, traces []culpabiliteTraceBoucle) {
+		w.e(prefixe+".n", int64(len(traces)))
+		for i, trace := range traces {
+			w.n(fmt.Sprintf("%s.%d.jour", prefixe, i), trace.Jour)
+			w.t(fmt.Sprintf("%s.%d.texte", prefixe, i), trace.Texte)
+			w.n(fmt.Sprintf("%s.%d.delta", prefixe, i), trace.Delta)
+		}
+	}
+	ecrireTraces("culpabilite_causes", b.CulpabiliteCauses)
+	ecrireTraces("culpabilite_reparations", b.CulpabiliteReparations)
+	w.e("cycle_monde", int64(b.CycleMonde))
+	w.n("charge_memoire", b.ChargeMemoire)
+	w.n("charge_projection", b.ChargeProjection)
+	w.n("charge_miroir", b.ChargeMiroir)
+	w.t("avatar_etat", b.AvatarEtat)
+	w.t("avatar_humeur", b.AvatarHumeur)
+	w.t("avatar_posture", b.AvatarPosture)
+	w.t("avatar_lieu", b.AvatarLieu)
+	w.t("avatar_objectif", b.AvatarObjectif)
+	w.n("avatar_ancrage", b.AvatarAncrage)
+	w.nombres("valeur_identitaire", b.ValeurIdentitaire)
+	w.textes("avatar_valeurs", b.AvatarValeurs)
+	w.e("etats_actifs.n", int64(len(b.EtatsActifs)))
+	for i, a := range b.EtatsActifs {
+		p := fmt.Sprintf("etats_actifs.%d", i)
+		w.t(p+".cle", a.Cle)
+		w.e(p+".activations", int64(a.Activations))
+		w.n(p+".charge", a.Charge)
+		w.e(p+".effacements", int64(a.Effacements))
+		w.e(p+".reconstructions", int64(a.Reconstructions))
+		w.n(p+".dernier_jour", a.DernierJour)
+		w.booleen(p+".attente", a.EnAttenteReconstruction)
+	}
+	w.e("reconstructions", int64(b.Reconstructions))
+	w.e("interruptions_conscient", int64(b.InterruptionsConscient))
+	w.e("modulations_avatar", int64(b.ModulationsAvatar))
+	w.t("avatar_dernier_changement", b.AvatarDernierChangement)
+	w.e("souvenirs.n", int64(len(b.Souvenirs)))
+	for i, s := range b.Souvenirs {
+		p := fmt.Sprintf("souvenirs.%d", i)
+		w.t(p+".id", s.ID)
+		w.t(p+".texte", s.Texte)
+		w.t(p+".resume", s.Resume)
+		w.textes(p+".concepts", s.Concepts)
+		w.n(p+".niveau", s.Niveau)
+		w.t(p+".source", s.Source)
+		w.n(p+".confiance", s.Confiance)
+		w.t(p+".tag", s.Tag)
+		w.n(p+".cree_jour", s.CreeJour)
+		w.n(p+".dernier_rappel_jour", s.DernierRappelJour)
+		w.nombres(p+".jours_repenses", s.JoursRepenses)
+		w.t(p+".action", s.Action)
+		w.t(p+".consequence", s.Consequence)
+		w.t(p+".attribution", s.Attribution)
+	}
+	w.e("resumes_supprimes.n", int64(len(b.ResumesSupprimes)))
+	for i, s := range b.ResumesSupprimes {
+		p := fmt.Sprintf("resumes_supprimes.%d", i)
+		w.t(p+".id", s.ID)
+		w.t(p+".resume", s.Resume)
+		w.t(p+".texte", s.Texte)
+		w.textes(p+".concepts", s.Concepts)
+		w.t(p+".regle", s.Regle)
+		w.n(p+".jour", s.Jour)
+		w.t(p+".source", s.Source)
+	}
+	w.textes("informations_globales", b.InformationsGlobales)
+	w.e("predictions.n", int64(len(b.Predictions)))
+	for i, p := range b.Predictions {
+		q := fmt.Sprintf("predictions.%d", i)
+		w.t(q+".id", p.ID)
+		w.t(q+".cle", p.Cle)
+		w.t(q+".valeur_prevue", p.ValeurPrevue)
+		w.n(q+".confiance", p.Confiance)
+		w.n(q+".cree_jour", p.CreeJour)
+		w.t(q+".statut", p.Statut)
+		w.t(q+".observation", p.Observation)
+		w.n(q+".surprise", p.Surprise)
+	}
+	w.textes("monologue_journal", b.MonologueJournal)
+	w.e("journal.n", int64(len(b.Journal)))
+	for i, j := range b.Journal {
+		w.t(fmt.Sprintf("journal.%d.etape", i), j.Etape)
+		w.t(fmt.Sprintf("journal.%d.detail", i), j.Detail)
+		w.n(fmt.Sprintf("journal.%d.jour", i), j.Jour)
+		w.e(fmt.Sprintf("journal.%d.minute", i), int64(j.Minute))
+	}
+	w.pairesN("poids_conscient", b.PoidsConscient)
+	w.pairesN("poids_subconscient", b.PoidsSubconscient)
+	w.pairesN("poids_petit_cerveau", b.PoidsPetitCerveau)
+	w.e("experiences_conscient", int64(b.ExperiencesConscient))
+	w.e("experiences_subconscient", int64(b.ExperiencesSubconscient))
+	w.e("experiences_petit_cerveau", int64(b.ExperiencesPetitCerveau))
+	w.pairesN("competences", b.Competences)
+	w.pairesN("preferences", b.Preferences)
+	w.pairesN("ressentis_futurs", b.RessentisFuturs)
+	w.booleen("dort", b.Dort)
+	w.t("dernier_reve", b.DernierReve)
+	w.textes("reves", b.Reves)
+	w.e("consolidations", int64(b.Consolidations))
+	w.e("seuil_information_globale", int64(b.SeuilInformationGlobale))
+	w.n("similarite_information_globale", b.SimilariteInformationGlobale)
+	clesSources := make([]string, 0, len(b.SourcesCompteurs))
+	for cle := range b.SourcesCompteurs {
+		clesSources = append(clesSources, cle)
+	}
+	sort.Strings(clesSources)
+	w.e("sources_compteurs.n", int64(len(clesSources)))
+	for i, cle := range clesSources {
+		w.t(fmt.Sprintf("sources_compteurs.%d.k", i), cle)
+		w.e(fmt.Sprintf("sources_compteurs.%d.v", i),
+			int64(b.SourcesCompteurs[cle]))
+	}
+	charge := strings.Join(w.lignes, "\n")
+	return "format=boucle-fonctionnelle\nversion=" + VersionBoucle +
+		"\nsomme_controle=" + hexBoucle(fnv1a64Boucle([]byte(charge))) +
+		"\n" + charge
+}
+
+// ImporterEtatBoucle : import exact, somme vérifiée avant tout remplacement.
+func (c *Conscience) ImporterEtatBoucle(texteExporte string) error {
+	texte := texteExporte
+	for strings.HasSuffix(texte, "\n") {
+		texte = texte[:len(texte)-1]
+	}
+	parties := strings.SplitN(texte, "\n", 4)
+	if len(parties) < 4 || parties[0] != "format=boucle-fonctionnelle" {
+		return erreurBoucle("format d etat inconnu")
+	}
+	if parties[1] != "version="+VersionBoucle {
+		return erreurBoucle("version d etat inconnue")
+	}
+	if !strings.HasPrefix(parties[2], "somme_controle=") {
+		return erreurBoucle("somme de controle manquante")
+	}
+	somme := strings.TrimPrefix(parties[2], "somme_controle=")
+	charge := parties[3]
+	if hexBoucle(fnv1a64Boucle([]byte(charge))) != somme {
+		return erreurBoucle("somme de controle invalide")
+	}
+	champs := map[string]string{}
+	for _, ligne := range strings.SplitN(charge, "\n", 1<<30) {
+		idx := strings.Index(ligne, "=")
+		if idx < 0 {
+			return erreurBoucle("ligne invalide : " + ligne)
+		}
+		champs[ligne[:idx]] = ligne[idx+1:]
+	}
+	r := &lecteurBoucle{champs}
+	var err error
+	etat := &EtatBoucle{}
+	lire := func() {
+		if err != nil {
+			return
+		}
+		etat.Nom, err = r.t("nom")
+		if err == nil {
+			etat.AgeInitial, err = r.n("age_initial")
+		}
+		if err == nil {
+			etat.Genre, err = r.t("genre")
+		}
+		if err == nil {
+			etat.Traits, err = r.textes("traits")
+		}
+		if err == nil {
+			etat.Valeurs, err = r.textes("valeurs")
+		}
+		if err == nil {
+			etat.Aspiration, err = r.t("aspiration")
+		}
+		if err == nil {
+			etat.Environnement, err = r.t("environnement")
+		}
+		if err == nil {
+			etat.ObjectifsDescription, err = r.textes("objectifs_description")
+		}
+		if err == nil {
+			etat.Facilites, err = r.pairesN("facilites")
+		}
+		var graine int64
+		if err == nil {
+			graine, err = r.e("graine")
+			etat.Graine = uint32(graine)
+		}
+		lireEntier := func(cle string, cible *int) {
+			if err != nil {
+				return
+			}
+			var v int64
+			v, err = r.e(cle)
+			*cible = int(v)
+		}
+		lireEntier("compteur_deterministe", &etat.CompteurDeterministe)
+		lireEntier("compteur_evenements", &etat.CompteurEvenements)
+		lireEntier("compteur_souvenirs", &etat.CompteurSouvenirs)
+		if err == nil {
+			etat.Jour, err = r.n("jour")
+		}
+		lireEntier("minute", &etat.Minute)
+		if err == nil {
+			etat.JoursVecus, err = r.n("jours_vecus")
+		}
+		if err == nil {
+			etat.Lieu, err = r.t("lieu")
+		}
+		if err == nil {
+			etat.Position[0], err = r.n("position.x")
+		}
+		if err == nil {
+			etat.Position[1], err = r.n("position.y")
+		}
+		if err == nil {
+			etat.Position[2], err = r.n("position.z")
+		}
+		if err == nil {
+			etat.Energie, err = r.n("energie")
+		}
+		if err == nil {
+			etat.Faim, err = r.n("faim")
+		}
+		if err == nil {
+			etat.Fatigue, err = r.n("fatigue")
+		}
+		if err == nil {
+			etat.Douleur, err = r.n("douleur")
+		}
+		var nCapteurs int64
+		if err == nil {
+			nCapteurs, err = r.e("capteurs.n")
+		}
+		for i := int64(0); err == nil && i < nCapteurs; i++ {
+			var capteur CapteurBoucle
+			capteur.Nom, err = r.t(fmt.Sprintf("capteurs.%d.nom", i))
+			if err == nil {
+				capteur.Valeur, err = r.t(fmt.Sprintf("capteurs.%d.valeur", i))
+			}
+			if err == nil {
+				capteur.Fiabilite, err = r.n(fmt.Sprintf("capteurs.%d.fiabilite", i))
+			}
+			etat.Capteurs = append(etat.Capteurs, capteur)
+		}
+		if err == nil {
+			etat.AttentionContenus, err = r.textes("attention_contenus")
+		}
+		if err == nil {
+			etat.Emotions, err = r.pairesN("emotions")
+		}
+		if err == nil {
+			etat.CausesEmotions, err = r.pairesT("causes_emotions")
+		}
+		if err == nil {
+			etat.Motifs, err = r.pairesN("motifs")
+		}
+		if err == nil {
+			etat.Culpabilite, err = r.n("culpabilite")
+		}
+		lireTraces := func(prefixe string) []culpabiliteTraceBoucle {
+			var traces []culpabiliteTraceBoucle
+			var n int64
+			if err == nil {
+				n, err = r.e(prefixe + ".n")
+			}
+			for i := int64(0); err == nil && i < n; i++ {
+				var trace culpabiliteTraceBoucle
+				trace.Jour, err = r.n(fmt.Sprintf("%s.%d.jour", prefixe, i))
+				if err == nil {
+					trace.Texte, err = r.t(fmt.Sprintf("%s.%d.texte", prefixe, i))
+				}
+				if err == nil {
+					trace.Delta, err = r.n(fmt.Sprintf("%s.%d.delta", prefixe, i))
+				}
+				traces = append(traces, trace)
+			}
+			return traces
+		}
+		etat.CulpabiliteCauses = lireTraces("culpabilite_causes")
+		etat.CulpabiliteReparations = lireTraces("culpabilite_reparations")
+		lireEntier("cycle_monde", &etat.CycleMonde)
+		if err == nil {
+			etat.ChargeMemoire, err = r.n("charge_memoire")
+		}
+		if err == nil {
+			etat.ChargeProjection, err = r.n("charge_projection")
+		}
+		if err == nil {
+			etat.ChargeMiroir, err = r.n("charge_miroir")
+		}
+		if err == nil {
+			etat.AvatarEtat, err = r.t("avatar_etat")
+		}
+		if err == nil {
+			etat.AvatarHumeur, err = r.t("avatar_humeur")
+		}
+		if err == nil {
+			etat.AvatarPosture, err = r.t("avatar_posture")
+		}
+		if err == nil {
+			etat.AvatarLieu, err = r.t("avatar_lieu")
+		}
+		if err == nil {
+			etat.AvatarObjectif, err = r.t("avatar_objectif")
+		}
+		if err == nil {
+			etat.AvatarAncrage, err = r.n("avatar_ancrage")
+		}
+		if err == nil {
+			etat.ValeurIdentitaire, err = r.nombres("valeur_identitaire")
+		}
+		if err == nil {
+			etat.AvatarValeurs, err = r.textes("avatar_valeurs")
+		}
+		var nActifs int64
+		if err == nil {
+			nActifs, err = r.e("etats_actifs.n")
+		}
+		for i := int64(0); err == nil && i < nActifs; i++ {
+			p := fmt.Sprintf("etats_actifs.%d", i)
+			var actif etatActifAvatarBoucle
+			actif.Cle, err = r.t(p + ".cle")
+			var v int64
+			if err == nil {
+				v, err = r.e(p + ".activations")
+				actif.Activations = int(v)
+			}
+			if err == nil {
+				actif.Charge, err = r.n(p + ".charge")
+			}
+			if err == nil {
+				v, err = r.e(p + ".effacements")
+				actif.Effacements = int(v)
+			}
+			if err == nil {
+				v, err = r.e(p + ".reconstructions")
+				actif.Reconstructions = int(v)
+			}
+			if err == nil {
+				actif.DernierJour, err = r.n(p + ".dernier_jour")
+			}
+			if err == nil {
+				actif.EnAttenteReconstruction, err = r.booleen(p + ".attente")
+			}
+			etat.EtatsActifs = append(etat.EtatsActifs, actif)
+		}
+		lireEntier("reconstructions", &etat.Reconstructions)
+		lireEntier("interruptions_conscient", &etat.InterruptionsConscient)
+		lireEntier("modulations_avatar", &etat.ModulationsAvatar)
+		if err == nil {
+			etat.AvatarDernierChangement, err = r.t("avatar_dernier_changement")
+		}
+		var nSouvenirs int64
+		if err == nil {
+			nSouvenirs, err = r.e("souvenirs.n")
+		}
+		for i := int64(0); err == nil && i < nSouvenirs; i++ {
+			p := fmt.Sprintf("souvenirs.%d", i)
+			var s SouvenirBoucle
+			s.ID, err = r.t(p + ".id")
+			if err == nil {
+				s.Texte, err = r.t(p + ".texte")
+			}
+			if err == nil {
+				s.Resume, err = r.t(p + ".resume")
+			}
+			if err == nil {
+				s.Concepts, err = r.textes(p + ".concepts")
+			}
+			if err == nil {
+				s.Niveau, err = r.n(p + ".niveau")
+			}
+			if err == nil {
+				s.Source, err = r.t(p + ".source")
+			}
+			if err == nil {
+				s.Confiance, err = r.n(p + ".confiance")
+			}
+			if err == nil {
+				s.Tag, err = r.t(p + ".tag")
+			}
+			if err == nil {
+				s.CreeJour, err = r.n(p + ".cree_jour")
+			}
+			if err == nil {
+				s.DernierRappelJour, err = r.n(p + ".dernier_rappel_jour")
+			}
+			if err == nil {
+				s.JoursRepenses, err = r.nombres(p + ".jours_repenses")
+			}
+			if err == nil {
+				s.Action, err = r.t(p + ".action")
+			}
+			if err == nil {
+				s.Consequence, err = r.t(p + ".consequence")
+			}
+			if err == nil {
+				s.Attribution, err = r.t(p + ".attribution")
+			}
+			etat.Souvenirs = append(etat.Souvenirs, s)
+		}
+		var nSupprimes int64
+		if err == nil {
+			nSupprimes, err = r.e("resumes_supprimes.n")
+		}
+		for i := int64(0); err == nil && i < nSupprimes; i++ {
+			p := fmt.Sprintf("resumes_supprimes.%d", i)
+			var s resumeSupprimeBoucle
+			s.ID, err = r.t(p + ".id")
+			if err == nil {
+				s.Resume, err = r.t(p + ".resume")
+			}
+			if err == nil {
+				s.Texte, err = r.t(p + ".texte")
+			}
+			if err == nil {
+				s.Concepts, err = r.textes(p + ".concepts")
+			}
+			if err == nil {
+				s.Regle, err = r.t(p + ".regle")
+			}
+			if err == nil {
+				s.Jour, err = r.n(p + ".jour")
+			}
+			if err == nil {
+				s.Source, err = r.t(p + ".source")
+			}
+			etat.ResumesSupprimes = append(etat.ResumesSupprimes, s)
+		}
+		if err == nil {
+			etat.InformationsGlobales, err = r.textes("informations_globales")
+		}
+		var nPredictions int64
+		if err == nil {
+			nPredictions, err = r.e("predictions.n")
+		}
+		for i := int64(0); err == nil && i < nPredictions; i++ {
+			p := fmt.Sprintf("predictions.%d", i)
+			var prediction predictionBoucle
+			prediction.ID, err = r.t(p + ".id")
+			if err == nil {
+				prediction.Cle, err = r.t(p + ".cle")
+			}
+			if err == nil {
+				prediction.ValeurPrevue, err = r.t(p + ".valeur_prevue")
+			}
+			if err == nil {
+				prediction.Confiance, err = r.n(p + ".confiance")
+			}
+			if err == nil {
+				prediction.CreeJour, err = r.n(p + ".cree_jour")
+			}
+			if err == nil {
+				prediction.Statut, err = r.t(p + ".statut")
+			}
+			if err == nil {
+				prediction.Observation, err = r.t(p + ".observation")
+			}
+			if err == nil {
+				prediction.Surprise, err = r.n(p + ".surprise")
+			}
+			etat.Predictions = append(etat.Predictions, prediction)
+		}
+		if err == nil {
+			etat.MonologueJournal, err = r.textes("monologue_journal")
+		}
+		var nJournal int64
+		if err == nil {
+			nJournal, err = r.e("journal.n")
+		}
+		for i := int64(0); err == nil && i < nJournal; i++ {
+			var entree journalBoucle
+			entree.Etape, err = r.t(fmt.Sprintf("journal.%d.etape", i))
+			if err == nil {
+				entree.Detail, err = r.t(fmt.Sprintf("journal.%d.detail", i))
+			}
+			if err == nil {
+				entree.Jour, err = r.n(fmt.Sprintf("journal.%d.jour", i))
+			}
+			var minute int64
+			if err == nil {
+				minute, err = r.e(fmt.Sprintf("journal.%d.minute", i))
+				entree.Minute = int(minute)
+			}
+			etat.Journal = append(etat.Journal, entree)
+		}
+		if err == nil {
+			etat.PoidsConscient, err = r.pairesN("poids_conscient")
+		}
+		if err == nil {
+			etat.PoidsSubconscient, err = r.pairesN("poids_subconscient")
+		}
+		if err == nil {
+			etat.PoidsPetitCerveau, err = r.pairesN("poids_petit_cerveau")
+		}
+		lireEntier("experiences_conscient", &etat.ExperiencesConscient)
+		lireEntier("experiences_subconscient", &etat.ExperiencesSubconscient)
+		lireEntier("experiences_petit_cerveau", &etat.ExperiencesPetitCerveau)
+		if err == nil {
+			etat.Competences, err = r.pairesN("competences")
+		}
+		if err == nil {
+			etat.Preferences, err = r.pairesN("preferences")
+		}
+		if err == nil {
+			etat.RessentisFuturs, err = r.pairesN("ressentis_futurs")
+		}
+		if err == nil {
+			etat.Dort, err = r.booleen("dort")
+		}
+		if err == nil {
+			etat.DernierReve, err = r.t("dernier_reve")
+		}
+		if err == nil {
+			etat.Reves, err = r.textes("reves")
+		}
+		lireEntier("consolidations", &etat.Consolidations)
+		lireEntier("seuil_information_globale", &etat.SeuilInformationGlobale)
+		if err == nil {
+			etat.SimilariteInformationGlobale, err =
+				r.n("similarite_information_globale")
+		}
+		etat.SourcesCompteurs = map[string]int{}
+		var nSources int64
+		if err == nil {
+			nSources, err = r.e("sources_compteurs.n")
+		}
+		for i := int64(0); err == nil && i < nSources; i++ {
+			var cle string
+			var v int64
+			cle, err = r.t(fmt.Sprintf("sources_compteurs.%d.k", i))
+			if err == nil {
+				v, err = r.e(fmt.Sprintf("sources_compteurs.%d.v", i))
+				etat.SourcesCompteurs[cle] = int(v)
+			}
+		}
+	}
+	lire()
+	if err != nil {
+		return err
+	}
+	c.Boucle = etat
+	return nil
 }

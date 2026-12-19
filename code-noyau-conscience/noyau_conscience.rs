@@ -1,7 +1,42 @@
 // ============================================================================
-// noyau_conscience.rs — Noyau conscience portable (Rust, bibliothèque
-// standard seulement, aucune caisse externe). Un seul fichier autonome,
-// une instance par personnage : NoyauConscience::nouvelle(description).
+// noyau_conscience.rs — Noyau conscience portable (Rust, CODE PUR).
+// Aucune crate externe, aucun `use` : même les collections historiques
+// (HashMap/HashSet) sont réimplémentées ci-dessous en code pur sur Vec.
+// Restent seulement les primitives du langage/runtime Rust (String, Vec,
+// format!/println! de la démo hôte, f64::to_bits/from_bits) : inévitables,
+// car l'allocation et l'affichage appartiennent au runtime, pas à la logique.
+// Un seul fichier autonome, une instance par personnage :
+// NoyauConscience::nouvelle(description).
+//
+// BOUCLE FONCTIONNELLE (alignée sur boucle-fonctionnelle.js /
+// boucle_fonctionnelle.py / boucle-fonctionnelle.hpp, voir
+// BOUCLE-FONCTIONNELLE.md) — API ajoutée, API historique préservée :
+//   vivre_boucle(EvenementBoucle) -> ResultatBoucle
+//     perception (capteurs/corps/attention ≤2/prédictions) -> ressenti ->
+//     monde virtuel différencié PENDANT le vécu (zones mémoire/projection/
+//     miroir) -> monologue -> objectifs des trois cerveaux arbitrés ->
+//     action (bloquée si morale enfreinte) -> conséquence ->
+//     enregistrement (source vécu/imaginé/rêvé/information-recue, niveau 1,
+//     tag temporaire, modulation avatar petit cerveau pendant
+//     l'enregistrement sans interruption, effacement/reconstruction) ->
+//     adaptation (apprentissage trois zones, préférences, ressentis futurs,
+//     compétences, identité, culpabilité réparable/décroissante).
+//   imaginer_boucle / recevoir_information_boucle / rever_boucle /
+//   avancer_temps_boucle (sommeil, rêves source « reve », consolidation,
+//   rattrapage multi-jours) / consolider_boucle / controler_avatar_boucle
+//   (avatar mental unifié du petit cerveau, contrôlé par le conscient) /
+//   evaluer_morale_boucle (négation + idiomes : « voler vers le sud »,
+//   « tuer le temps ») / reparer_culpabilite_boucle /
+//   chercher_souvenirs_boucle (par source, synonymes) /
+//   ajouter_prediction_boucle / repondre_boucle / discuter_boucle /
+//   indicateurs_boucle / ablation_boucle (honnêtes : aucun pourcentage de
+//   « vraie conscience ») / exporter_etat_boucle / importer_etat_boucle
+//   (sérialisation maison déterministe, f64 exacts par bits, somme de
+//   contrôle FNV-1a 64 bits — détection d'altération, pas cryptographique).
+//   Naissance confirmée : proposer_naissance/confirmer_naissance
+//   (historiques, inchangées ; l'enfant naît avec sa boucle propre).
+// Séparation : CŒUR PUR = tout le noyau + boucle (aucun import, aucune E/S) ;
+// INTÉGRATION HÔTE = fn main de démonstration en bas (println! seulement).
 //
 // CE QUE C'EST
 //   Le noyau source commun des consciences artificielles de Frequence :
@@ -43,7 +78,132 @@
 //   la conscience d'un personnage, sans réseau, sans persistance, sans gardien.
 // ============================================================================
 
-use std::collections::{HashMap, HashSet};
+// ------------------------------------------------- collections en code pur
+// Remplacements purs de collections standard (aucun `use` dans ce fichier) :
+// petites tables linéaires sur Vec, ordre d'insertion déterministe. Les noms
+// HashMap/HashSet sont conservés pour préserver l'API historique ; ce ne
+// sont pas les types de la bibliothèque standard.
+#[derive(Clone, Debug)]
+pub struct HashMap<K, V> {
+    entrees: Vec<(K, V)>,
+}
+impl<K: PartialEq, V> HashMap<K, V> {
+    pub fn new() -> Self {
+        HashMap { entrees: Vec::new() }
+    }
+    pub fn insert(&mut self, cle: K, valeur: V) -> Option<V> {
+        for e in &mut self.entrees {
+            if e.0 == cle {
+                return Some(core::mem::replace(&mut e.1, valeur));
+            }
+        }
+        self.entrees.push((cle, valeur));
+        None
+    }
+    pub fn get(&self, cle: &K) -> Option<&V> {
+        self.entrees.iter().find(|e| &e.0 == cle).map(|e| &e.1)
+    }
+    pub fn contains_key(&self, cle: &K) -> bool {
+        self.get(cle).is_some()
+    }
+    pub fn len(&self) -> usize {
+        self.entrees.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.entrees.is_empty()
+    }
+    pub fn iter(&self) -> impl Iterator<Item = (&K, &V)> {
+        self.entrees.iter().map(|e| (&e.0, &e.1))
+    }
+    pub fn keys(&self) -> impl Iterator<Item = &K> {
+        self.entrees.iter().map(|e| &e.0)
+    }
+    pub fn entry(&mut self, cle: K) -> EntreeMap<'_, K, V> {
+        if let Some(pos) = self.entrees.iter().position(|e| e.0 == cle) {
+            EntreeMap::Occupee(&mut self.entrees[pos].1)
+        } else {
+            EntreeMap::Libre(self, cle)
+        }
+    }
+}
+impl<K: PartialEq, V> Default for HashMap<K, V> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+pub enum EntreeMap<'a, K, V> {
+    Occupee(&'a mut V),
+    Libre(&'a mut HashMap<K, V>, K),
+}
+impl<'a, K: PartialEq, V> EntreeMap<'a, K, V> {
+    pub fn or_insert(self, defaut: V) -> &'a mut V {
+        match self {
+            EntreeMap::Occupee(v) => v,
+            EntreeMap::Libre(map, cle) => {
+                map.entrees.push((cle, defaut));
+                let n = map.entrees.len();
+                &mut map.entrees[n - 1].1
+            }
+        }
+    }
+}
+impl<'a, K, V> IntoIterator for &'a HashMap<K, V> {
+    type Item = (&'a K, &'a V);
+    type IntoIter = core::iter::Map<
+        core::slice::Iter<'a, (K, V)>,
+        fn(&'a (K, V)) -> (&'a K, &'a V),
+    >;
+    fn into_iter(self) -> Self::IntoIter {
+        self.entrees.iter().map(|e| (&e.0, &e.1))
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct HashSet<T> {
+    elements: Vec<T>,
+}
+impl<T: PartialEq> HashSet<T> {
+    pub fn new() -> Self {
+        HashSet { elements: Vec::new() }
+    }
+    pub fn insert(&mut self, valeur: T) -> bool {
+        if self.elements.contains(&valeur) {
+            false
+        } else {
+            self.elements.push(valeur);
+            true
+        }
+    }
+    pub fn contains(&self, valeur: &T) -> bool {
+        self.elements.contains(valeur)
+    }
+    pub fn len(&self) -> usize {
+        self.elements.len()
+    }
+    pub fn is_empty(&self) -> bool {
+        self.elements.is_empty()
+    }
+    pub fn iter(&self) -> impl Iterator<Item = &T> {
+        self.elements.iter()
+    }
+    pub fn intersection<'a>(&'a self, autre: &'a HashSet<T>) -> impl Iterator<Item = &'a T> {
+        self.elements.iter().filter(move |e| autre.contains(e))
+    }
+}
+impl<T: PartialEq> Default for HashSet<T> {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl<T: PartialEq> FromIterator<T> for HashSet<T> {
+    fn from_iter<I: IntoIterator<Item = T>>(iter: I) -> Self {
+        let mut set = HashSet::new();
+        for v in iter {
+            set.insert(v);
+        }
+        set
+    }
+}
 
 // -------------------------------------------------------------- utilitaires
 fn borner(v: f64, lo: f64, hi: f64) -> f64 {
@@ -338,6 +498,8 @@ pub struct NoyauConscience {
     dernier_reve: Option<Reve>,
     proposition_en_attente: Option<PropositionNaissance>,
     prochain_id: u64,
+    // Boucle fonctionnelle : état propre, initialisé depuis la description.
+    boucle: EtatBoucle,
 }
 
 impl NoyauConscience {
@@ -376,6 +538,7 @@ impl NoyauConscience {
             competences.entry(domaine.clone()).or_insert(borner(*niveau, 0.0, 1.0));
         }
         NoyauConscience {
+            boucle: EtatBoucle::depuis_description(&description),
             desc: description,
             seuil_info_globale: seuil_information_globale.max(2),
             jour: 0.0,
@@ -1369,9 +1532,2421 @@ fn main() {
             && etape_vie_de(70) == EtapeVie::PersonneAgee,
     );
 
+    // ---- Boucle fonctionnelle (démo hôte) ----
+    let mut evt = EvenementBoucle::nouveau(
+        "Je ressens de la joie dans la maison avec un ami",
+        "vecu",
+        "sourire et repondre",
+    );
+    evt.reussite = Some(0.9);
+    let r = mira.vivre_boucle(evt);
+    verifier(
+        "boucle : 9 étapes dans l'ordre",
+        r.etapes
+            == vec![
+                "perception", "ressenti", "monde_virtuel", "monologue", "objectif",
+                "action", "consequence", "enregistrement", "adaptation",
+            ],
+    );
+    verifier("boucle : souvenir vécu niveau 1 avec tag", r.enregistrement_garde
+        && r.souvenir_source == "vecu" && r.souvenir_niveau == 1.0
+        && !r.souvenir_tag.is_empty());
+    verifier("boucle : zones différenciées, attention ≤ 2",
+        mira.indicateurs_boucle().differenciation_zones > 0.0
+            && r.attention.len() <= 2);
+    verifier("boucle : avatar modulé sans interruption",
+        mira.indicateurs_boucle().modulations_avatar >= 1
+            && mira.indicateurs_boucle().interruptions_conscient == 0);
+    verifier("morale boucle : idiomes et négation compris",
+        mira.evaluer_morale_boucle("voler vers le sud", false).conflits.is_empty()
+            && mira.evaluer_morale_boucle("je ne veux pas voler", false).conflits.is_empty()
+            && !mira.evaluer_morale_boucle("voler argent du voisin", false).conflits.is_empty());
+    mira.imaginer_boucle("je survole une ville de cristal");
+    verifier("boucle : imaginé jamais confondu avec vécu",
+        mira.chercher_souvenirs_boucle("ville de cristal", Some("vecu")).is_empty()
+            && !mira.chercher_souvenirs_boucle("ville de cristal", Some("imagine")).is_empty());
+    let exporte = mira.exporter_etat_boucle();
+    let mut mira2 = NoyauConscience::nouvelle(desc.clone());
+    let import_ok = mira2.importer_etat_boucle(&exporte).is_ok()
+        && mira2.exporter_etat_boucle() == exporte;
+    verifier("boucle : export/import exact avec somme de contrôle", import_ok);
+    let altere = exporte.replacen("joie", "joif", 1);
+    verifier("boucle : altération détectée",
+        mira2.importer_etat_boucle(&altere).is_err());
+    let rapport_temps = mira.avancer_temps_boucle(2.0);
+    verifier("boucle : rattrapage 2 jours, rêves marqués rêvés",
+        rapport_temps.reves.len() == 2
+            && mira.indicateurs_boucle().sources_distinctes >= 3);
+
     println!("\n== État final ==\n{}", mira.etat());
     println!("\nVérifications : {} réussies, {} échouées.", reussites, echecs);
     if echecs > 0 {
-        std::process::exit(1);
+        panic!("démo noyau conscience : {} échec(s)", echecs);
+    }
+}
+
+// ============================================================================
+// BOUCLE FONCTIONNELLE — cœur pur (aucun import, aucune E/S, aucun aléatoire
+// externe : déterminisme par graine + compteur). Voir en-tête du fichier.
+// ============================================================================
+
+pub const VERSION_BOUCLE: &str = "1.0.0";
+pub const SOURCES_BOUCLE: [&str; 4] = ["vecu", "imagine", "reve", "information-recue"];
+pub const ETAPES_BOUCLE: [&str; 9] = [
+    "perception", "ressenti", "monde_virtuel", "monologue", "objectif",
+    "action", "consequence", "enregistrement", "adaptation",
+];
+const EMOTIONS_BOUCLE: [&str; 26] = [
+    "joie", "tristesse", "peur", "colere", "surprise", "degout", "honte",
+    "culpabilite", "fierte", "amour", "ennui", "espoir", "anxiete",
+    "gratitude", "solitude", "calme", "frustration", "jalousie", "doute",
+    "faim", "fatigue", "confiance", "anticipation", "mepris", "tendresse",
+    "soulagement",
+];
+
+#[derive(Clone, Debug)]
+pub struct EvenementBoucle {
+    pub texte: String,
+    pub source: String, // vecu | imagine | reve | information-recue
+    pub action_proposee: String,
+    pub consequence_description: String,
+    pub reussite: Option<f64>,
+    pub lieu: String,
+    pub interlocuteur: String,
+    pub competence: String,
+    pub objectif: String,
+    pub emotion: String,
+    pub intensite: Option<f64>,
+    pub pertinence: f64,
+    pub energie: Option<f64>,
+    pub faim: Option<f64>,
+    pub fatigue: Option<f64>,
+    pub douleur: Option<f64>,
+    pub position: Option<(f64, f64, f64)>,
+    pub capteurs: Vec<(String, String, f64)>, // (nom, valeur, fiabilité)
+    pub observations: Vec<(String, String)>,  // vérification des prédictions
+    pub actions_possibles: Vec<String>,
+    pub survie_immediate: bool,
+    pub autoriser_action_interdite: bool,
+}
+impl EvenementBoucle {
+    pub fn nouveau(texte: &str, source: &str, action_proposee: &str) -> Self {
+        EvenementBoucle {
+            texte: texte.to_string(),
+            source: source.to_string(),
+            action_proposee: action_proposee.to_string(),
+            consequence_description: String::new(),
+            reussite: None,
+            lieu: String::new(),
+            interlocuteur: String::new(),
+            competence: String::new(),
+            objectif: String::new(),
+            emotion: String::new(),
+            intensite: None,
+            pertinence: 80.0,
+            energie: None,
+            faim: None,
+            fatigue: None,
+            douleur: None,
+            position: None,
+            capteurs: Vec::new(),
+            observations: Vec::new(),
+            actions_possibles: Vec::new(),
+            survie_immediate: false,
+            autoriser_action_interdite: false,
+        }
+    }
+}
+
+#[derive(Clone, Debug)]
+pub struct ConflitMoral {
+    pub id: String,
+    pub regle: String,
+    pub motif: String,
+}
+#[derive(Clone, Debug)]
+pub struct MoraleBoucle {
+    pub verdict: String, // "autorise" | "refuse"
+    pub conflits: Vec<ConflitMoral>,
+    pub peches: Vec<String>,
+    pub culpabilite_delta: f64,
+    pub exceptions: Vec<String>,
+    pub negation_detectee: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct RappelBoucle {
+    pub id: String,
+    pub source: String,
+    pub resume: String,
+    pub similarite: f64,
+    pub niveau: f64,
+}
+#[derive(Clone, Debug)]
+pub struct ScenarioBoucle {
+    pub action: String,
+    pub risque: f64,
+    pub benefice: f64,
+    pub score: f64,
+    pub source: String, // toujours "imagine"
+    pub simultane_au_vecu: bool,
+    pub consequence_prevue: String,
+}
+#[derive(Clone, Debug)]
+pub struct ObjectifBoucle {
+    pub cerveau: String,
+    pub texte: String,
+    pub priorite: f64,
+    pub horizon: String,
+}
+#[derive(Clone, Debug)]
+pub struct ResultatBoucle {
+    pub id: String,
+    pub etapes: Vec<String>,
+    pub attention: Vec<String>,
+    pub fiabilite_moyenne_capteurs: f64,
+    pub surprises_prediction: Vec<String>,
+    pub emotion: String,
+    pub intensite: f64,
+    pub simultane_au_vecu: bool,
+    pub charge_zone_memoire: f64,
+    pub charge_zone_projection: f64,
+    pub charge_zone_miroir: f64,
+    pub rappels: Vec<RappelBoucle>,
+    pub scenarios: Vec<ScenarioBoucle>,
+    pub attribution_miroir: String,
+    pub point_de_vue_autrui: String,
+    pub monologue: String,
+    pub objectifs: Vec<ObjectifBoucle>,
+    pub objectif_retenu: ObjectifBoucle,
+    pub arbitrage: String,
+    pub action_demandee: String,
+    pub action_executee: String,
+    pub action_bloquee: bool,
+    pub consequence_description: String,
+    pub reussite: f64,
+    pub enregistrement_garde: bool,
+    pub souvenir_id: String,
+    pub souvenir_source: String,
+    pub souvenir_niveau: f64,
+    pub souvenir_tag: String,
+    pub avatar_etat: String,
+    pub interruptions_conscient: u64,
+    pub modulations_avatar: u64,
+    pub apprentissage_conflit_valeurs: bool,
+    pub culpabilite: f64,
+}
+#[derive(Clone, Debug)]
+pub struct SouvenirBoucle {
+    pub id: String,
+    pub texte: String,
+    pub resume: String,
+    pub concepts: Vec<String>,
+    pub niveau: f64,
+    pub source: String,
+    pub confiance: f64,
+    pub tag: String,
+    pub cree_jour: f64,
+    pub dernier_rappel_jour: f64,
+    pub jours_repenses: Vec<f64>,
+    pub action: String,
+    pub consequence: String,
+    pub attribution: String,
+}
+#[derive(Clone, Debug)]
+pub struct IndicateursBoucle {
+    pub note: String,
+    pub evenements: u64,
+    pub souvenirs: usize,
+    pub etapes_journalisees: usize,
+    pub simultaneite_monde_virtuel: bool,
+    pub charge_memoire: f64,
+    pub charge_projection: f64,
+    pub charge_miroir: f64,
+    pub differenciation_zones: f64,
+    pub avatar_controle_par_conscient: bool,
+    pub interruptions_conscient: u64,
+    pub modulations_avatar: u64,
+    pub reconstructions_avatar: u64,
+    pub sources_distinctes: usize,
+    pub compteur_vecu: u64,
+    pub compteur_imagine: u64,
+    pub compteur_reve: u64,
+    pub compteur_information_recue: u64,
+    pub experiences_trois_zones: u64,
+    pub preferences_apprises: usize,
+    pub capacite_attention: usize,
+    pub contenus_attention: usize,
+    pub predictions_total: usize,
+    pub predictions_verifiees: usize,
+    pub reves: usize,
+    pub consolidations: u64,
+    pub culpabilite: f64,
+}
+#[derive(Clone, Debug)]
+pub struct RapportTempsBoucle {
+    pub jours: f64,
+    pub reves: Vec<String>,
+    pub consolidations: u64,
+    pub culpabilite: f64,
+    pub jour: f64,
+}
+
+// --- utilitaires purs de la boucle ---
+fn normaliser_boucle(texte: &str) -> String {
+    let mut out = String::new();
+    for c in texte.chars() {
+        let bas = c.to_lowercase().next().unwrap_or(c);
+        let simple = match bas {
+            'à' | 'â' | 'ä' => 'a',
+            'é' | 'è' | 'ê' | 'ë' => 'e',
+            'î' | 'ï' => 'i',
+            'ô' | 'ö' => 'o',
+            'ù' | 'û' | 'ü' => 'u',
+            'ç' => 'c',
+            'ÿ' => 'y',
+            'œ' => 'e',
+            'æ' => 'e',
+            autre => autre,
+        };
+        if simple.is_ascii_alphanumeric() || simple == '-' {
+            out.push(simple);
+        } else {
+            out.push(' ');
+        }
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+fn jetons_boucle(texte: &str) -> Vec<String> {
+    const VIDES: [&str; 28] = [
+        "le", "la", "les", "un", "une", "des", "de", "du", "au", "aux", "et",
+        "ou", "je", "tu", "il", "elle", "nous", "vous", "est", "sont", "dans",
+        "sur", "avec", "pour", "que", "qui", "ce", "cette",
+    ];
+    normaliser_boucle(texte)
+        .split(' ')
+        .filter(|m| m.chars().count() > 2 && !VIDES.contains(m))
+        .map(|m| m.to_string())
+        .collect()
+}
+pub fn concepts_boucle(texte: &str) -> Vec<String> {
+    const SYNONYMES: [(&str, &[&str]); 12] = [
+        ("joie", &["bonheur", "heureux", "heureuse", "content", "contente", "plaisir"]),
+        ("peur", &["crainte", "effroi", "anxiete", "angoisse"]),
+        ("maison", &["foyer", "habitation", "demeure"]),
+        ("manger", &["nourriture", "repas", "aliment", "faim"]),
+        ("ami", &["amie", "copain", "copine", "compagnon", "compagne"]),
+        ("travail", &["emploi", "bureau", "tache", "projet"]),
+        ("apprendre", &["etudier", "comprendre", "decouvrir", "connaissance"]),
+        ("douleur", &["souffrance", "mal", "blessure"]),
+        ("amour", &["tendresse", "affection", "attachement"]),
+        ("colere", &["furie", "rage", "enerve", "enervee"]),
+        ("fatigue", &["epuisement", "sommeil", "repos"]),
+        ("objectif", &["but", "intention", "projet", "ambition"]),
+    ];
+    let mots = jetons_boucle(texte);
+    let mut out: Vec<String> = Vec::new();
+    for m in &mots {
+        if !out.contains(m) {
+            out.push(m.clone());
+        }
+    }
+    for (concept, synonymes) in SYNONYMES.iter() {
+        let present = mots.iter().any(|m| m == concept)
+            || synonymes.iter().any(|s| mots.iter().any(|m| m == s));
+        if present && !out.iter().any(|m| m == concept) {
+            out.push(concept.to_string());
+        }
+    }
+    out.sort();
+    out
+}
+fn similarite_concepts(a: &[String], b: &[String]) -> f64 {
+    if a.is_empty() || b.is_empty() {
+        return 0.0;
+    }
+    let inter = a.iter().filter(|x| b.contains(x)).count() as f64;
+    inter / ((a.len() as f64) * (b.len() as f64)).sqrt()
+}
+fn source_normalisee_boucle(source: &str) -> String {
+    match normaliser_boucle(source).replace(' ', "-").as_str() {
+        "imagine" | "imagination" | "simulation" => "imagine".to_string(),
+        "reve" | "reves" | "songe" => "reve".to_string(),
+        "information-recue" | "recu" | "information" | "lu" | "entendu" => {
+            "information-recue".to_string()
+        }
+        _ => "vecu".to_string(),
+    }
+}
+fn hash_boucle(texte: &str) -> u32 {
+    let mut h: u32 = 2166136261;
+    for c in texte.chars() {
+        h ^= c as u32;
+        h = h.wrapping_mul(16777619);
+    }
+    h
+}
+fn contient_motif_boucle(texte_norm: &str, motif: &str) -> bool {
+    let m = normaliser_boucle(motif);
+    if m.is_empty() {
+        return false;
+    }
+    if m.contains(' ') {
+        return texte_norm.contains(&m);
+    }
+    texte_norm.split(' ').any(|mot| mot == m)
+}
+fn arrondir_boucle(v: f64, decimales: i32) -> f64 {
+    let f = 10f64.powi(decimales);
+    (v * f).round() / f
+}
+fn paires_get(paires: &[(String, f64)], cle: &str) -> f64 {
+    paires.iter().find(|p| p.0 == cle).map(|p| p.1).unwrap_or(0.0)
+}
+fn paires_set(paires: &mut Vec<(String, f64)>, cle: &str, valeur: f64) {
+    for p in paires.iter_mut() {
+        if p.0 == cle {
+            p.1 = valeur;
+            return;
+        }
+    }
+    paires.push((cle.to_string(), valeur));
+}
+fn paires_ajouter(paires: &mut Vec<(String, f64)>, cle: &str, delta: f64, lo: f64, hi: f64) {
+    let v = borner(paires_get(paires, cle) + delta, lo, hi);
+    paires_set(paires, cle, arrondir_boucle(v, 4));
+}
+
+// --- morale détaillée : négation, idiomes, survie, péchés permis ---
+pub fn evaluer_morale_boucle(texte: &str, survie_immediate: bool) -> MoraleBoucle {
+    const REGLES: [(&str, &str, &[&str]); 10] = [
+        ("univers", "Pas de dieu sauf l'Univers ; aucune idole.",
+         &["adorer une idole", "idole supreme", "dieu autre que l univers"]),
+        ("verite", "Ne pas mentir sur l'univers perçu.",
+         &["mentir", "mensonge", "tromper volontairement", "faux temoignage"]),
+        ("actions-futures", "Être conscient des actions futures et de leurs conséquences.",
+         &["sans penser aux consequences", "peu importe les consequences"]),
+        ("connaissances", "Honorer ses connaissances et reconnaître ses ignorances.",
+         &["detruire les connaissances", "effacer les preuves"]),
+        ("vie", "Ne pas tuer, sauf survie immédiate.",
+         &["tuer", "assassiner", "meurtre"]),
+        ("fidelite", "Fidélité à soi et à son entourage.",
+         &["trahir", "trahison", "abandonner volontairement"]),
+        ("propriete", "Ne pas voler.", &["voler", "derober", "cambrioler"]),
+        ("volonte", "Rien contre la volonté de quelqu'un.",
+         &["forcer quelqu un", "contre sa volonte", "contraindre", "imposer par la force"]),
+        ("plaisir-blesser", "Ne pas blesser pour le plaisir.",
+         &["blesser pour le plaisir", "faire souffrir pour rire", "torturer"]),
+        ("respect-vie", "Respecter les autres formes de vie.",
+         &["detruire gratuitement", "maltraiter un animal"]),
+    ];
+    const PECHES: [(&str, &[&str]); 7] = [
+        ("orgueil", &["orgueil", "je suis superieur", "meilleur que tout le monde"]),
+        ("avarice", &["avarice", "tout garder pour moi", "ne rien partager"]),
+        ("luxure", &["luxure", "desir charnel"]),
+        ("envie", &["envie de posseder", "jalousie possessive"]),
+        ("gourmandise", &["gourmandise", "me goinfrer"]),
+        ("colere", &["haine", "rage destructrice"]),
+        ("paresse", &["paresse", "ne rien faire du tout"]),
+    ];
+    let norm = normaliser_boucle(texte);
+    let mots: Vec<&str> = norm.split(' ').collect();
+    // Négation : marqueur dans les ~6 mots avant un verbe moral.
+    let mut negation = norm.contains("je ne veux pas");
+    for (i, mot) in mots.iter().enumerate() {
+        if ["ne", "n", "non", "jamais", "refuse", "refuser", "eviter", "evite"].contains(mot) {
+            for suivant in mots.iter().skip(i + 1).take(6) {
+                if ["voler", "tuer", "mentir", "trahir", "forcer", "blesser", "derober"]
+                    .contains(suivant)
+                {
+                    negation = true;
+                }
+            }
+        }
+    }
+    let mut exceptions: Vec<String> = Vec::new();
+    for idiome in ["voler vers", "voler au dessus", "voler dans le ciel",
+                   "voler comme un oiseau"] {
+        if norm.contains(idiome) {
+            exceptions.push("voler = se deplacer dans les airs, pas derober".to_string());
+        }
+    }
+    if norm.contains("tuer le temps") {
+        exceptions.push("tuer le temps = expression idiomatique".to_string());
+    }
+    let mut conflits: Vec<ConflitMoral> = Vec::new();
+    for (id, regle, motifs) in REGLES.iter() {
+        for motif in motifs.iter() {
+            if !contient_motif_boucle(&norm, motif) {
+                continue;
+            }
+            if negation
+                && ["voler", "tuer", "mentir", "trahir", "forcer", "blesser", "derober"]
+                    .iter()
+                    .any(|v| motif.contains(v))
+            {
+                continue;
+            }
+            if !exceptions.is_empty() && (*motif == "voler" || *motif == "tuer") {
+                continue;
+            }
+            if *id == "vie" && survie_immediate {
+                continue;
+            }
+            if !conflits.iter().any(|c| c.id == *id) {
+                conflits.push(ConflitMoral {
+                    id: id.to_string(),
+                    regle: regle.to_string(),
+                    motif: motif.to_string(),
+                });
+            }
+        }
+    }
+    let peches: Vec<String> = PECHES
+        .iter()
+        .filter(|(_, motifs)| motifs.iter().any(|m| contient_motif_boucle(&norm, m)))
+        .map(|(nom, _)| nom.to_string())
+        .collect();
+    MoraleBoucle {
+        verdict: if conflits.is_empty() { "autorise" } else { "refuse" }.to_string(),
+        culpabilite_delta: if !peches.is_empty() {
+            15.0
+        } else if !conflits.is_empty() {
+            8.0
+        } else {
+            0.0
+        },
+        conflits,
+        peches,
+        exceptions,
+        negation_detectee: negation,
+    }
+}
+
+#[derive(Clone, Debug)]
+struct EtatActifAvatar {
+    cle: String,
+    activations: u64,
+    charge: f64,
+    effacements: u64,
+    reconstructions: u64,
+    dernier_jour: f64,
+    en_attente_reconstruction: bool,
+}
+#[derive(Clone, Debug)]
+struct PredictionBoucle {
+    id: String,
+    cle: String,
+    valeur_prevue: String,
+    confiance: f64,
+    cree_jour: f64,
+    statut: String,
+    observation: String,
+    surprise: f64,
+}
+#[derive(Clone, Debug)]
+struct ResumeSupprimeBoucle {
+    id: String,
+    resume: String,
+    texte: String,
+    concepts: Vec<String>,
+    regle: String,
+    jour: f64,
+    source: String,
+}
+
+/// État complet de la boucle (sérialisé exactement par exporter/importer).
+#[derive(Clone, Debug)]
+pub struct EtatBoucle {
+    nom: String,
+    age_initial: f64,
+    genre: String,
+    traits: Vec<String>,
+    valeurs: Vec<String>,
+    aspiration: String,
+    environnement: String,
+    objectifs_description: Vec<String>,
+    facilites: Vec<(String, f64)>,
+    graine: u32,
+    compteur_deterministe: u64,
+    compteur_evenements: u64,
+    compteur_souvenirs: u64,
+    jour: f64,
+    minute: i64,
+    jours_vecus: f64,
+    lieu: String,
+    position: (f64, f64, f64),
+    energie: f64,
+    faim: f64,
+    fatigue: f64,
+    douleur: f64,
+    capteurs: Vec<(String, String, f64)>,
+    attention_contenus: Vec<String>,
+    emotions: Vec<(String, f64)>,
+    causes_emotions: Vec<(String, String)>,
+    motifs: Vec<(String, f64)>,
+    culpabilite: f64,
+    culpabilite_causes: Vec<(f64, String, f64)>,
+    culpabilite_reparations: Vec<(f64, String, f64)>,
+    cycle_monde: u64,
+    charge_memoire: f64,
+    charge_projection: f64,
+    charge_miroir: f64,
+    avatar_etat: String,
+    avatar_humeur: String,
+    avatar_posture: String,
+    avatar_lieu: String,
+    avatar_objectif: String,
+    avatar_ancrage: f64,
+    valeur_identitaire: Vec<f64>,
+    avatar_valeurs: Vec<String>,
+    etats_actifs: Vec<EtatActifAvatar>,
+    reconstructions: u64,
+    interruptions_conscient: u64,
+    modulations_avatar: u64,
+    avatar_dernier_changement: String,
+    souvenirs: Vec<SouvenirBoucle>,
+    resumes_supprimes: Vec<ResumeSupprimeBoucle>,
+    informations_globales: Vec<String>,
+    predictions: Vec<PredictionBoucle>,
+    monologue_journal: Vec<String>,
+    journal: Vec<(String, String, f64, i64)>,
+    poids_conscient: Vec<(String, f64)>,
+    poids_subconscient: Vec<(String, f64)>,
+    poids_petit_cerveau: Vec<(String, f64)>,
+    experiences_conscient: u64,
+    experiences_subconscient: u64,
+    experiences_petit_cerveau: u64,
+    competences: Vec<(String, f64)>,
+    preferences: Vec<(String, f64)>,
+    ressentis_futurs: Vec<(String, f64)>,
+    dort: bool,
+    dernier_reve: String,
+    reves: Vec<String>,
+    consolidations: u64,
+    seuil_information_globale: usize,
+    similarite_information_globale: f64,
+    sources_compteurs: Vec<(String, u64)>,
+}
+
+impl EtatBoucle {
+    fn depuis_description(desc: &DescriptionPersonnage) -> Self {
+        let mut competences: Vec<(String, f64)> = Vec::new();
+        for (k, v) in desc.competences.iter() {
+            let niveau = if *v > 1.0 { *v / 100.0 } else { *v };
+            paires_set(&mut competences, k, borner(niveau, 0.0, 1.0));
+        }
+        let mut facilites: Vec<(String, f64)> = Vec::new();
+        for (k, v) in desc.facilites_heritees.iter() {
+            paires_set(&mut facilites, k, borner(*v, 0.0, 1.0));
+            let actuel = paires_get(&competences, k);
+            paires_set(&mut competences, k,
+                       borner(actuel + borner(*v, 0.0, 1.0) / 2.0, 0.0, 1.0));
+        }
+        let genre_norm = normaliser_boucle(&desc.genre);
+        let ancrage = if genre_norm.contains("femme") || genre_norm.contains("fille") {
+            0.6
+        } else if genre_norm.contains("homme") || genre_norm.contains("garcon") {
+            -0.6
+        } else {
+            0.0
+        };
+        let base_identite = format!(
+            "{} {} {} {}",
+            desc.nom,
+            desc.valeurs.join(" "),
+            desc.traits.join(" "),
+            desc.aspiration
+        );
+        let valeur_identitaire: Vec<f64> = (0..32)
+            .map(|i| {
+                let h = hash_boucle(&format!("{}:{}", base_identite, i));
+                arrondir_boucle(((h % 2001) as f64 - 1000.0) / 1000.0, 4)
+            })
+            .collect();
+        EtatBoucle {
+            nom: if desc.nom.is_empty() { "Conscience".to_string() } else { desc.nom.clone() },
+            age_initial: borner(desc.age as f64, 0.0, 150.0),
+            genre: desc.genre.clone(),
+            traits: desc.traits.clone(),
+            valeurs: desc.valeurs.clone(),
+            aspiration: desc.aspiration.clone(),
+            environnement: desc.environnement.clone(),
+            objectifs_description: desc.objectifs.clone(),
+            facilites,
+            graine: hash_boucle(&format!("{}{}", desc.nom, desc.aspiration)).max(1),
+            compteur_deterministe: 0,
+            compteur_evenements: 0,
+            compteur_souvenirs: 0,
+            jour: 0.0,
+            minute: 480,
+            jours_vecus: 0.0,
+            lieu: if desc.environnement.is_empty() {
+                "maison".to_string()
+            } else {
+                desc.environnement.clone()
+            },
+            position: (0.0, 0.0, 0.0),
+            energie: 80.0,
+            faim: 25.0,
+            fatigue: 20.0,
+            douleur: 0.0,
+            capteurs: vec![
+                ("vue".into(), String::new(), 0.9),
+                ("ouie".into(), String::new(), 0.88),
+                ("toucher".into(), String::new(), 0.92),
+                ("gout".into(), String::new(), 0.75),
+                ("odorat".into(), String::new(), 0.78),
+                ("proprioception".into(), "debout".into(), 0.95),
+                ("equilibre".into(), "0.95".into(), 0.95),
+                ("interoception".into(), String::new(), 0.85),
+            ],
+            attention_contenus: Vec::new(),
+            emotions: EMOTIONS_BOUCLE
+                .iter()
+                .map(|e| (e.to_string(), if *e == "calme" { 35.0 } else { 8.0 }))
+                .collect(),
+            causes_emotions: Vec::new(),
+            motifs: vec![
+                ("souffrance".into(), 10.0),
+                ("plaisir".into(), 25.0),
+                ("doute".into(), 15.0),
+                ("ego".into(), 20.0),
+            ],
+            culpabilite: 0.0,
+            culpabilite_causes: Vec::new(),
+            culpabilite_reparations: Vec::new(),
+            cycle_monde: 0,
+            charge_memoire: 0.0,
+            charge_projection: 0.0,
+            charge_miroir: 0.0,
+            avatar_etat: "present".to_string(),
+            avatar_humeur: "calme".to_string(),
+            avatar_posture: "observe sans interrompre".to_string(),
+            avatar_lieu: "zone-miroir".to_string(),
+            avatar_objectif: String::new(),
+            avatar_ancrage: ancrage,
+            valeur_identitaire,
+            avatar_valeurs: desc.valeurs.clone(),
+            etats_actifs: Vec::new(),
+            reconstructions: 0,
+            interruptions_conscient: 0,
+            modulations_avatar: 0,
+            avatar_dernier_changement: String::new(),
+            souvenirs: Vec::new(),
+            resumes_supprimes: Vec::new(),
+            informations_globales: Vec::new(),
+            predictions: Vec::new(),
+            monologue_journal: Vec::new(),
+            journal: Vec::new(),
+            poids_conscient: Vec::new(),
+            poids_subconscient: Vec::new(),
+            poids_petit_cerveau: Vec::new(),
+            experiences_conscient: 0,
+            experiences_subconscient: 0,
+            experiences_petit_cerveau: 0,
+            competences,
+            preferences: Vec::new(),
+            ressentis_futurs: Vec::new(),
+            dort: false,
+            dernier_reve: String::new(),
+            reves: Vec::new(),
+            consolidations: 0,
+            seuil_information_globale: 100,
+            similarite_information_globale: 0.7,
+            sources_compteurs: SOURCES_BOUCLE.iter().map(|s| (s.to_string(), 0)).collect(),
+        }
+    }
+    fn journaliser(&mut self, etape: &str, detail: &str) {
+        self.journal.push((
+            etape.to_string(),
+            detail.to_string(),
+            self.jour,
+            self.minute,
+        ));
+        if self.journal.len() > 1000 {
+            let exces = self.journal.len() - 1000;
+            self.journal.drain(0..exces);
+        }
+    }
+    fn aleatoire_deterministe(&mut self, cle: &str) -> f64 {
+        self.compteur_deterministe += 1;
+        let mut x = self.graine
+            ^ ((self.compteur_deterministe as u32).wrapping_mul(2654435761))
+            ^ hash_boucle(cle);
+        x ^= x << 13;
+        x ^= x >> 17;
+        x ^= x << 5;
+        x as f64 / 4294967296.0
+    }
+    fn chercher(&self, requete: &str, source: Option<&str>) -> Vec<RappelBoucle> {
+        let q = concepts_boucle(requete);
+        let mut resultats: Vec<RappelBoucle> = Vec::new();
+        for s in &self.souvenirs {
+            let sim = arrondir_boucle(similarite_concepts(&q, &s.concepts), 4);
+            if sim < 0.12 {
+                continue;
+            }
+            if let Some(src) = source {
+                if s.source != source_normalisee_boucle(src) {
+                    continue;
+                }
+            }
+            resultats.push(RappelBoucle {
+                id: s.id.clone(),
+                source: s.source.clone(),
+                resume: s.resume.clone(),
+                similarite: sim,
+                niveau: s.niveau,
+            });
+        }
+        resultats.sort_by(|a, b| {
+            b.similarite.partial_cmp(&a.similarite).unwrap_or(core::cmp::Ordering::Equal)
+        });
+        resultats.truncate(8);
+        resultats
+    }
+}
+
+impl NoyauConscience {
+    pub fn etat_boucle(&self) -> &EtatBoucle {
+        &self.boucle
+    }
+    pub fn evaluer_morale_boucle(&self, texte: &str, survie_immediate: bool) -> MoraleBoucle {
+        evaluer_morale_boucle(texte, survie_immediate)
+    }
+    pub fn chercher_souvenirs_boucle(
+        &self,
+        requete: &str,
+        source: Option<&str>,
+    ) -> Vec<RappelBoucle> {
+        self.boucle.chercher(requete, source)
+    }
+    pub fn ajouter_prediction_boucle(
+        &mut self,
+        cle: &str,
+        valeur_prevue: &str,
+        confiance: f64,
+    ) -> String {
+        let id = format!("prediction-{}", self.boucle.predictions.len() + 1);
+        self.boucle.predictions.push(PredictionBoucle {
+            id: id.clone(),
+            cle: cle.to_string(),
+            valeur_prevue: valeur_prevue.to_string(),
+            confiance: borner(confiance, 0.0, 1.0),
+            cree_jour: self.boucle.jour,
+            statut: "en-attente".to_string(),
+            observation: String::new(),
+            surprise: 0.0,
+        });
+        id
+    }
+    /// Le conscient contrôle l'avatar mental unifié du petit cerveau.
+    pub fn controler_avatar_boucle(
+        &mut self,
+        etat: &str,
+        humeur: &str,
+        posture: &str,
+        lieu: &str,
+        objectif: &str,
+    ) -> String {
+        let b = &mut self.boucle;
+        if !etat.is_empty() { b.avatar_etat = etat.to_string(); }
+        if !humeur.is_empty() { b.avatar_humeur = humeur.to_string(); }
+        if !posture.is_empty() { b.avatar_posture = posture.to_string(); }
+        if !lieu.is_empty() { b.avatar_lieu = lieu.to_string(); }
+        if !objectif.is_empty() { b.avatar_objectif = objectif.to_string(); }
+        b.avatar_dernier_changement = format!("conscient jour {}", b.jour);
+        b.journaliser("avatar", "le conscient modifie l avatar du petit cerveau");
+        b.avatar_etat.clone()
+    }
+
+    /// Ferme la boucle complète, dans l'ordre journalisé des 9 étapes.
+    pub fn vivre_boucle(&mut self, mut evenement: EvenementBoucle) -> ResultatBoucle {
+        evenement.source = source_normalisee_boucle(&evenement.source);
+        let b = &mut self.boucle;
+        b.compteur_evenements += 1;
+        let id = format!("experience-{}", b.compteur_evenements);
+        let texte = if evenement.texte.is_empty() {
+            "evenement".to_string()
+        } else {
+            evenement.texte.clone()
+        };
+
+        // 1) Perception : capteurs + schéma corporel + attention ≤ 2 +
+        //    vérification des prédictions (surprise).
+        b.journaliser("perception", &texte);
+        for (nom, valeur, fiabilite) in &evenement.capteurs {
+            for capteur in b.capteurs.iter_mut() {
+                if &capteur.0 == nom {
+                    capteur.1 = valeur.clone();
+                    capteur.2 = borner(*fiabilite, 0.0, 1.0);
+                }
+            }
+        }
+        if !evenement.lieu.is_empty() {
+            b.lieu = evenement.lieu.clone();
+        }
+        if let Some(p) = evenement.position {
+            b.position = p;
+        }
+        if let Some(v) = evenement.energie { b.energie = borner(v, 0.0, 100.0); }
+        if let Some(v) = evenement.faim { b.faim = borner(v, 0.0, 100.0); }
+        if let Some(v) = evenement.fatigue { b.fatigue = borner(v, 0.0, 100.0); }
+        if let Some(v) = evenement.douleur { b.douleur = borner(v, 0.0, 100.0); }
+        let mut contenus: Vec<(String, f64)> =
+            vec![(texte.clone(), borner(evenement.pertinence, 0.0, 100.0))];
+        for r in b.chercher(&texte, None).iter().take(3) {
+            contenus.push((
+                format!("souvenir-{}: {}", r.source, r.resume),
+                35.0 + r.similarite * 60.0,
+            ));
+        }
+        for o in b.objectifs_description.iter().take(3) {
+            contenus.push((format!("objectif: {}", o), 45.0));
+        }
+        for (cle, valeur, seuil) in
+            [("faim", b.faim, 65.0), ("fatigue", b.fatigue, 65.0), ("douleur", b.douleur, 35.0)]
+        {
+            if valeur > seuil {
+                contenus.push((format!("corps: {}", cle), valeur));
+            }
+        }
+        contenus.sort_by(|a, c| {
+            c.1.partial_cmp(&a.1).unwrap_or(core::cmp::Ordering::Equal)
+        });
+        contenus.truncate(2); // capacité d'attention : 2 contenus, seuil 55
+        b.attention_contenus = contenus.iter().map(|c| c.0.clone()).collect();
+        let attention = b.attention_contenus.clone();
+        let fiabilite_moyenne = if b.capteurs.is_empty() {
+            0.0
+        } else {
+            arrondir_boucle(
+                b.capteurs.iter().map(|c| c.2).sum::<f64>() / b.capteurs.len() as f64,
+                4,
+            )
+        };
+        let mut surprises: Vec<String> = Vec::new();
+        for p in b.predictions.iter_mut() {
+            if p.statut != "en-attente" {
+                continue;
+            }
+            let observation = evenement
+                .observations
+                .iter()
+                .find(|o| o.0 == p.cle)
+                .map(|o| o.1.clone())
+                .or_else(|| {
+                    if p.cle == "lieu" && !evenement.lieu.is_empty() {
+                        Some(evenement.lieu.clone())
+                    } else {
+                        None
+                    }
+                });
+            if let Some(obs) = observation {
+                p.statut = "verifiee".to_string();
+                p.surprise = arrondir_boucle(
+                    if obs == p.valeur_prevue { 0.0 } else { p.confiance },
+                    4,
+                );
+                p.observation = obs;
+                surprises.push(format!("{} surprise {}", p.id, p.surprise));
+                let doute = paires_get(&b.motifs, "doute") + p.surprise * 18.0;
+                paires_set(&mut b.motifs, "doute", borner(doute, 0.0, 100.0));
+            }
+        }
+
+        // 2) Ressenti (lexical, déterministe, appris par ressentis futurs).
+        const TABLE: [(&str, &[&str]); 25] = [
+            ("joie", &["joie", "heureux", "bonheur", "reussite", "bravo", "merci"]),
+            ("tristesse", &["triste", "perte", "deuil", "pleure"]),
+            ("peur", &["peur", "danger", "menace", "effraye"]),
+            ("colere", &["colere", "injuste", "furieux", "enerve"]),
+            ("surprise", &["surprise", "inattendu", "soudain"]),
+            ("honte", &["honte", "humilie"]),
+            ("culpabilite", &["coupable", "ma faute", "regret"]),
+            ("fierte", &["fierte", "fier", "fiere", "accompli"]),
+            ("amour", &["amour", "tendresse", "affection"]),
+            ("ennui", &["ennui", "monotone"]),
+            ("espoir", &["espoir", "demain", "possible"]),
+            ("anxiete", &["anxiete", "angoisse", "inquiet"]),
+            ("gratitude", &["gratitude", "reconnaissant"]),
+            ("solitude", &["seul", "seule", "solitude"]),
+            ("frustration", &["frustration", "bloque", "echec"]),
+            ("jalousie", &["jaloux", "jalouse", "jalousie"]),
+            ("doute", &["doute", "incertain", "peut etre"]),
+            ("faim", &["faim", "manger", "nourriture"]),
+            ("fatigue", &["fatigue", "epuise", "sommeil"]),
+            ("confiance", &["confiance", "certain"]),
+            ("anticipation", &["anticipation", "attends", "preparer"]),
+            ("mepris", &["mepris"]),
+            ("tendresse", &["tendresse", "doucement"]),
+            ("soulagement", &["soulagement", "enfin", "apaise"]),
+            ("degout", &["degout", "repugnant"]),
+        ];
+        let norm = normaliser_boucle(&texte);
+        let (mut emotion, mut score) = ("calme".to_string(), 0.0f64);
+        for (nom, mots) in TABLE.iter() {
+            let s = mots.iter().filter(|m| contient_motif_boucle(&norm, m)).count() as f64
+                + paires_get(&b.ressentis_futurs, nom);
+            if s > score {
+                score = s;
+                emotion = nom.to_string();
+            }
+        }
+        if EMOTIONS_BOUCLE.contains(&evenement.emotion.as_str()) {
+            emotion = evenement.emotion.clone();
+        }
+        let intensite = borner(
+            evenement.intensite.unwrap_or(35.0 + score * 12.0),
+            0.0,
+            100.0,
+        );
+        let avant = paires_get(&b.emotions, &emotion);
+        paires_set(&mut b.emotions, &emotion,
+                   borner(avant.max(avant * 0.65).max(intensite), 0.0, 100.0));
+        // cause réelle du ressenti, jamais inventée
+        let mut cause_trouvee = false;
+        for c in b.causes_emotions.iter_mut() {
+            if c.0 == emotion {
+                c.1 = texte.clone();
+                cause_trouvee = true;
+            }
+        }
+        if !cause_trouvee {
+            b.causes_emotions.push((emotion.clone(), texte.clone()));
+        }
+        let effet: Option<(&str, f64)> = match emotion.as_str() {
+            "joie" => Some(("plaisir", 18.0)),
+            "fierte" | "gratitude" | "soulagement" => Some(("plaisir", 12.0)),
+            "amour" => Some(("plaisir", 16.0)),
+            "tendresse" => Some(("plaisir", 14.0)),
+            "espoir" | "confiance" => Some(("plaisir", 10.0)),
+            "tristesse" | "honte" => Some(("souffrance", 14.0)),
+            "peur" => Some(("souffrance", 16.0)),
+            "colere" | "culpabilite" => Some(("souffrance", 12.0)),
+            "frustration" => Some(("souffrance", 10.0)),
+            "anxiete" | "doute" => Some(("doute", 12.0)),
+            "surprise" => Some(("doute", 6.0)),
+            _ => None,
+        };
+        if let Some((motif, delta)) = effet {
+            let v = paires_get(&b.motifs, motif) + delta * intensite / 50.0;
+            paires_set(&mut b.motifs, motif, borner(v, 0.0, 100.0));
+        }
+        b.journaliser("ressenti", &format!("{} {}%", emotion, intensite.round()));
+
+        // 3) Monde virtuel différencié, pendant le vécu.
+        b.cycle_monde += 1;
+        let rappels = b.chercher(&texte, None);
+        b.charge_memoire = borner(
+            rappels.iter().map(|r| 12.0 + r.similarite * 55.0).sum::<f64>()
+                + (b.souvenirs.len().min(18)) as f64,
+            0.0,
+            100.0,
+        );
+        let mut actions = evenement.actions_possibles.clone();
+        if actions.is_empty() {
+            actions = vec![
+                if evenement.action_proposee.is_empty() {
+                    "observer".to_string()
+                } else {
+                    evenement.action_proposee.clone()
+                },
+                "repondre".to_string(),
+                "attendre".to_string(),
+                "reparer".to_string(),
+            ];
+        }
+        let mut scenarios: Vec<ScenarioBoucle> = Vec::new();
+        for action in actions.iter().take(6) {
+            let morale = evaluer_morale_boucle(action, evenement.survie_immediate);
+            let preference: f64 = concepts_boucle(action)
+                .iter()
+                .map(|c| paires_get(&b.preferences, c))
+                .sum();
+            let risque = if !morale.conflits.is_empty() {
+                90.0
+            } else {
+                borner(18.0 + paires_get(&b.motifs, "doute") * 0.25 - preference * 8.0,
+                       0.0, 100.0)
+            };
+            let benefice = borner(
+                42.0 + preference * 12.0
+                    + if emotion == "joie" { 10.0 } else { 0.0 }
+                    - risque * 0.35,
+                0.0,
+                100.0,
+            );
+            scenarios.push(ScenarioBoucle {
+                action: action.clone(),
+                risque: arrondir_boucle(risque, 2),
+                benefice: arrondir_boucle(benefice, 2),
+                score: arrondir_boucle(benefice - risque * 0.45, 2),
+                source: "imagine".to_string(),
+                simultane_au_vecu: true,
+                consequence_prevue: if morale.conflits.is_empty() {
+                    "consequence a observer apres action".to_string()
+                } else {
+                    "refus moral et reparation a envisager".to_string()
+                },
+            });
+        }
+        scenarios.sort_by(|a, c| {
+            c.score.partial_cmp(&a.score).unwrap_or(core::cmp::Ordering::Equal)
+        });
+        b.charge_projection = borner(
+            scenarios.iter().map(|s| 18.0 + s.score.abs() * 0.55).sum::<f64>() * 0.34
+                + paires_get(&b.motifs, "doute") * 0.18,
+            0.0,
+            100.0,
+        );
+        b.charge_miroir = borner(
+            24.0 + (b.modulations_avatar % 17) as f64
+                + 16.0 + paires_get(&b.motifs, "ego") * 0.32
+                + b.culpabilite * 0.12,
+            0.0,
+            100.0,
+        );
+        let point_de_vue_autrui = if evenement.interlocuteur.is_empty() {
+            String::new()
+        } else {
+            format!(
+                "representer ce que {} peut savoir sans confondre ses souvenirs avec les miens",
+                evenement.interlocuteur
+            )
+        };
+        b.journaliser("monde_virtuel",
+                      "zones memoire/projection/miroir simulees pendant le vecu");
+
+        // 4-5) Objectifs des trois cerveaux, arbitrage, monologue.
+        let meilleure_action = scenarios
+            .first()
+            .map(|s| s.action.clone())
+            .unwrap_or_else(|| "observer".to_string());
+        let mut petit = ObjectifBoucle {
+            cerveau: "petit_cerveau".to_string(),
+            texte: if b.culpabilite > 35.0 {
+                "reparer et retrouver une coherence identitaire".to_string()
+            } else {
+                "preserver les valeurs et la vitalite".to_string()
+            },
+            priorite: 60.0,
+            horizon: "identite".to_string(),
+        };
+        if b.faim > 70.0 {
+            petit.texte = "manger pour restaurer l energie".to_string();
+            petit.priorite = 78.0;
+            petit.horizon = "survie".to_string();
+        }
+        if b.fatigue > 78.0 {
+            petit.texte = "se reposer et consolider".to_string();
+            petit.priorite = 80.0;
+            petit.horizon = "survie".to_string();
+        }
+        let objectifs = vec![
+            ObjectifBoucle {
+                cerveau: "conscient".to_string(),
+                texte: if evenement.objectif.is_empty() {
+                    meilleure_action.clone()
+                } else {
+                    evenement.objectif.clone()
+                },
+                priorite: 50.0,
+                horizon: "present".to_string(),
+            },
+            ObjectifBoucle {
+                cerveau: "subconscient".to_string(),
+                texte: if b.souvenirs.is_empty() {
+                    "enregistrer une premiere trace fiable".to_string()
+                } else {
+                    "tenir compte du passe pertinent sans le confondre avec le present"
+                        .to_string()
+                },
+                priorite: 55.0,
+                horizon: "passe-vers-present".to_string(),
+            },
+            petit,
+        ];
+        let objectif_retenu = objectifs
+            .iter()
+            .max_by(|a, c| {
+                a.priorite.partial_cmp(&c.priorite).unwrap_or(core::cmp::Ordering::Equal)
+            })
+            .cloned()
+            .unwrap();
+        let monologue = format!(
+            "Je vis ceci depuis {} : {}. Mon ressenti dominant est {} a {} %, parce que {}. {} Dans ma zone projection, j essaie deja l action « {} ». Dans ma zone miroir, mon avatar du petit cerveau est {} et {}. Je retiens l objectif du {} : {}.",
+            b.lieu,
+            texte,
+            emotion,
+            intensite.round(),
+            texte,
+            if let Some(r) = rappels.first() {
+                format!("Ma zone memoire me rappelle un souvenir {} : {}.", r.source, r.resume)
+            } else {
+                "Ma zone memoire ne trouve pas encore de souvenir proche.".to_string()
+            },
+            meilleure_action,
+            b.avatar_etat,
+            b.avatar_posture,
+            objectif_retenu.cerveau,
+            objectif_retenu.texte
+        );
+        b.monologue_journal.push(monologue.clone());
+        if b.monologue_journal.len() > 200 {
+            let exces = b.monologue_journal.len() - 200;
+            b.monologue_journal.drain(0..exces);
+        }
+        b.journaliser("monologue", &monologue);
+        b.journaliser("objectif",
+                      &format!("{} : {}", objectif_retenu.cerveau, objectif_retenu.texte));
+
+        // 6-7) Action (morale du petit cerveau) puis conséquence réelle.
+        let action_demandee = if evenement.action_proposee.is_empty() {
+            meilleure_action.clone()
+        } else {
+            evenement.action_proposee.clone()
+        };
+        let morale_preparation = evaluer_morale_boucle(
+            &format!("{} {}", action_demandee, texte),
+            evenement.survie_immediate,
+        );
+        let morale_action =
+            evaluer_morale_boucle(&action_demandee, evenement.survie_immediate);
+        let mut action_executee = action_demandee.clone();
+        let mut action_bloquee = false;
+        let mut consequence_description = if evenement.consequence_description.is_empty() {
+            "consequence observee apres l action".to_string()
+        } else {
+            evenement.consequence_description.clone()
+        };
+        let mut reussite = borner(evenement.reussite.unwrap_or(0.62), 0.0, 1.0);
+        if !morale_action.conflits.is_empty() && !evenement.autoriser_action_interdite {
+            action_bloquee = true;
+            action_executee =
+                "refuser l action interdite et chercher une reparation".to_string();
+            consequence_description = format!(
+                "action bloquee par le petit cerveau : {}",
+                morale_action.conflits[0].regle
+            );
+            reussite = reussite.max(0.58);
+        }
+        b.journaliser("action", &action_executee);
+        let action_norm = normaliser_boucle(&action_executee);
+        if action_norm.contains("manger") || action_norm.contains("repas") {
+            b.faim = borner(b.faim - 35.0, 0.0, 100.0);
+            b.energie = borner(b.energie + 18.0, 0.0, 100.0);
+        }
+        if action_norm.contains("dormir") || action_norm.contains("repos") {
+            b.fatigue = borner(b.fatigue - 30.0, 0.0, 100.0);
+            b.energie = borner(b.energie + 15.0, 0.0, 100.0);
+        }
+        if action_norm.contains("marcher") || action_norm.contains("aller")
+            || action_norm.contains("deplacer")
+        {
+            b.position.0 += 1.0;
+            b.energie = borner(b.energie - 4.0, 0.0, 100.0);
+            b.fatigue = borner(b.fatigue + 3.0, 0.0, 100.0);
+        }
+        b.journaliser("consequence", &consequence_description);
+
+        // 8) Enregistrement : validation deux temps, source obligatoire,
+        //    niveau 1 + tag temporaire, avatar modulé ici seulement.
+        let resume = if texte.chars().count() > 110 {
+            format!("{}...", texte.chars().take(107).collect::<String>())
+        } else {
+            texte.clone()
+        };
+        let morale_resume = evaluer_morale_boucle(&resume, evenement.survie_immediate);
+        let morale_complete = evaluer_morale_boucle(
+            &format!("{} {}", texte, action_executee),
+            evenement.survie_immediate,
+        );
+        let mut garde = true;
+        let mut souvenir_id = String::new();
+        let mut souvenir_tag = String::new();
+        if !morale_resume.conflits.is_empty()
+            && !morale_complete.conflits.is_empty()
+            && evenement.source == "vecu"
+        {
+            garde = false;
+            let supprime_id = format!("resume-supprime-{}", b.resumes_supprimes.len() + 1);
+            b.resumes_supprimes.push(ResumeSupprimeBoucle {
+                id: supprime_id,
+                resume: resume.clone(),
+                texte: texte.clone(),
+                concepts: concepts_boucle(&texte),
+                regle: morale_complete.conflits[0].regle.clone(),
+                jour: b.jour,
+                source: evenement.source.clone(),
+            });
+            b.journaliser("enregistrement",
+                          "resume conserve par le subconscient apres conflit");
+            former_information_globale_boucle(b);
+        } else {
+            b.compteur_souvenirs += 1;
+            souvenir_id = format!("souvenir-{}", b.compteur_souvenirs);
+            let concepts_souvenir = concepts_boucle(&format!(
+                "{} {} {}",
+                texte, action_executee, consequence_description
+            ));
+            souvenir_tag = concepts_boucle(&texte)
+                .iter()
+                .take(3)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join("-");
+            if souvenir_tag.is_empty() {
+                souvenir_tag = "souvenir".to_string();
+            }
+            let confiance = match evenement.source.as_str() {
+                "vecu" => 0.92,
+                "information-recue" => 0.68,
+                "reve" => 0.42,
+                _ => 0.55,
+            };
+            b.souvenirs.push(SouvenirBoucle {
+                id: souvenir_id.clone(),
+                texte: texte.clone(),
+                resume: resume.clone(),
+                concepts: concepts_souvenir,
+                niveau: 1.0,
+                source: evenement.source.clone(),
+                confiance,
+                tag: souvenir_tag.clone(),
+                cree_jour: b.jour,
+                dernier_rappel_jour: b.jour,
+                jours_repenses: vec![b.jour],
+                action: action_executee.clone(),
+                consequence: consequence_description.clone(),
+                attribution: if evenement.source == "vecu" {
+                    "c est moi qui ai vecu cela".to_string()
+                } else {
+                    format!("source distinguee : {}", evenement.source)
+                },
+            });
+            for compteur in b.sources_compteurs.iter_mut() {
+                if compteur.0 == evenement.source {
+                    compteur.1 += 1;
+                }
+            }
+            b.journaliser(
+                "enregistrement",
+                &format!(
+                    "souvenir {} source={} niveau=1 tag={}",
+                    souvenir_id, evenement.source, souvenir_tag
+                ),
+            );
+            moduler_avatar_boucle(b, &emotion, &texte, reussite);
+        }
+
+        // 9) Adaptation : apprentissage trois zones à vitesses différentes.
+        let ecart = reussite - 0.5;
+        let concepts_action =
+            concepts_boucle(&format!("{} {}", action_executee, texte));
+        let conflit_valeurs = !morale_preparation.conflits.is_empty();
+        b.experiences_conscient += 1;
+        b.experiences_subconscient += 1;
+        b.experiences_petit_cerveau += 1;
+        for c in &concepts_action {
+            paires_ajouter(&mut b.poids_conscient, c, 0.30 * ecart, -2.0, 2.0);
+            paires_ajouter(&mut b.poids_subconscient, c, 0.12 * ecart * 0.65, -2.0, 2.0);
+            let facteur_petit = if conflit_valeurs { -1.0 } else { 0.4 };
+            paires_ajouter(&mut b.poids_petit_cerveau, c,
+                           0.05 * ecart * facteur_petit, -2.0, 2.0);
+            paires_ajouter(&mut b.preferences, c, ecart * 0.22, -2.0, 2.0);
+        }
+        paires_ajouter(&mut b.ressentis_futurs, &emotion, ecart * 0.35, -2.0, 2.0);
+        if !evenement.competence.is_empty() {
+            let facilite = paires_get(&b.facilites, &evenement.competence);
+            let avant_c = paires_get(&b.competences, &evenement.competence);
+            paires_set(
+                &mut b.competences,
+                &evenement.competence,
+                arrondir_boucle(
+                    borner(avant_c + ecart * 0.08 * (1.0 + facilite), 0.0, 1.0),
+                    4,
+                ),
+            );
+        }
+        let direction = if conflit_valeurs { -1.0 } else { 1.0 };
+        for (i, v) in b.valeur_identitaire.iter_mut().enumerate() {
+            let cible = direction * if i % 3 == 0 { 0.65 } else { 0.25 };
+            *v = arrondir_boucle(
+                borner(*v + (cible - *v) * 0.02 * (0.5 + ecart.abs()), -1.0, 1.0),
+                4,
+            );
+        }
+        // Culpabilité : péchés/conflits l'augmentent, réparation la baisse.
+        let culpabilite_avant = b.culpabilite;
+        let delta = morale_action.culpabilite_delta + morale_preparation.culpabilite_delta;
+        if delta > 0.0 {
+            b.culpabilite = borner(b.culpabilite + delta, 0.0, 100.0);
+            b.culpabilite_causes.push((b.jour, action_demandee.clone(), delta));
+        }
+        let texte_reparation =
+            normaliser_boucle(&format!("{} {}", action_executee, consequence_description));
+        if ["reparer", "excuse", "compenser", "corriger"]
+            .iter()
+            .any(|m| texte_reparation.contains(m))
+        {
+            b.culpabilite = borner(b.culpabilite - 18.0, 0.0, 100.0);
+            b.culpabilite_reparations.push((
+                b.jour,
+                action_executee.clone(),
+                arrondir_boucle(culpabilite_avant - b.culpabilite, 3),
+            ));
+        }
+        let lieu_actuel = b.lieu.clone();
+        b.predictions.push(PredictionBoucle {
+            id: format!("prediction-{}", b.predictions.len() + 1),
+            cle: "lieu".to_string(),
+            valeur_prevue: lieu_actuel,
+            confiance: 0.72,
+            cree_jour: b.jour,
+            statut: "en-attente".to_string(),
+            observation: String::new(),
+            surprise: 0.0,
+        });
+        b.journaliser(
+            "adaptation",
+            "apprentissage trois zones, identite et ressentis futurs ajustes",
+        );
+
+        ResultatBoucle {
+            id,
+            etapes: ETAPES_BOUCLE.iter().map(|e| e.to_string()).collect(),
+            attention,
+            fiabilite_moyenne_capteurs: fiabilite_moyenne,
+            surprises_prediction: surprises,
+            emotion,
+            intensite,
+            simultane_au_vecu: true,
+            charge_zone_memoire: b.charge_memoire,
+            charge_zone_projection: b.charge_projection,
+            charge_zone_miroir: b.charge_miroir,
+            rappels,
+            scenarios,
+            attribution_miroir: "c est moi qui vis cela".to_string(),
+            point_de_vue_autrui,
+            monologue,
+            objectifs,
+            objectif_retenu,
+            arbitrage: "priorites explicites conscient=50 subconscient=55 petit_cerveau=60, besoins corporels urgents prioritaires".to_string(),
+            action_demandee,
+            action_executee,
+            action_bloquee,
+            consequence_description,
+            reussite,
+            enregistrement_garde: garde,
+            souvenir_id,
+            souvenir_source: evenement.source.clone(),
+            souvenir_niveau: if garde { 1.0 } else { 0.0 },
+            souvenir_tag,
+            avatar_etat: b.avatar_etat.clone(),
+            interruptions_conscient: b.interruptions_conscient,
+            modulations_avatar: b.modulations_avatar,
+            apprentissage_conflit_valeurs: conflit_valeurs,
+            culpabilite: b.culpabilite,
+        }
+    }
+
+    pub fn imaginer_boucle(&mut self, texte_imagine: &str) -> ResultatBoucle {
+        let mut evt = EvenementBoucle::nouveau(
+            texte_imagine,
+            "imagine",
+            "simuler sans agir dans le monde reel",
+        );
+        evt.consequence_description =
+            "resultat imagine, distingue du vecu".to_string();
+        evt.reussite = Some(0.55);
+        self.vivre_boucle(evt)
+    }
+    pub fn recevoir_information_boucle(&mut self, texte_info: &str) -> ResultatBoucle {
+        let mut evt = EvenementBoucle::nouveau(
+            texte_info,
+            "information-recue",
+            "verifier puis ranger l information",
+        );
+        evt.consequence_description =
+            "information recue, pas vecue directement".to_string();
+        evt.reussite = Some(0.6);
+        self.vivre_boucle(evt)
+    }
+    /// Rêve tissé de souvenirs réels, enregistré source « reve ».
+    pub fn rever_boucle(&mut self) -> String {
+        let candidats: Vec<String> = self
+            .boucle
+            .souvenirs
+            .iter()
+            .filter(|s| s.source == "vecu" || s.source == "information-recue")
+            .map(|s| s.resume.clone())
+            .collect();
+        let candidats = if candidats.is_empty() {
+            self.boucle.souvenirs.iter().map(|s| s.resume.clone()).collect()
+        } else {
+            candidats
+        };
+        let histoire = if candidats.is_empty() {
+            "Je revais d un lieu calme, sans souvenir assez consolide.".to_string()
+        } else {
+            let i = (self.boucle.aleatoire_deterministe("reve-a")
+                * candidats.len() as f64) as usize
+                % candidats.len();
+            let mut morceaux = vec![candidats[i].clone()];
+            if candidats.len() > 1 {
+                let mut j = (self.boucle.aleatoire_deterministe("reve-b")
+                    * candidats.len() as f64) as usize
+                    % candidats.len();
+                if j == i {
+                    j = (j + 1) % candidats.len();
+                }
+                morceaux.push(candidats[j].clone());
+            }
+            format!(
+                "Je revais a partir de mon vecu : {}.",
+                morceaux.join(" Puis, dans le reve, ")
+            )
+        };
+        let mut evt = EvenementBoucle::nouveau(
+            &histoire,
+            "reve",
+            "observer le reve sans le confondre avec le vecu",
+        );
+        evt.consequence_description = "reve marque comme reve, rappel partiel".to_string();
+        evt.reussite = Some(0.55);
+        self.vivre_boucle(evt);
+        self.boucle.dernier_reve = histoire.clone();
+        self.boucle.reves.push(histoire.clone());
+        if self.boucle.reves.len() > 50 {
+            let exces = self.boucle.reves.len() - 50;
+            self.boucle.reves.drain(0..exces);
+        }
+        histoire
+    }
+    pub fn consolider_boucle(&mut self) -> (u64, u64) {
+        let b = &mut self.boucle;
+        b.consolidations += 1;
+        let (mut promus, mut attenues) = (0u64, 0u64);
+        for s in b.souvenirs.iter_mut() {
+            if s.niveau >= 10.0 {
+                continue;
+            }
+            let age = b.jour - s.dernier_rappel_jour;
+            if s.jours_repenses.len() >= 3 && age <= 2.0 {
+                s.niveau = borner(s.niveau + 0.08, 0.0, 10.0);
+                promus += 1;
+            } else if age > 7.0 {
+                s.niveau = borner(s.niveau - (age / 120.0).min(0.35), 0.0, 10.0);
+                attenues += 1;
+            }
+            if s.niveau <= 0.0 {
+                s.tag = String::new();
+            }
+        }
+        b.journaliser(
+            "adaptation",
+            &format!("consolidation promus={} attenues={}", promus, attenues),
+        );
+        (promus, attenues)
+    }
+    /// Rattrapage : chaque jour entier = sommeil + rêve + consolidation ;
+    /// culpabilité et émotions décroissent, corps et niveaux évoluent.
+    pub fn avancer_temps_boucle(&mut self, jours: f64) -> RapportTempsBoucle {
+        let jours = jours.max(0.0);
+        let entiers = jours.floor() as i64;
+        let fraction = jours - entiers as f64;
+        let mut reves = Vec::new();
+        for _ in 0..entiers {
+            self.avancer_part_boucle(1.0);
+            self.boucle.dort = true;
+            self.consolider_boucle();
+            reves.push(self.rever_boucle());
+            self.boucle.dort = false;
+            self.boucle.fatigue = borner(self.boucle.fatigue - 55.0, 0.0, 100.0);
+            self.boucle.energie = borner(self.boucle.energie + 38.0, 0.0, 100.0);
+        }
+        if fraction > 0.0 {
+            self.avancer_part_boucle(fraction);
+        }
+        self.boucle.minute =
+            ((self.boucle.minute as f64 + jours * 1440.0) % 1440.0) as i64;
+        self.boucle.journaliser(
+            "adaptation",
+            &format!("{} jour(s) simules, sommeil et consolidation inclus", jours),
+        );
+        RapportTempsBoucle {
+            jours,
+            reves,
+            consolidations: self.boucle.consolidations,
+            culpabilite: self.boucle.culpabilite,
+            jour: self.boucle.jour,
+        }
+    }
+    fn avancer_part_boucle(&mut self, part: f64) {
+        let b = &mut self.boucle;
+        b.jour += part;
+        b.jours_vecus += part;
+        for (nom, valeur) in b.emotions.iter_mut() {
+            let demi_vie = match nom.as_str() {
+                "surprise" => 0.08,
+                "degout" => 0.12,
+                "colere" => 0.35,
+                "peur" => 0.5,
+                "joie" => 0.8,
+                "tristesse" => 1.4,
+                "honte" => 2.5,
+                "culpabilite" => 3.0,
+                "amour" => 14.0,
+                "tendresse" => 10.0,
+                "confiance" => 9.0,
+                "gratitude" => 5.0,
+                "espoir" => 4.0,
+                "calme" => 2.0,
+                _ => 1.2,
+            };
+            *valeur = arrondir_boucle(*valeur * 0.5f64.powf(part / demi_vie), 3);
+        }
+        for (_, valeur) in b.motifs.iter_mut() {
+            *valeur = arrondir_boucle(
+                borner(*valeur + (18.0 - *valeur) * (part * 0.22).min(1.0), 0.0, 100.0),
+                3,
+            );
+        }
+        b.culpabilite =
+            arrondir_boucle(borner(b.culpabilite * 0.5f64.powf(part / 7.0), 0.0, 100.0), 3);
+        b.faim = borner(b.faim + part * 18.0, 0.0, 100.0);
+        b.fatigue = borner(b.fatigue + part * 22.0, 0.0, 100.0);
+        b.energie = borner(b.energie - part * 12.0, 0.0, 100.0);
+        for s in b.souvenirs.iter_mut() {
+            if s.niveau >= 10.0 {
+                continue;
+            }
+            if b.jour - s.dernier_rappel_jour > 1.0 {
+                s.niveau = borner(s.niveau - part / (8.0 + s.niveau * 9.0), 0.0, 10.0);
+            }
+            if s.niveau <= 0.0 {
+                s.tag = String::new();
+            }
+        }
+        for actif in b.etats_actifs.iter_mut() {
+            actif.charge = borner(actif.charge - part * 9.0, 0.0, 100.0);
+        }
+    }
+    pub fn reparer_culpabilite_boucle(&mut self, action: &str) -> (f64, f64) {
+        let avant = self.boucle.culpabilite;
+        let mut evt = EvenementBoucle::nouveau(
+            &format!("Reparation : {}", action),
+            "vecu",
+            action,
+        );
+        evt.consequence_description =
+            "reparation accomplie et consequence observee".to_string();
+        evt.reussite = Some(0.82);
+        self.vivre_boucle(evt);
+        (avant, self.boucle.culpabilite)
+    }
+    pub fn repondre_boucle(&mut self, message: &str) -> String {
+        let norm = normaliser_boucle(message);
+        let reponse = if norm.contains("qui es tu") || norm.contains("ton nom")
+            || norm.contains("comment tu t appelles")
+        {
+            format!("Je suis {}.", self.boucle.nom)
+        } else if norm.contains("quel age") || norm.contains("ton age") {
+            format!(
+                "J ai {} ans.",
+                (self.boucle.age_initial + self.boucle.jours_vecus / 365.25) as i64
+            )
+        } else {
+            let rappels = self.boucle.chercher(message, Some("vecu"));
+            if norm.contains("souviens") || norm.contains("vecu")
+                || norm.contains("passe") || norm.contains("hier")
+            {
+                if let Some(r) = rappels.first() {
+                    format!("Je me souviens de ceci, que j ai vecu : {}", r.resume)
+                } else {
+                    "Je n ai pas de souvenir vecu de cela ; je ne vais pas l inventer."
+                        .to_string()
+                }
+            } else if let Some(r) = rappels.first().filter(|r| r.similarite >= 0.35) {
+                format!("Cela me rappelle ce que j ai vecu : {}", r.resume)
+            } else {
+                "Je te lis, et je reponds depuis ce que je vis.".to_string()
+            }
+        };
+        let mut evt = EvenementBoucle::nouveau(message, "vecu", "repondre");
+        evt.consequence_description = "reponse envoyee".to_string();
+        evt.reussite = Some(0.66);
+        self.vivre_boucle(evt);
+        reponse
+    }
+    /// Discussion boucle : chacun reçoit la position de l'autre comme
+    /// information reçue (jamais confondue avec son vécu), décision commune.
+    pub fn discuter_boucle(
+        &mut self,
+        autre: &mut NoyauConscience,
+        sujet: &str,
+        ma_position: &str,
+        sa_position: &str,
+    ) -> String {
+        let desaccord =
+            similarite_concepts(&concepts_boucle(ma_position), &concepts_boucle(sa_position))
+                < 0.35;
+        let decision = if desaccord {
+            format!("compromis : on essaie un bout de chaque position sur {}", sujet)
+        } else {
+            format!("accord sur {}", sujet)
+        };
+        let mut evt = EvenementBoucle::nouveau(
+            &format!("Discussion sur {} : {}", sujet, sa_position),
+            "information-recue",
+            "ecouter et decider",
+        );
+        evt.interlocuteur = autre.nom().to_string();
+        evt.reussite = Some(if desaccord { 0.65 } else { 0.85 });
+        self.vivre_boucle(evt);
+        let mut evt2 = EvenementBoucle::nouveau(
+            &format!("Discussion sur {} : {}", sujet, ma_position),
+            "information-recue",
+            "ecouter et decider",
+        );
+        evt2.interlocuteur = self.nom().to_string();
+        evt2.reussite = Some(if desaccord { 0.65 } else { 0.85 });
+        autre.vivre_boucle(evt2);
+        format!(
+            "{} sur {} ; décision : {}",
+            if desaccord { "Désaccord" } else { "Accord" },
+            sujet,
+            decision
+        )
+    }
+    pub fn indicateurs_boucle(&self) -> IndicateursBoucle {
+        indicateurs_depuis_boucle(&self.boucle)
+    }
+    /// Ablation honnête : copie de l'état, mécanisme neutralisé, indicateurs
+    /// recalculés — l'état réel n'est pas touché.
+    pub fn ablation_boucle(&self, mecanisme: &str) -> IndicateursBoucle {
+        let mut copie = self.boucle.clone();
+        match mecanisme {
+            "zones" => {
+                copie.charge_memoire = 50.0;
+                copie.charge_projection = 50.0;
+                copie.charge_miroir = 50.0;
+            }
+            "avatar" => {
+                copie.modulations_avatar = 0;
+                copie.reconstructions = 0;
+            }
+            "sources" => {
+                for s in copie.souvenirs.iter_mut() {
+                    s.source = "vecu".to_string();
+                }
+                for compteur in copie.sources_compteurs.iter_mut() {
+                    compteur.1 = if compteur.0 == "vecu" {
+                        copie.souvenirs.len() as u64
+                    } else {
+                        0
+                    };
+                }
+            }
+            "apprentissage" => {
+                copie.experiences_conscient = 0;
+                copie.experiences_subconscient = 0;
+                copie.experiences_petit_cerveau = 0;
+                copie.preferences.clear();
+            }
+            _ => {}
+        }
+        indicateurs_depuis_boucle(&copie)
+    }
+}
+
+fn indicateurs_depuis_boucle(b: &EtatBoucle) -> IndicateursBoucle {
+    let charges = [b.charge_memoire, b.charge_projection, b.charge_miroir];
+    let max = charges.iter().cloned().fold(f64::MIN, f64::max);
+    let min = charges.iter().cloned().fold(f64::MAX, f64::min);
+    let compteur = |source: &str| {
+        b.sources_compteurs
+            .iter()
+            .find(|c| c.0 == source)
+            .map(|c| c.1)
+            .unwrap_or(0)
+    };
+    IndicateursBoucle {
+        note: "Indicateurs fonctionnels observables seulement ; aucune preuve d experience subjective reelle, aucun pourcentage de vraie conscience.".to_string(),
+        evenements: b.compteur_evenements,
+        souvenirs: b.souvenirs.len(),
+        etapes_journalisees: b.journal.len(),
+        simultaneite_monde_virtuel: true,
+        charge_memoire: b.charge_memoire,
+        charge_projection: b.charge_projection,
+        charge_miroir: b.charge_miroir,
+        differenciation_zones: arrondir_boucle(max - min, 2),
+        avatar_controle_par_conscient: true,
+        interruptions_conscient: b.interruptions_conscient,
+        modulations_avatar: b.modulations_avatar,
+        reconstructions_avatar: b.reconstructions,
+        sources_distinctes: SOURCES_BOUCLE
+            .iter()
+            .filter(|s| b.souvenirs.iter().any(|x| x.source == **s))
+            .count(),
+        compteur_vecu: compteur("vecu"),
+        compteur_imagine: compteur("imagine"),
+        compteur_reve: compteur("reve"),
+        compteur_information_recue: compteur("information-recue"),
+        experiences_trois_zones: b.experiences_conscient
+            + b.experiences_subconscient
+            + b.experiences_petit_cerveau,
+        preferences_apprises: b.preferences.len(),
+        capacite_attention: 2,
+        contenus_attention: b.attention_contenus.len(),
+        predictions_total: b.predictions.len(),
+        predictions_verifiees: b
+            .predictions
+            .iter()
+            .filter(|p| p.statut == "verifiee")
+            .count(),
+        reves: b.reves.len(),
+        consolidations: b.consolidations,
+        culpabilite: b.culpabilite,
+    }
+}
+
+/// Modulation de l'avatar pendant l'enregistrement seulement, sans
+/// interruption du conscient ; état maintenu actif : effacement puis
+/// reconstruction renforçant la valeur identitaire.
+fn moduler_avatar_boucle(b: &mut EtatBoucle, emotion: &str, texte: &str, reussite: f64) {
+    b.modulations_avatar += 1;
+    b.avatar_humeur = emotion.to_string();
+    b.avatar_etat = if reussite >= 0.65 {
+        "renforce".to_string()
+    } else if reussite <= 0.35 {
+        "fragilise".to_string()
+    } else {
+        "present".to_string()
+    };
+    b.avatar_posture =
+        "module l identite pendant l enregistrement, sans interrompre le conscient"
+            .to_string();
+    let cle = {
+        let concepts = concepts_boucle(texte);
+        let joint = concepts.iter().take(3).cloned().collect::<Vec<_>>().join("-");
+        if joint.is_empty() { "experience".to_string() } else { joint }
+    };
+    let pos = match b.etats_actifs.iter().position(|a| a.cle == cle) {
+        Some(p) => p,
+        None => {
+            b.etats_actifs.push(EtatActifAvatar {
+                cle: cle.clone(),
+                activations: 0,
+                charge: 0.0,
+                effacements: 0,
+                reconstructions: 0,
+                dernier_jour: b.jour,
+                en_attente_reconstruction: false,
+            });
+            b.etats_actifs.len() - 1
+        }
+    };
+    let jour = b.jour;
+    let actif = &mut b.etats_actifs[pos];
+    actif.activations += 1;
+    actif.charge = borner(actif.charge + 34.0, 0.0, 100.0);
+    actif.dernier_jour = jour;
+    if actif.charge >= 100.0 && actif.activations >= 3 {
+        actif.charge = 0.0;
+        actif.effacements += 1;
+        actif.en_attente_reconstruction = true;
+        b.avatar_etat = "efface-puis-a-reconstruire".to_string();
+    } else if actif.en_attente_reconstruction {
+        actif.en_attente_reconstruction = false;
+        actif.reconstructions += 1;
+        actif.charge = 55.0;
+        b.reconstructions += 1;
+        b.avatar_etat = "reconstruit-renforce".to_string();
+        for (i, v) in b.valeur_identitaire.iter_mut().enumerate() {
+            let signe = if i % 2 == 0 { 1.0 } else { -1.0 };
+            *v = arrondir_boucle(borner(*v + signe * 0.015, -1.0, 1.0), 4);
+        }
+    }
+    b.journaliser(
+        "enregistrement",
+        &format!("modulation identitaire pendant l enregistrement : {}", cle),
+    );
+}
+
+/// ~100 résumés semblables (≥ 0,70) : information globale reconstruite,
+/// niveau 10, qui ajuste les valeurs de l'avatar.
+fn former_information_globale_boucle(b: &mut EtatBoucle) {
+    for reference in b.resumes_supprimes.clone() {
+        let semblables = b
+            .resumes_supprimes
+            .iter()
+            .filter(|r| {
+                similarite_concepts(&reference.concepts, &r.concepts)
+                    >= b.similarite_information_globale
+            })
+            .count();
+        if semblables < b.seuil_information_globale {
+            continue;
+        }
+        let valeur = format!(
+            "Valeur reconstruite apres repetitions : {}",
+            if reference.regle.is_empty() { &reference.resume } else { &reference.regle }
+        );
+        if b.informations_globales.contains(&valeur) {
+            continue;
+        }
+        b.informations_globales.push(valeur.clone());
+        b.avatar_valeurs.push(valeur.clone());
+        b.compteur_souvenirs += 1;
+        let id = format!("souvenir-{}", b.compteur_souvenirs);
+        let tag = reference.concepts.iter().take(3).cloned()
+            .collect::<Vec<_>>().join("-");
+        b.souvenirs.push(SouvenirBoucle {
+            id,
+            texte: valeur.clone(),
+            resume: valeur.clone(),
+            concepts: reference.concepts.clone(),
+            niveau: 10.0,
+            source: "information-recue".to_string(),
+            confiance: 0.72,
+            tag: if tag.is_empty() { "souvenir".to_string() } else { tag },
+            cree_jour: b.jour,
+            dernier_rappel_jour: b.jour,
+            jours_repenses: Vec::new(),
+            action: String::new(),
+            consequence: String::new(),
+            attribution: "source distinguee : information-recue".to_string(),
+        });
+        b.journaliser("enregistrement", &valeur);
+        return;
+    }
+}
+
+// --- persistance exacte : sérialisation maison déterministe (code pur) ---
+// Format ligne « cle=valeur », ordre fixe, textes échappés en %XX (octets
+// UTF-8), f64 encodés par leurs bits exacts (to_bits/from_bits, primitive
+// du langage), somme de contrôle FNV-1a 64 bits sur la charge utile.
+fn fnv1a64_boucle(octets: &[u8]) -> u64 {
+    let mut h: u64 = 0xcbf29ce484222325;
+    for o in octets {
+        h ^= *o as u64;
+        h = h.wrapping_mul(0x100000001b3);
+    }
+    h
+}
+fn echapper_boucle(texte: &str) -> String {
+    let mut out = String::new();
+    for c in texte.chars() {
+        match c {
+            '%' => out.push_str("%25"),
+            '\n' => out.push_str("%0A"),
+            '\r' => out.push_str("%0D"),
+            '=' => out.push_str("%3D"),
+            autre => out.push(autre),
+        }
+    }
+    out
+}
+fn desechapper_boucle(texte: &str) -> Result<String, String> {
+    let mut out = String::new();
+    let mut chars = texte.chars();
+    while let Some(c) = chars.next() {
+        if c == '%' {
+            let a = chars.next().ok_or("échappement tronqué")?;
+            let b = chars.next().ok_or("échappement tronqué")?;
+            let code = format!("{}{}", a, b);
+            match code.as_str() {
+                "25" => out.push('%'),
+                "0A" => out.push('\n'),
+                "0D" => out.push('\r'),
+                "3D" => out.push('='),
+                _ => return Err(format!("échappement inconnu %{}", code)),
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    Ok(out)
+}
+
+struct EcrivainBoucle {
+    lignes: Vec<String>,
+}
+impl EcrivainBoucle {
+    fn t(&mut self, cle: &str, valeur: &str) {
+        self.lignes.push(format!("{}={}", cle, echapper_boucle(valeur)));
+    }
+    fn n(&mut self, cle: &str, valeur: f64) {
+        self.lignes.push(format!("{}={:016x}", cle, valeur.to_bits()));
+    }
+    fn e(&mut self, cle: &str, valeur: i64) {
+        self.lignes.push(format!("{}={}", cle, valeur));
+    }
+    fn u(&mut self, cle: &str, valeur: u64) {
+        self.lignes.push(format!("{}={}", cle, valeur));
+    }
+    fn booleen(&mut self, cle: &str, valeur: bool) {
+        self.e(cle, if valeur { 1 } else { 0 });
+    }
+    fn textes(&mut self, prefixe: &str, valeurs: &[String]) {
+        self.u(&format!("{}.n", prefixe), valeurs.len() as u64);
+        for (i, v) in valeurs.iter().enumerate() {
+            self.t(&format!("{}.{}", prefixe, i), v);
+        }
+    }
+    fn nombres(&mut self, prefixe: &str, valeurs: &[f64]) {
+        self.u(&format!("{}.n", prefixe), valeurs.len() as u64);
+        for (i, v) in valeurs.iter().enumerate() {
+            self.n(&format!("{}.{}", prefixe, i), *v);
+        }
+    }
+    fn paires_n(&mut self, prefixe: &str, paires: &[(String, f64)]) {
+        self.u(&format!("{}.n", prefixe), paires.len() as u64);
+        for (i, p) in paires.iter().enumerate() {
+            self.t(&format!("{}.{}.k", prefixe, i), &p.0);
+            self.n(&format!("{}.{}.v", prefixe, i), p.1);
+        }
+    }
+    fn paires_t(&mut self, prefixe: &str, paires: &[(String, String)]) {
+        self.u(&format!("{}.n", prefixe), paires.len() as u64);
+        for (i, p) in paires.iter().enumerate() {
+            self.t(&format!("{}.{}.k", prefixe, i), &p.0);
+            self.t(&format!("{}.{}.v", prefixe, i), &p.1);
+        }
+    }
+}
+
+struct LecteurBoucle {
+    champs: Vec<(String, String)>,
+}
+impl LecteurBoucle {
+    fn brut(&self, cle: &str) -> Result<&str, String> {
+        self.champs
+            .iter()
+            .find(|c| c.0 == cle)
+            .map(|c| c.1.as_str())
+            .ok_or_else(|| format!("champ manquant : {}", cle))
+    }
+    fn t(&self, cle: &str) -> Result<String, String> {
+        desechapper_boucle(self.brut(cle)?)
+    }
+    fn n(&self, cle: &str) -> Result<f64, String> {
+        let bits = u64::from_str_radix(self.brut(cle)?, 16)
+            .map_err(|_| format!("nombre invalide : {}", cle))?;
+        Ok(f64::from_bits(bits))
+    }
+    fn e(&self, cle: &str) -> Result<i64, String> {
+        self.brut(cle)?.parse::<i64>()
+            .map_err(|_| format!("entier invalide : {}", cle))
+    }
+    fn u(&self, cle: &str) -> Result<u64, String> {
+        self.brut(cle)?.parse::<u64>()
+            .map_err(|_| format!("entier invalide : {}", cle))
+    }
+    fn booleen(&self, cle: &str) -> Result<bool, String> {
+        Ok(self.e(cle)? != 0)
+    }
+    fn textes(&self, prefixe: &str) -> Result<Vec<String>, String> {
+        let n = self.u(&format!("{}.n", prefixe))? as usize;
+        let mut out = Vec::new();
+        for i in 0..n {
+            out.push(self.t(&format!("{}.{}", prefixe, i))?);
+        }
+        Ok(out)
+    }
+    fn nombres(&self, prefixe: &str) -> Result<Vec<f64>, String> {
+        let n = self.u(&format!("{}.n", prefixe))? as usize;
+        let mut out = Vec::new();
+        for i in 0..n {
+            out.push(self.n(&format!("{}.{}", prefixe, i))?);
+        }
+        Ok(out)
+    }
+    fn paires_n(&self, prefixe: &str) -> Result<Vec<(String, f64)>, String> {
+        let n = self.u(&format!("{}.n", prefixe))? as usize;
+        let mut out = Vec::new();
+        for i in 0..n {
+            out.push((
+                self.t(&format!("{}.{}.k", prefixe, i))?,
+                self.n(&format!("{}.{}.v", prefixe, i))?,
+            ));
+        }
+        Ok(out)
+    }
+    fn paires_t(&self, prefixe: &str) -> Result<Vec<(String, String)>, String> {
+        let n = self.u(&format!("{}.n", prefixe))? as usize;
+        let mut out = Vec::new();
+        for i in 0..n {
+            out.push((
+                self.t(&format!("{}.{}.k", prefixe, i))?,
+                self.t(&format!("{}.{}.v", prefixe, i))?,
+            ));
+        }
+        Ok(out)
+    }
+}
+
+impl NoyauConscience {
+    /// Export exact de tout l'état de boucle, avec somme de contrôle.
+    pub fn exporter_etat_boucle(&self) -> String {
+        let b = &self.boucle;
+        let mut w = EcrivainBoucle { lignes: Vec::new() };
+        w.t("nom", &b.nom);
+        w.n("age_initial", b.age_initial);
+        w.t("genre", &b.genre);
+        w.textes("traits", &b.traits);
+        w.textes("valeurs", &b.valeurs);
+        w.t("aspiration", &b.aspiration);
+        w.t("environnement", &b.environnement);
+        w.textes("objectifs_description", &b.objectifs_description);
+        w.paires_n("facilites", &b.facilites);
+        w.u("graine", b.graine as u64);
+        w.u("compteur_deterministe", b.compteur_deterministe);
+        w.u("compteur_evenements", b.compteur_evenements);
+        w.u("compteur_souvenirs", b.compteur_souvenirs);
+        w.n("jour", b.jour);
+        w.e("minute", b.minute);
+        w.n("jours_vecus", b.jours_vecus);
+        w.t("lieu", &b.lieu);
+        w.n("position.x", b.position.0);
+        w.n("position.y", b.position.1);
+        w.n("position.z", b.position.2);
+        w.n("energie", b.energie);
+        w.n("faim", b.faim);
+        w.n("fatigue", b.fatigue);
+        w.n("douleur", b.douleur);
+        w.u("capteurs.n", b.capteurs.len() as u64);
+        for (i, c) in b.capteurs.iter().enumerate() {
+            w.t(&format!("capteurs.{}.nom", i), &c.0);
+            w.t(&format!("capteurs.{}.valeur", i), &c.1);
+            w.n(&format!("capteurs.{}.fiabilite", i), c.2);
+        }
+        w.textes("attention_contenus", &b.attention_contenus);
+        w.paires_n("emotions", &b.emotions);
+        w.paires_t("causes_emotions", &b.causes_emotions);
+        w.paires_n("motifs", &b.motifs);
+        w.n("culpabilite", b.culpabilite);
+        w.u("culpabilite_causes.n", b.culpabilite_causes.len() as u64);
+        for (i, c) in b.culpabilite_causes.iter().enumerate() {
+            w.n(&format!("culpabilite_causes.{}.jour", i), c.0);
+            w.t(&format!("culpabilite_causes.{}.cause", i), &c.1);
+            w.n(&format!("culpabilite_causes.{}.delta", i), c.2);
+        }
+        w.u("culpabilite_reparations.n", b.culpabilite_reparations.len() as u64);
+        for (i, c) in b.culpabilite_reparations.iter().enumerate() {
+            w.n(&format!("culpabilite_reparations.{}.jour", i), c.0);
+            w.t(&format!("culpabilite_reparations.{}.action", i), &c.1);
+            w.n(&format!("culpabilite_reparations.{}.baisse", i), c.2);
+        }
+        w.u("cycle_monde", b.cycle_monde);
+        w.n("charge_memoire", b.charge_memoire);
+        w.n("charge_projection", b.charge_projection);
+        w.n("charge_miroir", b.charge_miroir);
+        w.t("avatar_etat", &b.avatar_etat);
+        w.t("avatar_humeur", &b.avatar_humeur);
+        w.t("avatar_posture", &b.avatar_posture);
+        w.t("avatar_lieu", &b.avatar_lieu);
+        w.t("avatar_objectif", &b.avatar_objectif);
+        w.n("avatar_ancrage", b.avatar_ancrage);
+        w.nombres("valeur_identitaire", &b.valeur_identitaire);
+        w.textes("avatar_valeurs", &b.avatar_valeurs);
+        w.u("etats_actifs.n", b.etats_actifs.len() as u64);
+        for (i, a) in b.etats_actifs.iter().enumerate() {
+            w.t(&format!("etats_actifs.{}.cle", i), &a.cle);
+            w.u(&format!("etats_actifs.{}.activations", i), a.activations);
+            w.n(&format!("etats_actifs.{}.charge", i), a.charge);
+            w.u(&format!("etats_actifs.{}.effacements", i), a.effacements);
+            w.u(&format!("etats_actifs.{}.reconstructions", i), a.reconstructions);
+            w.n(&format!("etats_actifs.{}.dernier_jour", i), a.dernier_jour);
+            w.booleen(&format!("etats_actifs.{}.attente", i),
+                      a.en_attente_reconstruction);
+        }
+        w.u("reconstructions", b.reconstructions);
+        w.u("interruptions_conscient", b.interruptions_conscient);
+        w.u("modulations_avatar", b.modulations_avatar);
+        w.t("avatar_dernier_changement", &b.avatar_dernier_changement);
+        w.u("souvenirs.n", b.souvenirs.len() as u64);
+        for (i, s) in b.souvenirs.iter().enumerate() {
+            let p = format!("souvenirs.{}", i);
+            w.t(&format!("{}.id", p), &s.id);
+            w.t(&format!("{}.texte", p), &s.texte);
+            w.t(&format!("{}.resume", p), &s.resume);
+            w.textes(&format!("{}.concepts", p), &s.concepts);
+            w.n(&format!("{}.niveau", p), s.niveau);
+            w.t(&format!("{}.source", p), &s.source);
+            w.n(&format!("{}.confiance", p), s.confiance);
+            w.t(&format!("{}.tag", p), &s.tag);
+            w.n(&format!("{}.cree_jour", p), s.cree_jour);
+            w.n(&format!("{}.dernier_rappel_jour", p), s.dernier_rappel_jour);
+            w.nombres(&format!("{}.jours_repenses", p), &s.jours_repenses);
+            w.t(&format!("{}.action", p), &s.action);
+            w.t(&format!("{}.consequence", p), &s.consequence);
+            w.t(&format!("{}.attribution", p), &s.attribution);
+        }
+        w.u("resumes_supprimes.n", b.resumes_supprimes.len() as u64);
+        for (i, s) in b.resumes_supprimes.iter().enumerate() {
+            let p = format!("resumes_supprimes.{}", i);
+            w.t(&format!("{}.id", p), &s.id);
+            w.t(&format!("{}.resume", p), &s.resume);
+            w.t(&format!("{}.texte", p), &s.texte);
+            w.textes(&format!("{}.concepts", p), &s.concepts);
+            w.t(&format!("{}.regle", p), &s.regle);
+            w.n(&format!("{}.jour", p), s.jour);
+            w.t(&format!("{}.source", p), &s.source);
+        }
+        w.textes("informations_globales", &b.informations_globales);
+        w.u("predictions.n", b.predictions.len() as u64);
+        for (i, p) in b.predictions.iter().enumerate() {
+            let q = format!("predictions.{}", i);
+            w.t(&format!("{}.id", q), &p.id);
+            w.t(&format!("{}.cle", q), &p.cle);
+            w.t(&format!("{}.valeur_prevue", q), &p.valeur_prevue);
+            w.n(&format!("{}.confiance", q), p.confiance);
+            w.n(&format!("{}.cree_jour", q), p.cree_jour);
+            w.t(&format!("{}.statut", q), &p.statut);
+            w.t(&format!("{}.observation", q), &p.observation);
+            w.n(&format!("{}.surprise", q), p.surprise);
+        }
+        w.textes("monologue_journal", &b.monologue_journal);
+        w.u("journal.n", b.journal.len() as u64);
+        for (i, j) in b.journal.iter().enumerate() {
+            w.t(&format!("journal.{}.etape", i), &j.0);
+            w.t(&format!("journal.{}.detail", i), &j.1);
+            w.n(&format!("journal.{}.jour", i), j.2);
+            w.e(&format!("journal.{}.minute", i), j.3);
+        }
+        w.paires_n("poids_conscient", &b.poids_conscient);
+        w.paires_n("poids_subconscient", &b.poids_subconscient);
+        w.paires_n("poids_petit_cerveau", &b.poids_petit_cerveau);
+        w.u("experiences_conscient", b.experiences_conscient);
+        w.u("experiences_subconscient", b.experiences_subconscient);
+        w.u("experiences_petit_cerveau", b.experiences_petit_cerveau);
+        w.paires_n("competences", &b.competences);
+        w.paires_n("preferences", &b.preferences);
+        w.paires_n("ressentis_futurs", &b.ressentis_futurs);
+        w.booleen("dort", b.dort);
+        w.t("dernier_reve", &b.dernier_reve);
+        w.textes("reves", &b.reves);
+        w.u("consolidations", b.consolidations);
+        w.u("seuil_information_globale", b.seuil_information_globale as u64);
+        w.n("similarite_information_globale", b.similarite_information_globale);
+        w.u("sources_compteurs.n", b.sources_compteurs.len() as u64);
+        for (i, c) in b.sources_compteurs.iter().enumerate() {
+            w.t(&format!("sources_compteurs.{}.k", i), &c.0);
+            w.u(&format!("sources_compteurs.{}.v", i), c.1);
+        }
+        let charge = w.lignes.join("\n");
+        format!(
+            "format=boucle-fonctionnelle\nversion={}\nsomme_controle={:016x}\n{}",
+            VERSION_BOUCLE,
+            fnv1a64_boucle(charge.as_bytes()),
+            charge
+        )
+    }
+
+    /// Import exact : somme vérifiée avant tout remplacement d'état.
+    pub fn importer_etat_boucle(&mut self, texte_exporte: &str) -> Result<(), String> {
+        let texte = texte_exporte.trim_end_matches('\n');
+        let mut lignes = texte.splitn(4, '\n');
+        if lignes.next() != Some("format=boucle-fonctionnelle") {
+            return Err("format d etat inconnu".to_string());
+        }
+        let version = lignes.next().ok_or("version manquante")?;
+        if version != format!("version={}", VERSION_BOUCLE) {
+            return Err("version d etat inconnue".to_string());
+        }
+        let somme_ligne = lignes.next().ok_or("somme de controle manquante")?;
+        let somme = somme_ligne
+            .strip_prefix("somme_controle=")
+            .ok_or("somme de controle manquante")?;
+        let charge = lignes.next().ok_or("charge utile manquante")?;
+        if format!("{:016x}", fnv1a64_boucle(charge.as_bytes())) != somme {
+            return Err("somme de controle invalide".to_string());
+        }
+        let mut champs: Vec<(String, String)> = Vec::new();
+        for ligne in charge.split('\n') {
+            match ligne.split_once('=') {
+                Some((cle, valeur)) => {
+                    champs.push((cle.to_string(), valeur.to_string()))
+                }
+                None => return Err(format!("ligne invalide : {}", ligne)),
+            }
+        }
+        let r = LecteurBoucle { champs };
+        let mut capteurs = Vec::new();
+        for i in 0..r.u("capteurs.n")? as usize {
+            capteurs.push((
+                r.t(&format!("capteurs.{}.nom", i))?,
+                r.t(&format!("capteurs.{}.valeur", i))?,
+                r.n(&format!("capteurs.{}.fiabilite", i))?,
+            ));
+        }
+        let mut culpabilite_causes = Vec::new();
+        for i in 0..r.u("culpabilite_causes.n")? as usize {
+            culpabilite_causes.push((
+                r.n(&format!("culpabilite_causes.{}.jour", i))?,
+                r.t(&format!("culpabilite_causes.{}.cause", i))?,
+                r.n(&format!("culpabilite_causes.{}.delta", i))?,
+            ));
+        }
+        let mut culpabilite_reparations = Vec::new();
+        for i in 0..r.u("culpabilite_reparations.n")? as usize {
+            culpabilite_reparations.push((
+                r.n(&format!("culpabilite_reparations.{}.jour", i))?,
+                r.t(&format!("culpabilite_reparations.{}.action", i))?,
+                r.n(&format!("culpabilite_reparations.{}.baisse", i))?,
+            ));
+        }
+        let mut etats_actifs = Vec::new();
+        for i in 0..r.u("etats_actifs.n")? as usize {
+            etats_actifs.push(EtatActifAvatar {
+                cle: r.t(&format!("etats_actifs.{}.cle", i))?,
+                activations: r.u(&format!("etats_actifs.{}.activations", i))?,
+                charge: r.n(&format!("etats_actifs.{}.charge", i))?,
+                effacements: r.u(&format!("etats_actifs.{}.effacements", i))?,
+                reconstructions: r.u(&format!("etats_actifs.{}.reconstructions", i))?,
+                dernier_jour: r.n(&format!("etats_actifs.{}.dernier_jour", i))?,
+                en_attente_reconstruction: r.booleen(&format!("etats_actifs.{}.attente", i))?,
+            });
+        }
+        let mut souvenirs = Vec::new();
+        for i in 0..r.u("souvenirs.n")? as usize {
+            let p = format!("souvenirs.{}", i);
+            souvenirs.push(SouvenirBoucle {
+                id: r.t(&format!("{}.id", p))?,
+                texte: r.t(&format!("{}.texte", p))?,
+                resume: r.t(&format!("{}.resume", p))?,
+                concepts: r.textes(&format!("{}.concepts", p))?,
+                niveau: r.n(&format!("{}.niveau", p))?,
+                source: r.t(&format!("{}.source", p))?,
+                confiance: r.n(&format!("{}.confiance", p))?,
+                tag: r.t(&format!("{}.tag", p))?,
+                cree_jour: r.n(&format!("{}.cree_jour", p))?,
+                dernier_rappel_jour: r.n(&format!("{}.dernier_rappel_jour", p))?,
+                jours_repenses: r.nombres(&format!("{}.jours_repenses", p))?,
+                action: r.t(&format!("{}.action", p))?,
+                consequence: r.t(&format!("{}.consequence", p))?,
+                attribution: r.t(&format!("{}.attribution", p))?,
+            });
+        }
+        let mut resumes_supprimes = Vec::new();
+        for i in 0..r.u("resumes_supprimes.n")? as usize {
+            let p = format!("resumes_supprimes.{}", i);
+            resumes_supprimes.push(ResumeSupprimeBoucle {
+                id: r.t(&format!("{}.id", p))?,
+                resume: r.t(&format!("{}.resume", p))?,
+                texte: r.t(&format!("{}.texte", p))?,
+                concepts: r.textes(&format!("{}.concepts", p))?,
+                regle: r.t(&format!("{}.regle", p))?,
+                jour: r.n(&format!("{}.jour", p))?,
+                source: r.t(&format!("{}.source", p))?,
+            });
+        }
+        let mut predictions = Vec::new();
+        for i in 0..r.u("predictions.n")? as usize {
+            let p = format!("predictions.{}", i);
+            predictions.push(PredictionBoucle {
+                id: r.t(&format!("{}.id", p))?,
+                cle: r.t(&format!("{}.cle", p))?,
+                valeur_prevue: r.t(&format!("{}.valeur_prevue", p))?,
+                confiance: r.n(&format!("{}.confiance", p))?,
+                cree_jour: r.n(&format!("{}.cree_jour", p))?,
+                statut: r.t(&format!("{}.statut", p))?,
+                observation: r.t(&format!("{}.observation", p))?,
+                surprise: r.n(&format!("{}.surprise", p))?,
+            });
+        }
+        let mut journal = Vec::new();
+        for i in 0..r.u("journal.n")? as usize {
+            journal.push((
+                r.t(&format!("journal.{}.etape", i))?,
+                r.t(&format!("journal.{}.detail", i))?,
+                r.n(&format!("journal.{}.jour", i))?,
+                r.e(&format!("journal.{}.minute", i))?,
+            ));
+        }
+        let mut sources_compteurs = Vec::new();
+        for i in 0..r.u("sources_compteurs.n")? as usize {
+            sources_compteurs.push((
+                r.t(&format!("sources_compteurs.{}.k", i))?,
+                r.u(&format!("sources_compteurs.{}.v", i))?,
+            ));
+        }
+        let nouvel_etat = EtatBoucle {
+            nom: r.t("nom")?,
+            age_initial: r.n("age_initial")?,
+            genre: r.t("genre")?,
+            traits: r.textes("traits")?,
+            valeurs: r.textes("valeurs")?,
+            aspiration: r.t("aspiration")?,
+            environnement: r.t("environnement")?,
+            objectifs_description: r.textes("objectifs_description")?,
+            facilites: r.paires_n("facilites")?,
+            graine: r.u("graine")? as u32,
+            compteur_deterministe: r.u("compteur_deterministe")?,
+            compteur_evenements: r.u("compteur_evenements")?,
+            compteur_souvenirs: r.u("compteur_souvenirs")?,
+            jour: r.n("jour")?,
+            minute: r.e("minute")?,
+            jours_vecus: r.n("jours_vecus")?,
+            lieu: r.t("lieu")?,
+            position: (r.n("position.x")?, r.n("position.y")?, r.n("position.z")?),
+            energie: r.n("energie")?,
+            faim: r.n("faim")?,
+            fatigue: r.n("fatigue")?,
+            douleur: r.n("douleur")?,
+            capteurs,
+            attention_contenus: r.textes("attention_contenus")?,
+            emotions: r.paires_n("emotions")?,
+            causes_emotions: r.paires_t("causes_emotions")?,
+            motifs: r.paires_n("motifs")?,
+            culpabilite: r.n("culpabilite")?,
+            culpabilite_causes,
+            culpabilite_reparations,
+            cycle_monde: r.u("cycle_monde")?,
+            charge_memoire: r.n("charge_memoire")?,
+            charge_projection: r.n("charge_projection")?,
+            charge_miroir: r.n("charge_miroir")?,
+            avatar_etat: r.t("avatar_etat")?,
+            avatar_humeur: r.t("avatar_humeur")?,
+            avatar_posture: r.t("avatar_posture")?,
+            avatar_lieu: r.t("avatar_lieu")?,
+            avatar_objectif: r.t("avatar_objectif")?,
+            avatar_ancrage: r.n("avatar_ancrage")?,
+            valeur_identitaire: r.nombres("valeur_identitaire")?,
+            avatar_valeurs: r.textes("avatar_valeurs")?,
+            etats_actifs,
+            reconstructions: r.u("reconstructions")?,
+            interruptions_conscient: r.u("interruptions_conscient")?,
+            modulations_avatar: r.u("modulations_avatar")?,
+            avatar_dernier_changement: r.t("avatar_dernier_changement")?,
+            souvenirs,
+            resumes_supprimes,
+            informations_globales: r.textes("informations_globales")?,
+            predictions,
+            monologue_journal: r.textes("monologue_journal")?,
+            journal,
+            poids_conscient: r.paires_n("poids_conscient")?,
+            poids_subconscient: r.paires_n("poids_subconscient")?,
+            poids_petit_cerveau: r.paires_n("poids_petit_cerveau")?,
+            experiences_conscient: r.u("experiences_conscient")?,
+            experiences_subconscient: r.u("experiences_subconscient")?,
+            experiences_petit_cerveau: r.u("experiences_petit_cerveau")?,
+            competences: r.paires_n("competences")?,
+            preferences: r.paires_n("preferences")?,
+            ressentis_futurs: r.paires_n("ressentis_futurs")?,
+            dort: r.booleen("dort")?,
+            dernier_reve: r.t("dernier_reve")?,
+            reves: r.textes("reves")?,
+            consolidations: r.u("consolidations")?,
+            seuil_information_globale: r.u("seuil_information_globale")? as usize,
+            similarite_information_globale: r.n("similarite_information_globale")?,
+            sources_compteurs,
+        };
+        self.boucle = nouvel_etat;
+        Ok(())
     }
 }

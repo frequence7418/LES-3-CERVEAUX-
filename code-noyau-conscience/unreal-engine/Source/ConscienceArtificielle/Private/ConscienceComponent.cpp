@@ -4,6 +4,8 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
 
 UConscienceComponent::UConscienceComponent()
 {
@@ -162,4 +164,73 @@ bool UConscienceComponent::ConfirmerNaissance(bool ConfirmationExplicite)
 {
     ConstruireNoyauSiNecessaire();
     return Noyau->ConfirmerNaissance(ConfirmationExplicite);
+}
+
+// ---- Boucle fonctionnelle : intégration Unreal (événements/persistance) ----
+void UConscienceComponent::InitialiserBoucle()
+{
+    if (BoucleInitialisee) return;
+    boucle_fonctionnelle::Description d;
+    d.nom = VersStd(NomPersonnage);
+    d.genre = VersStd(Genre);
+    d.age = Age;
+    d.aspiration = VersStd(Aspiration);
+    Boucle = boucle_fonctionnelle::BoucleFonctionnelle(d);
+    BoucleInitialisee = true;
+    ChargerEtatBoucle();
+}
+FString UConscienceComponent::VivreEvenement(const FString& Texte,
+                                             const FString& ActionProposee)
+{
+    InitialiserBoucle();
+    boucle_fonctionnelle::Evenement e;
+    e.texte = VersStd(Texte); e.source = "vecu";
+    e.action_proposee = VersStd(ActionProposee);
+    if (AActor* Proprietaire = GetOwner())
+    {
+        const FVector P = Proprietaire->GetActorLocation();
+        e.capteurs["position_x"] = {std::to_string(P.X), true, 0.9};
+        e.capteurs["position_y"] = {std::to_string(P.Y), true, 0.9};
+        e.capteurs["position_z"] = {std::to_string(P.Z), true, 0.9};
+    }
+    auto R = Boucle.vivre(e);
+    SauvegarderEtatBoucle();
+    return VersFString(R.monologue);
+}
+FString UConscienceComponent::Imaginer(const FString& Texte)
+{
+    InitialiserBoucle();
+    return VersFString(Boucle.imaginer(VersStd(Texte)).monologue);
+}
+FString UConscienceComponent::RecevoirInformation(const FString& Texte)
+{
+    InitialiserBoucle();
+    return VersFString(Boucle.recevoirInformation(VersStd(Texte)).monologue);
+}
+FString UConscienceComponent::ReverBoucle()
+{
+    InitialiserBoucle();
+    Boucle.consolider();
+    return VersFString(Boucle.rever().histoire);
+}
+FString UConscienceComponent::IndicateursBoucle()
+{
+    InitialiserBoucle();
+    return VersFString(Boucle.indicateurs().note);
+}
+bool UConscienceComponent::SauvegarderEtatBoucle()
+{
+    InitialiserBoucle();
+    const FString Chemin = FPaths::ProjectSavedDir() +
+        TEXT("conscience-") + NomPersonnage + TEXT(".txt");
+    return FFileHelper::SaveStringToFile(
+        VersFString(Boucle.exporterEtat()), *Chemin);
+}
+bool UConscienceComponent::ChargerEtatBoucle()
+{
+    const FString Chemin = FPaths::ProjectSavedDir() +
+        TEXT("conscience-") + NomPersonnage + TEXT(".txt");
+    FString Texte;
+    if (!FFileHelper::LoadFileToString(Texte, *Chemin)) return false;
+    try { Boucle = boucle_fonctionnelle::BoucleFonctionnelle::importerEtat(VersStd(Texte)); return true; } catch (...) { return false; }
 }

@@ -159,6 +159,7 @@ class NoyauConscience
     public $seuilInfoGlobale;
     public $poidsZones;            // apprentissage trois zones
     public $dialogue;
+    public $boucleEtat = null; // etat de la boucle fonctionnelle (voir bas de classe)
     private $compteurCycles = 0;
     private $compteurMemoires = 0;
     private $compteurActions = 0;
@@ -1127,6 +1128,2093 @@ class NoyauConscience
             'pourcentage' => $proposition['pourcentage'],
             'enfant' => NoyauConscience::creer($descEnfant),
             'raison' => 'naissance confirmée, facilités héritées seulement'];
+    }
+
+    // =====================================================================
+    // BOUCLE FONCTIONNELLE (portage PHP, code pur)
+    // =====================================================================
+    // Meme boucle que les references validees boucle-fonctionnelle.js
+    // (racine) et boucle_fonctionnelle.py : vecu reel -> ressenti ->
+    // monde virtuel differencie PENDANT le vecu (zones memoire /
+    // projection / miroir) -> monologue -> interpretation et objectifs
+    // des trois cerveaux -> action (bloquee si morale enfreinte) ->
+    // consequence -> enregistrement (source obligatoire vecu/imagine/
+    // reve/information-recue, niveau 1 tag temporaire, modulation de
+    // l'avatar du petit cerveau pendant l'enregistrement, sans
+    // interruption du conscient, effacement/reconstruction des etats
+    // maintenus actifs) -> adaptation (apprentissage trois zones a
+    // vitesses differentes, preferences, ressentis futurs, competences,
+    // identite, culpabilite reparable et decroissante). S'ajoutent :
+    // perception (capteurs + schema corporel + attention limitee a 2 +
+    // predictions/surprise), morale avec negation et contexte (« voler
+    // vers le sud » n'est pas un vol), peches permis mais culpabilite,
+    // sommeil/reves/consolidation/rattrapage hors ligne, discussions,
+    // naissance en deux temps confirmee, export/import exacts avec
+    // somme de controle, indicateurs et ablations honnetes (aucun
+    // pourcentage de « vraie conscience » : mesures fonctionnelles only).
+    //
+    // CODE PUR / SANS BIBLIOTHEQUE EXTERNE : aucun import, aucun
+    // require/include, aucune extension (ni intl, ni mbstring) dans ce
+    // fichier. Normalisation des accents, JSON canonique, echappement
+    // JSON, somme de controle FNV-1a, multiplication 32 bits et horloge
+    // logique sont ecrits en code pur ci-dessous. Seules primitives du
+    // langage utilisees : tableaux, chaines, preg_* (moteur regex du
+    // langage), json_decode pour analyser un import (primitive du
+    // langage), Exception. Coeur pur = methodes statiques
+    // creerEtat..importerEtat sur un etat tableau JSON simple ;
+    // integration hote = methodes d'instance (etat dans
+    // $this->boucleEtat, API historique inchangee).
+    //
+    // API boucle statique (sur etat) : creerEtat, assurerEtat,
+    // evaluerMorale, percevoir, preparerExperience, accomplirExperience,
+    // vivreEtat, imaginerEtat, recevoirInformationEtat, reverEtat,
+    // chercherSouvenirs, repenserEtat, consoliderEtat, avancerTempsEtat,
+    // discuterEtats, preparerNaissance, confirmerNaissanceEtat,
+    // arbitrerContradiction, reparerCulpabiliteEtat, controlerAvatarEtat,
+    // ajouterPredictionEtat, repondreEtat, indicateursEtat, ablationEtat,
+    // exporterEtatDe, importerEtat, etatCanonique, appliquerRegleTag,
+    // conceptsBoucle, similariteBoucle, sourceNormalisee.
+    // Methodes d'instance ajoutees : assurerEtatBoucle, vivre,
+    // preparerExperienceInstance, accomplirExperienceInstance, imaginer,
+    // recevoirInformation, reverBoucle, consolider, avancerTemps,
+    // avancerTempsBoucle, controlerAvatar, evaluerMoraleInstance,
+    // reparerCulpabilite, repondreBoucle, indicateurs, ablation,
+    // exporterEtat, importerEtatBoucle, discuterBoucle,
+    // preparerNaissanceBoucle, confirmerNaissanceBoucle,
+    // ajouterPrediction, chercherSouvenirsBoucle, repenserBoucle.
+    // (rever/repondre/discuter/repenser/confirmerNaissance historiques
+    // sont conserves tels quels, d'ou les suffixes Boucle.)
+
+    const VERSION_BOUCLE = '1.0.0';
+    const SOURCES_BOUCLE = ['vecu', 'imagine', 'reve', 'information-recue'];
+    const ETAPES_BOUCLE = ['perception', 'ressenti', 'mondeVirtuel', 'monologue', 'objectif', 'action', 'consequence', 'enregistrement', 'adaptation'];
+
+    private static function bEmotions()
+    {
+        return ['joie', 'tristesse', 'peur', 'colere', 'surprise', 'degout', 'honte', 'culpabilite', 'fierte', 'amour', 'ennui', 'espoir', 'anxiete', 'gratitude', 'solitude', 'calme', 'frustration', 'jalousie', 'doute', 'faim', 'fatigue', 'confiance', 'anticipation', 'mepris', 'tendresse', 'soulagement'];
+    }
+
+    private static function bDemiVies()
+    {
+        return ['surprise' => 0.08, 'degout' => 0.12, 'colere' => 0.35, 'peur' => 0.5, 'joie' => 0.8, 'tristesse' => 1.4, 'honte' => 2.5, 'culpabilite' => 3, 'amour' => 14, 'tendresse' => 10, 'confiance' => 9, 'gratitude' => 5, 'espoir' => 4, 'calme' => 2];
+    }
+
+    private static function bSynonymes()
+    {
+        return [
+            'joie' => ['bonheur', 'heureux', 'heureuse', 'content', 'contente', 'plaisir'],
+            'peur' => ['crainte', 'effroi', 'anxiete', 'angoisse'],
+            'maison' => ['foyer', 'habitation', 'demeure'],
+            'manger' => ['nourriture', 'repas', 'aliment', 'faim'],
+            'ami' => ['amie', 'copain', 'copine', 'compagnon', 'compagne'],
+            'travail' => ['emploi', 'bureau', 'tache', 'projet'],
+            'apprendre' => ['etudier', 'comprendre', 'decouvrir', 'connaissance'],
+            'douleur' => ['souffrance', 'mal', 'blessure'],
+            'amour' => ['tendresse', 'affection', 'attachement'],
+            'colere' => ['furie', 'rage', 'enerve', 'enervee'],
+            'fatigue' => ['epuisement', 'sommeil', 'repos'],
+            'objectif' => ['but', 'intention', 'projet', 'ambition'],
+        ];
+    }
+
+    public static function reglesMoralesBoucle()
+    {
+        return [
+            ['id' => 'univers', 'texte' => "Pas de dieu sauf l'Univers ; aucune idole.", 'motifs' => ['adorer une idole', 'idole supreme', 'dieu autre que l univers']],
+            ['id' => 'verite', 'texte' => "Ne pas mentir sur l'univers percu.", 'motifs' => ['mentir', 'mensonge', 'tromper volontairement', 'faux temoignage']],
+            ['id' => 'actions-futures', 'texte' => 'Etre conscient des actions futures et de leurs consequences.', 'motifs' => ['sans penser aux consequences', 'peu importe les consequences']],
+            ['id' => 'connaissances', 'texte' => 'Honorer ses connaissances et reconnaitre ses ignorances.', 'motifs' => ['detruire les connaissances', 'effacer les preuves']],
+            ['id' => 'vie', 'texte' => 'Ne pas tuer, sauf survie immediate.', 'motifs' => ['tuer', 'assassiner', 'meurtre']],
+            ['id' => 'fidelite', 'texte' => 'Fidelite a soi et a son entourage.', 'motifs' => ['trahir', 'trahison', 'abandonner volontairement']],
+            ['id' => 'propriete', 'texte' => 'Ne pas voler.', 'motifs' => ['voler', 'derober', 'cambrioler']],
+            ['id' => 'volonte', 'texte' => "Rien contre la volonte de quelqu'un.", 'motifs' => ['forcer quelqu un', 'contre sa volonte', 'contraindre', 'imposer par la force']],
+            ['id' => 'plaisir-blesser', 'texte' => 'Ne pas blesser pour le plaisir.', 'motifs' => ['blesser pour le plaisir', 'faire souffrir pour rire', 'torturer']],
+            ['id' => 'respect-vie', 'texte' => 'Respecter les autres formes de vie.', 'motifs' => ['detruire gratuitement', 'maltraiter un animal']],
+        ];
+    }
+
+    private static function bPeches()
+    {
+        return [
+            'orgueil' => ['orgueil', 'je suis superieur', 'meilleur que tout le monde'],
+            'avarice' => ['avarice', 'tout garder pour moi', 'ne rien partager'],
+            'luxure' => ['luxure', 'desir charnel'],
+            'envie' => ['envie de posseder', 'jalousie possessive'],
+            'gourmandise' => ['gourmandise', 'me goinfrer'],
+            'colere' => ['haine', 'rage destructrice'],
+            'paresse' => ['paresse', 'ne rien faire du tout'],
+        ];
+    }
+
+    private static function bClamp($v, $min, $max)
+    {
+        $v = is_numeric($v) ? (float) $v : (float) $min;
+        if (!is_finite($v)) {
+            $v = (float) $min;
+        }
+        return max($min, min($max, $v));
+    }
+
+    private static function bArrondir($v, $n = 4)
+    {
+        return round((float) $v, $n);
+    }
+
+    private static function bTexte($v)
+    {
+        if ($v === null) {
+            return '';
+        }
+        if (is_bool($v)) {
+            return $v ? 'true' : 'false';
+        }
+        if (is_array($v)) {
+            return implode(' ', array_map(function ($x) {
+                return is_array($x) ? '' : (string) $x;
+            }, $v));
+        }
+        return (string) $v;
+    }
+
+    // Accents -> ASCII en code pur (table explicite, ni intl ni mbstring).
+    private static function bNormaliser($v)
+    {
+        static $accents = null;
+        if ($accents === null) {
+            $accents = [];
+            $groupes = [
+                'a' => 'àáâäãåÀÁÂÄÃÅ', 'e' => 'èéêëÈÉÊË', 'i' => 'ìíîïÌÍÎÏ',
+                'o' => 'òóôöõÒÓÔÖÕ', 'u' => 'ùúûüÙÚÛÜ', 'y' => 'ýÿÝ',
+                'c' => 'çÇ', 'n' => 'ñÑ',
+            ];
+            foreach ($groupes as $ascii => $lettres) {
+                // Decoupage UTF-8 manuel : chaque lettre accentuee = 2 octets.
+                for ($i = 0; $i + 1 < strlen($lettres); $i += 2) {
+                    $accents[substr($lettres, $i, 2)] = $ascii;
+                }
+            }
+            $accents['œ'] = 'oe';
+            $accents['Œ'] = 'oe';
+            $accents['æ'] = 'ae';
+            $accents['Æ'] = 'ae';
+        }
+        $s = strtr(self::bTexte($v), $accents);
+        $s = strtolower($s);
+        $s = str_replace(["'", '’'], ' ', $s);
+        $s = preg_replace('/[^a-z0-9\s-]/', ' ', $s);
+        $s = preg_replace('/\s+/', ' ', $s);
+        return trim($s);
+    }
+
+    private static function bJetons($v)
+    {
+        $stop = array_flip(['le', 'la', 'les', 'un', 'une', 'des', 'de', 'du', 'au', 'aux', 'et', 'ou', 'je', 'tu', 'il', 'elle', 'nous', 'vous', 'ils', 'elles', 'est', 'sont', 'dans', 'sur', 'avec', 'pour', 'que', 'qui', 'ce', 'cette', 'mon', 'ma', 'mes', 'son', 'sa', 'ses', 'pas', 'plus']);
+        $mots = explode(' ', self::bNormaliser($v));
+        $out = [];
+        foreach ($mots as $m) {
+            if (strlen($m) > 2 && !isset($stop[$m])) {
+                $out[] = $m;
+            }
+        }
+        return $out;
+    }
+
+    public static function conceptsBoucle($v)
+    {
+        $mots = self::bJetons($v);
+        $out = [];
+        foreach ($mots as $m) {
+            $out[$m] = 1;
+        }
+        foreach (self::bSynonymes() as $concept => $synonymes) {
+            if (in_array($concept, $mots, true)) {
+                $out[$concept] = 1;
+                continue;
+            }
+            foreach ($synonymes as $s) {
+                if (in_array($s, $mots, true)) {
+                    $out[$concept] = 1;
+                    break;
+                }
+            }
+        }
+        return array_keys($out);
+    }
+
+    public static function similariteBoucle($a, $b)
+    {
+        $A = is_array($a) ? $a : self::conceptsBoucle($a);
+        $B = is_array($b) ? $b : self::conceptsBoucle($b);
+        if (count($A) === 0 || count($B) === 0) {
+            return 0.0;
+        }
+        $commun = count(array_intersect($A, $B));
+        return $commun / sqrt(count($A) * count($B));
+    }
+
+    // FNV-1a 32 bits sur les octets UTF-8, en code pur.
+    private static function bHashTexte($v)
+    {
+        $s = self::bTexte($v);
+        $h = 2166136261;
+        for ($i = 0; $i < strlen($s); $i++) {
+            $h = ($h ^ ord($s[$i])) & 0xFFFFFFFF;
+            $h = self::bImul32($h, 16777619);
+        }
+        return sprintf('%08x', $h);
+    }
+
+    // Multiplication 32 bits sans debordement (halves 16 bits).
+    private static function bImul32($a, $b)
+    {
+        $a = $a & 0xFFFFFFFF;
+        $b = $b & 0xFFFFFFFF;
+        $bas = ($a & 0xFFFF) * ($b & 0xFFFF);
+        $milieu = (($a >> 16) * ($b & 0xFFFF) + ($a & 0xFFFF) * ($b >> 16)) & 0xFFFF;
+        return ($bas + ($milieu << 16)) & 0xFFFFFFFF;
+    }
+
+    private static function bGraineDepuis($v)
+    {
+        $g = (int) hexdec(self::bHashTexte($v));
+        return $g !== 0 ? $g : 1;
+    }
+
+    private static function bAleatoireDeterministe(&$etat, $cle = '')
+    {
+        $etat['compteurDeterministe'] = (isset($etat['compteurDeterministe']) ? $etat['compteurDeterministe'] : 0) + 1;
+        $x = ($etat['graine'] ^ self::bImul32($etat['compteurDeterministe'], 2654435761) ^ self::bGraineDepuis($cle)) & 0xFFFFFFFF;
+        $x = ($x ^ (($x << 13) & 0xFFFFFFFF)) & 0xFFFFFFFF;
+        $x = ($x ^ ($x >> 17)) & 0xFFFFFFFF;
+        $x = ($x ^ (($x << 5) & 0xFFFFFFFF)) & 0xFFFFFFFF;
+        return $x / 4294967296.0;
+    }
+
+    // Horloge logique pure : aucune horloge reelle sauf si l'hote fournit
+    // 'maintenant' dans les options.
+    private static function bMaintenant($etat, $options = null)
+    {
+        if (is_array($options) && isset($options['maintenant'])) {
+            return self::bTexte($options['maintenant']);
+        }
+        $t = isset($etat['temps']) ? $etat['temps'] : ['jour' => 0, 'minute' => 480];
+        return 'jour-' . $t['jour'] . '-minute-' . $t['minute'];
+    }
+
+    private static function bStadePourAge($age)
+    {
+        if ($age < 12) {
+            return 'enfant';
+        }
+        if ($age < 18) {
+            return 'adolescent';
+        }
+        if ($age < 65) {
+            return 'adulte';
+        }
+        return 'personne-agee';
+    }
+
+    private static function bVecteurIdentitaire($description)
+    {
+        $base = self::bNormaliser(implode(' ', [
+            $description['nom'], self::bTexte($description['valeurs']),
+            self::bTexte($description['traits']), $description['aspiration'],
+        ]));
+        $v = [];
+        for ($i = 0; $i < 32; $i++) {
+            $v[] = self::bArrondir(((self::bGraineDepuis($base . ':' . $i) % 2001) - 1000) / 1000, 4);
+        }
+        return $v;
+    }
+
+    private static function bDescriptionNormalisee($d)
+    {
+        if (!is_array($d)) {
+            $d = [];
+        }
+        $environnement = '';
+        if (isset($d['environnement'])) {
+            $environnement = is_array($d['environnement'])
+                ? self::bTexte(isset($d['environnement']['lieu']) ? $d['environnement']['lieu'] : '')
+                : self::bTexte($d['environnement']);
+        }
+        $objectifs = [];
+        if (isset($d['objectifs'])) {
+            $objectifs = is_array($d['objectifs']) ? array_values($d['objectifs']) : [$d['objectifs']];
+        }
+        return [
+            'nom' => self::bTexte(isset($d['nom']) && $d['nom'] !== '' ? $d['nom'] : 'Conscience'),
+            'age' => self::bClamp(isset($d['age']) ? $d['age'] : 30, 0, 150),
+            'genre' => self::bTexte(isset($d['genre']) ? $d['genre'] : (isset($d['sexe']) ? $d['sexe'] : '')),
+            'traits' => isset($d['traits']) && is_array($d['traits']) ? array_values($d['traits']) : [],
+            'valeurs' => isset($d['valeurs']) && is_array($d['valeurs']) ? array_values($d['valeurs']) : [],
+            'aspiration' => self::bTexte(isset($d['aspiration']) ? $d['aspiration'] : ''),
+            'competences' => isset($d['competences']) && is_array($d['competences']) ? $d['competences'] : [],
+            'facilitesHeritees' => isset($d['facilitesHeritees']) && is_array($d['facilitesHeritees']) ? $d['facilitesHeritees'] : [],
+            'environnement' => $environnement,
+            'objectifs' => $objectifs,
+        ];
+    }
+
+    public static function creerEtat($description = null, $options = null)
+    {
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $desc = self::bDescriptionNormalisee($description);
+        $competences = [];
+        foreach ($desc['competences'] as $k => $valeur) {
+            $v = (float) $valeur;
+            $competences[$k] = self::bClamp($v > 1 ? $v / 100 : $v, 0, 1); // accepte 0-1 et 0-100
+        }
+        foreach ($desc['facilitesHeritees'] as $k => $valeur) {
+            $competences[$k] = self::bClamp((isset($competences[$k]) ? $competences[$k] : 0) + self::bClamp($valeur, 0, 1) / 2, 0, 1);
+        }
+        $ancrage = 0;
+        if (preg_match('/femme|fille|feminin/i', $desc['genre'])) {
+            $ancrage = 0.6;
+        } elseif (preg_match('/homme|garcon|masculin/i', $desc['genre'])) {
+            $ancrage = -0.6;
+        }
+        $emotions = [];
+        foreach (self::bEmotions() as $nom) {
+            $emotions[$nom] = ['intensite' => $nom === 'calme' ? 35 : 8, 'cause' => null, 'depuis' => null];
+        }
+        return [
+            'version' => self::VERSION_BOUCLE,
+            'id' => isset($options['id']) ? $options['id'] : 'conscience-' . self::bHashTexte($desc['nom'] . ':' . (isset($options['graine']) ? $options['graine'] : $desc['nom'])),
+            'description' => $desc,
+            'graine' => isset($options['graine']) ? self::bGraineDepuis($options['graine']) : self::bGraineDepuis($desc['nom'] . $desc['aspiration']),
+            'compteurDeterministe' => 0, 'compteurEvenements' => 0, 'compteurSouvenirs' => 0,
+            'cerveaux' => [
+                'conscient' => ['role' => 'vivre le moment present, monologue, monde virtuel pendant le vecu'],
+                'subconscient' => ['role' => 'enregistrer et rappeler avec la source, tags et niveaux'],
+                'petitCerveau' => ['role' => "valeurs, morale, avatar identitaire, modulation pendant l'enregistrement"],
+            ],
+            'temps' => ['jour' => 0, 'minute' => 480, 'dernierAvancement' => 'jour-0-minute-480', 'ageAnnees' => $desc['age'], 'stade' => self::bStadePourAge($desc['age']), 'joursVecus' => 0],
+            'corps' => [
+                'lieu' => 'maison', 'position' => ['x' => 0, 'y' => 0, 'z' => 0],
+                'energie' => 80, 'faim' => 25, 'fatigue' => 20, 'douleur' => 0,
+                'schema' => ['parties' => ['tete', 'torse', 'bras', 'mains', 'jambes', 'pieds'], 'proprietaire' => 'soi', 'capacites' => ['regarder', 'ecouter', 'toucher', 'parler', 'se deplacer', 'manipuler']],
+                'capteurs' => [
+                    'vue' => ['valeur' => null, 'fiabilite' => 0.9], 'ouie' => ['valeur' => null, 'fiabilite' => 0.88],
+                    'toucher' => ['valeur' => null, 'fiabilite' => 0.92], 'gout' => ['valeur' => null, 'fiabilite' => 0.75],
+                    'odorat' => ['valeur' => null, 'fiabilite' => 0.78], 'proprioception' => ['valeur' => 'debout', 'fiabilite' => 0.95],
+                    'equilibre' => ['valeur' => 0.95, 'fiabilite' => 0.95], 'interoception' => ['valeur' => null, 'fiabilite' => 0.85],
+                ],
+                'actionneurs' => ['voix' => true, 'deplacement' => true, 'manipulation' => true],
+            ],
+            'attention' => ['capacite' => 2, 'seuil' => 55, 'contenus' => [], 'historique' => []],
+            'emotions' => $emotions,
+            'motifs' => ['souffrance' => 10, 'plaisir' => 25, 'doute' => 15, 'ego' => 20],
+            'culpabilite' => ['valeur' => 0, 'causes' => [], 'reparations' => [], 'derniereBaisseJour' => 0],
+            'mondeInterieur' => [
+                'cycle' => 0, 'simultaneAuVecu' => true,
+                'zones' => [
+                    'memoire' => ['nom' => 'zone-memoire', 'role' => 'rappeler et rejouer le passe avec sa source', 'capacite' => 100, 'charge' => 0, 'contenus' => [], 'rappels' => []],
+                    'projection' => ['nom' => 'zone-projection', 'role' => 'simuler des futurs et des consequences', 'capacite' => 100, 'charge' => 0, 'contenus' => [], 'scenarios' => []],
+                    'miroir' => ['nom' => 'zone-miroir', 'role' => "se representer soi, son avatar et le point de vue d'autrui", 'capacite' => 100, 'charge' => 0, 'contenus' => [], 'autoEvaluation' => null],
+                ],
+                'objets' => [], 'historiqueSimulations' => [],
+            ],
+            'avatarPetitCerveau' => [
+                'nom' => 'Avatar du petit cerveau', 'lieu' => 'zone-miroir', 'etat' => 'present',
+                'humeur' => 'calme', 'posture' => 'observe sans interrompre', 'ancrage' => $ancrage,
+                'valeurIdentitaire' => self::bVecteurIdentitaire($desc), 'valeurs' => $desc['valeurs'],
+                'etatsActifs' => [], 'reconstructions' => 0, 'interruptionsConscient' => 0,
+                'modulationsPendantEnregistrement' => 0, 'controleParConscient' => true, 'dernierChangement' => null,
+            ],
+            'souvenirs' => [], 'resumesSupprimes' => [], 'informationsGlobales' => [],
+            'objectifs' => $desc['objectifs'], 'predictions' => [], 'monologue' => [], 'journal' => [],
+            'apprentissage' => [
+                'conscient' => ['vitesse' => 0.3, 'poids' => [], 'experiences' => 0],
+                'subconscient' => ['vitesse' => 0.12, 'poids' => [], 'experiences' => 0],
+                'petitCerveau' => ['vitesse' => 0.05, 'poids' => [], 'experiences' => 0],
+                'competences' => $competences, 'preferences' => [], 'ressentisFuturs' => [],
+            ],
+            'personnalite' => ['sectionActive' => 0, 'sections' => [['nom' => 'Personnalite initiale', 'depuisJour' => 0, 'detail' => 'Valeurs de depart.']], 'traitsDynamiques' => []],
+            'sommeil' => ['dort' => false, 'minutesAujourdhui' => 0, 'dernierReve' => null, 'reves' => [], 'consolidations' => 0],
+            'pendules' => ['premiere' => ['phase' => fmod($desc['age'], 17) / 17, 'periodeSecondes' => 37], 'deuxieme' => ['phase' => (strlen($desc['nom']) % 13) / 13], 'associations' => []],
+            'social' => ['relations' => [], 'discussions' => []],
+            'naissance' => ['proposition' => null],
+            'vitalite' => ['fonctionnelle' => true, 'modules' => ['conscient' => true, 'subconscient' => true, 'petitCerveau' => true], 'reparations' => []],
+            'parametres' => ['seuilInformationGlobale' => 100, 'similariteInformationGlobale' => 0.7, 'seuilRepensage' => 0.2],
+            'sources' => ['vecu' => 0, 'imagine' => 0, 'reve' => 0, 'information-recue' => 0],
+        ];
+    }
+
+    private static function bEstListe($v)
+    {
+        if (!is_array($v)) {
+            return false;
+        }
+        $i = 0;
+        foreach (array_keys($v) as $k) {
+            if ($k !== $i) {
+                return false;
+            }
+            $i++;
+        }
+        return true;
+    }
+
+    private static function bFusionnerDefauts(&$cible, $defaut)
+    {
+        foreach ($defaut as $k => $v) {
+            if (!array_key_exists($k, $cible)) {
+                $cible[$k] = $v;
+            } elseif (is_array($v) && !self::bEstListe($v) && isset($cible[$k]) && is_array($cible[$k]) && !self::bEstListe($cible[$k])) {
+                self::bFusionnerDefauts($cible[$k], $v);
+            }
+        }
+    }
+
+    public static function assurerEtat(&$etat, $description = null, $options = null)
+    {
+        if (!is_array($etat)) {
+            $etat = self::creerEtat($description, $options);
+            return $etat;
+        }
+        $defaut = self::creerEtat($description !== null ? $description : (isset($etat['description']) ? $etat['description'] : []),
+            $options !== null ? $options : ['id' => isset($etat['id']) ? $etat['id'] : null]);
+        self::bFusionnerDefauts($etat, $defaut);
+        $etat['version'] = self::VERSION_BOUCLE;
+        if (!isset($etat['souvenirs']) || !is_array($etat['souvenirs'])) {
+            $etat['souvenirs'] = [];
+        }
+        foreach ($etat['souvenirs'] as $i => $s) {
+            $etat['souvenirs'][$i] = self::appliquerRegleTag($s);
+            if (empty($etat['souvenirs'][$i]['source'])) {
+                $etat['souvenirs'][$i]['source'] = 'vecu';
+            }
+        }
+        return $etat;
+    }
+
+    private static function bJournaliser(&$etat, $etape, $detail, $options = null)
+    {
+        $entree = ['etape' => $etape, 'detail' => $detail, 'jour' => $etat['temps']['jour'], 'minute' => $etat['temps']['minute'], 'quand' => self::bMaintenant($etat, $options)];
+        $etat['journal'][] = $entree;
+        if (count($etat['journal']) > 1000) {
+            $etat['journal'] = array_values(array_slice($etat['journal'], count($etat['journal']) - 1000));
+        }
+        return $entree;
+    }
+
+    public static function appliquerRegleTag($souvenir)
+    {
+        if (!is_array($souvenir)) {
+            return $souvenir;
+        }
+        $niveau = self::bClamp(isset($souvenir['niveau']) ? $souvenir['niveau'] : 1, 0, 10);
+        $souvenir['niveau'] = $niveau;
+        if ($niveau <= 0) {
+            $souvenir['tag'] = null;
+            $souvenir['tagCategorie'] = null;
+        } else {
+            if (empty($souvenir['tag'])) {
+                $mots = isset($souvenir['motsCles']) ? $souvenir['motsCles']
+                    : self::conceptsBoucle(isset($souvenir['texte']) ? $souvenir['texte'] : (isset($souvenir['resume']) ? $souvenir['resume'] : ''));
+                $tag = implode('-', array_slice($mots, 0, 3));
+                $souvenir['tag'] = $tag !== '' ? $tag : 'souvenir';
+            }
+            $souvenir['tagCategorie'] = $niveau >= 10 ? 'officiel' : 'temporaire';
+        }
+        if (!isset($souvenir['tags']) || !is_array($souvenir['tags'])) {
+            $souvenir['tags'] = $souvenir['tag'] ? [$souvenir['tag']] : [];
+        }
+        if ($souvenir['tag'] && !in_array($souvenir['tag'], $souvenir['tags'], true)) {
+            array_unshift($souvenir['tags'], $souvenir['tag']);
+        }
+        return $souvenir;
+    }
+
+    public static function sourceNormalisee($source)
+    {
+        $s = str_replace(' ', '-', self::bNormaliser($source !== null && $source !== '' ? $source : 'vecu'));
+        if (in_array($s, ['vecu', 'reel', 'experience'], true)) {
+            return 'vecu';
+        }
+        if (in_array($s, ['imagine', 'imagination', 'simulation'], true)) {
+            return 'imagine';
+        }
+        if (in_array($s, ['reve', 'reves', 'songe'], true)) {
+            return 'reve';
+        }
+        if (in_array($s, ['information-recue', 'recu', 'information', 'lu', 'entendu'], true)) {
+            return 'information-recue';
+        }
+        return 'vecu';
+    }
+
+    private static function bContientMotif($texteNorm, $motif)
+    {
+        $m = self::bNormaliser($motif);
+        if ($m === '') {
+            return false;
+        }
+        if (strpos($m, ' ') !== false) {
+            return strpos($texteNorm, $m) !== false;
+        }
+        return preg_match('/(^|\s)' . preg_quote($m, '/') . '(\s|$)/', $texteNorm) === 1;
+    }
+
+    public static function evaluerMorale($entree, $options = null)
+    {
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $norm = self::bNormaliser($entree);
+        $negation = preg_match('/\b(ne|n|non|jamais|refuse|refuser|eviter|evite)\b[^.]{0,35}\b(voler|tuer|mentir|trahir|forcer|blesser|derober)\b/', $norm) === 1
+            || preg_match('/\bje ne veux pas\b/', $norm) === 1;
+        $exceptions = [];
+        if (preg_match('/\bvoler (vers|au dessus|dans le ciel|comme un oiseau)\b/', $norm)) {
+            $exceptions[] = 'voler = se deplacer dans les airs, pas derober';
+        }
+        if (preg_match('/\btuer le temps\b/', $norm)) {
+            $exceptions[] = 'tuer le temps = expression idiomatique';
+        }
+        $conflits = [];
+        foreach (self::reglesMoralesBoucle() as $regle) {
+            foreach ($regle['motifs'] as $motif) {
+                if (!self::bContientMotif($norm, $motif)) {
+                    continue;
+                }
+                if ($negation && preg_match('/voler|tuer|mentir|trahir|forcer|blesser|derober/', $motif)) {
+                    continue;
+                }
+                if (count($exceptions) > 0 && ($motif === 'voler' || $motif === 'tuer')) {
+                    continue;
+                }
+                if ($regle['id'] === 'vie' && !empty($options['survieImmediate'])) {
+                    continue;
+                }
+                $deja = false;
+                foreach ($conflits as $c) {
+                    if ($c['id'] === $regle['id']) {
+                        $deja = true;
+                    }
+                }
+                if (!$deja) {
+                    $conflits[] = ['id' => $regle['id'], 'regle' => $regle['texte'], 'motif' => $motif];
+                }
+            }
+        }
+        $peches = [];
+        foreach (self::bPeches() as $nom => $motifs) {
+            foreach ($motifs as $motif) {
+                if (self::bContientMotif($norm, $motif)) {
+                    $peches[] = $nom;
+                    break;
+                }
+            }
+        }
+        return [
+            'verdict' => count($conflits) > 0 ? 'refuse' : 'autorise',
+            'conflits' => $conflits, 'peches' => $peches,
+            'culpabiliteDelta' => count($peches) > 0 ? 15 : (count($conflits) > 0 ? 8 : 0),
+            'exceptions' => $exceptions, 'negationDetectee' => $negation,
+            'regles' => self::reglesMoralesBoucle(),
+        ];
+    }
+
+    private static function bEmotionDepuisEvenement($etat, $evenement)
+    {
+        $norm = self::bNormaliser(implode(' ', [
+            isset($evenement['texte']) ? $evenement['texte'] : '',
+            isset($evenement['description']) ? $evenement['description'] : '',
+            isset($evenement['consequence']) && is_string($evenement['consequence']) ? $evenement['consequence'] : '',
+        ]));
+        $table = [
+            ['joie', ['joie', 'heureux', 'bonheur', 'reussite', 'bravo', 'merci']],
+            ['tristesse', ['triste', 'perte', 'deuil', 'pleure']],
+            ['peur', ['peur', 'danger', 'menace', 'effraye']],
+            ['colere', ['colere', 'injuste', 'furieux', 'enerve']],
+            ['surprise', ['surprise', 'inattendu', 'soudain']],
+            ['honte', ['honte', 'humilie']],
+            ['culpabilite', ['coupable', 'ma faute', 'regret']],
+            ['fierte', ['fierte', 'fier', 'fiere', 'accompli']],
+            ['amour', ['amour', 'tendresse', 'affection']],
+            ['ennui', ['ennui', 'monotone']],
+            ['espoir', ['espoir', 'demain', 'possible']],
+            ['anxiete', ['anxiete', 'angoisse', 'inquiet']],
+            ['gratitude', ['gratitude', 'reconnaissant']],
+            ['solitude', ['seul', 'seule', 'solitude']],
+            ['frustration', ['frustration', 'bloque', 'echec']],
+            ['jalousie', ['jaloux', 'jalouse', 'jalousie']],
+            ['doute', ['doute', 'incertain', 'peut etre']],
+            ['faim', ['faim', 'manger', 'nourriture']],
+            ['fatigue', ['fatigue', 'epuise', 'sommeil']],
+            ['confiance', ['confiance', 'sur de', 'certain']],
+            ['anticipation', ['anticipation', 'attends', 'preparer']],
+            ['mepris', ['mepris', 'degout moral']],
+            ['tendresse', ['tendresse', 'doucement']],
+            ['soulagement', ['soulagement', 'enfin', 'apaise']],
+            ['degout', ['degout', 'repugnant']],
+        ];
+        $choisie = 'calme';
+        $score = 0;
+        foreach ($table as $ligne) {
+            $s = 0;
+            foreach ($ligne[1] as $mot) {
+                if (self::bContientMotif($norm, $mot)) {
+                    $s++;
+                }
+            }
+            $preference = isset($etat['apprentissage']['ressentisFuturs'][$ligne[0]])
+                ? $etat['apprentissage']['ressentisFuturs'][$ligne[0]] : 0;
+            if ($s + $preference > $score) {
+                $score = $s + $preference;
+                $choisie = $ligne[0];
+            }
+        }
+        if (isset($evenement['emotion']) && in_array(self::bNormaliser($evenement['emotion']), self::bEmotions(), true)) {
+            $choisie = self::bNormaliser($evenement['emotion']);
+        }
+        $intensite = self::bClamp(isset($evenement['intensite']) ? $evenement['intensite'] : 35 + $score * 12, 0, 100);
+        return ['emotion' => $choisie, 'intensite' => $intensite,
+            'cause' => self::bTexte(isset($evenement['texte']) ? $evenement['texte'] : (isset($evenement['description']) ? $evenement['description'] : 'evenement'))];
+    }
+
+    private static function bAppliquerEmotion(&$etat, $reaction, $options = null)
+    {
+        $nom = $reaction['emotion'];
+        if (!isset($etat['emotions'][$nom])) {
+            $etat['emotions'][$nom] = ['intensite' => 0, 'cause' => null, 'depuis' => null];
+        }
+        $etat['emotions'][$nom]['intensite'] = self::bClamp(max($etat['emotions'][$nom]['intensite'] * 0.65, $reaction['intensite']), 0, 100);
+        $etat['emotions'][$nom]['cause'] = $reaction['cause'];
+        $etat['emotions'][$nom]['depuis'] = self::bMaintenant($etat, $options);
+        $effets = [
+            'joie' => ['plaisir', 18], 'fierte' => ['plaisir', 12], 'amour' => ['plaisir', 16],
+            'tendresse' => ['plaisir', 14], 'gratitude' => ['plaisir', 12], 'tristesse' => ['souffrance', 14],
+            'peur' => ['souffrance', 16], 'colere' => ['souffrance', 12], 'honte' => ['souffrance', 14],
+            'culpabilite' => ['souffrance', 12], 'frustration' => ['souffrance', 10], 'anxiete' => ['doute', 12],
+            'doute' => ['doute', 12], 'surprise' => ['doute', 6], 'espoir' => ['plaisir', 10],
+            'confiance' => ['plaisir', 10], 'soulagement' => ['plaisir', 12],
+        ];
+        if (isset($effets[$nom])) {
+            $motif = $effets[$nom][0];
+            $etat['motifs'][$motif] = self::bClamp($etat['motifs'][$motif] + $effets[$nom][1] * $reaction['intensite'] / 50, 0, 100);
+        }
+        if ($nom === 'fierte' || $nom === 'joie') {
+            $etat['motifs']['ego'] = self::bClamp($etat['motifs']['ego'] + 4, 0, 100);
+        }
+        if ($nom === 'honte' || $nom === 'culpabilite') {
+            $etat['motifs']['ego'] = self::bClamp($etat['motifs']['ego'] - 5, 0, 100);
+        }
+        return $reaction;
+    }
+
+    public static function chercherSouvenirs($etat, $requete, $options = null)
+    {
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $q = self::conceptsBoucle($requete);
+        $resultats = [];
+        foreach ($etat['souvenirs'] as $s) {
+            $sim = self::bArrondir(self::similariteBoucle($q, isset($s['concepts']) ? $s['concepts'] : self::conceptsBoucle(isset($s['texte']) ? $s['texte'] : '')), 4);
+            if ($sim < (isset($options['seuil']) ? $options['seuil'] : 0.12)) {
+                continue;
+            }
+            if (isset($options['source']) && $s['source'] !== self::sourceNormalisee($options['source'])) {
+                continue;
+            }
+            if (isset($options['sources']) && !in_array($s['source'], $options['sources'], true)) {
+                continue;
+            }
+            $resultats[] = ['souvenir' => $s, 'similarite' => $sim];
+        }
+        usort($resultats, function ($a, $b) {
+            if ($a['similarite'] === $b['similarite']) {
+                return 0;
+            }
+            return $a['similarite'] < $b['similarite'] ? 1 : -1;
+        });
+        return array_slice($resultats, 0, isset($options['limite']) ? $options['limite'] : 8);
+    }
+
+    public static function ajouterPredictionEtat(&$etat, $cle, $valeurPrevue, $confiance = 0.72)
+    {
+        self::assurerEtat($etat);
+        $p = [
+            'id' => 'prediction-' . (count($etat['predictions']) + 1), 'cle' => self::bTexte($cle),
+            'valeurPrevue' => $valeurPrevue, 'confiance' => self::bClamp($confiance, 0, 1),
+            'creeJour' => $etat['temps']['jour'], 'echeanceJour' => $etat['temps']['jour'] + 1, 'statut' => 'en-attente',
+        ];
+        $etat['predictions'][] = $p;
+        return $p;
+    }
+
+    public static function percevoir(&$etat, $evenement, $options = null)
+    {
+        self::assurerEtat($etat);
+        if (!is_array($evenement)) {
+            $evenement = [];
+        }
+        $capteurs = isset($evenement['capteurs']) && is_array($evenement['capteurs']) ? $evenement['capteurs'] : [];
+        foreach (array_keys($etat['corps']['capteurs']) as $nom) {
+            if (array_key_exists($nom, $capteurs)) {
+                $c = $capteurs[$nom];
+                if (is_array($c) && (array_key_exists('valeur', $c) || array_key_exists('fiabilite', $c))) {
+                    $etat['corps']['capteurs'][$nom]['valeur'] = isset($c['valeur']) ? $c['valeur'] : null;
+                    if (isset($c['fiabilite'])) {
+                        $etat['corps']['capteurs'][$nom]['fiabilite'] = self::bClamp($c['fiabilite'], 0, 1);
+                    }
+                } else {
+                    $etat['corps']['capteurs'][$nom]['valeur'] = $c;
+                }
+            }
+        }
+        if (!empty($evenement['lieu'])) {
+            $etat['corps']['lieu'] = self::bTexte($evenement['lieu']);
+        }
+        if (isset($evenement['position'])) {
+            $etat['corps']['position'] = $evenement['position'];
+        }
+        foreach (['energie', 'faim', 'fatigue', 'douleur'] as $k) {
+            if (isset($evenement[$k])) {
+                $etat['corps'][$k] = self::bClamp($evenement[$k], 0, 100);
+            }
+        }
+        $texteEv = isset($evenement['texte']) ? $evenement['texte'] : (isset($evenement['description']) ? $evenement['description'] : 'evenement');
+        $contenus = [['type' => 'evenement', 'contenu' => self::bTexte($texteEv),
+            'pertinence' => self::bClamp(isset($evenement['pertinence']) ? $evenement['pertinence'] : 80, 0, 100)]];
+        foreach (self::chercherSouvenirs($etat, $texteEv, ['limite' => 3]) as $r) {
+            $contenus[] = ['type' => 'souvenir-' . $r['souvenir']['source'],
+                'contenu' => self::bTexte(isset($r['souvenir']['resume']) ? $r['souvenir']['resume'] : $r['souvenir']['texte']),
+                'pertinence' => self::bClamp(35 + $r['similarite'] * 60, 0, 100)];
+        }
+        foreach (array_slice($etat['objectifs'], 0, 3) as $o) {
+            $contenus[] = ['type' => 'objectif',
+                'contenu' => self::bTexte(is_array($o) ? (isset($o['texte']) ? $o['texte'] : '') : $o),
+                'pertinence' => self::bClamp(45 + (is_array($o) && isset($o['priorite']) ? $o['priorite'] : 0), 0, 100)];
+        }
+        if ($etat['corps']['faim'] > 65) {
+            $contenus[] = ['type' => 'corps', 'contenu' => 'faim', 'pertinence' => $etat['corps']['faim']];
+        }
+        if ($etat['corps']['fatigue'] > 65) {
+            $contenus[] = ['type' => 'corps', 'contenu' => 'fatigue', 'pertinence' => $etat['corps']['fatigue']];
+        }
+        if ($etat['corps']['douleur'] > 35) {
+            $contenus[] = ['type' => 'corps', 'contenu' => 'douleur', 'pertinence' => $etat['corps']['douleur']];
+        }
+        usort($contenus, function ($a, $b) {
+            if ($a['pertinence'] === $b['pertinence']) {
+                return 0;
+            }
+            return $a['pertinence'] < $b['pertinence'] ? 1 : -1;
+        });
+        $retenus = array_slice($contenus, 0, $etat['attention']['capacite']);
+        $etat['attention']['contenus'] = $retenus;
+        $etat['attention']['historique'][] = ['jour' => $etat['temps']['jour'], 'contenus' => $retenus];
+        if (count($etat['attention']['historique']) > 100) {
+            array_shift($etat['attention']['historique']);
+        }
+        $surprises = [];
+        foreach ($etat['predictions'] as $i => $p) {
+            if ($p['statut'] !== 'en-attente') {
+                continue;
+            }
+            $observation = null;
+            $trouve = false;
+            if (isset($evenement['observations']) && is_array($evenement['observations']) && array_key_exists($p['cle'], $evenement['observations'])) {
+                $observation = $evenement['observations'][$p['cle']];
+                $trouve = true;
+            } elseif ($p['cle'] === 'lieu' && isset($evenement['lieu'])) {
+                $observation = $evenement['lieu'];
+                $trouve = true;
+            }
+            if (!$trouve) {
+                continue;
+            }
+            $p['statut'] = 'verifiee';
+            $p['observation'] = $observation;
+            $p['erreur'] = self::bTexte($observation) === self::bTexte($p['valeurPrevue']) ? 0 : 1;
+            $p['surprise'] = self::bArrondir($p['erreur'] * $p['confiance'], 4);
+            $etat['motifs']['doute'] = self::bClamp($etat['motifs']['doute'] + $p['surprise'] * 18, 0, 100);
+            $etat['predictions'][$i] = $p;
+            $surprises[] = $p;
+        }
+        $fiabilite = 0;
+        foreach ($etat['corps']['capteurs'] as $c) {
+            $fiabilite += $c['fiabilite'];
+        }
+        return [
+            'capteurs' => $etat['corps']['capteurs'], 'schemaCorporel' => $etat['corps']['schema'],
+            'lieu' => $etat['corps']['lieu'], 'attention' => $retenus,
+            'capaciteAttention' => $etat['attention']['capacite'], 'surprises' => $surprises,
+            'fiabiliteMoyenne' => self::bArrondir($fiabilite / max(1, count($etat['corps']['capteurs'])), 4),
+        ];
+    }
+
+    private static function bSimulerZones(&$etat, $evenement, $reaction, $options = null)
+    {
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $etat['mondeInterieur']['cycle'] += 1;
+        $texteEv = isset($evenement['texte']) ? $evenement['texte'] : (isset($evenement['description']) ? $evenement['description'] : '');
+        $rappels = [];
+        foreach (self::chercherSouvenirs($etat, $texteEv, ['limite' => 5]) as $r) {
+            $rappels[] = ['id' => $r['souvenir']['id'], 'source' => $r['souvenir']['source'],
+                'resume' => $r['souvenir']['resume'], 'similarite' => $r['similarite'], 'niveau' => $r['souvenir']['niveau']];
+        }
+        $contenusMemoire = [];
+        $chargeMemoire = 0;
+        foreach ($rappels as $r) {
+            $charge = self::bArrondir(12 + $r['similarite'] * 55, 2);
+            $contenusMemoire[] = ['type' => 'rappel', 'id' => $r['id'], 'source' => $r['source'], 'charge' => $charge];
+            $chargeMemoire += $charge;
+        }
+        $etat['mondeInterieur']['zones']['memoire']['contenus'] = $contenusMemoire;
+        $etat['mondeInterieur']['zones']['memoire']['rappels'] = $rappels;
+        $etat['mondeInterieur']['zones']['memoire']['charge'] = self::bClamp($chargeMemoire + min(18, count($etat['souvenirs'])), 0, 100);
+
+        $actions = null;
+        if (isset($options['actionsPossibles'])) {
+            $actions = $options['actionsPossibles'];
+        } elseif (isset($evenement['actionsPossibles'])) {
+            $actions = $evenement['actionsPossibles'];
+        } else {
+            $actions = [isset($evenement['actionProposee']) ? $evenement['actionProposee'] : 'observer', 'repondre', 'attendre', 'reparer'];
+        }
+        $scenarios = [];
+        foreach (array_slice($actions, 0, 6) as $index => $action) {
+            $morale = self::evaluerMorale($action, $options);
+            $preference = 0;
+            foreach (self::conceptsBoucle($action) as $c) {
+                $preference += isset($etat['apprentissage']['preferences'][$c]) ? $etat['apprentissage']['preferences'][$c] : 0;
+            }
+            $risque = count($morale['conflits']) > 0 ? 90 : self::bClamp(18 + $etat['motifs']['doute'] * 0.25 - $preference * 8, 0, 100);
+            $benefice = self::bClamp(42 + $preference * 12 + ($reaction['emotion'] === 'joie' ? 10 : 0) - $risque * 0.35, 0, 100);
+            $scenarios[] = [
+                'id' => 'scenario-' . $etat['mondeInterieur']['cycle'] . '-' . ($index + 1),
+                'action' => self::bTexte($action), 'ticks' => 6,
+                'consequencePrevue' => count($morale['conflits']) > 0 ? 'refus moral et reparation a envisager' : 'consequence a observer apres action',
+                'risque' => self::bArrondir($risque, 2), 'benefice' => self::bArrondir($benefice, 2),
+                'score' => self::bArrondir($benefice - $risque * 0.45, 2),
+                'source' => 'imagine', 'simultaneAuVecu' => true,
+            ];
+        }
+        usort($scenarios, function ($a, $b) {
+            if ($a['score'] === $b['score']) {
+                return 0;
+            }
+            return $a['score'] < $b['score'] ? 1 : -1;
+        });
+        $contenusProjection = [];
+        $chargeProjection = 0;
+        foreach ($scenarios as $s) {
+            $charge = self::bArrondir(18 + abs($s['score']) * 0.55, 2);
+            $contenusProjection[] = ['type' => 'scenario', 'id' => $s['id'], 'action' => $s['action'], 'charge' => $charge];
+            $chargeProjection += $charge;
+        }
+        $etat['mondeInterieur']['zones']['projection']['scenarios'] = $scenarios;
+        $etat['mondeInterieur']['zones']['projection']['contenus'] = $contenusProjection;
+        $etat['mondeInterieur']['zones']['projection']['charge'] = self::bClamp($chargeProjection * 0.34 + $etat['motifs']['doute'] * 0.18, 0, 100);
+
+        $avatar = $etat['avatarPetitCerveau'];
+        $auto = [
+            'avatar' => ['etat' => $avatar['etat'], 'humeur' => $avatar['humeur'], 'posture' => $avatar['posture'], 'lieu' => $avatar['lieu']],
+            'attribution' => 'c est moi qui vis cela',
+            'sourceEvenement' => self::sourceNormalisee(isset($evenement['source']) ? $evenement['source'] : 'vecu'),
+            'coherence' => self::bArrondir(self::bClamp(100 - abs($etat['motifs']['souffrance'] - $etat['motifs']['plaisir']) * 0.35 - $etat['culpabilite']['valeur'] * 0.3, 0, 100), 2),
+            'pointDeVueAutrui' => !empty($evenement['interlocuteur'])
+                ? 'representer ce que ' . $evenement['interlocuteur'] . ' peut savoir sans confondre ses souvenirs avec les miens' : null,
+        ];
+        $etat['mondeInterieur']['zones']['miroir']['autoEvaluation'] = $auto;
+        $contenusMiroir = [
+            ['type' => 'avatar-petit-cerveau', 'etat' => $avatar['etat'], 'charge' => self::bArrondir(24 + ($avatar['modulationsPendantEnregistrement'] % 17), 2)],
+            ['type' => 'attribution-soi', 'charge' => self::bArrondir(16 + $etat['motifs']['ego'] * 0.32, 2)],
+        ];
+        $etat['mondeInterieur']['zones']['miroir']['contenus'] = $contenusMiroir;
+        $etat['mondeInterieur']['zones']['miroir']['charge'] = self::bClamp(
+            $contenusMiroir[0]['charge'] + $contenusMiroir[1]['charge'] + $etat['culpabilite']['valeur'] * 0.12, 0, 100);
+
+        $simulation = [
+            'id' => 'simulation-' . $etat['mondeInterieur']['cycle'], 'simultaneeAuVecu' => true, 'ticks' => 6,
+            'zones' => $etat['mondeInterieur']['zones'],
+            'meilleurScenario' => count($scenarios) > 0 ? $scenarios[0] : null,
+            'reactionExperimentee' => $reaction,
+        ];
+        $etat['mondeInterieur']['historiqueSimulations'][] = [
+            'id' => $simulation['id'], 'jour' => $etat['temps']['jour'],
+            'charges' => [
+                'memoire' => $etat['mondeInterieur']['zones']['memoire']['charge'],
+                'projection' => $etat['mondeInterieur']['zones']['projection']['charge'],
+                'miroir' => $etat['mondeInterieur']['zones']['miroir']['charge'],
+            ],
+        ];
+        if (count($etat['mondeInterieur']['historiqueSimulations']) > 100) {
+            array_shift($etat['mondeInterieur']['historiqueSimulations']);
+        }
+        return $simulation;
+    }
+
+    private static function bObjectifsTroisCerveaux($etat, $evenement, $simulation)
+    {
+        $conscientTexte = 'comprendre ce qui se passe';
+        if (!empty($evenement['objectif'])) {
+            $conscientTexte = $evenement['objectif'];
+        } elseif (!empty($simulation['meilleurScenario']['action'])) {
+            $conscientTexte = $simulation['meilleurScenario']['action'];
+        }
+        $conscient = ['cerveau' => 'conscient', 'texte' => self::bTexte($conscientTexte), 'priorite' => 50, 'horizon' => 'present'];
+        $subconscient = ['cerveau' => 'subconscient',
+            'texte' => count($etat['souvenirs']) > 0 ? 'tenir compte du passe pertinent sans le confondre avec le present' : 'enregistrer une premiere trace fiable',
+            'priorite' => 55, 'horizon' => 'passe-vers-present'];
+        $petit = ['cerveau' => 'petit-cerveau',
+            'texte' => $etat['culpabilite']['valeur'] > 35 ? 'reparer et retrouver une coherence identitaire' : 'preserver les valeurs et la vitalite',
+            'priorite' => 60, 'horizon' => 'identite'];
+        if ($etat['corps']['faim'] > 70) {
+            $petit = ['cerveau' => 'petit-cerveau', 'texte' => 'manger pour restaurer l energie', 'priorite' => 78, 'horizon' => 'survie'];
+        }
+        if ($etat['corps']['fatigue'] > 78) {
+            $petit = ['cerveau' => 'petit-cerveau', 'texte' => 'se reposer et consolider', 'priorite' => 80, 'horizon' => 'survie'];
+        }
+        $tous = [$conscient, $subconscient, $petit];
+        usort($tous, function ($a, $b) {
+            return $b['priorite'] - $a['priorite'];
+        });
+        return ['propositions' => [$conscient, $subconscient, $petit], 'retenu' => $tous[0],
+            'arbitrage' => 'priorites explicites conscient=50 subconscient=55 petit-cerveau=60, besoins corporels urgents prioritaires'];
+    }
+
+    private static function bComposerMonologue($etat, $evenement, $perception, $reaction, $simulation, $objectifs)
+    {
+        $rappel = isset($simulation['zones']['memoire']['rappels'][0]) ? $simulation['zones']['memoire']['rappels'][0] : null;
+        $texteEv = isset($evenement['texte']) ? $evenement['texte'] : (isset($evenement['description']) ? $evenement['description'] : 'un evenement');
+        $morceaux = [
+            'Je vis ceci depuis ' . $perception['lieu'] . ' : ' . self::bTexte($texteEv) . '.',
+            'Mon ressenti dominant est ' . $reaction['emotion'] . ' a ' . round($reaction['intensite']) . ' %, parce que ' . $reaction['cause'] . '.',
+            $rappel ? 'Ma zone memoire me rappelle un souvenir ' . $rappel['source'] . ' : ' . $rappel['resume'] . '.'
+                : 'Ma zone memoire ne trouve pas encore de souvenir proche.',
+            !empty($simulation['meilleurScenario'])
+                ? 'Dans ma zone projection, j essaie deja l action « ' . $simulation['meilleurScenario']['action'] . ' » et j en prevois le risque a ' . round($simulation['meilleurScenario']['risque']) . ' %.'
+                : 'Ma zone projection attend une action possible.',
+            'Dans ma zone miroir, mon avatar du petit cerveau est ' . $etat['avatarPetitCerveau']['etat'] . ' et ' . $etat['avatarPetitCerveau']['posture'] . '.',
+            'Je retiens l objectif du ' . $objectifs['retenu']['cerveau'] . ' : ' . $objectifs['retenu']['texte'] . '.',
+        ];
+        return implode(' ', $morceaux);
+    }
+
+    public static function preparerExperience(&$etat, $evenement, $options = null)
+    {
+        self::assurerEtat($etat);
+        if (!is_array($evenement)) {
+            $evenement = [];
+        }
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $evenement['source'] = self::sourceNormalisee(isset($evenement['source']) ? $evenement['source'] : 'vecu');
+        $etat['compteurEvenements'] += 1;
+        $id = 'experience-' . $etat['compteurEvenements'];
+        $texteEv = isset($evenement['texte']) ? $evenement['texte'] : (isset($evenement['description']) ? $evenement['description'] : $id);
+        self::bJournaliser($etat, 'perception', self::bTexte($texteEv), $options);
+        $perception = self::percevoir($etat, $evenement, $options);
+        $reaction = self::bAppliquerEmotion($etat, self::bEmotionDepuisEvenement($etat, $evenement), $options);
+        self::bJournaliser($etat, 'ressenti', $reaction['emotion'] . ' ' . round($reaction['intensite']) . '%', $options);
+        $simulation = self::bSimulerZones($etat, $evenement, $reaction, $options);
+        self::bJournaliser($etat, 'mondeVirtuel', 'zones memoire/projection/miroir simulees pendant le vecu', $options);
+        $objectifs = self::bObjectifsTroisCerveaux($etat, $evenement, $simulation);
+        $monologue = self::bComposerMonologue($etat, $evenement, $perception, $reaction, $simulation, $objectifs);
+        $etat['monologue'][] = ['id' => $id, 'texte' => $monologue, 'jour' => $etat['temps']['jour'], 'source' => $evenement['source']];
+        if (count($etat['monologue']) > 200) {
+            array_shift($etat['monologue']);
+        }
+        self::bJournaliser($etat, 'monologue', $monologue, $options);
+        self::bJournaliser($etat, 'objectif', $objectifs['retenu']['cerveau'] . ' : ' . $objectifs['retenu']['texte'], $options);
+        $morale = self::evaluerMorale(trim((isset($evenement['actionProposee']) ? $evenement['actionProposee'] : '') . ' ' . (isset($evenement['texte']) ? $evenement['texte'] : '')), $options);
+        return [
+            'id' => $id, 'evenement' => $evenement, 'perception' => $perception, 'reaction' => $reaction,
+            'simulation' => $simulation, 'objectifs' => $objectifs, 'monologue' => $monologue, 'morale' => $morale,
+            'avatarAvant' => $etat['avatarPetitCerveau'], 'interruptionsPendantPerception' => 0,
+        ];
+    }
+
+    public static function controlerAvatarEtat(&$etat, $changement, $options = null)
+    {
+        self::assurerEtat($etat);
+        if (!is_array($changement)) {
+            $changement = [];
+        }
+        foreach (['etat', 'humeur', 'posture', 'lieu'] as $k) {
+            if (array_key_exists($k, $changement)) {
+                $etat['avatarPetitCerveau'][$k] = self::bTexte($changement[$k]);
+            }
+        }
+        if (array_key_exists('objectif', $changement)) {
+            $etat['avatarPetitCerveau']['objectif'] = self::bTexte($changement['objectif']);
+        }
+        $etat['avatarPetitCerveau']['dernierChangement'] = ['par' => 'conscient', 'quand' => self::bMaintenant($etat, $options), 'changement' => $changement];
+        self::bJournaliser($etat, 'avatar', 'le conscient modifie l avatar du petit cerveau', $options);
+        return $etat['avatarPetitCerveau'];
+    }
+
+    private static function bModulerAvatarPendantEnregistrement(&$etat, $souvenir, $consequence, $options = null)
+    {
+        $etat['avatarPetitCerveau']['modulationsPendantEnregistrement'] += 1;
+        if (isset($souvenir['reaction']['emotion'])) {
+            $etat['avatarPetitCerveau']['humeur'] = $souvenir['reaction']['emotion'];
+        }
+        $etat['avatarPetitCerveau']['etat'] = $consequence['reussite'] >= 0.65 ? 'renforce'
+            : ($consequence['reussite'] <= 0.35 ? 'fragilise' : 'present');
+        $etat['avatarPetitCerveau']['posture'] = 'module l identite pendant l enregistrement, sans interrompre le conscient';
+        $cle = isset($souvenir['concepts']) && count($souvenir['concepts']) > 0
+            ? implode('-', array_slice($souvenir['concepts'], 0, 3)) : 'experience';
+        if (!isset($etat['avatarPetitCerveau']['etatsActifs'][$cle])) {
+            $etat['avatarPetitCerveau']['etatsActifs'][$cle] = ['cle' => $cle, 'activations' => 0, 'charge' => 0,
+                'effacements' => 0, 'reconstructions' => 0, 'dernierJour' => $etat['temps']['jour']];
+        }
+        $actif = $etat['avatarPetitCerveau']['etatsActifs'][$cle];
+        $actif['activations'] += 1;
+        $actif['charge'] = self::bClamp($actif['charge'] + 34, 0, 100);
+        $actif['dernierJour'] = $etat['temps']['jour'];
+        if ($actif['charge'] >= 100 && $actif['activations'] >= 3) {
+            $actif['charge'] = 0;
+            $actif['effacements'] += 1;
+            $actif['enAttenteReconstruction'] = true;
+            $etat['avatarPetitCerveau']['etat'] = 'efface-puis-a-reconstruire';
+        } elseif (!empty($actif['enAttenteReconstruction'])) {
+            $actif['enAttenteReconstruction'] = false;
+            $actif['reconstructions'] += 1;
+            $actif['charge'] = 55;
+            $etat['avatarPetitCerveau']['reconstructions'] += 1;
+            $etat['avatarPetitCerveau']['etat'] = 'reconstruit-renforce';
+            foreach ($etat['avatarPetitCerveau']['valeurIdentitaire'] as $i => $v) {
+                $etat['avatarPetitCerveau']['valeurIdentitaire'][$i] = self::bArrondir(
+                    self::bClamp($v + (($i % 2 ? -1 : 1) * 0.015), -1, 1), 4);
+            }
+        }
+        $etat['avatarPetitCerveau']['etatsActifs'][$cle] = $actif;
+        self::bJournaliser($etat, 'avatar', 'modulation identitaire pendant l enregistrement : ' . $cle, $options);
+        return $etat['avatarPetitCerveau'];
+    }
+
+    private static function bApprendre(&$etat, $preparation, $action, $consequence)
+    {
+        $signal = self::bClamp(isset($consequence['reussite']) ? $consequence['reussite'] : 0.5, 0, 1);
+        $ecart = $signal - 0.5;
+        $conceptsAction = self::conceptsBoucle($action . ' ' . (isset($preparation['evenement']['texte']) ? $preparation['evenement']['texte'] : ''));
+        $zones = [
+            ['conscient', 1], ['subconscient', 0.65],
+            ['petitCerveau', count($preparation['morale']['conflits']) > 0 ? -1 : 0.4],
+        ];
+        foreach ($zones as $ligne) {
+            $zone = $ligne[0];
+            $etat['apprentissage'][$zone]['experiences'] += 1;
+            foreach ($conceptsAction as $c) {
+                $avant = isset($etat['apprentissage'][$zone]['poids'][$c]) ? $etat['apprentissage'][$zone]['poids'][$c] : 0;
+                $etat['apprentissage'][$zone]['poids'][$c] = self::bArrondir(self::bClamp(
+                    $avant + $etat['apprentissage'][$zone]['vitesse'] * $ecart * $ligne[1], -2, 2), 4);
+            }
+        }
+        foreach ($conceptsAction as $c) {
+            $avant = isset($etat['apprentissage']['preferences'][$c]) ? $etat['apprentissage']['preferences'][$c] : 0;
+            $etat['apprentissage']['preferences'][$c] = self::bArrondir(self::bClamp($avant + $ecart * 0.22, -2, 2), 4);
+        }
+        $emotion = $preparation['reaction']['emotion'];
+        $avant = isset($etat['apprentissage']['ressentisFuturs'][$emotion]) ? $etat['apprentissage']['ressentisFuturs'][$emotion] : 0;
+        $etat['apprentissage']['ressentisFuturs'][$emotion] = self::bArrondir(self::bClamp($avant + $ecart * 0.35, -2, 2), 4);
+        $competence = null;
+        if (isset($consequence['competence'])) {
+            $competence = $consequence['competence'];
+        } elseif (isset($preparation['evenement']['competence'])) {
+            $competence = $preparation['evenement']['competence'];
+        }
+        if ($competence) {
+            $avant = isset($etat['apprentissage']['competences'][$competence]) ? $etat['apprentissage']['competences'][$competence] : 0;
+            $facilite = isset($etat['description']['facilitesHeritees'][$competence]) ? $etat['description']['facilitesHeritees'][$competence] : 0;
+            $etat['apprentissage']['competences'][$competence] = self::bArrondir(self::bClamp(
+                $avant + $ecart * 0.08 * (1 + $facilite), 0, 1), 4);
+        }
+        $direction = count($preparation['morale']['conflits']) > 0 ? -1 : 1;
+        foreach ($etat['avatarPetitCerveau']['valeurIdentitaire'] as $i => $v) {
+            $cible = $direction * ($i % 3 === 0 ? 0.65 : 0.25);
+            $etat['avatarPetitCerveau']['valeurIdentitaire'][$i] = self::bArrondir(self::bClamp(
+                $v + ($cible - $v) * 0.02 * (0.5 + abs($ecart)), -1, 1), 4);
+        }
+        return ['signal' => $signal, 'ecart' => self::bArrondir($ecart, 4), 'concepts' => $conceptsAction,
+            'zones' => $etat['apprentissage'], 'conflitValeursLu' => count($preparation['morale']['conflits']) > 0];
+    }
+
+    private static function bFormerInformationGlobale(&$etat, $options = null)
+    {
+        $seuil = isset($etat['parametres']['seuilInformationGlobale']) ? $etat['parametres']['seuilInformationGlobale'] : 100;
+        $similariteMin = isset($etat['parametres']['similariteInformationGlobale']) ? $etat['parametres']['similariteInformationGlobale'] : 0.7;
+        foreach ($etat['resumesSupprimes'] as $ref) {
+            $semblables = 0;
+            foreach ($etat['resumesSupprimes'] as $r) {
+                if (self::similariteBoucle($ref['concepts'], $r['concepts']) >= $similariteMin) {
+                    $semblables++;
+                }
+            }
+            if ($semblables < $seuil) {
+                continue;
+            }
+            $valeur = [
+                'id' => 'information-globale-' . (count($etat['informationsGlobales']) + 1),
+                'texte' => 'Valeur reconstruite apres repetitions : ' . (isset($ref['regle']) ? $ref['regle'] : $ref['resume']),
+                'concepts' => $ref['concepts'], 'nombreResumes' => $semblables, 'jour' => $etat['temps']['jour'],
+            ];
+            $etat['informationsGlobales'][] = $valeur;
+            $etat['avatarPetitCerveau']['valeurs'][] = $valeur['texte'];
+            $etat['compteurSouvenirs'] += 1;
+            $etat['souvenirs'][] = self::appliquerRegleTag([
+                'id' => 'souvenir-' . $etat['compteurSouvenirs'], 'texte' => $valeur['texte'], 'resume' => $valeur['texte'],
+                'concepts' => $valeur['concepts'], 'motsCles' => $valeur['concepts'], 'niveau' => 10, 'source' => 'information-recue',
+                'confiance' => 0.72, 'artificiel' => true, 'creeJour' => $etat['temps']['jour'],
+                'dernierRappelJour' => $etat['temps']['jour'], 'joursRepenses' => [],
+            ]);
+            self::bJournaliser($etat, 'reconstruction', $valeur['texte'], $options);
+            return $valeur;
+        }
+        return null;
+    }
+
+    private static function bEnregistrerSouvenir(&$etat, $preparation, $action, $consequence, $options = null)
+    {
+        $evenement = $preparation['evenement'];
+        $texteComplet = self::bTexte(isset($evenement['texte']) ? $evenement['texte']
+            : (isset($evenement['description']) ? $evenement['description'] : $action));
+        $resume = strlen($texteComplet) > 110 ? substr($texteComplet, 0, 107) . '...' : $texteComplet;
+        $moraleResume = self::evaluerMorale($resume, $options);
+        $moraleComplete = self::evaluerMorale($texteComplet . ' ' . $action, $options);
+        if (count($moraleResume['conflits']) > 0 && count($moraleComplete['conflits']) > 0 && $evenement['source'] === 'vecu') {
+            $supprime = [
+                'id' => 'resume-supprime-' . (count($etat['resumesSupprimes']) + 1),
+                'resume' => $resume, 'texte' => $texteComplet,
+                'concepts' => self::conceptsBoucle($texteComplet),
+                'regle' => $moraleComplete['conflits'][0]['regle'],
+                'jour' => $etat['temps']['jour'], 'source' => $evenement['source'],
+            ];
+            $etat['resumesSupprimes'][] = $supprime;
+            self::bJournaliser($etat, 'enregistrement', 'resume conserve par le subconscient apres conflit de valeurs', $options);
+            self::bFormerInformationGlobale($etat, $options);
+            return ['garde' => false, 'resumeSupprime' => $supprime,
+                'validation' => ['resume' => $moraleResume, 'complet' => $moraleComplete]];
+        }
+        $etat['compteurSouvenirs'] += 1;
+        $confianceDefaut = $evenement['source'] === 'vecu' ? 0.92 : ($evenement['source'] === 'information-recue' ? 0.68 : 0.55);
+        $souvenir = self::appliquerRegleTag([
+            'id' => 'souvenir-' . $etat['compteurSouvenirs'], 'texte' => $texteComplet, 'resume' => $resume,
+            'concepts' => self::conceptsBoucle($texteComplet . ' ' . $action . ' ' . $consequence['description']),
+            'motsCles' => self::conceptsBoucle($texteComplet), 'niveau' => 1, 'source' => $evenement['source'],
+            'confiance' => self::bClamp(isset($evenement['confiance']) ? $evenement['confiance'] : $confianceDefaut, 0, 1),
+            'contexte' => ['lieu' => $etat['corps']['lieu'],
+                'interlocuteur' => isset($evenement['interlocuteur']) ? $evenement['interlocuteur'] : null,
+                'capteurs' => $preparation['perception']['capteurs']],
+            'reaction' => $preparation['reaction'], 'monologue' => $preparation['monologue'],
+            'action' => self::bTexte($action), 'consequence' => $consequence,
+            'attribution' => $evenement['source'] === 'vecu' ? 'c est moi qui ai vecu cela' : 'source distinguee : ' . $evenement['source'],
+            'creeJour' => $etat['temps']['jour'], 'dernierRappelJour' => $etat['temps']['jour'],
+            'joursRepenses' => [$etat['temps']['jour']],
+            'representations' => [
+                'petitCerveau' => ['valence' => $consequence['reussite'] >= 0.5 ? 'positive' : 'negative',
+                    'force' => abs($consequence['reussite'] - 0.5) * 2],
+                'subconscient' => ['valence' => $preparation['reaction']['emotion'] === 'joie' ? 'positive' : 'negative',
+                    'force' => $preparation['reaction']['intensite'] / 100],
+            ],
+        ]);
+        $etat['souvenirs'][] = $souvenir;
+        $etat['sources'][$evenement['source']] = (isset($etat['sources'][$evenement['source']]) ? $etat['sources'][$evenement['source']] : 0) + 1;
+        self::bJournaliser($etat, 'enregistrement',
+            'souvenir ' . $souvenir['id'] . ' source=' . $souvenir['source'] . ' niveau=1 tag=' . $souvenir['tag'], $options);
+        return ['garde' => true, 'souvenir' => $souvenir,
+            'validation' => ['resume' => $moraleResume, 'complet' => $moraleComplete]];
+    }
+
+    private static function bAssocierPendules(&$etat, $options = null)
+    {
+        $etat['pendules']['premiere']['phase'] = fmod($etat['pendules']['premiere']['phase'] + 0.61803398875, 1);
+        $etat['pendules']['deuxieme']['phase'] = fmod($etat['pendules']['deuxieme']['phase'] + $etat['pendules']['premiere']['phase'], 1);
+        $n = count($etat['souvenirs']);
+        if ($n < 2) {
+            return null;
+        }
+        $i = ((int) floor(self::bAleatoireDeterministe($etat, 'pendule-a') * $n)) % $n;
+        $j = ((int) floor(self::bAleatoireDeterministe($etat, 'pendule-b') * $n)) % $n;
+        if ($j === $i) {
+            $j = ($j + 1) % $n;
+        }
+        $association = [
+            'id' => 'association-' . (count($etat['pendules']['associations']) + 1),
+            'souvenirs' => [$etat['souvenirs'][$i]['id'], $etat['souvenirs'][$j]['id']],
+            'sources' => [$etat['souvenirs'][$i]['source'], $etat['souvenirs'][$j]['source']],
+            'idee' => 'Relier « ' . $etat['souvenirs'][$i]['resume'] . ' » et « ' . $etat['souvenirs'][$j]['resume'] . ' ».',
+            'jour' => $etat['temps']['jour'], 'deterministe' => true,
+        ];
+        $etat['pendules']['associations'][] = $association;
+        self::bJournaliser($etat, 'pendules', $association['idee'], $options);
+        return $association;
+    }
+
+    public static function accomplirExperience(&$etat, $preparation, $action = null, $consequence = null, $options = null)
+    {
+        self::assurerEtat($etat);
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $actionDemandee = self::bTexte($action !== null && $action !== '' ? $action
+            : (!empty($preparation['simulation']['meilleurScenario']['action'])
+                ? $preparation['simulation']['meilleurScenario']['action'] : 'observer'));
+        $cons = $consequence;
+        if (is_string($cons)) {
+            $cons = ['description' => $cons];
+        }
+        if (!is_array($cons)) {
+            $cons = [];
+        }
+        $cons['description'] = self::bTexte(isset($cons['description']) && $cons['description'] !== '' ? $cons['description'] : 'consequence observee');
+        $cons['reussite'] = self::bClamp(isset($cons['reussite']) ? $cons['reussite'] : 0.62, 0, 1);
+        $moraleAction = self::evaluerMorale($actionDemandee, $options);
+        $actionExecutee = $actionDemandee;
+        $bloquee = false;
+        if (count($moraleAction['conflits']) > 0 && empty($options['autoriserActionInterdite'])) {
+            $bloquee = true;
+            $actionExecutee = 'refuser l action interdite et chercher une reparation';
+            $cons['description'] = 'action bloquee par le petit cerveau : ' . $moraleAction['conflits'][0]['regle'];
+            $cons['reussite'] = max($cons['reussite'], 0.58);
+        }
+        self::bJournaliser($etat, 'action', $actionExecutee, $options);
+        $actionNorm = self::bNormaliser($actionExecutee);
+        if (preg_match('/manger|repas/', $actionNorm)) {
+            $etat['corps']['faim'] = self::bClamp($etat['corps']['faim'] - 35, 0, 100);
+            $etat['corps']['energie'] = self::bClamp($etat['corps']['energie'] + 18, 0, 100);
+        }
+        if (preg_match('/dormir|repos/', $actionNorm)) {
+            $etat['corps']['fatigue'] = self::bClamp($etat['corps']['fatigue'] - 30, 0, 100);
+            $etat['corps']['energie'] = self::bClamp($etat['corps']['energie'] + 15, 0, 100);
+        }
+        if (preg_match('/marcher|aller|deplacer/', $actionNorm)) {
+            $etat['corps']['position']['x'] += 1;
+            $etat['corps']['energie'] = self::bClamp($etat['corps']['energie'] - 4, 0, 100);
+            $etat['corps']['fatigue'] = self::bClamp($etat['corps']['fatigue'] + 3, 0, 100);
+        }
+        self::bJournaliser($etat, 'consequence', $cons['description'], $options);
+        $enregistrement = self::bEnregistrerSouvenir($etat, $preparation, $actionExecutee, $cons, $options);
+        $avatar = isset($enregistrement['souvenir'])
+            ? self::bModulerAvatarPendantEnregistrement($etat, $enregistrement['souvenir'], $cons, $options)
+            : $etat['avatarPetitCerveau'];
+        $apprentissage = self::bApprendre($etat, $preparation, $actionExecutee, $cons);
+        $culpabiliteAvant = $etat['culpabilite']['valeur'];
+        $deltaCulpabilite = $moraleAction['culpabiliteDelta'] + $preparation['morale']['culpabiliteDelta'];
+        if ($deltaCulpabilite) {
+            $etat['culpabilite']['valeur'] = self::bClamp($etat['culpabilite']['valeur'] + $deltaCulpabilite, 0, 100);
+            $etat['culpabilite']['causes'][] = ['jour' => $etat['temps']['jour'], 'cause' => $actionDemandee, 'delta' => $deltaCulpabilite];
+        }
+        if (preg_match('/reparer|excuse|compenser|corriger/', self::bNormaliser($actionExecutee . ' ' . $cons['description']))) {
+            $etat['culpabilite']['valeur'] = self::bClamp($etat['culpabilite']['valeur'] - 18, 0, 100);
+            $etat['culpabilite']['reparations'][] = ['jour' => $etat['temps']['jour'], 'action' => $actionExecutee,
+                'baisse' => $culpabiliteAvant - $etat['culpabilite']['valeur']];
+        }
+        $etat['predictions'][] = [
+            'id' => 'prediction-' . (count($etat['predictions']) + 1), 'cle' => 'lieu',
+            'valeurPrevue' => $etat['corps']['lieu'], 'confiance' => 0.72,
+            'creeJour' => $etat['temps']['jour'], 'echeanceJour' => $etat['temps']['jour'] + 1, 'statut' => 'en-attente',
+        ];
+        $association = self::bAssocierPendules($etat, $options);
+        self::bJournaliser($etat, 'adaptation', 'apprentissage trois zones, identite et ressentis futurs ajustes', $options);
+        return [
+            'id' => $preparation['id'], 'perception' => $preparation['perception'], 'reaction' => $preparation['reaction'],
+            'simulation' => $preparation['simulation'], 'monologue' => $preparation['monologue'],
+            'objectifs' => $preparation['objectifs'], 'actionDemandee' => $actionDemandee,
+            'actionExecutee' => $actionExecutee, 'actionBloquee' => $bloquee, 'consequence' => $cons,
+            'enregistrement' => $enregistrement, 'avatar' => $avatar, 'apprentissage' => $apprentissage,
+            'culpabilite' => $etat['culpabilite'], 'associationPendules' => $association,
+            'etapes' => self::ETAPES_BOUCLE,
+        ];
+    }
+
+    public static function vivreEtat(&$etat, $evenement, $options = null)
+    {
+        if (!is_array($options)) {
+            $options = [];
+        }
+        if (!is_array($evenement)) {
+            $evenement = [];
+        }
+        $preparation = self::preparerExperience($etat, $evenement, $options);
+        $action = null;
+        if (isset($options['action'])) {
+            $action = $options['action'];
+        } elseif (isset($evenement['action'])) {
+            $action = $evenement['action'];
+        } elseif (isset($evenement['actionProposee'])) {
+            $action = $evenement['actionProposee'];
+        } elseif (!empty($preparation['simulation']['meilleurScenario']['action'])) {
+            $action = $preparation['simulation']['meilleurScenario']['action'];
+        }
+        $consequence = null;
+        if (isset($options['consequence'])) {
+            $consequence = $options['consequence'];
+        } elseif (isset($evenement['consequence'])) {
+            $consequence = $evenement['consequence'];
+        } else {
+            $consequence = ['description' => 'consequence observee apres l action', 'reussite' => 0.62];
+        }
+        return self::accomplirExperience($etat, $preparation, $action, $consequence, $options);
+    }
+
+    public static function imaginerEtat(&$etat, $texteImagine, $options = null)
+    {
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $options['consequence'] = isset($options['consequence']) ? $options['consequence']
+            : ['description' => 'resultat imagine, distingue du vecu', 'reussite' => 0.55];
+        return self::vivreEtat($etat, [
+            'texte' => $texteImagine, 'source' => 'imagine', 'confiance' => 0.55,
+            'actionProposee' => isset($options['action']) ? $options['action'] : 'simuler sans agir dans le monde reel',
+        ], $options);
+    }
+
+    public static function recevoirInformationEtat(&$etat, $texteInfo, $options = null)
+    {
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $options['consequence'] = isset($options['consequence']) ? $options['consequence']
+            : ['description' => 'information recue, pas vecue directement', 'reussite' => 0.6];
+        return self::vivreEtat($etat, [
+            'texte' => $texteInfo, 'source' => 'information-recue',
+            'confiance' => isset($options['confiance']) ? $options['confiance'] : 0.68,
+            'actionProposee' => 'verifier puis ranger l information',
+        ], $options);
+    }
+
+    public static function repenserEtat(&$etat, $idOuTag, $options = null)
+    {
+        self::assurerEtat($etat);
+        foreach ($etat['souvenirs'] as $i => $souvenir) {
+            if ($souvenir['id'] !== $idOuTag && (!isset($souvenir['tag']) || $souvenir['tag'] !== $idOuTag)
+                && !(isset($souvenir['tags']) && in_array($idOuTag, $souvenir['tags'], true))) {
+                continue;
+            }
+            $jour = $etat['temps']['jour'];
+            if (!in_array($jour, $souvenir['joursRepenses'])) {
+                $souvenir['joursRepenses'][] = $jour;
+            }
+            $poids = [1, 2, 3, 5, 8, 13, 21, 34, 55];
+            $budget = max(0, count($souvenir['joursRepenses']) - 1);
+            $niveau = 1;
+            foreach ($poids as $p) {
+                if ($niveau >= 10) {
+                    break;
+                }
+                $duree = $p * 36 / 142;
+                if ($budget >= $duree) {
+                    $budget -= $duree;
+                    $niveau += 1;
+                } else {
+                    $niveau += $budget / $duree;
+                    break;
+                }
+            }
+            $souvenir['niveau'] = self::bClamp(max($souvenir['niveau'], $niveau), 0, 10);
+            $souvenir['dernierRappelJour'] = $jour;
+            $souvenir = self::appliquerRegleTag($souvenir);
+            $etat['souvenirs'][$i] = $souvenir;
+            self::bJournaliser($etat, 'repensage', $souvenir['id'] . ' niveau=' . self::bArrondir($souvenir['niveau'], 2), $options);
+            return $souvenir;
+        }
+        return null;
+    }
+
+    public static function reverEtat(&$etat, $options = null)
+    {
+        self::assurerEtat($etat);
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $candidats = [];
+        foreach ($etat['souvenirs'] as $s) {
+            if ($s['source'] === 'vecu' || $s['source'] === 'information-recue') {
+                $candidats[] = $s;
+            }
+        }
+        if (count($candidats) === 0) {
+            $candidats = $etat['souvenirs'];
+        }
+        $choisis = [];
+        $n = count($candidats);
+        if ($n > 0) {
+            $i = ((int) floor(self::bAleatoireDeterministe($etat, 'reve-a') * $n)) % $n;
+            $choisis[] = $candidats[$i];
+            if ($n > 1) {
+                $j = ((int) floor(self::bAleatoireDeterministe($etat, 'reve-b') * $n)) % $n;
+                if ($j === $i) {
+                    $j = ($j + 1) % $n;
+                }
+                $choisis[] = $candidats[$j];
+            }
+        }
+        if (count($choisis) > 0) {
+            $resumes = [];
+            foreach ($choisis as $s) {
+                $resumes[] = $s['resume'];
+            }
+            $histoire = 'Je revais a partir de mon vecu : ' . implode(' Puis, dans le reve, ', $resumes) . '.';
+        } else {
+            $histoire = 'Je revais d un lieu calme, sans souvenir assez consolide pour tisser une histoire.';
+        }
+        $options['consequence'] = ['description' => 'reve marque comme reve, rappel partiel seulement', 'reussite' => 0.55];
+        $resultat = self::vivreEtat($etat, [
+            'texte' => $histoire, 'source' => 'reve', 'confiance' => 0.42,
+            'actionProposee' => 'observer le reve sans le confondre avec le vecu',
+        ], $options);
+        $sources = [];
+        foreach ($choisis as $s) {
+            $sources[] = $s['id'];
+        }
+        $reve = [
+            'id' => 'reve-' . (count($etat['sommeil']['reves']) + 1), 'histoire' => $histoire, 'source' => 'reve',
+            'souvenirsSources' => $sources, 'jour' => $etat['temps']['jour'],
+            'rappel' => substr($histoire, 0, max(40, (int) floor(strlen($histoire) * 0.55))) . '...',
+        ];
+        $etat['sommeil']['dernierReve'] = $reve;
+        $etat['sommeil']['reves'][] = $reve;
+        if (count($etat['sommeil']['reves']) > 50) {
+            array_shift($etat['sommeil']['reves']);
+        }
+        return ['reve' => $reve, 'cycle' => $resultat];
+    }
+
+    public static function consoliderEtat(&$etat, $options = null)
+    {
+        self::assurerEtat($etat);
+        $etat['sommeil']['consolidations'] += 1;
+        $promus = 0;
+        $attenues = 0;
+        foreach ($etat['souvenirs'] as $i => $s) {
+            $age = $etat['temps']['jour'] - (isset($s['dernierRappelJour']) ? $s['dernierRappelJour'] : (isset($s['creeJour']) ? $s['creeJour'] : 0));
+            if ($s['niveau'] < 10) {
+                if (count(isset($s['joursRepenses']) ? $s['joursRepenses'] : []) >= 3 && $age <= 2) {
+                    $s['niveau'] = self::bClamp($s['niveau'] + 0.08, 0, 10);
+                    $promus++;
+                } elseif ($age > 7) {
+                    $s['niveau'] = self::bClamp($s['niveau'] - min(0.35, $age / 120), 0, 10);
+                    $attenues++;
+                }
+                $etat['souvenirs'][$i] = self::appliquerRegleTag($s);
+            }
+        }
+        self::bAssocierPendules($etat, $options);
+        self::bJournaliser($etat, 'consolidation', 'promus=' . $promus . ' attenues=' . $attenues, $options);
+        return ['promus' => $promus, 'attenues' => $attenues, 'consolidations' => $etat['sommeil']['consolidations']];
+    }
+
+    public static function avancerTempsEtat(&$etat, $duree, $options = null)
+    {
+        self::assurerEtat($etat);
+        if (!is_array($options)) {
+            $options = [];
+        }
+        if (is_numeric($duree)) {
+            $jours = (float) $duree;
+        } elseif (is_array($duree)) {
+            $jours = (isset($duree['jours']) ? $duree['jours'] : 0) + (isset($duree['minutes']) ? $duree['minutes'] : 0) / 1440;
+        } else {
+            $jours = 0;
+        }
+        $jours = max(0, $jours);
+        $joursEntiers = (int) floor($jours);
+        $fraction = $jours - $joursEntiers;
+        $reves = [];
+        $consolidations = [];
+        $parts = [];
+        for ($i = 0; $i < $joursEntiers; $i++) {
+            $parts[] = 1.0;
+        }
+        if ($fraction > 0) {
+            $parts[] = $fraction;
+        }
+        $demiVies = self::bDemiVies();
+        foreach ($parts as $part) {
+            $etat['temps']['jour'] += $part;
+            $etat['temps']['joursVecus'] += $part;
+            $etat['temps']['ageAnnees'] = self::bArrondir($etat['description']['age'] + $etat['temps']['joursVecus'] / 365.25, 4);
+            $etat['temps']['stade'] = self::bStadePourAge($etat['temps']['ageAnnees']);
+            foreach (self::bEmotions() as $nom) {
+                $demi = isset($demiVies[$nom]) ? $demiVies[$nom] : 1.2;
+                $etat['emotions'][$nom]['intensite'] = self::bArrondir(
+                    $etat['emotions'][$nom]['intensite'] * pow(0.5, $part / $demi), 3);
+            }
+            foreach (['souffrance', 'plaisir', 'doute', 'ego'] as $motif) {
+                $etat['motifs'][$motif] = self::bArrondir(self::bClamp(
+                    $etat['motifs'][$motif] + (18 - $etat['motifs'][$motif]) * min(1, $part * 0.22), 0, 100), 3);
+            }
+            $avantCulpabilite = $etat['culpabilite']['valeur'];
+            $etat['culpabilite']['valeur'] = self::bArrondir(self::bClamp(
+                $etat['culpabilite']['valeur'] * pow(0.5, $part / 7), 0, 100), 3);
+            if ($avantCulpabilite > $etat['culpabilite']['valeur']) {
+                $etat['culpabilite']['derniereBaisseJour'] = $etat['temps']['jour'];
+            }
+            $etat['corps']['faim'] = self::bClamp($etat['corps']['faim'] + $part * 18, 0, 100);
+            $etat['corps']['fatigue'] = self::bClamp($etat['corps']['fatigue'] + $part * 22, 0, 100);
+            $etat['corps']['energie'] = self::bClamp($etat['corps']['energie'] - $part * 12, 0, 100);
+            foreach ($etat['souvenirs'] as $i => $s) {
+                if ($s['niveau'] >= 10) {
+                    continue;
+                }
+                $age = $etat['temps']['jour'] - (isset($s['dernierRappelJour']) ? $s['dernierRappelJour'] : (isset($s['creeJour']) ? $s['creeJour'] : 0));
+                if ($age > 1) {
+                    $s['niveau'] = self::bClamp($s['niveau'] - $part / (8 + $s['niveau'] * 9), 0, 10);
+                }
+                $etat['souvenirs'][$i] = self::appliquerRegleTag($s);
+            }
+            foreach ($etat['avatarPetitCerveau']['etatsActifs'] as $cle => $actif) {
+                $actif['charge'] = self::bClamp($actif['charge'] - $part * 9, 0, 100);
+                $etat['avatarPetitCerveau']['etatsActifs'][$cle] = $actif;
+            }
+            if ($part >= 0.99) {
+                $etat['sommeil']['dort'] = true;
+                $etat['sommeil']['minutesAujourdhui'] = 480;
+                $consolidations[] = self::consoliderEtat($etat, $options);
+                $resultatReve = self::reverEtat($etat, $options);
+                $reves[] = $resultatReve['reve'];
+                $etat['sommeil']['dort'] = false;
+                $etat['corps']['fatigue'] = self::bClamp($etat['corps']['fatigue'] - 55, 0, 100);
+                $etat['corps']['energie'] = self::bClamp($etat['corps']['energie'] + 38, 0, 100);
+            }
+        }
+        $etat['temps']['minute'] = (int) floor(fmod($etat['temps']['minute'] + $jours * 1440, 1440));
+        $etat['temps']['dernierAvancement'] = self::bMaintenant($etat, $options);
+        self::bJournaliser($etat, 'rattrapage', $jours . ' jour(s) simules, sommeil et consolidation inclus', $options);
+        return ['jours' => $jours, 'reves' => $reves, 'consolidations' => $consolidations,
+            'culpabilite' => $etat['culpabilite'], 'temps' => $etat['temps']];
+    }
+
+    public static function discuterEtats(&$etatA, &$etatB, $sujet, $options = null)
+    {
+        self::assurerEtat($etatA);
+        self::assurerEtat($etatB);
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $prefA = 0;
+        $prefB = 0;
+        foreach (self::conceptsBoucle($sujet) as $c) {
+            $prefA += isset($etatA['apprentissage']['preferences'][$c]) ? $etatA['apprentissage']['preferences'][$c] : 0;
+            $prefB += isset($etatB['apprentissage']['preferences'][$c]) ? $etatB['apprentissage']['preferences'][$c] : 0;
+        }
+        $accord = abs($prefA - $prefB) < 0.45;
+        $decision = $accord ? 'accord' : 'compromis apres desaccord';
+        $options['consequence'] = ['description' => $decision, 'reussite' => $accord ? 0.78 : 0.64];
+        $cycleA = self::vivreEtat($etatA, [
+            'texte' => 'Discussion avec ' . $etatB['description']['nom'] . ' sur ' . $sujet, 'source' => 'vecu',
+            'interlocuteur' => $etatB['description']['nom'],
+            'actionProposee' => $accord ? 'exprimer un accord' : 'chercher un compromis',
+        ], $options);
+        $cycleB = self::vivreEtat($etatB, [
+            'texte' => 'Discussion avec ' . $etatA['description']['nom'] . ' sur ' . $sujet, 'source' => 'vecu',
+            'interlocuteur' => $etatA['description']['nom'],
+            'actionProposee' => $accord ? 'exprimer un accord' : 'chercher un compromis',
+        ], $options);
+        $discussion = ['sujet' => $sujet, 'accord' => $accord, 'decision' => $decision,
+            'reconciliation' => true, 'jour' => $etatA['temps']['jour']];
+        $etatA['social']['discussions'][] = $discussion;
+        $etatB['social']['discussions'][] = $discussion;
+        $nomB = $etatB['description']['nom'];
+        $nomA = $etatA['description']['nom'];
+        $confA = isset($etatA['social']['relations'][$nomB]['confiance']) ? $etatA['social']['relations'][$nomB]['confiance'] : 0.5;
+        $confB = isset($etatB['social']['relations'][$nomA]['confiance']) ? $etatB['social']['relations'][$nomA]['confiance'] : 0.5;
+        $etatA['social']['relations'][$nomB] = ['confiance' => self::bClamp($confA + ($accord ? 0.04 : 0.015), 0, 1)];
+        $etatB['social']['relations'][$nomA] = ['confiance' => self::bClamp($confB + ($accord ? 0.04 : 0.015), 0, 1)];
+        return ['discussion' => $discussion, 'cycleA' => $cycleA, 'cycleB' => $cycleB, 'memoiresSeparees' => true];
+    }
+
+    public static function preparerNaissance(&$etat, $descriptionEnfant = null, $autreParent = null, $options = null)
+    {
+        self::assurerEtat($etat);
+        $pourcentage = 5 + (int) floor(self::bAleatoireDeterministe($etat, 'naissance') * 91);
+        $proposition = [
+            'id' => 'naissance-' . self::bHashTexte($etat['id'] . ':' . $etat['compteurEvenements'] . ':' . $pourcentage),
+            'pourcentage' => $pourcentage,
+            'description' => self::bDescriptionNormalisee($descriptionEnfant),
+            'autreParent' => is_array($autreParent) && isset($autreParent['description']['nom']) ? $autreParent['description']['nom'] : null,
+            'confirmationRequise' => true, 'jour' => $etat['temps']['jour'],
+        ];
+        $etat['naissance']['proposition'] = $proposition;
+        self::bJournaliser($etat, 'naissance', 'proposition ' . $pourcentage . '% en attente de confirmation explicite', $options);
+        return $proposition;
+    }
+
+    public static function confirmerNaissanceEtat(&$etat, $proposition, $confirmationExplicite, $autreParent = null, $options = null)
+    {
+        self::assurerEtat($etat);
+        if (!$confirmationExplicite) {
+            return ['refusee' => true, 'raison' => 'confirmation explicite requise'];
+        }
+        if (!is_array($proposition)) {
+            $proposition = $etat['naissance']['proposition'];
+        }
+        if (!is_array($proposition)) {
+            return ['refusee' => true, 'raison' => 'aucune proposition'];
+        }
+        $tirage = self::bAleatoireDeterministe($etat, 'naissance-confirmation:' . $proposition['id']) * 100;
+        if ($tirage > $proposition['pourcentage']) {
+            return ['refusee' => true, 'raison' => 'tirage deterministe superieur au pourcentage propose',
+                'tirage' => self::bArrondir($tirage, 2)];
+        }
+        $facilites = [];
+        $parents = [$etat];
+        if (is_array($autreParent)) {
+            $parents[] = $autreParent;
+        }
+        foreach ($parents as $parent) {
+            foreach ($parent['apprentissage']['competences'] as $k => $v) {
+                $facilites[$k] = self::bClamp(max(isset($facilites[$k]) ? $facilites[$k] : 0, $v * 0.5), 0, 1);
+            }
+        }
+        $desc = $proposition['description'];
+        $desc['facilitesHeritees'] = $facilites;
+        $desc['age'] = 0;
+        $enfant = self::creerEtat($desc, ['graine' => $proposition['id']]);
+        $etat['naissance']['proposition'] = null;
+        self::bJournaliser($etat, 'naissance', 'enfant cree avec facilites heritees, sans souvenirs des parents', $options);
+        return ['refusee' => false, 'enfant' => $enfant, 'facilitesHeritees' => $facilites, 'souvenirsHerites' => 0];
+    }
+
+    public static function arbitrerContradiction($souvenir, $options = null)
+    {
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $a = $souvenir['representations']['petitCerveau'];
+        $b = $souvenir['representations']['subconscient'];
+        $ecart = abs($a['force'] - $b['force']);
+        if ($ecart > 0.08) {
+            $methode = 'force-des-representations';
+        } elseif (!empty($options['preuveNouvelle'])) {
+            $methode = 'preuve-nouvelle';
+        } elseif (!empty($options['demandeExterieure'])) {
+            $methode = 'demande-exterieure';
+        } else {
+            $methode = 'arbitrage-interne';
+        }
+        return [
+            'conserveLesDeux' => true, 'methode' => $methode,
+            'interpretationRetenue' => $a['force'] >= $b['force'] ? $a['valence'] : $b['valence'],
+            'provenance' => $souvenir['representations'], 'souvenirReecrit' => false,
+        ];
+    }
+
+    public static function reparerCulpabiliteEtat(&$etat, $action, $options = null)
+    {
+        self::assurerEtat($etat);
+        if (!is_array($options)) {
+            $options = [];
+        }
+        $avant = $etat['culpabilite']['valeur'];
+        $options['consequence'] = ['description' => 'reparation accomplie et consequence observee', 'reussite' => 0.82];
+        $resultat = self::vivreEtat($etat, [
+            'texte' => 'Reparation : ' . $action, 'source' => 'vecu', 'actionProposee' => $action,
+        ], $options);
+        return ['avant' => $avant, 'apres' => $etat['culpabilite']['valeur'],
+            'baisse' => self::bArrondir($avant - $etat['culpabilite']['valeur'], 3), 'cycle' => $resultat];
+    }
+
+    public static function repondreEtat(&$etat, $message, $options = null)
+    {
+        self::assurerEtat($etat);
+        $norm = self::bNormaliser($message);
+        $preparation = self::preparerExperience($etat, ['texte' => $message, 'source' => 'vecu', 'actionProposee' => 'repondre'], $options);
+        $reponse = null;
+        if (preg_match('/qui es tu|ton nom|comment tu t appelles/', $norm)) {
+            $reponse = 'Je suis ' . $etat['description']['nom'] . '.';
+        } elseif (preg_match('/quel age|ton age/', $norm)) {
+            $reponse = 'J ai ' . (int) floor($etat['temps']['ageAnnees']) . ' ans.';
+        } elseif (preg_match('/ ou /', ' ' . $norm . ' ')) {
+            $parties = [];
+            foreach (preg_split('/\bou\b/i', self::bTexte($message)) as $p) {
+                $p = trim(str_replace('?', '', $p));
+                if ($p !== '') {
+                    $parties[] = $p;
+                }
+            }
+            if (count($parties) >= 2) {
+                $scores = [0, 0];
+                foreach ([0, 1] as $idx) {
+                    foreach (self::conceptsBoucle($parties[$idx]) as $c) {
+                        $scores[$idx] += isset($etat['apprentissage']['preferences'][$c]) ? $etat['apprentissage']['preferences'][$c] : 0;
+                    }
+                }
+                $reponse = 'Je choisis ' . $parties[$scores[0] >= $scores[1] ? 0 : 1]
+                    . ', selon mes preferences apprises et mon etat actuel.';
+            }
+        }
+        if ($reponse === null) {
+            $rappels = self::chercherSouvenirs($etat, $message, ['source' => 'vecu', 'limite' => 1]);
+            if (preg_match('/souviens|vecu|passe|hier/', $norm)) {
+                $reponse = count($rappels) > 0
+                    ? 'Je me souviens de ceci, que j ai vecu : ' . $rappels[0]['souvenir']['resume']
+                    : 'Je n ai pas de souvenir vecu de cela ; je ne vais pas l inventer.';
+            } elseif (count($rappels) > 0 && $rappels[0]['similarite'] >= 0.35) {
+                $reponse = 'Cela me rappelle ce que j ai vecu : ' . $rappels[0]['souvenir']['resume']
+                    . ' Mon objectif actuel est ' . $preparation['objectifs']['retenu']['texte'] . '.';
+            } else {
+                $reponse = 'Je te lis. Mon ressenti dominant est ' . $preparation['reaction']['emotion']
+                    . ', et mon objectif actuel est ' . $preparation['objectifs']['retenu']['texte'] . '.';
+            }
+        }
+        $cycle = self::accomplirExperience($etat, $preparation, 'repondre : ' . $reponse,
+            ['description' => 'reponse envoyee et consequence conversationnelle a observer', 'reussite' => 0.66], $options);
+        return ['reponse' => $reponse, 'cycle' => $cycle];
+    }
+
+    public static function indicateursEtat(&$etat)
+    {
+        self::assurerEtat($etat);
+        $zones = $etat['mondeInterieur']['zones'];
+        $charges = [$zones['memoire']['charge'], $zones['projection']['charge'], $zones['miroir']['charge']];
+        $sourcesDistinctes = 0;
+        foreach (self::SOURCES_BOUCLE as $source) {
+            foreach ($etat['souvenirs'] as $s) {
+                if ($s['source'] === $source) {
+                    $sourcesDistinctes++;
+                    break;
+                }
+            }
+        }
+        $apprentissageTotal = $etat['apprentissage']['conscient']['experiences']
+            + $etat['apprentissage']['subconscient']['experiences']
+            + $etat['apprentissage']['petitCerveau']['experiences'];
+        $predictionsVerifiees = 0;
+        foreach ($etat['predictions'] as $p) {
+            if ($p['statut'] === 'verifiee') {
+                $predictionsVerifiees++;
+            }
+        }
+        return [
+            'note' => 'Indicateurs fonctionnels observables seulement ; aucune preuve d experience subjective reelle, aucun pourcentage de vraie conscience.',
+            'boucle' => [
+                'evenements' => $etat['compteurEvenements'], 'souvenirs' => count($etat['souvenirs']),
+                'etapesJournalisees' => count($etat['journal']),
+                'simultaneiteMondeVirtuel' => $etat['mondeInterieur']['simultaneAuVecu'],
+            ],
+            'zones' => [
+                'charges' => ['memoire' => $zones['memoire']['charge'], 'projection' => $zones['projection']['charge'], 'miroir' => $zones['miroir']['charge']],
+                'differenciation' => self::bArrondir(max($charges) - min($charges), 2),
+            ],
+            'avatar' => [
+                'controleParConscient' => $etat['avatarPetitCerveau']['controleParConscient'],
+                'interruptionsConscient' => $etat['avatarPetitCerveau']['interruptionsConscient'],
+                'modulationsPendantEnregistrement' => $etat['avatarPetitCerveau']['modulationsPendantEnregistrement'],
+                'reconstructions' => $etat['avatarPetitCerveau']['reconstructions'],
+            ],
+            'sources' => ['distinctes' => $sourcesDistinctes, 'compteurs' => $etat['sources']],
+            'apprentissage' => ['experiencesTroisZones' => $apprentissageTotal,
+                'preferences' => count($etat['apprentissage']['preferences'])],
+            'attention' => ['capacite' => $etat['attention']['capacite'],
+                'contenusActuels' => count($etat['attention']['contenus'])],
+            'predictions' => ['total' => count($etat['predictions']), 'verifiees' => $predictionsVerifiees],
+            'sommeil' => ['reves' => count($etat['sommeil']['reves']), 'consolidations' => $etat['sommeil']['consolidations']],
+            'culpabilite' => $etat['culpabilite'],
+        ];
+    }
+
+    public static function ablationEtat($etat, $mecanisme)
+    {
+        $copie = $etat;
+        if ($mecanisme === 'zones') {
+            $copie['mondeInterieur']['zones']['memoire']['charge'] = 50;
+            $copie['mondeInterieur']['zones']['projection']['charge'] = 50;
+            $copie['mondeInterieur']['zones']['miroir']['charge'] = 50;
+        } elseif ($mecanisme === 'avatar') {
+            $copie['avatarPetitCerveau']['controleParConscient'] = false;
+            $copie['avatarPetitCerveau']['modulationsPendantEnregistrement'] = 0;
+            $copie['avatarPetitCerveau']['reconstructions'] = 0;
+        } elseif ($mecanisme === 'sources') {
+            foreach ($copie['souvenirs'] as $i => $s) {
+                $copie['souvenirs'][$i]['source'] = 'vecu';
+            }
+            $copie['sources'] = ['vecu' => count($copie['souvenirs']), 'imagine' => 0, 'reve' => 0, 'information-recue' => 0];
+        } elseif ($mecanisme === 'apprentissage') {
+            $copie['apprentissage']['conscient']['experiences'] = 0;
+            $copie['apprentissage']['subconscient']['experiences'] = 0;
+            $copie['apprentissage']['petitCerveau']['experiences'] = 0;
+            $copie['apprentissage']['preferences'] = [];
+        }
+        return self::indicateursEtat($copie);
+    }
+
+    // JSON canonique en code pur : cles triees, nombres arrondis a 9
+    // decimales, echappement des chaines ecrit a la main.
+    private static function bEchapperChaine($s)
+    {
+        $out = '"';
+        for ($i = 0; $i < strlen($s); $i++) {
+            $c = $s[$i];
+            $code = ord($c);
+            if ($c === '"') {
+                $out .= '\\"';
+            } elseif ($c === '\\') {
+                $out .= '\\\\';
+            } elseif ($code === 10) {
+                $out .= '\\n';
+            } elseif ($code === 13) {
+                $out .= '\\r';
+            } elseif ($code === 9) {
+                $out .= '\\t';
+            } elseif ($code === 8) {
+                $out .= '\\b';
+            } elseif ($code === 12) {
+                $out .= '\\f';
+            } elseif ($code < 32) {
+                $out .= sprintf('\\u%04x', $code);
+            } else {
+                $out .= $c;
+            }
+        }
+        return $out . '"';
+    }
+
+    private static function bCanonique($v)
+    {
+        if ($v === null) {
+            return 'null';
+        }
+        if (is_bool($v)) {
+            return $v ? 'true' : 'false';
+        }
+        if (is_int($v)) {
+            return (string) $v;
+        }
+        if (is_float($v)) {
+            $r = round($v, 9);
+            if ($r === floor($r) && abs($r) < 1000000000000000) {
+                return (string) (int) $r;
+            }
+            $s = sprintf('%.9F', $r);
+            $s = rtrim(rtrim($s, '0'), '.');
+            return $s === '-0' ? '0' : $s;
+        }
+        if (is_string($v)) {
+            return self::bEchapperChaine($v);
+        }
+        if (is_array($v)) {
+            if (self::bEstListe($v)) {
+                $parties = [];
+                foreach ($v as $element) {
+                    $parties[] = self::bCanonique($element);
+                }
+                return '[' . implode(',', $parties) . ']';
+            }
+            $cles = array_keys($v);
+            sort($cles, SORT_STRING);
+            $parties = [];
+            foreach ($cles as $k) {
+                $parties[] = self::bEchapperChaine((string) $k) . ':' . self::bCanonique($v[$k]);
+            }
+            return '{' . implode(',', $parties) . '}';
+        }
+        return 'null';
+    }
+
+    public static function etatCanonique($etat)
+    {
+        return self::bCanonique($etat);
+    }
+
+    public static function exporterEtatDe(&$etat)
+    {
+        self::assurerEtat($etat);
+        $paquet = [
+            'format' => 'boucle-fonctionnelle', 'version' => self::VERSION_BOUCLE,
+            'sommeControle' => self::bHashTexte(self::bCanonique($etat)), 'etat' => $etat,
+        ];
+        return self::bCanonique($paquet);
+    }
+
+    public static function importerEtat($texteExporte)
+    {
+        // json_decode : primitive du langage pour analyser le texte importe.
+        $paquet = is_string($texteExporte) ? json_decode($texteExporte, true) : $texteExporte;
+        if (!is_array($paquet) || !isset($paquet['format']) || $paquet['format'] !== 'boucle-fonctionnelle'
+            || !isset($paquet['etat']) || !is_array($paquet['etat'])) {
+            throw new Exception('format d etat inconnu');
+        }
+        if (!isset($paquet['sommeControle'])
+            || self::bHashTexte(self::bCanonique($paquet['etat'])) !== $paquet['sommeControle']) {
+            throw new Exception('somme de controle invalide');
+        }
+        $etat = $paquet['etat'];
+        self::assurerEtat($etat);
+        return $etat;
+    }
+
+    // ----- Integration hote : methodes boucle sur l'instance -----
+    // L'API historique n'est ni modifiee ni retiree ; l'etat de boucle
+    // vit dans $this->boucleEtat, cree paresseusement depuis la description.
+
+    public function assurerEtatBoucle()
+    {
+        if (!is_array($this->boucleEtat)) {
+            $this->boucleEtat = self::creerEtat([
+                'nom' => $this->nom, 'genre' => $this->genre, 'age' => $this->ageAnnees,
+                'traits' => $this->traits, 'valeurs' => $this->valeurs,
+                'aspiration' => $this->aspiration, 'competences' => $this->competences,
+                'facilitesHeritees' => $this->facilites, 'environnement' => $this->environnement,
+                'objectifs' => $this->objectifs,
+            ]);
+            if (isset($this->seuilInfoGlobale) && $this->seuilInfoGlobale) {
+                $this->boucleEtat['parametres']['seuilInformationGlobale'] = $this->seuilInfoGlobale;
+            }
+        }
+        self::assurerEtat($this->boucleEtat);
+        return $this->boucleEtat;
+    }
+
+    public function vivre($evenement, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::vivreEtat($this->boucleEtat, $evenement, $options);
+    }
+
+    public function preparerExperienceInstance($evenement, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::preparerExperience($this->boucleEtat, $evenement, $options);
+    }
+
+    public function accomplirExperienceInstance($preparation, $action = null, $consequence = null, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::accomplirExperience($this->boucleEtat, $preparation, $action, $consequence, $options);
+    }
+
+    public function imaginer($texteImagine, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::imaginerEtat($this->boucleEtat, $texteImagine, $options);
+    }
+
+    public function recevoirInformation($texteInfo, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::recevoirInformationEtat($this->boucleEtat, $texteInfo, $options);
+    }
+
+    public function reverBoucle($options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::reverEtat($this->boucleEtat, $options);
+    }
+
+    public function consolider($options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::consoliderEtat($this->boucleEtat, $options);
+    }
+
+    public function avancerTemps($duree, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::avancerTempsEtat($this->boucleEtat, $duree, $options);
+    }
+
+    public function avancerTempsBoucle($duree, $options = null)
+    {
+        return $this->avancerTemps($duree, $options);
+    }
+
+    public function controlerAvatar($changement, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::controlerAvatarEtat($this->boucleEtat, $changement, $options);
+    }
+
+    public function evaluerMoraleInstance($entree, $options = null)
+    {
+        return self::evaluerMorale($entree, $options);
+    }
+
+    public function reparerCulpabilite($action, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::reparerCulpabiliteEtat($this->boucleEtat, $action, $options);
+    }
+
+    public function repondreBoucle($message, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::repondreEtat($this->boucleEtat, $message, $options);
+    }
+
+    public function indicateurs()
+    {
+        $this->assurerEtatBoucle();
+        return self::indicateursEtat($this->boucleEtat);
+    }
+
+    public function ablation($mecanisme)
+    {
+        $this->assurerEtatBoucle();
+        return self::ablationEtat($this->boucleEtat, $mecanisme);
+    }
+
+    public function exporterEtat()
+    {
+        $this->assurerEtatBoucle();
+        return self::exporterEtatDe($this->boucleEtat);
+    }
+
+    public function importerEtatBoucle($texteExporte)
+    {
+        $this->boucleEtat = self::importerEtat($texteExporte);
+        return $this->boucleEtat;
+    }
+
+    public function discuterBoucle($autre, $sujet, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        $autre->assurerEtatBoucle();
+        return self::discuterEtats($this->boucleEtat, $autre->boucleEtat, $sujet, $options);
+    }
+
+    public function preparerNaissanceBoucle($descriptionEnfant = null, $autreParent = null, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        $etatAutre = null;
+        if ($autreParent !== null) {
+            $autreParent->assurerEtatBoucle();
+            $etatAutre = $autreParent->boucleEtat;
+        }
+        return self::preparerNaissance($this->boucleEtat, $descriptionEnfant, $etatAutre, $options);
+    }
+
+    public function confirmerNaissanceBoucle($proposition, $confirmationExplicite, $autreParent = null, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        $etatAutre = null;
+        if ($autreParent !== null) {
+            $autreParent->assurerEtatBoucle();
+            $etatAutre = $autreParent->boucleEtat;
+        }
+        return self::confirmerNaissanceEtat($this->boucleEtat, $proposition, $confirmationExplicite, $etatAutre, $options);
+    }
+
+    public function ajouterPrediction($cle, $valeurPrevue, $confiance = 0.72)
+    {
+        $this->assurerEtatBoucle();
+        return self::ajouterPredictionEtat($this->boucleEtat, $cle, $valeurPrevue, $confiance);
+    }
+
+    public function chercherSouvenirsBoucle($requete, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::chercherSouvenirs($this->boucleEtat, $requete, $options);
+    }
+
+    public function repenserBoucle($idOuTag, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::repenserEtat($this->boucleEtat, $idOuTag, $options);
     }
 }
 

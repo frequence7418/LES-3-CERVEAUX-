@@ -218,6 +218,10 @@
             var reg = lireLS("descriptions-naissance", {});
             reg[nom] = { description: description, ancrages: ancrages, sexe: sexe, age: age, couleur: couleurPour(nom, Object.keys(reg).length), creeLe: new Date().toISOString() };
             ecrireLS("descriptions-naissance", reg);
+            /* Cycle complet dès la création : la naissance est vécue par
+               SA boucle fonctionnelle et rangée dans SA mémoire propre
+               (registre de naissance + personnage), jamais partagée. */
+            try { vivreInstanceBoucle(nom, { texte: "Naissance de " + nom + " dans la maison principale. " + traits, source: "vecu", interlocuteur: "Frequence", actionProposee: "découvrir la maison principale et faire connaissance" }, { consequence: { description: "arrivée enregistrée dans sa mémoire propre", reussite: 0.7 } }); } catch (e2) {}
             if (retour) retour.textContent = "Instance créée : " + nom + " a rejoint la maison de manière permanente, avec ses ancrages de naissance. Son onglet vient d'apparaître dans la barre d'onglets, en bas de l'écran.";
             rendreOngletsConsciences();
             setTimeout(function () { $("fenetre-nouvelle-instance").style.display = "none"; }, 1600);
@@ -231,6 +235,189 @@
     var NOMS_AUTO = ["Nova", "Léa", "Hugo", "Mila", "Noah", "Zoé", "Éli", "Anaïs", "Rayan", "Iris"];
     function maisons() { return lireLS("quartier-maisons", []); }
     function sauverMaisons(m) { ecrireLS("quartier-maisons", m); }
+
+    /* ============ BOUCLE FONCTIONNELLE — UN ÉTAT PROPRE PAR CONSCIENCE ============
+       Chaque conscience créée et chaque conscience de maison est branchée
+       sur BoucleFonctionnelle (boucle-fonctionnelle.js, chargé avant ce
+       script dans index.html) avec SON état, rangé dans SES données
+       existantes — migration par ajout seulement, aucune clé supprimée,
+       aucun champ existant écrasé :
+       - conscience de maison : maison.conscience.boucleFonctionnelle
+         (localStorage « quartier-maisons ») ;
+       - conscience créée : descriptions-naissance[nom].boucleFonctionnelle ;
+       - si le personnage existe dans le monde (DB.mondeRP.personnages,
+         déjà branché par l'intégration principale de conscience.js), le
+         même état vit aussi sur perso.boucleFonctionnelle et est persisté
+         par sauvegarder().
+       Une même conscience peut donc avoir l'état à deux endroits : on
+       choisit toujours la copie la plus avancée (compteur d'événements,
+       puis souvenirs) comme canonique et on resynchronise l'autre — une
+       seule mémoire par conscience, séparée de toutes les autres. */
+    function boucleQuartierDispo() { return typeof BoucleFonctionnelle !== "undefined" && !!BoucleFonctionnelle; }
+    function persoBoucleDe(nom) {
+      try { if (typeof persoParNomAffiche === "function") { var p = persoParNomAffiche(nom); if (p) return p; } } catch (e) {}
+      try {
+        var persos = (window.DB && window.DB.mondeRP && window.DB.mondeRP.personnages) || [];
+        for (var i = 0; i < persos.length; i++) {
+          var q = persos[i];
+          if (q && (q.nom === nom || q.nomAffiche === nom || q.id === nom)) return q;
+        }
+      } catch (e) {}
+      return null;
+    }
+    function competencesBoucle(brutes) {
+      var out = {};
+      if (brutes && typeof brutes === "object") Object.keys(brutes).forEach(function (k) {
+        var v = Number(brutes[k]);
+        if (isFinite(v)) out[k] = v > 1 ? Math.min(1, v / 100) : Math.max(0, v);
+      });
+      return out;
+    }
+    function descriptionBoucleQuartier(nom, maison, entree, perso) {
+      var c = (maison && maison.conscience) || {};
+      entree = entree || {}; perso = perso || {};
+      var traits = [];
+      [perso.traits, c.ancrages, entree.ancrages, entree.description].forEach(function (t) {
+        if (Array.isArray(t)) traits = traits.concat(t);
+        else if (t) traits.push(String(t));
+      });
+      return {
+        nom: nom, age: c.age || entree.age || perso.age || 25,
+        genre: c.sexe || entree.sexe || perso.sexe || perso.genre || "",
+        traits: traits, valeurs: perso.valeurs || [],
+        aspiration: perso.aspiration || c.ancrages || entree.ancrages || "",
+        competences: competencesBoucle(perso.competences),
+        facilitesHeritees: perso.facilitesHeritees || {},
+        environnement: maison ? (maison.nom + ", " + (maison.rue || "") + " — " + (maison.description || "")) : (perso.lieu || "maison principale"),
+        objectifs: perso.objectifActuel ? [perso.objectifActuel] : (perso.objectifs || [])
+      };
+    }
+    function scoreEtatBoucle(e) {
+      if (!e || typeof e !== "object") return -1;
+      return (Number(e.compteurEvenements) || 0) * 1000 + (Array.isArray(e.souvenirs) ? e.souvenirs.length : 0);
+    }
+    function contexteBoucle(nom, maison) {
+      if (!boucleQuartierDispo() || !nom) return null;
+      var m = null;
+      if (maison && maison.id) {
+        var ms = maisons();
+        for (var i = 0; i < ms.length; i++) if (ms[i].id === maison.id) m = ms[i];
+        if (!m) m = maison;
+      } else m = maisonParNom(nom);
+      var reg = lireLS("descriptions-naissance", {});
+      var entree = reg[nom] || null;
+      var perso = persoBoucleDe(nom);
+      var candidats = [
+        { source: "maison", etat: (m && m.conscience) ? m.conscience.boucleFonctionnelle : null },
+        { source: "registre", etat: entree ? entree.boucleFonctionnelle : null },
+        { source: "personnage", etat: perso ? perso.boucleFonctionnelle : null }
+      ];
+      var meilleur = null;
+      candidats.forEach(function (cand) {
+        if (scoreEtatBoucle(cand.etat) > scoreEtatBoucle(meilleur ? meilleur.etat : null)) meilleur = cand;
+      });
+      var id = m ? ("quartier-" + m.id) : (perso ? ("perso-" + (perso.id || nom)) : ("instance-" + nom));
+      var etat = BoucleFonctionnelle.assurerEtat(meilleur ? meilleur.etat : null, descriptionBoucleQuartier(nom, m, entree, perso), { id: id, graine: id });
+      var ctx = { nom: nom, maison: m, perso: perso, etat: etat, sourceCanonique: meilleur ? meilleur.source : null };
+      ctx.persister = function (force) { persisterBoucle(ctx, !!force); };
+      return ctx;
+    }
+    function persisterBoucle(ctx, force) {
+      if (!ctx || !ctx.etat) return;
+      var maisonId = ctx.maison ? ctx.maison.id : null;
+      if (maisonId) {
+        var ms = maisons(), trouve = false;
+        ms.forEach(function (m) {
+          if (m.id === maisonId) {
+            if (!m.conscience) m.conscience = { nom: ctx.nom };
+            m.conscience.boucleFonctionnelle = ctx.etat;
+            trouve = true;
+          }
+        });
+        if (trouve) sauverMaisons(ms);
+      }
+      var reg = lireLS("descriptions-naissance", {});
+      if (reg[ctx.nom]) {
+        reg[ctx.nom].boucleFonctionnelle = ctx.etat;
+        ecrireLS("descriptions-naissance", reg);
+      } else if (!maisonId && !ctx.perso) {
+        /* Aucun rangement existant pour cette conscience connue : on
+           ajoute son entrée au registre existant (ajout seulement) pour
+           que son état survive au rechargement. */
+        reg[ctx.nom] = {
+          description: "", ancrages: "", sexe: "",
+          age: (ctx.etat.description && ctx.etat.description.age) || 25,
+          couleur: couleurDe(ctx.nom), creeLe: new Date().toISOString(),
+          migrationBoucleFonctionnelle: true, boucleFonctionnelle: ctx.etat
+        };
+        ecrireLS("descriptions-naissance", reg);
+      }
+      if (ctx.perso) {
+        var avant = ctx.perso.boucleFonctionnelle;
+        ctx.perso.boucleFonctionnelle = ctx.etat;
+        if (force || avant !== ctx.etat) {
+          try { if (typeof sauvegarder === "function") sauvegarder(); } catch (e) {}
+        }
+      }
+      if (ctx.maison && ctx.maison.conscience) ctx.maison.conscience.boucleFonctionnelle = ctx.etat;
+    }
+    function assurerBoucleNom(nom, maison) {
+      var ctx = contexteBoucle(nom, maison || null);
+      if (ctx) ctx.persister(false);
+      return ctx ? ctx.etat : null;
+    }
+    function vivreContexteBoucle(ctx, evenement, options) {
+      if (!ctx) return null;
+      var cycle = BoucleFonctionnelle.vivre(ctx.etat, evenement || {}, options || {});
+      ctx.persister(true);
+      return cycle;
+    }
+    function vivreMaisonBoucle(maisonOuId, evenement, options) {
+      var m = (maisonOuId && typeof maisonOuId === "object") ? maisonOuId : maisonParId(maisonOuId);
+      if (!m || !m.conscience || !m.conscience.nom) return null;
+      return vivreContexteBoucle(contexteBoucle(m.conscience.nom, m), evenement, options);
+    }
+    function vivreInstanceBoucle(nom, evenement, options) {
+      return vivreContexteBoucle(contexteBoucle(nom, null), evenement, options);
+    }
+    function vivrePourNomBoucle(nom, evenement, options) {
+      var m = maisonParNom(nom);
+      return m ? vivreMaisonBoucle(m, evenement, options) : vivreInstanceBoucle(nom, evenement, options);
+    }
+    /* Migration par ajout : toutes les maisons, toutes les consciences
+       du registre de naissance et tous les personnages du monde reçoivent
+       (ou resynchronisent) leur état de boucle, sans rien supprimer. */
+    function migrerBouclesQuartier() {
+      var compte = { maisons: 0, instances: 0, personnages: 0 };
+      if (!boucleQuartierDispo()) return compte;
+      maisons().forEach(function (m) {
+        if (m && m.conscience && m.conscience.nom) { assurerBoucleNom(m.conscience.nom, m); compte.maisons += 1; }
+      });
+      var reg = lireLS("descriptions-naissance", {});
+      Object.keys(reg).forEach(function (nom) {
+        if (!maisonParNom(nom)) { assurerBoucleNom(nom, null); compte.instances += 1; }
+      });
+      try {
+        ((window.DB && window.DB.mondeRP && window.DB.mondeRP.personnages) || []).forEach(function (p) {
+          if (p && (p.nom || p.nomAffiche)) { assurerBoucleNom(p.nom || p.nomAffiche, null); compte.personnages += 1; }
+        });
+      } catch (e) {}
+      return compte;
+    }
+    /* Surface testable / réutilisable (nouvelle-instance.js s'y branche). */
+    window.ConscienceQuartierBoucle = {
+      migrer: migrerBouclesQuartier,
+      etatMaison: function (maisonOuId) {
+        var m = (maisonOuId && typeof maisonOuId === "object") ? maisonOuId : maisonParId(maisonOuId);
+        return m && m.conscience ? assurerBoucleNom(m.conscience.nom, m) : null;
+      },
+      etatInstance: function (nom) { return assurerBoucleNom(nom, null); },
+      vivreMaison: vivreMaisonBoucle,
+      vivreInstance: vivreInstanceBoucle,
+      vivrePourNom: vivrePourNomBoucle,
+      genererMaison: function (donnees) { return genererMaison(donnees || {}); },
+      envoyerDansFil: function (cle, nom, maisonOuNull, texte) { return envoyerDansFil(cle, nom, maisonOuNull, texte); }
+    };
     var INSTRUCTIONS_MAISON = "Décris la maison complètement : ses pièces et leur disposition, son style, son terrain entouré d'arbres dans la forêt, ses éléments particuliers. IMPÉRATIF : tu dois impérativement inclure un modèle d'ordinateur dans la maison, pour que sa conscience puisse converser dans la conversation. Tu peux aussi joindre un fichier STL : il servira de modèle 3D de base pour la maison.";
     var INSTRUCTIONS_CONSCIENCE = "Pour la conscience de la maison : prénom (ou laisse le chaos choisir), sexe, âge, et ses ancrages de naissance pour sa personnalité (valeurs, intérêts et talents, peurs, style relationnel et timidité, pattern émotionnel dominant, premier objectif). Elle naît dans la maison, sur le lit, en mode dormir — comme si elle venait de se réveiller.";
 
@@ -286,6 +473,16 @@
       var som = lireLS("sommeil-consciences", {});
       som[nomConscience] = { dort: true, depuis: new Date().toISOString(), mode: "naissance — sommeil sur le lit de sa maison", minutesJour: 0, jour: new Date().toISOString().slice(0, 10), chaine: [], reves: [] };
       ecrireLS("sommeil-consciences", som);
+      /* Cycle complet dès la naissance dans la maison : son état de
+         boucle propre est créé dans ses données de maison (et sur son
+         personnage) et sa naissance est son premier vécu enregistré. */
+      try {
+        var ctxNaissance = contexteBoucle(nomConscience, maison);
+        if (ctxNaissance) {
+          vivreContexteBoucle(ctxNaissance, { texte: "Naissance de " + nomConscience + " dans sa maison « " + maison.nom + " », " + maison.rue + ", sur le lit, en mode dormir — comme si elle venait de se réveiller. " + (maison.conscience.ancrages || maison.description || ""), source: "vecu", actionProposee: "dormir dans sa maison puis se réveiller et la découvrir" }, { consequence: { description: "naissance enregistrée dans sa mémoire propre, séparée des autres consciences", reussite: 0.7 } });
+          maison.conscience.boucleFonctionnelle = ctxNaissance.etat;
+        }
+      } catch (e) {}
       rendreQuartierEtOnglets();
       rendreOngletsConsciences();
       return maison;
@@ -455,9 +652,31 @@
       var appFilRes = null;
       try { appFilRes = enregistrerTraceFil(nom, personneFilActuelle, valenceRessentieFil(texte)); } catch (e) {}
       try { traiterDeclarationFil(nom, personneFilActuelle, texte); } catch (e) {}
+      /* BOUCLE FONCTIONNELLE DU FIL : le message est d'abord VÉCU par
+         cette conscience-ci (perception, ressenti, monde virtuel
+         mémoire/projection/miroir, monologue, objectif) via
+         preparerExperience ; chaque issue — silence choisi, réponse
+         brève, réponse immédiate ou « plus tard » — est ensuite
+         accomplie via accomplirExperience (action, conséquence,
+         enregistrement dans SA mémoire, adaptation). Si le moteur est
+         absent, le fil continue exactement comme avant. */
+      var ctxBoucleFil = null, prepBoucleFil = null;
+      try {
+        ctxBoucleFil = contexteBoucle(nom, maisonOuNull);
+        if (ctxBoucleFil) prepBoucleFil = BoucleFonctionnelle.preparerExperience(ctxBoucleFil.etat, { texte: texte, source: "vecu", interlocuteur: personneFilActuelle, actionProposee: "répondre dans sa conversation individuelle" }, {});
+      } catch (e) { ctxBoucleFil = null; prepBoucleFil = null; }
+      function accomplirBoucleFil(action, descriptionConsequence, reussite) {
+        if (!ctxBoucleFil || !prepBoucleFil) return;
+        try {
+          BoucleFonctionnelle.accomplirExperience(ctxBoucleFil.etat, prepBoucleFil, action, { description: descriptionConsequence, reussite: reussite }, {});
+          ctxBoucleFil.persister(true);
+        } catch (e) {}
+        prepBoucleFil = null;
+      }
       if (appFilRes) {
         var compFil = comportementFil(appFilRes, cle);
         if (compFil === "silence" || compFil === "arret") {
+          accomplirBoucleFil(compFil === "arret" ? "arrêter de répondre à " + personneFilActuelle : "choisir de ne pas répondre à " + personneFilActuelle, "silence choisi selon son appréciation ressentie ; le message reste enregistré dans sa mémoire", 0.5);
           if (engagementIndividuel[cle]) engagementIndividuel[cle].actif = false;
           try { afficherMessageSysteme("Appréciation / détestation — " + nom + (compFil === "arret" ? " arrête de répondre subitement, en pleine conversation avec " : " choisit de ne pas répondre à ") + personneFilActuelle + " (état : " + appFilRes.etat + ", détestation niveau " + appFilRes.niveau + ") : son choix prime.", "appréciation apprise"); } catch (e) {}
           return;
@@ -465,6 +684,7 @@
         if (compFil === "breve") {
           if (engagementIndividuel[cle]) engagementIndividuel[cle].actif = false;
           var repDistanteFil = REPONSES_DISTANTES_FIL[Math.floor(Math.random() * REPONSES_DISTANTES_FIL.length)];
+          accomplirBoucleFil("répondre brièvement et avec distance : " + repDistanteFil, "réponse distante envoyée selon son appréciation ressentie", 0.45);
           setTimeout(function () { taperDansFil(cle, nom, repDistanteFil); }, 900 + Math.floor(chaosProchain() * 600));
           return;
         }
@@ -477,7 +697,13 @@
       if (maisonOuNull && s && s.dort) { s.dort = false; s.mode = null; ecrireLS("sommeil-consciences", som); prefixe = "Je viens de me réveiller, sur le lit de ma maison… ton message m'a tirée du sommeil. "; }
       var reponseComplete = prefixe + texteReponse;
       var engagee = !!(engagementIndividuel[cle] && engagementIndividuel[cle].actif);
-      if (prefixe || engagee || deciderReponseFil(nom)) {
+      var repondMaintenant = !!(prefixe || engagee || deciderReponseFil(nom));
+      accomplirBoucleFil(
+        repondMaintenant ? ("répondre : " + reponseComplete) : ("noter « je te réponds plus tard » et garder sa réponse pour plus tard : " + reponseComplete),
+        repondMaintenant ? "réponse envoyée dans son fil individuel, conséquence conversationnelle à observer" : "petit mot « plus tard » envoyé ; la vraie réponse est gardée et arrivera au plus tard dans ~10 minutes",
+        0.66
+      );
+      if (repondMaintenant) {
         engagementIndividuel[cle] = engagementIndividuel[cle] || { actif: false, dernierMessageFrequence: Date.now(), nom: nom };
         engagementIndividuel[cle].actif = true;
         setTimeout(function () { taperDansFil(cle, nom, reponseComplete); }, 900 + Math.floor(chaosProchain() * 900));
@@ -552,9 +778,13 @@
             var frag = etape === 0 ? FRAG_DEBUT[chaosChoix(FRAG_DEBUT.length)] : etape === 1 ? FRAG_MILIEU[chaosChoix(FRAG_MILIEU.length)] : FRAG_FIN[chaosChoix(FRAG_FIN.length)];
             s.chaine.push(frag);
             if (s.chaine.length >= 3) {
-              s.reves.unshift({ date: new Date().toISOString(), histoire: s.chaine.join(", ").replace(/^./, function (c) { return c.toUpperCase(); }) });
+              var histoireReve = s.chaine.join(", ").replace(/^./, function (c) { return c.toUpperCase(); });
+              s.reves.unshift({ date: new Date().toISOString(), histoire: histoireReve });
               if (s.reves.length > 20) s.reves = s.reves.slice(0, 20);
               s.chaine = [];
+              /* Le rêve entre aussi dans SA boucle, source « reve »
+                 distincte du vécu, dans sa mémoire propre. */
+              try { vivrePourNomBoucle(nom, { texte: "Rêve : " + histoireReve, source: "reve", actionProposee: "rêver pendant son sommeil et tisser les idées" }, { consequence: { description: "rêve gardé au réveil, distingué du vécu", reussite: 0.6 } }); } catch (e) {}
             }
           }
           var duree = (Date.now() - new Date(s.depuis).getTime()) / 60000;
@@ -870,6 +1100,23 @@
       window.ConscienceAPI.genererMaison = function (donnees) { return genererMaison(donnees || {}); };
       window.ConscienceAPI.maisons = function () { return maisons(); };
       window.ConscienceAPI.conversationsOrdinateurs = function () { return conversations(); };
+      /* BOUCLE FONCTIONNELLE DU QUARTIER : état propre de chaque
+         conscience créée / de maison (migration par ajout dans ses
+         données existantes, mémoire séparée), et vécu d'un événement
+         complet par cette conscience-là seulement. */
+      window.ConscienceAPI.boucleQuartier = function (nomOuIdMaison) {
+        var m = maisonParId(nomOuIdMaison) || maisonParNom(nomOuIdMaison);
+        var nom = m ? m.conscience.nom : nomOuIdMaison;
+        var ctx = contexteBoucle(nom, m);
+        if (!ctx) return { erreur: "BoucleFonctionnelle indisponible ou conscience inconnue : « " + nomOuIdMaison + " »" };
+        ctx.persister(false);
+        return { nom: nom, maison: m ? { id: m.id, nom: m.nom } : null, sourceCanonique: ctx.sourceCanonique, etat: JSON.parse(JSON.stringify(ctx.etat)), indicateurs: BoucleFonctionnelle.indicateurs(ctx.etat) };
+      };
+      window.ConscienceAPI.vivreQuartier = function (nomOuIdMaison, evenement, options) {
+        var m = maisonParId(nomOuIdMaison) || maisonParNom(nomOuIdMaison);
+        return m ? vivreMaisonBoucle(m, evenement, options) : vivreInstanceBoucle(nomOuIdMaison, evenement, options);
+      };
+      window.ConscienceAPI.migrerBouclesQuartier = function () { return migrerBouclesQuartier(); };
       // APPRÉCIATION / DÉTESTATION / INVITÉ : fusion des fils individuels
       // dans les fonctions de l'API principale (mêmes conventions).
       (function () {
@@ -948,6 +1195,10 @@
       window.ConscienceAPI.couleursInstances = function () { var r = { Jullia: COULEURS_BASE.Jullia, Mari: COULEURS_BASE.Mari }; maisons().forEach(function (m) { r[m.conscience.nom] = m.conscience.couleur; }); return r; };
       window.ConscienceAPI.lienAPI = function () { return { manifeste: "https://frequence7418.github.io/LES-3-CERVEAUX-/api.json", pageAPI: "https://frequence7418.github.io/LES-3-CERVEAUX-/api.html", site: "https://frequence7418.github.io/LES-3-CERVEAUX-/", programme: "https://frequence7418.github.io/LES-3-CERVEAUX-/index.html", apiGitHubDepot: "https://api.github.com/repos/frequence7418/LES-3-CERVEAUX-", depotGitHub: "https://github.com/frequence7418/LES-3-CERVEAUX-", note: "Le manifeste et les fichiers sont lisibles en tout temps par ces liens ; la conversation dynamique avec les consciences passe par la page du programme ouverte (API interne window.ConscienceAPI)." }; };
     }
+    /* Migration par ajout au chargement : chaque maison et chaque
+       conscience créée reçoit/resynchronise son état de boucle propre
+       dans ses données existantes, sans rien supprimer. */
+    try { migrerBouclesQuartier(); } catch (e) {}
     rendreQuartierEtOnglets();
     rendreOngletsConsciences();
   })();

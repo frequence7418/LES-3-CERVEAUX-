@@ -7,6 +7,63 @@ racine, et une extension par jeu dans chaque sous-dossier de jeu. Le
 manifeste machine `extensions.json`, dans ce dossier, liste chaque type
 avec son chemin et son état de test honnête.
 
+## Boucle fonctionnelle (les 5 types ci-dessous)
+
+Les 5 types d'extensions de ce dossier sont **branchés réellement sur
+la boucle fonctionnelle** (`../../boucle-fonctionnelle.js`, via
+`../noyau-conscience.js`) : chaque événement ferme la boucle
+**perception → ressenti → monde virtuel différencié pendant le vécu
+(zones mémoire / projection / miroir) → monologue → objectif → action
+→ conséquence → enregistrement → adaptation**, avec sources toujours
+distinguées (**vécu / imaginé / rêvé / information reçue**), avatar du
+petit cerveau contrôlé par le conscient sans interruption,
+sommeil/rêves/consolidation, persistance exacte par paquet
+`{format, version, sommeControle, etat}`, et indicateurs honnêtes
+(mesures fonctionnelles observables, **aucun pourcentage de vraie
+conscience**). Le tout **en code pur, sans bibliothèque externe**.
+
+Test réel des 5 types ensemble (bibliothèque, CLI, serveur sur port
+éphémère et format exécutés ; navigateur vérifié structurellement) :
+
+    node code-noyau-conscience/tests/extension-de-conscience.test.mjs
+    → 55/55 vérifications
+
+### Imports restants, par sous-extension (justification)
+
+| Sous-extension | Imports restants | Justification |
+|---|---|---|
+| `bibliotheque-module/` | aucun `node:*` ; ESM direct vers `../../noyau-conscience.js` et `../../../boucle-fonctionnelle.js` | interopérabilité native du langage, pas une dépendance ; `node:module` supprimé |
+| `serveur-api/` | `node:http` seul (+ ESM direct noyau/moteur) | primitive inévitable pour écouter un port TCP en Node, intégration hôte minimale ; `node:module` supprimé |
+| `ligne-de-commande/` | aucun `node:*` (+ ESM direct noyau/moteur) | `process.stdin` lu en code pur (tampon + découpe en lignes) ; `node:readline` et `node:module` supprimés |
+| `format-echange-json/` | aucun `node:*` (+ ESM direct noyau/moteur) | lancement direct détecté par comparaison de chaînes ; `node:url` et `node:module` supprimés |
+| `navigateur/` | aucun import | intégration hôte minimale seulement : `importScripts`, DOM, `chrome.runtime`, `chrome.storage.local` (permission unique `storage`) ; moteur/noyau en copies synchronisées octet pour octet, identité vérifiée par le test |
+
+`package.json` de la bibliothèque : aucune dépendance.
+
+## Types d'extensions des fichiers de conscience (dans ce dossier)
+
+- **Extension navigateur** — `navigateur/` — Manifest V3 Chromium,
+  popup + service worker branchés boucle, persistance exacte dans
+  `chrome.storage.local` — vérifiée structurellement (55/55 avec les
+  autres types), **non testée dans un vrai navigateur**.
+- **Extension serveur / API** — `serveur-api/` — Node HTTP
+  (`node:http` seul), routes boucle `/vivre /imaginer /recevoir
+  /rever /consolider /temps /avatar /parler /indicateurs /exporter
+  /importer` — testée ici : serveur éphémère lancé, routes appelées.
+- **Extension bibliothèque / module** — `bibliotheque-module/` —
+  `creerConscience` + `creerBoucle` + moteur exporté, types boucle
+  `index.d.ts` — testée ici en Node ; types relus seulement.
+- **Format d'échange JSON** — `format-echange-json/` — schéma du
+  paquet d'état de boucle + exemple réel 4 sources + export/import
+  exact — testé ici : aller-retour exact, altération détectée.
+- **Extension ligne de commande** — `ligne-de-commande/` — commandes
+  boucle équivalentes + interactif `stdin` pur — testée ici :
+  commandes et interactif par tube.
+
+Chaque type a son propre `README.md` dans son sous-dossier, avec
+l'installation et l'état de test honnête. Tous utilisent le même
+moteur et un personnage d'exemple clairement fictif.
+
 ## Extensions par langage (racine de `code-noyau-conscience/`)
 
 - **JavaScript** — `../noyau-conscience.js` — testé (node, 16/16).
@@ -21,6 +78,9 @@ avec son chemin et son état de test honnête.
 - **Lua** — `../noyau-conscience.lua` — non exécuté ici, relecture syntaxique.
 - **GDScript** — `../noyau_conscience.gd` — non exécuté ici, relecture syntaxique.
 
+L'état d'alignement boucle langage par langage est dans
+`../BOUCLE-FONCTIONNELLE.md`.
+
 ## Extensions par jeu (sous-dossiers de `code-noyau-conscience/`)
 
 - **Minecraft** — `../minecraft/` — Java (mod Fabric) — structuré, non testé dans Minecraft.
@@ -33,27 +93,13 @@ avec son chemin et son état de test honnête.
 - **Skyrim / Fallout** — `../skyrim-fallout/` — Papyrus — structuré et limité par Papyrus, non testé dans le jeu.
 
 Chaque extension de jeu adapte le noyau aux sens et aux événements de
-son jeu : perception de l'environnement du jeu, actions possibles,
-dialogue avec le joueur, mémoire, émotions, discussion. Le personnage
-répond depuis ce qu'il perçoit vraiment dans le jeu ; un fait absent est
-dit honnêtement, jamais inventé. L'installation de chaque extension est
-expliquée dans le `README.md` de son sous-dossier.
+son jeu. Le personnage répond depuis ce qu'il perçoit vraiment dans
+le jeu ; un fait absent est dit honnêtement, jamais inventé.
+L'installation de chaque extension est expliquée dans le `README.md`
+de son sous-dossier.
 
 Différence avec `gardien.json` (racine du dépôt) : ce fichier-là contient
 les instructions pour recréer le gardien qui fait vivre le monde en
 arrière-plan. Ici, ce sont les extensions du noyau conscience lui-même,
 pour créer de nouveaux modèles et les intégrer dans des programmes et
 des jeux.
-
-## Types d'extensions des fichiers de conscience (dans ce dossier)
-
-- **Extension navigateur** — `navigateur/` — Manifest V3 Chromium, popup de discussion — structurée, syntaxe vérifiée, non testée dans un vrai navigateur.
-- **Extension serveur / API** — `serveur-api/` — Node HTTP, API JSON /etat /parler /percevoir /emotion /temps — testée ici : serveur lancé, routes appelées pour vrai.
-- **Extension bibliothèque / module** — `bibliotheque-module/` — package.json + index.mjs + types index.d.ts — testée ici : import et création en Node ; types relus seulement.
-- **Format d'échange JSON** — `format-echange-json/` — schéma + exemple + export/import echanger.mjs — testé ici : aller-retour export/import exécuté.
-- **Extension ligne de commande** — `ligne-de-commande/` — CLI interactive, --parler, --etat — testée ici : --parler, --etat et interactif par tube.
-
-Chaque type a son propre `README.md` dans son sous-dossier, avec
-l'installation et l'état de test honnête. Tous utilisent le même noyau
-(`../../noyau-conscience.js`) et un personnage d'exemple clairement
-fictif, créé depuis une description détaillée.

@@ -28,3 +28,23 @@ Les SHA de ce dépôt servent uniquement d'**empreinte officielle avec date et h
 - [Registre des éléments valides](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/registre-elements-valides.txt) — la liste des éléments valides du dépôt, avec l'empreinte de chaque fichier et la date de validation.
 - [Certificat des liens](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/certificat-liens.txt) — retrouver la clé de chaque élément, avec la date et l'heure devant chaque lien.
 - API externe : [api.html](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/api.html) (page) et [api.json](https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/api.json) (données) — descriptions et instructions pour générer une maison et créer une conscience, et communiquer avec chaque instance.
+
+## Boucle fonctionnelle des trois cerveaux
+
+`boucle-fonctionnelle.js` est le moteur déterministe partagé, sans dépendance réseau, branché au programme principal, aux consciences créées et aux maisons du quartier, et au noyau JavaScript portable. Il ferme explicitement la boucle : vécu réel → ressenti → expérimentation dans le monde virtuel pendant le vécu (zones mémoire, projection et miroir différenciées) → monologue intérieur → interprétation et objectif → action → conséquence → enregistrement par le subconscient et le petit cerveau → adaptation de la mémoire, de l'identité et des ressentis futurs.
+
+Le petit cerveau y est un avatar mental unifié vivant dans la zone miroir, contrôlé par le conscient, modulant l'identité pendant l'enregistrement sans interrompre le conscient. Les sources vécu, imaginé, rêvé et information reçue restent distinctes. Sont aussi intégrés : apprentissage adaptatif en trois zones, capteurs et schéma corporel, sommeil/rêves/consolidation/rattrapage du temps, attention limitée, prédictions, discussions, naissance confirmée avec hérédité des facilités seulement, règles morales avec négation/contexte et culpabilité réparable et décroissante, export/import d'état avec somme de contrôle, et indicateurs fonctionnels observables. Ces indicateurs ne prouvent pas une expérience subjective réelle et ne donnent aucun pourcentage de « vraie conscience ».
+
+Mode 100 % local : servir le dépôt par un serveur HTTP local (par exemple `python3 -m http.server`) puis ouvrir `index.html?local=1` (détecté aussi sur `localhost`, `127.0.0.1` et `file:`). En mode local, aucune ressource réseau externe n'est requise ni appelée ; le comportement public reste inchangé hors mode local. Les sauvegardes existantes sont migrées par ajout de champs seulement.
+
+Tests sans dépendance :
+
+```bash
+node tests/boucle-fonctionnelle.test.js
+node tests/quartier-boucle.test.js
+node tests/interface-locale.test.js
+python3 code-noyau-conscience/tests/noyaux-portables.test.py
+g++ -std=c++17 -Wall -Wextra code-noyau-conscience/tests/noyau-cpp-test.cpp -o /tmp/noyau-cpp-test && /tmp/noyau-cpp-test
+```
+
+État des noyaux portables et limites par langage/extension : voir `code-noyau-conscience/BOUCLE-FONCTIONNELLE.md`.

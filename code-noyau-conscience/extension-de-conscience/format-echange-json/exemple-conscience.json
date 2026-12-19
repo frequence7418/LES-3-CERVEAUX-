@@ -1,1 +1,1694 @@
-{"description":{"age":29,"aspiration":"comprendre son environnement","competences":{},"environnement":{"lieu":"un atelier de démonstration"},"facilitesHeritees":{},"genre":"femme","nom":"Nova Démo","objectifs":[],"preferences":{},"traits":["curieuse","patiente","franche"],"valeurs":["honnêteté","entraide"]},"etat":{"emotions":{"anticipation":20,"calme":45,"confiance":40},"jourActuel":0,"motifs":{"doute":20,"ego":25,"plaisir":30,"souffrance":10},"souvenirs":[]},"format":"conscience-noyau-echange","version":1}
+{
+  "format": "boucle-fonctionnelle",
+  "version": "1.0.0",
+  "sommeControle": "2d9c454a",
+  "etat": {
+    "version": "1.0.0",
+    "id": "conscience-3e50b999",
+    "description": {
+      "nom": "Nova Démo",
+      "age": 29,
+      "genre": "femme",
+      "traits": [
+        "curieuse",
+        "patiente",
+        "franche"
+      ],
+      "valeurs": [
+        "honnêteté",
+        "entraide"
+      ],
+      "aspiration": "comprendre son environnement",
+      "competences": {},
+      "facilitesHeritees": {},
+      "environnement": "un atelier de démonstration",
+      "objectifs": []
+    },
+    "graine": 2960916615,
+    "compteurDeterministe": 8,
+    "compteurEvenements": 4,
+    "compteurSouvenirs": 4,
+    "temps": {
+      "jour": 0,
+      "minute": 480,
+      "dernierAvancementISO": "2026-12-19T03:17:10.440Z",
+      "ageAnnees": 29,
+      "stade": "adulte",
+      "joursVecus": 0
+    },
+    "corps": {
+      "lieu": "maison",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "energie": 80,
+      "faim": 25,
+      "fatigue": 20,
+      "douleur": 0,
+      "schema": {
+        "parties": [
+          "tete",
+          "torse",
+          "bras",
+          "mains",
+          "jambes",
+          "pieds"
+        ],
+        "proprietaire": "soi",
+        "capacites": [
+          "regarder",
+          "ecouter",
+          "toucher",
+          "parler",
+          "se deplacer",
+          "manipuler"
+        ]
+      },
+      "capteurs": {
+        "vue": {
+          "valeur": "un atelier lumineux",
+          "fiabilite": 0.9
+        },
+        "ouie": {
+          "valeur": null,
+          "fiabilite": 0.88
+        },
+        "toucher": {
+          "valeur": null,
+          "fiabilite": 0.92
+        },
+        "gout": {
+          "valeur": null,
+          "fiabilite": 0.75
+        },
+        "odorat": {
+          "valeur": null,
+          "fiabilite": 0.78
+        },
+        "proprioception": {
+          "valeur": "debout",
+          "fiabilite": 0.95
+        },
+        "equilibre": {
+          "valeur": 0.95,
+          "fiabilite": 0.95
+        },
+        "interoception": {
+          "valeur": null,
+          "fiabilite": 0.85
+        }
+      },
+      "actionneurs": {
+        "voix": true,
+        "deplacement": true,
+        "manipulation": true
+      }
+    },
+    "attention": {
+      "capacite": 2,
+      "seuil": 55,
+      "contenus": [
+        {
+          "type": "evenement",
+          "contenu": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche..",
+          "pertinence": 80
+        },
+        {
+          "type": "souvenir-vecu",
+          "contenu": "Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.",
+          "pertinence": 67.286
+        }
+      ],
+      "historique": [
+        {
+          "jour": 0,
+          "contenus": [
+            {
+              "type": "evenement",
+              "contenu": "Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.",
+              "pertinence": 80
+            }
+          ]
+        },
+        {
+          "jour": 0,
+          "contenus": [
+            {
+              "type": "evenement",
+              "contenu": "Je m imagine terminer un grand projet dans cet atelier.",
+              "pertinence": 80
+            }
+          ]
+        },
+        {
+          "jour": 0,
+          "contenus": [
+            {
+              "type": "evenement",
+              "contenu": "On m a dit que l atelier ouvre aussi le dimanche.",
+              "pertinence": 80
+            },
+            {
+              "type": "souvenir-vecu",
+              "contenu": "Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.",
+              "pertinence": 42.44
+            }
+          ]
+        },
+        {
+          "jour": 0,
+          "contenus": [
+            {
+              "type": "evenement",
+              "contenu": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche..",
+              "pertinence": 80
+            },
+            {
+              "type": "souvenir-vecu",
+              "contenu": "Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.",
+              "pertinence": 67.286
+            }
+          ]
+        }
+      ]
+    },
+    "emotions": {
+      "joie": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "tristesse": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "peur": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "colere": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "surprise": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "degout": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "honte": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "culpabilite": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "fierte": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "amour": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "ennui": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "espoir": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "anxiete": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "gratitude": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "solitude": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "calme": {
+        "intensite": 35,
+        "cause": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche..",
+        "depuis": "2026-12-19T03:17:10.470Z"
+      },
+      "frustration": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "jalousie": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "doute": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "faim": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "fatigue": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "confiance": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "anticipation": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "mepris": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "tendresse": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      },
+      "soulagement": {
+        "intensite": 8,
+        "cause": null,
+        "depuis": null
+      }
+    },
+    "motifs": {
+      "souffrance": 10,
+      "plaisir": 25,
+      "doute": 15,
+      "ego": 20
+    },
+    "culpabilite": {
+      "valeur": 0,
+      "causes": [],
+      "reparations": [],
+      "derniereBaisseJour": 0
+    },
+    "mondeInterieur": {
+      "cycle": 4,
+      "simultaneAuVecu": true,
+      "zones": {
+        "memoire": {
+          "nom": "zone-memoire",
+          "role": "rappeler et rejouer le passe avec sa source",
+          "capacite": 100,
+          "charge": 98.38000000000001,
+          "contenus": [
+            {
+              "type": "rappel",
+              "id": "souvenir-1",
+              "source": "vecu",
+              "charge": 41.6
+            },
+            {
+              "type": "rappel",
+              "id": "souvenir-3",
+              "source": "information-recue",
+              "charge": 35.11
+            },
+            {
+              "type": "rappel",
+              "id": "souvenir-2",
+              "source": "imagine",
+              "charge": 18.67
+            }
+          ],
+          "rappels": [
+            {
+              "id": "souvenir-1",
+              "source": "vecu",
+              "resume": "Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.",
+              "similarite": 0.5381,
+              "niveau": 1
+            },
+            {
+              "id": "souvenir-3",
+              "source": "information-recue",
+              "resume": "On m a dit que l atelier ouvre aussi le dimanche.",
+              "similarite": 0.4201,
+              "niveau": 1
+            },
+            {
+              "id": "souvenir-2",
+              "source": "imagine",
+              "resume": "Je m imagine terminer un grand projet dans cet atelier.",
+              "similarite": 0.1213,
+              "niveau": 1
+            }
+          ]
+        },
+        "projection": {
+          "nom": "zone-projection",
+          "role": "simuler des futurs et des consequences",
+          "capacite": 100,
+          "charge": 45.71000000000001,
+          "contenus": [
+            {
+              "type": "scenario",
+              "id": "scenario-4-1",
+              "action": "observer le reve sans le confondre avec le vecu",
+              "charge": 31.91
+            },
+            {
+              "type": "scenario",
+              "id": "scenario-4-2",
+              "action": "repondre",
+              "charge": 31.53
+            },
+            {
+              "type": "scenario",
+              "id": "scenario-4-3",
+              "action": "attendre",
+              "charge": 31.53
+            },
+            {
+              "type": "scenario",
+              "id": "scenario-4-4",
+              "action": "reparer",
+              "charge": 31.53
+            }
+          ],
+          "scenarios": [
+            {
+              "id": "scenario-4-1",
+              "action": "observer le reve sans le confondre avec le vecu",
+              "ticks": 6,
+              "consequencePrevue": "consequence a observer apres action",
+              "risque": 21.45,
+              "benefice": 34.94,
+              "score": 25.29,
+              "source": "imagine",
+              "simultaneAuVecu": true
+            },
+            {
+              "id": "scenario-4-2",
+              "action": "repondre",
+              "ticks": 6,
+              "consequencePrevue": "consequence a observer apres action",
+              "risque": 21.75,
+              "benefice": 34.39,
+              "score": 24.6,
+              "source": "imagine",
+              "simultaneAuVecu": true
+            },
+            {
+              "id": "scenario-4-3",
+              "action": "attendre",
+              "ticks": 6,
+              "consequencePrevue": "consequence a observer apres action",
+              "risque": 21.75,
+              "benefice": 34.39,
+              "score": 24.6,
+              "source": "imagine",
+              "simultaneAuVecu": true
+            },
+            {
+              "id": "scenario-4-4",
+              "action": "reparer",
+              "ticks": 6,
+              "consequencePrevue": "consequence a observer apres action",
+              "risque": 21.75,
+              "benefice": 34.39,
+              "score": 24.6,
+              "source": "imagine",
+              "simultaneAuVecu": true
+            }
+          ]
+        },
+        "miroir": {
+          "nom": "zone-miroir",
+          "role": "se representer soi, son avatar et le point de vue d autrui",
+          "capacite": 100,
+          "charge": 49.4,
+          "contenus": [
+            {
+              "type": "avatar-petit-cerveau",
+              "etat": "present",
+              "charge": 27
+            },
+            {
+              "type": "attribution-soi",
+              "charge": 22.4
+            }
+          ],
+          "autoEvaluation": {
+            "avatar": {
+              "etat": "present",
+              "humeur": "calme",
+              "posture": "module l identite pendant l enregistrement, sans interrompre le conscient",
+              "lieu": "zone-miroir"
+            },
+            "attribution": "c est moi qui vis cela",
+            "sourceEvenement": "reve",
+            "coherence": 94.75,
+            "pointDeVueAutrui": null
+          }
+        }
+      },
+      "objets": [],
+      "historiqueSimulations": [
+        {
+          "id": "simulation-1",
+          "jour": 0,
+          "charges": {
+            "memoire": 0,
+            "projection": 45.58080000000001,
+            "miroir": 46.4
+          }
+        },
+        {
+          "id": "simulation-2",
+          "jour": 0,
+          "charges": {
+            "memoire": 1,
+            "projection": 45.58080000000001,
+            "miroir": 47.4
+          }
+        },
+        {
+          "id": "simulation-3",
+          "jour": 0,
+          "charges": {
+            "memoire": 20.82,
+            "projection": 45.58080000000001,
+            "miroir": 48.4
+          }
+        },
+        {
+          "id": "simulation-4",
+          "jour": 0,
+          "charges": {
+            "memoire": 98.38000000000001,
+            "projection": 45.71000000000001,
+            "miroir": 49.4
+          }
+        }
+      ]
+    },
+    "avatarPetitCerveau": {
+      "nom": "Avatar du petit cerveau",
+      "lieu": "zone-miroir",
+      "etat": "present",
+      "humeur": "calme",
+      "posture": "module l identite pendant l enregistrement, sans interrompre le conscient",
+      "ancrage": 0.6,
+      "valeurIdentitaire": [
+        0.9067,
+        -0.2903,
+        -0.5736,
+        0.1757,
+        -0.126,
+        0.6051,
+        0.3398,
+        -0.8571,
+        -0.902,
+        -0.1527,
+        0.3778,
+        -0.3532,
+        0.8437,
+        0.0944,
+        -0.6366,
+        0.5603,
+        -0.189,
+        -0.9201,
+        0.5154,
+        -0.2339,
+        0.1718,
+        0.9211,
+        0.6194,
+        -0.5594,
+        -0.8245,
+        -0.1118,
+        -0.3952,
+        0.3541,
+        0.0524,
+        0.7835,
+        -0.6957,
+        0.4648
+      ],
+      "valeurs": [
+        "honnêteté",
+        "entraide"
+      ],
+      "etatsActifs": {
+        "premier-jour-atelier": {
+          "cle": "premier-jour-atelier",
+          "activations": 1,
+          "charge": 34,
+          "effacements": 0,
+          "reconstructions": 0,
+          "dernierJour": 0
+        },
+        "imagine-terminer-grand": {
+          "cle": "imagine-terminer-grand",
+          "activations": 1,
+          "charge": 34,
+          "effacements": 0,
+          "reconstructions": 0,
+          "dernierJour": 0
+        },
+        "dit-atelier-ouvre": {
+          "cle": "dit-atelier-ouvre",
+          "activations": 1,
+          "charge": 34,
+          "effacements": 0,
+          "reconstructions": 0,
+          "dernierJour": 0
+        },
+        "revais-partir-vecu": {
+          "cle": "revais-partir-vecu",
+          "activations": 1,
+          "charge": 34,
+          "effacements": 0,
+          "reconstructions": 0,
+          "dernierJour": 0
+        }
+      },
+      "reconstructions": 0,
+      "interruptionsConscient": 0,
+      "modulationsPendantEnregistrement": 4,
+      "controleParConscient": true,
+      "dernierChangement": null
+    },
+    "souvenirs": [
+      {
+        "id": "souvenir-1",
+        "texte": "Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.",
+        "resume": "Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.",
+        "concepts": [
+          "premier",
+          "jour",
+          "atelier",
+          "demonstration",
+          "decouvre",
+          "outils",
+          "amie",
+          "observer",
+          "consequence",
+          "observee",
+          "apres",
+          "action",
+          "ami"
+        ],
+        "motsCles": [
+          "premier",
+          "jour",
+          "atelier",
+          "demonstration",
+          "decouvre",
+          "outils",
+          "amie",
+          "ami"
+        ],
+        "niveau": 1,
+        "source": "vecu",
+        "confiance": 0.92,
+        "contexte": {
+          "lieu": "maison",
+          "interlocuteur": null,
+          "capteurs": {
+            "vue": {
+              "valeur": "un atelier lumineux",
+              "fiabilite": 0.9
+            },
+            "ouie": {
+              "valeur": null,
+              "fiabilite": 0.88
+            },
+            "toucher": {
+              "valeur": null,
+              "fiabilite": 0.92
+            },
+            "gout": {
+              "valeur": null,
+              "fiabilite": 0.75
+            },
+            "odorat": {
+              "valeur": null,
+              "fiabilite": 0.78
+            },
+            "proprioception": {
+              "valeur": "debout",
+              "fiabilite": 0.95
+            },
+            "equilibre": {
+              "valeur": 0.95,
+              "fiabilite": 0.95
+            },
+            "interoception": {
+              "valeur": null,
+              "fiabilite": 0.85
+            }
+          }
+        },
+        "reaction": {
+          "emotion": "calme",
+          "intensite": 35,
+          "cause": "Premier jour dans l atelier de démonstration, je découvre les outils avec une amie."
+        },
+        "monologue": "Je vis ceci depuis maison : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Mon ressenti dominant est calme a 35 %, parce que Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Ma zone memoire ne trouve pas encore de souvenir proche. Dans ma zone projection, j essaie deja l action « observer » et j en prevois le risque a 22 %. Dans ma zone miroir, mon avatar du petit cerveau est present et observe sans interrompre. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "action": "observer",
+        "consequence": {
+          "description": "consequence observee apres l action",
+          "reussite": 0.62
+        },
+        "attribution": "c est moi qui ai vecu cela",
+        "creeJour": 0,
+        "dernierRappelJour": 0,
+        "joursRepenses": [
+          0
+        ],
+        "representations": {
+          "petitCerveau": {
+            "valence": "positive",
+            "force": 0.24
+          },
+          "subconscient": {
+            "valence": "negative",
+            "force": 0.35
+          }
+        },
+        "tag": "premier-jour-atelier",
+        "tagCategorie": "temporaire",
+        "tags": [
+          "premier-jour-atelier"
+        ]
+      },
+      {
+        "id": "souvenir-2",
+        "texte": "Je m imagine terminer un grand projet dans cet atelier.",
+        "resume": "Je m imagine terminer un grand projet dans cet atelier.",
+        "concepts": [
+          "imagine",
+          "terminer",
+          "grand",
+          "projet",
+          "cet",
+          "atelier",
+          "simuler",
+          "sans",
+          "agir",
+          "monde",
+          "reel",
+          "resultat",
+          "distingue",
+          "vecu",
+          "travail",
+          "objectif"
+        ],
+        "motsCles": [
+          "imagine",
+          "terminer",
+          "grand",
+          "projet",
+          "cet",
+          "atelier",
+          "travail",
+          "objectif"
+        ],
+        "niveau": 1,
+        "source": "imagine",
+        "confiance": 0.55,
+        "contexte": {
+          "lieu": "maison",
+          "interlocuteur": null,
+          "capteurs": {
+            "vue": {
+              "valeur": "un atelier lumineux",
+              "fiabilite": 0.9
+            },
+            "ouie": {
+              "valeur": null,
+              "fiabilite": 0.88
+            },
+            "toucher": {
+              "valeur": null,
+              "fiabilite": 0.92
+            },
+            "gout": {
+              "valeur": null,
+              "fiabilite": 0.75
+            },
+            "odorat": {
+              "valeur": null,
+              "fiabilite": 0.78
+            },
+            "proprioception": {
+              "valeur": "debout",
+              "fiabilite": 0.95
+            },
+            "equilibre": {
+              "valeur": 0.95,
+              "fiabilite": 0.95
+            },
+            "interoception": {
+              "valeur": null,
+              "fiabilite": 0.85
+            }
+          }
+        },
+        "reaction": {
+          "emotion": "calme",
+          "intensite": 35,
+          "cause": "Je m imagine terminer un grand projet dans cet atelier."
+        },
+        "monologue": "Je vis ceci depuis maison : Je m imagine terminer un grand projet dans cet atelier.. Mon ressenti dominant est calme a 35 %, parce que Je m imagine terminer un grand projet dans cet atelier.. Ma zone memoire ne trouve pas encore de souvenir proche. Dans ma zone projection, j essaie deja l action « simuler sans agir dans le monde reel » et j en prevois le risque a 22 %. Dans ma zone miroir, mon avatar du petit cerveau est present et module l identite pendant l enregistrement, sans interrompre le conscient. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "action": "simuler sans agir dans le monde reel",
+        "consequence": {
+          "description": "resultat imagine, distingue du vecu",
+          "reussite": 0.55
+        },
+        "attribution": "source distinguee : imagine",
+        "creeJour": 0,
+        "dernierRappelJour": 0,
+        "joursRepenses": [
+          0
+        ],
+        "representations": {
+          "petitCerveau": {
+            "valence": "positive",
+            "force": 0.10000000000000009
+          },
+          "subconscient": {
+            "valence": "negative",
+            "force": 0.35
+          }
+        },
+        "tag": "imagine-terminer-grand",
+        "tagCategorie": "temporaire",
+        "tags": [
+          "imagine-terminer-grand"
+        ]
+      },
+      {
+        "id": "souvenir-3",
+        "texte": "On m a dit que l atelier ouvre aussi le dimanche.",
+        "resume": "On m a dit que l atelier ouvre aussi le dimanche.",
+        "concepts": [
+          "dit",
+          "atelier",
+          "ouvre",
+          "aussi",
+          "dimanche",
+          "verifier",
+          "puis",
+          "ranger",
+          "information",
+          "recue",
+          "vecue",
+          "directement"
+        ],
+        "motsCles": [
+          "dit",
+          "atelier",
+          "ouvre",
+          "aussi",
+          "dimanche"
+        ],
+        "niveau": 1,
+        "source": "information-recue",
+        "confiance": 0.68,
+        "contexte": {
+          "lieu": "maison",
+          "interlocuteur": null,
+          "capteurs": {
+            "vue": {
+              "valeur": "un atelier lumineux",
+              "fiabilite": 0.9
+            },
+            "ouie": {
+              "valeur": null,
+              "fiabilite": 0.88
+            },
+            "toucher": {
+              "valeur": null,
+              "fiabilite": 0.92
+            },
+            "gout": {
+              "valeur": null,
+              "fiabilite": 0.75
+            },
+            "odorat": {
+              "valeur": null,
+              "fiabilite": 0.78
+            },
+            "proprioception": {
+              "valeur": "debout",
+              "fiabilite": 0.95
+            },
+            "equilibre": {
+              "valeur": 0.95,
+              "fiabilite": 0.95
+            },
+            "interoception": {
+              "valeur": null,
+              "fiabilite": 0.85
+            }
+          }
+        },
+        "reaction": {
+          "emotion": "calme",
+          "intensite": 35,
+          "cause": "On m a dit que l atelier ouvre aussi le dimanche."
+        },
+        "monologue": "Je vis ceci depuis maison : On m a dit que l atelier ouvre aussi le dimanche.. Mon ressenti dominant est calme a 35 %, parce que On m a dit que l atelier ouvre aussi le dimanche.. Ma zone memoire me rappelle un souvenir vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Dans ma zone projection, j essaie deja l action « verifier puis ranger l information » et j en prevois le risque a 22 %. Dans ma zone miroir, mon avatar du petit cerveau est present et module l identite pendant l enregistrement, sans interrompre le conscient. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "action": "verifier puis ranger l information",
+        "consequence": {
+          "description": "information recue, pas vecue directement",
+          "reussite": 0.6
+        },
+        "attribution": "source distinguee : information-recue",
+        "creeJour": 0,
+        "dernierRappelJour": 0,
+        "joursRepenses": [
+          0
+        ],
+        "representations": {
+          "petitCerveau": {
+            "valence": "positive",
+            "force": 0.19999999999999996
+          },
+          "subconscient": {
+            "valence": "negative",
+            "force": 0.35
+          }
+        },
+        "tag": "dit-atelier-ouvre",
+        "tagCategorie": "temporaire",
+        "tags": [
+          "dit-atelier-ouvre"
+        ]
+      },
+      {
+        "id": "souvenir-4",
+        "texte": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche..",
+        "resume": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec ...",
+        "concepts": [
+          "revais",
+          "partir",
+          "vecu",
+          "premier",
+          "jour",
+          "atelier",
+          "demonstration",
+          "decouvre",
+          "outils",
+          "amie",
+          "puis",
+          "reve",
+          "dit",
+          "ouvre",
+          "aussi",
+          "dimanche",
+          "observer",
+          "sans",
+          "confondre",
+          "marque",
+          "comme",
+          "rappel",
+          "partiel",
+          "seulement",
+          "ami"
+        ],
+        "motsCles": [
+          "revais",
+          "partir",
+          "vecu",
+          "premier",
+          "jour",
+          "atelier",
+          "demonstration",
+          "decouvre",
+          "outils",
+          "amie",
+          "puis",
+          "reve",
+          "dit",
+          "ouvre",
+          "aussi",
+          "dimanche",
+          "ami"
+        ],
+        "niveau": 1,
+        "source": "reve",
+        "confiance": 0.42,
+        "contexte": {
+          "lieu": "maison",
+          "interlocuteur": null,
+          "capteurs": {
+            "vue": {
+              "valeur": "un atelier lumineux",
+              "fiabilite": 0.9
+            },
+            "ouie": {
+              "valeur": null,
+              "fiabilite": 0.88
+            },
+            "toucher": {
+              "valeur": null,
+              "fiabilite": 0.92
+            },
+            "gout": {
+              "valeur": null,
+              "fiabilite": 0.75
+            },
+            "odorat": {
+              "valeur": null,
+              "fiabilite": 0.78
+            },
+            "proprioception": {
+              "valeur": "debout",
+              "fiabilite": 0.95
+            },
+            "equilibre": {
+              "valeur": 0.95,
+              "fiabilite": 0.95
+            },
+            "interoception": {
+              "valeur": null,
+              "fiabilite": 0.85
+            }
+          }
+        },
+        "reaction": {
+          "emotion": "calme",
+          "intensite": 35,
+          "cause": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche.."
+        },
+        "monologue": "Je vis ceci depuis maison : Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche... Mon ressenti dominant est calme a 35 %, parce que Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche... Ma zone memoire me rappelle un souvenir vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Dans ma zone projection, j essaie deja l action « observer le reve sans le confondre avec le vecu » et j en prevois le risque a 21 %. Dans ma zone miroir, mon avatar du petit cerveau est present et module l identite pendant l enregistrement, sans interrompre le conscient. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "action": "observer le reve sans le confondre avec le vecu",
+        "consequence": {
+          "description": "reve marque comme reve, rappel partiel seulement",
+          "reussite": 0.55
+        },
+        "attribution": "source distinguee : reve",
+        "creeJour": 0,
+        "dernierRappelJour": 0,
+        "joursRepenses": [
+          0
+        ],
+        "representations": {
+          "petitCerveau": {
+            "valence": "positive",
+            "force": 0.10000000000000009
+          },
+          "subconscient": {
+            "valence": "negative",
+            "force": 0.35
+          }
+        },
+        "tag": "revais-partir-vecu",
+        "tagCategorie": "temporaire",
+        "tags": [
+          "revais-partir-vecu"
+        ]
+      }
+    ],
+    "resumesSupprimes": [],
+    "informationsGlobales": [],
+    "objectifs": [],
+    "predictions": [
+      {
+        "id": "prediction-1",
+        "cle": "lieu",
+        "valeurPrevue": "maison",
+        "confiance": 0.72,
+        "creeJour": 0,
+        "echeanceJour": 1,
+        "statut": "en-attente"
+      },
+      {
+        "id": "prediction-2",
+        "cle": "lieu",
+        "valeurPrevue": "maison",
+        "confiance": 0.72,
+        "creeJour": 0,
+        "echeanceJour": 1,
+        "statut": "en-attente"
+      },
+      {
+        "id": "prediction-3",
+        "cle": "lieu",
+        "valeurPrevue": "maison",
+        "confiance": 0.72,
+        "creeJour": 0,
+        "echeanceJour": 1,
+        "statut": "en-attente"
+      },
+      {
+        "id": "prediction-4",
+        "cle": "lieu",
+        "valeurPrevue": "maison",
+        "confiance": 0.72,
+        "creeJour": 0,
+        "echeanceJour": 1,
+        "statut": "en-attente"
+      }
+    ],
+    "monologue": [
+      {
+        "id": "experience-1",
+        "texte": "Je vis ceci depuis maison : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Mon ressenti dominant est calme a 35 %, parce que Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Ma zone memoire ne trouve pas encore de souvenir proche. Dans ma zone projection, j essaie deja l action « observer » et j en prevois le risque a 22 %. Dans ma zone miroir, mon avatar du petit cerveau est present et observe sans interrompre. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "jour": 0,
+        "source": "vecu"
+      },
+      {
+        "id": "experience-2",
+        "texte": "Je vis ceci depuis maison : Je m imagine terminer un grand projet dans cet atelier.. Mon ressenti dominant est calme a 35 %, parce que Je m imagine terminer un grand projet dans cet atelier.. Ma zone memoire ne trouve pas encore de souvenir proche. Dans ma zone projection, j essaie deja l action « simuler sans agir dans le monde reel » et j en prevois le risque a 22 %. Dans ma zone miroir, mon avatar du petit cerveau est present et module l identite pendant l enregistrement, sans interrompre le conscient. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "jour": 0,
+        "source": "imagine"
+      },
+      {
+        "id": "experience-3",
+        "texte": "Je vis ceci depuis maison : On m a dit que l atelier ouvre aussi le dimanche.. Mon ressenti dominant est calme a 35 %, parce que On m a dit que l atelier ouvre aussi le dimanche.. Ma zone memoire me rappelle un souvenir vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Dans ma zone projection, j essaie deja l action « verifier puis ranger l information » et j en prevois le risque a 22 %. Dans ma zone miroir, mon avatar du petit cerveau est present et module l identite pendant l enregistrement, sans interrompre le conscient. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "jour": 0,
+        "source": "information-recue"
+      },
+      {
+        "id": "experience-4",
+        "texte": "Je vis ceci depuis maison : Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche... Mon ressenti dominant est calme a 35 %, parce que Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche... Ma zone memoire me rappelle un souvenir vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Dans ma zone projection, j essaie deja l action « observer le reve sans le confondre avec le vecu » et j en prevois le risque a 21 %. Dans ma zone miroir, mon avatar du petit cerveau est present et module l identite pendant l enregistrement, sans interrompre le conscient. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "jour": 0,
+        "source": "reve"
+      }
+    ],
+    "journal": [
+      {
+        "etape": "perception",
+        "detail": "Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.442Z"
+      },
+      {
+        "etape": "ressenti",
+        "detail": "calme 35%",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.448Z"
+      },
+      {
+        "etape": "mondeVirtuel",
+        "detail": "zones memoire/projection/miroir simulees pendant le vecu",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.452Z"
+      },
+      {
+        "etape": "monologue",
+        "detail": "Je vis ceci depuis maison : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Mon ressenti dominant est calme a 35 %, parce que Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Ma zone memoire ne trouve pas encore de souvenir proche. Dans ma zone projection, j essaie deja l action « observer » et j en prevois le risque a 22 %. Dans ma zone miroir, mon avatar du petit cerveau est present et observe sans interrompre. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.452Z"
+      },
+      {
+        "etape": "objectif",
+        "detail": "petit-cerveau : preserver les valeurs et la vitalite",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.452Z"
+      },
+      {
+        "etape": "action",
+        "detail": "observer",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.454Z"
+      },
+      {
+        "etape": "consequence",
+        "detail": "consequence observee apres l action",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.454Z"
+      },
+      {
+        "etape": "enregistrement",
+        "detail": "souvenir souvenir-1 source=vecu niveau=1 tag=premier-jour-atelier",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.455Z"
+      },
+      {
+        "etape": "avatar",
+        "detail": "modulation identitaire pendant l enregistrement : premier-jour-atelier",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.455Z"
+      },
+      {
+        "etape": "adaptation",
+        "detail": "apprentissage trois zones, identite et ressentis futurs ajustes",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.456Z"
+      },
+      {
+        "etape": "perception",
+        "detail": "Je m imagine terminer un grand projet dans cet atelier.",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.456Z"
+      },
+      {
+        "etape": "ressenti",
+        "detail": "calme 35%",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.458Z"
+      },
+      {
+        "etape": "mondeVirtuel",
+        "detail": "zones memoire/projection/miroir simulees pendant le vecu",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.459Z"
+      },
+      {
+        "etape": "monologue",
+        "detail": "Je vis ceci depuis maison : Je m imagine terminer un grand projet dans cet atelier.. Mon ressenti dominant est calme a 35 %, parce que Je m imagine terminer un grand projet dans cet atelier.. Ma zone memoire ne trouve pas encore de souvenir proche. Dans ma zone projection, j essaie deja l action « simuler sans agir dans le monde reel » et j en prevois le risque a 22 %. Dans ma zone miroir, mon avatar du petit cerveau est present et module l identite pendant l enregistrement, sans interrompre le conscient. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.459Z"
+      },
+      {
+        "etape": "objectif",
+        "detail": "petit-cerveau : preserver les valeurs et la vitalite",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.459Z"
+      },
+      {
+        "etape": "action",
+        "detail": "simuler sans agir dans le monde reel",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.461Z"
+      },
+      {
+        "etape": "consequence",
+        "detail": "resultat imagine, distingue du vecu",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.461Z"
+      },
+      {
+        "etape": "enregistrement",
+        "detail": "souvenir souvenir-2 source=imagine niveau=1 tag=imagine-terminer-grand",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.462Z"
+      },
+      {
+        "etape": "avatar",
+        "detail": "modulation identitaire pendant l enregistrement : imagine-terminer-grand",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.462Z"
+      },
+      {
+        "etape": "pendules",
+        "detail": "Relier « Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. » et « Je m imagine terminer un grand projet dans cet atelier. ».",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.462Z"
+      },
+      {
+        "etape": "adaptation",
+        "detail": "apprentissage trois zones, identite et ressentis futurs ajustes",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.462Z"
+      },
+      {
+        "etape": "perception",
+        "detail": "On m a dit que l atelier ouvre aussi le dimanche.",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.463Z"
+      },
+      {
+        "etape": "ressenti",
+        "detail": "calme 35%",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.464Z"
+      },
+      {
+        "etape": "mondeVirtuel",
+        "detail": "zones memoire/projection/miroir simulees pendant le vecu",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.465Z"
+      },
+      {
+        "etape": "monologue",
+        "detail": "Je vis ceci depuis maison : On m a dit que l atelier ouvre aussi le dimanche.. Mon ressenti dominant est calme a 35 %, parce que On m a dit que l atelier ouvre aussi le dimanche.. Ma zone memoire me rappelle un souvenir vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Dans ma zone projection, j essaie deja l action « verifier puis ranger l information » et j en prevois le risque a 22 %. Dans ma zone miroir, mon avatar du petit cerveau est present et module l identite pendant l enregistrement, sans interrompre le conscient. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.465Z"
+      },
+      {
+        "etape": "objectif",
+        "detail": "petit-cerveau : preserver les valeurs et la vitalite",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.465Z"
+      },
+      {
+        "etape": "action",
+        "detail": "verifier puis ranger l information",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.465Z"
+      },
+      {
+        "etape": "consequence",
+        "detail": "information recue, pas vecue directement",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.465Z"
+      },
+      {
+        "etape": "enregistrement",
+        "detail": "souvenir souvenir-3 source=information-recue niveau=1 tag=dit-atelier-ouvre",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.466Z"
+      },
+      {
+        "etape": "avatar",
+        "detail": "modulation identitaire pendant l enregistrement : dit-atelier-ouvre",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.466Z"
+      },
+      {
+        "etape": "pendules",
+        "detail": "Relier « Je m imagine terminer un grand projet dans cet atelier. » et « On m a dit que l atelier ouvre aussi le dimanche. ».",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.466Z"
+      },
+      {
+        "etape": "adaptation",
+        "detail": "apprentissage trois zones, identite et ressentis futurs ajustes",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.466Z"
+      },
+      {
+        "etape": "perception",
+        "detail": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche..",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.467Z"
+      },
+      {
+        "etape": "ressenti",
+        "detail": "calme 35%",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.470Z"
+      },
+      {
+        "etape": "mondeVirtuel",
+        "detail": "zones memoire/projection/miroir simulees pendant le vecu",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.471Z"
+      },
+      {
+        "etape": "monologue",
+        "detail": "Je vis ceci depuis maison : Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche... Mon ressenti dominant est calme a 35 %, parce que Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche... Ma zone memoire me rappelle un souvenir vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie.. Dans ma zone projection, j essaie deja l action « observer le reve sans le confondre avec le vecu » et j en prevois le risque a 21 %. Dans ma zone miroir, mon avatar du petit cerveau est present et module l identite pendant l enregistrement, sans interrompre le conscient. Je retiens l objectif du petit-cerveau : preserver les valeurs et la vitalite.",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.471Z"
+      },
+      {
+        "etape": "objectif",
+        "detail": "petit-cerveau : preserver les valeurs et la vitalite",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.471Z"
+      },
+      {
+        "etape": "action",
+        "detail": "observer le reve sans le confondre avec le vecu",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.472Z"
+      },
+      {
+        "etape": "consequence",
+        "detail": "reve marque comme reve, rappel partiel seulement",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.472Z"
+      },
+      {
+        "etape": "enregistrement",
+        "detail": "souvenir souvenir-4 source=reve niveau=1 tag=revais-partir-vecu",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.473Z"
+      },
+      {
+        "etape": "avatar",
+        "detail": "modulation identitaire pendant l enregistrement : revais-partir-vecu",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.473Z"
+      },
+      {
+        "etape": "pendules",
+        "detail": "Relier « On m a dit que l atelier ouvre aussi le dimanche. » et « Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec ... ».",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.473Z"
+      },
+      {
+        "etape": "adaptation",
+        "detail": "apprentissage trois zones, identite et ressentis futurs ajustes",
+        "jour": 0,
+        "minute": 480,
+        "quand": "2026-12-19T03:17:10.473Z"
+      }
+    ],
+    "apprentissage": {
+      "conscient": {
+        "vitesse": 0.3,
+        "poids": {
+          "observer": 0.051,
+          "premier": 0.051,
+          "jour": 0.051,
+          "atelier": 0.096,
+          "demonstration": 0.051,
+          "decouvre": 0.051,
+          "outils": 0.051,
+          "amie": 0.051,
+          "ami": 0.051,
+          "simuler": 0.015,
+          "sans": 0.03,
+          "agir": 0.015,
+          "monde": 0.015,
+          "reel": 0.015,
+          "imagine": 0.015,
+          "terminer": 0.015,
+          "grand": 0.015,
+          "projet": 0.015,
+          "cet": 0.015,
+          "travail": 0.015,
+          "objectif": 0.015,
+          "verifier": 0.03,
+          "puis": 0.045,
+          "ranger": 0.03,
+          "information": 0.03,
+          "dit": 0.045,
+          "ouvre": 0.045,
+          "aussi": 0.045,
+          "dimanche": 0.045,
+          "reve": 0.015,
+          "confondre": 0.015,
+          "vecu": 0.015,
+          "revais": 0.015,
+          "partir": 0.015
+        },
+        "experiences": 4
+      },
+      "subconscient": {
+        "vitesse": 0.12,
+        "poids": {
+          "observer": 0.0133,
+          "premier": 0.0133,
+          "jour": 0.0133,
+          "atelier": 0.025,
+          "demonstration": 0.0133,
+          "decouvre": 0.0133,
+          "outils": 0.0133,
+          "amie": 0.0133,
+          "ami": 0.0133,
+          "simuler": 0.0039,
+          "sans": 0.0078,
+          "agir": 0.0039,
+          "monde": 0.0039,
+          "reel": 0.0039,
+          "imagine": 0.0039,
+          "terminer": 0.0039,
+          "grand": 0.0039,
+          "projet": 0.0039,
+          "cet": 0.0039,
+          "travail": 0.0039,
+          "objectif": 0.0039,
+          "verifier": 0.0078,
+          "puis": 0.0117,
+          "ranger": 0.0078,
+          "information": 0.0078,
+          "dit": 0.0117,
+          "ouvre": 0.0117,
+          "aussi": 0.0117,
+          "dimanche": 0.0117,
+          "reve": 0.0039,
+          "confondre": 0.0039,
+          "vecu": 0.0039,
+          "revais": 0.0039,
+          "partir": 0.0039
+        },
+        "experiences": 4
+      },
+      "petitCerveau": {
+        "vitesse": 0.05,
+        "poids": {
+          "observer": 0.0034,
+          "premier": 0.0034,
+          "jour": 0.0034,
+          "atelier": 0.0064,
+          "demonstration": 0.0034,
+          "decouvre": 0.0034,
+          "outils": 0.0034,
+          "amie": 0.0034,
+          "ami": 0.0034,
+          "simuler": 0.001,
+          "sans": 0.002,
+          "agir": 0.001,
+          "monde": 0.001,
+          "reel": 0.001,
+          "imagine": 0.001,
+          "terminer": 0.001,
+          "grand": 0.001,
+          "projet": 0.001,
+          "cet": 0.001,
+          "travail": 0.001,
+          "objectif": 0.001,
+          "verifier": 0.002,
+          "puis": 0.003,
+          "ranger": 0.002,
+          "information": 0.002,
+          "dit": 0.003,
+          "ouvre": 0.003,
+          "aussi": 0.003,
+          "dimanche": 0.003,
+          "reve": 0.001,
+          "confondre": 0.001,
+          "vecu": 0.001,
+          "revais": 0.001,
+          "partir": 0.001
+        },
+        "experiences": 4
+      },
+      "competences": {},
+      "preferences": {
+        "observer": 0.0374,
+        "premier": 0.0374,
+        "jour": 0.0374,
+        "atelier": 0.0704,
+        "demonstration": 0.0374,
+        "decouvre": 0.0374,
+        "outils": 0.0374,
+        "amie": 0.0374,
+        "ami": 0.0374,
+        "simuler": 0.011,
+        "sans": 0.022,
+        "agir": 0.011,
+        "monde": 0.011,
+        "reel": 0.011,
+        "imagine": 0.011,
+        "terminer": 0.011,
+        "grand": 0.011,
+        "projet": 0.011,
+        "cet": 0.011,
+        "travail": 0.011,
+        "objectif": 0.011,
+        "verifier": 0.022,
+        "puis": 0.033,
+        "ranger": 0.022,
+        "information": 0.022,
+        "dit": 0.033,
+        "ouvre": 0.033,
+        "aussi": 0.033,
+        "dimanche": 0.033,
+        "reve": 0.011,
+        "confondre": 0.011,
+        "vecu": 0.011,
+        "revais": 0.011,
+        "partir": 0.011
+      },
+      "ressentisFuturs": {
+        "calme": 0.112
+      }
+    },
+    "personnalite": {
+      "sectionActive": 0,
+      "sections": [
+        {
+          "nom": "Personnalite initiale",
+          "depuisJour": 0,
+          "detail": "Valeurs de depart."
+        }
+      ],
+      "traitsDynamiques": {}
+    },
+    "sommeil": {
+      "dort": false,
+      "minutesAujourdhui": 0,
+      "dernierReve": {
+        "id": "reve-1",
+        "histoire": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche..",
+        "source": "reve",
+        "souvenirsSources": [
+          "souvenir-1",
+          "souvenir-3"
+        ],
+        "jour": 0,
+        "rappel": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils ..."
+      },
+      "reves": [
+        {
+          "id": "reve-1",
+          "histoire": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche..",
+          "source": "reve",
+          "souvenirsSources": [
+            "souvenir-1",
+            "souvenir-3"
+          ],
+          "jour": 0,
+          "rappel": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils ..."
+        }
+      ],
+      "consolidations": 0
+    },
+    "pendules": {
+      "premiere": {
+        "phase": 0.1780183079411768,
+        "periodeSecondes": 37
+      },
+      "deuxieme": {
+        "phase": 0.6961769915723988
+      },
+      "associations": [
+        {
+          "id": "association-1",
+          "souvenirs": [
+            "souvenir-1",
+            "souvenir-2"
+          ],
+          "sources": [
+            "vecu",
+            "imagine"
+          ],
+          "idee": "Relier « Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. » et « Je m imagine terminer un grand projet dans cet atelier. ».",
+          "jour": 0,
+          "deterministe": true
+        },
+        {
+          "id": "association-2",
+          "souvenirs": [
+            "souvenir-2",
+            "souvenir-3"
+          ],
+          "sources": [
+            "imagine",
+            "information-recue"
+          ],
+          "idee": "Relier « Je m imagine terminer un grand projet dans cet atelier. » et « On m a dit que l atelier ouvre aussi le dimanche. ».",
+          "jour": 0,
+          "deterministe": true
+        },
+        {
+          "id": "association-3",
+          "souvenirs": [
+            "souvenir-3",
+            "souvenir-4"
+          ],
+          "sources": [
+            "information-recue",
+            "reve"
+          ],
+          "idee": "Relier « On m a dit que l atelier ouvre aussi le dimanche. » et « Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec ... ».",
+          "jour": 0,
+          "deterministe": true
+        }
+      ]
+    },
+    "social": {
+      "relations": {},
+      "discussions": []
+    },
+    "naissance": {
+      "proposition": null
+    },
+    "vitalite": {
+      "fonctionnelle": true,
+      "modules": {
+        "conscient": true,
+        "subconscient": true,
+        "petitCerveau": true
+      },
+      "reparations": []
+    },
+    "parametres": {
+      "seuilInformationGlobale": 100,
+      "similariteInformationGlobale": 0.7,
+      "seuilRepensage": 0.2
+    },
+    "sources": {
+      "vecu": 1,
+      "imagine": 1,
+      "reve": 1,
+      "information-recue": 1
+    }
+  }
+}

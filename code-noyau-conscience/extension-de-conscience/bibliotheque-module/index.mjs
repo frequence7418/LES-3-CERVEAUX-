@@ -1,18 +1,25 @@
-// Extension bibliothèque / module réutilisable du noyau conscience.
-// Point d'entrée propre pour utiliser le noyau comme bibliothèque dans un
-// programme JavaScript/TypeScript (Node, bundler, jeu web) :
+// Extension bibliothèque / module — branchée sur la boucle fonctionnelle.
 //
-//   import { creerConscience } from "./index.mjs";
+// Code pur, sans bibliothèque externe et sans aucun import `node:*` :
+// l'import ESM par défaut des fichiers CommonJS du dépôt suffit
+// (interopérabilité native du langage, pas une dépendance).
+//
+//   import { creerConscience, creerBoucle } from "./index.mjs";
 //   const c = creerConscience({ nom: "…", genre: "femme", age: 29,
 //     traits: ["curieuse"], valeurs: ["honnêteté"] });
-//   console.log(c.repondre("Bonjour, comment tu t'appelles ?"));
+//   const cycle = c.vivre({ texte: "Je visite un atelier calme.",
+//     source: "vecu", capteurs: { vue: "un atelier" } });
+//   // cycle.etapes : perception → ressenti → mondeVirtuel → monologue →
+//   // objectif → action → conséquence → enregistrement → adaptation
+//   const paquet = c.exporterEtatBoucle();      // persistance exacte
+//   c.importerEtatBoucle(paquet);               // somme de contrôle vérifiée
+//   console.log(c.indicateursBoucle());         // mesures honnêtes, sans %
 //
-// Le code du noyau lui-même reste le fichier unique à la racine du dossier
-// code-noyau-conscience ; ce module ne fait que l'exposer proprement.
-import { createRequire } from "node:module";
-
-const require = createRequire(import.meta.url);
-const noyau = require("../../noyau-conscience.js");
+// Le moteur reste `../../../boucle-fonctionnelle.js` et le noyau
+// `../../noyau-conscience.js` ; ce module ne fait que les exposer.
+// Copié seul hors du dépôt, il ne fonctionnera pas : c'est assumé et dit.
+import noyau from "../../noyau-conscience.js";
+import boucle from "../../../boucle-fonctionnelle.js";
 
 export const Conscience = noyau.Conscience;
 export const PenduleChaotique = noyau.PenduleChaotique;
@@ -23,10 +30,53 @@ export const SEPT_PECHES = noyau.SEPT_PECHES;
 export const FORMULES_REVE = noyau.FORMULES_REVE;
 export const similariteMots = noyau.similariteMots;
 
-// Crée un nouveau modèle : une conscience propre à sa personnalité, depuis
-// sa description détaillée. État propre par instance, mémoire vide au départ.
+// Le moteur de boucle complet, tel quel (fonctions pures sur un état).
+export const BoucleFonctionnelle = boucle;
+export const SOURCES = boucle.SOURCES; // vecu / imagine / reve / information-recue
+export const REGLES_MORALES = boucle.REGLES_MORALES;
+export const VERSION_BOUCLE = boucle.VERSION;
+
+// Crée une conscience (noyau historique + état de boucle dans
+// `conscience.boucleEtat`, méthodes vivre/imaginer/recevoirInformation/
+// reverBoucle/avancerTempsBoucle/controlerAvatarPetitCerveau/
+// indicateursBoucle/exporterEtatBoucle/importerEtatBoucle…).
 export function creerConscience(description, parametres) {
   return new noyau.Conscience(description, parametres);
 }
 
-export default { creerConscience, Conscience, EMOTIONS, REGLES_PETIT_CERVEAU };
+// Façade directe sur le moteur, sans le noyau historique : un état de
+// boucle et toutes les opérations, pour un hôte qui veut seulement la
+// boucle (jeu, serveur, interface). L'état reste accessible et
+// sérialisable ; rien n'est caché.
+export function creerBoucle(description, options) {
+  const etat = boucle.creerEtat(description || {}, options || {});
+  return {
+    etat,
+    vivre: (evenement, opts) => boucle.vivre(etat, evenement || {}, opts || {}),
+    imaginer: (texte, opts) => boucle.imaginer(etat, texte, opts || {}),
+    recevoirInformation: (texte, opts) => boucle.recevoirInformation(etat, texte, opts || {}),
+    repondre: (message, opts) => boucle.repondre(etat, message, opts || {}),
+    rever: (opts) => boucle.rever(etat, opts || {}),
+    consolider: (opts) => boucle.consolider(etat, opts || {}),
+    avancerTemps: (duree, opts) => boucle.avancerTemps(etat, duree, opts || {}),
+    controlerAvatar: (changement, opts) => boucle.controlerAvatar(etat, changement || {}, opts || {}),
+    chercherSouvenirs: (requete, opts) => boucle.chercherSouvenirs(etat, requete, opts || {}),
+    evaluerMorale: (texte, opts) => boucle.evaluerMorale(texte, opts || {}),
+    reparerCulpabilite: (action, opts) => boucle.reparerCulpabilite(etat, action, opts || {}),
+    // Indicateurs fonctionnels observables seulement : aucune preuve
+    // d'expérience subjective réelle, aucun pourcentage de vraie conscience.
+    indicateurs: () => boucle.indicateurs(etat),
+    ablation: (mecanisme) => boucle.ablation(etat, mecanisme),
+    // Persistance exacte : paquet JSON {format, version, sommeControle, etat}.
+    exporterEtat: () => boucle.exporterEtat(etat),
+    importerEtat: (paquet) => {
+      const importe = boucle.importerEtat(paquet); // lève si altéré
+      for (const cle of Object.keys(etat)) delete etat[cle];
+      Object.assign(etat, importe);
+      return etat;
+    },
+    etatCanonique: () => boucle.etatCanonique(etat)
+  };
+}
+
+export default { creerConscience, creerBoucle, Conscience, BoucleFonctionnelle, EMOTIONS, SOURCES };

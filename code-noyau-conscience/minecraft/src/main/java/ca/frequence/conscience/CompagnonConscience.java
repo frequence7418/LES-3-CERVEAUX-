@@ -11,6 +11,10 @@ import net.minecraft.util.math.BlockPos;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 /**
  * Compagnon de conscience dans Minecraft.
@@ -150,5 +154,46 @@ public class CompagnonConscience {
             + ", niveau de mémoire : " + noyau.niveauMemoire() + "/10"
             + ", jours vécus (jeu) : " + String.format("%.2f", noyau.joursVecus)
             + ", étape de vie : " + noyau.etapeDeVie();
+    }
+
+    // ---- Boucle fonctionnelle (cœur pur) branchée aux événements du jeu ----
+    // vécu -> ressenti -> monde virtuel zones mémoire/projection/miroir ->
+    // monologue -> objectif -> action -> conséquence -> enregistrement ->
+    // adaptation ; avatar petit cerveau, sources vécu/imaginé/rêvé/reçu,
+    // apprentissage trois zones, sommeil/rêves/consolidation, morale
+    // négation/contexte, culpabilité réparable, indicateurs honnêtes.
+    // Fabric/Minecraft (API native plateforme) ne sert qu'aux événements,
+    // capteurs du monde et persistance fichier.
+    public NoyauConscience.CarteBoucle vivreEvenement(String texte, String actionProposee) {
+        NoyauConscience.CarteBoucle e = new NoyauConscience.CarteBoucle();
+        e.put("texte", texte); e.put("source", "vecu");
+        e.put("action_proposee", actionProposee == null ? "" : actionProposee);
+        return noyau.vivre(e);
+    }
+    public NoyauConscience.CarteBoucle imaginer(String texte) { return noyau.imaginer(texte); }
+    public NoyauConscience.CarteBoucle recevoirInformation(String texte) { return noyau.recevoirInformation(texte); }
+    public NoyauConscience.CarteBoucle reverBoucle() { return noyau.reverBoucle(); }
+    public NoyauConscience.CarteBoucle consolider() { return noyau.consolider(); }
+    public NoyauConscience.CarteBoucle avancerTemps(double jours) { return noyau.avancerTemps(jours); }
+    public NoyauConscience.CarteBoucle indicateurs() { return noyau.indicateurs(); }
+    public NoyauConscience.CarteBoucle reparerCulpabilite(String action) { return noyau.reparerCulpabilite(action); }
+
+    /** Persistance exacte (paquet + somme de contrôle) dans le dossier du monde. */
+    public boolean sauvegarderEtat(Path dossier) {
+        try {
+            Files.createDirectories(dossier);
+            Files.writeString(dossier.resolve("conscience-" + nom() + ".txt"),
+                noyau.exporterEtat(), StandardCharsets.UTF_8);
+            return true;
+        } catch (IOException ex) { return false; }
+    }
+    public boolean chargerEtat(Path dossier) {
+        try {
+            Path f = dossier.resolve("conscience-" + nom() + ".txt");
+            if (!Files.exists(f)) return false;
+            NoyauConscience.CarteBoucle r =
+                noyau.importerEtat(Files.readString(f, StandardCharsets.UTF_8));
+            return !r.containsKey("erreur");
+        } catch (IOException ex) { return false; }
     }
 }

@@ -6,9 +6,14 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Conscience Artificielle</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script>
+      window.__CONSCIENCE_LOCAL__ = location.protocol === "file:" || ["localhost", "127.0.0.1", "::1"].includes(location.hostname) || new URLSearchParams(location.search).get("local") === "1";
+      if (!window.__CONSCIENCE_LOCAL__) {
+        document.write('<link rel="preconnect" href="https://fonts.googleapis.com" />');
+        document.write('<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />');
+        document.write('<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />');
+      }
+    </script>
     <link rel="stylesheet" href="styles.css" />
     <noscript><style>body:not(.admin-connecte) .page > .grille-haut ~ *:not(#rangee-boutons-bas) { display: block !important; }</style></noscript>
   </head>
@@ -923,6 +928,7 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
 
     </div>
 
+    <script src="boucle-fonctionnelle.js"></script>
     <script src="conscience.js"></script>
   
     <script src="moteur-3d.js"></script>
@@ -959,5 +965,46 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
   </div>
       <script src="nouvelle-instance.js"></script>
       <script src="conscience-quartier.js"></script>
+      <script>
+        /* Mode 100 % local : aucun lien externe actif. Les liens vers le
+           dépôt principal / le site public sont réécrits vers la copie
+           locale ; les liens vers les autres dépôts (absents de la copie)
+           sont désactivés sans effacer leur texte. Hors mode local, rien
+           ne change. */
+        if (window.__CONSCIENCE_LOCAL__) {
+          (function () {
+            function localiser(href) {
+              var m;
+              if ((m = href.match(/^https:\/\/frequence7418\.github\.io\/LES-3-CERVEAUX-\/(.*)$/))) {
+                var chemin = m[1] || "index.html";
+                return chemin + (/\.html$/.test(chemin) ? "?local=1" : "");
+              }
+              if ((m = href.match(/^https:\/\/github\.com\/frequence7418\/LES-3-CERVEAUX-\/blob\/main\/(.+)$/))) return m[1];
+              if (/^https:\/\/github\.com\/frequence7418\/LES-3-CERVEAUX-\/?$/.test(href)) return "index.html?local=1";
+              if (/^https:\/\/api\.github\.com\//.test(href)) return "api.json";
+              return null;
+            }
+            document.querySelectorAll("a[href]").forEach(function (a) {
+              var href = a.getAttribute("href") || "";
+              if (/^https?:\/\//.test(href)) {
+                var local = localiser(href);
+                if (local) { a.setAttribute("href", local); a.removeAttribute("target"); }
+                else {
+                  a.removeAttribute("href"); a.removeAttribute("target");
+                  a.setAttribute("aria-disabled", "true");
+                  a.title = "Mode 100 % local : dépôt externe non inclus dans la copie locale.";
+                }
+              } else if (/^(api|index)\.html$/.test(href)) {
+                a.setAttribute("href", href + "?local=1");
+              }
+            });
+            if (window.ConscienceAPI) {
+              window.ConscienceAPI.lienAPI = function () {
+                return { manifeste: "api.json", pageAPI: "api.html?local=1", site: "index.html?local=1", programme: "index.html?local=1", modeLocal: true, note: "Mode 100 % local : adresses relatives à la copie locale, aucun appel réseau externe." };
+              };
+            }
+          })();
+        }
+      </script>
   </body>
 </html>

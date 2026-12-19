@@ -3,16 +3,23 @@
 <head>
 <meta charset="utf-8">
 <title>Démarrage — LES-3-CERVEAUX-</title>
-<meta http-equiv="refresh" content="3; url=https://frequence7418.github.io/LES-3-CERVEAUX-/">
 <style>body{background:#14100d;color:#f3e9d8;font-family:Georgia,serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center}</style>
 </head>
 <body>
 <div>
 <h1>LES-3-CERVEAUX-</h1>
 <p>Chargement de l'instance…</p>
-<p>Redirection vers le vrai programme : l'instance démarre, charge le HTML, puis applique le pont GitHub (serveur décentralisé).</p>
-<p><a style="color:#ffb46a" href="https://frequence7418.github.io/LES-3-CERVEAUX-/">Entrer tout de suite</a></p>
+<p id="demarrage-note">Redirection vers le vrai programme.</p>
+<p><a id="demarrage-lien" style="color:#ffb46a" href="index.html?local=1">Entrer tout de suite</a></p>
 </div>
-<script>setTimeout(function(){ location.href = "https://frequence7418.github.io/LES-3-CERVEAUX-/"; }, 2500);</script>
+<script>
+(function () {
+  var local = location.protocol === "file:" || ["localhost", "127.0.0.1", "::1"].includes(location.hostname) || new URLSearchParams(location.search).get("local") === "1";
+  var cible = local ? "index.html?local=1" : "https://frequence7418.github.io/LES-3-CERVEAUX-/";
+  document.getElementById("demarrage-lien").href = cible;
+  document.getElementById("demarrage-note").textContent = local ? "Mode 100 % local : aucune redirection externe." : "Redirection vers le vrai programme : l'instance démarre, charge le HTML, puis applique le pont GitHub (serveur décentralisé).";
+  setTimeout(function(){ location.href = cible; }, local ? 300 : 2500);
+})();
+</script>
 </body>
 </html>
