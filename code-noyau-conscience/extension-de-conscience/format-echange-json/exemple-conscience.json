@@ -1,7 +1,7 @@
 {
   "format": "boucle-fonctionnelle",
   "version": "1.0.0",
-  "sommeControle": "2d9c454a",
+  "sommeControle": "d5b6dd1c",
   "etat": {
     "version": "1.0.0",
     "id": "conscience-3e50b999",
@@ -69,41 +69,318 @@
       "capteurs": {
         "vue": {
           "valeur": "un atelier lumineux",
-          "fiabilite": 0.9
+          "fiabilite": 0.9,
+          "intensite": 0,
+          "seuil": 0.1,
+          "adaptation": 0.3,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
         },
         "ouie": {
           "valeur": null,
-          "fiabilite": 0.88
+          "fiabilite": 0.88,
+          "intensite": 0,
+          "seuil": 0.1,
+          "adaptation": 0.3,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
         },
         "toucher": {
           "valeur": null,
-          "fiabilite": 0.92
+          "fiabilite": 0.92,
+          "intensite": 0,
+          "seuil": 0.08,
+          "adaptation": 0.35,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
         },
         "gout": {
           "valeur": null,
-          "fiabilite": 0.75
+          "fiabilite": 0.75,
+          "intensite": 0,
+          "seuil": 0.15,
+          "adaptation": 0.4,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
         },
         "odorat": {
           "valeur": null,
-          "fiabilite": 0.78
+          "fiabilite": 0.78,
+          "intensite": 0,
+          "seuil": 0.15,
+          "adaptation": 0.5,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
         },
         "proprioception": {
           "valeur": "debout",
-          "fiabilite": 0.95
+          "fiabilite": 0.95,
+          "intensite": 0.9,
+          "seuil": 0.1,
+          "adaptation": 0.2,
+          "source": "vecu",
+          "categorie": "proprio-vestibulaire"
         },
         "equilibre": {
           "valeur": 0.95,
-          "fiabilite": 0.95
+          "fiabilite": 0.95,
+          "intensite": 0.95,
+          "seuil": 0.1,
+          "adaptation": 0.2,
+          "source": "vecu",
+          "categorie": "proprio-vestibulaire"
         },
         "interoception": {
           "valeur": null,
-          "fiabilite": 0.85
+          "fiabilite": 0.85,
+          "intensite": 0,
+          "seuil": 0.2,
+          "adaptation": 0.25,
+          "source": "vecu",
+          "categorie": "interoception",
+          "aliasHerite": true,
+          "compteDansLes30": false,
+          "note": "alias herite agrege des anciens 8 sens, non compte dans les 30 sens",
+          "agrege": [
+            "faim",
+            "soif",
+            "satiete",
+            "nausee",
+            "besoin-uriner",
+            "besoin-defequer",
+            "respiration",
+            "rythme-cardiaque",
+            "tension-viscerale",
+            "energie-glycemie",
+            "fatigue"
+          ]
+        },
+        "vibration": {
+          "valeur": null,
+          "intensite": 0,
+          "fiabilite": 0.85,
+          "seuil": 0.12,
+          "adaptation": 0.45,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
+        },
+        "etirement-peau": {
+          "valeur": null,
+          "intensite": 0,
+          "fiabilite": 0.8,
+          "seuil": 0.15,
+          "adaptation": 0.4,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
+        },
+        "kinesthesie": {
+          "valeur": "immobile",
+          "intensite": 0.5,
+          "fiabilite": 0.9,
+          "seuil": 0.12,
+          "adaptation": 0.25,
+          "source": "vecu",
+          "categorie": "proprio-vestibulaire"
+        },
+        "acceleration-lineaire": {
+          "valeur": 0,
+          "intensite": 0,
+          "fiabilite": 0.85,
+          "seuil": 0.15,
+          "adaptation": 0.3,
+          "source": "vecu",
+          "categorie": "proprio-vestibulaire"
+        },
+        "rotation-tete": {
+          "valeur": 0,
+          "intensite": 0,
+          "fiabilite": 0.85,
+          "seuil": 0.15,
+          "adaptation": 0.3,
+          "source": "vecu",
+          "categorie": "proprio-vestibulaire"
+        },
+        "chaleur": {
+          "valeur": null,
+          "intensite": 0,
+          "fiabilite": 0.85,
+          "seuil": 0.2,
+          "adaptation": 0.5,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
+        },
+        "froid": {
+          "valeur": null,
+          "intensite": 0,
+          "fiabilite": 0.85,
+          "seuil": 0.2,
+          "adaptation": 0.5,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
+        },
+        "douleur-mecanique": {
+          "valeur": 0,
+          "intensite": 0,
+          "fiabilite": 0.9,
+          "seuil": 0.1,
+          "adaptation": 0.1,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
+        },
+        "douleur-thermique": {
+          "valeur": 0,
+          "intensite": 0,
+          "fiabilite": 0.9,
+          "seuil": 0.1,
+          "adaptation": 0.1,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
+        },
+        "douleur-chimique": {
+          "valeur": 0,
+          "intensite": 0,
+          "fiabilite": 0.85,
+          "seuil": 0.12,
+          "adaptation": 0.1,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
+        },
+        "demangeaison": {
+          "valeur": 0,
+          "intensite": 0,
+          "fiabilite": 0.8,
+          "seuil": 0.15,
+          "adaptation": 0.2,
+          "source": "vecu",
+          "categorie": "recepteurs-externes"
+        },
+        "faim": {
+          "valeur": 0.25,
+          "intensite": 0.25,
+          "fiabilite": 0.85,
+          "seuil": 0.3,
+          "adaptation": 0.3,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "soif": {
+          "valeur": 0.25,
+          "intensite": 0.25,
+          "fiabilite": 0.85,
+          "seuil": 0.3,
+          "adaptation": 0.3,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "satiete": {
+          "valeur": 0.5,
+          "intensite": 0.5,
+          "fiabilite": 0.8,
+          "seuil": 0.3,
+          "adaptation": 0.3,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "nausee": {
+          "valeur": 0,
+          "intensite": 0,
+          "fiabilite": 0.85,
+          "seuil": 0.15,
+          "adaptation": 0.15,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "besoin-uriner": {
+          "valeur": 0,
+          "intensite": 0,
+          "fiabilite": 0.85,
+          "seuil": 0.3,
+          "adaptation": 0.2,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "besoin-defequer": {
+          "valeur": 0,
+          "intensite": 0,
+          "fiabilite": 0.85,
+          "seuil": 0.3,
+          "adaptation": 0.2,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "respiration": {
+          "valeur": 0.5,
+          "intensite": 0.5,
+          "fiabilite": 0.9,
+          "seuil": 0.1,
+          "adaptation": 0.3,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "rythme-cardiaque": {
+          "valeur": 0.5,
+          "intensite": 0.5,
+          "fiabilite": 0.9,
+          "seuil": 0.1,
+          "adaptation": 0.25,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "tension-viscerale": {
+          "valeur": 0.2,
+          "intensite": 0.2,
+          "fiabilite": 0.8,
+          "seuil": 0.2,
+          "adaptation": 0.25,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "energie-glycemie": {
+          "valeur": 0.8,
+          "intensite": 0.8,
+          "fiabilite": 0.85,
+          "seuil": 0.25,
+          "adaptation": 0.3,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "fatigue": {
+          "valeur": 0.2,
+          "intensite": 0.2,
+          "fiabilite": 0.85,
+          "seuil": 0.3,
+          "adaptation": 0.3,
+          "source": "vecu",
+          "categorie": "interoception"
+        },
+        "agence-corps": {
+          "valeur": 1,
+          "intensite": 1,
+          "fiabilite": 0.9,
+          "seuil": 0.2,
+          "adaptation": 0.2,
+          "source": "vecu",
+          "categorie": "perception-integree"
         }
       },
       "actionneurs": {
         "voix": true,
         "deplacement": true,
         "manipulation": true
+      },
+      "posturePrudente": false,
+      "deplacementPrudent": false,
+      "effetsSens": {
+        "souffranceAjoutee": 0,
+        "anxieteAjoutee": 0,
+        "calmeAjoute": 10,
+        "objectifs": [],
+        "posturePrudente": false,
+        "deplacementPrudent": false,
+        "attributionCorps": "soi",
+        "agenceCorps": 1,
+        "sensDeclencheurs": [],
+        "couverture": "30/30"
       }
     },
     "attention": {
@@ -251,7 +528,7 @@
         "depuis": null
       },
       "calme": {
-        "intensite": 35,
+        "intensite": 45,
         "cause": "Je revais a partir de mon vecu : Premier jour dans l atelier de démonstration, je découvre les outils avec une amie. Puis, dans le reve, On m a dit que l atelier ouvre aussi le dimanche..",
         "depuis": "2026-12-19T03:17:10.470Z"
       },
@@ -602,7 +879,9 @@
       "interruptionsConscient": 0,
       "modulationsPendantEnregistrement": 4,
       "controleParConscient": true,
-      "dernierChangement": null
+      "dernierChangement": null,
+      "attributionCorps": "soi",
+      "posturePrudente": false
     },
     "souvenirs": [
       {

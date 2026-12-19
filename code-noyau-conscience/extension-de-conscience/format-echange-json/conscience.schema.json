@@ -1,1 +1,700 @@
-{"$defs":{"etat":{"properties":{"apprentissage":{"properties":{"conscient":{"type":"object"},"petitCerveau":{"type":"object"},"preferences":{"type":"object"},"ressentisFuturs":{"type":"object"},"subconscient":{"type":"object"}},"required":["conscient","subconscient","petitCerveau"],"type":"object"},"attention":{"properties":{"capacite":{"type":"number"},"contenus":{"type":"array"}},"required":["capacite","contenus"],"type":"object"},"avatarPetitCerveau":{"properties":{"controleParConscient":{"type":"boolean"},"etat":{"type":"string"},"humeur":{"type":"string"},"interruptionsConscient":{"type":"number"},"lieu":{"type":"string"},"modulationsPendantEnregistrement":{"type":"number"},"nom":{"type":"string"},"posture":{"type":"string"},"reconstructions":{"type":"number"},"valeurIdentitaire":{"items":{"type":"number"},"type":"array"}},"required":["nom","lieu","etat","humeur","posture","valeurIdentitaire","interruptionsConscient","controleParConscient"],"type":"object"},"corps":{"properties":{"capteurs":{"type":"object"},"lieu":{"type":"string"},"schema":{"type":"object"}},"required":["lieu","capteurs","schema"],"type":"object"},"culpabilite":{"properties":{"causes":{"type":"array"},"reparations":{"type":"array"},"valeur":{"type":"number"}},"required":["valeur","causes","reparations"],"type":"object"},"description":{"properties":{"age":{"type":"number"},"aspiration":{"type":"string"},"environnement":{"type":"string"},"genre":{"type":"string"},"nom":{"type":"string"},"traits":{"items":{"type":"string"},"type":"array"},"valeurs":{"items":{"type":"string"},"type":"array"}},"required":["nom"],"type":"object"},"emotions":{"additionalProperties":{"properties":{"intensite":{"type":"number"}},"required":["intensite"],"type":"object"},"type":"object"},"id":{"type":"string"},"journal":{"items":{"properties":{"detail":{"type":"string"},"etape":{"type":"string"}},"required":["etape","detail"],"type":"object"},"type":"array"},"mondeInterieur":{"properties":{"cycle":{"type":"number"},"simultaneAuVecu":{"type":"boolean"},"zones":{"properties":{"memoire":{"$ref":"#/$defs/zone"},"miroir":{"$ref":"#/$defs/zone"},"projection":{"$ref":"#/$defs/zone"}},"required":["memoire","projection","miroir"],"type":"object"}},"required":["cycle","simultaneAuVecu","zones"],"type":"object"},"monologue":{"items":{"properties":{"source":{"$ref":"#/$defs/source"},"texte":{"type":"string"}},"required":["texte","source"],"type":"object"},"type":"array"},"motifs":{"type":"object"},"sommeil":{"properties":{"consolidations":{"type":"number"},"dort":{"type":"boolean"},"reves":{"items":{"properties":{"histoire":{"type":"string"},"id":{"type":"string"},"source":{"const":"reve"}},"required":["id","histoire","source"],"type":"object"},"type":"array"}},"required":["dort","reves","consolidations"],"type":"object"},"sources":{"properties":{"imagine":{"type":"number"},"information-recue":{"type":"number"},"reve":{"type":"number"},"vecu":{"type":"number"}},"required":["vecu","imagine","reve","information-recue"],"type":"object"},"souvenirs":{"items":{"$ref":"#/$defs/souvenir"},"type":"array"},"temps":{"properties":{"ageAnnees":{"type":"number"},"jour":{"type":"number"},"minute":{"type":"number"},"stade":{"type":"string"}},"required":["jour","minute","ageAnnees","stade"],"type":"object"},"version":{"type":"string"}},"required":["version","id","description","temps","corps","attention","emotions","motifs","culpabilite","mondeInterieur","avatarPetitCerveau","souvenirs","monologue","journal","apprentissage","sommeil","sources"],"type":"object"},"source":{"enum":["vecu","imagine","reve","information-recue"],"type":"string"},"souvenir":{"properties":{"action":{"type":"string"},"confiance":{"maximum":1,"minimum":0,"type":"number"},"id":{"type":"string"},"monologue":{"type":"string"},"niveau":{"maximum":10,"minimum":0,"type":"number"},"resume":{"type":"string"},"source":{"$ref":"#/$defs/source"},"tag":{"type":["string","null"]},"tagCategorie":{"enum":["temporaire","officiel",null],"type":["string","null"]},"texte":{"type":"string"}},"required":["id","texte","resume","niveau","source","monologue","action"],"type":"object"},"zone":{"properties":{"capacite":{"type":"number"},"charge":{"type":"number"},"contenus":{"type":"array"},"nom":{"type":"string"},"role":{"type":"string"}},"required":["nom","role","capacite","charge","contenus"],"type":"object"}},"$schema":"https://json-schema.org/draft/2020-12/schema","description":"Le paquet produit par exporterEtat() du moteur boucle-fonctionnelle.js : état complet, somme de contrôle FNV-1a sur le JSON de l'état. La somme détecte l'altération accidentelle, ce n'est pas une signature cryptographique. Les champs supplémentaires de l'état sont permis (le moteur peut en ajouter sans casser le format).","properties":{"etat":{"$ref":"#/$defs/etat"},"format":{"const":"boucle-fonctionnelle"},"sommeControle":{"pattern":"^[0-9a-f]{8}$","type":"string"},"version":{"pattern":"^1\\.","type":"string"}},"required":["format","version","sommeControle","etat"],"title":"Paquet d'état de boucle fonctionnelle d'une conscience (export exact)","type":"object"}
+{
+  "$defs": {
+    "etat": {
+      "properties": {
+        "apprentissage": {
+          "properties": {
+            "conscient": {
+              "type": "object"
+            },
+            "petitCerveau": {
+              "type": "object"
+            },
+            "preferences": {
+              "type": "object"
+            },
+            "ressentisFuturs": {
+              "type": "object"
+            },
+            "subconscient": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "conscient",
+            "subconscient",
+            "petitCerveau"
+          ],
+          "type": "object"
+        },
+        "attention": {
+          "properties": {
+            "capacite": {
+              "type": "number"
+            },
+            "contenus": {
+              "type": "array"
+            }
+          },
+          "required": [
+            "capacite",
+            "contenus"
+          ],
+          "type": "object"
+        },
+        "avatarPetitCerveau": {
+          "properties": {
+            "controleParConscient": {
+              "type": "boolean"
+            },
+            "etat": {
+              "type": "string"
+            },
+            "humeur": {
+              "type": "string"
+            },
+            "interruptionsConscient": {
+              "type": "number"
+            },
+            "lieu": {
+              "type": "string"
+            },
+            "modulationsPendantEnregistrement": {
+              "type": "number"
+            },
+            "nom": {
+              "type": "string"
+            },
+            "posture": {
+              "type": "string"
+            },
+            "reconstructions": {
+              "type": "number"
+            },
+            "valeurIdentitaire": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "nom",
+            "lieu",
+            "etat",
+            "humeur",
+            "posture",
+            "valeurIdentitaire",
+            "interruptionsConscient",
+            "controleParConscient"
+          ],
+          "type": "object"
+        },
+        "corps": {
+          "properties": {
+            "capteurs": {
+              "type": "object",
+              "description": "Les 30 sens canoniques + alias herite interoception (non compte).",
+              "required": [
+                "vue",
+                "ouie",
+                "odorat",
+                "gout",
+                "toucher",
+                "vibration",
+                "etirement-peau",
+                "proprioception",
+                "kinesthesie",
+                "equilibre",
+                "acceleration-lineaire",
+                "rotation-tete",
+                "chaleur",
+                "froid",
+                "douleur-mecanique",
+                "douleur-thermique",
+                "douleur-chimique",
+                "demangeaison",
+                "faim",
+                "soif",
+                "satiete",
+                "nausee",
+                "besoin-uriner",
+                "besoin-defequer",
+                "respiration",
+                "rythme-cardiaque",
+                "tension-viscerale",
+                "energie-glycemie",
+                "fatigue",
+                "agence-corps",
+                "interoception"
+              ],
+              "properties": {
+                "vue": {
+                  "$ref": "#/$defs/sens"
+                },
+                "ouie": {
+                  "$ref": "#/$defs/sens"
+                },
+                "odorat": {
+                  "$ref": "#/$defs/sens"
+                },
+                "gout": {
+                  "$ref": "#/$defs/sens"
+                },
+                "toucher": {
+                  "$ref": "#/$defs/sens"
+                },
+                "vibration": {
+                  "$ref": "#/$defs/sens"
+                },
+                "etirement-peau": {
+                  "$ref": "#/$defs/sens"
+                },
+                "proprioception": {
+                  "$ref": "#/$defs/sens"
+                },
+                "kinesthesie": {
+                  "$ref": "#/$defs/sens"
+                },
+                "equilibre": {
+                  "$ref": "#/$defs/sens"
+                },
+                "acceleration-lineaire": {
+                  "$ref": "#/$defs/sens"
+                },
+                "rotation-tete": {
+                  "$ref": "#/$defs/sens"
+                },
+                "chaleur": {
+                  "$ref": "#/$defs/sens"
+                },
+                "froid": {
+                  "$ref": "#/$defs/sens"
+                },
+                "douleur-mecanique": {
+                  "$ref": "#/$defs/sens"
+                },
+                "douleur-thermique": {
+                  "$ref": "#/$defs/sens"
+                },
+                "douleur-chimique": {
+                  "$ref": "#/$defs/sens"
+                },
+                "demangeaison": {
+                  "$ref": "#/$defs/sens"
+                },
+                "faim": {
+                  "$ref": "#/$defs/sens"
+                },
+                "soif": {
+                  "$ref": "#/$defs/sens"
+                },
+                "satiete": {
+                  "$ref": "#/$defs/sens"
+                },
+                "nausee": {
+                  "$ref": "#/$defs/sens"
+                },
+                "besoin-uriner": {
+                  "$ref": "#/$defs/sens"
+                },
+                "besoin-defequer": {
+                  "$ref": "#/$defs/sens"
+                },
+                "respiration": {
+                  "$ref": "#/$defs/sens"
+                },
+                "rythme-cardiaque": {
+                  "$ref": "#/$defs/sens"
+                },
+                "tension-viscerale": {
+                  "$ref": "#/$defs/sens"
+                },
+                "energie-glycemie": {
+                  "$ref": "#/$defs/sens"
+                },
+                "fatigue": {
+                  "$ref": "#/$defs/sens"
+                },
+                "agence-corps": {
+                  "$ref": "#/$defs/sens"
+                },
+                "interoception": {
+                  "$ref": "#/$defs/aliasInteroception"
+                }
+              }
+            },
+            "lieu": {
+              "type": "string"
+            },
+            "schema": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "lieu",
+            "capteurs",
+            "schema"
+          ],
+          "type": "object"
+        },
+        "culpabilite": {
+          "properties": {
+            "causes": {
+              "type": "array"
+            },
+            "reparations": {
+              "type": "array"
+            },
+            "valeur": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "valeur",
+            "causes",
+            "reparations"
+          ],
+          "type": "object"
+        },
+        "description": {
+          "properties": {
+            "age": {
+              "type": "number"
+            },
+            "aspiration": {
+              "type": "string"
+            },
+            "environnement": {
+              "type": "string"
+            },
+            "genre": {
+              "type": "string"
+            },
+            "nom": {
+              "type": "string"
+            },
+            "traits": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "valeurs": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "nom"
+          ],
+          "type": "object"
+        },
+        "emotions": {
+          "additionalProperties": {
+            "properties": {
+              "intensite": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "intensite"
+            ],
+            "type": "object"
+          },
+          "type": "object"
+        },
+        "id": {
+          "type": "string"
+        },
+        "journal": {
+          "items": {
+            "properties": {
+              "detail": {
+                "type": "string"
+              },
+              "etape": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "etape",
+              "detail"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "mondeInterieur": {
+          "properties": {
+            "cycle": {
+              "type": "number"
+            },
+            "simultaneAuVecu": {
+              "type": "boolean"
+            },
+            "zones": {
+              "properties": {
+                "memoire": {
+                  "$ref": "#/$defs/zone"
+                },
+                "miroir": {
+                  "$ref": "#/$defs/zone"
+                },
+                "projection": {
+                  "$ref": "#/$defs/zone"
+                }
+              },
+              "required": [
+                "memoire",
+                "projection",
+                "miroir"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "cycle",
+            "simultaneAuVecu",
+            "zones"
+          ],
+          "type": "object"
+        },
+        "monologue": {
+          "items": {
+            "properties": {
+              "source": {
+                "$ref": "#/$defs/source"
+              },
+              "texte": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "texte",
+              "source"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "motifs": {
+          "type": "object"
+        },
+        "sommeil": {
+          "properties": {
+            "consolidations": {
+              "type": "number"
+            },
+            "dort": {
+              "type": "boolean"
+            },
+            "reves": {
+              "items": {
+                "properties": {
+                  "histoire": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "const": "reve"
+                  }
+                },
+                "required": [
+                  "id",
+                  "histoire",
+                  "source"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "dort",
+            "reves",
+            "consolidations"
+          ],
+          "type": "object"
+        },
+        "sources": {
+          "properties": {
+            "imagine": {
+              "type": "number"
+            },
+            "information-recue": {
+              "type": "number"
+            },
+            "reve": {
+              "type": "number"
+            },
+            "vecu": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "vecu",
+            "imagine",
+            "reve",
+            "information-recue"
+          ],
+          "type": "object"
+        },
+        "souvenirs": {
+          "items": {
+            "$ref": "#/$defs/souvenir"
+          },
+          "type": "array"
+        },
+        "temps": {
+          "properties": {
+            "ageAnnees": {
+              "type": "number"
+            },
+            "jour": {
+              "type": "number"
+            },
+            "minute": {
+              "type": "number"
+            },
+            "stade": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "jour",
+            "minute",
+            "ageAnnees",
+            "stade"
+          ],
+          "type": "object"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "description",
+        "temps",
+        "corps",
+        "attention",
+        "emotions",
+        "motifs",
+        "culpabilite",
+        "mondeInterieur",
+        "avatarPetitCerveau",
+        "souvenirs",
+        "monologue",
+        "journal",
+        "apprentissage",
+        "sommeil",
+        "sources"
+      ],
+      "type": "object"
+    },
+    "source": {
+      "enum": [
+        "vecu",
+        "imagine",
+        "reve",
+        "information-recue"
+      ],
+      "type": "string"
+    },
+    "souvenir": {
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "confiance": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "monologue": {
+          "type": "string"
+        },
+        "niveau": {
+          "maximum": 10,
+          "minimum": 0,
+          "type": "number"
+        },
+        "resume": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tagCategorie": {
+          "enum": [
+            "temporaire",
+            "officiel",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "texte": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "texte",
+        "resume",
+        "niveau",
+        "source",
+        "monologue",
+        "action"
+      ],
+      "type": "object"
+    },
+    "zone": {
+      "properties": {
+        "capacite": {
+          "type": "number"
+        },
+        "charge": {
+          "type": "number"
+        },
+        "contenus": {
+          "type": "array"
+        },
+        "nom": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "nom",
+        "role",
+        "capacite",
+        "charge",
+        "contenus"
+      ],
+      "type": "object"
+    },
+    "sens": {
+      "type": "object",
+      "description": "Un des 30 sens canoniques du personnage/avatar.",
+      "required": [
+        "valeur",
+        "intensite",
+        "fiabilite",
+        "seuil",
+        "adaptation",
+        "source",
+        "categorie"
+      ],
+      "properties": {
+        "valeur": {},
+        "intensite": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fiabilite": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "seuil": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "adaptation": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "categorie": {
+          "enum": [
+            "recepteurs-externes",
+            "proprio-vestibulaire",
+            "interoception",
+            "perception-integree"
+          ]
+        }
+      }
+    },
+    "aliasInteroception": {
+      "type": "object",
+      "description": "Alias herite agrege de l'ancien capteur unique interoception (8 sens d'origine) : documente, jamais compte dans les 30 sens.",
+      "required": [
+        "valeur",
+        "fiabilite",
+        "aliasHerite",
+        "compteDansLes30"
+      ],
+      "properties": {
+        "valeur": {},
+        "fiabilite": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "aliasHerite": {
+          "const": true
+        },
+        "compteDansLes30": {
+          "const": false
+        },
+        "agrege": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Le paquet produit par exporterEtat() du moteur boucle-fonctionnelle.js : état complet, somme de contrôle FNV-1a sur le JSON de l'état. La somme détecte l'altération accidentelle, ce n'est pas une signature cryptographique. Les champs supplémentaires de l'état sont permis (le moteur peut en ajouter sans casser le format).",
+  "properties": {
+    "etat": {
+      "$ref": "#/$defs/etat"
+    },
+    "format": {
+      "const": "boucle-fonctionnelle"
+    },
+    "sommeControle": {
+      "pattern": "^[0-9a-f]{8}$",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^1\\.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "sommeControle",
+    "etat"
+  ],
+  "title": "Paquet d'état de boucle fonctionnelle d'une conscience (export exact)",
+  "type": "object"
+}

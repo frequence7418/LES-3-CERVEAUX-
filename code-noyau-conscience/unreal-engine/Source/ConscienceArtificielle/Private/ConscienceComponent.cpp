@@ -45,7 +45,97 @@ void UConscienceComponent::BeginPlay()
 {
     Super::BeginPlay();
     ConstruireNoyauSiNecessaire();
+    InitialiserBoucle();
+    if (AActor* Proprietaire = GetOwner())
+        Proprietaire->OnTakeAnyDamage.AddDynamic(
+            this, &UConscienceComponent::SurDegatsRecus);
     PercevoirEnvironnement();
+}
+
+// Capteurs natifs Unreal (API moteur seulement) -> sens canoniques.
+void UConscienceComponent::MettreAJourCapteursNatifs()
+{
+    InitialiserBoucle();
+    AActor* Proprietaire = GetOwner();
+    if (!Proprietaire) return;
+    const FVector P = Proprietaire->GetActorLocation();
+    Boucle.ecrireSens("proprioception",
+        VersStd(FString::Printf(TEXT("x=%.0f y=%.0f z=%.0f"),
+                                P.X, P.Y, P.Z)),
+        0.95, "vecu", 0.95);
+    Boucle.ecrireSens("vue", "scene autour de moi", 0.8, "vecu", 0.9);
+    const FVector Vel = Proprietaire->GetVelocity();
+    const double Vitesse = Vel.Size();
+    Boucle.ecrireSens("kinesthesie",
+        Vitesse > 10.0 ? "en mouvement" : "immobile",
+        FMath::Clamp(Vitesse / 1000.0, 0.0, 1.0), "vecu", 0.9);
+    if (Vel.Z < -500.0) // chute (cm/s Unreal)
+    {
+        Boucle.ecrireSens("acceleration-lineaire", "chute",
+            FMath::Clamp(-Vel.Z / 2000.0, 0.0, 1.0), "vecu", 0.88);
+        Boucle.ecrireSens("equilibre", "chute", 0.3, "vecu", 0.9);
+    }
+    Boucle.ecrireSens("agence-corps", "corps controle par le personnage",
+                      0.9, "vecu", 0.9);
+}
+
+void UConscienceComponent::SurDegatsRecus(AActor* /*ActeurEndommage*/,
+    float Degats, const UDamageType* /*TypeDegats*/,
+    AController* /*Instigateur*/, AActor* /*Cause*/)
+{
+    RecevoirDegats(Degats, false);
+}
+
+void UConscienceComponent::RecevoirDegats(float Montant, bool Thermique)
+{
+    InitialiserBoucle();
+    Boucle.ecrireSens(Thermique ? "douleur-thermique" : "douleur-mecanique",
+        "degats recus", FMath::Clamp(Montant / 100.0, 0.0, 1.0),
+        "vecu", 0.95);
+    SauvegarderEtatBoucle();
+}
+
+FString UConscienceComponent::LireSens(const FString& Cle)
+{
+    InitialiserBoucle();
+    auto R = Boucle.lireSens(VersStd(Cle));
+    if (!R.ok) return VersFString(R.erreur);
+    return Cle + FString::Printf(
+        TEXT(" valeur=%s intensite=%.2f fiabilite=%.2f seuil=%.2f adaptation=%.2f source=%s categorie=%s"),
+        *VersFString(R.sens.valeur), R.sens.intensite, R.sens.fiabilite,
+        R.sens.seuil, R.sens.adaptation, *VersFString(R.sens.source),
+        *VersFString(R.sens.categorie));
+}
+
+FString UConscienceComponent::EcrireSens(const FString& Cle,
+    const FString& Valeur, float Intensite, const FString& Source)
+{
+    InitialiserBoucle();
+    auto R = Boucle.ecrireSens(VersStd(Cle), VersStd(Valeur), Intensite,
+                               VersStd(Source));
+    if (!R.ok) return VersFString(R.erreur);
+    SauvegarderEtatBoucle();
+    return LireSens(Cle);
+}
+
+FString UConscienceComponent::CouvertureSens()
+{
+    InitialiserBoucle();
+    auto Cov = Boucle.couvertureSens();
+    return VersFString(Cov.couverture) + TEXT(" ") +
+        VersFString(Cov.alias_herite);
+}
+
+FString UConscienceComponent::ListerSens()
+{
+    InitialiserBoucle();
+    FString Out;
+    for (const auto& Paire : Boucle.listerSens())
+    {
+        if (!Out.IsEmpty()) Out += TEXT(",");
+        Out += VersFString(Paire.first);
+    }
+    return Out;
 }
 
 void UConscienceComponent::TickComponent(float DeltaTime, ELevelTick TickType,
@@ -71,6 +161,7 @@ void UConscienceComponent::PercevoirEnvironnement()
     UWorld* Monde = GetWorld();
     if (!Proprietaire || !Monde) return;
 
+    MettreAJourCapteursNatifs();
     const FVector Position = Proprietaire->GetActorLocation();
     Noyau->Percevoir("position",
         VersStd(FString::Printf(
@@ -183,15 +274,21 @@ FString UConscienceComponent::VivreEvenement(const FString& Texte,
                                              const FString& ActionProposee)
 {
     InitialiserBoucle();
+    MettreAJourCapteursNatifs();
     boucle_fonctionnelle::Evenement e;
     e.texte = VersStd(Texte); e.source = "vecu";
     e.action_proposee = VersStd(ActionProposee);
     if (AActor* Proprietaire = GetOwner())
     {
         const FVector P = Proprietaire->GetActorLocation();
-        e.capteurs["position_x"] = {std::to_string(P.X), true, 0.9};
-        e.capteurs["position_y"] = {std::to_string(P.Y), true, 0.9};
-        e.capteurs["position_z"] = {std::to_string(P.Z), true, 0.9};
+        boucle_fonctionnelle::Capteur proprio;
+        proprio.valeur = VersStd(FString::Printf(
+            TEXT("x=%.0f y=%.0f z=%.0f"), P.X, P.Y, P.Z));
+        proprio.valeur_definie = true;
+        proprio.intensite = 0.95;
+        proprio.fiabilite = 0.95;
+        proprio.source = "vecu";
+        e.capteurs["proprioception"] = proprio;
     }
     auto R = Boucle.vivre(e);
     SauvegarderEtatBoucle();

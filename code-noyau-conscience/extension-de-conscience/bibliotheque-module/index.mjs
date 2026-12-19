@@ -29,6 +29,18 @@ export const REGLES_PETIT_CERVEAU = noyau.REGLES_PETIT_CERVEAU;
 export const SEPT_PECHES = noyau.SEPT_PECHES;
 export const FORMULES_REVE = noyau.FORMULES_REVE;
 export const similariteMots = noyau.similariteMots;
+// Les 30 sens du personnage/avatar (cles canoniques, categories,
+// migration ajout seulement depuis les 8 anciens sens, alias herite
+// interoception non compte, effets reels, couverture 30/30).
+export const SENS_30 = noyau.SENS_30;
+export const CATEGORIES_SENS = noyau.CATEGORIES_SENS;
+export const SOURCES_SENS = noyau.SOURCES_SENS;
+export const sensParDefaut = noyau.sensParDefaut;
+export const migrerSens = noyau.migrerSens;
+export const lireSens = noyau.lireSens;
+export const ecrireSens = noyau.ecrireSens;
+export const couvertureSens = noyau.couvertureSens;
+export const appliquerEffetsSens = noyau.appliquerEffetsSens;
 
 // Le moteur de boucle complet, tel quel (fonctions pures sur un état).
 export const BoucleFonctionnelle = boucle;
@@ -50,6 +62,7 @@ export function creerConscience(description, parametres) {
 // sérialisable ; rien n'est caché.
 export function creerBoucle(description, options) {
   const etat = boucle.creerEtat(description || {}, options || {});
+  noyau.migrerSens(etat); // les 30 sens des la creation de la facade
   return {
     etat,
     vivre: (evenement, opts) => boucle.vivre(etat, evenement || {}, opts || {}),
@@ -65,18 +78,31 @@ export function creerBoucle(description, options) {
     reparerCulpabilite: (action, opts) => boucle.reparerCulpabilite(etat, action, opts || {}),
     // Indicateurs fonctionnels observables seulement : aucune preuve
     // d'expérience subjective réelle, aucun pourcentage de vraie conscience.
-    indicateurs: () => boucle.indicateurs(etat),
+    indicateurs: () => {
+      const ind = boucle.indicateurs(etat);
+      ind.sens = { couverture: noyau.couvertureSens(etat),
+        effets: etat.corps.effetsSens || null };
+      return ind;
+    },
+    // Les 30 sens sur cet etat : lire/ecrire/couverture/effets/migration.
+    migrerSens: () => noyau.migrerSens(etat),
+    lireSens: (cle) => noyau.lireSens(etat, cle),
+    ecrireSens: (cle, entree, opts) => noyau.ecrireSens(etat, cle, entree, opts),
+    couvertureSens: () => noyau.couvertureSens(etat),
+    appliquerEffetsSens: () => noyau.appliquerEffetsSens(etat),
     ablation: (mecanisme) => boucle.ablation(etat, mecanisme),
     // Persistance exacte : paquet JSON {format, version, sommeControle, etat}.
-    exporterEtat: () => boucle.exporterEtat(etat),
+    exporterEtat: () => { noyau.migrerSens(etat); return boucle.exporterEtat(etat); },
     importerEtat: (paquet) => {
       const importe = boucle.importerEtat(paquet); // lève si altéré
       for (const cle of Object.keys(etat)) delete etat[cle];
       Object.assign(etat, importe);
+      noyau.migrerSens(etat); // anciens paquets 8 sens : ajout seulement
       return etat;
     },
     etatCanonique: () => boucle.etatCanonique(etat)
   };
 }
 
-export default { creerConscience, creerBoucle, Conscience, BoucleFonctionnelle, EMOTIONS, SOURCES };
+export default { creerConscience, creerBoucle, Conscience, BoucleFonctionnelle, EMOTIONS, SOURCES,
+  SENS_30, CATEGORIES_SENS, lireSens, ecrireSens, couvertureSens, appliquerEffetsSens, migrerSens };

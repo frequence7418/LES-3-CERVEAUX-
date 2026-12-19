@@ -37,3 +37,49 @@ plateforme l'exige) ; l'API native du moteur ne sert qu'à brancher
 **Test honnête** : vérifications structurelles locales et, pour RPG Maker,
 exécution sous Node avec stubs. **Non testée dans le jeu réel** sur cette
 machine (jeu absent) : à valider dans l'éditeur/jeu de la plateforme.
+
+## 30 sens canoniques (phase 3) — code pur
+
+Le personnage porte les **30 sens** (clés ASCII exactes, ordre canonique) :
+vue, ouie, odorat, gout, toucher, vibration, etirement-peau, proprioception, kinesthesie, equilibre, acceleration-lineaire, rotation-tete, chaleur, froid, douleur-mecanique, douleur-thermique, douleur-chimique, demangeaison, faim, soif, satiete, nausee, besoin-uriner, besoin-defequer, respiration, rythme-cardiaque, tension-viscerale, energie-glycemie, fatigue, agence-corps.
+
+Catégories : récepteurs externes (13 : vue, ouie, odorat, gout, toucher,
+vibration, etirement-peau, chaleur, froid, douleur-mecanique/thermique/
+chimique, demangeaison), proprio/vestibulaire (5 : proprioception,
+kinesthesie, equilibre, acceleration-lineaire, rotation-tete),
+interoception (11 : faim, soif, satiete, nausee, besoin-uriner,
+besoin-defequer, respiration, rythme-cardiaque, tension-viscerale,
+energie-glycemie, fatigue), perception intégrée (1 : agence-corps).
+L'ancien capteur « interoception » est un **alias hérité agrégé**
+(moyenne des intensités interoceptives), documenté, **non compté** dans
+les 30 et préservé en migration ; l'écrire directement est refusé.
+
+Chaque sens : `valeur`, `intensite`/`fiabilite`/`seuil`/`adaptation`
+(0..1), `source` (vecu/imagine/reve/information-recue), `categorie`.
+Migration **ajout seulement** depuis les 8 anciens sens : valeurs et
+fiabilités existantes préservées, champs manquants remplis, 22 sens
+ajoutés. Adaptation : à valeur inchangée, l'intensité effective décroît
+(habituation). Sous le seuil, les effets ne se déclenchent pas (sauf
+posture/agence/anxiété-calme).
+
+Effets réels : douleur/demangeaison/nausee → souffrance + objectif de
+soulagement ; faim/soif → objectif manger/boire ; fatigue/énergie basse
+→ objectif repos ; equilibre/proprioception bas → posture et
+déplacement prudents ; respiration/rythme/tension → anxiété/calme ;
+agence-corps → attribution de l'avatar et propriétaire du schéma
+corporel. Les indicateurs rapportent la couverture `30/30` par catégorie.
+
+**Sans bibliothèque externe, en code pur** : la logique des sens vit dans
+le cœur pur ; l'API native du moteur ne sert qu'aux événements/capteurs/
+persistance plateforme. **Non testée dans le jeu réel** sur cette machine
+(jeu absent) : vérifications structurelles locales, plugin RPG Maker
+exécuté sous Node avec stubs, cœur C++ compilé/exécuté avec g++.
+
+API (wrapper) : `lire_sens(cle)`, `ecrire_sens(cle, valeur, intensite,
+source, fiabilite)`, `lister_sens()`, `couverture_sens()`,
+`recevoir_degats(montant, thermique)`.
+Capteurs natifs branchés : position → proprioception, `CharacterBody3D`
+velocity → kinesthesie/acceleration-lineaire/chute (equilibre),
+agence-corps. Godot n'a pas de santé native : `sante_hote` (0..1,
+optionnel) est une entrée hôte documentée → energie-glycemie/douleur.
+Le reste (faim, soif, odeur…) : entrée hôte via `ecrire_sens`.

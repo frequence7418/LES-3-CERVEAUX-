@@ -56,6 +56,21 @@
 -- avancerTempsBoucle / reparerCulpabiliteBoucle / repondreBoucle /
 -- indicateursBoucle / ablationBoucle / exporterEtatBoucle /
 -- restaurerEtatBoucle / importerEtatBoucle. État dans self.boucleEtat.
+-- SENS : liste canonique unique de 30 sens (SENS_CANONIQUES_30, clés
+-- ASCII, catégories recepteurs-externes / proprio-vestibulaire /
+-- interoception / perception-integree), chacun avec valeur, intensite,
+-- fiabilite, seuil, adaptation (0..1), source et categorie, stockés
+-- dans corps.capteurs (nom historique) et exposés en perception.sens.
+-- lireSensBoucle / ecrireSensBoucle / couvertureSensBoucle (30/30) /
+-- migrerSensBoucle (ajout seulement depuis les 8 anciens capteurs ;
+-- l'ancien « interoception » est un alias hérité agrégé, préservé
+-- mais NON compté dans les 30). Effets réels dans vivre() :
+-- douleur/demangeaison/nausee -> souffrance + objectif soulagement ;
+-- faim/soif -> manger/boire ; fatigue/energie-glycemie basse -> repos ;
+-- equilibre/proprioception bas -> posture/déplacement prudents ;
+-- respiration/rythme-cardiaque/tension-viscerale -> anxiété ou calme ;
+-- agence-corps -> attribution de soi et avatar. L'hôte peut fournir
+-- evenement.sens (table par clé) ou evenement.capteurs (historique).
 --
 -- Honnêteté : implémenté/testé vs structurel
 -- ------------------------------------------
@@ -1310,6 +1325,11 @@ NoyauConscience.SOURCES_BOUCLE = {"vecu", "imagine", "reve", "information-recue"
 NoyauConscience.ETAPES_BOUCLE = {"perception", "ressenti", "monde_virtuel",
     "monologue", "objectif", "action", "consequence", "enregistrement",
     "adaptation"}
+-- Liste canonique unique des 30 sens (clés ASCII exactes, ordre fixe).
+NoyauConscience.SENS_CANONIQUES_30 = {"vue", "ouie", "odorat", "gout", "toucher", "vibration", "etirement-peau", "proprioception", "kinesthesie", "equilibre", "acceleration-lineaire", "rotation-tete", "chaleur", "froid", "douleur-mecanique", "douleur-thermique", "douleur-chimique", "demangeaison", "faim", "soif", "satiete", "nausee", "besoin-uriner", "besoin-defequer", "respiration", "rythme-cardiaque", "tension-viscerale", "energie-glycemie", "fatigue", "agence-corps"}
+-- Ancien capteur « interoception » : alias hérité agrégé des 11 sens
+-- d'interoception, préservé en migration, jamais compté dans les 30.
+NoyauConscience.ALIAS_INTEROCEPTION_BOUCLE = "interoception"
 
 local EMOTIONS_BOUCLE = {
     "joie", "tristesse", "peur", "colere", "surprise", "degout", "honte",
@@ -1432,6 +1452,391 @@ local function copierProfondBoucle(v)
         out[k] = copierProfondBoucle(valeur)
     end
     return out
+end
+
+
+-- ------------------------------------------------- les 30 sens canoniques
+-- Catégories : recepteurs-externes (13), proprio-vestibulaire (5),
+-- interoception (11), perception-integree (1 : agence-corps).
+-- {cle, categorie, valeur, intensite, fiabilite, seuil, adaptation}
+local SENS_DEFAUTS_BOUCLE = {
+    {"vue", "recepteurs-externes", "", 0.20, 0.90, 0.50, 0.30},
+    {"ouie", "recepteurs-externes", "", 0.15, 0.88, 0.50, 0.30},
+    {"odorat", "recepteurs-externes", "", 0.10, 0.78, 0.50, 0.25},
+    {"gout", "recepteurs-externes", "", 0.10, 0.75, 0.50, 0.25},
+    {"toucher", "recepteurs-externes", "", 0.20, 0.92, 0.50, 0.30},
+    {"vibration", "recepteurs-externes", "", 0.00, 0.85, 0.50, 0.20},
+    {"etirement-peau", "recepteurs-externes", "", 0.10, 0.80, 0.50, 0.20},
+    {"proprioception", "proprio-vestibulaire", "debout", 0.90, 0.95, 0.50, 0.10},
+    {"kinesthesie", "proprio-vestibulaire", "", 0.50, 0.90, 0.50, 0.15},
+    {"equilibre", "proprio-vestibulaire", 0.95, 0.95, 0.95, 0.50, 0.10},
+    {"acceleration-lineaire", "proprio-vestibulaire", "", 0.00, 0.90, 0.60, 0.20},
+    {"rotation-tete", "proprio-vestibulaire", "", 0.00, 0.90, 0.60, 0.20},
+    {"chaleur", "recepteurs-externes", "", 0.30, 0.85, 0.70, 0.25},
+    {"froid", "recepteurs-externes", "", 0.10, 0.85, 0.70, 0.25},
+    {"douleur-mecanique", "recepteurs-externes", "", 0.00, 0.90, 0.30, 0.10},
+    {"douleur-thermique", "recepteurs-externes", "", 0.00, 0.85, 0.30, 0.10},
+    {"douleur-chimique", "recepteurs-externes", "", 0.00, 0.80, 0.30, 0.10},
+    {"demangeaison", "recepteurs-externes", "", 0.00, 0.80, 0.30, 0.20},
+    {"faim", "interoception", "", 0.25, 0.85, 0.65, 0.15},
+    {"soif", "interoception", "", 0.20, 0.85, 0.65, 0.15},
+    {"satiete", "interoception", "", 0.50, 0.80, 0.70, 0.15},
+    {"nausee", "interoception", "", 0.00, 0.85, 0.30, 0.10},
+    {"besoin-uriner", "interoception", "", 0.10, 0.85, 0.70, 0.10},
+    {"besoin-defequer", "interoception", "", 0.05, 0.85, 0.70, 0.10},
+    {"respiration", "interoception", "", 0.40, 0.90, 0.70, 0.20},
+    {"rythme-cardiaque", "interoception", "", 0.40, 0.90, 0.70, 0.20},
+    {"tension-viscerale", "interoception", "", 0.20, 0.80, 0.70, 0.15},
+    {"energie-glycemie", "interoception", "", 0.80, 0.85, 0.35, 0.10},
+    {"fatigue", "interoception", "", 0.20, 0.85, 0.65, 0.15},
+    {"agence-corps", "perception-integree", "soi", 0.80, 0.75, 0.50, 0.10},
+}
+local SENS_INTEROCEPTION_CLES = {
+    "faim", "soif", "satiete", "nausee", "besoin-uriner",
+    "besoin-defequer", "respiration", "rythme-cardiaque",
+    "tension-viscerale", "energie-glycemie", "fatigue",
+}
+
+local function sourceSensBoucle(source)
+    local s = normaliser(source or "vecu"):gsub(" ", "-")
+    if s == "imagine" or s == "imagination" or s == "simulation" then
+        return "imagine"
+    end
+    if s == "reve" or s == "reves" or s == "songe" then return "reve" end
+    if s == "information-recue" or s == "recu" or s == "information"
+        or s == "lu" or s == "entendu" then
+        return "information-recue"
+    end
+    return "vecu"
+end
+
+local function sensDefautBoucle(cle)
+    if cle == NoyauConscience.ALIAS_INTEROCEPTION_BOUCLE then
+        return {cle = cle, valeur = "", intensite = 0.2818,
+            fiabilite = 0.85, seuil = 0.5, adaptation = 0.15,
+            source = "vecu", categorie = "alias-herite-agrege",
+            compte_dans_couverture = false,
+            agrege_de = copierProfondBoucle(SENS_INTEROCEPTION_CLES)}
+    end
+    for _, d in ipairs(SENS_DEFAUTS_BOUCLE) do
+        if d[1] == cle then
+            return {cle = d[1], categorie = d[2], valeur = d[3],
+                intensite = d[4], fiabilite = d[5], seuil = d[6],
+                adaptation = d[7], source = "vecu",
+                compte_dans_couverture = true}
+        end
+    end
+    return nil
+end
+
+local function sensParDefautBoucle()
+    local out = {}
+    for _, cle in ipairs(NoyauConscience.SENS_CANONIQUES_30) do
+        out[cle] = sensDefautBoucle(cle)
+    end
+    out[NoyauConscience.ALIAS_INTEROCEPTION_BOUCLE] =
+        sensDefautBoucle(NoyauConscience.ALIAS_INTEROCEPTION_BOUCLE)
+    return out
+end
+
+local function normaliserSensBoucle(cle, sens)
+    local defaut = sensDefautBoucle(cle)
+    if defaut == nil then return sens end
+    sens.cle = cle
+    if sens.valeur == nil then sens.valeur = defaut.valeur end
+    if sens.intensite == nil then
+        -- Ancien equilibre numérique : la valeur porte le niveau.
+        if cle == "equilibre" and type(sens.valeur) == "number" then
+            sens.intensite = sens.valeur
+        else
+            sens.intensite = defaut.intensite
+        end
+    end
+    if sens.fiabilite == nil then sens.fiabilite = defaut.fiabilite end
+    if sens.seuil == nil then sens.seuil = defaut.seuil end
+    if sens.adaptation == nil then sens.adaptation = defaut.adaptation end
+    sens.intensite = clampBoucle(sens.intensite, 0, 1)
+    sens.fiabilite = clampBoucle(sens.fiabilite, 0, 1)
+    sens.seuil = clampBoucle(sens.seuil, 0, 1)
+    sens.adaptation = clampBoucle(sens.adaptation, 0, 1)
+    sens.source = sourceSensBoucle(sens.source)
+    sens.categorie = defaut.categorie
+    sens.compte_dans_couverture = defaut.compte_dans_couverture
+    if defaut.agrege_de ~= nil and sens.agrege_de == nil then
+        sens.agrege_de = defaut.agrege_de
+    end
+    return sens
+end
+
+-- Migration ajout seulement depuis les 8 anciens capteurs
+-- (vue/ouie/toucher/gout/odorat/proprioception/equilibre/
+-- interoception) : valeur et fiabilité existantes préservées, les
+-- 23 sens manquants ajoutés, l'ancien « interoception » préservé
+-- comme alias agrégé non compté. Aucun inconnu créé, rien écrasé.
+local function migrerSensDepuisAnciensBoucle(anciens)
+    local out = sensParDefautBoucle()
+    for nom, ancien in pairs(anciens or {}) do
+        if out[nom] ~= nil and type(ancien) == "table" then
+            if ancien.valeur ~= nil then
+                out[nom].valeur = copierProfondBoucle(ancien.valeur)
+            end
+            if ancien.fiabilite ~= nil then
+                out[nom].fiabilite = clampBoucle(ancien.fiabilite, 0, 1)
+            end
+            if nom == "equilibre" and type(ancien.valeur) == "number" then
+                out[nom].intensite = clampBoucle(ancien.valeur, 0, 1)
+            end
+        elseif out[nom] ~= nil then
+            out[nom].valeur = copierProfondBoucle(ancien)
+        end
+    end
+    return out
+end
+
+-- Ajout seulement sur l'état : complète les sens manquants,
+-- normalise les champs, recalcule l'agrégat de l'alias.
+local function migrerSensBoucleEtat(etat)
+    if type(etat) ~= "table" then return etat end
+    if type(etat.corps) ~= "table" then etat.corps = {} end
+    if type(etat.corps.capteurs) ~= "table" then
+        etat.corps.capteurs = sensParDefautBoucle()
+    end
+    local capteurs = etat.corps.capteurs
+    for _, cle in ipairs(NoyauConscience.SENS_CANONIQUES_30) do
+        if type(capteurs[cle]) ~= "table" then
+            capteurs[cle] = sensDefautBoucle(cle)
+        end
+        normaliserSensBoucle(cle, capteurs[cle])
+    end
+    local alias = NoyauConscience.ALIAS_INTEROCEPTION_BOUCLE
+    if type(capteurs[alias]) ~= "table" then
+        capteurs[alias] = sensDefautBoucle(alias)
+    end
+    normaliserSensBoucle(alias, capteurs[alias])
+    local somme = 0
+    for _, cle in ipairs(SENS_INTEROCEPTION_CLES) do
+        somme = somme + capteurs[cle].intensite
+    end
+    capteurs[alias].intensite =
+        arrondirBoucle(somme / #SENS_INTEROCEPTION_CLES, 4)
+    return etat
+end
+
+local function couvertureSensBoucleEtat(etat)
+    local capteurs = (etat.corps and etat.corps.capteurs) or {}
+    local couverture = {presents = 0, total = 30, ratio = 0,
+        par_categorie = {["recepteurs-externes"] = 0,
+            ["proprio-vestibulaire"] = 0, interoception = 0,
+            ["perception-integree"] = 0},
+        alias_interoception_present =
+            capteurs[NoyauConscience.ALIAS_INTEROCEPTION_BOUCLE] ~= nil,
+        alias_compte_dans_couverture = false}
+    for _, cle in ipairs(NoyauConscience.SENS_CANONIQUES_30) do
+        local sens = capteurs[cle]
+        if type(sens) == "table" and sens.compte_dans_couverture then
+            couverture.presents = couverture.presents + 1
+            if couverture.par_categorie[sens.categorie] ~= nil then
+                couverture.par_categorie[sens.categorie] =
+                    couverture.par_categorie[sens.categorie] + 1
+            end
+        end
+    end
+    couverture.ratio = arrondirBoucle(couverture.presents / 30, 4)
+    return couverture
+end
+
+local function intensiteSensBoucle(etat, cle)
+    local sens = etat.corps.capteurs[cle]
+    return sens and nombreBoucle(sens.intensite, 0) or 0
+end
+
+-- Intensité effective d'un sens « montant » : l'adaptation atténue
+-- la réponse (au plus de moitié), sans masquer les niveaux bas.
+local function intensiteEffectiveSensBoucle(etat, cle)
+    local sens = etat.corps.capteurs[cle]
+    if sens == nil then return 0 end
+    return nombreBoucle(sens.intensite, 0)
+        * (1 - 0.5 * nombreBoucle(sens.adaptation, 0))
+end
+
+local function seuilSensBoucle(etat, cle)
+    local sens = etat.corps.capteurs[cle]
+    return sens and nombreBoucle(sens.seuil, 0.5) or 0.5
+end
+
+local function synchroniserCorpsDepuisSensBoucle(etat)
+    etat.corps.faim = clampBoucle(intensiteSensBoucle(etat, "faim") * 100,
+        0, 100)
+    etat.corps.fatigue = clampBoucle(
+        intensiteSensBoucle(etat, "fatigue") * 100, 0, 100)
+    etat.corps.energie = clampBoucle(
+        intensiteSensBoucle(etat, "energie-glycemie") * 100, 0, 100)
+    local douleur = math.max(
+        intensiteSensBoucle(etat, "douleur-mecanique"),
+        intensiteSensBoucle(etat, "douleur-thermique"),
+        intensiteSensBoucle(etat, "douleur-chimique"))
+    etat.corps.douleur = clampBoucle(douleur * 100, 0, 100)
+end
+
+local function synchroniserSensDepuisCorpsBoucle(etat)
+    migrerSensBoucleEtat(etat)
+    local capteurs = etat.corps.capteurs
+    capteurs.faim.intensite =
+        clampBoucle(nombreBoucle(etat.corps.faim, 0) / 100, 0, 1)
+    capteurs.fatigue.intensite =
+        clampBoucle(nombreBoucle(etat.corps.fatigue, 0) / 100, 0, 1)
+    capteurs["energie-glycemie"].intensite =
+        clampBoucle(nombreBoucle(etat.corps.energie, 0) / 100, 0, 1)
+    migrerSensBoucleEtat(etat)
+end
+
+local function ecrireSensBoucleEtat(etat, cle, champs)
+    if sensDefautBoucle(cle) == nil or type(champs) ~= "table" then
+        return nil
+    end
+    migrerSensBoucleEtat(etat)
+    local sens = etat.corps.capteurs[cle]
+    for _, champ in ipairs({"valeur", "intensite", "fiabilite", "seuil",
+            "adaptation", "source"}) do
+        if champs[champ] ~= nil then
+            sens[champ] = copierProfondBoucle(champs[champ])
+        end
+    end
+    normaliserSensBoucle(cle, sens)
+    synchroniserCorpsDepuisSensBoucle(etat)
+    migrerSensBoucleEtat(etat)
+    return copierProfondBoucle(etat.corps.capteurs[cle])
+end
+
+-- Effets réels des sens, appliqués à chaque préparation
+-- d'expérience : motifs, émotions, objectifs du petit cerveau,
+-- attribution/avatar, adaptation des sens déclenchés.
+local function appliquerEffetsSensBoucle(etat)
+    migrerSensBoucleEtat(etat)
+    synchroniserCorpsDepuisSensBoucle(etat)
+    local effets, objectifs, declenches = {}, {}, {}
+    local soulagement, souffrance = {}, 0
+    for _, cle in ipairs({"douleur-mecanique", "douleur-thermique",
+            "douleur-chimique", "demangeaison", "nausee",
+            "besoin-uriner", "besoin-defequer", "chaleur", "froid"}) do
+        local eff = intensiteEffectiveSensBoucle(etat, cle)
+        if eff >= seuilSensBoucle(etat, cle) then
+            soulagement[#soulagement + 1] = cle
+            declenches[#declenches + 1] = cle
+            souffrance = souffrance + eff * 18
+            effets[#effets + 1] = "souffrance:" .. cle
+        end
+    end
+    if #soulagement > 0 then
+        etat.motifs.souffrance = clampBoucle(
+            etat.motifs.souffrance + souffrance, 0, 100)
+        objectifs[#objectifs + 1] = {cerveau = "petit_cerveau",
+            texte = "chercher un soulagement pour "
+                .. table.concat(soulagement, ", "),
+            priorite = 90, horizon = "survie"}
+        effets[#effets + 1] = "objectif-soulagement"
+    end
+    if intensiteEffectiveSensBoucle(etat, "faim")
+        >= seuilSensBoucle(etat, "faim") then
+        declenches[#declenches + 1] = "faim"
+        if intensiteSensBoucle(etat, "satiete") >= 0.7 then
+            effets[#effets + 1] = "satiete:faim-attenuee"
+        else
+            objectifs[#objectifs + 1] = {cerveau = "petit_cerveau",
+                texte = "manger pour restaurer l energie",
+                priorite = 85, horizon = "survie"}
+            effets[#effets + 1] = "objectif-manger:faim"
+        end
+    end
+    if intensiteEffectiveSensBoucle(etat, "soif")
+        >= seuilSensBoucle(etat, "soif") then
+        declenches[#declenches + 1] = "soif"
+        objectifs[#objectifs + 1] = {cerveau = "petit_cerveau",
+            texte = "boire pour restaurer l hydratation",
+            priorite = 85, horizon = "survie"}
+        effets[#effets + 1] = "objectif-boire:soif"
+    end
+    local fatigueEff = intensiteEffectiveSensBoucle(etat, "fatigue")
+    local energie = intensiteSensBoucle(etat, "energie-glycemie")
+    if fatigueEff >= seuilSensBoucle(etat, "fatigue")
+        or energie < seuilSensBoucle(etat, "energie-glycemie") then
+        if fatigueEff >= seuilSensBoucle(etat, "fatigue") then
+            declenches[#declenches + 1] = "fatigue"
+            effets[#effets + 1] = "objectif-repos:fatigue"
+        end
+        if energie < seuilSensBoucle(etat, "energie-glycemie") then
+            effets[#effets + 1] = "objectif-repos:energie-glycemie-basse"
+        end
+        objectifs[#objectifs + 1] = {cerveau = "petit_cerveau",
+            texte = "se reposer et consolider",
+            priorite = 84, horizon = "survie"}
+    end
+    local prudent = false
+    if intensiteSensBoucle(etat, "equilibre")
+        < seuilSensBoucle(etat, "equilibre") then
+        prudent = true
+        effets[#effets + 1] = "posture-prudente:equilibre-bas"
+    end
+    if intensiteSensBoucle(etat, "proprioception")
+        < seuilSensBoucle(etat, "proprioception") then
+        prudent = true
+        effets[#effets + 1] = "deplacement-prudent:proprioception-basse"
+    end
+    if prudent then
+        objectifs[#objectifs + 1] = {cerveau = "petit_cerveau",
+            texte = "stabiliser la posture et se deplacer prudemment",
+            priorite = 82, horizon = "survie"}
+    end
+    local anxiete = 0
+    for _, cle in ipairs({"respiration", "rythme-cardiaque",
+            "tension-viscerale"}) do
+        local eff = intensiteEffectiveSensBoucle(etat, cle)
+        if eff >= seuilSensBoucle(etat, cle) then
+            declenches[#declenches + 1] = cle
+            anxiete = math.max(anxiete, eff)
+            effets[#effets + 1] = "anxiete:" .. cle
+        end
+    end
+    if anxiete > 0 then
+        local e = etat.emotions.anxiete or {intensite = 0}
+        e.intensite = clampBoucle(e.intensite + anxiete * 20, 0, 100)
+        etat.emotions.anxiete = e
+        etat.motifs.doute = clampBoucle(
+            etat.motifs.doute + anxiete * 8, 0, 100)
+        objectifs[#objectifs + 1] = {cerveau = "petit_cerveau",
+            texte = "ralentir la respiration et retrouver le calme",
+            priorite = 76, horizon = "present"}
+    else
+        local e = etat.emotions.calme or {intensite = 0}
+        e.intensite = clampBoucle(e.intensite + 2, 0, 100)
+        etat.emotions.calme = e
+        effets[#effets + 1] = "calme:respiration-rythme-tension"
+    end
+    local attribution
+    if intensiteSensBoucle(etat, "agence-corps")
+        >= seuilSensBoucle(etat, "agence-corps") then
+        effets[#effets + 1] = "attribution-soi:agence-corps"
+        etat.avatar_petit_cerveau.objectif = "habiter le corps ressenti"
+        etat.motifs.ego = clampBoucle(etat.motifs.ego + 2, 0, 100)
+        attribution = "c est moi qui vis cela"
+    else
+        effets[#effets + 1] = "attribution-incertaine:agence-corps-basse"
+        etat.avatar_petit_cerveau.objectif =
+            "reancrer l attribution du corps et de l avatar"
+        etat.motifs.doute = clampBoucle(etat.motifs.doute + 6, 0, 100)
+        objectifs[#objectifs + 1] = {cerveau = "petit_cerveau",
+            texte = "verifier l attribution du corps et de l avatar",
+            priorite = 74, horizon = "identite"}
+        attribution = "attribution incertaine : le corps ressenti "
+            .. "n est pas pleinement attribue a soi"
+    end
+    for _, cle in ipairs(declenches) do
+        local sens = etat.corps.capteurs[cle]
+        sens.adaptation = clampBoucle(sens.adaptation + 0.01, 0, 0.9)
+    end
+    migrerSensBoucleEtat(etat)
+    return {effets = effets, objectifs = objectifs,
+        attribution = attribution}
 end
 
 local function conceptsBoucle(v)
@@ -1644,14 +2049,10 @@ local function creerEtatBoucle(description, options)
                 capacites = {"regarder", "ecouter", "toucher", "parler",
                              "se deplacer", "manipuler"},
             },
-            capteurs = {
-                vue = {fiabilite = 0.9}, ouie = {fiabilite = 0.88},
-                toucher = {fiabilite = 0.92}, gout = {fiabilite = 0.75},
-                odorat = {fiabilite = 0.78},
-                proprioception = {valeur = "debout", fiabilite = 0.95},
-                equilibre = {valeur = 0.95, fiabilite = 0.95},
-                interoception = {fiabilite = 0.85},
-            },
+            -- 30 sens canoniques + alias hérité « interoception »
+            -- (agrégé, non compté) ; valeurs/fiabilités des 8
+            -- anciens capteurs préservées dans les défauts.
+            capteurs = sensParDefautBoucle(),
             actionneurs = {voix = true, deplacement = true,
                            manipulation = true},
         },
@@ -1745,9 +2146,14 @@ local function assurerEtatBoucle(etat, description, options)
     if type(etat) ~= "table" then
         return creerEtatBoucle(description, options)
     end
+    -- Migration des sens ajout seulement, avant la fusion des
+    -- défauts (ancien equilibre numérique, champs manquants),
+    -- puis après (agrégat de l'alias, normalisation).
+    migrerSensBoucleEtat(etat)
     local defaut = creerEtatBoucle(description or etat.description,
         options or {id = etat.id})
     fusionnerDefautsBoucle(etat, defaut)
+    migrerSensBoucleEtat(etat)
     etat.version = NoyauConscience.VERSION_BOUCLE
     if type(etat.souvenirs) ~= "table" then etat.souvenirs = {} end
     for _, s in ipairs(etat.souvenirs) do
@@ -1985,28 +2391,71 @@ end
 
 local function percevoirBoucleEtat(etat, evenement)
     evenement = evenement or {}
+    migrerSensBoucleEtat(etat)
+    -- evenement.sens : écriture complète/partielle des 30 sens.
+    for nom, champs in pairs(evenement.sens or {}) do
+        if type(champs) == "table" then
+            local copie = copierProfondBoucle(champs)
+            if copie.source == nil then copie.source = evenement.source end
+            ecrireSensBoucleEtat(etat, nom, copie)
+        elseif type(champs) == "number" then
+            ecrireSensBoucleEtat(etat, nom, {intensite = champs,
+                source = evenement.source})
+        end
+    end
+    -- evenement.capteurs : format historique préservé ; une valeur
+    -- numérique 0..1 règle aussi l'intensité des sens corporels.
     for nom, valeur in pairs(evenement.capteurs or {}) do
         local capteur = etat.corps.capteurs[nom]
         if capteur ~= nil then
             if type(valeur) == "table"
-                and (valeur.valeur ~= nil or valeur.fiabilite ~= nil) then
-                capteur.valeur = copierProfondBoucle(valeur.valeur)
-                if valeur.fiabilite ~= nil then
-                    capteur.fiabilite = clampBoucle(valeur.fiabilite, 0, 1)
+                and (valeur.valeur ~= nil or valeur.fiabilite ~= nil
+                    or valeur.intensite ~= nil or valeur.seuil ~= nil
+                    or valeur.adaptation ~= nil
+                    or valeur.source ~= nil) then
+                local copie = copierProfondBoucle(valeur)
+                if copie.source == nil then
+                    copie.source = evenement.source
                 end
+                ecrireSensBoucleEtat(etat, nom, copie)
             else
                 capteur.valeur = copierProfondBoucle(valeur)
+                capteur.source = sourceSensBoucle(evenement.source)
+                local qualitatif = contient({"vue", "ouie", "odorat",
+                    "gout", "toucher", "proprioception", "agence-corps"},
+                    nom)
+                if not qualitatif and type(valeur) == "number"
+                    and valeur >= 0 and valeur <= 1 then
+                    capteur.intensite = valeur
+                end
+                normaliserSensBoucle(nom, capteur)
             end
         end
     end
+    migrerSensBoucleEtat(etat)
     if evenement.lieu then etat.corps.lieu = texteBoucle(evenement.lieu) end
     if evenement.position then
         etat.corps.position = copierProfondBoucle(evenement.position)
     end
+    local corpsFourni = false
     for _, k in ipairs({"energie", "faim", "fatigue", "douleur"}) do
         if evenement[k] ~= nil then
             etat.corps[k] = clampBoucle(evenement[k], 0, 100)
+            corpsFourni = true
         end
+    end
+    if corpsFourni then
+        if evenement.energie ~= nil or evenement.faim ~= nil
+            or evenement.fatigue ~= nil then
+            synchroniserSensDepuisCorpsBoucle(etat)
+        end
+        if evenement.douleur ~= nil then
+            etat.corps.capteurs["douleur-mecanique"].intensite =
+                clampBoucle(etat.corps.douleur / 100, 0, 1)
+            etat.corps.capteurs["douleur-mecanique"].source =
+                sourceSensBoucle(evenement.source)
+        end
+        migrerSensBoucleEtat(etat)
     end
     local contenus = {{type = "evenement",
         contenu = texteBoucle(evenement.texte or evenement.description
@@ -2030,6 +2479,20 @@ local function percevoirBoucleEtat(etat, evenement)
             contenus[#contenus + 1] = {type = "corps", contenu = paire[1],
                 pertinence = etat.corps[paire[1]]}
         end
+    end
+    for _, cle in ipairs({"douleur-mecanique", "douleur-thermique",
+            "douleur-chimique", "demangeaison", "nausee", "soif",
+            "besoin-uriner", "besoin-defequer"}) do
+        local eff = intensiteEffectiveSensBoucle(etat, cle)
+        if eff >= seuilSensBoucle(etat, cle) then
+            contenus[#contenus + 1] = {type = "corps",
+                contenu = "sens:" .. cle, pertinence = 60 + eff * 35}
+        end
+    end
+    if intensiteSensBoucle(etat, "equilibre")
+        < seuilSensBoucle(etat, "equilibre") then
+        contenus[#contenus + 1] = {type = "corps",
+            contenu = "sens:equilibre-bas", pertinence = 82}
     end
     table.sort(contenus, function(a, b)
         if a.pertinence == b.pertinence then
@@ -2067,13 +2530,22 @@ local function percevoirBoucleEtat(etat, evenement)
             end
         end
     end
+    -- Fiabilité moyenne sur les 30 sens comptés (alias exclu).
     local sommeFiabilite, nombreCapteurs = 0, 0
-    for _, capteur in pairs(etat.corps.capteurs) do
-        sommeFiabilite = sommeFiabilite + capteur.fiabilite
-        nombreCapteurs = nombreCapteurs + 1
+    for _, cle in ipairs(NoyauConscience.SENS_CANONIQUES_30) do
+        local capteur = etat.corps.capteurs[cle]
+        if capteur ~= nil and capteur.compte_dans_couverture then
+            sommeFiabilite = sommeFiabilite + capteur.fiabilite
+            nombreCapteurs = nombreCapteurs + 1
+        end
     end
+    local couvertureSens = couvertureSensBoucleEtat(etat)
     return {
         capteurs = copierProfondBoucle(etat.corps.capteurs),
+        sens = copierProfondBoucle(etat.corps.capteurs),
+        couverture_sens = couvertureSens,
+        sens_presents = couvertureSens.presents,
+        sens_total = couvertureSens.total,
         lieu = etat.corps.lieu,
         schema_corporel = copierProfondBoucle(etat.corps.schema),
         attention = copierProfondBoucle(retenus),
@@ -2084,7 +2556,8 @@ local function percevoirBoucleEtat(etat, evenement)
     }
 end
 
-local function simulerZonesBoucle(etat, evenement, reaction, options)
+local function simulerZonesBoucle(etat, evenement, reaction, options,
+                                  perception)
     local zones = etat.monde_interieur.zones
     etat.monde_interieur.cycle = etat.monde_interieur.cycle + 1
     -- Zone mémoire : rappeler le passé AVEC sa source, jamais confondu.
@@ -2159,7 +2632,8 @@ local function simulerZonesBoucle(etat, evenement, reaction, options)
     zones.miroir.auto_evaluation = {
         avatar = {etat = avatar.etat, humeur = avatar.humeur,
                   posture = avatar.posture, lieu = avatar.lieu},
-        attribution = "c est moi qui vis cela",
+        attribution = (perception and perception.attribution_sens)
+            or "c est moi qui vis cela",
         source_evenement = sourceNormaliseeBoucle(evenement.source),
         coherence = arrondirBoucle(clampBoucle(100
             - math.abs(etat.motifs.souffrance - etat.motifs.plaisir) * 0.35
@@ -2199,7 +2673,8 @@ local function simulerZonesBoucle(etat, evenement, reaction, options)
     return simulation
 end
 
-local function objectifsTroisCerveauxBoucle(etat, evenement, simulation)
+local function objectifsTroisCerveauxBoucle(etat, evenement, simulation,
+                                            perception)
     local meilleur = simulation.meilleur_scenario or {}
     local propositions = {
         {cerveau = "conscient",
@@ -2226,6 +2701,14 @@ local function objectifsTroisCerveauxBoucle(etat, evenement, simulation)
         propositions[3] = {cerveau = "petit_cerveau",
             texte = "se reposer et consolider",
             priorite = 80, horizon = "survie"}
+    end
+    -- Objectifs corporels issus des sens (soulagement, manger,
+    -- boire, repos, prudence, calme, attribution).
+    if perception and perception.objectifs_sens then
+        for _, objectif in ipairs(perception.objectifs_sens) do
+            propositions[#propositions + 1] =
+                copierProfondBoucle(objectif)
+        end
     end
     local retenu = propositions[1]
     for _, p in ipairs(propositions) do
@@ -2275,14 +2758,26 @@ local function preparerExperienceBoucle(etat, evenement, options)
     journaliserBoucle(etat, "perception",
         evenement.texte or evenement.description or identifiant)
     local perception = percevoirBoucleEtat(etat, evenement)
+    -- Effets réels des 30 sens avant ressenti/monde virtuel/objectifs.
+    local effetsSens = appliquerEffetsSensBoucle(etat)
+    perception.effets_sens = effetsSens.effets
+    perception.objectifs_sens = effetsSens.objectifs
+    perception.attribution_sens = effetsSens.attribution
+    perception.sens = copierProfondBoucle(etat.corps.capteurs)
+    perception.capteurs = copierProfondBoucle(etat.corps.capteurs)
+    perception.couverture_sens = couvertureSensBoucleEtat(etat)
+    perception.sens_presents = perception.couverture_sens.presents
+    perception.sens_total = perception.couverture_sens.total
     local reaction = appliquerEmotionBoucle(etat,
         emotionDepuisEvenementBoucle(etat, evenement))
     journaliserBoucle(etat, "ressenti", string.format("%s %d%%",
         reaction.emotion, math.floor(reaction.intensite + 0.5)))
-    local simulation = simulerZonesBoucle(etat, evenement, reaction, options)
+    local simulation = simulerZonesBoucle(etat, evenement, reaction,
+        options, perception)
     journaliserBoucle(etat, "monde_virtuel",
         "zones memoire/projection/miroir simulees pendant le vecu")
-    local objectifs = objectifsTroisCerveauxBoucle(etat, evenement, simulation)
+    local objectifs = objectifsTroisCerveauxBoucle(etat, evenement,
+        simulation, perception)
     local monologue = composerMonologueBoucle(etat, evenement, perception,
         reaction, simulation, objectifs)
     etat.monologue[#etat.monologue + 1] = {id = identifiant, texte = monologue,
@@ -2489,12 +2984,18 @@ local function enregistrerSouvenirBoucle(etat, preparation, action,
         confiance = clampBoucle(evenement.confiance or confianceDefaut, 0, 1),
         contexte = {lieu = etat.corps.lieu,
             interlocuteur = evenement.interlocuteur,
-            capteurs = copierProfondBoucle(preparation.perception.capteurs)},
+            capteurs = copierProfondBoucle(preparation.perception.capteurs),
+            sens = copierProfondBoucle(preparation.perception.sens
+                or preparation.perception.capteurs),
+            effets_sens = copierProfondBoucle(
+                preparation.perception.effets_sens or {})},
         reaction = copierProfondBoucle(preparation.reaction),
         monologue = preparation.monologue, action = texteBoucle(action),
         consequence = copierProfondBoucle(consequence),
         attribution = evenement.source == "vecu"
-            and "c est moi qui ai vecu cela"
+            and ((preparation.perception
+                and preparation.perception.attribution_sens)
+                or "c est moi qui ai vecu cela")
             or ("source distinguee : " .. evenement.source),
         cree_jour = etat.temps.jour,
         dernier_rappel_jour = etat.temps.jour,
@@ -2562,6 +3063,7 @@ local function accomplirExperienceBoucle(etat, preparation, action,
         etat.corps.energie = clampBoucle(etat.corps.energie - 4, 0, 100)
         etat.corps.fatigue = clampBoucle(etat.corps.fatigue + 3, 0, 100)
     end
+    synchroniserSensDepuisCorpsBoucle(etat)
     journaliserBoucle(etat, "consequence", consequence.description)
     local enregistrement = enregistrerSouvenirBoucle(etat, preparation,
         actionExecutee, consequence, options)
@@ -2766,6 +3268,7 @@ local function avancerTempsBoucleEtat(etat, duree, options)
             etat.corps.energie = clampBoucle(
                 etat.corps.energie + 38, 0, 100)
         end
+        synchroniserSensDepuisCorpsBoucle(etat)
     end
     for _ = 1, joursEntiers do avancer(1) end
     if fraction > 0 then avancer(fraction) end
@@ -2896,6 +3399,7 @@ local function indicateursBoucleEtat(etat)
         sommeil = {reves = #etat.sommeil.reves,
             consolidations = etat.sommeil.consolidations},
         culpabilite = copierProfondBoucle(etat.culpabilite),
+        sens = couvertureSensBoucleEtat(etat),
     }
 end
 
@@ -2914,6 +3418,18 @@ local function ablationBoucleEtat(etat, mecanisme)
         for _, s in ipairs(NoyauConscience.SOURCES_BOUCLE) do
             copie.sources[s] = s == "vecu" and #copie.souvenirs or 0
         end
+    elseif mecanisme == "sens" then
+        -- Retour aux 8 anciens capteurs : couverture 7/30, alias
+        -- préservé mais toujours non compté. Pas de remigration :
+        -- les indicateurs sont calculés sur cette copie réduite.
+        local gardes = {}
+        for _, cle in ipairs({"vue", "ouie", "toucher", "gout",
+                "odorat", "proprioception", "equilibre",
+                "interoception"}) do
+            gardes[cle] = copie.corps.capteurs[cle]
+        end
+        copie.corps.capteurs = gardes
+        return indicateursBoucleEtat(copie)
     elseif mecanisme == "apprentissage" then
         for _, z in ipairs({"conscient", "subconscient", "petit_cerveau"}) do
             copie.apprentissage[z].experiences = 0
@@ -3252,6 +3768,47 @@ function NoyauConscience:recevoirInformation(texteInfo, options)
     return self:vivre({texte = texteInfo, source = "information-recue",
         confiance = options.confiance or 0.68,
         action_proposee = "verifier puis ranger l information"}, options)
+end
+
+-- Lit un sens (copie) ; « interoception » rend l'alias agrégé.
+function NoyauConscience:lireSensBoucle(cle)
+    local etat = assurerBoucle(self)
+    local sens = etat.corps.capteurs[cle]
+    if sens == nil then return nil end
+    return copierProfondBoucle(sens)
+end
+
+-- Écrit un sens (champs partiels acceptés : valeur, intensite,
+-- fiabilite, seuil, adaptation, source ; catégorie/compte forcés).
+-- Retourne le sens écrit, ou nil si clé inconnue.
+function NoyauConscience:ecrireSensBoucle(cle, champs)
+    local etat = assurerBoucle(self)
+    return ecrireSensBoucleEtat(etat, cle, champs)
+end
+
+-- Couverture des 30 sens (alias exclu) : presents/total/ratio et
+-- compte par catégorie.
+function NoyauConscience:couvertureSensBoucle()
+    local etat = assurerBoucle(self)
+    return couvertureSensBoucleEtat(etat)
+end
+
+-- Migration ajout seulement depuis les 8 anciens capteurs, appliquée
+-- à l'état courant sans écraser les sens présents. Sans argument,
+-- migre l'état courant ; avec une table d'anciens capteurs, la
+-- fusionne en ajout seulement. Retourne la couverture.
+function NoyauConscience:migrerSensBoucle(anciens)
+    local etat = assurerBoucle(self)
+    if type(anciens) == "table" then
+        local migres = migrerSensDepuisAnciensBoucle(anciens)
+        for cle, sens in pairs(migres) do
+            if etat.corps.capteurs[cle] == nil then
+                etat.corps.capteurs[cle] = sens
+            end
+        end
+    end
+    migrerSensBoucleEtat(etat)
+    return couvertureSensBoucleEtat(etat)
 end
 
 function NoyauConscience:percevoirBoucle(evenement)
@@ -3598,6 +4155,65 @@ local function demonstration()
         "réparer et compenser")
     verifier("boucle : culpabilité réparable",
         reparation.avant > 0 and reparation.baisse > 0)
+
+    -- 30 sens canoniques : couverture, migration, effets réels.
+    local couvertureSens = boucle:couvertureSensBoucle()
+    verifier("sens : couverture 30/30, alias non compté",
+        couvertureSens.presents == 30 and couvertureSens.total == 30
+        and couvertureSens.ratio == 1
+        and couvertureSens.par_categorie["recepteurs-externes"] == 13
+        and couvertureSens.par_categorie["proprio-vestibulaire"] == 5
+        and couvertureSens.par_categorie["interoception"] == 11
+        and couvertureSens.par_categorie["perception-integree"] == 1
+        and couvertureSens.alias_interoception_present
+        and not boucle:lireSensBoucle("interoception")
+            .compte_dans_couverture)
+    local migreTest = NoyauConscience.creer({nom = "Migration fictive",
+        age = 30})
+    migreTest.boucleEtat = nil
+    migreTest:vivre({texte = "premier vecu", source = "vecu",
+        action_proposee = "observer"})
+    migreTest.boucleEtat.corps.capteurs = {
+        vue = {valeur = "lampe", fiabilite = 0.9},
+        ouie = {fiabilite = 0.88}, toucher = {fiabilite = 0.92},
+        gout = {fiabilite = 0.75}, odorat = {fiabilite = 0.78},
+        proprioception = {valeur = "debout", fiabilite = 0.95},
+        equilibre = {valeur = 0.4, fiabilite = 0.95},
+        interoception = {fiabilite = 0.85},
+    }
+    local couvertureMigree = migreTest:migrerSensBoucle()
+    verifier("sens : migration ajout seulement depuis 8 capteurs",
+        couvertureMigree.presents == 30
+        and migreTest:lireSensBoucle("vue").valeur == "lampe"
+        and migreTest:lireSensBoucle("vue").fiabilite == 0.9
+        and migreTest:lireSensBoucle("equilibre").intensite == 0.4
+        and migreTest:lireSensBoucle("agence-corps") ~= nil)
+    verifier("sens : écriture/lecture et clé inconnue refusée",
+        boucle:ecrireSensBoucle("douleur-mecanique",
+            {valeur = "coup", intensite = 0.9, fiabilite = 0.95,
+             source = "vecu"}) ~= nil
+        and boucle:ecrireSensBoucle("faim",
+            {intensite = 0.9, source = "vecu"}) ~= nil
+        and boucle:lireSensBoucle("douleur-mecanique").categorie
+            == "recepteurs-externes"
+        and boucle:ecrireSensBoucle("sens-inconnu",
+            {intensite = 0.5}) == nil)
+    local resultatSens = boucle:vivre({
+        texte = "Je me suis cogne et j ai faim", source = "vecu",
+        action_proposee = "chercher un soulagement"})
+    local effetsSens = {}
+    for _, e in ipairs(resultatSens.perception.effets_sens) do
+        effetsSens[e] = true
+    end
+    verifier("sens : douleur -> souffrance + soulagement, faim -> manger",
+        resultatSens.perception.sens_presents == 30
+        and effetsSens["souffrance:douleur-mecanique"]
+        and effetsSens["objectif-manger:faim"]
+        and resultatSens.objectifs.retenu.texte:find("soulagement", 1,
+            true) ~= nil)
+    verifier("sens : ablation retour 8 capteurs = couverture 7/30",
+        boucle:ablationBoucle("sens").sens.presents == 7
+        and boucle:indicateursBoucle().sens.presents == 30)
 
     print(string.format("== Bilan démo Lua : %d OK, %d échecs ==", ok, echecs))
     return echecs

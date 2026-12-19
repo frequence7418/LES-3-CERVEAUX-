@@ -11,6 +11,24 @@ local ok, sauvegarde = pcall(function() return magasin:GetAsync("nora") end)
 if ok and sauvegarde then conscience:restaurerEtat(sauvegarde) end
 conscience:avancerTemps(1) -- rattrapage sommeil/rêves/consolidation au chargement
 
+-- Degats reels (Humanoid.HealthChanged) -> douleur mecanique.
+local modele = workspace:FindFirstChild("Noa")
+if modele then
+    conscience.modele = modele
+    local humanoid = modele:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        local santeAvant = humanoid.Health
+        humanoid.HealthChanged:Connect(function(sante)
+            if sante < santeAvant then
+                conscience:ecrireSens("douleur-mecanique", "degats recus",
+                    math.min(1, (santeAvant - sante) / 100), "vecu", 0.95)
+            end
+            santeAvant = sante
+        end)
+    end
+end
+print("[Conscience] sens :", conscience:couvertureSens().couverture)
+
 Players.PlayerAdded:Connect(function(joueur)
     conscience:vivreEvenement(joueur.Name .. " entre dans le monde", "accueillir")
     joueur.Chatted:Connect(function(message)

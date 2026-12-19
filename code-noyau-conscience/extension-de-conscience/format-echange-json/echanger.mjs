@@ -26,6 +26,10 @@ import noyau from "../../noyau-conscience.js";
 import boucle from "../../../boucle-fonctionnelle.js";
 
 export const FORMAT = "boucle-fonctionnelle";
+// Les 30 sens font partie de l'etat echange (corps.capteurs) ; l'ancien
+// interoception y reste comme alias herite agrege, non compte.
+export const SENS_30 = noyau.SENS_30;
+export const CATEGORIES_SENS = noyau.CATEGORIES_SENS;
 export const VERSION_FORMAT = boucle.VERSION; // "1.0.0"
 
 // Même FNV-1a que le moteur, réécrit ici en code pur pour valider un
@@ -54,6 +58,7 @@ function etatDe(source) {
 export function exporterConscience(source) {
   const etat = etatDe(source);
   if (!etat) throw new Error("export impossible : aucun état de boucle trouvé");
+  noyau.migrerSens(etat); // export toujours avec les 30 sens
   return JSON.parse(boucle.exporterEtat(etat));
 }
 
@@ -91,6 +96,14 @@ export function validerEchange(objet) {
       }
     }
     if (!etat.sommeil || !Array.isArray(etat.sommeil.reves)) erreurs.push("etat.sommeil.reves manquant");
+    // Les 30 sens : couverture complete exigee dans le paquet echange.
+    const couverture = noyau.couvertureSens(
+      { corps: { capteurs: (etat.corps && etat.corps.capteurs) || {} } });
+    if (couverture.complets !== 30) {
+      erreurs.push("etat.corps.capteurs : 30 sens incomplets (" + couverture.couverture
+        + ", manquants " + couverture.manquants.join(",")
+        + ", incomplets " + couverture.incomplets.join(",") + ")");
+    }
     if (typeof paquet.sommeControle === "string"
       && sommeControle(JSON.stringify(etat)) !== paquet.sommeControle) {
       erreurs.push("somme de contrôle invalide (paquet altéré)");
@@ -122,7 +135,7 @@ export function importerConscience(objet) {
     valeurs: paquet.etat.description.valeurs,
     aspiration: paquet.etat.description.aspiration
   });
-  conscience.importerEtatBoucle(paquet);
+  conscience.importerEtatBoucle(paquet); // migre les sens en ajout seulement
   return conscience;
 }
 

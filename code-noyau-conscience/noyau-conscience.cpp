@@ -28,7 +28,8 @@
 //   avec plafonds et retombée, discussion/dispute/réconciliation, friction
 //   réfléchissante, réponses cohérentes (directes, choix tranché, fait absent
 //   honnête), verrou de naissance en deux temps, hérédité des facilités,
-//   étapes de vie.
+//   étapes de vie, 30 sens canoniques avec effets réels et migration
+//   depuis 8 capteurs (alias « interoception » non compté).
 //   Structurel (présent comme état et points d'accroche, à brancher par le jeu
 //   hôte) : la perception du monde (le jeu fournit les événements et les causes
 //   réelles), la persistance sur disque, le rendu/animation, et la richesse
@@ -152,6 +153,221 @@ struct PenduleChaotique {
     }
 };
 
+// ------------------------------------------------------------- 30 sens
+// Liste canonique unique (phase 3), clés ASCII exactes, dans l'ordre.
+// Catégories : recepteurs-externes, proprio-vestibulaire, interoception,
+// perception-integree. Chaque sens : valeur, intensite/fiabilite/seuil/
+// adaptation dans 0..1, source vecu/imagine/reve/information-recue,
+// categorie. L'ancien « interoception » est un alias hérité agrégé,
+// documenté, non compté dans la couverture 30/30, préservé en migration
+// dans aliasHerites_. Migration depuis 8 capteurs en ajout
+// seulement. Dans un CapteurSens fourni comme détail, un champ numérique à
+// -1 (ou source vide) signifie « non fourni » et préserve l'existant.
+inline std::string sourceNormalisee(const std::string& source) {
+    std::string s = minuscules(source.empty() ? "vecu" : source);
+    if (s == "vecu" || s == "reel" || s == "experience") return "vecu";
+    if (s == "imagine" || s == "imagination" || s == "simulation")
+        return "imagine";
+    if (s == "reve" || s == "reves" || s == "songe") return "reve";
+    if (s == "information-recue" || s == "recu" || s == "information" ||
+        s == "lu" || s == "entendu")
+        return "information-recue";
+    return "vecu";
+}
+
+struct CapteurSens {
+  std::string valeur;
+  bool valeur_definie = false;
+  double valeur_numerique = 0;
+  bool valeur_numerique_definie = false;
+  double intensite = -1, fiabilite = -1, seuil = -1, adaptation = -1;
+  std::string source;     // vecu | imagine | reve | information-recue
+  std::string categorie;
+  // Alias hérité seulement :
+  std::vector<std::string> agrege_de;
+  bool compte_dans_couverture = true;
+  std::string documentation;
+};
+
+struct ObjectifSensoriel {
+  std::string sens, texte;
+  double priorite = 0;
+};
+
+struct EtatSens {
+    std::map<std::string, CapteurSens> capteurs;
+    std::map<std::string, CapteurSens> alias_herites;
+};
+
+inline const std::vector<std::string>& sensCanoniques() {
+  static const std::vector<std::string> liste = {
+      "vue", "ouie", "odorat", "gout", "toucher", "vibration",
+      "etirement-peau", "proprioception", "kinesthesie", "equilibre",
+      "acceleration-lineaire", "rotation-tete", "chaleur", "froid",
+      "douleur-mecanique", "douleur-thermique", "douleur-chimique",
+      "demangeaison", "faim", "soif", "satiete", "nausee",
+      "besoin-uriner", "besoin-defequer", "respiration",
+      "rythme-cardiaque", "tension-viscerale", "energie-glycemie",
+      "fatigue", "agence-corps"};
+  return liste;
+}
+
+inline bool estSensCanonique(const std::string& cle) {
+  for (const auto& c : sensCanoniques())
+    if (c == cle) return true;
+  return false;
+}
+
+inline std::string categorieSens(const std::string& cle) {
+  static const std::map<std::string, std::string> categories = {
+      {"vue", "recepteurs-externes"}, {"ouie", "recepteurs-externes"},
+      {"odorat", "recepteurs-externes"}, {"gout", "recepteurs-externes"},
+      {"toucher", "recepteurs-externes"},
+      {"vibration", "recepteurs-externes"},
+      {"etirement-peau", "recepteurs-externes"},
+      {"proprioception", "proprio-vestibulaire"},
+      {"kinesthesie", "proprio-vestibulaire"},
+      {"equilibre", "proprio-vestibulaire"},
+      {"acceleration-lineaire", "proprio-vestibulaire"},
+      {"rotation-tete", "proprio-vestibulaire"},
+      {"chaleur", "recepteurs-externes"},
+      {"froid", "recepteurs-externes"},
+      {"douleur-mecanique", "recepteurs-externes"},
+      {"douleur-thermique", "recepteurs-externes"},
+      {"douleur-chimique", "recepteurs-externes"},
+      {"demangeaison", "recepteurs-externes"},
+      {"faim", "interoception"}, {"soif", "interoception"},
+      {"satiete", "interoception"}, {"nausee", "interoception"},
+      {"besoin-uriner", "interoception"},
+      {"besoin-defequer", "interoception"},
+      {"respiration", "interoception"},
+      {"rythme-cardiaque", "interoception"},
+      {"tension-viscerale", "interoception"},
+      {"energie-glycemie", "interoception"},
+      {"fatigue", "interoception"},
+      {"agence-corps", "perception-integree"}};
+  auto it = categories.find(cle);
+  return it == categories.end() ? "" : it->second;
+}
+
+inline std::vector<std::string> agregatInteroception() {
+  std::vector<std::string> out;
+  for (const auto& c : sensCanoniques())
+    if (categorieSens(c) == "interoception") out.push_back(c);
+  return out;
+}
+
+inline CapteurSens capteurSensDefaut(const std::string& cle) {
+  // cle, fiabilite, seuil, adaptation, intensite par défaut
+  static const std::map<std::string, std::vector<double>> table = {
+      {"vue", {0.9, 0.05, 0.1, 0}}, {"ouie", {0.88, 0.05, 0.1, 0}},
+      {"odorat", {0.78, 0.1, 0.35, 0}}, {"gout", {0.75, 0.1, 0.25, 0}},
+      {"toucher", {0.92, 0.05, 0.15, 0}},
+      {"vibration", {0.85, 0.08, 0.2, 0}},
+      {"etirement-peau", {0.85, 0.08, 0.2, 0}},
+      {"proprioception", {0.95, 0.05, 0.05, 0.95}},
+      {"kinesthesie", {0.9, 0.05, 0.1, 0}},
+      {"equilibre", {0.95, 0.05, 0.05, 0.95}},
+      {"acceleration-lineaire", {0.9, 0.08, 0.15, 0}},
+      {"rotation-tete", {0.9, 0.08, 0.15, 0}},
+      {"chaleur", {0.85, 0.1, 0.3, 0}}, {"froid", {0.85, 0.1, 0.3, 0}},
+      {"douleur-mecanique", {0.9, 0.05, 0.05, 0}},
+      {"douleur-thermique", {0.88, 0.05, 0.05, 0}},
+      {"douleur-chimique", {0.85, 0.08, 0.1, 0}},
+      {"demangeaison", {0.8, 0.1, 0.2, 0}},
+      {"faim", {0.85, 0.1, 0.05, 0}}, {"soif", {0.85, 0.1, 0.05, 0}},
+      {"satiete", {0.8, 0.1, 0.1, 0}}, {"nausee", {0.85, 0.08, 0.05, 0}},
+      {"besoin-uriner", {0.85, 0.1, 0.05, 0}},
+      {"besoin-defequer", {0.85, 0.1, 0.05, 0}},
+      {"respiration", {0.9, 0.05, 0.2, 0}},
+      {"rythme-cardiaque", {0.9, 0.05, 0.1, 0}},
+      {"tension-viscerale", {0.8, 0.1, 0.1, 0}},
+      {"energie-glycemie", {0.8, 0.1, 0.05, 0}},
+      {"fatigue", {0.85, 0.1, 0.05, 0}},
+      {"agence-corps", {0.9, 0.05, 0.05, 0.9}}};
+  auto it = table.find(cle);
+  if (it == table.end())
+    throw std::runtime_error("sens inconnu : " + cle);
+  CapteurSens c;
+  c.fiabilite = it->second[0];
+  c.seuil = it->second[1];
+  c.adaptation = it->second[2];
+  c.intensite = it->second[3];
+  c.source = "vecu";
+  c.categorie = categorieSens(cle);
+  if (cle == "proprioception") {
+    c.valeur = "debout";
+    c.valeur_definie = true;
+  } else if (cle == "equilibre") {
+    c.valeur_numerique = 0.95;
+    c.valeur_numerique_definie = true;
+  } else if (cle == "agence-corps") {
+    c.valeur = "soi";
+    c.valeur_definie = true;
+  }
+  return c;
+}
+
+inline CapteurSens aliasInteroceptionDefaut() {
+  CapteurSens c;
+  c.intensite = 0;
+  c.fiabilite = 0.85;
+  c.seuil = 0.1;
+  c.adaptation = 0;
+  c.source = "vecu";
+  c.categorie = "alias-herite-agrege";
+  c.agrege_de = agregatInteroception();
+  c.compte_dans_couverture = false;
+  c.documentation =
+      "ancien capteur agrege interoception, remplace par les sens "
+      "interoceptifs detailles ; alias herite preserve, non compte "
+      "dans les 30 sens";
+  return c;
+}
+
+inline double niveauSens(const CapteurSens& sens) {
+  if (sens.valeur_numerique_definie)
+    return borner(sens.valeur_numerique, 0, 1);
+  if (sens.valeur_definie && !sens.valeur.empty()) {
+    // Ancienne valeur numérique en texte (ex. equilibre "0.95").
+    try {
+      std::size_t pos = 0;
+      double v = std::stod(sens.valeur, &pos);
+      if (pos == sens.valeur.size()) return borner(v, 0, 1);
+    } catch (const std::exception&) {
+    }
+  }
+  return borner(sens.intensite, 0, 1);
+}
+
+inline bool sensPercu(const CapteurSens& sens) {
+  double intensite = borner(sens.intensite, 0, 1);
+  return intensite > 0 && intensite >= borner(sens.seuil, 0, 1);
+}
+
+inline double intensiteEffectiveSens(const CapteurSens& sens) {
+  if (!sensPercu(sens)) return 0;
+  double v = niveauSens(sens) * borner(sens.fiabilite, 0, 1) *
+             (1 - borner(sens.adaptation, 0, 1) / 2);
+  return std::round(v * 10000) / 10000;
+}
+
+inline CapteurSens normaliserSens(const std::string& cle, CapteurSens sens) {
+  CapteurSens defaut = capteurSensDefaut(cle);
+  if (sens.intensite < 0) sens.intensite = defaut.intensite;
+  if (sens.fiabilite < 0) sens.fiabilite = defaut.fiabilite;
+  if (sens.seuil < 0) sens.seuil = defaut.seuil;
+  if (sens.adaptation < 0) sens.adaptation = defaut.adaptation;
+  sens.intensite = borner(sens.intensite, 0, 1);
+  sens.fiabilite = borner(sens.fiabilite, 0, 1);
+  sens.seuil = borner(sens.seuil, 0, 1);
+  sens.adaptation = borner(sens.adaptation, 0, 1);
+  sens.source = sourceNormalisee(sens.source.empty() ? "vecu" : sens.source);
+  sens.categorie = defaut.categorie;
+  sens.compte_dans_couverture = true;
+  return sens;
+}
+
 // ------------------------------------------------------- description personnage
 // L'entrée du noyau : la description détaillée qui personnalise l'instance.
 struct DescriptionPersonnage {
@@ -166,6 +382,7 @@ struct DescriptionPersonnage {
     std::string environnement;            // lieu de vie décrit par le jeu hôte
     std::string ancrage;                  // note d'ancrage de naissance
     std::vector<std::string> objectifs;   // objectifs de départ
+    std::map<std::string, CapteurSens> sens;  // sens initiaux (8 anciens acceptés)
 };
 
 // ------------------------------------------------------------------- souvenir
@@ -271,6 +488,106 @@ public:
                 + 0.5 * facilite, 0.0, 1.0);
         for (const auto& [domaine, niveau] : desc_.competences)
             if (!competences_.count(domaine)) competences_[domaine] = borner(niveau, 0, 1);
+        for (const auto& cle : sensCanoniques())
+            sens_[cle] = capteurSensDefaut(cle);
+        aliasHerites_["interoception"] = aliasInteroceptionDefaut();
+        if (!desc_.sens.empty())
+            appliquerEffetsSens(appliquerSensFournis(desc_.sens, "vecu"));
+        recalculerObjectifsSensoriels();
+    }
+
+    // ---------------------------------------------------------- 30 sens
+    std::string couvertureSens() const {
+        int presents = 0;
+        for (const auto& cle : sensCanoniques())
+            if (sens_.count(cle)) ++presents;
+        return std::to_string(presents) + "/" +
+               std::to_string(sensCanoniques().size());
+    }
+    CapteurSens lireSens(const std::string& nom) const {
+        if (nom == "interoception") return aliasHerites_.at("interoception");
+        if (!estSensCanonique(nom))
+            throw std::runtime_error("sens inconnu : " + nom);
+        return sens_.at(nom);
+    }
+    std::map<std::string, CapteurSens> lireTousSens() const {
+        std::map<std::string, CapteurSens> out;
+        for (const auto& cle : sensCanoniques()) out[cle] = sens_.at(cle);
+        return out;
+    }
+    EtatSens exporterSens() const { return EtatSens{sens_, aliasHerites_}; }
+    // Restauration/migration ajout seulement (ancien modèle 8 capteurs
+    // accepté : valeurs/fiabilités préservées, manquants ajoutés,
+    // « interoception » préservé comme alias non compté).
+    std::string restaurerSens(const EtatSens& donnees) {
+        sens_.clear();
+        for (const auto& cle : sensCanoniques())
+            sens_[cle] = capteurSensDefaut(cle);
+        aliasHerites_.clear();
+        aliasHerites_["interoception"] = aliasInteroceptionDefaut();
+        for (const auto& kv : donnees.alias_herites)
+            aliasHerites_[kv.first] = kv.second;
+        for (const auto& kv : donnees.capteurs) {
+            if (kv.first == "interoception") {
+                CapteurSens conserve = aliasInteroceptionDefaut();
+                const CapteurSens& base = kv.second;
+                conserve.valeur = base.valeur;
+                conserve.valeur_definie = base.valeur_definie;
+                conserve.valeur_numerique = base.valeur_numerique;
+                conserve.valeur_numerique_definie =
+                    base.valeur_numerique_definie;
+                if (base.intensite >= 0) conserve.intensite = base.intensite;
+                if (base.fiabilite >= 0) conserve.fiabilite = base.fiabilite;
+                if (base.seuil >= 0) conserve.seuil = base.seuil;
+                if (base.adaptation >= 0)
+                    conserve.adaptation = base.adaptation;
+                if (!base.source.empty()) conserve.source = base.source;
+                if (!base.documentation.empty())
+                    conserve.documentation = base.documentation;
+                conserve.intensite = borner(conserve.intensite, 0, 1);
+                conserve.fiabilite = borner(conserve.fiabilite, 0, 1);
+                conserve.seuil = borner(conserve.seuil, 0, 1);
+                conserve.adaptation = borner(conserve.adaptation, 0, 1);
+                conserve.source = sourceNormalisee(conserve.source);
+                aliasHerites_["interoception"] = conserve;
+            } else if (estSensCanonique(kv.first)) {
+                sens_[kv.first] = normaliserSens(kv.first, kv.second);
+            } else {
+                sens_[kv.first] = kv.second;  // inconnu : conservé tel quel
+            }
+        }
+        recalculerObjectifsSensoriels();
+        return couvertureSens();
+    }
+    std::string migrerSens(
+        const std::map<std::string, CapteurSens>& anciensCapteurs) {
+        EtatSens donnees;
+        donnees.capteurs = anciensCapteurs;
+        return restaurerSens(donnees);
+    }
+    const std::vector<ObjectifSensoriel>& objectifsSensoriels() const {
+        return objectifsSensoriels_;
+    }
+    std::string attributionCorps() const { return attributionCorps_; }
+    bool deplacementPrudent() const { return deplacementPrudent_; }
+    std::string posture() const { return posture_; }
+
+    std::vector<std::string> ecrireSens(const std::string& nom,
+                                        const CapteurSens& detail) {
+        if (nom != "interoception" && !estSensCanonique(nom))
+            throw std::runtime_error("sens inconnu : " + nom);
+        std::map<std::string, CapteurSens> fournis;
+        fournis[nom] = detail;
+        return appliquerEffetsSens(appliquerSensFournis(
+            fournis, detail.source.empty() ? "vecu" : detail.source));
+    }
+    std::vector<std::string> ecrireSens(
+        const std::string& nom, double intensite,
+        const std::string& source = "vecu") {
+        CapteurSens detail;
+        detail.intensite = intensite;
+        detail.source = source;
+        return ecrireSens(nom, detail);
     }
 
     // ------------------------------------------------------------ identité
@@ -332,6 +649,16 @@ public:
         souffrance_ *= retour; plaisir_ *= retour; douteMotif_ *= retour; ego_ *= retour;
         culpabiliteInterne_ *= std::pow(0.5, jours / 5.0);
         if (dernierReve_) dernierReve_->rappel *= std::pow(0.5, jours / 0.5);
+        sens_["fatigue"].intensite =
+            borner(sens_["fatigue"].intensite + 0.04 * jours, 0, 1);
+        if (sens_["energie-glycemie"].intensite > 0) {
+            sens_["energie-glycemie"].intensite = borner(
+                sens_["energie-glycemie"].intensite - 0.03 * jours, 0, 1);
+            if (sens_["energie-glycemie"].valeur_numerique_definie)
+                sens_["energie-glycemie"].valeur_numerique =
+                    sens_["energie-glycemie"].intensite;
+        }
+        recalculerObjectifsSensoriels();
         // Tags temporaires (niveaux 1-9) : dégradables si jamais repensés.
         for (auto& s : souvenirs_) {
             if (s.tagTemporaire() && jour_ - s.dernierRappel > 90.0 && s.niveau > 1)
@@ -500,6 +827,21 @@ public:
     DecisionRegle accomplirAction(const std::string& action,
                                   const std::string& contexte = "") {
         DecisionRegle d = evaluerAction(action, contexte);
+        if (d.autorise) {
+            std::string a = minuscules(action);
+            if (contient(a, "manger")) reduireSens("faim", 0.35);
+            if (contient(a, "boire")) reduireSens("soif", 0.4);
+            if (contient(a, "dormir") || contient(a, "repos") ||
+                contient(a, "soulager")) {
+                reduireSens("fatigue", 0.3);
+                for (const auto& cle : {"douleur-mecanique",
+                                        "douleur-thermique",
+                                        "douleur-chimique",
+                                        "demangeaison", "nausee"})
+                    reduireSens(cle, 0.3);
+            }
+            recalculerObjectifsSensoriels();
+        }
         if (d.autorise && d.culpabilite > 0) {
             culpabiliteInterne_ = borner(culpabiliteInterne_ + d.culpabilite, 0, 100);
             declencherEmotion(Emotion::Culpabilite, d.culpabilite, action);
@@ -778,7 +1120,9 @@ public:
             << static_cast<int>(souffrance_) << "/" << static_cast<int>(plaisir_) << "/"
             << static_cast<int>(douteMotif_) << "/" << static_cast<int>(ego_)
             << ", ancrage " << orientationAncrage_
-            << ", autonomie d'attribution " << autonomieAttribution_;
+            << ", autonomie d'attribution " << autonomieAttribution_
+            << ", sens " << couvertureSens()
+            << ", attribution corps " << attributionCorps_;
         return oss.str();
     }
     const std::vector<std::string>& objectifsConscient() const { return objectifsConscient_; }
@@ -786,6 +1130,242 @@ public:
     const std::vector<std::string>& objectifsPetitCerveau() const { return objectifsPetitCerveau_; }
 
 private:
+  std::vector<std::string> appliquerSensFournis(
+      const std::map<std::string, CapteurSens>& fournis,
+      const std::string& sourceDefaut) {
+    std::vector<std::string> modifies;
+    for (const auto& kv : fournis) {
+      const std::string& nom = kv.first;
+      const CapteurSens& detail = kv.second;
+      if (nom == "interoception") {
+        CapteurSens& alias = aliasHerites_["interoception"];
+        if (detail.valeur_definie) {
+          alias.valeur = detail.valeur;
+          alias.valeur_definie = true;
+          alias.valeur_numerique_definie = false;
+        }
+        if (detail.valeur_numerique_definie) {
+          alias.valeur_numerique = detail.valeur_numerique;
+          alias.valeur_numerique_definie = true;
+          alias.valeur_definie = false;
+        }
+        if (detail.intensite >= 0) alias.intensite = detail.intensite;
+        if (detail.fiabilite >= 0) alias.fiabilite = detail.fiabilite;
+        if (detail.seuil >= 0) alias.seuil = detail.seuil;
+        if (detail.adaptation >= 0) alias.adaptation = detail.adaptation;
+        alias.source = sourceNormalisee(
+            detail.source.empty() ? sourceDefaut : detail.source);
+        alias.intensite = borner(alias.intensite, 0, 1);
+        alias.fiabilite = borner(alias.fiabilite, 0, 1);
+        alias.seuil = borner(alias.seuil, 0, 1);
+        alias.adaptation = borner(alias.adaptation, 0, 1);
+        alias.categorie = "alias-herite-agrege";
+        alias.compte_dans_couverture = false;
+        continue;
+      }
+      if (!estSensCanonique(nom)) continue;
+      CapteurSens& sens = sens_[nom];
+      bool valeurFournie = false;
+      if (detail.valeur_definie) {
+        sens.valeur = detail.valeur;
+        sens.valeur_definie = true;
+        sens.valeur_numerique_definie = false;
+        valeurFournie = true;
+      }
+      if (detail.valeur_numerique_definie) {
+        sens.valeur_numerique = detail.valeur_numerique;
+        sens.valeur_numerique_definie = true;
+        sens.valeur_definie = false;
+        valeurFournie = true;
+      }
+      if (detail.intensite >= 0) {
+        sens.intensite = detail.intensite;
+      } else if (valeurFournie && detail.valeur_numerique_definie) {
+        sens.intensite = borner(detail.valeur_numerique, 0, 1);
+      } else if (valeurFournie && sens.intensite <= 0) {
+        sens.intensite = std::max(sens.seuil, 0.5);
+      }
+      if (detail.fiabilite >= 0) sens.fiabilite = detail.fiabilite;
+      if (detail.seuil >= 0) sens.seuil = detail.seuil;
+      if (detail.adaptation >= 0) sens.adaptation = detail.adaptation;
+      sens.source = sourceNormalisee(
+          detail.source.empty() ? sourceDefaut : detail.source);
+      sens = normaliserSens(nom, sens);
+      modifies.push_back(nom);
+    }
+    return modifies;
+  }
+
+  void recalculerObjectifsSensoriels() {
+    std::vector<ObjectifSensoriel> objectifs;
+    auto niveau = [&](const std::string& cle, double& sortie) {
+      const CapteurSens& sens = sens_[cle];
+      if (!sensPercu(sens)) return false;
+      sortie = niveauSens(sens);
+      return true;
+    };
+    auto ajouter = [&](const std::string& cle, const std::string& texte,
+                       double priorite) {
+      objectifs.push_back({cle, texte, std::round(borner(priorite, 0, 100) * 100) / 100});
+    };
+    double n = 0;
+    double douleurMax = -1;
+    for (const auto& cle : {"douleur-mecanique", "douleur-thermique",
+                            "douleur-chimique"})
+      if (niveau(cle, n)) douleurMax = std::max(douleurMax, n);
+    const std::vector<std::pair<std::string, std::string>> soulagements = {
+        {"douleur-mecanique", "soulager la douleur mecanique"},
+        {"douleur-thermique", "soulager la douleur thermique"},
+        {"douleur-chimique", "soulager la douleur chimique"},
+        {"demangeaison", "soulager la demangeaison"},
+        {"nausee", "soulager la nausee et se reposer"}};
+    for (const auto& ligne : soulagements)
+      if (niveau(ligne.first, n) && n >= 0.35)
+        ajouter(ligne.first, ligne.second, 70 + 30 * n);
+    if (niveau("faim", n)) {
+      if (n >= 0.5)
+        ajouter("faim", "manger pour restaurer l energie", 65 + 30 * n);
+    }
+    if (niveau("soif", n)) {
+      if (n >= 0.5) ajouter("soif", "boire pour s hydrater", 65 + 30 * n);
+    }
+    if (niveau("satiete", n) && n >= 0.7)
+      ajouter("satiete", "cesser de manger, satiete atteinte", 55 + 20 * n);
+    if (niveau("fatigue", n)) {
+      if (n >= 0.5)
+        ajouter("fatigue", "se reposer et consolider", 65 + 30 * n);
+    }
+    if (niveau("energie-glycemie", n)) {
+      if (n <= 0.3)
+        ajouter("energie-glycemie", "se reposer et restaurer l energie",
+                90 - 30 * n);
+    }
+    bool prudent = false;
+    for (const auto& cle : {"equilibre", "proprioception"}) {
+      if (niveau(cle, n) && n <= 0.45) {
+        prudent = true;
+        ajouter(cle,
+                "posture et deplacement prudents, retrouver l equilibre",
+                82 - 20 * n);
+      }
+    }
+    deplacementPrudent_ = prudent;
+    posture_ = prudent ? "prudente" : "normale";
+    if (niveau("besoin-uriner", n) && n >= 0.5)
+      ajouter("besoin-uriner", "aller uriner", 60 + 30 * n);
+    if (niveau("besoin-defequer", n) && n >= 0.5)
+      ajouter("besoin-defequer", "aller a la selle", 60 + 30 * n);
+    for (const auto& cle :
+         {"respiration", "rythme-cardiaque", "tension-viscerale"})
+      if (niveau(cle, n) && n >= 0.75)
+        ajouter(cle, "ralentir la respiration et retrouver le calme",
+                62 + 25 * n);
+    if (niveau("chaleur", n) && n >= 0.75)
+      ajouter("chaleur", "se rafraichir", 60 + 25 * n);
+    if (niveau("froid", n) && n >= 0.75)
+      ajouter("froid", "se rechauffer", 60 + 25 * n);
+    if (niveau("agence-corps", n)) {
+      attributionCorps_ = n >= 0.45 ? "soi" : "incertaine";
+      if (n < 0.45)
+        ajouter("agence-corps",
+                "verifier l attribution du corps et de l avatar",
+                80 - 25 * n);
+    }
+    std::sort(objectifs.begin(), objectifs.end(),
+              [](const ObjectifSensoriel& a, const ObjectifSensoriel& b) {
+                return a.priorite > b.priorite;
+              });
+    objectifsSensoriels_ = objectifs;
+  }
+
+  std::vector<std::string> appliquerEffetsSens(
+      const std::vector<std::string>& modifies) {
+    std::vector<std::string> effets;
+    auto motif = [&](const std::string& nom, double delta) {
+      double& cible = nom == "souffrance" ? souffrance_
+                      : nom == "doute"    ? douteMotif_
+                                          : ego_;
+      cible = borner(cible + delta, 0, 100);
+    };
+    auto emotion = [&](const std::string& nom, double delta) {
+      Emotion e = nom == "anxiete" ? Emotion::Anxiete
+                  : nom == "calme" ? Emotion::Calme
+                  : nom == "faim"  ? Emotion::Faim
+                                   : Emotion::Fatigue;
+      double& v = emotions_[static_cast<int>(e)];
+      v = borner(v + delta, 0, 100);
+    };
+    for (const auto& cle : modifies) {
+      auto it = sens_.find(cle);
+      if (it == sens_.end() || !sensPercu(it->second)) continue;
+      double n = niveauSens(it->second);
+      double eff = intensiteEffectiveSens(it->second);
+      if (cle == "douleur-mecanique" || cle == "douleur-thermique" ||
+          cle == "douleur-chimique" || cle == "demangeaison" ||
+          cle == "nausee") {
+        motif("souffrance", 28 * eff);
+        emotion("anxiete", 18 * eff);
+        emotion("calme", -14 * eff);
+        effets.push_back(cle + ": souffrance et objectif de soulagement");
+      } else if (cle == "faim") {
+        emotion("faim", 30 * eff);
+        effets.push_back("faim: faim corporelle et objectif manger");
+      } else if (cle == "soif") {
+        effets.push_back("soif: soif corporelle et objectif boire");
+      } else if (cle == "satiete" && n >= 0.7) {
+        CapteurSens& faimSens = sens_["faim"];
+        faimSens.intensite = borner(faimSens.intensite * (1 - n), 0, 1);
+        if (faimSens.valeur_numerique_definie)
+          faimSens.valeur_numerique =
+              borner(faimSens.valeur_numerique * (1 - n), 0, 1);
+        effets.push_back("satiete: faim reduite");
+      } else if (cle == "fatigue") {
+        emotion("fatigue", 30 * eff);
+        effets.push_back("fatigue: fatigue corporelle et objectif repos");
+      } else if (cle == "energie-glycemie" && n <= 0.3) {
+        emotion("fatigue", 20 * (1 - n));
+        effets.push_back("energie-glycemie basse: objectif repos");
+      } else if ((cle == "equilibre" || cle == "proprioception") &&
+                 n <= 0.45) {
+        motif("doute", 12 * (1 - n));
+        effets.push_back(cle + " bas: posture et deplacement prudents");
+      } else if (cle == "respiration" || cle == "rythme-cardiaque" ||
+                 cle == "tension-viscerale") {
+        if (n >= 0.75) {
+          emotion("anxiete", 24 * eff);
+          emotion("calme", -16 * eff);
+          motif("doute", 10 * eff);
+          effets.push_back(cle + " eleve: anxiete");
+        } else if (n <= 0.35) {
+          emotion("calme", 18 * (1 - n));
+          emotion("anxiete", -14 * (1 - n));
+          effets.push_back(cle + " calme: apaisement");
+        }
+      } else if (cle == "agence-corps") {
+        if (n < 0.45) {
+          motif("doute", 16 * (1 - n));
+          effets.push_back(
+              "agence-corps faible: attribution incertaine, avatar a "
+              "verifier");
+        } else {
+          motif("ego", 6 * eff);
+          effets.push_back(
+              "agence-corps: corps attribue a soi, avatar coherent");
+        }
+      }
+    }
+    recalculerObjectifsSensoriels();
+    derniersEffetsSensoriels_ = effets;
+    return effets;
+  }
+
+  void reduireSens(const std::string& cle, double delta) {
+    CapteurSens& sens = sens_[cle];
+    sens.intensite = borner(sens.intensite - delta, 0, 1);
+    if (sens.valeur_numerique_definie)
+      sens.valeur_numerique = borner(sens.valeur_numerique - delta, 0, 1);
+  }
+
     // Validation temps 1 : le résumé doit exister et ne pas contredire les règles.
     bool validerResume(const std::string& resume) const {
         if (resume.size() < 3) return false;
@@ -851,6 +1431,13 @@ private:
     std::optional<Reve> dernierReve_;
     std::optional<PropositionNaissance> propositionEnAttente_;
     uint64_t prochainId_ = 1;
+    std::map<std::string, CapteurSens> sens_;
+    std::map<std::string, CapteurSens> aliasHerites_;
+    std::vector<ObjectifSensoriel> objectifsSensoriels_;
+    std::vector<std::string> derniersEffetsSensoriels_;
+    std::string attributionCorps_ = "soi";
+    std::string posture_ = "normale";
+    bool deplacementPrudent_ = false;
 };
 
 }  // namespace noyau_conscience

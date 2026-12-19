@@ -790,6 +790,78 @@ test("[10] information globale formee au seuil reduit via parametres", function 
     "valeur identitaire de l'avatar mise a jour");
 });
 
+
+test("[30 sens] liste canonique, champs complets, couverture 30/30", function () {
+  egal(B.SENS_30.length, 30, "30 sens canoniques");
+  egal(B.SENS_30[0].cle, "vue", "premier sens vue");
+  egal(B.SENS_30[29].cle, "agence-corps", "30e sens agence du corps");
+  var e = nouvelEtat({ nom: "Sens30" });
+  var cov = B.couvertureSens(e);
+  egal(cov.couverture, "30/30", "couverture complete");
+  egal(cov.parCategorie["recepteurs-externes"].presents, 13, "13 recepteurs externes");
+  egal(cov.parCategorie["proprio-vestibulaire"].presents, 5, "5 proprio-vestibulaire");
+  egal(cov.parCategorie["interoception"].presents, 11, "11 interoception");
+  egal(cov.parCategorie["perception-integree"].presents, 1, "1 perception integree");
+  egal(cov.aliasInteroception.compteDansLes30, false, "alias non compte");
+  var tous = B.lireSens(e);
+  B.SENS_30.forEach(function (x) {
+    var sens = tous.sens[x.cle];
+    assert(sens, "sens present " + x.cle);
+    ["valeur", "intensite", "fiabilite", "seuil", "adaptation", "source", "categorie"].forEach(function (c) {
+      assert(c in sens, x.cle + " porte le champ " + c);
+    });
+  });
+});
+
+test("[30 sens] migration 8 sens par ajout seulement, valeurs preservees", function () {
+  var e = nouvelEtat({ nom: "MigrationSens" });
+  e.corps.capteurs = {
+    vue: { valeur: "jardin", fiabilite: 0.77 }, ouie: { valeur: "pluie", fiabilite: 0.66 },
+    toucher: { valeur: "bois", fiabilite: 0.91 }, gout: { valeur: null, fiabilite: 0.7 },
+    odorat: { valeur: "pin", fiabilite: 0.72 }, proprioception: { valeur: "assis", fiabilite: 0.93 },
+    equilibre: { valeur: 0.88, fiabilite: 0.94 }, interoception: { valeur: "calme", fiabilite: 0.81 }
+  };
+  var r = B.migrerSens(e);
+  egal(r.couverture.couverture, "30/30", "30/30 apres migration");
+  egal(e.corps.capteurs.vue.valeur, "jardin", "valeur vue preservee");
+  egal(e.corps.capteurs.vue.fiabilite, 0.77, "fiabilite vue preservee");
+  egal(e.corps.capteurs.interoception.valeur, "calme", "alias preserve");
+  egal(e.corps.capteurs.interoception.aliasHerite, true, "alias documente");
+  var r2 = B.migrerSens(e);
+  egal(r2.ajoutes, 0, "migration idempotente");
+});
+
+test("[30 sens] effets reels douleur/faim/soif/fatigue/equilibre/agence", function () {
+  var e = nouvelEtat({ nom: "EffetsSens" });
+  var souffranceAvant = e.motifs.souffrance;
+  B.ecrireSens(e, "douleur-mecanique", 0.95);
+  assert(e.motifs.souffrance > souffranceAvant, "douleur augmente la souffrance");
+  assert(e.objectifs.some(function (o) { return o.sourceSens === "douleur"; }), "objectif de soulagement");
+  B.ecrireSens(e, "faim", 0.9);
+  assert(e.objectifs.some(function (o) { return o.sourceSens === "faim"; }), "objectif manger");
+  egal(e.corps.faim, 90, "scalaire faim synchronise");
+  B.ecrireSens(e, "soif", 0.9);
+  assert(e.objectifs.some(function (o) { return o.sourceSens === "soif"; }), "objectif boire");
+  B.ecrireSens(e, "fatigue", 0.9);
+  assert(e.objectifs.some(function (o) { return o.sourceSens === "fatigue"; }), "objectif repos");
+  var cycle = B.vivre(e, { texte: "je me leve", sens: { equilibre: 0.15 } }, opts());
+  egal(cycle.perception.effetsSens.posturePrudente, true, "equilibre bas -> posture prudente");
+  egal(e.avatarPetitCerveau.posturePrudente, true, "avatar prudent");
+  B.ecrireSens(e, "agence-corps", 0.1);
+  egal(e.avatarPetitCerveau.attributionCorps, "dissociee", "agence basse -> attribution dissociee");
+  var leve = false;
+  try { B.ecrireSens(e, "sens-inconnu", 1); } catch (err) { leve = true; }
+  assert(leve, "sens inconnu refuse");
+});
+
+test("[30 sens] persistance exacte et indicateurs couverture", function () {
+  var e = nouvelEtat({ nom: "PersistanceSens" });
+  B.ecrireSens(e, "rythme-cardiaque", { valeur: 0.8, intensite: 0.8, source: "vecu" });
+  var importe = B.importerEtat(B.exporterEtat(e));
+  egal(B.etatCanonique(importe), B.etatCanonique(e), "etat exact apres export/import");
+  egal(B.indicateurs(e).sens.couverture.couverture, "30/30", "indicateurs couverture 30/30");
+});
+
 // ---------- résumé ----------
 console.log("");
 console.log(passes + "/" + total + " tests passes" + (echecs.length ? " — ECHECS : " + echecs.map(function (x) { return x.nom; }).join(" ; ") : " — 100 %"));

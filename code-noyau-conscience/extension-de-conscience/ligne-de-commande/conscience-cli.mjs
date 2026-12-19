@@ -19,6 +19,9 @@
 //   node conscience-cli.mjs --etat             résumé + indicateurs
 //   node conscience-cli.mjs --exporter         paquet d'état exact (JSON)
 //   node conscience-cli.mjs --importer '<json du paquet>'
+//   node conscience-cli.mjs --sens            les 30 sens + couverture 30/30
+//   node conscience-cli.mjs --sens faim 0.9  ecrit un sens (effets reels)
+//   node conscience-cli.mjs --sens vue "un atelier"
 //
 // Interactif : texte libre = parler ; /vivre …, /imaginer …, /recevoir …,
 // /rever, /consolider, /temps <jours>, /avatar cle=valeur, /indicateurs,
@@ -105,6 +108,24 @@ function executer(commande, reste) {
       console.log(JSON.stringify({ etat: avatar.etat, humeur: avatar.humeur, posture: avatar.posture, lieu: avatar.lieu, interruptionsConscient: avatar.interruptionsConscient }));
       return true;
     }
+    case "sens": {
+      if (!reste.length) {
+        const lecture = conscience.lireSens();
+        console.log("[sens couverture " + lecture.couverture.couverture
+          + " ; alias interoception herite non compte]");
+        console.log(JSON.stringify(lecture, null, 2));
+        return true;
+      }
+      const cle = reste[0];
+      const brut = reste.slice(1).join(" ");
+      const nombre = Number(brut);
+      const entree = brut !== "" && Number.isFinite(nombre) ? nombre : brut;
+      const resultat = conscience.ecrireSens(cle, entree);
+      console.log("[sens " + cle + " couverture " + resultat.couverture.couverture
+        + " effets " + JSON.stringify(resultat.effets.objectifs.map((o) => o.texte)) + "]");
+      console.log(JSON.stringify(resultat.sens));
+      return true;
+    }
     case "indicateurs":
       afficherIndicateurs();
       return true;
@@ -138,7 +159,7 @@ if (args.length && args[0].startsWith("--")) {
     process.exitCode = 1;
   }
 } else {
-  console.log(`Tu parles à ${conscience.nom}. Texte libre, ou /vivre /imaginer /recevoir /rever /consolider /temps <jours> /avatar cle=valeur /indicateurs /exporter /importer <json> /etat /sortir.`);
+  console.log(`Tu parles à ${conscience.nom}. Texte libre, ou /vivre /imaginer /recevoir /rever /consolider /temps <jours> /avatar cle=valeur /sens [cle valeur] /indicateurs /exporter /importer <json> /etat /sortir.`);
   process.stdout.write("toi> ");
   // Lecture de stdin en code pur : accumulation + découpe en lignes.
   let tampon = "";

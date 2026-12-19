@@ -120,6 +120,27 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Conscience|Boucle")
     bool ChargerEtatBoucle();
 
+    /* ---- 30 sens canoniques (phase 3) ----
+     * Clés ASCII exactes, catégories recepteurs-externes (13),
+     * proprio-vestibulaire (5), interoception (11),
+     * perception-integree (1). L'ancien "interoception" est un alias
+     * hérité agrégé, non compté. Capteurs natifs Unreal branchés :
+     * position/vitesse/chute de l'Actor, dégâts OnTakeAnyDamage.
+     * Le reste (faim, soif, odeur...) n'existe pas nativement dans
+     * Unreal : entrée hôte documentée via EcrireSens. */
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Sens")
+    FString LireSens(const FString& Cle);
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Sens")
+    FString EcrireSens(const FString& Cle, const FString& Valeur,
+                       float Intensite, const FString& Source);
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Sens")
+    FString CouvertureSens();
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Sens")
+    FString ListerSens();
+    /** Dégâts signalés par l'hôte -> douleur mécanique/thermique. */
+    UFUNCTION(BlueprintCallable, Category = "Conscience|Sens")
+    void RecevoirDegats(float Montant, bool Thermique);
+
 protected:
     virtual void BeginPlay() override;
     virtual void TickComponent(float DeltaTime, ELevelTick TickType,
@@ -127,6 +148,11 @@ protected:
 
 private:
     void ConstruireNoyauSiNecessaire();
+    void MettreAJourCapteursNatifs();
+    UFUNCTION()
+    void SurDegatsRecus(AActor* ActeurEndommage, float Degats,
+                        const UDamageType* TypeDegats,
+                        AController* Instigateur, AActor* Cause);
     // Boucle fonctionnelle (cœur pur BoucleFonctionnelle.h) : vécu ->
     // ressenti -> monde virtuel zones mémoire/projection/miroir ->
     // monologue -> objectif -> action -> conséquence -> enregistrement ->

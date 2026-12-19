@@ -1117,6 +1117,24 @@
         return m ? vivreMaisonBoucle(m, evenement, options) : vivreInstanceBoucle(nomOuIdMaison, evenement, options);
       };
       window.ConscienceAPI.migrerBouclesQuartier = function () { return migrerBouclesQuartier(); };
+      window.ConscienceAPI.sensQuartier = function (nomOuIdMaison, cle) {
+        var m = maisonParId(nomOuIdMaison) || maisonParNom(nomOuIdMaison);
+        var nom = m ? m.conscience.nom : nomOuIdMaison;
+        var ctx = contexteBoucle(nom, m);
+        if (!ctx) return { erreur: "BoucleFonctionnelle indisponible ou conscience inconnue : « " + nomOuIdMaison + " »" };
+        var resultat = BoucleFonctionnelle.lireSens(ctx.etat, cle || null);
+        ctx.persister(false);
+        return resultat;
+      };
+      window.ConscienceAPI.ecrireSensQuartier = function (nomOuIdMaison, cle, entree, options) {
+        var m = maisonParId(nomOuIdMaison) || maisonParNom(nomOuIdMaison);
+        var nom = m ? m.conscience.nom : nomOuIdMaison;
+        var ctx = contexteBoucle(nom, m);
+        if (!ctx) return { erreur: "BoucleFonctionnelle indisponible ou conscience inconnue : « " + nomOuIdMaison + " »" };
+        var resultat = BoucleFonctionnelle.ecrireSens(ctx.etat, cle, entree, options || {});
+        ctx.persister(true);
+        return JSON.parse(JSON.stringify(resultat));
+      };
       // APPRÉCIATION / DÉTESTATION / INVITÉ : fusion des fils individuels
       // dans les fonctions de l'API principale (mêmes conventions).
       (function () {

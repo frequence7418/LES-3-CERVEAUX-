@@ -86,6 +86,26 @@ verifier("biblio: façade creerBoucle autonome + exports moteur",
   boucleSeule.indicateurs().sources.compteurs.vecu === 1
   && biblio.SOURCES.length === 4 && typeof biblio.BoucleFonctionnelle.vivre === "function");
 
+// Bibliotheque : les 30 sens.
+verifier("biblio sens: SENS_30 canonique + couverture 30/30",
+  biblio.SENS_30.length === 30 && biblio.SENS_30[0].cle === "vue"
+  && biblio.SENS_30[29].cle === "agence-corps"
+  && c.couvertureSens().couverture === "30/30"
+  && Object.keys(c.lireSens().sens).length === 30
+  && c.lireSens("interoception").compteDansLes30 === false);
+const cSens = biblio.creerConscience({ nom: "Sens Biblio", genre: "femme", age: 30 });
+const effetsBiblio = cSens.ecrireSens("douleur-mecanique", 0.9).effets;
+verifier("biblio sens: douleur -> souffrance + objectif soulagement",
+  effetsBiblio.souffranceAjoutee > 20
+  && effetsBiblio.objectifs.some((o) => o.texte.includes("soulager")));
+verifier("biblio sens: facade creerBoucle lire/ecrire/couverture/indicateurs",
+  boucleSeule.couvertureSens().couverture === "30/30"
+  && boucleSeule.ecrireSens("soif", 0.9).effets.objectifs
+    .some((o) => o.texte.includes("boire"))
+  && boucleSeule.lireSens("soif").intensite === 0.9
+  && boucleSeule.indicateurs().sens.couverture.couverture === "30/30"
+  && biblio.couvertureSens(boucleSeule.etat).couverture === "30/30");
+
 // ---------- 2. Format d'échange JSON ----------
 const format = await import(new URL("format-echange-json/echanger.mjs", ext));
 const paquetFormat = format.exporterConscience(c);
@@ -117,6 +137,24 @@ const demoFormat = spawnSync(process.execPath,
   [chemin(new URL("format-echange-json/echanger.mjs", ext))], { encoding: "utf8" });
 verifier("format: démo CLI aller-retour [OK]",
   demoFormat.status === 0 && demoFormat.stdout.includes("[OK] aller-retour JSON exact"));
+
+verifier("format sens: schema exige les 30 sens + alias, champs bornes",
+  schema.$defs.etat.properties.corps.properties.capteurs.required.length === 31
+  && schema.$defs.etat.properties.corps.properties.capteurs.required.includes("agence-corps")
+  && schema.$defs.sens.required.join(",")
+    === "valeur,intensite,fiabilite,seuil,adaptation,source,categorie"
+  && schema.$defs.sens.properties.intensite.maximum === 1
+  && schema.$defs.aliasInteroception.properties.compteDansLes30.const === false);
+verifier("format sens: exemple 30/30, alias herite non compte",
+  biblio.couvertureSens(exemple.etat).couverture === "30/30"
+  && exemple.etat.corps.capteurs.interoception.aliasHerite === true
+  && exemple.etat.corps.capteurs.interoception.compteDansLes30 === false
+  && format.SENS_30.length === 30);
+const paquetSansSens = JSON.parse(JSON.stringify(paquetFormat));
+delete paquetSansSens.etat.corps.capteurs.faim;
+verifier("format sens: paquet sans un sens refuse",
+  format.validerEchange(paquetSansSens).valide === false
+  && format.validerEchange(paquetSansSens).erreurs.join(" ").includes("30 sens"));
 
 // ---------- 3. CLI ----------
 const cli = chemin(new URL("ligne-de-commande/conscience-cli.mjs", ext));
@@ -155,6 +193,15 @@ const cliInteractif = lancerCli([],
 verifier("cli: interactif par tube (stdin pur)",
   cliInteractif.status === 0 && cliInteractif.stdout.includes("source=vecu")
   && cliInteractif.stdout.includes("source=imagine"));
+
+const cliSens = lancerCli(["--sens"]);
+verifier("cli sens: --sens couverture 30/30 + alias non compte",
+  cliSens.status === 0 && cliSens.stdout.includes("couverture 30/30")
+  && cliSens.stdout.includes('"agence-corps"'));
+verifier("cli sens: --sens faim 0.9 effet manger",
+  lancerCli(["--sens", "faim", "0.9"]).stdout.includes("manger"));
+verifier("cli sens: interactif /sens equilibre 0.2 prudent",
+  lancerCli([], "/sens equilibre 0.2\n/sortir\n").stdout.includes("prudemment"));
 
 // ---------- 4. Serveur API éphémère ----------
 const serveurProc = spawn(process.execPath,
@@ -220,6 +267,18 @@ try {
   const parler = await appel("POST", "/parler", { message: "Bonjour, comment vas-tu ?" });
   verifier("serveur: POST /parler réponse + cycle",
     typeof parler.json.reponse === "string" && memesEtapes(parler.json.cycle));
+  const sensSrv = await appel("GET", "/sens");
+  verifier("serveur sens: GET /sens 30 sens + couverture 30/30",
+    sensSrv.statut === 200 && Object.keys(sensSrv.json.sens).length === 30
+    && sensSrv.json.couverture.couverture === "30/30"
+    && sensSrv.json.aliasInteroception.compteDansLes30 === false);
+  const ecritSensSrv = await appel("POST", "/sens", { cle: "faim", valeur: 0.9 });
+  verifier("serveur sens: POST /sens faim -> objectif manger",
+    ecritSensSrv.statut === 200
+    && ecritSensSrv.json.effets.objectifs.some((o) => o.texte.includes("manger"))
+    && ecritSensSrv.json.couverture.couverture === "30/30");
+  const sensInconnuSrv = await appel("POST", "/sens", { cle: "telepathie", valeur: 1 });
+  verifier("serveur sens: sens inconnu refuse en 400", sensInconnuSrv.statut === 400);
   const inconnue = await appel("GET", "/route-inconnue");
   verifier("serveur: route inconnue en 404", inconnue.statut === 404);
 } finally {
@@ -252,6 +311,10 @@ const popupJs = nav("popup.js");
 verifier("navigateur: popup actions vivre/imaginer/recevoir/rever/exporter/importer",
   ["vivre", "imaginer", "recevoir", "rever", "consolider", "indicateurs", "exporter", "importer"]
     .every((a) => popupJs.includes(`"${a}"`)));
+verifier("navigateur sens: background action sens + couverture, popup bouton 30 sens",
+  background.includes('case "sens"') && background.includes("NoyauConscience.ecrireSens")
+  && background.includes("NoyauConscience.couvertureSens")
+  && popupJs.includes('"sens"') && popupHtml.includes('id="btn-sens"'));
 for (const fichier of ["background.js", "popup.js"]) {
   const check = spawnSync(process.execPath,
     ["--check", chemin(new URL("navigateur/" + fichier, ext))], { encoding: "utf8" });

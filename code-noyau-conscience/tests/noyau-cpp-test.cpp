@@ -10,6 +10,9 @@
 
 #include "../boucle-fonctionnelle.hpp"
 
+#define NOYAU_CONSCIENCE_SANS_DEMO
+#include "../noyau-conscience.cpp"
+
 using namespace boucle_fonctionnelle;
 
 static int total = 0;
@@ -305,6 +308,243 @@ int main() {
   std::string reponse = b7.repondre("Tu te souviens de ton passe ?");
   verifier("reponse : aucun vecu invente",
            reponse.find("pas de souvenir vecu") != std::string::npos);
+
+
+  // 12. Phase 3 : 30 sens canoniques, champs, couverture, alias
+  const std::vector<std::string> sensAttendus = {
+      "vue", "ouie", "odorat", "gout", "toucher", "vibration",
+      "etirement-peau", "proprioception", "kinesthesie", "equilibre",
+      "acceleration-lineaire", "rotation-tete", "chaleur", "froid",
+      "douleur-mecanique", "douleur-thermique", "douleur-chimique",
+      "demangeaison", "faim", "soif", "satiete", "nausee",
+      "besoin-uriner", "besoin-defequer", "respiration",
+      "rythme-cardiaque", "tension-viscerale", "energie-glycemie",
+      "fatigue", "agence-corps"};
+  verifier("sens : liste canonique exacte de 30, dans l'ordre",
+           sensCanoniques() == sensAttendus &&
+               noyau_conscience::sensCanoniques() == sensAttendus);
+  {
+    std::map<std::string, int> parCategorie;
+    for (const auto& cle : sensAttendus) ++parCategorie[categorieSens(cle)];
+    verifier("sens : categories 13/5/11/1",
+             parCategorie["recepteurs-externes"] == 13 &&
+                 parCategorie["proprio-vestibulaire"] == 5 &&
+                 parCategorie["interoception"] == 11 &&
+                 parCategorie["perception-integree"] == 1);
+  }
+  BoucleFonctionnelle bs = nouvelle("Sens Test");
+  verifier("sens : exactement 30 capteurs, alias hors des 30",
+           bs.etat.capteurs.size() == 30 &&
+               bs.etat.capteurs.count("interoception") == 0 &&
+               bs.etat.alias_herites.count("interoception") == 1);
+  {
+    bool champsOk = true;
+    for (const auto& cle : sensAttendus) {
+      const Capteur& c = bs.etat.capteurs[cle];
+      champsOk = champsOk && c.intensite >= 0 && c.intensite <= 1 &&
+                 c.fiabilite >= 0 && c.fiabilite <= 1 && c.seuil >= 0 &&
+                 c.seuil <= 1 && c.adaptation >= 0 && c.adaptation <= 1 &&
+                 (c.source == "vecu" || c.source == "imagine" ||
+                  c.source == "reve" || c.source == "information-recue") &&
+                 c.categorie == categorieSens(cle);
+    }
+    verifier("sens : champs gradues bornes, source et categorie", champsOk);
+  }
+  verifier("sens : couverture 30/30, indicateurs sens",
+           bs.couvertureSens() == "30/30" &&
+               bs.indicateurs().couverture_sens == "30/30" &&
+               bs.indicateurs().sens_presents == 30 &&
+               !bs.indicateurs().alias_compte_dans_couverture);
+  Capteur aliasSens = bs.lireSens("interoception");
+  verifier("sens : alias interoception documente, agrege, non compte",
+           aliasSens.categorie == "alias-herite-agrege" &&
+               !aliasSens.compte_dans_couverture &&
+               aliasSens.agrege_de.size() == 11 &&
+               !aliasSens.documentation.empty());
+  verifier("sens : lire tous / un sens",
+           bs.lireTousSens().size() == 30 &&
+               std::abs(bs.lireSens("vue").fiabilite - 0.9) < 1e-9 &&
+               std::abs(bs.lireSens("equilibre").valeur_numerique - 0.95) <
+                   1e-9);
+  {
+    bool refuse = false;
+    try {
+      bs.ecrireSens("sixieme-sens", 0.5);
+    } catch (const std::exception&) {
+      refuse = true;
+    }
+    verifier("sens : sens inconnu refuse", refuse);
+  }
+
+  // Effets réels
+  double souffranceAvant = bs.etat.motifs["souffrance"];
+  bs.ecrireSens("douleur-mecanique", 0.9);
+  verifier("effet douleur : souffrance et objectif soulagement",
+           bs.etat.motifs["souffrance"] > souffranceAvant &&
+               !bs.etat.objectifs_sensoriels.empty() &&
+               bs.etat.objectifs_sensoriels[0].sens == "douleur-mecanique" &&
+               bs.etat.douleur == 90);
+  BoucleFonctionnelle bs2 = nouvelle("Faim Test");
+  bs2.ecrireSens("faim", 0.9);
+  verifier("effet faim : corps et objectif manger",
+           bs2.etat.faim == 90 && !bs2.etat.objectifs_sensoriels.empty() &&
+               bs2.etat.objectifs_sensoriels[0].texte.find("manger") !=
+                   std::string::npos);
+  BoucleFonctionnelle bs3 = nouvelle("Fatigue Test");
+  bs3.ecrireSens("fatigue", 0.9);
+  verifier("effet fatigue : objectif repos",
+           bs3.etat.fatigue == 90 &&
+               !bs3.etat.objectifs_sensoriels.empty() &&
+               bs3.etat.objectifs_sensoriels[0].texte.find("reposer") !=
+                   std::string::npos);
+  BoucleFonctionnelle bs4 = nouvelle("Equilibre Test");
+  {
+    Evenement ev;
+    ev.texte = "je traverse la piece";
+    ev.source = "vecu";
+    ev.action_proposee = "marcher";
+    Capteur equilibreBas;
+    equilibreBas.valeur_numerique = 0.2;
+    equilibreBas.valeur_numerique_definie = true;
+    equilibreBas.intensite = 0.9;
+    ev.capteurs["equilibre"] = equilibreBas;
+    Resultat rEq = bs4.vivre(ev);
+    verifier("effet equilibre bas : posture prudente, objectif retenu",
+             bs4.etat.deplacement_prudent &&
+                 bs4.etat.posture == "prudente" &&
+                 rEq.objectif_retenu_texte.find("prudents") !=
+                     std::string::npos &&
+                 rEq.couverture_sens == "30/30");
+  }
+  BoucleFonctionnelle bs5 = nouvelle("Respiration Test");
+  double anxieteAvant = bs5.etat.emotions["anxiete"];
+  {
+    Capteur rythme;
+    rythme.valeur_numerique = 0.9;
+    rythme.valeur_numerique_definie = true;
+    rythme.intensite = 0.9;
+    bs5.ecrireSens("rythme-cardiaque", rythme);
+  }
+  verifier("effet rythme eleve : anxiete monte",
+           bs5.etat.emotions["anxiete"] > anxieteAvant);
+  BoucleFonctionnelle bs6 = nouvelle("Agence Test");
+  {
+    Capteur agence;
+    agence.valeur_numerique = 0.2;
+    agence.valeur_numerique_definie = true;
+    agence.intensite = 0.9;
+    bs6.ecrireSens("agence-corps", agence);
+  }
+  verifier("effet agence faible : attribution incertaine",
+           bs6.etat.attribution_corps == "incertaine");
+
+  // Migration ajout seulement depuis un ancien export à 8 capteurs.
+  {
+    BoucleFonctionnelle ancien = nouvelle("Ancien Export");
+    Json paquet = Json::analyser(ancien.exporterEtat());
+    Json& etatJson = paquet.o["etat"];
+    Json capteursAnciens = Json::objet();
+    auto ancienCapteur = [](const std::string& valeur, bool definie,
+                            double fiabilite) {
+      Json c = Json::objet();
+      c.o["valeur"] = definie ? Json(valeur) : Json();
+      c.o["fiabilite"] = Json(fiabilite);
+      return c;
+    };
+    capteursAnciens.o["vue"] = ancienCapteur("fenetre", true, 0.81);
+    capteursAnciens.o["ouie"] = ancienCapteur("", false, 0.88);
+    capteursAnciens.o["toucher"] = ancienCapteur("metal", true, 0.92);
+    capteursAnciens.o["gout"] = ancienCapteur("", false, 0.75);
+    capteursAnciens.o["odorat"] = ancienCapteur("", false, 0.78);
+    capteursAnciens.o["proprioception"] =
+        ancienCapteur("assis", true, 0.91);
+    Json equilibreAncien = Json::objet();
+    equilibreAncien.o["valeur"] = Json(0.6);
+    equilibreAncien.o["fiabilite"] = Json(0.93);
+    capteursAnciens.o["equilibre"] = equilibreAncien;
+    capteursAnciens.o["interoception"] =
+        ancienCapteur("ventre serre", true, 0.66);
+    etatJson.o["capteurs"] = capteursAnciens;
+    etatJson.o.erase("alias_herites");
+    paquet.o["somme_controle"] = Json(hex64(fnv1a64(etatJson.dump())));
+    BoucleFonctionnelle migree =
+        BoucleFonctionnelle::importerEtat(paquet.dump());
+    verifier("migration 8->30 : sans perte, alias preserve, 30/30",
+             migree.couvertureSens() == "30/30" &&
+                 migree.etat.capteurs.size() == 30 &&
+                 migree.lireSens("vue").valeur == "fenetre" &&
+                 std::abs(migree.lireSens("vue").fiabilite - 0.81) < 1e-9 &&
+                 migree.lireSens("proprioception").valeur == "assis" &&
+                 std::abs(migree.lireSens("equilibre").valeur_numerique -
+                          0.6) < 1e-9 &&
+                 migree.lireSens("interoception").valeur ==
+                     "ventre serre" &&
+                 std::abs(migree.lireSens("interoception").fiabilite -
+                          0.66) < 1e-9);
+  }
+
+  // Persistance exacte avec sens modifiés.
+  bs.ecrireSens("faim", 0.7, "imagine");
+  {
+    std::string exporteSens = bs.exporterEtat();
+    BoucleFonctionnelle restauree =
+        BoucleFonctionnelle::importerEtat(exporteSens);
+    verifier("persistance exacte des 30 sens : re-export identique",
+             restauree.exporterEtat() == exporteSens &&
+                 restauree.lireSens("faim").source == "imagine" &&
+                 restauree.couvertureSens() == "30/30");
+  }
+
+  // Noyau historique C++ : mêmes sens, effets, migration, exactitude.
+  {
+    noyau_conscience::DescriptionPersonnage descNoyau;
+    descNoyau.nom = "Sens Noyau";
+    descNoyau.genre = "femme";
+    descNoyau.age = 30;
+    noyau_conscience::NoyauConscience noyau(descNoyau);
+    verifier("noyau historique : couverture 30/30",
+             noyau.couvertureSens() == "30/30" &&
+                 noyau.lireTousSens().size() == 30);
+    double souffranceNoyau = noyau.motifSouffrance();
+    noyau.ecrireSens("douleur-chimique", 0.9);
+    verifier("noyau historique : douleur -> souffrance + soulagement",
+             noyau.motifSouffrance() > souffranceNoyau &&
+                 !noyau.objectifsSensoriels().empty() &&
+                 noyau.objectifsSensoriels()[0].texte.find("soulager") !=
+                     std::string::npos);
+    noyau_conscience::CapteurSens equilibreBas;
+    equilibreBas.valeur_numerique = 0.2;
+    equilibreBas.valeur_numerique_definie = true;
+    equilibreBas.intensite = 0.9;
+    noyau.ecrireSens("equilibre", equilibreBas);
+    verifier("noyau historique : equilibre bas -> prudent",
+             noyau.deplacementPrudent() && noyau.posture() == "prudente");
+    std::map<std::string, noyau_conscience::CapteurSens> anciens;
+    noyau_conscience::CapteurSens vueAncienne;
+    vueAncienne.valeur = "phare";
+    vueAncienne.valeur_definie = true;
+    vueAncienne.fiabilite = 0.77;
+    anciens["vue"] = vueAncienne;
+    noyau_conscience::CapteurSens interoAncienne;
+    interoAncienne.valeur = "ventre serre";
+    interoAncienne.valeur_definie = true;
+    interoAncienne.fiabilite = 0.66;
+    anciens["interoception"] = interoAncienne;
+    verifier("noyau historique : migration 8->30 sans perte",
+             noyau.migrerSens(anciens) == "30/30" &&
+                 noyau.lireSens("vue").valeur == "phare" &&
+                 std::abs(noyau.lireSens("vue").fiabilite - 0.77) < 1e-9 &&
+                 noyau.lireSens("interoception").valeur == "ventre serre");
+    noyau_conscience::EtatSens exporteNoyau = noyau.exporterSens();
+    noyau_conscience::NoyauConscience noyau2(descNoyau);
+    noyau2.restaurerSens(exporteNoyau);
+    verifier("noyau historique : exporter/restaurer exactement",
+             noyau2.lireSens("vue").valeur ==
+                     exporteNoyau.capteurs["vue"].valeur &&
+                 noyau2.lireSens("interoception").valeur ==
+                     exporteNoyau.alias_herites["interoception"].valeur &&
+                 noyau2.couvertureSens() == "30/30");
+  }
 
   std::cout << "\n" << (total - static_cast<int>(echecs.size())) << "/"
             << total << " verifications reussies\n";

@@ -30,6 +30,22 @@
 //   « tuer le temps ») / ReparerCulpabiliteBoucle /
 //   ChercherSouvenirsBoucle (par source, synonymes) /
 //   AjouterPredictionBoucle / RepondreBoucle / DiscuterBoucle /
+//   SENS : liste canonique unique de 30 sens (SensCanoniques30, clés
+//   ASCII, catégories recepteurs-externes / proprio-vestibulaire /
+//   interoception / perception-integree), chacun avec Valeur, Intensite,
+//   Fiabilite, Seuil, Adaptation (0..1), Source et Categorie.
+//   LireSensBoucle / EcrireSensBoucle / DefinirSensBoucle /
+//   CouvertureSensBoucle (30/30) / MigrerSensBoucle (ajout seulement
+//   depuis les 8 anciens capteurs ; l'ancien « interoception » est un
+//   alias hérité agrégé, préservé mais NON compté dans les 30).
+//   Effets réels dans VivreBoucle : douleur/demangeaison/nausee ->
+//   souffrance + objectif de soulagement ; faim/soif -> manger/boire ;
+//   fatigue/energie-glycemie basse -> repos ; equilibre/proprioception
+//   bas -> posture/déplacement prudents ; respiration/rythme-cardiaque/
+//   tension-viscerale -> anxiété ou calme ; agence-corps -> attribution
+//   de soi et avatar. L'hôte peut aussi fournir EvenementBoucle.Sens.
+//   EtatBoucle.Sens est la source ; EtatBoucle.Capteurs reste la vue
+//   historique (nom/valeur/fiabilité) resynchronisée depuis Sens.
 //   IndicateursBoucle / AblationBoucle (honnêtes : aucun pourcentage de
 //   « vraie conscience ») / ExporterEtatBoucle / ImporterEtatBoucle
 //   (sérialisation maison déterministe, float64 exacts par bits encodés en
@@ -2123,6 +2139,60 @@ func main() {
 		len(rapportTemps.Reves) == 2 &&
 			lina.IndicateursBoucle().SourcesDistinctes >= 3)
 
+	// ---- 30 sens canoniques : couverture, migration, effets ----
+	couverture := lina.CouvertureSensBoucle()
+	alias, aliasOk := lina.LireSensBoucle("interoception")
+	verifier("sens : couverture 30/30, alias non compté",
+		couverture.Presents == 30 && couverture.Total == 30 &&
+			couverture.Ratio == 1 &&
+			couverture.RecepteursExternes == 13 &&
+			couverture.ProprioVestibulaire == 5 &&
+			couverture.Interoception == 11 &&
+			couverture.PerceptionIntegree == 1 &&
+			couverture.AliasInteroceptionPresent &&
+			aliasOk && !alias.CompteDansCouverture)
+	migres := MigrerSensBoucle([]CapteurBoucle{
+		{"vue", "lampe", 0.9}, {"ouie", "", 0.88},
+		{"toucher", "", 0.92}, {"gout", "", 0.75},
+		{"odorat", "", 0.78}, {"proprioception", "debout", 0.95},
+		{"equilibre", "0.40", 0.95}, {"interoception", "", 0.85},
+	})
+	compteMigres, vuePreservee, equilibrePreserve := 0, false, false
+	for _, sens := range migres {
+		if sens.CompteDansCouverture {
+			compteMigres++
+		}
+		if sens.Cle == "vue" && sens.Valeur == "lampe" &&
+			sens.Fiabilite == 0.9 {
+			vuePreservee = true
+		}
+		if sens.Cle == "equilibre" && sens.Intensite == 0.4 {
+			equilibrePreserve = true
+		}
+	}
+	verifier("sens : migration ajout seulement depuis 8 capteurs",
+		len(migres) == 31 && compteMigres == 30 &&
+			vuePreservee && equilibrePreserve)
+	douleurSens, _ := lina.LireSensBoucle("douleur-mecanique")
+	verifier("sens : écriture/lecture et clé inconnue refusée",
+		lina.DefinirSensBoucle("douleur-mecanique", "coup", 0.9, 0.95, "vecu") &&
+			lina.DefinirSensBoucle("faim", "", 0.9, 0.9, "vecu") &&
+			douleurSens.Categorie == "recepteurs-externes" &&
+			!lina.DefinirSensBoucle("sens-inconnu", "", 0.5, 0.5, "vecu"))
+	rSens := lina.VivreBoucle(EvenementBoucle{
+		Texte: "Je me suis cogne et j ai faim", Source: "vecu",
+		ActionProposee: "chercher un soulagement",
+		Reussite: 0.7, ReussiteFournie: true,
+	})
+	verifier("sens : douleur -> souffrance + soulagement, faim -> manger",
+		rSens.SensPresents == 30 && rSens.CouvertureSens == 1 &&
+			contient(rSens.EffetsSens, "souffrance:douleur-mecanique") &&
+			contient(rSens.EffetsSens, "objectif-manger:faim") &&
+			strings.Contains(rSens.ObjectifRetenu.Texte, "soulagement"))
+	verifier("sens : ablation retour 8 capteurs = couverture 7/30",
+		lina.AblationBoucle("sens").SensPresents == 7 &&
+			lina.IndicateursBoucle().SensPresents == 30)
+
 	fmt.Printf("== Bilan démo Go : %d OK, %d échecs ==\n", ok, echecs)
 	if echecs > 0 {
 		panic("démo noyau conscience Go : échecs présents")
@@ -2140,6 +2210,61 @@ var SourcesBoucle = []string{"vecu", "imagine", "reve", "information-recue"}
 var EtapesBoucle = []string{
 	"perception", "ressenti", "monde_virtuel", "monologue", "objectif",
 	"action", "consequence", "enregistrement", "adaptation",
+}
+
+// SensCanoniques30 : liste canonique unique des 30 sens (clés ASCII
+// exactes, ordre fixe).
+var SensCanoniques30 = []string{"vue", "ouie", "odorat", "gout", "toucher", "vibration", "etirement-peau", "proprioception", "kinesthesie", "equilibre", "acceleration-lineaire", "rotation-tete", "chaleur", "froid", "douleur-mecanique", "douleur-thermique", "douleur-chimique", "demangeaison", "faim", "soif", "satiete", "nausee", "besoin-uriner", "besoin-defequer", "respiration", "rythme-cardiaque", "tension-viscerale", "energie-glycemie", "fatigue", "agence-corps"}
+
+// Catégories : recepteurs-externes (13), proprio-vestibulaire (5),
+// interoception (11), perception-integree (1 : agence-corps).
+type sensDefautBoucle struct {
+	cle, categorie, valeur                   string
+	intensite, fiabilite, seuil, adaptation float64
+}
+
+var sensDefautsBoucle = []sensDefautBoucle{
+	{"vue", "recepteurs-externes", "", 0.20, 0.90, 0.50, 0.30},
+	{"ouie", "recepteurs-externes", "", 0.15, 0.88, 0.50, 0.30},
+	{"odorat", "recepteurs-externes", "", 0.10, 0.78, 0.50, 0.25},
+	{"gout", "recepteurs-externes", "", 0.10, 0.75, 0.50, 0.25},
+	{"toucher", "recepteurs-externes", "", 0.20, 0.92, 0.50, 0.30},
+	{"vibration", "recepteurs-externes", "", 0.00, 0.85, 0.50, 0.20},
+	{"etirement-peau", "recepteurs-externes", "", 0.10, 0.80, 0.50, 0.20},
+	{"proprioception", "proprio-vestibulaire", "debout", 0.90, 0.95, 0.50, 0.10},
+	{"kinesthesie", "proprio-vestibulaire", "", 0.50, 0.90, 0.50, 0.15},
+	{"equilibre", "proprio-vestibulaire", "0.95", 0.95, 0.95, 0.50, 0.10},
+	{"acceleration-lineaire", "proprio-vestibulaire", "", 0.00, 0.90, 0.60, 0.20},
+	{"rotation-tete", "proprio-vestibulaire", "", 0.00, 0.90, 0.60, 0.20},
+	{"chaleur", "recepteurs-externes", "", 0.30, 0.85, 0.70, 0.25},
+	{"froid", "recepteurs-externes", "", 0.10, 0.85, 0.70, 0.25},
+	{"douleur-mecanique", "recepteurs-externes", "", 0.00, 0.90, 0.30, 0.10},
+	{"douleur-thermique", "recepteurs-externes", "", 0.00, 0.85, 0.30, 0.10},
+	{"douleur-chimique", "recepteurs-externes", "", 0.00, 0.80, 0.30, 0.10},
+	{"demangeaison", "recepteurs-externes", "", 0.00, 0.80, 0.30, 0.20},
+	{"faim", "interoception", "", 0.25, 0.85, 0.65, 0.15},
+	{"soif", "interoception", "", 0.20, 0.85, 0.65, 0.15},
+	{"satiete", "interoception", "", 0.50, 0.80, 0.70, 0.15},
+	{"nausee", "interoception", "", 0.00, 0.85, 0.30, 0.10},
+	{"besoin-uriner", "interoception", "", 0.10, 0.85, 0.70, 0.10},
+	{"besoin-defequer", "interoception", "", 0.05, 0.85, 0.70, 0.10},
+	{"respiration", "interoception", "", 0.40, 0.90, 0.70, 0.20},
+	{"rythme-cardiaque", "interoception", "", 0.40, 0.90, 0.70, 0.20},
+	{"tension-viscerale", "interoception", "", 0.20, 0.80, 0.70, 0.15},
+	{"energie-glycemie", "interoception", "", 0.80, 0.85, 0.35, 0.10},
+	{"fatigue", "interoception", "", 0.20, 0.85, 0.65, 0.15},
+	{"agence-corps", "perception-integree", "soi", 0.80, 0.75, 0.50, 0.10},
+}
+
+// AliasInteroceptionBoucle : ancien capteur « interoception », alias
+// hérité agrégé des 11 sens d'interoception, préservé en migration,
+// jamais compté dans les 30.
+const AliasInteroceptionBoucle = "interoception"
+
+var sensInteroceptionCles = []string{
+	"faim", "soif", "satiete", "nausee", "besoin-uriner",
+	"besoin-defequer", "respiration", "rythme-cardiaque",
+	"tension-viscerale", "energie-glycemie", "fatigue",
 }
 
 var emotionsBoucle = []string{
@@ -2171,6 +2296,7 @@ type EvenementBoucle struct {
 	Position                [3]float64
 	PositionFournie         bool
 	Capteurs                []CapteurBoucle
+	Sens                    []SensBoucle
 	Observations            map[string]string
 	ActionsPossibles        []string
 	SurvieImmediate         bool
@@ -2180,6 +2306,42 @@ type CapteurBoucle struct {
 	Nom       string
 	Valeur    string
 	Fiabilite float64
+}
+
+// SensBoucle : état d'un sens. Valeur libre, Intensite/Fiabilite/
+// Seuil/Adaptation bornés 0..1, Source distinguée
+// (vecu/imagine/reve/information-recue), Categorie canonique.
+// CompteDansCouverture est faux uniquement pour l'alias hérité
+// « interoception » (agrégé, non compté dans les 30).
+type SensBoucle struct {
+	Cle                   string
+	Valeur                string
+	Intensite             float64
+	Fiabilite             float64
+	Seuil                 float64
+	Adaptation            float64
+	Source                string
+	Categorie             string
+	CompteDansCouverture  bool
+}
+
+// CouvertureSensBoucle : couverture des 30 sens (alias exclu).
+type CouvertureSensBoucle struct {
+	Presents                    int
+	Total                       int
+	Ratio                       float64
+	RecepteursExternes          int
+	ProprioVestibulaire         int
+	Interoception               int
+	PerceptionIntegree          int
+	AliasInteroceptionPresent   bool
+}
+
+// EffetsSensBoucle : effets corporels réellement appliqués.
+type EffetsSensBoucle struct {
+	Effets      []string
+	Objectifs   []ObjectifBoucle
+	Attribution string
 }
 type ConflitMoralBoucle struct{ ID, Regle, Motif string }
 type MoraleBoucle struct {
@@ -2217,6 +2379,11 @@ type ResultatBoucle struct {
 	Etapes                     []string
 	Attention                  []string
 	FiabiliteMoyenneCapteurs   float64
+	Sens                       []SensBoucle
+	EffetsSens                 []string
+	SensPresents               int
+	SensTotal                  int
+	CouvertureSens             float64
 	SurprisesPrediction        []string
 	Emotion                    string
 	Intensite                  float64
@@ -2288,8 +2455,16 @@ type IndicateursBoucle struct {
 	PredictionsTotal            int
 	PredictionsVerifiees        int
 	Reves                       int
-	Consolidations              int
-	Culpabilite                 float64
+	Consolidations             int
+	Culpabilite                float64
+	SensPresents               int
+	SensTotal                  int
+	CouvertureSens             float64
+	SensRecepteursExternes     int
+	SensProprioVestibulaire    int
+	SensInteroception          int
+	SensPerceptionIntegree     int
+	AliasInteroceptionPresent  bool
 }
 type RapportTempsBoucle struct {
 	Jours          float64
@@ -2599,6 +2774,7 @@ type EtatBoucle struct {
 	Energie, Faim          float64
 	Fatigue, Douleur       float64
 	Capteurs               []CapteurBoucle
+	Sens                   []SensBoucle
 	AttentionContenus      []string
 	Emotions               map[string]float64
 	CausesEmotions         map[string]string
@@ -2710,12 +2886,9 @@ func nouvelEtatBoucle(d Description) *EtatBoucle {
 		ObjectifsDescription: append([]string{}, d.Objectifs...),
 		Facilites: facilites, Graine: graine, Minute: 480, Lieu: lieu,
 		Energie: 80, Faim: 25, Fatigue: 20,
-		Capteurs: []CapteurBoucle{
-			{"vue", "", 0.9}, {"ouie", "", 0.88}, {"toucher", "", 0.92},
-			{"gout", "", 0.75}, {"odorat", "", 0.78},
-			{"proprioception", "debout", 0.95}, {"equilibre", "0.95", 0.95},
-			{"interoception", "", 0.85},
-		},
+		// 30 sens canoniques + alias hérité « interoception »
+		// (agrégé, non compté) ; Capteurs = vue historique dérivée.
+		Sens: sensParDefautBoucle(),
 		Emotions: emotions, CausesEmotions: map[string]string{},
 		Motifs: map[string]float64{"souffrance": 10, "plaisir": 25, "doute": 15, "ego": 20},
 		AvatarEtat: "present", AvatarHumeur: "calme",
@@ -2740,6 +2913,7 @@ func (c *Conscience) assurerBoucle() *EtatBoucle {
 			Environnement: c.Environnement, Objectifs: c.Objectifs,
 		})
 	}
+	assurerSensBoucle(c.Boucle)
 	return c.Boucle
 }
 func (b *EtatBoucle) journaliser(etape, detail string) {
@@ -2822,6 +2996,474 @@ func (c *Conscience) ControlerAvatarBoucle(etat, humeur, posture, lieu, objectif
 	return b.AvatarEtat
 }
 
+
+// --- les 30 sens canoniques + alias hérité « interoception » ---
+func sensDefautBoucle(cle string) (SensBoucle, bool) {
+	if cle == AliasInteroceptionBoucle {
+		return SensBoucle{
+			Cle: cle, Intensite: 0.2818, Fiabilite: 0.85, Seuil: 0.5,
+			Adaptation: 0.15, Source: "vecu",
+			Categorie: "alias-herite-agrege", CompteDansCouverture: false,
+		}, true
+	}
+	for _, d := range sensDefautsBoucle {
+		if d.cle == cle {
+			return SensBoucle{
+				Cle: d.cle, Valeur: d.valeur, Intensite: d.intensite,
+				Fiabilite: d.fiabilite, Seuil: d.seuil,
+				Adaptation: d.adaptation, Source: "vecu",
+				Categorie: d.categorie, CompteDansCouverture: true,
+			}, true
+		}
+	}
+	return SensBoucle{}, false
+}
+func sensParDefautBoucle() []SensBoucle {
+	out := []SensBoucle{}
+	for _, cle := range SensCanoniques30 {
+		if sens, ok := sensDefautBoucle(cle); ok {
+			out = append(out, sens)
+		}
+	}
+	if alias, ok := sensDefautBoucle(AliasInteroceptionBoucle); ok {
+		out = append(out, alias)
+	}
+	return out
+}
+func normaliserSensBoucle(sens *SensBoucle) {
+	if defaut, ok := sensDefautBoucle(sens.Cle); ok {
+		sens.Categorie = defaut.Categorie
+		sens.CompteDansCouverture = defaut.CompteDansCouverture
+	}
+	sens.Intensite = clamp(sens.Intensite, 0, 1)
+	sens.Fiabilite = clamp(sens.Fiabilite, 0, 1)
+	sens.Seuil = clamp(sens.Seuil, 0, 1)
+	sens.Adaptation = clamp(sens.Adaptation, 0, 1)
+	sens.Source = sourceNormaliseeBoucle(sens.Source)
+}
+
+// parseFlottantPurBoucle : nombre décimal simple en code pur.
+func parseFlottantPurBoucle(texte string) (float64, bool) {
+	if texte == "" {
+		return 0, false
+	}
+	signe := 1.0
+	i := 0
+	if texte[0] == '-' {
+		signe, i = -1, 1
+	}
+	valeur, diviseur, chiffres := 0.0, 1.0, 0
+	point := false
+	for ; i < len(texte); i++ {
+		c := texte[i]
+		if c == '.' && !point {
+			point = true
+			continue
+		}
+		if c < '0' || c > '9' {
+			return 0, false
+		}
+		chiffres++
+		valeur = valeur*10 + float64(c-'0')
+		if point {
+			diviseur *= 10
+		}
+	}
+	if chiffres == 0 {
+		return 0, false
+	}
+	return signe * valeur / diviseur, true
+}
+
+// MigrerSensBoucle : migration ajout seulement depuis les 8 anciens
+// capteurs (vue/ouie/toucher/gout/odorat/proprioception/equilibre/
+// interoception) : valeur et fiabilité existantes préservées, les
+// 23 sens manquants ajoutés, l'ancien « interoception » préservé
+// comme alias agrégé non compté. Aucun inconnu créé, rien écrasé.
+func MigrerSensBoucle(anciens []CapteurBoucle) []SensBoucle {
+	out := sensParDefautBoucle()
+	for _, ancien := range anciens {
+		for i := range out {
+			if out[i].Cle == ancien.Nom {
+				out[i].Valeur = ancien.Valeur
+				out[i].Fiabilite = clamp(ancien.Fiabilite, 0, 1)
+				if ancien.Nom == "equilibre" {
+					if n, ok := parseFlottantPurBoucle(ancien.Valeur); ok {
+						out[i].Intensite = clamp(n, 0, 1)
+					}
+				}
+			}
+		}
+	}
+	return out
+}
+func positionSensBoucle(cle string) int {
+	if cle == AliasInteroceptionBoucle {
+		return 1000
+	}
+	for i, c := range SensCanoniques30 {
+		if c == cle {
+			return i
+		}
+	}
+	return 500
+}
+
+// assurerSensBoucle : ajout seulement (sens manquants complétés,
+// existants préservés), normalisation, agrégat de l'alias recalculé,
+// ordre canonique stable, vue historique Capteurs resynchronisée.
+// Si Sens est vide mais Capteurs ancien présent : migration.
+func assurerSensBoucle(b *EtatBoucle) {
+	if len(b.Sens) == 0 && len(b.Capteurs) > 0 {
+		b.Sens = MigrerSensBoucle(b.Capteurs)
+	}
+	for _, cle := range SensCanoniques30 {
+		present := false
+		for _, sens := range b.Sens {
+			if sens.Cle == cle {
+				present = true
+			}
+		}
+		if !present {
+			if defaut, ok := sensDefautBoucle(cle); ok {
+				b.Sens = append(b.Sens, defaut)
+			}
+		}
+	}
+	aliasPresent := false
+	for _, sens := range b.Sens {
+		if sens.Cle == AliasInteroceptionBoucle {
+			aliasPresent = true
+		}
+	}
+	if !aliasPresent {
+		if alias, ok := sensDefautBoucle(AliasInteroceptionBoucle); ok {
+			b.Sens = append(b.Sens, alias)
+		}
+	}
+	for i := range b.Sens {
+		normaliserSensBoucle(&b.Sens[i])
+	}
+	for i := 0; i < len(b.Sens); i++ {
+		for j := i + 1; j < len(b.Sens); j++ {
+			if positionSensBoucle(b.Sens[j].Cle) <
+				positionSensBoucle(b.Sens[i].Cle) {
+				b.Sens[i], b.Sens[j] = b.Sens[j], b.Sens[i]
+			}
+		}
+	}
+	somme := 0.0
+	for _, cle := range sensInteroceptionCles {
+		somme += intensiteSensBoucle(b, cle)
+	}
+	moyenne := arrondirBoucle(somme/float64(len(sensInteroceptionCles)), 4)
+	for i := range b.Sens {
+		if b.Sens[i].Cle == AliasInteroceptionBoucle {
+			b.Sens[i].Intensite = moyenne
+		}
+	}
+	b.Capteurs = nil
+	for _, sens := range b.Sens {
+		b.Capteurs = append(b.Capteurs, CapteurBoucle{
+			Nom: sens.Cle, Valeur: sens.Valeur, Fiabilite: sens.Fiabilite,
+		})
+	}
+}
+func couvertureSensDepuis(sens []SensBoucle) CouvertureSensBoucle {
+	couverture := CouvertureSensBoucle{Total: 30}
+	for _, cle := range SensCanoniques30 {
+		for _, x := range sens {
+			if x.Cle == cle && x.CompteDansCouverture {
+				couverture.Presents++
+				switch x.Categorie {
+				case "recepteurs-externes":
+					couverture.RecepteursExternes++
+				case "proprio-vestibulaire":
+					couverture.ProprioVestibulaire++
+				case "interoception":
+					couverture.Interoception++
+				case "perception-integree":
+					couverture.PerceptionIntegree++
+				}
+			}
+		}
+	}
+	couverture.Ratio = arrondirBoucle(float64(couverture.Presents)/30, 4)
+	for _, x := range sens {
+		if x.Cle == AliasInteroceptionBoucle {
+			couverture.AliasInteroceptionPresent = true
+		}
+	}
+	return couverture
+}
+func sensLuBoucle(b *EtatBoucle, cle string) (SensBoucle, bool) {
+	for _, sens := range b.Sens {
+		if sens.Cle == cle {
+			return sens, true
+		}
+	}
+	return SensBoucle{}, false
+}
+func intensiteSensBoucle(b *EtatBoucle, cle string) float64 {
+	if sens, ok := sensLuBoucle(b, cle); ok {
+		return sens.Intensite
+	}
+	return 0
+}
+
+// Intensité effective d'un sens « montant » : l'adaptation atténue
+// la réponse (au plus de moitié), sans masquer les niveaux bas.
+func intensiteEffectiveSensBoucle(b *EtatBoucle, cle string) float64 {
+	if sens, ok := sensLuBoucle(b, cle); ok {
+		return sens.Intensite * (1 - 0.5*sens.Adaptation)
+	}
+	return 0
+}
+func seuilSensBoucle(b *EtatBoucle, cle string) float64 {
+	if sens, ok := sensLuBoucle(b, cle); ok {
+		return sens.Seuil
+	}
+	return 0.5
+}
+func ecrireSensDansEtat(b *EtatBoucle, sens SensBoucle) bool {
+	if _, ok := sensDefautBoucle(sens.Cle); !ok {
+		return false
+	}
+	assurerSensBoucle(b)
+	normaliserSensBoucle(&sens)
+	for i := range b.Sens {
+		if b.Sens[i].Cle == sens.Cle {
+			b.Sens[i] = sens
+			synchroniserCorpsDepuisSens(b)
+			assurerSensBoucle(b)
+			return true
+		}
+	}
+	return false
+}
+func synchroniserCorpsDepuisSens(b *EtatBoucle) {
+	b.Faim = clamp(intensiteSensBoucle(b, "faim")*100, 0, 100)
+	b.Fatigue = clamp(intensiteSensBoucle(b, "fatigue")*100, 0, 100)
+	b.Energie = clamp(intensiteSensBoucle(b, "energie-glycemie")*100, 0, 100)
+	douleur := intensiteSensBoucle(b, "douleur-mecanique")
+	if v := intensiteSensBoucle(b, "douleur-thermique"); v > douleur {
+		douleur = v
+	}
+	if v := intensiteSensBoucle(b, "douleur-chimique"); v > douleur {
+		douleur = v
+	}
+	b.Douleur = clamp(douleur*100, 0, 100)
+}
+func synchroniserSensDepuisCorps(b *EtatBoucle) {
+	assurerSensBoucle(b)
+	for i := range b.Sens {
+		switch b.Sens[i].Cle {
+		case "faim":
+			b.Sens[i].Intensite = clamp(b.Faim/100, 0, 1)
+		case "fatigue":
+			b.Sens[i].Intensite = clamp(b.Fatigue/100, 0, 1)
+		case "energie-glycemie":
+			b.Sens[i].Intensite = clamp(b.Energie/100, 0, 1)
+		}
+	}
+	assurerSensBoucle(b)
+}
+
+// appliquerEffetsSensBoucle : effets réels des sens à chaque
+// perception (motifs, émotions, objectifs, attribution/avatar,
+// adaptation croissante des sens déclenchés).
+func appliquerEffetsSensBoucle(b *EtatBoucle) EffetsSensBoucle {
+	assurerSensBoucle(b)
+	synchroniserCorpsDepuisSens(b)
+	var effets []string
+	var objectifs []ObjectifBoucle
+	var declenches []string
+	var soulagement []string
+	souffrance := 0.0
+	for _, cle := range []string{
+		"douleur-mecanique", "douleur-thermique", "douleur-chimique",
+		"demangeaison", "nausee", "besoin-uriner", "besoin-defequer",
+		"chaleur", "froid",
+	} {
+		eff := intensiteEffectiveSensBoucle(b, cle)
+		if eff >= seuilSensBoucle(b, cle) {
+			soulagement = append(soulagement, cle)
+			declenches = append(declenches, cle)
+			souffrance += eff * 18
+			effets = append(effets, "souffrance:"+cle)
+		}
+	}
+	if len(soulagement) > 0 {
+		b.Motifs["souffrance"] = clamp(
+			b.Motifs["souffrance"]+souffrance, 0, 100)
+		objectifs = append(objectifs, ObjectifBoucle{
+			Cerveau: "petit_cerveau",
+			Texte: "chercher un soulagement pour " +
+				strings.Join(soulagement, ", "),
+			Priorite: 90, Horizon: "survie",
+		})
+		effets = append(effets, "objectif-soulagement")
+	}
+	if intensiteEffectiveSensBoucle(b, "faim") >= seuilSensBoucle(b, "faim") {
+		declenches = append(declenches, "faim")
+		if intensiteSensBoucle(b, "satiete") >= 0.7 {
+			effets = append(effets, "satiete:faim-attenuee")
+		} else {
+			objectifs = append(objectifs, ObjectifBoucle{
+				Cerveau: "petit_cerveau",
+				Texte:   "manger pour restaurer l energie",
+				Priorite: 85, Horizon: "survie",
+			})
+			effets = append(effets, "objectif-manger:faim")
+		}
+	}
+	if intensiteEffectiveSensBoucle(b, "soif") >= seuilSensBoucle(b, "soif") {
+		declenches = append(declenches, "soif")
+		objectifs = append(objectifs, ObjectifBoucle{
+			Cerveau: "petit_cerveau",
+			Texte:   "boire pour restaurer l hydratation",
+			Priorite: 85, Horizon: "survie",
+		})
+		effets = append(effets, "objectif-boire:soif")
+	}
+	fatigueEff := intensiteEffectiveSensBoucle(b, "fatigue")
+	energie := intensiteSensBoucle(b, "energie-glycemie")
+	if fatigueEff >= seuilSensBoucle(b, "fatigue") ||
+		energie < seuilSensBoucle(b, "energie-glycemie") {
+		if fatigueEff >= seuilSensBoucle(b, "fatigue") {
+			declenches = append(declenches, "fatigue")
+			effets = append(effets, "objectif-repos:fatigue")
+		}
+		if energie < seuilSensBoucle(b, "energie-glycemie") {
+			effets = append(effets,
+				"objectif-repos:energie-glycemie-basse")
+		}
+		objectifs = append(objectifs, ObjectifBoucle{
+			Cerveau: "petit_cerveau", Texte: "se reposer et consolider",
+			Priorite: 84, Horizon: "survie",
+		})
+	}
+	prudent := false
+	if intensiteSensBoucle(b, "equilibre") < seuilSensBoucle(b, "equilibre") {
+		prudent = true
+		effets = append(effets, "posture-prudente:equilibre-bas")
+	}
+	if intensiteSensBoucle(b, "proprioception") <
+		seuilSensBoucle(b, "proprioception") {
+		prudent = true
+		effets = append(effets,
+			"deplacement-prudent:proprioception-basse")
+	}
+	if prudent {
+		objectifs = append(objectifs, ObjectifBoucle{
+			Cerveau: "petit_cerveau",
+			Texte:   "stabiliser la posture et se deplacer prudemment",
+			Priorite: 82, Horizon: "survie",
+		})
+	}
+	anxiete := 0.0
+	for _, cle := range []string{
+		"respiration", "rythme-cardiaque", "tension-viscerale",
+	} {
+		eff := intensiteEffectiveSensBoucle(b, cle)
+		if eff >= seuilSensBoucle(b, cle) {
+			declenches = append(declenches, cle)
+			if eff > anxiete {
+				anxiete = eff
+			}
+			effets = append(effets, "anxiete:"+cle)
+		}
+	}
+	if anxiete > 0 {
+		b.Emotions["anxiete"] = clamp(
+			b.Emotions["anxiete"]+anxiete*20, 0, 100)
+		b.Motifs["doute"] = clamp(b.Motifs["doute"]+anxiete*8, 0, 100)
+		objectifs = append(objectifs, ObjectifBoucle{
+			Cerveau: "petit_cerveau",
+			Texte:   "ralentir la respiration et retrouver le calme",
+			Priorite: 76, Horizon: "present",
+		})
+	} else {
+		b.Emotions["calme"] = clamp(b.Emotions["calme"]+2, 0, 100)
+		effets = append(effets, "calme:respiration-rythme-tension")
+	}
+	attribution := ""
+	if intensiteSensBoucle(b, "agence-corps") >=
+		seuilSensBoucle(b, "agence-corps") {
+		effets = append(effets, "attribution-soi:agence-corps")
+		b.AvatarObjectif = "habiter le corps ressenti"
+		b.Motifs["ego"] = clamp(b.Motifs["ego"]+2, 0, 100)
+		attribution = "c est moi qui vis cela"
+	} else {
+		effets = append(effets,
+			"attribution-incertaine:agence-corps-basse")
+		b.AvatarObjectif = "reancrer l attribution du corps et de l avatar"
+		b.Motifs["doute"] = clamp(b.Motifs["doute"]+6, 0, 100)
+		objectifs = append(objectifs, ObjectifBoucle{
+			Cerveau: "petit_cerveau",
+			Texte:   "verifier l attribution du corps et de l avatar",
+			Priorite: 74, Horizon: "identite",
+		})
+		attribution = "attribution incertaine : le corps ressenti " +
+			"n est pas pleinement attribue a soi"
+	}
+	for i := range b.Sens {
+		if contient(declenches, b.Sens[i].Cle) {
+			b.Sens[i].Adaptation = clamp(b.Sens[i].Adaptation+0.01, 0, 0.9)
+		}
+	}
+	assurerSensBoucle(b)
+	return EffetsSensBoucle{
+		Effets: effets, Objectifs: objectifs, Attribution: attribution,
+	}
+}
+
+// LireSensBoucle lit un sens (copie) ; « interoception » rend
+// l'alias agrégé non compté.
+func (c *Conscience) LireSensBoucle(cle string) (SensBoucle, bool) {
+	return sensLuBoucle(c.assurerBoucle(), cle)
+}
+
+// EcrireSensBoucle écrit un sens complet (catégorie/compte forcés,
+// champs bornés, source normalisée). Faux si clé inconnue.
+func (c *Conscience) EcrireSensBoucle(sens SensBoucle) bool {
+	return ecrireSensDansEtat(c.assurerBoucle(), sens)
+}
+
+// DefinirSensBoucle : écriture partielle valeur/intensite/fiabilite/
+// source, seuil et adaptation existants préservés.
+func (c *Conscience) DefinirSensBoucle(cle, valeur string,
+	intensite, fiabilite float64, source string) bool {
+	b := c.assurerBoucle()
+	sens, ok := sensLuBoucle(b, cle)
+	if !ok {
+		return false
+	}
+	sens.Valeur, sens.Intensite = valeur, intensite
+	sens.Fiabilite, sens.Source = fiabilite, source
+	return ecrireSensDansEtat(b, sens)
+}
+
+// CouvertureSensBoucle : présents/total/ratio et compte par
+// catégorie, alias exclu du compte.
+func (c *Conscience) CouvertureSensBoucle() CouvertureSensBoucle {
+	return couvertureSensDepuis(c.assurerBoucle().Sens)
+}
+
+// MigrerSensBoucle applique la migration ajout seulement depuis les
+// 8 anciens capteurs à l'état courant, sans écraser les présents.
+func (c *Conscience) MigrerSensBoucle(
+	anciens []CapteurBoucle) CouvertureSensBoucle {
+	b := c.assurerBoucle()
+	for _, sens := range MigrerSensBoucle(anciens) {
+		if _, present := sensLuBoucle(b, sens.Cle); !present {
+			b.Sens = append(b.Sens, sens)
+		}
+	}
+	assurerSensBoucle(b)
+	return couvertureSensDepuis(b.Sens)
+}
+
 // VivreBoucle ferme la boucle complète, dans l'ordre journalisé des 9 étapes.
 func (c *Conscience) VivreBoucle(evenement EvenementBoucle) ResultatBoucle {
 	b := c.assurerBoucle()
@@ -2833,16 +3475,37 @@ func (c *Conscience) VivreBoucle(evenement EvenementBoucle) ResultatBoucle {
 		texte = "evenement"
 	}
 
-	// 1) Perception : capteurs + schéma corporel + attention ≤ 2 +
-	//    vérification des prédictions (surprise).
+	// 1) Perception : 30 sens + alias, schéma corporel, attention
+	//    ≤ 2, prédictions (surprise), effets réels des sens.
 	b.journaliser("perception", texte)
+	assurerSensBoucle(b)
 	for _, capteur := range evenement.Capteurs {
-		for i := range b.Capteurs {
-			if b.Capteurs[i].Nom == capteur.Nom {
-				b.Capteurs[i].Valeur = capteur.Valeur
-				b.Capteurs[i].Fiabilite = clamp(capteur.Fiabilite, 0, 1)
+		// Ancien format capteur : valeur/fiabilité préservées ;
+		// valeur numérique 0..1 règle aussi l'intensité des sens
+		// corporels (pas des sens qualitatifs externes).
+		for i := range b.Sens {
+			if b.Sens[i].Cle == capteur.Nom {
+				b.Sens[i].Valeur = capteur.Valeur
+				b.Sens[i].Fiabilite = clamp(capteur.Fiabilite, 0, 1)
+				b.Sens[i].Source = evenement.Source
+				qualitatif := contient([]string{
+					"vue", "ouie", "odorat", "gout", "toucher",
+					"proprioception", "agence-corps",
+				}, capteur.Nom)
+				if !qualitatif {
+					if n, ok := parseFlottantPurBoucle(
+						capteur.Valeur); ok && n >= 0 && n <= 1 {
+						b.Sens[i].Intensite = n
+					}
+				}
 			}
 		}
+	}
+	for _, sensEvenement := range evenement.Sens {
+		if sensEvenement.Source == "" {
+			sensEvenement.Source = evenement.Source
+		}
+		ecrireSensDansEtat(b, sensEvenement)
 	}
 	if evenement.Lieu != "" {
 		b.Lieu = evenement.Lieu
@@ -2855,7 +3518,17 @@ func (c *Conscience) VivreBoucle(evenement EvenementBoucle) ResultatBoucle {
 		b.Faim = clamp(evenement.Faim, 0, 100)
 		b.Fatigue = clamp(evenement.Fatigue, 0, 100)
 		b.Douleur = clamp(evenement.Douleur, 0, 100)
+		synchroniserSensDepuisCorps(b)
+		for i := range b.Sens {
+			if b.Sens[i].Cle == "douleur-mecanique" {
+				b.Sens[i].Intensite = clamp(b.Douleur/100, 0, 1)
+				b.Sens[i].Source = evenement.Source
+			}
+		}
 	}
+	// Effets réels des 30 sens avant attention et ressenti.
+	effetsSens := appliquerEffetsSensBoucle(b)
+	couvertureSens := couvertureSensDepuis(b.Sens)
 	pertinence := evenement.Pertinence
 	if pertinence == 0 {
 		pertinence = 80
@@ -2880,11 +3553,26 @@ func (c *Conscience) VivreBoucle(evenement EvenementBoucle) ResultatBoucle {
 		contenus = append(contenus, contenuAttention{"objectif: " + o, 45})
 	}
 	for _, corps := range []struct {
-		cle         string
+		cle           string
 		valeur, seuil float64
 	}{{"faim", b.Faim, 65}, {"fatigue", b.Fatigue, 65}, {"douleur", b.Douleur, 35}} {
 		if corps.valeur > corps.seuil {
 			contenus = append(contenus, contenuAttention{"corps: " + corps.cle, corps.valeur})
+		}
+	}
+	for i, effet := range effetsSens.Effets {
+		if strings.HasPrefix(effet, "objectif-") ||
+			strings.HasPrefix(effet, "souffrance:") ||
+			strings.HasPrefix(effet, "posture-") ||
+			strings.HasPrefix(effet, "deplacement-") ||
+			strings.HasPrefix(effet, "anxiete:") ||
+			strings.HasPrefix(effet, "attribution-incertaine") {
+			pertinenceEffet := 88.0 - float64(i)
+			if pertinenceEffet < 68 {
+				pertinenceEffet = 68
+			}
+			contenus = append(contenus, contenuAttention{
+				"corps: " + effet, pertinenceEffet})
 		}
 	}
 	for i := 0; i < len(contenus); i++ {
@@ -2902,13 +3590,18 @@ func (c *Conscience) VivreBoucle(evenement EvenementBoucle) ResultatBoucle {
 		b.AttentionContenus = append(b.AttentionContenus, contenu.texte)
 	}
 	attention := append([]string{}, b.AttentionContenus...)
-	sommeFiabilite := 0.0
-	for _, capteur := range b.Capteurs {
-		sommeFiabilite += capteur.Fiabilite
+	// Fiabilité moyenne sur les 30 sens comptés (alias exclu).
+	sommeFiabilite, nombreSens := 0.0, 0
+	for _, sens := range b.Sens {
+		if sens.CompteDansCouverture {
+			sommeFiabilite += sens.Fiabilite
+			nombreSens++
+		}
 	}
 	fiabiliteMoyenne := 0.0
-	if len(b.Capteurs) > 0 {
-		fiabiliteMoyenne = arrondirBoucle(sommeFiabilite/float64(len(b.Capteurs)), 4)
+	if nombreSens > 0 {
+		fiabiliteMoyenne = arrondirBoucle(
+			sommeFiabilite/float64(nombreSens), 4)
 	}
 	var surprises []string
 	for i := range b.Predictions {
@@ -3106,6 +3799,9 @@ func (c *Conscience) VivreBoucle(evenement EvenementBoucle) ResultatBoucle {
 		{"subconscient", objectifSub, 55, "passe-vers-present"},
 		petit,
 	}
+	// Objectifs corporels issus des sens (soulagement, manger,
+	// boire, repos, prudence, calme, attribution).
+	objectifs = append(objectifs, effetsSens.Objectifs...)
 	objectifRetenu := objectifs[0]
 	for _, o := range objectifs {
 		if o.Priorite > objectifRetenu.Priorite {
@@ -3171,6 +3867,7 @@ func (c *Conscience) VivreBoucle(evenement EvenementBoucle) ResultatBoucle {
 		b.Energie = clamp(b.Energie-4, 0, 100)
 		b.Fatigue = clamp(b.Fatigue+3, 0, 100)
 	}
+	synchroniserSensDepuisCorps(b)
 	b.journaliser("consequence", consequenceDescription)
 
 	// 8) Enregistrement : validation deux temps, source obligatoire,
@@ -3218,7 +3915,7 @@ func (c *Conscience) VivreBoucle(evenement EvenementBoucle) ResultatBoucle {
 		}
 		attribution := "source distinguee : " + evenement.Source
 		if evenement.Source == "vecu" {
-			attribution = "c est moi qui ai vecu cela"
+			attribution = effetsSens.Attribution
 		}
 		b.Souvenirs = append(b.Souvenirs, SouvenirBoucle{
 			ID: souvenirID, Texte: texte, Resume: resume,
@@ -3309,11 +4006,16 @@ func (c *Conscience) VivreBoucle(evenement EvenementBoucle) ResultatBoucle {
 	return ResultatBoucle{
 		ID: id, Etapes: append([]string{}, EtapesBoucle...),
 		Attention: attention, FiabiliteMoyenneCapteurs: fiabiliteMoyenne,
+		Sens: append([]SensBoucle{}, b.Sens...),
+		EffetsSens: effetsSens.Effets,
+		SensPresents: couvertureSens.Presents,
+		SensTotal: couvertureSens.Total,
+		CouvertureSens: couvertureSens.Ratio,
 		SurprisesPrediction: surprises, Emotion: emotion, Intensite: intensite,
 		SimultaneAuVecu: true, ChargeZoneMemoire: b.ChargeMemoire,
 		ChargeZoneProjection: b.ChargeProjection, ChargeZoneMiroir: b.ChargeMiroir,
 		Rappels: rappels, Scenarios: scenarios,
-		AttributionMiroir: "c est moi qui vis cela",
+		AttributionMiroir: effetsSens.Attribution,
 		PointDeVueAutrui:  pointDeVueAutrui, Monologue: monologue,
 		Objectifs: objectifs, ObjectifRetenu: objectifRetenu,
 		Arbitrage: "priorites explicites conscient=50 subconscient=55 petit_cerveau=60, besoins corporels urgents prioritaires",
@@ -3438,6 +4140,7 @@ func (c *Conscience) AvancerTempsBoucle(jours float64) RapportTempsBoucle {
 		b.Dort = false
 		b.Fatigue = clamp(b.Fatigue-55, 0, 100)
 		b.Energie = clamp(b.Energie+38, 0, 100)
+		synchroniserSensDepuisCorps(b)
 	}
 	if fraction > 0 {
 		c.avancerPartBoucle(fraction)
@@ -3489,6 +4192,7 @@ func (c *Conscience) avancerPartBoucle(part float64) {
 	for i := range b.EtatsActifs {
 		b.EtatsActifs[i].Charge = clamp(b.EtatsActifs[i].Charge-part*9, 0, 100)
 	}
+	synchroniserSensDepuisCorps(b)
 }
 func (c *Conscience) ReparerCulpabiliteBoucle(action string) (float64, float64) {
 	b := c.assurerBoucle()
@@ -3588,6 +4292,19 @@ func (c *Conscience) AblationBoucle(mecanisme string) IndicateursBoucle {
 				b.SourcesCompteurs[source] = 0
 			}
 		}
+	case "sens":
+		// Retour aux 8 anciens capteurs : couverture 7/30, alias
+		// préservé mais toujours non compté.
+		gardes := []SensBoucle{}
+		for _, sens := range b.Sens {
+			if contient([]string{
+				"vue", "ouie", "toucher", "gout", "odorat",
+				"proprioception", "equilibre", "interoception",
+			}, sens.Cle) {
+				gardes = append(gardes, sens)
+			}
+		}
+		b.Sens = gardes
 	case "apprentissage":
 		b.ExperiencesConscient, b.ExperiencesSubconscient = 0, 0
 		b.ExperiencesPetitCerveau = 0
@@ -3596,6 +4313,7 @@ func (c *Conscience) AblationBoucle(mecanisme string) IndicateursBoucle {
 	return indicateursDepuisBoucle(b)
 }
 func indicateursDepuisBoucle(b *EtatBoucle) IndicateursBoucle {
+	couvertureSens := couvertureSensDepuis(b.Sens)
 	maxCharge := math.Max(b.ChargeMemoire,
 		math.Max(b.ChargeProjection, b.ChargeMiroir))
 	minCharge := math.Min(b.ChargeMemoire,
@@ -3638,6 +4356,14 @@ func indicateursDepuisBoucle(b *EtatBoucle) IndicateursBoucle {
 		PredictionsTotal:  len(b.Predictions), PredictionsVerifiees: verifiees,
 		Reves: len(b.Reves), Consolidations: b.Consolidations,
 		Culpabilite: b.Culpabilite,
+		SensPresents: couvertureSens.Presents,
+		SensTotal: couvertureSens.Total,
+		CouvertureSens: couvertureSens.Ratio,
+		SensRecepteursExternes: couvertureSens.RecepteursExternes,
+		SensProprioVestibulaire: couvertureSens.ProprioVestibulaire,
+		SensInteroception: couvertureSens.Interoception,
+		SensPerceptionIntegree: couvertureSens.PerceptionIntegree,
+		AliasInteroceptionPresent: couvertureSens.AliasInteroceptionPresent,
 	}
 }
 
@@ -3964,6 +4690,11 @@ func (w *ecrivainBoucle) pairesT(prefixe string, paires map[string]string) {
 
 type lecteurBoucle struct{ champs map[string]string }
 
+func (r *lecteurBoucle) aChamp(cle string) bool {
+	_, ok := r.champs[cle]
+	return ok
+}
+
 func (r *lecteurBoucle) brut(cle string) (string, error) {
 	v, ok := r.champs[cle]
 	if !ok {
@@ -4097,6 +4828,21 @@ func (c *Conscience) ExporterEtatBoucle() string {
 	w.n("faim", b.Faim)
 	w.n("fatigue", b.Fatigue)
 	w.n("douleur", b.Douleur)
+	// 30 sens + alias, champs complets ; vue « capteurs »
+	// historique écrite aussi pour les anciens lecteurs.
+	w.e("sens.n", int64(len(b.Sens)))
+	for i, sens := range b.Sens {
+		w.t(fmt.Sprintf("sens.%d.cle", i), sens.Cle)
+		w.t(fmt.Sprintf("sens.%d.valeur", i), sens.Valeur)
+		w.n(fmt.Sprintf("sens.%d.intensite", i), sens.Intensite)
+		w.n(fmt.Sprintf("sens.%d.fiabilite", i), sens.Fiabilite)
+		w.n(fmt.Sprintf("sens.%d.seuil", i), sens.Seuil)
+		w.n(fmt.Sprintf("sens.%d.adaptation", i), sens.Adaptation)
+		w.t(fmt.Sprintf("sens.%d.source", i), sens.Source)
+		w.t(fmt.Sprintf("sens.%d.categorie", i), sens.Categorie)
+		w.booleen(fmt.Sprintf("sens.%d.compte_dans_couverture", i),
+			sens.CompteDansCouverture)
+	}
 	w.e("capteurs.n", int64(len(b.Capteurs)))
 	for i, capteur := range b.Capteurs {
 		w.t(fmt.Sprintf("capteurs.%d.nom", i), capteur.Nom)
@@ -4335,20 +5081,62 @@ func (c *Conscience) ImporterEtatBoucle(texteExporte string) error {
 		if err == nil {
 			etat.Douleur, err = r.n("douleur")
 		}
-		var nCapteurs int64
-		if err == nil {
+		// Sens : format courant complet, sinon migration ajout
+		// seulement depuis les anciens capteurs (8 ou moins),
+		// sinon défauts canoniques 30/30 + alias.
+		if err == nil && r.aChamp("sens.n") {
+			var nSens int64
+			nSens, err = r.e("sens.n")
+			for i := int64(0); err == nil && i < nSens; i++ {
+				var sens SensBoucle
+				sens.Cle, err = r.t(fmt.Sprintf("sens.%d.cle", i))
+				if err == nil {
+					sens.Valeur, err = r.t(fmt.Sprintf("sens.%d.valeur", i))
+				}
+				if err == nil {
+					sens.Intensite, err = r.n(fmt.Sprintf("sens.%d.intensite", i))
+				}
+				if err == nil {
+					sens.Fiabilite, err = r.n(fmt.Sprintf("sens.%d.fiabilite", i))
+				}
+				if err == nil {
+					sens.Seuil, err = r.n(fmt.Sprintf("sens.%d.seuil", i))
+				}
+				if err == nil {
+					sens.Adaptation, err = r.n(fmt.Sprintf("sens.%d.adaptation", i))
+				}
+				if err == nil {
+					sens.Source, err = r.t(fmt.Sprintf("sens.%d.source", i))
+				}
+				if err == nil {
+					sens.Categorie, err = r.t(fmt.Sprintf("sens.%d.categorie", i))
+				}
+				if err == nil {
+					sens.CompteDansCouverture, err = r.booleen(
+						fmt.Sprintf("sens.%d.compte_dans_couverture", i))
+				}
+				etat.Sens = append(etat.Sens, sens)
+			}
+		} else if err == nil && r.aChamp("capteurs.n") {
+			var nCapteurs int64
 			nCapteurs, err = r.e("capteurs.n")
-		}
-		for i := int64(0); err == nil && i < nCapteurs; i++ {
-			var capteur CapteurBoucle
-			capteur.Nom, err = r.t(fmt.Sprintf("capteurs.%d.nom", i))
-			if err == nil {
-				capteur.Valeur, err = r.t(fmt.Sprintf("capteurs.%d.valeur", i))
+			var anciens []CapteurBoucle
+			for i := int64(0); err == nil && i < nCapteurs; i++ {
+				var capteur CapteurBoucle
+				capteur.Nom, err = r.t(fmt.Sprintf("capteurs.%d.nom", i))
+				if err == nil {
+					capteur.Valeur, err = r.t(fmt.Sprintf("capteurs.%d.valeur", i))
+				}
+				if err == nil {
+					capteur.Fiabilite, err = r.n(fmt.Sprintf("capteurs.%d.fiabilite", i))
+				}
+				anciens = append(anciens, capteur)
 			}
 			if err == nil {
-				capteur.Fiabilite, err = r.n(fmt.Sprintf("capteurs.%d.fiabilite", i))
+				etat.Sens = MigrerSensBoucle(anciens)
 			}
-			etat.Capteurs = append(etat.Capteurs, capteur)
+		} else if err == nil {
+			etat.Sens = sensParDefautBoucle()
 		}
 		if err == nil {
 			etat.AttentionContenus, err = r.textes("attention_contenus")
@@ -4647,6 +5435,8 @@ func (c *Conscience) ImporterEtatBoucle(texteExporte string) error {
 	if err != nil {
 		return err
 	}
+	// Migration ajout seulement : sens manquants complétés, alias
+	// agrégé recalculé, existants préservés, vue Capteurs dérivée.
+	assurerSensBoucle(etat)
 	c.Boucle = etat
-	return nil
 }

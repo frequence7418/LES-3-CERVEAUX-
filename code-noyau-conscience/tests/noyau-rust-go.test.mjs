@@ -11,7 +11,10 @@
  *    sommeil/rêves/consolidation/rattrapage, discussions, naissance
  *    confirmée, persistance exacte + somme de contrôle FNV-1a,
  *    indicateurs/ablations honnêtes (aucun pourcentage de vraie conscience) ;
- *  - API historique préservée et vérifications de démo boucle présentes.
+ *  - API historique préservée et vérifications de démo boucle présentes ;
+ *  - 30 sens canoniques : liste exacte, catégories, champs, alias
+ *    interoception non compté, migration ajout seulement, effets
+ *    réels, couverture 30/30, zéro import maintenu.
  * Usage : node code-noyau-conscience/tests/noyau-rust-go.test.mjs
  */
 import { readFileSync } from "node:fs";
@@ -163,6 +166,128 @@ for (const etiquette of ["boucle : 9 étapes", "zones différenciées",
   verifier("démo boucle présente : " + etiquette,
     rust.includes(etiquette) && go.includes(etiquette));
 }
+
+
+// ---------- 30 sens canoniques (phase 3) ----------
+const SENS_30 = ["vue", "ouie", "odorat", "gout", "toucher", "vibration",
+  "etirement-peau", "proprioception", "kinesthesie", "equilibre",
+  "acceleration-lineaire", "rotation-tete", "chaleur", "froid",
+  "douleur-mecanique", "douleur-thermique", "douleur-chimique",
+  "demangeaison", "faim", "soif", "satiete", "nausee", "besoin-uriner",
+  "besoin-defequer", "respiration", "rythme-cardiaque",
+  "tension-viscerale", "energie-glycemie", "fatigue", "agence-corps"];
+const CATEGORIES_SENS = {
+  "vue": "recepteurs-externes", "ouie": "recepteurs-externes",
+  "odorat": "recepteurs-externes", "gout": "recepteurs-externes",
+  "toucher": "recepteurs-externes", "vibration": "recepteurs-externes",
+  "etirement-peau": "recepteurs-externes",
+  "proprioception": "proprio-vestibulaire",
+  "kinesthesie": "proprio-vestibulaire",
+  "equilibre": "proprio-vestibulaire",
+  "acceleration-lineaire": "proprio-vestibulaire",
+  "rotation-tete": "proprio-vestibulaire",
+  "chaleur": "recepteurs-externes", "froid": "recepteurs-externes",
+  "douleur-mecanique": "recepteurs-externes",
+  "douleur-thermique": "recepteurs-externes",
+  "douleur-chimique": "recepteurs-externes",
+  "demangeaison": "recepteurs-externes",
+  "faim": "interoception", "soif": "interoception",
+  "satiete": "interoception", "nausee": "interoception",
+  "besoin-uriner": "interoception", "besoin-defequer": "interoception",
+  "respiration": "interoception", "rythme-cardiaque": "interoception",
+  "tension-viscerale": "interoception",
+  "energie-glycemie": "interoception", "fatigue": "interoception",
+  "agence-corps": "perception-integree",
+};
+function listeSens(source, marqueur, fin) {
+  const debut = source.indexOf(marqueur);
+  if (debut < 0) return [];
+  const blocListe = source.slice(debut, source.indexOf(fin, debut));
+  return [...blocListe.matchAll(/"([a-z][a-z-]*)"/g)].map((m) => m[1])
+    .filter((x) => SENS_30.includes(x));
+}
+verifier("sens : liste canonique unique 30 clés, ordre exact (rust)",
+  JSON.stringify(listeSens(rust, "pub const SENS_CANONIQUES_30", "];")) ===
+    JSON.stringify(SENS_30));
+verifier("sens : liste canonique unique 30 clés, ordre exact (go)",
+  JSON.stringify(listeSens(go, "var SensCanoniques30", "}")) ===
+    JSON.stringify(SENS_30));
+for (const cle of SENS_30) {
+  verifier("sens défini + catégorie : " + cle,
+    rust.includes('("' + cle + '", "' + CATEGORIES_SENS[cle] + '"') &&
+    go.includes('{"' + cle + '", "' + CATEGORIES_SENS[cle] + '"'));
+}
+verifier("sens : catégories 13/5/11/1 dans la table canonique",
+  Object.values(CATEGORIES_SENS)
+    .filter((c) => c === "recepteurs-externes").length === 13 &&
+  Object.values(CATEGORIES_SENS)
+    .filter((c) => c === "proprio-vestibulaire").length === 5 &&
+  Object.values(CATEGORIES_SENS)
+    .filter((c) => c === "interoception").length === 11 &&
+  Object.values(CATEGORIES_SENS)
+    .filter((c) => c === "perception-integree").length === 1);
+contientLesDeux("sens : champs d'état complets",
+  ["pub struct SensBoucle", "pub valeur", "pub intensite",
+   "pub fiabilite", "pub seuil", "pub adaptation", "pub source",
+   "pub categorie", "pub compte_dans_couverture"],
+  ["type SensBoucle struct", "Valeur", "Intensite", "Fiabilite",
+   "Seuil", "Adaptation", "Source", "Categorie",
+   "CompteDansCouverture"]);
+contientLesDeux("sens : alias interoception agrégé non compté",
+  ["ALIAS_INTEROCEPTION_BOUCLE", "alias-herite-agrege",
+   "compte_dans_couverture: false", "SENS_INTEROCEPTION_CLES"],
+  ["AliasInteroceptionBoucle", "alias-herite-agrege",
+   "CompteDansCouverture: false", "sensInteroceptionCles"]);
+contientLesDeux("sens : API lire/écrire/couverture/migration",
+  ["lire_sens_boucle", "ecrire_sens_boucle", "definir_sens_boucle",
+   "couverture_sens_boucle", "migrer_sens_boucle",
+   "pub struct CouvertureSensBoucle"],
+  ["LireSensBoucle", "EcrireSensBoucle", "DefinirSensBoucle",
+   "CouvertureSensBoucle", "MigrerSensBoucle",
+   "type CouvertureSensBoucle struct"]);
+contientLesDeux("sens : migration ajout seulement depuis 8 capteurs",
+  ["Migration ajout seulement depuis les 8 anciens capteurs",
+   "anciens_capteurs", '"capteurs.n"', "migrer_sens_boucle(&anciens)"],
+  ["migration ajout seulement depuis les 8 anciens",
+   "MigrerSensBoucle([]CapteurBoucle{", '"capteurs.n"',
+   "etat.Sens = MigrerSensBoucle(anciens)"]);
+contientLesDeux("sens : persistance champs complets sens.*",
+  ['"sens.n"', ".intensite", ".seuil", ".adaptation", ".source",
+   ".categorie", ".compte_dans_couverture"],
+  ['"sens.n"', ".intensite", ".seuil", ".adaptation", ".source",
+   ".categorie", ".compte_dans_couverture"]);
+contientLesDeux("sens : effets réels souffrance/soulagement/manger/boire",
+  ["souffrance:", "objectif-soulagement", "objectif-manger:faim",
+   "objectif-boire:soif", "chercher un soulagement pour"],
+  ["souffrance:", "objectif-soulagement", "objectif-manger:faim",
+   "objectif-boire:soif", "chercher un soulagement pour"]);
+contientLesDeux("sens : effets repos/prudence/anxiété/calme/agence",
+  ["objectif-repos:fatigue", "objectif-repos:energie-glycemie-basse",
+   "posture-prudente:equilibre-bas",
+   "deplacement-prudent:proprioception-basse", "anxiete:",
+   "calme:respiration-rythme-tension", "attribution-soi:agence-corps",
+   "attribution-incertaine:agence-corps-basse"],
+  ["objectif-repos:fatigue", "objectif-repos:energie-glycemie-basse",
+   "posture-prudente:equilibre-bas",
+   "deplacement-prudent:proprioception-basse", "anxiete:",
+   "calme:respiration-rythme-tension", "attribution-soi:agence-corps",
+   "attribution-incertaine:agence-corps-basse"]);
+contientLesDeux("sens : couverture 30/30 indicateurs + résultat",
+  ["sens_presents", "sens_total", "couverture_sens",
+   "alias_interoception_present", "effets_sens"],
+  ["SensPresents", "SensTotal", "CouvertureSens",
+   "AliasInteroceptionPresent", "EffetsSens"]);
+contientLesDeux("sens : démos couverture/migration/effets/ablation 7/30",
+  ["sens : couverture 30/30, alias non compté",
+   "sens : migration ajout seulement depuis 8 capteurs",
+   "sens : douleur -> souffrance + objectif soulagement, faim -> manger",
+   "sens : ablation retour 8 capteurs = couverture 7/30"],
+  ["sens : couverture 30/30, alias non compté",
+   "sens : migration ajout seulement depuis 8 capteurs",
+   "sens : douleur -> souffrance + soulagement, faim -> manger",
+   "sens : ablation retour 8 capteurs = couverture 7/30"]);
+verifier("sens : zéro import maintenu (rust aucun use, go aucun import)",
+  !/^\s*use\s/m.test(rust) && !/^\s*import\s/m.test(go));
 
 // ---------- équilibre grossier des accolades (hors chaînes/commentaires) ----------
 function equilibre(source) {

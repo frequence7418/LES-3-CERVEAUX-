@@ -20,6 +20,8 @@
 //   POST /temps        {jours}            rattrapage (sommeil/rêves inclus)
 //   POST /avatar       {humeur?, posture?, etat?, lieu?}  avatar petit cerveau
 //   POST /parler       {message}          réponse + cycle de boucle
+//   GET  /sens         les 30 sens + alias herite + couverture 30/30
+//   POST /sens         {cle, valeur|entree, source?} ecrit un sens, effets reels
 //   POST /importer     {paquet}           restaure l'état exact (somme vérifiée)
 // Routes historiques conservées : POST /percevoir, POST /emotion.
 //
@@ -88,6 +90,9 @@ const serveur = createServer(async (req, res) => {
     if (req.method === "GET" && chemin === "/indicateurs") {
       return repondreJson(res, 200, conscience.indicateursBoucle());
     }
+    if (req.method === "GET" && chemin === "/sens") {
+      return repondreJson(res, 200, conscience.lireSens());
+    }
     if (req.method === "GET" && chemin === "/exporter") {
       return repondreJson(res, 200, JSON.parse(conscience.exporterEtatBoucle()));
     }
@@ -151,6 +156,21 @@ const serveur = createServer(async (req, res) => {
       }
       conscience.importerEtatBoucle(paquet); // lève si somme invalide
       return repondreJson(res, 200, { importe: true, indicateurs: conscience.indicateursBoucle() });
+    }
+    if (chemin === "/sens") {
+      if (!corps.cle) return repondreJson(res, 400, { erreur: "cle de sens manquante" });
+      try {
+        const entree = corps.entree !== undefined ? corps.entree
+          : (corps.valeur !== undefined || corps.intensite !== undefined
+            ? { valeur: corps.valeur, intensite: corps.intensite, fiabilite: corps.fiabilite,
+                seuil: corps.seuil, adaptation: corps.adaptation }
+            : corps.valeur);
+        const resultat = conscience.ecrireSens(String(corps.cle), entree,
+          corps.source ? { source: corps.source } : undefined);
+        return repondreJson(res, 200, { ...resultat, indicateurs: conscience.indicateursBoucle() });
+      } catch (erreur) {
+        return repondreJson(res, 400, { erreur: erreur.message });
+      }
     }
     if (chemin === "/percevoir") { // historique : fait vécu, boucle complète
       const fait = texteRequis(corps, "fait");

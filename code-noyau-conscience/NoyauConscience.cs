@@ -952,6 +952,21 @@ namespace NoyauConsciencePortable
         {
             return RepondreBoucle(message, null);
         }
+        public CarteBoucle LireSens(string nom) { return boucle.LireSens(nom); }
+        public CarteBoucle LireSens() { return boucle.LireSens(); }
+        public CarteBoucle EcrireSens(string nom, CarteBoucle detail)
+        {
+            CarteBoucle r = boucle.EcrireSens(nom, detail);
+            SynchroniserDepuisBoucle();
+            return r;
+        }
+        public CarteBoucle EcrireSens(string nom, double intensite)
+        {
+            CarteBoucle r = boucle.EcrireSens(nom, intensite);
+            SynchroniserDepuisBoucle();
+            return r;
+        }
+        public CarteBoucle CouvertureSens() { return boucle.CouvertureSens(); }
         public CarteBoucle Indicateurs() { return boucle.Indicateurs(); }
         public CarteBoucle Ablation(string mecanisme) { return boucle.Ablation(mecanisme); }
         public string ExporterEtat() { return boucle.ExporterEtat(); }
@@ -1052,7 +1067,9 @@ namespace NoyauConsciencePortable
                    "), motifs souffrance/plaisir/doute/ego " + (int)souffrance + "/" +
                    (int)plaisir + "/" + (int)douteMotif + "/" + (int)ego +
                    ", ancrage " + Outils.FormaterNombre(orientationAncrage, 2) +
-                   ", autonomie d'attribution " + Outils.FormaterNombre(autonomieAttribution, 2);
+                   ", autonomie d'attribution " + Outils.FormaterNombre(autonomieAttribution, 2) +
+                   ", sens " + BoucleFonctionnelle.TexteEnfant(
+                       boucle.CouvertureSens(), "couverture", "");
         }
 
         private double AncrageValeurs(string texte)
@@ -2361,7 +2378,7 @@ namespace NoyauConsciencePortable
             double age = NombreEnfant(desc, "age", 30.0);
             string lieu = TexteEnfant(desc, "environnement", "");
             if (LongueurTexte(lieu) == 0) lieu = "maison";
-            return CartePaires(new object[]
+            CarteBoucle etat = CartePaires(new object[]
             {
                 "version", VersionBoucle,
                 "id", identifiant,
@@ -2398,8 +2415,12 @@ namespace NoyauConsciencePortable
                     "lieu", lieu,
                     "position", CartePaires(new object[]
                         { "x", 0.0, "y", 0.0, "z", 0.0 }),
-                    "energie", 80.0, "faim", 25.0, "fatigue", 20.0,
-                    "douleur", 0.0,
+                    "energie", 80.0, "faim", 25.0, "soif", 0.0,
+                    "fatigue", 20.0, "douleur", 0.0,
+                    "posture", "normale", "deplacement_prudent", false,
+                    "attribution_corps", "soi",
+                    "objectifs_sensoriels", new ListeBoucle(),
+                    "derniers_effets_sensoriels", new ListeBoucle(),
                     "schema", CartePaires(new object[]
                     {
                         "parties", ListePaires(new object[]
@@ -2411,16 +2432,10 @@ namespace NoyauConsciencePortable
                             "se deplacer", "manipuler"
                         })
                     }),
-                    "capteurs", CartePaires(new object[]
+                    "capteurs", CreerCapteursSens(),
+                    "alias_herites", CartePaires(new object[]
                     {
-                        "vue", Capteur(0.9, null),
-                        "ouie", Capteur(0.88, null),
-                        "toucher", Capteur(0.92, null),
-                        "gout", Capteur(0.75, null),
-                        "odorat", Capteur(0.78, null),
-                        "proprioception", Capteur(0.95, "debout"),
-                        "equilibre", Capteur(0.95, 0.95),
-                        "interoception", Capteur(0.85, null)
+                        "interoception", AliasInteroceptionDefaut()
                     }),
                     "actionneurs", CartePaires(new object[]
                     {
@@ -2473,7 +2488,8 @@ namespace NoyauConsciencePortable
                     "interruptions_conscient", 0.0,
                     "modulations_pendant_enregistrement", 0.0,
                     "controle_par_conscient", true,
-                    "dernier_changement", null
+                    "dernier_changement", null,
+                    "attribution_corps", "soi"
                 }),
                 "souvenirs", new ListeBoucle(),
                 "resumes_supprimes", new ListeBoucle(),
@@ -2536,6 +2552,26 @@ namespace NoyauConsciencePortable
                 }),
                 "sources", sources
             });
+            CarteBoucle initiaux = new CarteBoucle();
+            string[] clesInit = new string[] { "sens", "capteurs" };
+            for (int i = 0; i < clesInit.Length; i++)
+            {
+                if (description != null &&
+                    EstCarte(description.Obtenir(clesInit[i])))
+                {
+                    CarteBoucle fournis =
+                        (CarteBoucle)description.Obtenir(clesInit[i]);
+                    string[] nomsInit = fournis.ClesTableau();
+                    for (int j = 0; j < nomsInit.Length; j++)
+                        initiaux.Mettre(nomsInit[j],
+                                        Copier(fournis.Obtenir(nomsInit[j])));
+                }
+            }
+            if (initiaux.Nombre > 0)
+                AppliquerEffetsSens(etat,
+                    AppliquerSensFournis(etat, initiaux, "vecu"));
+            RecalculerObjectifsSensoriels(etat);
+            return etat;
         }
         public static void FusionnerDefauts(CarteBoucle cible, CarteBoucle defaut)
         {
@@ -2559,6 +2595,7 @@ namespace NoyauConsciencePortable
                 EstCarte(etat.Obtenir("description"))
                     ? (CarteBoucle)etat.Obtenir("description") : null, options);
             FusionnerDefauts(etat, defaut);
+            MigrerSensEtat(etat);
             etat.Mettre("version", VersionBoucle);
             if (!EstListe(etat.Obtenir("souvenirs")))
                 etat.Mettre("souvenirs", new ListeBoucle());
@@ -2633,6 +2670,741 @@ namespace NoyauConsciencePortable
                 EgalTexte(s, "information") || EgalTexte(s, "lu") ||
                 EgalTexte(s, "entendu")) return "information-recue";
             return "vecu";
+        }
+
+
+        // ------------------------------------------------------- 30 sens
+        // Liste canonique unique (phase 3), clés ASCII exactes, dans
+        // l'ordre. Catégories : recepteurs-externes,
+        // proprio-vestibulaire, interoception, perception-integree.
+        // Chaque sens : valeur, intensite/fiabilite/seuil/adaptation
+        // dans 0..1, source vecu/imagine/reve/information-recue,
+        // categorie. L'ancien « interoception » est un alias hérité
+        // agrégé, documenté, non compté dans la couverture 30/30,
+        // préservé en migration sous corps.alias_herites. Migration
+        // depuis 8 capteurs en ajout seulement.
+        public static readonly string[] SensCanoniquesBoucle = new string[]
+        {
+            "vue", "ouie", "odorat", "gout", "toucher", "vibration",
+            "etirement-peau", "proprioception", "kinesthesie", "equilibre",
+            "acceleration-lineaire", "rotation-tete", "chaleur", "froid",
+            "douleur-mecanique", "douleur-thermique", "douleur-chimique",
+            "demangeaison", "faim", "soif", "satiete", "nausee",
+            "besoin-uriner", "besoin-defequer", "respiration",
+            "rythme-cardiaque", "tension-viscerale", "energie-glycemie",
+            "fatigue", "agence-corps"
+        };
+        public static readonly string[] CategoriesSensBoucle = new string[]
+        {
+            "recepteurs-externes", "recepteurs-externes",
+            "recepteurs-externes", "recepteurs-externes",
+            "recepteurs-externes", "recepteurs-externes",
+            "recepteurs-externes", "proprio-vestibulaire",
+            "proprio-vestibulaire", "proprio-vestibulaire",
+            "proprio-vestibulaire", "proprio-vestibulaire",
+            "recepteurs-externes", "recepteurs-externes",
+            "recepteurs-externes", "recepteurs-externes",
+            "recepteurs-externes", "recepteurs-externes",
+            "interoception", "interoception", "interoception",
+            "interoception", "interoception", "interoception",
+            "interoception", "interoception", "interoception",
+            "interoception", "interoception", "perception-integree"
+        };
+        public static int IndiceSens(string cle)
+        {
+            for (int i = 0; i < SensCanoniquesBoucle.Length; i++)
+                if (EgalTexte(SensCanoniquesBoucle[i], cle)) return i;
+            return -1;
+        }
+        public static string CategorieSens(string cle)
+        {
+            int i = IndiceSens(cle);
+            return i < 0 ? "" : CategoriesSensBoucle[i];
+        }
+        public static CarteBoucle SensDefaut(string cle)
+        {
+            double[] fiabilites = new double[]
+            {
+                0.9, 0.88, 0.78, 0.75, 0.92, 0.85, 0.85, 0.95, 0.9, 0.95,
+                0.9, 0.9, 0.85, 0.85, 0.9, 0.88, 0.85, 0.8, 0.85, 0.85,
+                0.8, 0.85, 0.85, 0.85, 0.9, 0.9, 0.8, 0.8, 0.85, 0.9
+            };
+            double[] seuils = new double[]
+            {
+                0.05, 0.05, 0.1, 0.1, 0.05, 0.08, 0.08, 0.05, 0.05, 0.05,
+                0.08, 0.08, 0.1, 0.1, 0.05, 0.05, 0.08, 0.1, 0.1, 0.1,
+                0.1, 0.08, 0.1, 0.1, 0.05, 0.05, 0.1, 0.1, 0.1, 0.05
+            };
+            double[] adaptations = new double[]
+            {
+                0.1, 0.1, 0.35, 0.25, 0.15, 0.2, 0.2, 0.05, 0.1, 0.05,
+                0.15, 0.15, 0.3, 0.3, 0.05, 0.05, 0.1, 0.2, 0.05, 0.05,
+                0.1, 0.05, 0.05, 0.05, 0.2, 0.1, 0.1, 0.05, 0.05, 0.05
+            };
+            int i = IndiceSens(cle);
+            object valeur = null;
+            double intensite = 0.0;
+            if (EgalTexte(cle, "proprioception"))
+            {
+                valeur = "debout";
+                intensite = 0.95;
+            }
+            else if (EgalTexte(cle, "equilibre"))
+            {
+                valeur = 0.95;
+                intensite = 0.95;
+            }
+            else if (EgalTexte(cle, "agence-corps"))
+            {
+                valeur = "soi";
+                intensite = 0.9;
+            }
+            return CartePaires(new object[]
+            {
+                "valeur", valeur, "intensite", intensite,
+                "fiabilite", i < 0 ? 0.85 : fiabilites[i],
+                "seuil", i < 0 ? 0.1 : seuils[i],
+                "adaptation", i < 0 ? 0.0 : adaptations[i],
+                "source", "vecu", "categorie", CategorieSens(cle)
+            });
+        }
+        public static CarteBoucle CreerCapteursSens()
+        {
+            CarteBoucle capteurs = new CarteBoucle();
+            for (int i = 0; i < SensCanoniquesBoucle.Length; i++)
+                capteurs.Mettre(SensCanoniquesBoucle[i],
+                                SensDefaut(SensCanoniquesBoucle[i]));
+            return capteurs;
+        }
+        public static ListeBoucle AgregatInteroception()
+        {
+            ListeBoucle liste = new ListeBoucle();
+            for (int i = 0; i < SensCanoniquesBoucle.Length; i++)
+                if (EgalTexte(CategoriesSensBoucle[i], "interoception"))
+                    liste.Ajouter(SensCanoniquesBoucle[i]);
+            return liste;
+        }
+        public static CarteBoucle AliasInteroceptionDefaut()
+        {
+            return CartePaires(new object[]
+            {
+                "valeur", null, "intensite", 0.0, "fiabilite", 0.85,
+                "seuil", 0.1, "adaptation", 0.0, "source", "vecu",
+                "categorie", "alias-herite-agrege",
+                "agrege_de", AgregatInteroception(),
+                "compte_dans_couverture", false,
+                "documentation", "ancien capteur agrege interoception, " +
+                    "remplace par les sens interoceptifs detailles ; " +
+                    "alias herite preserve, non compte dans les 30 sens"
+            });
+        }
+        public static double NiveauSens(CarteBoucle sens)
+        {
+            if (EstNombre(sens.Obtenir("valeur")))
+                return Borner(NombreEnfant(sens, "valeur", 0.0), 0.0, 1.0);
+            return Borner(NombreEnfant(sens, "intensite", 0.0), 0.0, 1.0);
+        }
+        public static bool SensPercu(CarteBoucle sens)
+        {
+            double intensite = Borner(
+                NombreEnfant(sens, "intensite", 0.0), 0.0, 1.0);
+            return intensite > 0.0 && intensite >= Borner(
+                NombreEnfant(sens, "seuil", 0.0), 0.0, 1.0);
+        }
+        public static double IntensiteEffectiveSens(CarteBoucle sens)
+        {
+            if (!SensPercu(sens)) return 0.0;
+            return Arrondir(NiveauSens(sens) *
+                Borner(NombreEnfant(sens, "fiabilite", 0.0), 0.0, 1.0) *
+                (1.0 - Borner(NombreEnfant(sens, "adaptation", 0.0),
+                              0.0, 1.0) / 2.0), 4);
+        }
+        public static CarteBoucle NormaliserSens(string cle, CarteBoucle sens)
+        {
+            CarteBoucle defaut = SensDefaut(cle);
+            string[] champs = new string[]
+            {
+                "valeur", "intensite", "fiabilite", "seuil", "adaptation",
+                "source", "categorie"
+            };
+            for (int i = 0; i < champs.Length; i++)
+                if (!sens.Contient(champs[i]))
+                    sens.Mettre(champs[i], Copier(defaut.Obtenir(champs[i])));
+            string[] gradues = new string[]
+                { "intensite", "fiabilite", "seuil", "adaptation" };
+            for (int i = 0; i < gradues.Length; i++)
+                sens.Mettre(gradues[i], Borner(
+                    NombreEnfant(sens, gradues[i],
+                                 NombreEnfant(defaut, gradues[i], 0.0)),
+                    0.0, 1.0));
+            sens.Mettre("source", SourceNormalisee(sens.Obtenir("source")));
+            sens.Mettre("categorie", CategorieSens(cle));
+            return sens;
+        }
+        public static CarteBoucle MigrerSensEtat(CarteBoucle etat)
+        {
+            CarteBoucle corps = CarteEnfant(etat, "corps");
+            CarteBoucle capteurs = CarteEnfant(corps, "capteurs");
+            CarteBoucle alias = CarteEnfant(corps, "alias_herites");
+            if (capteurs.Contient("interoception"))
+            {
+                object ancienObjet = capteurs.Obtenir("interoception");
+                capteurs.Supprimer("interoception");
+                CarteBoucle ancien = EstCarte(ancienObjet)
+                    ? (CarteBoucle)ancienObjet
+                    : CartePaires(new object[] { "valeur", ancienObjet });
+                CarteBoucle existant = EstCarte(alias.Obtenir("interoception"))
+                    ? (CarteBoucle)alias.Obtenir("interoception") : null;
+                bool existantRempli = existant != null &&
+                    (existant.Obtenir("valeur") != null ||
+                     NombreEnfant(existant, "intensite", 0.0) > 0.0);
+                CarteBoucle baseAlias = existantRempli ? existant : ancien;
+                CarteBoucle conserve = AliasInteroceptionDefaut();
+                string[] clesBase = baseAlias.ClesTableau();
+                for (int i = 0; i < clesBase.Length; i++)
+                    conserve.Mettre(clesBase[i],
+                                    Copier(baseAlias.Obtenir(clesBase[i])));
+                string[] gradues = new string[]
+                    { "intensite", "fiabilite", "seuil", "adaptation" };
+                for (int i = 0; i < gradues.Length; i++)
+                    conserve.Mettre(gradues[i], Borner(
+                        NombreEnfant(conserve, gradues[i], 0.0), 0.0, 1.0));
+                conserve.Mettre("source",
+                    SourceNormalisee(conserve.Obtenir("source")));
+                conserve.Mettre("categorie", "alias-herite-agrege");
+                conserve.Mettre("agrege_de", AgregatInteroception());
+                conserve.Mettre("compte_dans_couverture", false);
+                if (LongueurTexte(TexteEnfant(
+                        conserve, "documentation", "")) == 0)
+                    conserve.Mettre("documentation", TexteEnfant(
+                        AliasInteroceptionDefaut(), "documentation", ""));
+                alias.Mettre("interoception", conserve);
+            }
+            else if (!alias.Contient("interoception"))
+                alias.Mettre("interoception", AliasInteroceptionDefaut());
+            for (int i = 0; i < SensCanoniquesBoucle.Length; i++)
+            {
+                string cle = SensCanoniquesBoucle[i];
+                if (!capteurs.Contient(cle))
+                    capteurs.Mettre(cle, SensDefaut(cle));
+                else if (EstCarte(capteurs.Obtenir(cle)))
+                    NormaliserSens(cle, (CarteBoucle)capteurs.Obtenir(cle));
+                else
+                    capteurs.Mettre(cle, NormaliserSens(cle,
+                        CartePaires(new object[]
+                            { "valeur", capteurs.Obtenir(cle) })));
+            }
+            return etat;
+        }
+        public static CarteBoucle CouvertureSensEtat(CarteBoucle etat)
+        {
+            AssurerEtat(etat);
+            CarteBoucle capteurs = CarteEnfant(
+                CarteEnfant(etat, "corps"), "capteurs");
+            int presents = 0;
+            double sommeFiabilite = 0.0;
+            string[] categories = new string[]
+            {
+                "recepteurs-externes", "proprio-vestibulaire",
+                "interoception", "perception-integree"
+            };
+            CarteBoucle parCategorie = new CarteBoucle();
+            ListeBoucle manquants = new ListeBoucle();
+            for (int c = 0; c < categories.Length; c++)
+            {
+                int presentsCat = 0;
+                int totalCat = 0;
+                for (int i = 0; i < SensCanoniquesBoucle.Length; i++)
+                {
+                    if (!EgalTexte(CategoriesSensBoucle[i], categories[c]))
+                        continue;
+                    totalCat = totalCat + 1;
+                    if (capteurs.Contient(SensCanoniquesBoucle[i]))
+                        presentsCat = presentsCat + 1;
+                }
+                parCategorie.Mettre(categories[c], CartePaires(new object[]
+                {
+                    "presents", (double)presentsCat,
+                    "total", (double)totalCat
+                }));
+            }
+            for (int i = 0; i < SensCanoniquesBoucle.Length; i++)
+            {
+                string cle = SensCanoniquesBoucle[i];
+                if (capteurs.Contient(cle))
+                {
+                    presents = presents + 1;
+                    sommeFiabilite = sommeFiabilite + NombreEnfant(
+                        CarteEnfant(capteurs, cle), "fiabilite", 0.0);
+                }
+                else manquants.Ajouter(cle);
+            }
+            CarteBoucle alias = CarteEnfant(
+                CarteEnfant(etat, "corps"), "alias_herites");
+            ListeBoucle aliasListe = new ListeBoucle();
+            string[] clesAlias = alias.ClesTableau();
+            for (int i = 0; i < clesAlias.Length; i++)
+                aliasListe.Ajouter(clesAlias[i]);
+            return CartePaires(new object[]
+            {
+                "presents", (double)presents,
+                "total", (double)SensCanoniquesBoucle.Length,
+                "couverture", EntierTexte(presents) + "/" +
+                    EntierTexte(SensCanoniquesBoucle.Length),
+                "par_categorie", parCategorie,
+                "manquants", manquants,
+                "alias_herites", aliasListe,
+                "alias_compte_dans_couverture", false,
+                "fiabilite_moyenne", presents > 0
+                    ? Arrondir(sommeFiabilite / presents, 4) : 0.0
+            });
+        }
+        public static CarteBoucle LireSensEtat(CarteBoucle etat, string nom)
+        {
+            AssurerEtat(etat);
+            CarteBoucle corps = CarteEnfant(etat, "corps");
+            if (nom == null)
+            {
+                CarteBoucle outSens = new CarteBoucle();
+                CarteBoucle capteurs = CarteEnfant(corps, "capteurs");
+                for (int i = 0; i < SensCanoniquesBoucle.Length; i++)
+                    outSens.Mettre(SensCanoniquesBoucle[i], Copier(
+                        capteurs.Obtenir(SensCanoniquesBoucle[i])));
+                return outSens;
+            }
+            if (EgalTexte(nom, "interoception"))
+                return CopierCarte(CarteEnfant(
+                    CarteEnfant(corps, "alias_herites"), "interoception"));
+            if (IndiceSens(nom) < 0)
+                return CartePaires(new object[]
+                {
+                    "erreur", "sens inconnu : " + nom, "refusee", true
+                });
+            return CopierCarte(CarteEnfant(
+                CarteEnfant(corps, "capteurs"), nom));
+        }
+        public static ListeBoucle AppliquerSensFournis(
+            CarteBoucle etat, CarteBoucle fournis, string sourceDefaut)
+        {
+            MigrerSensEtat(etat);
+            ListeBoucle modifies = new ListeBoucle();
+            if (fournis == null) return modifies;
+            CarteBoucle corps = CarteEnfant(etat, "corps");
+            CarteBoucle capteurs = CarteEnfant(corps, "capteurs");
+            string[] noms = fournis.ClesTableau();
+            for (int i = 0; i < noms.Length; i++)
+            {
+                string nom = noms[i];
+                object valeur = fournis.Obtenir(nom);
+                if (EgalTexte(nom, "interoception"))
+                {
+                    CarteBoucle alias = CarteEnfant(
+                        CarteEnfant(corps, "alias_herites"),
+                        "interoception");
+                    if (EstCarte(valeur))
+                    {
+                        CarteBoucle detail = (CarteBoucle)valeur;
+                        string[] cles = detail.ClesTableau();
+                        for (int j = 0; j < cles.Length; j++)
+                            alias.Mettre(cles[j],
+                                         Copier(detail.Obtenir(cles[j])));
+                    }
+                    else alias.Mettre("valeur", Copier(valeur));
+                    string[] gradues = new string[]
+                        { "intensite", "fiabilite", "seuil", "adaptation" };
+                    for (int j = 0; j < gradues.Length; j++)
+                        alias.Mettre(gradues[j], Borner(
+                            NombreEnfant(alias, gradues[j], 0.0), 0.0, 1.0));
+                    alias.Mettre("source", SourceNormalisee(
+                        alias.Contient("source")
+                            ? alias.Obtenir("source") : sourceDefaut));
+                    alias.Mettre("categorie", "alias-herite-agrege");
+                    alias.Mettre("compte_dans_couverture", false);
+                    continue;
+                }
+                if (IndiceSens(nom) < 0) continue;
+                CarteBoucle sens = CarteEnfant(capteurs, nom);
+                if (EstCarte(valeur))
+                {
+                    CarteBoucle detail = (CarteBoucle)valeur;
+                    string[] champs = new string[]
+                    {
+                        "valeur", "intensite", "fiabilite", "seuil",
+                        "adaptation", "source"
+                    };
+                    for (int j = 0; j < champs.Length; j++)
+                        if (detail.Contient(champs[j]))
+                            sens.Mettre(champs[j],
+                                        Copier(detail.Obtenir(champs[j])));
+                    if (detail.Contient("valeur") &&
+                        !detail.Contient("intensite") &&
+                        EstNombre(detail.Obtenir("valeur")))
+                        sens.Mettre("intensite", Borner(
+                            NombreEnfant(detail, "valeur", 0.0), 0.0, 1.0));
+                    if (!detail.Contient("source"))
+                        sens.Mettre("source",
+                                    SourceNormalisee(sourceDefaut));
+                }
+                else
+                {
+                    sens.Mettre("valeur", Copier(valeur));
+                    sens.Mettre("source", SourceNormalisee(sourceDefaut));
+                    if (EstNombre(valeur))
+                        sens.Mettre("intensite", Borner(
+                            NombreDe(valeur, 0.0), 0.0, 1.0));
+                    else if (NombreEnfant(sens, "intensite", 0.0) <= 0.0)
+                        sens.Mettre("intensite", Maximum(
+                            NombreEnfant(sens, "seuil", 0.0), 0.5));
+                }
+                NormaliserSens(nom, sens);
+                modifies.Ajouter(nom);
+            }
+            return modifies;
+        }
+        public static CarteBoucle ObjectifSensoriel(
+            string sens, string texte, double priorite)
+        {
+            return CartePaires(new object[]
+            {
+                "cerveau", "petit_cerveau", "texte", texte,
+                "priorite", Arrondir(Borner(priorite, 0.0, 100.0), 2),
+                "horizon", "corps", "sens", sens
+            });
+        }
+        public static ListeBoucle RecalculerObjectifsSensoriels(
+            CarteBoucle etat)
+        {
+            MigrerSensEtat(etat);
+            CarteBoucle corps = CarteEnfant(etat, "corps");
+            CarteBoucle capteurs = CarteEnfant(corps, "capteurs");
+            ListeBoucle objectifs = new ListeBoucle();
+            string[][] soulagements = new string[][]
+            {
+                new string[] { "douleur-mecanique",
+                    "soulager la douleur mecanique" },
+                new string[] { "douleur-thermique",
+                    "soulager la douleur thermique" },
+                new string[] { "douleur-chimique",
+                    "soulager la douleur chimique" },
+                new string[] { "demangeaison",
+                    "soulager la demangeaison" },
+                new string[] { "nausee",
+                    "soulager la nausee et se reposer" }
+            };
+            double douleurMax = -1.0;
+            for (int i = 0; i < 3; i++)
+            {
+                CarteBoucle sens = CarteEnfant(capteurs, soulagements[i][0]);
+                if (SensPercu(sens) && NiveauSens(sens) > douleurMax)
+                    douleurMax = NiveauSens(sens);
+            }
+            if (douleurMax >= 0.0)
+                corps.Mettre("douleur", Borner(douleurMax * 100.0, 0.0, 100.0));
+            for (int i = 0; i < soulagements.Length; i++)
+            {
+                CarteBoucle sens = CarteEnfant(capteurs, soulagements[i][0]);
+                if (SensPercu(sens) && NiveauSens(sens) >= 0.35)
+                    objectifs.Ajouter(ObjectifSensoriel(
+                        soulagements[i][0], soulagements[i][1],
+                        70.0 + 30.0 * NiveauSens(sens)));
+            }
+            CarteBoucle sensFaim = CarteEnfant(capteurs, "faim");
+            if (SensPercu(sensFaim))
+            {
+                corps.Mettre("faim",
+                    Borner(NiveauSens(sensFaim) * 100.0, 0.0, 100.0));
+                if (NiveauSens(sensFaim) >= 0.5)
+                    objectifs.Ajouter(ObjectifSensoriel("faim",
+                        "manger pour restaurer l energie",
+                        65.0 + 30.0 * NiveauSens(sensFaim)));
+            }
+            CarteBoucle sensSoif = CarteEnfant(capteurs, "soif");
+            if (SensPercu(sensSoif))
+            {
+                corps.Mettre("soif",
+                    Borner(NiveauSens(sensSoif) * 100.0, 0.0, 100.0));
+                if (NiveauSens(sensSoif) >= 0.5)
+                    objectifs.Ajouter(ObjectifSensoriel("soif",
+                        "boire pour s hydrater",
+                        65.0 + 30.0 * NiveauSens(sensSoif)));
+            }
+            CarteBoucle sensSatiete = CarteEnfant(capteurs, "satiete");
+            if (SensPercu(sensSatiete) && NiveauSens(sensSatiete) >= 0.7)
+                objectifs.Ajouter(ObjectifSensoriel("satiete",
+                    "cesser de manger, satiete atteinte",
+                    55.0 + 20.0 * NiveauSens(sensSatiete)));
+            CarteBoucle sensFatigue = CarteEnfant(capteurs, "fatigue");
+            if (SensPercu(sensFatigue))
+            {
+                corps.Mettre("fatigue",
+                    Borner(NiveauSens(sensFatigue) * 100.0, 0.0, 100.0));
+                if (NiveauSens(sensFatigue) >= 0.5)
+                    objectifs.Ajouter(ObjectifSensoriel("fatigue",
+                        "se reposer et consolider",
+                        65.0 + 30.0 * NiveauSens(sensFatigue)));
+            }
+            CarteBoucle sensEnergie = CarteEnfant(capteurs, "energie-glycemie");
+            if (SensPercu(sensEnergie))
+            {
+                corps.Mettre("energie",
+                    Borner(NiveauSens(sensEnergie) * 100.0, 0.0, 100.0));
+                if (NiveauSens(sensEnergie) <= 0.3)
+                    objectifs.Ajouter(ObjectifSensoriel("energie-glycemie",
+                        "se reposer et restaurer l energie",
+                        90.0 - 30.0 * NiveauSens(sensEnergie)));
+            }
+            bool prudent = false;
+            string[] clesEquilibre = new string[]
+                { "equilibre", "proprioception" };
+            for (int i = 0; i < clesEquilibre.Length; i++)
+            {
+                CarteBoucle sens = CarteEnfant(capteurs, clesEquilibre[i]);
+                if (SensPercu(sens) && NiveauSens(sens) <= 0.45)
+                {
+                    prudent = true;
+                    objectifs.Ajouter(ObjectifSensoriel(clesEquilibre[i],
+                        "posture et deplacement prudents, retrouver " +
+                        "l equilibre", 82.0 - 20.0 * NiveauSens(sens)));
+                }
+            }
+            corps.Mettre("deplacement_prudent", prudent);
+            corps.Mettre("posture", prudent ? "prudente" : "normale");
+            string[][] besoins = new string[][]
+            {
+                new string[] { "besoin-uriner", "aller uriner" },
+                new string[] { "besoin-defequer", "aller a la selle" }
+            };
+            for (int i = 0; i < besoins.Length; i++)
+            {
+                CarteBoucle sens = CarteEnfant(capteurs, besoins[i][0]);
+                if (SensPercu(sens) && NiveauSens(sens) >= 0.5)
+                    objectifs.Ajouter(ObjectifSensoriel(
+                        besoins[i][0], besoins[i][1],
+                        60.0 + 30.0 * NiveauSens(sens)));
+            }
+            string[] clesCalme = new string[]
+                { "respiration", "rythme-cardiaque", "tension-viscerale" };
+            for (int i = 0; i < clesCalme.Length; i++)
+            {
+                CarteBoucle sens = CarteEnfant(capteurs, clesCalme[i]);
+                if (SensPercu(sens) && NiveauSens(sens) >= 0.75)
+                    objectifs.Ajouter(ObjectifSensoriel(clesCalme[i],
+                        "ralentir la respiration et retrouver le calme",
+                        62.0 + 25.0 * NiveauSens(sens)));
+            }
+            string[][] thermiques = new string[][]
+            {
+                new string[] { "chaleur", "se rafraichir" },
+                new string[] { "froid", "se rechauffer" }
+            };
+            for (int i = 0; i < thermiques.Length; i++)
+            {
+                CarteBoucle sens = CarteEnfant(capteurs, thermiques[i][0]);
+                if (SensPercu(sens) && NiveauSens(sens) >= 0.75)
+                    objectifs.Ajouter(ObjectifSensoriel(
+                        thermiques[i][0], thermiques[i][1],
+                        60.0 + 25.0 * NiveauSens(sens)));
+            }
+            CarteBoucle sensAgence = CarteEnfant(capteurs, "agence-corps");
+            if (SensPercu(sensAgence))
+            {
+                string attribution = NiveauSens(sensAgence) >= 0.45
+                    ? "soi" : "incertaine";
+                corps.Mettre("attribution_corps", attribution);
+                CarteEnfant(corps, "schema").Mettre(
+                    "proprietaire", attribution);
+                CarteEnfant(etat, "avatar_petit_cerveau").Mettre(
+                    "attribution_corps", attribution);
+                if (NiveauSens(sensAgence) < 0.45)
+                    objectifs.Ajouter(ObjectifSensoriel("agence-corps",
+                        "verifier l attribution du corps et de l avatar",
+                        80.0 - 25.0 * NiveauSens(sensAgence)));
+            }
+            TrierParNombreDesc(objectifs, "priorite");
+            corps.Mettre("objectifs_sensoriels", objectifs);
+            return objectifs;
+        }
+        public static void AjusterMotifSens(
+            CarteBoucle etat, string nom, double delta)
+        {
+            CarteBoucle motifs = CarteEnfant(etat, "motifs");
+            motifs.Mettre(nom, Borner(
+                NombreEnfant(motifs, nom, 0.0) + delta, 0.0, 100.0));
+        }
+        public static void AjusterEmotionSens(
+            CarteBoucle etat, string nom, double delta)
+        {
+            CarteBoucle emotion = CarteEnfant(
+                CarteEnfant(etat, "emotions"), nom);
+            emotion.Mettre("intensite", Borner(
+                NombreEnfant(emotion, "intensite", 0.0) + delta,
+                0.0, 100.0));
+        }
+        public static CarteBoucle AppliquerEffetsSens(
+            CarteBoucle etat, ListeBoucle modifies)
+        {
+            CarteBoucle capteurs = CarteEnfant(
+                CarteEnfant(etat, "corps"), "capteurs");
+            ListeBoucle effets = new ListeBoucle();
+            for (int i = 0; modifies != null && i < modifies.Nombre; i++)
+            {
+                string cle = TexteDe(modifies.Obtenir(i), "");
+                if (!capteurs.Contient(cle)) continue;
+                CarteBoucle sens = CarteEnfant(capteurs, cle);
+                if (!SensPercu(sens)) continue;
+                double n = NiveauSens(sens);
+                double eff = IntensiteEffectiveSens(sens);
+                if (EgalTexte(cle, "douleur-mecanique") ||
+                    EgalTexte(cle, "douleur-thermique") ||
+                    EgalTexte(cle, "douleur-chimique") ||
+                    EgalTexte(cle, "demangeaison") ||
+                    EgalTexte(cle, "nausee"))
+                {
+                    AjusterMotifSens(etat, "souffrance", 28.0 * eff);
+                    AjusterEmotionSens(etat, "anxiete", 18.0 * eff);
+                    AjusterEmotionSens(etat, "calme", -14.0 * eff);
+                    effets.Ajouter(cle +
+                        ": souffrance et objectif de soulagement");
+                }
+                else if (EgalTexte(cle, "faim"))
+                {
+                    AjusterEmotionSens(etat, "faim", 30.0 * eff);
+                    effets.Ajouter(
+                        "faim: faim corporelle et objectif manger");
+                }
+                else if (EgalTexte(cle, "soif"))
+                    effets.Ajouter(
+                        "soif: soif corporelle et objectif boire");
+                else if (EgalTexte(cle, "satiete") && n >= 0.7)
+                {
+                    CarteBoucle faimSens = CarteEnfant(capteurs, "faim");
+                    faimSens.Mettre("intensite", Borner(
+                        NombreEnfant(faimSens, "intensite", 0.0) * (1.0 - n),
+                        0.0, 1.0));
+                    if (EstNombre(faimSens.Obtenir("valeur")))
+                        faimSens.Mettre("valeur", Borner(
+                            NombreEnfant(faimSens, "valeur", 0.0) * (1.0 - n),
+                            0.0, 1.0));
+                    effets.Ajouter("satiete: faim reduite");
+                }
+                else if (EgalTexte(cle, "fatigue"))
+                {
+                    AjusterEmotionSens(etat, "fatigue", 30.0 * eff);
+                    effets.Ajouter(
+                        "fatigue: fatigue corporelle et objectif repos");
+                }
+                else if (EgalTexte(cle, "energie-glycemie") && n <= 0.3)
+                {
+                    AjusterEmotionSens(etat, "fatigue", 20.0 * (1.0 - n));
+                    effets.Ajouter(
+                        "energie-glycemie basse: objectif repos");
+                }
+                else if ((EgalTexte(cle, "equilibre") ||
+                          EgalTexte(cle, "proprioception")) && n <= 0.45)
+                {
+                    AjusterMotifSens(etat, "doute", 12.0 * (1.0 - n));
+                    effets.Ajouter(cle +
+                        " bas: posture et deplacement prudents");
+                }
+                else if (EgalTexte(cle, "respiration") ||
+                         EgalTexte(cle, "rythme-cardiaque") ||
+                         EgalTexte(cle, "tension-viscerale"))
+                {
+                    if (n >= 0.75)
+                    {
+                        AjusterEmotionSens(etat, "anxiete", 24.0 * eff);
+                        AjusterEmotionSens(etat, "calme", -16.0 * eff);
+                        AjusterMotifSens(etat, "doute", 10.0 * eff);
+                        effets.Ajouter(cle + " eleve: anxiete");
+                    }
+                    else if (n <= 0.35)
+                    {
+                        AjusterEmotionSens(etat, "calme", 18.0 * (1.0 - n));
+                        AjusterEmotionSens(etat, "anxiete",
+                                           -14.0 * (1.0 - n));
+                        effets.Ajouter(cle + " calme: apaisement");
+                    }
+                }
+                else if (EgalTexte(cle, "agence-corps"))
+                {
+                    if (n < 0.45)
+                    {
+                        AjusterMotifSens(etat, "doute", 16.0 * (1.0 - n));
+                        effets.Ajouter("agence-corps faible: attribution " +
+                            "incertaine, avatar a verifier");
+                    }
+                    else
+                    {
+                        AjusterMotifSens(etat, "ego", 6.0 * eff);
+                        effets.Ajouter("agence-corps: corps attribue a " +
+                            "soi, avatar coherent");
+                    }
+                }
+            }
+            ListeBoucle objectifs = RecalculerObjectifsSensoriels(etat);
+            CarteEnfant(etat, "corps").Mettre(
+                "derniers_effets_sensoriels", effets);
+            return CartePaires(new object[]
+            {
+                "effets", effets, "objectifs_sensoriels", objectifs
+            });
+        }
+        public static CarteBoucle EcrireSensEtat(
+            CarteBoucle etat, string nom, CarteBoucle detail)
+        {
+            AssurerEtat(etat);
+            if (!EgalTexte(nom, "interoception") && IndiceSens(nom) < 0)
+                return CartePaires(new object[]
+                {
+                    "erreur", "sens inconnu : " + nom, "refusee", true
+                });
+            CarteBoucle fournis = new CarteBoucle();
+            fournis.Mettre(nom, detail == null ? new CarteBoucle() : detail);
+            ListeBoucle modifies = AppliquerSensFournis(etat, fournis,
+                detail == null ? "vecu"
+                    : TexteEnfant(detail, "source", "vecu"));
+            CarteBoucle resultat = AppliquerEffetsSens(etat, modifies);
+            return CartePaires(new object[]
+            {
+                "sens", LireSensEtat(etat, nom),
+                "effets", ListeEnfant(resultat, "effets"),
+                "objectifs_sensoriels",
+                    ListeEnfant(resultat, "objectifs_sensoriels"),
+                "couverture", CouvertureSensEtat(etat)
+            });
+        }
+        public static void ReduireSensEtat(
+            CarteBoucle etat, string cle, double delta)
+        {
+            CarteBoucle sens = CarteEnfant(
+                CarteEnfant(CarteEnfant(etat, "corps"), "capteurs"), cle);
+            sens.Mettre("intensite", Borner(
+                NombreEnfant(sens, "intensite", 0.0) - delta, 0.0, 1.0));
+            if (EstNombre(sens.Obtenir("valeur")))
+                sens.Mettre("valeur", Borner(
+                    NombreEnfant(sens, "valeur", 0.0) - delta, 0.0, 1.0));
+        }
+        public static void SynchroniserSensDepuisCorps(CarteBoucle etat)
+        {
+            CarteBoucle corps = CarteEnfant(etat, "corps");
+            CarteBoucle capteurs = CarteEnfant(corps, "capteurs");
+            string[][] paires = new string[][]
+            {
+                new string[] { "faim", "faim" },
+                new string[] { "fatigue", "fatigue" },
+                new string[] { "energie-glycemie", "energie" }
+            };
+            for (int i = 0; i < paires.Length; i++)
+            {
+                CarteBoucle sens = CarteEnfant(capteurs, paires[i][0]);
+                double niveau = Borner(
+                    NombreEnfant(corps, paires[i][1], 0.0) / 100.0,
+                    0.0, 1.0);
+                sens.Mettre("intensite", niveau);
+                if (EstNombre(sens.Obtenir("valeur")))
+                    sens.Mettre("valeur", niveau);
+            }
+            RecalculerObjectifsSensoriels(etat);
         }
 
         // ------------------------------------------------ perception/ressenti
@@ -2794,29 +3566,23 @@ namespace NoyauConsciencePortable
             if (evenement == null) evenement = new CarteBoucle();
             CarteBoucle corps = CarteEnfant(etat, "corps");
             CarteBoucle capteurs = CarteEnfant(corps, "capteurs");
-            object capteursEvenement = evenement.Obtenir("capteurs");
-            if (EstCarte(capteursEvenement))
+            CarteBoucle fournis = new CarteBoucle();
+            string[] clesFournies = new string[] { "capteurs", "sens" };
+            for (int i = 0; i < clesFournies.Length; i++)
             {
-                CarteBoucle fournis = (CarteBoucle)capteursEvenement;
-                string[] noms = fournis.ClesTableau();
-                for (int i = 0; i < noms.Length; i++)
+                if (EstCarte(evenement.Obtenir(clesFournies[i])))
                 {
-                    if (!capteurs.Contient(noms[i])) continue;
-                    CarteBoucle capteur = CarteEnfant(capteurs, noms[i]);
-                    object valeur = fournis.Obtenir(noms[i]);
-                    if (EstCarte(valeur) &&
-                        (((CarteBoucle)valeur).Contient("valeur") ||
-                         ((CarteBoucle)valeur).Contient("fiabilite")))
-                    {
-                        CarteBoucle detail = (CarteBoucle)valeur;
-                        capteur.Mettre("valeur", Copier(detail.Obtenir("valeur")));
-                        if (detail.Contient("fiabilite"))
-                            capteur.Mettre("fiabilite", Borner(
-                                NombreEnfant(detail, "fiabilite", 0.0), 0.0, 1.0));
-                    }
-                    else capteur.Mettre("valeur", Copier(valeur));
+                    CarteBoucle sourceFournie =
+                        (CarteBoucle)evenement.Obtenir(clesFournies[i]);
+                    string[] nomsFournis = sourceFournie.ClesTableau();
+                    for (int j = 0; j < nomsFournis.Length; j++)
+                        fournis.Mettre(nomsFournis[j],
+                            Copier(sourceFournie.Obtenir(nomsFournis[j])));
                 }
             }
+            ListeBoucle modifies = AppliquerSensFournis(etat, fournis,
+                TexteEnfant(evenement, "source", "vecu"));
+            CarteBoucle effetsSens = AppliquerEffetsSens(etat, modifies);
             if (LongueurTexte(TexteEnfant(evenement, "lieu", "")) > 0)
                 corps.Mettre("lieu", TexteEnfant(evenement, "lieu", ""));
             if (EstCarte(evenement.Obtenir("position")))
@@ -2877,6 +3643,20 @@ namespace NoyauConsciencePortable
                         "pertinence", valeur
                     }));
             }
+            ListeBoucle objectifsSens = ListeEnfant(
+                corps, "objectifs_sensoriels");
+            for (int i = 0; i < objectifsSens.Nombre && i < 3; i++)
+            {
+                CarteBoucle objectifSens =
+                    (CarteBoucle)objectifsSens.Obtenir(i);
+                contenus.Ajouter(CartePaires(new object[]
+                {
+                    "type", "sens",
+                    "contenu", TexteEnfant(objectifSens, "texte", ""),
+                    "sens", TexteEnfant(objectifSens, "sens", ""),
+                    "pertinence", NombreEnfant(objectifSens, "priorite", 0.0)
+                }));
+            }
             TrierParNombreDesc(contenus, "pertinence");
             CarteBoucle attention = CarteEnfant(etat, "attention");
             int capacite = (int)NombreEnfant(attention, "capacite", 2.0);
@@ -2928,16 +3708,16 @@ namespace NoyauConsciencePortable
                     NombreEnfant(motifs, "doute", 0.0) + surprise * 18.0, 0.0, 100.0));
                 surprises.Ajouter(Copier(prediction));
             }
-            double sommeFiabilite = 0.0;
-            string[] nomsCapteurs = capteurs.ClesTableau();
-            for (int i = 0; i < nomsCapteurs.Length; i++)
-                sommeFiabilite = sommeFiabilite + NombreEnfant(
-                    CarteEnfant(capteurs, nomsCapteurs[i]), "fiabilite", 0.0);
-            double fiabiliteMoyenne = nomsCapteurs.Length > 0
-                ? Arrondir(sommeFiabilite / nomsCapteurs.Length, 4) : 0.0;
+            double fiabiliteMoyenne = NombreEnfant(
+                CouvertureSensEtat(etat), "fiabilite_moyenne", 0.0);
             return CartePaires(new object[]
             {
                 "capteurs", Copier(capteurs),
+                "sens", Copier(capteurs),
+                "couverture_sens", CouvertureSensEtat(etat),
+                "effets_sensoriels", ListeEnfant(effetsSens, "effets"),
+                "objectifs_sensoriels",
+                    ListeEnfant(effetsSens, "objectifs_sensoriels"),
                 "lieu", TexteEnfant(corps, "lieu", ""),
                 "schema_corporel", Copier(CarteEnfant(corps, "schema")),
                 "attention", retenus,
@@ -3071,7 +3851,13 @@ namespace NoyauConsciencePortable
                     "posture", TexteEnfant(avatar, "posture", ""),
                     "lieu", TexteEnfant(avatar, "lieu", "")
                 }),
-                "attribution", "c est moi qui vis cela",
+                "attribution", EgalTexte(TexteEnfant(
+                        CarteEnfant(etat, "corps"),
+                        "attribution_corps", "soi"), "soi")
+                    ? "c est moi qui vis cela"
+                    : "attribution du corps incertaine, a verifier",
+                "attribution_corps", TexteEnfant(
+                    CarteEnfant(etat, "corps"), "attribution_corps", "soi"),
                 "source_evenement", SourceNormalisee(evenement.Obtenir("source")),
                 "coherence", Arrondir(Borner(100.0 -
                     Absolu(NombreEnfant(motifs, "souffrance", 0.0) -
@@ -3171,6 +3957,11 @@ namespace NoyauConsciencePortable
                     "texte", "se reposer et consolider",
                     "priorite", 80.0, "horizon", "survie"
                 });
+            ListeBoucle sensoriels = RecalculerObjectifsSensoriels(etat);
+            if (sensoriels.Nombre > 0 && NombreEnfant(
+                    (CarteBoucle)sensoriels.Obtenir(0), "priorite", 0.0) >
+                NombreEnfant(petit, "priorite", 0.0))
+                petit = CopierCarte((CarteBoucle)sensoriels.Obtenir(0));
             ListeBoucle propositions = ListePaires(new object[]
                 { conscient, subconscient, petit });
             CarteBoucle retenu = conscient;
@@ -3183,8 +3974,10 @@ namespace NoyauConsciencePortable
             return CartePaires(new object[]
             {
                 "propositions", propositions, "retenu", retenu,
+                "objectifs_sensoriels", Copier(sensoriels),
                 "arbitrage", "priorites explicites conscient=50 subconscient=55 " +
-                    "petit_cerveau=60, besoins corporels urgents prioritaires"
+                    "petit_cerveau=60, besoins corporels urgents et " +
+                    "objectifs sensoriels prioritaires"
             });
         }
         public static string ComposerMonologue(CarteBoucle etat, CarteBoucle evenement, CarteBoucle perception, CarteBoucle reaction, CarteBoucle simulation, CarteBoucle objectifs)
@@ -3222,6 +4015,16 @@ namespace NoyauConsciencePortable
                     " %. ";
             else monologue = monologue +
                 "Ma zone projection attend une action possible. ";
+            ListeBoucle sensorielsMonologue = ListeEnfant(
+                CarteEnfant(etat, "corps"), "objectifs_sensoriels");
+            if (sensorielsMonologue.Nombre > 0)
+            {
+                CarteBoucle premierSens =
+                    (CarteBoucle)sensorielsMonologue.Obtenir(0);
+                monologue = monologue + "Mon corps signale : " +
+                    TexteEnfant(premierSens, "texte", "") + " (sens " +
+                    TexteEnfant(premierSens, "sens", "") + "). ";
+            }
             monologue = monologue +
                 "Dans ma zone miroir, mon avatar du petit cerveau est " +
                 TexteEnfant(avatar, "etat", "") + " et " +
@@ -3654,12 +4457,28 @@ namespace NoyauConsciencePortable
             {
                 corps.Mettre("faim", Borner(NombreEnfant(corps, "faim", 0.0) - 35.0, 0.0, 100.0));
                 corps.Mettre("energie", Borner(NombreEnfant(corps, "energie", 0.0) + 18.0, 0.0, 100.0));
+                ReduireSensEtat(etat, "faim", 0.35);
             }
-            if (ContientMotif(actionNorm, "dormir") || ContientMotif(actionNorm, "repos"))
+            if (ContientMotif(actionNorm, "boire") || ContientMotif(actionNorm, "hydrater"))
+            {
+                corps.Mettre("soif", Borner(NombreEnfant(corps, "soif", 0.0) - 40.0, 0.0, 100.0));
+                ReduireSensEtat(etat, "soif", 0.4);
+            }
+            if (ContientMotif(actionNorm, "dormir") || ContientMotif(actionNorm, "repos") ||
+                ContientMotif(actionNorm, "soulager"))
             {
                 corps.Mettre("fatigue", Borner(NombreEnfant(corps, "fatigue", 0.0) - 30.0, 0.0, 100.0));
                 corps.Mettre("energie", Borner(NombreEnfant(corps, "energie", 0.0) + 15.0, 0.0, 100.0));
+                ReduireSensEtat(etat, "fatigue", 0.3);
+                string[] clesDouleur = new string[]
+                {
+                    "douleur-mecanique", "douleur-thermique",
+                    "douleur-chimique", "demangeaison", "nausee"
+                };
+                for (int i = 0; i < clesDouleur.Length; i++)
+                    ReduireSensEtat(etat, clesDouleur[i], 0.3);
             }
+            RecalculerObjectifsSensoriels(etat);
             if (ContientMotif(actionNorm, "marcher") || ContientMotif(actionNorm, "aller") ||
                 ContientMotif(actionNorm, "deplacer"))
             {
@@ -4071,6 +4890,7 @@ namespace NoyauConsciencePortable
             corps.Mettre("faim", Borner(NombreEnfant(corps, "faim", 0.0) + part * 18.0, 0.0, 100.0));
             corps.Mettre("fatigue", Borner(NombreEnfant(corps, "fatigue", 0.0) + part * 22.0, 0.0, 100.0));
             corps.Mettre("energie", Borner(NombreEnfant(corps, "energie", 0.0) - part * 12.0, 0.0, 100.0));
+            SynchroniserSensDepuisCorps(etat);
             ListeBoucle souvenirs = ListeEnfant(etat, "souvenirs");
             for (int i = 0; i < souvenirs.Nombre; i++)
             {
@@ -4108,6 +4928,7 @@ namespace NoyauConsciencePortable
                     NombreEnfant(corps, "fatigue", 0.0) - 55.0, 0.0, 100.0));
                 corps.Mettre("energie", Borner(
                     NombreEnfant(corps, "energie", 0.0) + 38.0, 0.0, 100.0));
+                SynchroniserSensDepuisCorps(etat);
             }
         }
         public static CarteBoucle AvancerTempsEtat(CarteBoucle etat, double jours, CarteBoucle options)
@@ -4483,7 +5304,33 @@ namespace NoyauConsciencePortable
                     "reves", (double)ListeEnfant(sommeil, "reves").Nombre,
                     "consolidations", NombreEnfant(sommeil, "consolidations", 0.0)
                 }),
-                "culpabilite", Copier(CarteEnfant(etat, "culpabilite"))
+                "culpabilite", Copier(CarteEnfant(etat, "culpabilite")),
+                "sens", CartePaires(new object[]
+                {
+                    "couverture", TexteEnfant(
+                        CouvertureSensEtat(etat), "couverture", ""),
+                    "presents", NombreEnfant(
+                        CouvertureSensEtat(etat), "presents", 0.0),
+                    "total", NombreEnfant(
+                        CouvertureSensEtat(etat), "total", 0.0),
+                    "par_categorie", CarteEnfant(
+                        CouvertureSensEtat(etat), "par_categorie"),
+                    "alias_herites", ListeEnfant(
+                        CouvertureSensEtat(etat), "alias_herites"),
+                    "alias_compte_dans_couverture", false,
+                    "fiabilite_moyenne", NombreEnfant(
+                        CouvertureSensEtat(etat),
+                        "fiabilite_moyenne", 0.0),
+                    "objectifs_sensoriels", Copier(ListeEnfant(
+                        CarteEnfant(etat, "corps"),
+                        "objectifs_sensoriels")),
+                    "attribution_corps", TexteEnfant(
+                        CarteEnfant(etat, "corps"),
+                        "attribution_corps", "soi"),
+                    "deplacement_prudent", BooleenEnfant(
+                        CarteEnfant(etat, "corps"),
+                        "deplacement_prudent", false)
+                })
             });
         }
         public static CarteBoucle AblationEtat(CarteBoucle etat, string mecanisme)
@@ -4778,6 +5625,29 @@ namespace NoyauConsciencePortable
         public CarteBoucle Repondre(string message)
         {
             return RepondreEtat(etatInterne, message, null);
+        }
+        public CarteBoucle LireSens(string nom)
+        {
+            return LireSensEtat(etatInterne, nom);
+        }
+        public CarteBoucle LireSens()
+        {
+            return LireSensEtat(etatInterne, null);
+        }
+        public CarteBoucle EcrireSens(string nom, CarteBoucle detail)
+        {
+            return EcrireSensEtat(etatInterne, nom, detail);
+        }
+        public CarteBoucle EcrireSens(string nom, double intensite)
+        {
+            CarteBoucle detail = new CarteBoucle();
+            detail.Mettre("intensite", intensite);
+            detail.Mettre("source", "vecu");
+            return EcrireSensEtat(etatInterne, nom, detail);
+        }
+        public CarteBoucle CouvertureSens()
+        {
+            return CouvertureSensEtat(etatInterne);
         }
         public CarteBoucle Indicateurs()
         {

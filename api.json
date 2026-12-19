@@ -161,6 +161,26 @@
       {
         "nom": "migrerBouclesQuartier()",
         "role": "Migrage par ajout seulement des états de boucle du quartier ; aucune donnée existante supprimée."
+      },
+      {
+        "nom": "sens(cle?, idPerso?)",
+        "role": "Lit les 30 sens du personnage/avatar (ou un sens précis) avec valeur, intensité, fiabilité, seuil, adaptation, source et catégorie, plus la couverture 30/30 ; l'ancien capteur interoception est un alias hérité agrégé non compté."
+      },
+      {
+        "nom": "ecrireSens(cle, entree, options?, idPerso?)",
+        "role": "Écrit un des 30 sens (scalaire ou objet partiel) et applique ses effets réels sur souffrance, émotions, objectifs, posture et attribution du corps."
+      },
+      {
+        "nom": "couvertureSens(idPerso?)",
+        "role": "Couverture des 30 sens : présents/complets sur 30, par catégorie (récepteurs externes, proprio-vestibulaire, interoception, perception intégrée), alias hérité documenté."
+      },
+      {
+        "nom": "sensQuartier(nomOuIdMaison, cle?)",
+        "role": "Lit les 30 sens d'une conscience créée ou de maison du quartier."
+      },
+      {
+        "nom": "ecrireSensQuartier(nomOuIdMaison, cle, entree, options?)",
+        "role": "Écrit un des 30 sens d'une conscience du quartier et applique ses effets."
       }
     ],
     "nom": "window.ConscienceAPI"
