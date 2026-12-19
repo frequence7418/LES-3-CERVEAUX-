@@ -134,3 +134,49 @@ de sauvegarde du jeu.
 - Branchement JS de `noyau-conscience.js` — écrit, **à exécuter** dans la
   validation locale complète (Node : `require` relatif ; navigateur :
   ordre des scripts et global) avant toute annonce « testé ».
+
+## Phase 2 (2026-12-18) — tous les noyaux et toutes les extensions, en code pur
+
+Scientia a demandé de mettre à jour **tous** les types de noyau conscience
+dans **toutes** les extensions possibles, **sans bibliothèque externe, en
+code pur** : logique de conscience en code pur du langage, bibliothèque
+standard réduite au minimum, cœur pur séparé de l'intégration hôte/moteur,
+API native seulement pour événements/actions/persistance.
+
+### Langages portés en phase 2
+
+| Langage | État | Imports restants justifiés | Test local |
+|---|---|---|---|
+| TypeScript | Boucle complète portée | **Aucun import** ; primitifs JSON/Math/Object du langage | Exécuté via suppression de types Node, dans `tests/noyau-ts-php.test.mjs` 168/168 ; typage `tsc` non prouvé |
+| PHP | Boucle complète portée | **Aucun import** ; `preg_*`/`json_decode` = primitives du langage | Structurel seulement, aucun PHP local |
+| C# | Boucle complète portée | `System.Collections.Generic` seulement pour l'API historique publique ; cœur sans bibliothèque | Structurel 102/102, non compilé localement |
+| Java | Boucle complète portée | `java.util.*` seulement pour l'API historique publique ; cœur sans bibliothèque | Structurel 102/102, non compilé localement |
+| Rust | Boucle complète portée | **Aucun `use`, aucune crate** ; collections réimplémentées en code pur | Structurel 64/64, non compilé localement |
+| Go | Boucle complète portée | **Aucun import du tout** ; primitives pures locales | Structurel 64/64, non compilé localement |
+| Lua | Boucle complète portée | **Aucun require** ; primitives math/string/table du runtime | Structurel 149/149, non exécuté localement |
+| GDScript | Boucle complète portée | **Aucun import/preload** ; `extends RefCounted` primitive Godot | Structurel 149/149, non exécuté localement |
+| JavaScript | Référence phase 1 | Aucune bibliothèque ; `require` local du moteur seulement | 54/54 + interface 62/62 |
+| Python | Référence phase 1 | Bibliothèque standard seulement : copy/hashlib/json/math/re/unicodedata (sérialisation, somme, normalisation) | 52/52 |
+| C++ | Référence phase 1 | Bibliothèque standard seulement : conteneurs/chaînes/math du langage | 48/48, `-Wall -Wextra` sans avertissement |
+
+### Extensions branchées en phase 2
+
+- `extension-de-conscience/` : bibliothèque, serveur API, CLI, format JSON
+  et navigateur branchés sur la boucle, zéro dépendance, imports natifs
+  minimaux justifiés dans son README ; tests réels **55/55** (navigateur
+  structurel, non testé dans Chromium réel).
+- Jeux : `garrys-mod/`, `godot/`, `minecraft/`, `roblox/`, `rpg-maker/`,
+  `skyrim-fallout/` (version Papyrus réduite assumée), `unity/`,
+  `unreal-engine/` branchés sur le cœur pur de leur langage, API native
+  seulement pour événements/capteurs/persistance plateforme (Fabric API =
+  API native Minecraft). Tests structurels + RPG Maker exécuté sous Node
+  avec stubs : **77/77**. **Aucune extension testée dans le jeu réel** ici.
+
+### Suite complète relancée après phase 2
+
+Moteur 54/54, quartier OK, interface locale 62/62, Python 52/52,
+C++ 48/48, TS/PHP 168/168, C#/Java 102/102, Rust/Go 64/64,
+Lua/GDScript 149/149, extension-de-conscience 55/55, extensions de jeu
+77/77. Limites : langages sans chaîne locale non compilés/exécutés dans
+leur langage ; jeux non testés en jeu réel ; compréhension lexicale ;
+aucune preuve d'expérience subjective réelle, aucun pourcentage.

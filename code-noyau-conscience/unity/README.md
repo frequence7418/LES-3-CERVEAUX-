@@ -78,3 +78,25 @@ Aucune persistance : l'état vit le temps de la scène (à sérialiser par
 votre code si vous voulez le conserver).
 
 — Frequence
+
+## Boucle fonctionnelle (phase 2) — code pur
+
+Branchée sur la boucle fonctionnelle validée : vécu → ressenti → monde
+virtuel pendant le vécu (zones mémoire/projection/miroir différenciées) →
+monologue → interprétation/objectif → action → conséquence →
+enregistrement → adaptation ; petit cerveau avatar mental contrôlé par le
+conscient, modulé pendant l'enregistrement sans interruption,
+effacement/reconstruction ; sources vécu/imaginé/rêvé/reçu distinctes ;
+apprentissage adaptatif trois zones ; sommeil/rêves/consolidation/
+rattrapage ; attention, prédiction, discussions, naissance confirmée ;
+morale avec négation/contexte, culpabilité réparable et décroissante ;
+indicateurs/ablations honnêtes, aucun pourcentage de vraie conscience.
+
+**Sans bibliothèque externe, en code pur** : la logique de conscience est
+le cœur pur du langage (copie synchronisée du noyau validé quand la
+plateforme l'exige) ; l'API native du moteur ne sert qu'à brancher
+événements, actions et persistance de la plateforme. Aucun paquet tiers.
+
+**Test honnête** : vérifications structurelles locales et, pour RPG Maker,
+exécution sous Node avec stubs. **Non testée dans le jeu réel** sur cette
+machine (jeu absent) : à valider dans l'éditeur/jeu de la plateforme.

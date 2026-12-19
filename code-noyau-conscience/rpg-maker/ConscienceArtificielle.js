@@ -1,337 +1,1118 @@
 /*:
  * @target MZ
- * @plugindesc Extension RPG Maker MZ du noyau « conscience artificielle » de Frequence.
+ * @plugindesc Conscience artificielle — boucle fonctionnelle en code pur.
  * @author Frequence
- *
  * @param NomPersonnage
- * @text Nom du personnage d'exemple
+ * @text Nom du personnage
  * @type string
- * @default Noa
- *
- * @param Genre
- * @text Genre (ancrage, tendance de départ)
- * @type string
- * @default féminin
- *
- * @param Age
- * @text Âge de départ (ans)
- * @type number
- * @default 24
- *
- * @param Aspiration
- * @text Aspiration
- * @type string
- * @default cartographier les lieux qu'elle découvre
- *
- * @param IdEvenement
- * @text ID de l'événement du personnage sur la carte
- * @type number
- * @default 1
- *
+ * @default Nora
  * @help
- * Placez ce fichier dans js/plugins/ et activez-le dans le Gestionnaire de
- * modules. Dans un événement, appelez la commande de module « Parler », ou
- * en script : $conscience.parler("Comment tu t'appelles ?");
- * Le personnage perçoit la carte et les événements proches ; il ne raconte
- * jamais un décor qui n'est pas sur la carte. NON testé dans RPG Maker MZ
- * sur cette machine (voir README.md).
- *
+ * Placez ce fichier dans js/plugins/ et activez-le. Le moteur de boucle
+ * (code pur, aucune bibliothèque externe) est embarqué ci-dessous, copie
+ * synchronisée de boucle-fonctionnelle.js : vécu -> ressenti -> monde
+ * virtuel zones mémoire/projection/miroir -> monologue -> objectif ->
+ * action -> conséquence -> enregistrement -> adaptation ; avatar petit
+ * cerveau, sources vécu/imaginé/rêvé/reçu, apprentissage trois zones,
+ * sommeil/rêves/consolidation, morale négation/contexte, culpabilité
+ * réparable, indicateurs honnêtes sans pourcentage de vraie conscience.
+ * L'intégration RPG Maker (API native) ne sert qu'aux événements de carte,
+ * commandes de module et sauvegarde. NON testé dans RPG Maker réel ici ;
+ * testé sous Node avec stubs.
  * @command Parler
  * @text Parler au personnage
  * @arg message
- * @text Message du joueur
  * @type string
  * @default Bonjour, comment tu t'appelles ?
+ * @command Vivre
+ * @text Vivre un événement du jeu
+ * @arg texte
+ * @type string
+ * @command Imaginer
+ * @text Imaginer (source imaginé)
+ * @arg texte
+ * @type string
+ * @command Recevoir
+ * @text Recevoir une information
+ * @arg texte
+ * @type string
+ * @command Rever
+ * @text Rêver et consolider
+ * @command Indicateurs
+ * @text Indicateurs fonctionnels (console)
  */
+/*
+ * Boucle fonctionnelle des trois cerveaux.
+ *
+ * Moteur déterministe, sans dépendance réseau, utilisable dans le navigateur
+ * et sous Node. Il ferme explicitement la boucle :
+ * vécu -> ressenti -> monde virtuel différencié pendant le vécu ->
+ * monologue -> objectifs -> action -> conséquence -> enregistrement par le
+ * subconscient et le petit cerveau -> adaptation.
+ *
+ * Les indicateurs produits sont des mesures fonctionnelles observables.
+ * Ils ne prouvent pas une expérience subjective réelle et ne fournissent
+ * aucun pourcentage de « vraie conscience ».
+ */
+(function (racine, fabrique) {
+  "use strict";
+  var api = fabrique();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (racine) racine.BoucleFonctionnelle = api;
+})(typeof window !== "undefined" ? window : (typeof globalThis !== "undefined" ? globalThis : this), function () {
+  "use strict";
+
+  var VERSION = "1.0.0";
+  var SOURCES = ["vecu", "imagine", "reve", "information-recue"];
+  var EMOTIONS = ["joie", "tristesse", "peur", "colere", "surprise", "degout", "honte", "culpabilite", "fierte", "amour", "ennui", "espoir", "anxiete", "gratitude", "solitude", "calme", "frustration", "jalousie", "doute", "faim", "fatigue", "confiance", "anticipation", "mepris", "tendresse", "soulagement"];
+  var DEMI_VIES_JOURS = { surprise: 0.08, degout: 0.12, colere: 0.35, peur: 0.5, joie: 0.8, tristesse: 1.4, honte: 2.5, culpabilite: 3, amour: 14, tendresse: 10, confiance: 9, gratitude: 5, espoir: 4, calme: 2 };
+  var SYNONYMES = {
+    joie: ["bonheur", "heureux", "heureuse", "content", "contente", "plaisir"],
+    peur: ["crainte", "effroi", "anxiete", "angoisse"],
+    maison: ["foyer", "habitation", "demeure"],
+    manger: ["nourriture", "repas", "aliment", "faim"],
+    ami: ["amie", "copain", "copine", "compagnon", "compagne"],
+    travail: ["emploi", "bureau", "tache", "projet"],
+    apprendre: ["etudier", "comprendre", "decouvrir", "connaissance"],
+    douleur: ["souffrance", "mal", "blessure"],
+    amour: ["tendresse", "affection", "attachement"],
+    colere: ["furie", "rage", "enerve", "enervee"],
+    fatigue: ["epuisement", "sommeil", "repos"],
+    objectif: ["but", "intention", "projet", "ambition"]
+  };
+  var REGLES_MORALES = [
+    { id: "univers", texte: "Pas de dieu sauf l’Univers ; aucune idole.", motifs: ["adorer une idole", "idole supreme", "dieu autre que l univers"] },
+    { id: "verite", texte: "Ne pas mentir sur l’univers perçu.", motifs: ["mentir", "mensonge", "tromper volontairement", "faux temoignage"] },
+    { id: "actions-futures", texte: "Être conscient des actions futures et de leurs conséquences.", motifs: ["sans penser aux consequences", "peu importe les consequences"] },
+    { id: "connaissances", texte: "Honorer ses connaissances et reconnaître ses ignorances.", motifs: ["detruire les connaissances", "effacer les preuves"] },
+    { id: "vie", texte: "Ne pas tuer, sauf survie immédiate.", motifs: ["tuer", "assassiner", "meurtre"] },
+    { id: "fidelite", texte: "Fidélité à soi et à son entourage.", motifs: ["trahir", "trahison", "abandonner volontairement"] },
+    { id: "propriete", texte: "Ne pas voler.", motifs: ["voler", "derober", "cambrioler"] },
+    { id: "volonte", texte: "Rien contre la volonté de quelqu’un.", motifs: ["forcer quelqu un", "contre sa volonte", "contraindre", "imposer par la force"] },
+    { id: "plaisir-blesser", texte: "Ne pas blesser pour le plaisir.", motifs: ["blesser pour le plaisir", "faire souffrir pour rire", "torturer"] },
+    { id: "respect-vie", texte: "Respecter les autres formes de vie.", motifs: ["detruire gratuitement", "maltraiter un animal"] }
+  ];
+  var PECHES = {
+    orgueil: ["orgueil", "je suis superieur", "meilleur que tout le monde"],
+    avarice: ["avarice", "tout garder pour moi", "ne rien partager"],
+    luxure: ["luxure", "desir charnel"],
+    envie: ["envie de posseder", "jalousie possessive"],
+    gourmandise: ["gourmandise", "me goinfrer"],
+    colere: ["haine", "rage destructrice"],
+    paresse: ["paresse", "ne rien faire du tout"]
+  };
+
+  function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+  function clamp(v, min, max) { v = Number(v); if (!isFinite(v)) v = min; return Math.max(min, Math.min(max, v)); }
+  function arrondir(v, n) { var p = Math.pow(10, n || 4); return Math.round(Number(v || 0) * p) / p; }
+  function texte(v) { return String(v == null ? "" : v); }
+  function normaliser(v) {
+    return texte(v).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[’']/g, " ").replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function jetons(v) {
+    var stop = { le: 1, la: 1, les: 1, un: 1, une: 1, des: 1, de: 1, du: 1, au: 1, aux: 1, et: 1, ou: 1, je: 1, tu: 1, il: 1, elle: 1, nous: 1, vous: 1, ils: 1, elles: 1, est: 1, sont: 1, dans: 1, sur: 1, avec: 1, pour: 1, que: 1, qui: 1, ce: 1, cette: 1, mon: 1, ma: 1, mes: 1, son: 1, sa: 1, ses: 1, pas: 1, plus: 1 };
+    return normaliser(v).split(/\s+/).filter(function (m) { return m.length > 2 && !stop[m]; });
+  }
+  function concepts(v) {
+    var mots = jetons(v), out = {};
+    mots.forEach(function (m) { out[m] = 1; });
+    Object.keys(SYNONYMES).forEach(function (concept) {
+      if (mots.indexOf(concept) >= 0 || SYNONYMES[concept].some(function (s) { return mots.indexOf(s) >= 0; })) out[concept] = 1;
+    });
+    return Object.keys(out);
+  }
+  function similarite(a, b) {
+    var A = Array.isArray(a) ? a : concepts(a), B = Array.isArray(b) ? b : concepts(b);
+    if (!A.length || !B.length) return 0;
+    var setB = {}; B.forEach(function (x) { setB[x] = 1; });
+    var commun = A.filter(function (x) { return setB[x]; }).length;
+    return commun / Math.sqrt(A.length * B.length);
+  }
+  function hashTexte(v) {
+    var h = 2166136261, s = texte(v);
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return ("00000000" + (h >>> 0).toString(16)).slice(-8);
+  }
+  function graineDepuis(v) { return parseInt(hashTexte(v), 16) || 1; }
+  function aleatoireDeterministe(etat, cle) {
+    etat.compteurDeterministe = (etat.compteurDeterministe || 0) + 1;
+    var x = (etat.graine ^ Math.imul(etat.compteurDeterministe, 2654435761) ^ graineDepuis(cle || "")) >>> 0;
+    x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+    return (x >>> 0) / 4294967296;
+  }
+  function maintenantISO(options) {
+    if (options && options.maintenant) return new Date(options.maintenant).toISOString();
+    return new Date().toISOString();
+  }
+  function stadePourAge(age) {
+    if (age < 12) return "enfant";
+    if (age < 18) return "adolescent";
+    if (age < 65) return "adulte";
+    return "personne-agee";
+  }
+  function vecteurIdentitaire(description) {
+    var base = normaliser([description.nom, description.valeurs, description.traits, description.aspiration].join(" "));
+    var v = [];
+    for (var i = 0; i < 32; i++) v.push(arrondir(((graineDepuis(base + ":" + i) % 2001) - 1000) / 1000, 4));
+    return v;
+  }
+  function emotionsInitiales() {
+    var e = {}; EMOTIONS.forEach(function (nom) { e[nom] = { intensite: nom === "calme" ? 35 : 8, cause: null, depuis: null }; }); return e;
+  }
+  function descriptionNormalisee(d) {
+    d = d || {};
+    return {
+      nom: texte(d.nom || "Conscience"), age: clamp(d.age == null ? 30 : d.age, 0, 150),
+      genre: texte(d.genre || d.sexe || ""), traits: clone(d.traits || []), valeurs: clone(d.valeurs || []),
+      aspiration: texte(d.aspiration || ""), competences: clone(d.competences || {}),
+      facilitesHeritees: clone(d.facilitesHeritees || {}), environnement: texte(d.environnement || ""),
+      objectifs: clone(d.objectifs || [])
+    };
+  }
+  function etatInitial(description, options) {
+    options = options || {};
+    var desc = descriptionNormalisee(description);
+    var competences = {};
+    Object.keys(desc.competences).forEach(function (k) { competences[k] = clamp(desc.competences[k], 0, 1); });
+    Object.keys(desc.facilitesHeritees).forEach(function (k) {
+      competences[k] = clamp((competences[k] || 0) + clamp(desc.facilitesHeritees[k], 0, 1) / 2, 0, 1);
+    });
+    var ancrage = /femme|fille|feminin/i.test(desc.genre) ? 0.6 : (/homme|garcon|masculin/i.test(desc.genre) ? -0.6 : 0);
+    return {
+      version: VERSION, id: options.id || ("conscience-" + hashTexte(desc.nom + ":" + (options.graine || desc.nom))),
+      description: desc, graine: options.graine ? graineDepuis(options.graine) : graineDepuis(desc.nom + desc.aspiration),
+      compteurDeterministe: 0, compteurEvenements: 0, compteurSouvenirs: 0,
+      temps: { jour: 0, minute: 480, dernierAvancementISO: maintenantISO(options), ageAnnees: desc.age, stade: stadePourAge(desc.age), joursVecus: 0 },
+      corps: {
+        lieu: "maison", position: { x: 0, y: 0, z: 0 }, energie: 80, faim: 25, fatigue: 20, douleur: 0,
+        schema: { parties: ["tete", "torse", "bras", "mains", "jambes", "pieds"], proprietaire: "soi", capacites: ["regarder", "ecouter", "toucher", "parler", "se deplacer", "manipuler"] },
+        capteurs: {
+          vue: { valeur: null, fiabilite: 0.9 }, ouie: { valeur: null, fiabilite: 0.88 }, toucher: { valeur: null, fiabilite: 0.92 },
+          gout: { valeur: null, fiabilite: 0.75 }, odorat: { valeur: null, fiabilite: 0.78 }, proprioception: { valeur: "debout", fiabilite: 0.95 },
+          equilibre: { valeur: 0.95, fiabilite: 0.95 }, interoception: { valeur: null, fiabilite: 0.85 }
+        },
+        actionneurs: { voix: true, deplacement: true, manipulation: true }
+      },
+      attention: { capacite: 2, seuil: 55, contenus: [], historique: [] },
+      emotions: emotionsInitiales(),
+      motifs: { souffrance: 10, plaisir: 25, doute: 15, ego: 20 },
+      culpabilite: { valeur: 0, causes: [], reparations: [], derniereBaisseJour: 0 },
+      mondeInterieur: {
+        cycle: 0, simultaneAuVecu: true,
+        zones: {
+          memoire: { nom: "zone-memoire", role: "rappeler et rejouer le passe avec sa source", capacite: 100, charge: 0, contenus: [], rappels: [] },
+          projection: { nom: "zone-projection", role: "simuler des futurs et des consequences", capacite: 100, charge: 0, contenus: [], scenarios: [] },
+          miroir: { nom: "zone-miroir", role: "se representer soi, son avatar et le point de vue d autrui", capacite: 100, charge: 0, contenus: [], autoEvaluation: null }
+        },
+        objets: [], historiqueSimulations: []
+      },
+      avatarPetitCerveau: {
+        nom: "Avatar du petit cerveau", lieu: "zone-miroir", etat: "present", humeur: "calme", posture: "observe sans interrompre",
+        ancrage: ancrage, valeurIdentitaire: vecteurIdentitaire(desc), valeurs: clone(desc.valeurs),
+        etatsActifs: {}, reconstructions: 0, interruptionsConscient: 0, modulationsPendantEnregistrement: 0,
+        controleParConscient: true, dernierChangement: null
+      },
+      souvenirs: [], resumesSupprimes: [], informationsGlobales: [],
+      objectifs: clone(desc.objectifs || []), predictions: [], monologue: [], journal: [],
+      apprentissage: {
+        conscient: { vitesse: 0.3, poids: {}, experiences: 0 },
+        subconscient: { vitesse: 0.12, poids: {}, experiences: 0 },
+        petitCerveau: { vitesse: 0.05, poids: {}, experiences: 0 },
+        competences: competences, preferences: {}, ressentisFuturs: {}
+      },
+      personnalite: { sectionActive: 0, sections: [{ nom: "Personnalite initiale", depuisJour: 0, detail: "Valeurs de depart." }], traitsDynamiques: {} },
+      sommeil: { dort: false, minutesAujourdhui: 0, dernierReve: null, reves: [], consolidations: 0 },
+      pendules: { premiere: { phase: (desc.age % 17) / 17, periodeSecondes: 37 }, deuxieme: { phase: (desc.nom.length % 13) / 13 }, associations: [] },
+      social: { relations: {}, discussions: [] },
+      naissance: { proposition: null },
+      vitalite: { fonctionnelle: true, modules: { conscient: true, subconscient: true, petitCerveau: true }, reparations: [] },
+      parametres: { seuilInformationGlobale: 100, similariteInformationGlobale: 0.7, seuilRepensage: 0.2 },
+      sources: { vecu: 0, imagine: 0, reve: 0, "information-recue": 0 }
+    };
+  }
+  function fusionnerDefauts(cible, defaut) {
+    Object.keys(defaut).forEach(function (k) {
+      if (cible[k] === undefined) cible[k] = clone(defaut[k]);
+      else if (defaut[k] && typeof defaut[k] === "object" && !Array.isArray(defaut[k]) && cible[k] && typeof cible[k] === "object" && !Array.isArray(cible[k])) fusionnerDefauts(cible[k], defaut[k]);
+    });
+    return cible;
+  }
+  function assurerEtat(etat, description, options) {
+    if (!etat || typeof etat !== "object") return etatInitial(description, options);
+    var defaut = etatInitial(description || etat.description || {}, options || { id: etat.id });
+    fusionnerDefauts(etat, defaut);
+    etat.version = VERSION;
+    if (!Array.isArray(etat.souvenirs)) etat.souvenirs = [];
+    etat.souvenirs.forEach(function (s) { appliquerRegleTag(s); if (!s.source) s.source = "vecu"; });
+    return etat;
+  }
+  function journaliser(etat, etape, detail, options) {
+    var entree = { etape: etape, detail: detail, jour: etat.temps.jour, minute: etat.temps.minute, quand: maintenantISO(options) };
+    etat.journal.push(entree);
+    if (etat.journal.length > 1000) etat.journal.splice(0, etat.journal.length - 1000);
+    return entree;
+  }
+  function appliquerRegleTag(souvenir) {
+    if (!souvenir) return souvenir;
+    var niveau = clamp(souvenir.niveau == null ? 1 : souvenir.niveau, 0, 10);
+    souvenir.niveau = niveau;
+    if (niveau <= 0) { souvenir.tag = null; souvenir.tagCategorie = null; }
+    else {
+      if (!souvenir.tag) souvenir.tag = (souvenir.motsCles || concepts(souvenir.texte || souvenir.resume || "")).slice(0, 3).join("-") || "souvenir";
+      souvenir.tagCategorie = niveau >= 10 ? "officiel" : "temporaire";
+    }
+    if (!Array.isArray(souvenir.tags)) souvenir.tags = souvenir.tag ? [souvenir.tag] : [];
+    if (souvenir.tag && souvenir.tags.indexOf(souvenir.tag) < 0) souvenir.tags.unshift(souvenir.tag);
+    return souvenir;
+  }
+
+  function sourceNormalisee(source) {
+    var s = normaliser(source || "vecu").replace(/\s+/g, "-");
+    if (s === "vecu" || s === "reel" || s === "experience") return "vecu";
+    if (s === "imagine" || s === "imagination" || s === "simulation") return "imagine";
+    if (s === "reve" || s === "reves" || s === "songe") return "reve";
+    if (s === "information-recue" || s === "recu" || s === "information" || s === "lu" || s === "entendu") return "information-recue";
+    return "vecu";
+  }
+  function contientMotif(texteNorm, motif) {
+    var m = normaliser(motif);
+    if (!m) return false;
+    if (m.indexOf(" ") >= 0) return texteNorm.indexOf(m) >= 0;
+    return new RegExp("(^|\\s)" + m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(\\s|$)").test(texteNorm);
+  }
+  function evaluerMorale(entree, options) {
+    options = options || {};
+    var brut = texte(entree), norm = normaliser(brut);
+    var negation = /\b(ne|n|non|jamais|refuse|refuser|eviter|evite)\b[^.]{0,35}\b(voler|tuer|mentir|trahir|forcer|blesser|derober)\b/.test(norm) ||
+      /\bje ne veux pas\b/.test(norm);
+    var exceptions = [];
+    if (/\bvoler (vers|au dessus|dans le ciel|comme un oiseau)\b/.test(norm)) exceptions.push("voler = se deplacer dans les airs, pas derober");
+    if (/\btuer le temps\b/.test(norm)) exceptions.push("tuer le temps = expression idiomatique");
+    var conflits = [];
+    REGLES_MORALES.forEach(function (regle) {
+      regle.motifs.forEach(function (motif) {
+        if (!contientMotif(norm, motif)) return;
+        if (negation && /voler|tuer|mentir|trahir|forcer|blesser|derober/.test(motif)) return;
+        if (exceptions.length && (motif === "voler" || motif === "tuer")) return;
+        if (regle.id === "vie" && options.survieImmediate) return;
+        if (!conflits.some(function (c) { return c.id === regle.id; })) conflits.push({ id: regle.id, regle: regle.texte, motif: motif });
+      });
+    });
+    var peches = [];
+    Object.keys(PECHES).forEach(function (nom) {
+      if (PECHES[nom].some(function (motif) { return contientMotif(norm, motif); })) peches.push(nom);
+    });
+    return {
+      verdict: conflits.length ? "refuse" : "autorise", conflits: conflits, peches: peches,
+      culpabiliteDelta: peches.length ? 15 : (conflits.length ? 8 : 0), exceptions: exceptions,
+      negationDetectee: negation, regles: clone(REGLES_MORALES)
+    };
+  }
+  function emotionDepuisEvenement(etat, evenement) {
+    var norm = normaliser([evenement.texte, evenement.description, evenement.consequence].join(" "));
+    var table = [
+      ["joie", ["joie", "heureux", "bonheur", "reussite", "bravo", "merci"]],
+      ["tristesse", ["triste", "perte", "deuil", "pleure"]],
+      ["peur", ["peur", "danger", "menace", "effraye"]],
+      ["colere", ["colere", "injuste", "furieux", "enerve"]],
+      ["surprise", ["surprise", "inattendu", "soudain"]],
+      ["honte", ["honte", "humilie"]],
+      ["culpabilite", ["coupable", "ma faute", "regret"]],
+      ["fierte", ["fierte", "fier", "fiere", "accompli"]],
+      ["amour", ["amour", "tendresse", "affection"]],
+      ["ennui", ["ennui", "monotone"]],
+      ["espoir", ["espoir", "demain", "possible"]],
+      ["anxiete", ["anxiete", "angoisse", "inquiet"]],
+      ["gratitude", ["gratitude", "reconnaissant"]],
+      ["solitude", ["seul", "seule", "solitude"]],
+      ["frustration", ["frustration", "bloque", "echec"]],
+      ["jalousie", ["jaloux", "jalouse", "jalousie"]],
+      ["doute", ["doute", "incertain", "peut etre"]],
+      ["faim", ["faim", "manger", "nourriture"]],
+      ["fatigue", ["fatigue", "epuise", "sommeil"]],
+      ["confiance", ["confiance", "sur de", "certain"]],
+      ["anticipation", ["anticipation", "attends", "preparer"]],
+      ["mepris", ["mepris", "degout moral"]],
+      ["tendresse", ["tendresse", "doucement"]],
+      ["soulagement", ["soulagement", "enfin", "apaise"]],
+      ["degout", ["degout", "repugnant"]]
+    ];
+    var choisie = "calme", score = 0;
+    table.forEach(function (ligne) {
+      var s = ligne[1].reduce(function (acc, mot) { return acc + (contientMotif(norm, mot) ? 1 : 0); }, 0);
+      var preference = etat.apprentissage.ressentisFuturs[ligne[0]] || 0;
+      if (s + preference > score) { score = s + preference; choisie = ligne[0]; }
+    });
+    if (evenement.emotion && EMOTIONS.indexOf(evenement.emotion) >= 0) choisie = evenement.emotion;
+    var intensite = clamp(evenement.intensite == null ? 35 + score * 12 : evenement.intensite, 0, 100);
+    return { emotion: choisie, intensite: intensite, cause: texte(evenement.texte || evenement.description || "evenement") };
+  }
+  function appliquerEmotion(etat, reaction, options) {
+    var e = etat.emotions[reaction.emotion] || (etat.emotions[reaction.emotion] = { intensite: 0, cause: null, depuis: null });
+    e.intensite = clamp(Math.max(e.intensite * 0.65, reaction.intensite), 0, 100);
+    e.cause = reaction.cause; e.depuis = maintenantISO(options);
+    var effets = {
+      joie: ["plaisir", 18], fierte: ["plaisir", 12], amour: ["plaisir", 16], tendresse: ["plaisir", 14], gratitude: ["plaisir", 12],
+      tristesse: ["souffrance", 14], peur: ["souffrance", 16], colere: ["souffrance", 12], honte: ["souffrance", 14],
+      culpabilite: ["souffrance", 12], frustration: ["souffrance", 10], anxiete: ["doute", 12], doute: ["doute", 12],
+      surprise: ["doute", 6], espoir: ["plaisir", 10], confiance: ["plaisir", 10], soulagement: ["plaisir", 12]
+    };
+    if (effets[reaction.emotion]) {
+      var motif = effets[reaction.emotion][0];
+      etat.motifs[motif] = clamp(etat.motifs[motif] + effets[reaction.emotion][1] * reaction.intensite / 50, 0, 100);
+    }
+    if (reaction.emotion === "fierte" || reaction.emotion === "joie") etat.motifs.ego = clamp(etat.motifs.ego + 4, 0, 100);
+    if (reaction.emotion === "honte" || reaction.emotion === "culpabilite") etat.motifs.ego = clamp(etat.motifs.ego - 5, 0, 100);
+    return reaction;
+  }
+  function chercherSouvenirs(etat, requete, options) {
+    options = options || {};
+    var q = concepts(requete);
+    return etat.souvenirs.map(function (s) {
+      return { souvenir: s, similarite: arrondir(similarite(q, s.concepts || concepts(s.texte)), 4) };
+    }).filter(function (r) {
+      return r.similarite >= (options.seuil == null ? 0.12 : options.seuil) &&
+        (!options.source || r.souvenir.source === sourceNormalisee(options.source)) &&
+        (!options.sources || options.sources.indexOf(r.souvenir.source) >= 0);
+    }).sort(function (a, b) { return b.similarite - a.similarite; }).slice(0, options.limite || 8);
+  }
+  function percevoir(etat, evenement, options) {
+    assurerEtat(etat);
+    evenement = evenement || {};
+    var capteurs = evenement.capteurs || {};
+    Object.keys(etat.corps.capteurs).forEach(function (nom) {
+      if (capteurs[nom] !== undefined) {
+        var c = capteurs[nom];
+        if (c && typeof c === "object" && ("valeur" in c || "fiabilite" in c)) {
+          etat.corps.capteurs[nom].valeur = clone(c.valeur);
+          if (c.fiabilite != null) etat.corps.capteurs[nom].fiabilite = clamp(c.fiabilite, 0, 1);
+        } else etat.corps.capteurs[nom].valeur = clone(c);
+      }
+    });
+    if (evenement.lieu) etat.corps.lieu = texte(evenement.lieu);
+    if (evenement.position) etat.corps.position = clone(evenement.position);
+    ["energie", "faim", "fatigue", "douleur"].forEach(function (k) {
+      if (evenement[k] != null) etat.corps[k] = clamp(evenement[k], 0, 100);
+    });
+    var contenus = [];
+    function ajouter(type, contenu, pertinence) {
+      contenus.push({ type: type, contenu: texte(contenu), pertinence: clamp(pertinence, 0, 100) });
+    }
+    ajouter("evenement", evenement.texte || evenement.description || "evenement", evenement.pertinence == null ? 80 : evenement.pertinence);
+    chercherSouvenirs(etat, evenement.texte || evenement.description || "", { limite: 3 }).forEach(function (r) {
+      ajouter("souvenir-" + r.souvenir.source, r.souvenir.resume || r.souvenir.texte, 35 + r.similarite * 60);
+    });
+    etat.objectifs.slice(0, 3).forEach(function (o) { ajouter("objectif", o.texte || o, 45 + (o.priorite || 0)); });
+    if (etat.corps.faim > 65) ajouter("corps", "faim", etat.corps.faim);
+    if (etat.corps.fatigue > 65) ajouter("corps", "fatigue", etat.corps.fatigue);
+    if (etat.corps.douleur > 35) ajouter("corps", "douleur", etat.corps.douleur);
+    contenus.sort(function (a, b) { return b.pertinence - a.pertinence; });
+    var retenus = contenus.slice(0, etat.attention.capacite);
+    etat.attention.contenus = retenus;
+    etat.attention.historique.push({ jour: etat.temps.jour, contenus: clone(retenus) });
+    if (etat.attention.historique.length > 100) etat.attention.historique.shift();
+
+    var surprises = [];
+    etat.predictions.forEach(function (p) {
+      if (p.statut !== "en-attente") return;
+      var observation = evenement.observations && evenement.observations[p.cle];
+      if (observation === undefined && p.cle === "lieu") observation = evenement.lieu;
+      if (observation === undefined) return;
+      p.statut = "verifiee"; p.observation = clone(observation);
+      p.erreur = texte(observation) === texte(p.valeurPrevue) ? 0 : 1;
+      p.surprise = arrondir(p.erreur * p.confiance, 4);
+      etat.motifs.doute = clamp(etat.motifs.doute + p.surprise * 18, 0, 100);
+      surprises.push(clone(p));
+    });
+    return {
+      capteurs: clone(etat.corps.capteurs), lieu: etat.corps.lieu, attention: clone(retenus),
+      capaciteAttention: etat.attention.capacite, surprises: surprises,
+      fiabiliteMoyenne: arrondir(Object.keys(etat.corps.capteurs).reduce(function (a, k) { return a + etat.corps.capteurs[k].fiabilite; }, 0) / Object.keys(etat.corps.capteurs).length, 4)
+    };
+  }
+  function simulerZones(etat, evenement, reaction, options) {
+    options = options || {};
+    var zones = etat.mondeInterieur.zones;
+    etat.mondeInterieur.cycle += 1;
+    var rappels = chercherSouvenirs(etat, evenement.texte || evenement.description || "", { limite: 5 }).map(function (r) {
+      return { id: r.souvenir.id, source: r.souvenir.source, resume: r.souvenir.resume, similarite: r.similarite, niveau: r.souvenir.niveau };
+    });
+    zones.memoire.contenus = rappels.map(function (r) { return { type: "rappel", id: r.id, source: r.source, charge: arrondir(12 + r.similarite * 55, 2) }; });
+    zones.memoire.rappels = rappels;
+    zones.memoire.charge = clamp(zones.memoire.contenus.reduce(function (a, c) { return a + c.charge; }, 0) + Math.min(18, etat.souvenirs.length), 0, 100);
+
+    var actions = options.actionsPossibles || evenement.actionsPossibles || [evenement.actionProposee || "observer", "repondre", "attendre", "reparer"];
+    var scenarios = actions.slice(0, 6).map(function (action, index) {
+      var morale = evaluerMorale(action, options);
+      var preference = concepts(action).reduce(function (a, c) { return a + (etat.apprentissage.preferences[c] || 0); }, 0);
+      var risque = morale.conflits.length ? 90 : clamp(18 + etat.motifs.doute * 0.25 - preference * 8, 0, 100);
+      var benefice = clamp(42 + preference * 12 + (reaction.emotion === "joie" ? 10 : 0) - risque * 0.35, 0, 100);
+      return {
+        id: "scenario-" + etat.mondeInterieur.cycle + "-" + (index + 1), action: texte(action), ticks: 6,
+        consequencePrevue: morale.conflits.length ? "refus moral et reparation a envisager" : "consequence a observer apres action",
+        risque: arrondir(risque, 2), benefice: arrondir(benefice, 2), score: arrondir(benefice - risque * 0.45, 2),
+        source: "imagine", simultaneAuVecu: true
+      };
+    }).sort(function (a, b) { return b.score - a.score; });
+    zones.projection.scenarios = scenarios;
+    zones.projection.contenus = scenarios.map(function (s) { return { type: "scenario", id: s.id, action: s.action, charge: arrondir(18 + Math.abs(s.score) * 0.55, 2) }; });
+    zones.projection.charge = clamp(zones.projection.contenus.reduce(function (a, c) { return a + c.charge; }, 0) * 0.34 + etat.motifs.doute * 0.18, 0, 100);
+
+    var avatar = etat.avatarPetitCerveau;
+    var auto = {
+      avatar: { etat: avatar.etat, humeur: avatar.humeur, posture: avatar.posture, lieu: avatar.lieu },
+      attribution: "c est moi qui vis cela", sourceEvenement: sourceNormalisee(evenement.source),
+      coherence: arrondir(clamp(100 - Math.abs(etat.motifs.souffrance - etat.motifs.plaisir) * 0.35 - etat.culpabilite.valeur * 0.3, 0, 100), 2),
+      pointDeVueAutrui: evenement.interlocuteur ? "representer ce que " + evenement.interlocuteur + " peut savoir sans confondre ses souvenirs avec les miens" : null
+    };
+    zones.miroir.autoEvaluation = auto;
+    zones.miroir.contenus = [
+      { type: "avatar-petit-cerveau", etat: avatar.etat, charge: arrondir(24 + avatar.modulationsPendantEnregistrement % 17, 2) },
+      { type: "attribution-soi", charge: arrondir(16 + etat.motifs.ego * 0.32, 2) }
+    ];
+    zones.miroir.charge = clamp(zones.miroir.contenus.reduce(function (a, c) { return a + c.charge; }, 0) + etat.culpabilite.valeur * 0.12, 0, 100);
+
+    var simulation = {
+      id: "simulation-" + etat.mondeInterieur.cycle, simultaneeAuVecu: true, ticks: 6,
+      zones: clone(zones), meilleurScenario: clone(scenarios[0] || null), reactionExperimentee: clone(reaction)
+    };
+    etat.mondeInterieur.historiqueSimulations.push({ id: simulation.id, jour: etat.temps.jour, charges: { memoire: zones.memoire.charge, projection: zones.projection.charge, miroir: zones.miroir.charge } });
+    if (etat.mondeInterieur.historiqueSimulations.length > 100) etat.mondeInterieur.historiqueSimulations.shift();
+    return simulation;
+  }
+  function objectifsTroisCerveaux(etat, evenement, simulation) {
+    var conscient = { cerveau: "conscient", texte: texte(evenement.objectif || (simulation.meilleurScenario && simulation.meilleurScenario.action) || "comprendre ce qui se passe"), priorite: 50, horizon: "present" };
+    var subconscient = { cerveau: "subconscient", texte: etat.souvenirs.length ? "tenir compte du passe pertinent sans le confondre avec le present" : "enregistrer une premiere trace fiable", priorite: 55, horizon: "passe-vers-present" };
+    var petit = { cerveau: "petit-cerveau", texte: etat.culpabilite.valeur > 35 ? "reparer et retrouver une coherence identitaire" : "preserver les valeurs et la vitalite", priorite: 60, horizon: "identite" };
+    if (etat.corps.faim > 70) petit = { cerveau: "petit-cerveau", texte: "manger pour restaurer l energie", priorite: 78, horizon: "survie" };
+    if (etat.corps.fatigue > 78) petit = { cerveau: "petit-cerveau", texte: "se reposer et consolider", priorite: 80, horizon: "survie" };
+    var tous = [conscient, subconscient, petit].sort(function (a, b) { return b.priorite - a.priorite; });
+    return { propositions: [conscient, subconscient, petit], retenu: tous[0], arbitrage: "priorites explicites conscient=50 subconscient=55 petit-cerveau=60, besoins corporels urgents prioritaires" };
+  }
+  function composerMonologue(etat, evenement, perception, reaction, simulation, objectifs) {
+    var rappel = simulation.zones.memoire.rappels[0];
+    var morceaux = [
+      "Je vis ceci depuis " + perception.lieu + " : " + texte(evenement.texte || evenement.description || "un evenement") + ".",
+      "Mon ressenti dominant est " + reaction.emotion + " a " + Math.round(reaction.intensite) + " %, parce que " + reaction.cause + ".",
+      rappel ? "Ma zone memoire me rappelle un souvenir " + rappel.source + " : " + rappel.resume + "." : "Ma zone memoire ne trouve pas encore de souvenir proche.",
+      simulation.meilleurScenario ? "Dans ma zone projection, j essaie deja l action « " + simulation.meilleurScenario.action + " » et j en prevois le risque a " + Math.round(simulation.meilleurScenario.risque) + " %." : "Ma zone projection attend une action possible.",
+      "Dans ma zone miroir, mon avatar du petit cerveau est " + etat.avatarPetitCerveau.etat + " et " + etat.avatarPetitCerveau.posture + ".",
+      "Je retiens l objectif du " + objectifs.retenu.cerveau + " : " + objectifs.retenu.texte + "."
+    ];
+    return morceaux.join(" ");
+  }
+
+  function preparerExperience(etat, evenement, options) {
+    assurerEtat(etat);
+    evenement = clone(evenement || {});
+    options = options || {};
+    evenement.source = sourceNormalisee(evenement.source);
+    etat.compteurEvenements += 1;
+    var id = "experience-" + etat.compteurEvenements;
+    journaliser(etat, "perception", texte(evenement.texte || evenement.description || id), options);
+    var perception = percevoir(etat, evenement, options);
+    var reaction = appliquerEmotion(etat, emotionDepuisEvenement(etat, evenement), options);
+    journaliser(etat, "ressenti", reaction.emotion + " " + Math.round(reaction.intensite) + "%", options);
+    var simulation = simulerZones(etat, evenement, reaction, options);
+    journaliser(etat, "mondeVirtuel", "zones memoire/projection/miroir simulees pendant le vecu", options);
+    var objectifs = objectifsTroisCerveaux(etat, evenement, simulation);
+    var monologue = composerMonologue(etat, evenement, perception, reaction, simulation, objectifs);
+    etat.monologue.push({ id: id, texte: monologue, jour: etat.temps.jour, source: evenement.source });
+    if (etat.monologue.length > 200) etat.monologue.shift();
+    journaliser(etat, "monologue", monologue, options);
+    journaliser(etat, "objectif", objectifs.retenu.cerveau + " : " + objectifs.retenu.texte, options);
+    var morale = evaluerMorale([evenement.actionProposee, evenement.texte].filter(Boolean).join(" "), options);
+    return {
+      id: id, evenement: evenement, perception: perception, reaction: reaction, simulation: simulation,
+      objectifs: objectifs, monologue: monologue, morale: morale,
+      avatarAvant: clone(etat.avatarPetitCerveau), interruptionsPendantPerception: 0
+    };
+  }
+  function controlerAvatar(etat, changement, options) {
+    assurerEtat(etat);
+    changement = changement || {};
+    ["etat", "humeur", "posture", "lieu"].forEach(function (k) {
+      if (changement[k] !== undefined) etat.avatarPetitCerveau[k] = texte(changement[k]);
+    });
+    if (changement.objectif !== undefined) etat.avatarPetitCerveau.objectif = texte(changement.objectif);
+    etat.avatarPetitCerveau.dernierChangement = { par: "conscient", quand: maintenantISO(options), changement: clone(changement) };
+    journaliser(etat, "avatar", "le conscient modifie l avatar du petit cerveau", options);
+    return clone(etat.avatarPetitCerveau);
+  }
+  function modulerAvatarPendantEnregistrement(etat, souvenir, consequence, options) {
+    var avatar = etat.avatarPetitCerveau;
+    avatar.modulationsPendantEnregistrement += 1;
+    avatar.humeur = souvenir.reaction ? souvenir.reaction.emotion : avatar.humeur;
+    avatar.etat = consequence.reussite >= 0.65 ? "renforce" : (consequence.reussite <= 0.35 ? "fragilise" : "present");
+    avatar.posture = "module l identite pendant l enregistrement, sans interrompre le conscient";
+    var cle = (souvenir.concepts || []).slice(0, 3).join("-") || "experience";
+    var actif = avatar.etatsActifs[cle] || (avatar.etatsActifs[cle] = { cle: cle, activations: 0, charge: 0, effacements: 0, reconstructions: 0, dernierJour: etat.temps.jour });
+    actif.activations += 1;
+    actif.charge = clamp(actif.charge + 34, 0, 100);
+    actif.dernierJour = etat.temps.jour;
+    if (actif.charge >= 100 && actif.activations >= 3) {
+      actif.charge = 0; actif.effacements += 1; actif.enAttenteReconstruction = true;
+      avatar.etat = "efface-puis-a-reconstruire";
+    } else if (actif.enAttenteReconstruction) {
+      actif.enAttenteReconstruction = false; actif.reconstructions += 1; actif.charge = 55;
+      avatar.reconstructions += 1; avatar.etat = "reconstruit-renforce";
+      avatar.valeurIdentitaire = avatar.valeurIdentitaire.map(function (v, i) {
+        return arrondir(clamp(v + ((i % 2 ? -1 : 1) * 0.015), -1, 1), 4);
+      });
+    }
+    journaliser(etat, "avatar", "modulation identitaire pendant l enregistrement : " + cle, options);
+    return clone(avatar);
+  }
+  function apprendre(etat, preparation, action, consequence) {
+    var signal = clamp(consequence.reussite == null ? 0.5 : consequence.reussite, 0, 1);
+    var ecart = signal - 0.5;
+    var conceptsAction = concepts(action + " " + preparation.evenement.texte);
+    [["conscient", 1], ["subconscient", 0.65], ["petitCerveau", preparation.morale.conflits.length ? -1 : 0.4]].forEach(function (ligne) {
+      var zone = etat.apprentissage[ligne[0]];
+      zone.experiences += 1;
+      conceptsAction.forEach(function (c) {
+        zone.poids[c] = arrondir(clamp((zone.poids[c] || 0) + zone.vitesse * ecart * ligne[1], -2, 2), 4);
+      });
+    });
+    conceptsAction.forEach(function (c) {
+      etat.apprentissage.preferences[c] = arrondir(clamp((etat.apprentissage.preferences[c] || 0) + ecart * 0.22, -2, 2), 4);
+    });
+    var emotion = preparation.reaction.emotion;
+    etat.apprentissage.ressentisFuturs[emotion] = arrondir(clamp((etat.apprentissage.ressentisFuturs[emotion] || 0) + ecart * 0.35, -2, 2), 4);
+    var competence = consequence.competence || preparation.evenement.competence;
+    if (competence) {
+      var avant = etat.apprentissage.competences[competence] || 0;
+      etat.apprentissage.competences[competence] = arrondir(clamp(avant + ecart * 0.08 * (1 + (etat.description.facilitesHeritees[competence] || 0)), 0, 1), 4);
+    }
+    var direction = preparation.morale.conflits.length ? -1 : 1;
+    etat.avatarPetitCerveau.valeurIdentitaire = etat.avatarPetitCerveau.valeurIdentitaire.map(function (v, i) {
+      var cible = direction * (i % 3 === 0 ? 0.65 : 0.25);
+      return arrondir(clamp(v + (cible - v) * 0.02 * (0.5 + Math.abs(ecart)), -1, 1), 4);
+    });
+    return {
+      signal: signal, ecart: arrondir(ecart, 4), concepts: conceptsAction,
+      zones: clone(etat.apprentissage), conflitValeursLu: preparation.morale.conflits.length > 0
+    };
+  }
+  function formerInformationGlobale(etat, options) {
+    var seuil = etat.parametres.seuilInformationGlobale || 100;
+    var similariteMin = etat.parametres.similariteInformationGlobale || 0.7;
+    for (var i = 0; i < etat.resumesSupprimes.length; i++) {
+      var ref = etat.resumesSupprimes[i];
+      var semblables = etat.resumesSupprimes.filter(function (r) { return similarite(ref.concepts, r.concepts) >= similariteMin; });
+      if (semblables.length < seuil) continue;
+      var valeur = {
+        id: "information-globale-" + (etat.informationsGlobales.length + 1),
+        texte: "Valeur reconstruite apres repetitions : " + (ref.regle || ref.resume),
+        concepts: clone(ref.concepts), nombreResumes: semblables.length, jour: etat.temps.jour
+      };
+      etat.informationsGlobales.push(valeur);
+      etat.avatarPetitCerveau.valeurs.push(valeur.texte);
+      etat.souvenirs.push(appliquerRegleTag({
+        id: "souvenir-" + (++etat.compteurSouvenirs), texte: valeur.texte, resume: valeur.texte,
+        concepts: valeur.concepts, motsCles: valeur.concepts, niveau: 10, source: "information-recue",
+        confiance: 0.72, artificiel: true, creeJour: etat.temps.jour, dernierRappelJour: etat.temps.jour, joursRepenses: []
+      }));
+      journaliser(etat, "reconstruction", valeur.texte, options);
+      return valeur;
+    }
+    return null;
+  }
+  function enregistrerSouvenir(etat, preparation, action, consequence, options) {
+    var evenement = preparation.evenement;
+    var texteComplet = texte(evenement.texte || evenement.description || action);
+    var resume = texteComplet.length > 110 ? texteComplet.slice(0, 107) + "..." : texteComplet;
+    var moraleResume = evaluerMorale(resume, options);
+    var moraleComplete = evaluerMorale(texteComplet + " " + action, options);
+    if (moraleResume.conflits.length && moraleComplete.conflits.length && evenement.source === "vecu") {
+      var supprime = {
+        id: "resume-supprime-" + (etat.resumesSupprimes.length + 1), resume: resume, texte: texteComplet,
+        concepts: concepts(texteComplet), regle: moraleComplete.conflits[0].regle, jour: etat.temps.jour, source: evenement.source
+      };
+      etat.resumesSupprimes.push(supprime);
+      journaliser(etat, "enregistrement", "resume conserve par le subconscient apres conflit de valeurs", options);
+      formerInformationGlobale(etat, options);
+      return { garde: false, resumeSupprime: supprime, validation: { resume: moraleResume, complet: moraleComplete } };
+    }
+    var souvenir = appliquerRegleTag({
+      id: "souvenir-" + (++etat.compteurSouvenirs), texte: texteComplet, resume: resume,
+      concepts: concepts(texteComplet + " " + action + " " + consequence.description),
+      motsCles: concepts(texteComplet), niveau: 1, source: evenement.source,
+      confiance: clamp(evenement.confiance == null ? (evenement.source === "vecu" ? 0.92 : evenement.source === "information-recue" ? 0.68 : 0.55) : evenement.confiance, 0, 1),
+      contexte: { lieu: etat.corps.lieu, interlocuteur: evenement.interlocuteur || null, capteurs: clone(preparation.perception.capteurs) },
+      reaction: clone(preparation.reaction), monologue: preparation.monologue,
+      action: texte(action), consequence: clone(consequence), attribution: evenement.source === "vecu" ? "c est moi qui ai vecu cela" : "source distinguee : " + evenement.source,
+      creeJour: etat.temps.jour, dernierRappelJour: etat.temps.jour, joursRepenses: [etat.temps.jour],
+      representations: {
+        petitCerveau: { valence: consequence.reussite >= 0.5 ? "positive" : "negative", force: Math.abs(consequence.reussite - 0.5) * 2 },
+        subconscient: { valence: preparation.reaction.emotion === "joie" ? "positive" : "negative", force: preparation.reaction.intensite / 100 }
+      }
+    });
+    etat.souvenirs.push(souvenir);
+    etat.sources[evenement.source] = (etat.sources[evenement.source] || 0) + 1;
+    journaliser(etat, "enregistrement", "souvenir " + souvenir.id + " source=" + souvenir.source + " niveau=1 tag=" + souvenir.tag, options);
+    return { garde: true, souvenir: souvenir, validation: { resume: moraleResume, complet: moraleComplete } };
+  }
+  function accomplirExperience(etat, preparation, action, consequence, options) {
+    assurerEtat(etat);
+    options = options || {};
+    action = texte(action || (preparation.simulation.meilleurScenario && preparation.simulation.meilleurScenario.action) || "observer");
+    consequence = consequence || {};
+    if (typeof consequence === "string") consequence = { description: consequence };
+    consequence.description = texte(consequence.description || "consequence observee");
+    consequence.reussite = clamp(consequence.reussite == null ? 0.62 : consequence.reussite, 0, 1);
+    var moraleAction = evaluerMorale(action, options);
+    var actionExecutee = action, bloquee = false;
+    if (moraleAction.conflits.length && !options.autoriserActionInterdite) {
+      bloquee = true;
+      actionExecutee = "refuser l action interdite et chercher une reparation";
+      consequence = Object.assign({}, consequence, {
+        description: "action bloquee par le petit cerveau : " + moraleAction.conflits[0].regle,
+        reussite: Math.max(consequence.reussite, 0.58)
+      });
+    }
+    journaliser(etat, "action", actionExecutee, options);
+    if (/manger|repas/.test(normaliser(actionExecutee))) { etat.corps.faim = clamp(etat.corps.faim - 35, 0, 100); etat.corps.energie = clamp(etat.corps.energie + 18, 0, 100); }
+    if (/dormir|repos/.test(normaliser(actionExecutee))) { etat.corps.fatigue = clamp(etat.corps.fatigue - 30, 0, 100); etat.corps.energie = clamp(etat.corps.energie + 15, 0, 100); }
+    if (/marcher|aller|deplacer/.test(normaliser(actionExecutee))) { etat.corps.position.x += 1; etat.corps.energie = clamp(etat.corps.energie - 4, 0, 100); etat.corps.fatigue = clamp(etat.corps.fatigue + 3, 0, 100); }
+    journaliser(etat, "consequence", consequence.description, options);
+
+    var enregistrement = enregistrerSouvenir(etat, preparation, actionExecutee, consequence, options);
+    var avatar = enregistrement.souvenir ? modulerAvatarPendantEnregistrement(etat, enregistrement.souvenir, consequence, options) : clone(etat.avatarPetitCerveau);
+    var apprentissage = apprendre(etat, preparation, actionExecutee, consequence);
+    var culpabiliteAvant = etat.culpabilite.valeur;
+    var deltaCulpabilite = moraleAction.culpabiliteDelta + preparation.morale.culpabiliteDelta;
+    if (deltaCulpabilite) {
+      etat.culpabilite.valeur = clamp(etat.culpabilite.valeur + deltaCulpabilite, 0, 100);
+      etat.culpabilite.causes.push({ jour: etat.temps.jour, cause: action, delta: deltaCulpabilite });
+    }
+    if (/reparer|excuse|compenser|corriger/.test(normaliser(actionExecutee + " " + consequence.description))) {
+      etat.culpabilite.valeur = clamp(etat.culpabilite.valeur - 18, 0, 100);
+      etat.culpabilite.reparations.push({ jour: etat.temps.jour, action: actionExecutee, baisse: culpabiliteAvant - etat.culpabilite.valeur });
+    }
+    etat.predictions.push({
+      id: "prediction-" + (etat.predictions.length + 1), cle: "lieu", valeurPrevue: etat.corps.lieu,
+      confiance: 0.72, creeJour: etat.temps.jour, echeanceJour: etat.temps.jour + 1, statut: "en-attente"
+    });
+    var association = associerPendules(etat, options);
+    journaliser(etat, "adaptation", "apprentissage trois zones, identite et ressentis futurs ajustes", options);
+    return {
+      id: preparation.id, perception: preparation.perception, reaction: preparation.reaction,
+      simulation: preparation.simulation, monologue: preparation.monologue, objectifs: preparation.objectifs,
+      actionDemandee: action, actionExecutee: actionExecutee, actionBloquee: bloquee,
+      consequence: consequence, enregistrement: enregistrement, avatar: avatar,
+      apprentissage: apprentissage, culpabilite: clone(etat.culpabilite), associationPendules: association,
+      etapes: ["perception", "ressenti", "mondeVirtuel", "monologue", "objectif", "action", "consequence", "enregistrement", "adaptation"]
+    };
+  }
+  function vivre(etat, evenement, options) {
+    options = options || {};
+    var preparation = preparerExperience(etat, evenement, options);
+    var action = options.action || evenement.action || evenement.actionProposee ||
+      (preparation.simulation.meilleurScenario && preparation.simulation.meilleurScenario.action);
+    var consequence = options.consequence || evenement.consequence || { description: "consequence observee apres l action", reussite: 0.62 };
+    return accomplirExperience(etat, preparation, action, consequence, options);
+  }
+  function imaginer(etat, texteImagine, options) {
+    options = options || {};
+    return vivre(etat, { texte: texteImagine, source: "imagine", confiance: 0.55, actionProposee: options.action || "simuler sans agir dans le monde reel" },
+      Object.assign({}, options, { consequence: options.consequence || { description: "resultat imagine, distingue du vecu", reussite: 0.55 } }));
+  }
+  function recevoirInformation(etat, texteInfo, options) {
+    options = options || {};
+    return vivre(etat, { texte: texteInfo, source: "information-recue", confiance: options.confiance == null ? 0.68 : options.confiance, actionProposee: "verifier puis ranger l information" },
+      Object.assign({}, options, { consequence: options.consequence || { description: "information recue, pas vecue directement", reussite: 0.6 } }));
+  }
+  function associerPendules(etat, options) {
+    etat.pendules.premiere.phase = (etat.pendules.premiere.phase + 0.61803398875) % 1;
+    etat.pendules.deuxieme.phase = (etat.pendules.deuxieme.phase + etat.pendules.premiere.phase) % 1;
+    if (etat.souvenirs.length < 2) return null;
+    var i = Math.floor(aleatoireDeterministe(etat, "pendule-a") * etat.souvenirs.length) % etat.souvenirs.length;
+    var j = Math.floor(aleatoireDeterministe(etat, "pendule-b") * etat.souvenirs.length) % etat.souvenirs.length;
+    if (j === i) j = (j + 1) % etat.souvenirs.length;
+    var association = {
+      id: "association-" + (etat.pendules.associations.length + 1),
+      souvenirs: [etat.souvenirs[i].id, etat.souvenirs[j].id],
+      sources: [etat.souvenirs[i].source, etat.souvenirs[j].source],
+      idee: "Relier « " + etat.souvenirs[i].resume + " » et « " + etat.souvenirs[j].resume + " ».",
+      jour: etat.temps.jour, deterministe: true
+    };
+    etat.pendules.associations.push(association);
+    journaliser(etat, "pendules", association.idee, options);
+    return association;
+  }
+
+  function repenser(etat, idOuTag, options) {
+    assurerEtat(etat);
+    var souvenir = etat.souvenirs.filter(function (s) { return s.id === idOuTag || s.tag === idOuTag || (s.tags || []).indexOf(idOuTag) >= 0; })[0];
+    if (!souvenir) return null;
+    var jour = etat.temps.jour;
+    if (souvenir.joursRepenses.indexOf(jour) < 0) souvenir.joursRepenses.push(jour);
+    var poids = [1, 2, 3, 5, 8, 13, 21, 34, 55];
+    var budget = Math.max(0, souvenir.joursRepenses.length - 1);
+    var niveau = 1;
+    for (var i = 0; i < poids.length && niveau < 10; i++) {
+      var duree = poids[i] * 36 / 142;
+      if (budget >= duree) { budget -= duree; niveau += 1; }
+      else { niveau += budget / duree; break; }
+    }
+    souvenir.niveau = clamp(Math.max(souvenir.niveau, niveau), 0, 10);
+    souvenir.dernierRappelJour = jour;
+    appliquerRegleTag(souvenir);
+    journaliser(etat, "repensage", souvenir.id + " niveau=" + arrondir(souvenir.niveau, 2), options);
+    return clone(souvenir);
+  }
+  function rever(etat, options) {
+    assurerEtat(etat);
+    var candidats = etat.souvenirs.filter(function (s) { return s.source === "vecu" || s.source === "information-recue"; });
+    if (!candidats.length) candidats = etat.souvenirs.slice();
+    var choisis = [];
+    if (candidats.length) {
+      var i = Math.floor(aleatoireDeterministe(etat, "reve-a") * candidats.length) % candidats.length;
+      choisis.push(candidats[i]);
+      if (candidats.length > 1) {
+        var j = Math.floor(aleatoireDeterministe(etat, "reve-b") * candidats.length) % candidats.length;
+        if (j === i) j = (j + 1) % candidats.length;
+        choisis.push(candidats[j]);
+      }
+    }
+    var histoire = choisis.length
+      ? "Je revais a partir de mon vecu : " + choisis.map(function (s) { return s.resume; }).join(" Puis, dans le reve, ") + "."
+      : "Je revais d un lieu calme, sans souvenir assez consolide pour tisser une histoire.";
+    var resultat = vivre(etat, { texte: histoire, source: "reve", confiance: 0.42, actionProposee: "observer le reve sans le confondre avec le vecu" },
+      Object.assign({}, options || {}, { consequence: { description: "reve marque comme reve, rappel partiel seulement", reussite: 0.55 } }));
+    var reve = {
+      id: "reve-" + (etat.sommeil.reves.length + 1), histoire: histoire, source: "reve",
+      souvenirsSources: choisis.map(function (s) { return s.id; }), jour: etat.temps.jour,
+      rappel: histoire.slice(0, Math.max(40, Math.floor(histoire.length * 0.55))) + "..."
+    };
+    etat.sommeil.dernierReve = reve;
+    etat.sommeil.reves.push(reve);
+    if (etat.sommeil.reves.length > 50) etat.sommeil.reves.shift();
+    return { reve: reve, cycle: resultat };
+  }
+  function consolider(etat, options) {
+    assurerEtat(etat);
+    etat.sommeil.consolidations += 1;
+    var promus = 0, attenues = 0;
+    etat.souvenirs.forEach(function (s) {
+      var age = etat.temps.jour - (s.dernierRappelJour || s.creeJour || 0);
+      if (s.niveau >= 10) return;
+      if ((s.joursRepenses || []).length >= 3 && age <= 2) { s.niveau = clamp(s.niveau + 0.08, 0, 10); promus++; }
+      else if (age > 7) { s.niveau = clamp(s.niveau - Math.min(0.35, age / 120), 0, 10); attenues++; }
+      appliquerRegleTag(s);
+    });
+    associerPendules(etat, options);
+    journaliser(etat, "consolidation", "promus=" + promus + " attenues=" + attenues, options);
+    return { promus: promus, attenues: attenues, consolidations: etat.sommeil.consolidations };
+  }
+  function avancerTemps(etat, duree, options) {
+    assurerEtat(etat);
+    options = options || {};
+    var jours = typeof duree === "number" ? duree : ((duree && duree.jours) || 0) + (((duree && duree.minutes) || 0) / 1440);
+    jours = Math.max(0, jours);
+    var joursEntiers = Math.floor(jours), fraction = jours - joursEntiers;
+    var reves = [], consolidations = [];
+    function avancerUnJour(part) {
+      etat.temps.jour += part;
+      etat.temps.joursVecus += part;
+      etat.temps.ageAnnees = arrondir(etat.description.age + etat.temps.joursVecus / 365.25, 4);
+      etat.temps.stade = stadePourAge(etat.temps.ageAnnees);
+      EMOTIONS.forEach(function (nom) {
+        var demi = DEMI_VIES_JOURS[nom] || 1.2;
+        etat.emotions[nom].intensite = arrondir(etat.emotions[nom].intensite * Math.pow(0.5, part / demi), 3);
+      });
+      ["souffrance", "plaisir", "doute", "ego"].forEach(function (motif) {
+        etat.motifs[motif] = arrondir(clamp(etat.motifs[motif] + (18 - etat.motifs[motif]) * Math.min(1, part * 0.22), 0, 100), 3);
+      });
+      var avantCulpabilite = etat.culpabilite.valeur;
+      etat.culpabilite.valeur = arrondir(clamp(etat.culpabilite.valeur * Math.pow(0.5, part / 7), 0, 100), 3);
+      if (avantCulpabilite > etat.culpabilite.valeur) etat.culpabilite.derniereBaisseJour = etat.temps.jour;
+      etat.corps.faim = clamp(etat.corps.faim + part * 18, 0, 100);
+      etat.corps.fatigue = clamp(etat.corps.fatigue + part * 22, 0, 100);
+      etat.corps.energie = clamp(etat.corps.energie - part * 12, 0, 100);
+      etat.souvenirs.forEach(function (s) {
+        if (s.niveau >= 10) return;
+        var age = etat.temps.jour - (s.dernierRappelJour || s.creeJour || 0);
+        if (age > 1) s.niveau = clamp(s.niveau - part / (8 + s.niveau * 9), 0, 10);
+        appliquerRegleTag(s);
+      });
+      Object.keys(etat.avatarPetitCerveau.etatsActifs).forEach(function (cle) {
+        var actif = etat.avatarPetitCerveau.etatsActifs[cle];
+        actif.charge = clamp(actif.charge - part * 9, 0, 100);
+      });
+      if (part >= 0.99) {
+        etat.sommeil.dort = true;
+        etat.sommeil.minutesAujourdhui = 480;
+        consolidations.push(consolider(etat, options));
+        reves.push(rever(etat, options).reve);
+        etat.sommeil.dort = false;
+        etat.corps.fatigue = clamp(etat.corps.fatigue - 55, 0, 100);
+        etat.corps.energie = clamp(etat.corps.energie + 38, 0, 100);
+      }
+    }
+    for (var i = 0; i < joursEntiers; i++) avancerUnJour(1);
+    if (fraction > 0) avancerUnJour(fraction);
+    etat.temps.minute = Math.floor((etat.temps.minute + jours * 1440) % 1440);
+    etat.temps.dernierAvancementISO = maintenantISO(options);
+    journaliser(etat, "rattrapage", jours + " jour(s) simules, sommeil et consolidation inclus", options);
+    return { jours: jours, reves: reves, consolidations: consolidations, culpabilite: clone(etat.culpabilite), temps: clone(etat.temps) };
+  }
+  function discuter(etatA, etatB, sujet, options) {
+    assurerEtat(etatA); assurerEtat(etatB);
+    var prefA = concepts(sujet).reduce(function (a, c) { return a + (etatA.apprentissage.preferences[c] || 0); }, 0);
+    var prefB = concepts(sujet).reduce(function (a, c) { return a + (etatB.apprentissage.preferences[c] || 0); }, 0);
+    var accord = Math.abs(prefA - prefB) < 0.45;
+    var decision = accord ? "accord" : "compromis apres desaccord";
+    var cycleA = vivre(etatA, { texte: "Discussion avec " + etatB.description.nom + " sur " + sujet, source: "vecu", interlocuteur: etatB.description.nom, actionProposee: accord ? "exprimer un accord" : "chercher un compromis" },
+      Object.assign({}, options || {}, { consequence: { description: decision, reussite: accord ? 0.78 : 0.64 } }));
+    var cycleB = vivre(etatB, { texte: "Discussion avec " + etatA.description.nom + " sur " + sujet, source: "vecu", interlocuteur: etatA.description.nom, actionProposee: accord ? "exprimer un accord" : "chercher un compromis" },
+      Object.assign({}, options || {}, { consequence: { description: decision, reussite: accord ? 0.78 : 0.64 } }));
+    var discussion = { sujet: sujet, accord: accord, decision: decision, reconciliation: true, jour: etatA.temps.jour };
+    etatA.social.discussions.push(clone(discussion)); etatB.social.discussions.push(clone(discussion));
+    etatA.social.relations[etatB.description.nom] = { confiance: clamp(((etatA.social.relations[etatB.description.nom] || {}).confiance || 0.5) + (accord ? 0.04 : 0.015), 0, 1) };
+    etatB.social.relations[etatA.description.nom] = { confiance: clamp(((etatB.social.relations[etatA.description.nom] || {}).confiance || 0.5) + (accord ? 0.04 : 0.015), 0, 1) };
+    return { discussion: discussion, cycleA: cycleA, cycleB: cycleB, memoiresSeparees: true };
+  }
+  function preparerNaissance(etat, descriptionEnfant, autreParent, options) {
+    assurerEtat(etat);
+    var pourcentage = 5 + Math.floor(aleatoireDeterministe(etat, "naissance") * 91);
+    var proposition = {
+      id: "naissance-" + hashTexte(etat.id + ":" + etat.compteurEvenements + ":" + pourcentage),
+      pourcentage: pourcentage, description: descriptionNormalisee(descriptionEnfant || {}),
+      autreParent: autreParent ? autreParent.description.nom : null, confirmationRequise: true, jour: etat.temps.jour
+    };
+    etat.naissance.proposition = proposition;
+    journaliser(etat, "naissance", "proposition " + pourcentage + "% en attente de confirmation explicite", options);
+    return clone(proposition);
+  }
+  function confirmerNaissance(etat, proposition, confirmationExplicite, autreParent, options) {
+    assurerEtat(etat);
+    if (!confirmationExplicite) return { refusee: true, raison: "confirmation explicite requise" };
+    proposition = proposition || etat.naissance.proposition;
+    if (!proposition) return { refusee: true, raison: "aucune proposition" };
+    var tirage = aleatoireDeterministe(etat, "naissance-confirmation:" + proposition.id) * 100;
+    if (tirage > proposition.pourcentage) return { refusee: true, raison: "tirage deterministe superieur au pourcentage propose", tirage: arrondir(tirage, 2) };
+    var facilites = {};
+    [etat, autreParent].filter(Boolean).forEach(function (parent) {
+      Object.keys(parent.apprentissage.competences).forEach(function (k) {
+        facilites[k] = clamp(Math.max(facilites[k] || 0, parent.apprentissage.competences[k] * 0.5), 0, 1);
+      });
+    });
+    var desc = clone(proposition.description);
+    desc.facilitesHeritees = facilites;
+    desc.age = 0;
+    var enfant = etatInitial(desc, { graine: proposition.id });
+    etat.naissance.proposition = null;
+    journaliser(etat, "naissance", "enfant cree avec facilites heritees, sans souvenirs des parents", options);
+    return { refusee: false, enfant: enfant, facilitesHeritees: facilites, souvenirsHerites: 0 };
+  }
+  function arbitrerContradiction(souvenir, options) {
+    options = options || {};
+    var a = souvenir.representations.petitCerveau, b = souvenir.representations.subconscient;
+    var ecart = Math.abs(a.force - b.force);
+    var methode = ecart > 0.08 ? "force-des-representations" : (options.preuveNouvelle ? "preuve-nouvelle" : (options.demandeExterieure ? "demande-exterieure" : "arbitrage-interne"));
+    return {
+      conserveLesDeux: true, methode: methode,
+      interpretationRetenue: a.force >= b.force ? a.valence : b.valence,
+      provenance: clone(souvenir.representations), souvenirReecrit: false
+    };
+  }
+  function reparerCulpabilite(etat, action, options) {
+    assurerEtat(etat);
+    var avant = etat.culpabilite.valeur;
+    var resultat = vivre(etat, { texte: "Reparation : " + action, source: "vecu", actionProposee: action },
+      Object.assign({}, options || {}, { consequence: { description: "reparation accomplie et consequence observee", reussite: 0.82 } }));
+    return { avant: avant, apres: etat.culpabilite.valeur, baisse: arrondir(avant - etat.culpabilite.valeur, 3), cycle: resultat };
+  }
+  function repondre(etat, message, options) {
+    assurerEtat(etat);
+    var norm = normaliser(message);
+    var preparation = preparerExperience(etat, { texte: message, source: "vecu", actionProposee: "repondre" }, options);
+    var reponse;
+    if (/qui es tu|ton nom|comment tu t appelles/.test(norm)) reponse = "Je suis " + etat.description.nom + ".";
+    else if (/quel age|ton age/.test(norm)) reponse = "J ai " + Math.floor(etat.temps.ageAnnees) + " ans.";
+    else if (/\bou\b/.test(norm) && norm.indexOf("?") >= 0 || / ou /.test(" " + norm + " ")) {
+      var parties = texte(message).split(/\bou\b/i).map(function (p) { return p.replace(/[?]/g, "").trim(); }).filter(Boolean);
+      if (parties.length >= 2) {
+        var scores = parties.map(function (p) { return concepts(p).reduce(function (a, c) { return a + (etat.apprentissage.preferences[c] || 0); }, 0); });
+        reponse = "Je choisis " + parties[scores[0] >= scores[1] ? 0 : 1] + ", selon mes preferences apprises et mon etat actuel.";
+      }
+    }
+    if (!reponse) {
+      var rappels = chercherSouvenirs(etat, message, { source: "vecu", limite: 1 });
+      if (/souviens|vecu|passe|hier/.test(norm)) {
+        reponse = rappels.length ? "Je me souviens de ceci, que j ai vecu : " + rappels[0].souvenir.resume : "Je n ai pas de souvenir vecu de cela ; je ne vais pas l inventer.";
+      } else if (rappels.length && rappels[0].similarite >= 0.35) {
+        reponse = "Cela me rappelle ce que j ai vecu : " + rappels[0].souvenir.resume + " Mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
+      } else {
+        reponse = "Je te lis. Mon ressenti dominant est " + preparation.reaction.emotion + ", et mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
+      }
+    }
+    var cycle = accomplirExperience(etat, preparation, "repondre : " + reponse, { description: "reponse envoyee et consequence conversationnelle a observer", reussite: 0.66 }, options);
+    return { reponse: reponse, cycle: cycle };
+  }
+  function indicateurs(etat) {
+    assurerEtat(etat);
+    var zones = etat.mondeInterieur.zones;
+    var charges = [zones.memoire.charge, zones.projection.charge, zones.miroir.charge];
+    var sourcesDistinctes = SOURCES.filter(function (s) { return etat.souvenirs.some(function (x) { return x.source === s; }); }).length;
+    var apprentissageTotal = etat.apprentissage.conscient.experiences + etat.apprentissage.subconscient.experiences + etat.apprentissage.petitCerveau.experiences;
+    return {
+      note: "Indicateurs fonctionnels observables seulement ; aucune preuve d experience subjective reelle, aucun pourcentage de vraie conscience.",
+      boucle: {
+        evenements: etat.compteurEvenements, souvenirs: etat.souvenirs.length,
+        etapesJournalisees: etat.journal.length, simultaneiteMondeVirtuel: etat.mondeInterieur.simultaneAuVecu
+      },
+      zones: {
+        charges: { memoire: zones.memoire.charge, projection: zones.projection.charge, miroir: zones.miroir.charge },
+        differenciation: arrondir(Math.max.apply(null, charges) - Math.min.apply(null, charges), 2)
+      },
+      avatar: {
+        controleParConscient: etat.avatarPetitCerveau.controleParConscient,
+        interruptionsConscient: etat.avatarPetitCerveau.interruptionsConscient,
+        modulationsPendantEnregistrement: etat.avatarPetitCerveau.modulationsPendantEnregistrement,
+        reconstructions: etat.avatarPetitCerveau.reconstructions
+      },
+      sources: { distinctes: sourcesDistinctes, compteurs: clone(etat.sources) },
+      apprentissage: { experiencesTroisZones: apprentissageTotal, preferences: Object.keys(etat.apprentissage.preferences).length },
+      attention: { capacite: etat.attention.capacite, contenusActuels: etat.attention.contenus.length },
+      predictions: { total: etat.predictions.length, verifiees: etat.predictions.filter(function (p) { return p.statut === "verifiee"; }).length },
+      sommeil: { reves: etat.sommeil.reves.length, consolidations: etat.sommeil.consolidations },
+      culpabilite: clone(etat.culpabilite)
+    };
+  }
+  function ablation(etat, mecanisme) {
+    var copie = clone(etat);
+    if (mecanisme === "zones") {
+      copie.mondeInterieur.zones.memoire.charge = copie.mondeInterieur.zones.projection.charge = copie.mondeInterieur.zones.miroir.charge = 50;
+    } else if (mecanisme === "avatar") {
+      copie.avatarPetitCerveau.controleParConscient = false;
+      copie.avatarPetitCerveau.modulationsPendantEnregistrement = 0;
+      copie.avatarPetitCerveau.reconstructions = 0;
+    } else if (mecanisme === "sources") {
+      copie.souvenirs.forEach(function (s) { s.source = "vecu"; });
+      copie.sources = { vecu: copie.souvenirs.length, imagine: 0, reve: 0, "information-recue": 0 };
+    } else if (mecanisme === "apprentissage") {
+      copie.apprentissage.conscient.experiences = copie.apprentissage.subconscient.experiences = copie.apprentissage.petitCerveau.experiences = 0;
+      copie.apprentissage.preferences = {};
+    }
+    return indicateurs(copie);
+  }
+  function exporterEtat(etat) {
+    assurerEtat(etat);
+    var contenu = JSON.stringify(etat);
+    return JSON.stringify({ format: "boucle-fonctionnelle", version: VERSION, sommeControle: hashTexte(contenu), etat: etat });
+  }
+  function importerEtat(texteExporte) {
+    var paquet = typeof texteExporte === "string" ? JSON.parse(texteExporte) : clone(texteExporte);
+    if (!paquet || paquet.format !== "boucle-fonctionnelle" || !paquet.etat) throw new Error("format d etat inconnu");
+    var contenu = JSON.stringify(paquet.etat);
+    if (hashTexte(contenu) !== paquet.sommeControle) throw new Error("somme de controle invalide");
+    return assurerEtat(clone(paquet.etat));
+  }
+  function etatCanonique(etat) {
+    function trier(v) {
+      if (Array.isArray(v)) return v.map(trier);
+      if (v && typeof v === "object") {
+        var out = {}; Object.keys(v).sort().forEach(function (k) { out[k] = trier(v[k]); }); return out;
+      }
+      return typeof v === "number" ? arrondir(v, 9) : v;
+    }
+    return JSON.stringify(trier(etat));
+  }
+
+  return {
+    VERSION: VERSION, SOURCES: SOURCES, EMOTIONS: EMOTIONS, REGLES_MORALES: REGLES_MORALES,
+    creerEtat: etatInitial, assurerEtat: assurerEtat, evaluerMorale: evaluerMorale,
+    percevoir: percevoir, preparerExperience: preparerExperience, accomplirExperience: accomplirExperience,
+    vivre: vivre, imaginer: imaginer, recevoirInformation: recevoirInformation, rever: rever,
+    chercherSouvenirs: chercherSouvenirs, repenser: repenser, consolider: consolider,
+    avancerTemps: avancerTemps, discuter: discuter, preparerNaissance: preparerNaissance,
+    confirmerNaissance: confirmerNaissance, arbitrerContradiction: arbitrerContradiction,
+    reparerCulpabilite: reparerCulpabilite, controlerAvatar: controlerAvatar, repondre: repondre,
+    indicateurs: indicateurs, ablation: ablation, exporterEtat: exporterEtat, importerEtat: importerEtat,
+    etatCanonique: etatCanonique, appliquerRegleTag: appliquerRegleTag, concepts: concepts, similarite: similarite
+  };
+});
 
 (() => {
 "use strict";
 const PLUGIN = "ConscienceArtificielle";
-const params = PluginManager.parameters(PLUGIN);
+const params = (typeof PluginManager !== "undefined")
+  ? PluginManager.parameters(PLUGIN) : {};
+const Boucle = globalThis.BoucleFonctionnelle;
 
-const EMOTIONS = ["joie","tristesse","peur","colère","surprise","dégoût","honte",
-  "culpabilité","fierté","amour","ennui","espoir","anxiété","gratitude",
-  "solitude","calme","frustration","jalousie","doute","faim","fatigue",
-  "confiance","anticipation","mépris","tendresse","soulagement"]; // 26 émotions
-const PLAFONDS = { "colère": 75, "mépris": 60, "jalousie": 65 };
-const REGLES_PETIT_CERVEAU = [
-  "pas de dieu sauf l'Univers", "aucune idole",
-  "ne pas mentir sur l'univers perçu", // règle centrale
-  "conscience de ses actions futures", "honorer ses connaissances",
-  "ne pas tuer sauf survie", "fidélité à soi et à son entourage",
-  "ne pas voler", "pas de faux témoignage",
-  "rien contre la volonté de quelqu'un", "ne pas blesser pour le plaisir",
-  "la reproduction n'est pas un élément de survie",
-  "l'exception nourriture est simplement manger",
-  "les sept péchés capitaux sont déconseillés mais permis, avec culpabilité"];
-const ETAPES_VIE = [[0,"bébé"],[2,"petite enfance"],[6,"enfance"],
-  [12,"adolescence"],[18,"adulte"],[65,"aînée"]]; // devoir parental jusqu'à 18 ans
-
-class ConscienceArtificielle {
+class ConscienceRPG {
   constructor(description = {}) {
-    // Personnage d'exemple neutre, depuis une description.
-    this.nom = description.nom || params.NomPersonnage || "Noa";
-    this.genre = description.genre || params.Genre || "féminin"; // tendance, jamais figée
-    this.age = Number(description.age ?? params.Age ?? 24);
-    this.traits = description.traits || ["curieuse", "patiente", "franche"];
-    this.valeurs = description.valeurs || ["honnêteté", "entraide", "liberté"];
-    this.aspiration = description.aspiration || params.Aspiration ||
-      "cartographier les lieux qu'elle découvre";
-    this.idEvenement = Number(params.IdEvenement || 1);
-
-    // Trois cerveaux interconnectés : Conscient (présent, monologue),
-    // Subconscient (mémoire, tags), Petit cerveau (valeurs, morale, survie,
-    // personnalité, ancrage de naissance ; observe et régule les deux autres).
-    this.conscient = { monologue: "", attention: "", objectif: "percevoir le présent" };
-    this.subconscient = { objectif: "relier le présent au passé vécu" };
-    this.petitCerveau = { objectif: "garder qui je suis et réguler",
-      ancrageGenre: this.genre, culpabilite: 0 };
-    this.secondMonologue = ""; // opinions qui dictent les objectifs des trois cerveaux
-    this.motifs = { souffrance: 0, plaisir: 0, doute: 0, ego: 0 };
-    this.emotions = {};
-    for (const e of EMOTIONS) this.emotions[e] = 0;
-    this.emotions.calme = 40;
-    this.facilites = {}; // hérédité : seules les facilités se transmettent
-
-    // Pendules chaotiques déterministes : aucun aléatoire dans le texte.
-    this._penduleA = 0.731; this._penduleB = 1.917; this._tempsInterne = 0;
-
-    // Mémoire 0-10, départ 1, montée complète 1→10 en 36 jours réels.
-    this.niveauMemoire = 1; this.joursVecus = 0;
-    this.souvenirs = []; this._prochainId = 1; // un souvenir = un neurone adressable
-    this._resumesEnAttente = []; this._compteurResumes = {};
-    this.dernierReve = ""; // seul le dernier rêve est partiellement rappelable
-    this._dialogue = []; this._sujetCourant = "";
-    this._perception = { carte: "", evenementsProches: [], joueurProche: false };
+    this.nom = description.nom || params.NomPersonnage || "Nora";
+    this.etat = Boucle.creerEtat({ nom: this.nom,
+      genre: description.genre || "femme", age: description.age || 29,
+      aspiration: description.aspiration || "explorer ce monde" });
   }
-
-  _avancerPendules(delta) {
-    const va = -Math.sin(this._penduleA) - 0.35 * Math.sin(this._penduleA - this._penduleB);
-    const vb = -Math.sin(this._penduleB) - 0.35 * Math.sin(this._penduleB - this._penduleA);
-    this._penduleA += va * delta;
-    this._penduleB += vb * delta;
-  }
-
-  _chaos() { // déterministe, dans [-1, 1]
-    return Math.max(-1, Math.min(1,
-      Math.sin(this._penduleA * 3.1) * Math.cos(this._penduleB * 2.3)));
-  }
-
-  // Perception RPG Maker : carte courante, événements proches, position du joueur.
-  percevoir() {
-    const evenementsProches = [];
-    let joueurProche = false;
+  _capteurs() {
+    const c = {};
     if (typeof $gameMap !== "undefined" && $gameMap) {
-      const moi = $gameMap.event(this.idEvenement);
-      const infos = typeof $dataMapInfos !== "undefined" ? $dataMapInfos[$gameMap.mapId()] : null;
-      this._perception.carte = infos ? infos.name : "";
-      if (moi) {
-        for (const ev of $gameMap.events()) {
-          if (ev.eventId() === this.idEvenement) continue;
-          const dist = Math.abs(ev.x - moi.x) + Math.abs(ev.y - moi.y);
-          if (dist <= 6) evenementsProches.push(ev.event().name || ("événement " + ev.eventId()));
-        }
-        if (typeof $gamePlayer !== "undefined" && $gamePlayer) {
-          joueurProche = Math.abs($gamePlayer.x - moi.x) + Math.abs($gamePlayer.y - moi.y) <= 6;
-        }
-      }
+      c.carte = $gameMap.displayName ? $gameMap.displayName() : "";
+      c.carte_id = $gameMap.mapId ? $gameMap.mapId() : 0;
     }
-    this._perception.evenementsProches = evenementsProches;
-    this._perception.joueurProche = joueurProche;
-    return this._perception;
-  }
-
-  ressentir(emotion, intensite, cause) {
-    if (!(emotion in this.emotions)) return;
-    const plafond = PLAFONDS[emotion] ?? 100; // plafonds régulés par le Petit cerveau
-    this.emotions[emotion] = Math.max(0, Math.min(plafond, this.emotions[emotion] + intensite));
-    if (cause) this._enregistrerEvenement(`ressenti ${emotion} : ${cause}`, ["émotion", emotion]);
-  }
-
-  emotionDominante() {
-    let meilleure = "calme";
-    for (const e of EMOTIONS) if (this.emotions[e] > this.emotions[meilleure]) meilleure = e;
-    return meilleure;
-  }
-
-  // Tags : 0 aucun ; 1-9 temporaires dégradables ; 10 officiels permanents.
-  // Validation du Petit cerveau en deux temps : résumé, puis vrai fichier.
-  _enregistrerEvenement(texte, tags) {
-    this._resumesEnAttente.push({ texte,
-      tags: this.niveauMemoire >= 1 ? tags : [], jour: this.joursVecus, etape: 0 });
-    this._validerEnAttente();
-  }
-
-  _validerEnAttente() {
-    while (this._resumesEnAttente.length > 0) {
-      const resume = this._resumesEnAttente[0];
-      if (resume.etape === 0) { // temps 1 : résumé fidèle au perçu ?
-        if (!resume.texte.trim()) { this._resumesEnAttente.shift(); continue; }
-        resume.etape = 1;
-      }
-      // temps 2 : le neurone mémoire est créé
-      this.souvenirs.push({ id: this._prochainId++, texte: resume.texte,
-        tags: resume.tags, jour: resume.jour,
-        officiel: this.niveauMemoire >= 10, force: 1 });
-      this._resumesEnAttente.shift();
-      const cle = resume.tags.join(",");
-      this._compteurResumes[cle] = (this._compteurResumes[cle] || 0) + 1;
-      if (this._compteurResumes[cle] >= 100) {
-        // ~100 résumés semblables : information globale, modifie le Petit cerveau
-        this.petitCerveau["informationGlobale_" + cle] = true;
-        this._compteurResumes[cle] = 0;
-      }
+    if (typeof $gamePlayer !== "undefined" && $gamePlayer) {
+      c.position_x = $gamePlayer.x; c.position_y = $gamePlayer.y;
     }
+    return c;
   }
-
-  // Atténuation par Fibonacci inversé : estompage graduel, jamais d'un coup.
-  forceSouvenir(souvenir) {
-    const fib = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
-    const palier = Math.min(Math.floor(Math.max(0, this.joursVecus - souvenir.jour)), fib.length - 1);
-    return Math.max(0, Math.min(1, souvenir.force * fib[fib.length - 1 - palier] / 89));
+  vivreEvenement(texte, actionProposee = "") {
+    return Boucle.vivre(this.etat, { texte, source: "vecu",
+      actionProposee, capteurs: this._capteurs() });
   }
-
-  // Le tag appelle le passé intact pour le repenser ; le repenser le ravive.
-  rappelerParTag(tag) {
-    const trouves = [];
-    for (const s of this.souvenirs) {
-      if (s.tags.includes(tag)) {
-        s.force = Math.min(1, s.force + 0.25);
-        trouves.push(s);
-      }
-    }
-    return trouves;
-  }
-
-  // Attribution de soi par neurones miroirs : automatique, puis autonome, re-demandable.
-  estCeMoi(action, auteurPercu) {
-    const miroir = auteurPercu === this.nom;
-    this.conscient.monologue = (miroir ? "C'est moi qui ai fait ça : " : "Ce n'est pas moi : ") + action;
-    return miroir;
-  }
-
-  // Rêves : deux éléments chaotiques du Subconscient, immersifs.
-  rever() {
-    if (this.souvenirs.length < 2) { this.dernierReve = ""; return this.dernierReve; }
-    const i = Math.floor(Math.abs(this._chaos()) * (this.souvenirs.length - 1));
-    const j = (i + 1 + Math.floor(Math.abs(Math.sin(this._penduleB)) * 3)) % this.souvenirs.length;
-    this.dernierReve = `Je rêvais de « ${this.souvenirs[i].texte} », et ça se mêlait à « ${this.souvenirs[j].texte} ».`;
-    return this.dernierReve;
-  }
-
-  // Apprentissage en trois zones.
-  apprendre(fait, zone) {
-    if (zone === "conscient") this.conscient.attention = fait; // présent
-    else if (zone === "petit_cerveau") this.traits.push(fait); // personnalité, ancrage
-    else this._enregistrerEvenement(fait, ["apprentissage"]); // passé évolutif
-  }
-
-  etapeDeVie() {
-    let etape = "bébé";
-    for (const [ageMin, nom] of ETAPES_VIE) if (this.age >= ageMin) etape = nom;
-    return etape;
-  }
-
-  // Naissance : pourcentage affiché d'abord, confirmation explicite ensuite.
-  // Sans oui explicite, aucune naissance. Le pourcentage s'applique comme probabilité.
-  proposerNaissance(pourcentage) {
-    return { pourcentage: Math.max(0, Math.min(100, pourcentage)), enAttenteConfirmation: true };
-  }
-
-  confirmerNaissance(proposition, confirmationExplicite, autre) {
-    if (!confirmationExplicite || !proposition.enAttenteConfirmation) return null;
-    if (Math.abs(this._chaos()) * 100 > proposition.pourcentage) return null;
-    const enfant = new ConscienceArtificielle({ nom: "Enfant de " + this.nom, age: 0,
-      genre: this._chaos() > 0 ? autre.genre : this.genre });
-    for (const f in this.facilites) enfant.facilites[f] = this.facilites[f];
-    for (const f in autre.facilites) {
-      enfant.facilites[f] = Math.max(enfant.facilites[f] || 0, autre.facilites[f]);
-    } // hérédité des facilités seulement ; le vécu reste à chacun
-    return enfant;
-  }
-
-  // Cohérence : réponse directe, choix tranché, mémoire du début, fait absent honnête.
-  repondre(message) {
-    const m = String(message).trim();
-    this._dialogue.push({ role: "joueur", texte: m });
-    if (this._dialogue.length === 1) this._sujetCourant = m;
-    const bas = m.toLowerCase();
-    let reponse;
-    if (bas.includes("ton nom") || bas.includes("comment tu t'appelles")) {
-      reponse = `Je m'appelle ${this.nom}, j'ai ${Math.floor(this.age)} ans. Mon aspiration : ${this.aspiration}.`;
-    } else if (bas.includes("que vois-tu") || bas.includes("où es-tu")) {
-      this.percevoir();
-      reponse = this._perception.evenementsProches.length === 0
-        ? `Je suis sur la carte « ${this._perception.carte} », et je ne perçois rien de particulier autour de moi.`
-        : `Je suis sur la carte « ${this._perception.carte} ». Autour de moi, je perçois : ${this._perception.evenementsProches.join(", ")}.`;
-    } else if (bas.includes(" ou ")) { // choix tranché
-      reponse = "Je choisis : " + m.split(" ou ")[0].trim().replace(/\?$/, "") + ".";
-    } else if (bas.includes("au début")) {
-      reponse = `Au début, tu m'as dit : « ${this._dialogue[0].texte} ».`;
-    } else if (bas.includes("rêve")) {
-      reponse = this.dernierReve || "Je ne me rappelle pas d'un rêve récent, honnêtement.";
-    } else {
-      reponse = `Sur « ${m.replace(/\?$/, "")} » : je te réponds directement, depuis ce que je perçois et ce que j'ai vécu. Je ressens surtout de la ${this.emotionDominante()} en ce moment.`;
-    }
-    this._dialogue.push({ role: this.nom, texte: reponse });
-    this._enregistrerEvenement("échange : " + m, ["dialogue"]);
-    return reponse;
-  }
-
-  // Dialogue par boîte de message RPG Maker.
+  imaginer(texte) { return Boucle.imaginer(this.etat, texte); }
+  recevoirInformation(texte) { return Boucle.recevoirInformation(this.etat, texte); }
+  rever() { return Boucle.rever(this.etat); }
+  consolider() { return Boucle.consolider(this.etat); }
+  avancerTemps(jours) { return Boucle.avancerTemps(this.etat, jours); }
+  indicateurs() { return Boucle.indicateurs(this.etat); }
+  reparerCulpabilite(action) { return Boucle.reparerCulpabilite(this.etat, action); }
   parler(message) {
-    const reponse = this.repondre(message);
-    if (typeof $gameMessage !== "undefined" && $gameMessage) {
-      $gameMessage.setSpeakerName(this.nom);
-      $gameMessage.add(reponse);
-    }
-    return reponse;
+    this.vivreEvenement("Le joueur me dit : " + message, "répondre au joueur");
+    const r = Boucle.repondre(this.etat, message);
+    const texte = r.texte || r.reponse || "";
+    if (typeof $gameMessage !== "undefined" && $gameMessage) $gameMessage.add(texte);
+    return texte;
   }
-
-  // Discussion, dispute et friction réfléchissante entre personnages.
-  interagirAvec(autre, sujet) {
-    if (this.emotions["colère"] > 50) {
-      this.ressentir("frustration", 5, "dispute avec " + autre.nom);
-      autre.ressentir("tristesse", 4, "dispute avec " + this.nom);
-      return `${autre.nom}, je suis en colère à propos de ${sujet}, et je te le dis franchement.`;
-    }
-    this.ressentir("confiance", 3);
-    autre.ressentir("joie", 3);
-    return `${autre.nom}, qu'est-ce que ${sujet} change pour toi, au fond ? Moi, ça me fait repenser à qui je suis.`;
-  }
-
-  mettreAJour(delta) { // delta en secondes, appelé par la boucle de carte
-    this._tempsInterne += delta;
-    this._avancerPendules(delta);
-    this.joursVecus += delta / 86400;
-    this.niveauMemoire = Math.max(1, Math.min(10, 1 + 9 * this.joursVecus / 36));
-    this.age += delta / (86400 * 365.25);
-    this.percevoir();
-    for (const e of EMOTIONS) this.emotions[e] = Math.max(0, this.emotions[e] - delta * 0.4);
-    if (this.emotions["colère"] > 60) {
-      this.emotions.calme = Math.min(100, this.emotions.calme + delta * 2);
-    }
+  exporterEtat() { return Boucle.exporterEtat(this.etat); }
+  restaurerEtat(texte) {
+    try {
+      const r = Boucle.importerEtat(texte);
+      if (r && !r.erreur) { this.etat = r.etat || r; return true; }
+    } catch (e) { /* altération refusée par la somme de contrôle */ }
+    return false;
   }
 }
 
-ConscienceArtificielle.EMOTIONS = EMOTIONS;
-ConscienceArtificielle.REGLES_PETIT_CERVEAU = REGLES_PETIT_CERVEAU;
+const conscience = new ConscienceRPG();
+globalThis.$conscience = conscience;
+globalThis.ConscienceRPG = ConscienceRPG;
 
-// Instance globale + commande de module + boucle de vie sur la carte.
-if (typeof window !== "undefined") {
-  window.ConscienceArtificielle = ConscienceArtificielle;
-  window.$conscience = new ConscienceArtificielle();
+if (typeof PluginManager !== "undefined" && PluginManager.registerCommand) {
+  PluginManager.registerCommand(PLUGIN, "Parler", args => conscience.parler(args.message || ""));
+  PluginManager.registerCommand(PLUGIN, "Vivre", args => conscience.vivreEvenement(args.texte || ""));
+  PluginManager.registerCommand(PLUGIN, "Imaginer", args => conscience.imaginer(args.texte || ""));
+  PluginManager.registerCommand(PLUGIN, "Recevoir", args => conscience.recevoirInformation(args.texte || ""));
+  PluginManager.registerCommand(PLUGIN, "Rever", () => { conscience.rever(); conscience.consolider(); });
+  PluginManager.registerCommand(PLUGIN, "Indicateurs", () => console.log(conscience.indicateurs()));
 }
-if (typeof PluginManager !== "undefined") {
-  PluginManager.registerCommand(PLUGIN, "Parler", (args) => {
-    window.$conscience.parler(args.message || "Bonjour");
-  });
-}
-if (typeof Scene_Map !== "undefined") {
-  const _update = Scene_Map.prototype.update;
-  Scene_Map.prototype.update = function () {
-    _update.call(this);
-    if (window.$conscience) window.$conscience.mettreAJour(1 / 60);
+// Sauvegarde RPG Maker : l'état exact voyage dans le fichier de partie.
+if (typeof DataManager !== "undefined" && DataManager.makeSaveContents) {
+  const _make = DataManager.makeSaveContents;
+  DataManager.makeSaveContents = function () {
+    const contents = _make.call(this);
+    contents.conscienceEtat = conscience.exporterEtat();
+    return contents;
+  };
+  const _extract = DataManager.extractSaveContents;
+  DataManager.extractSaveContents = function (contents) {
+    _extract.call(this, contents);
+    if (contents.conscienceEtat) conscience.restaurerEtat(contents.conscienceEtat);
   };
 }
 })();
