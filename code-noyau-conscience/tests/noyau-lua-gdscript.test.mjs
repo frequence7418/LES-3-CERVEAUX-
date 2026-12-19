@@ -12,7 +12,10 @@
 //      indicateurs honnêtes et ablations, discussions, naissance) ;
 //   4. code pur : aucune bibliothèque externe, aucun import ; seules les
 //      primitives du langage/runtime listées ci-dessous sont utilisées ;
-//   5. l'algorithme FNV-1a 32 bits écrit à la main dans les deux noyaux
+//   5. les 30 sens canoniques : liste exacte, catégories, champs,
+//      alias interoception non compté, migration ajout seulement,
+//      effets réels, couverture 30/30, zéro import maintenu ;
+//   6. l'algorithme FNV-1a 32 bits écrit à la main dans les deux noyaux
 //      correspond aux vecteurs connus (réplique Node de l'algorithme,
 //      pas une exécution du code Lua/GDScript).
 //
@@ -275,6 +278,131 @@ verifier("Lua JSON canonique maison : sérialiseur et analyseur",
 verifier("GDScript JSON canonique maison : sérialiseur et analyseur",
   gdCode.includes("_json_canonique_boucle")
   && gdCode.includes("_analyser_json_boucle"));
+
+
+// ------------------------------------------------- 30 sens canoniques
+const SENS_30 = ["vue", "ouie", "odorat", "gout", "toucher", "vibration",
+  "etirement-peau", "proprioception", "kinesthesie", "equilibre",
+  "acceleration-lineaire", "rotation-tete", "chaleur", "froid",
+  "douleur-mecanique", "douleur-thermique", "douleur-chimique",
+  "demangeaison", "faim", "soif", "satiete", "nausee", "besoin-uriner",
+  "besoin-defequer", "respiration", "rythme-cardiaque",
+  "tension-viscerale", "energie-glycemie", "fatigue", "agence-corps"];
+const CATEGORIES_SENS = {
+  "vue": "recepteurs-externes", "ouie": "recepteurs-externes",
+  "odorat": "recepteurs-externes", "gout": "recepteurs-externes",
+  "toucher": "recepteurs-externes", "vibration": "recepteurs-externes",
+  "etirement-peau": "recepteurs-externes",
+  "proprioception": "proprio-vestibulaire",
+  "kinesthesie": "proprio-vestibulaire",
+  "equilibre": "proprio-vestibulaire",
+  "acceleration-lineaire": "proprio-vestibulaire",
+  "rotation-tete": "proprio-vestibulaire",
+  "chaleur": "recepteurs-externes", "froid": "recepteurs-externes",
+  "douleur-mecanique": "recepteurs-externes",
+  "douleur-thermique": "recepteurs-externes",
+  "douleur-chimique": "recepteurs-externes",
+  "demangeaison": "recepteurs-externes",
+  "faim": "interoception", "soif": "interoception",
+  "satiete": "interoception", "nausee": "interoception",
+  "besoin-uriner": "interoception", "besoin-defequer": "interoception",
+  "respiration": "interoception", "rythme-cardiaque": "interoception",
+  "tension-viscerale": "interoception",
+  "energie-glycemie": "interoception", "fatigue": "interoception",
+  "agence-corps": "perception-integree",
+};
+function listeSens(texte, marqueur, fin) {
+  const debut = texte.indexOf(marqueur);
+  if (debut < 0) return [];
+  const blocListe = texte.slice(debut, texte.indexOf(fin, debut));
+  return [...blocListe.matchAll(/"([a-z][a-z-]*)"/g)].map((m) => m[1])
+    .filter((x) => SENS_30.includes(x));
+}
+verifier("sens : liste canonique unique 30 clés, ordre exact (Lua)",
+  JSON.stringify(listeSens(lua, "NoyauConscience.SENS_CANONIQUES_30 =", "}")) ===
+    JSON.stringify(SENS_30));
+verifier("sens : liste canonique unique 30 clés, ordre exact (GDScript)",
+  JSON.stringify(listeSens(gd, "const SENS_CANONIQUES_30 :=", "]")) ===
+    JSON.stringify(SENS_30));
+for (const cle of SENS_30) {
+  verifier(`sens défini + catégorie : ${cle}`,
+    lua.includes(`{"${cle}", "${CATEGORIES_SENS[cle]}"`) &&
+    gd.includes(`["${cle}", "${CATEGORIES_SENS[cle]}"`));
+}
+verifier("sens : catégories 13/5/11/1 dans la table canonique",
+  Object.values(CATEGORIES_SENS)
+    .filter((c) => c === "recepteurs-externes").length === 13 &&
+  Object.values(CATEGORIES_SENS)
+    .filter((c) => c === "proprio-vestibulaire").length === 5 &&
+  Object.values(CATEGORIES_SENS)
+    .filter((c) => c === "interoception").length === 11 &&
+  Object.values(CATEGORIES_SENS)
+    .filter((c) => c === "perception-integree").length === 1);
+for (const champ of ["valeur", "intensite", "fiabilite", "seuil",
+    "adaptation", "source", "categorie", "compte_dans_couverture"]) {
+  verifier(`sens : champ d'état ${champ} (Lua + GDScript)`,
+    lua.includes(champ) && gd.includes(`"${champ}"`));
+}
+verifier("sens : alias interoception agrégé non compté (Lua + GDScript)",
+  lua.includes("ALIAS_INTEROCEPTION_BOUCLE") &&
+  gd.includes("ALIAS_INTEROCEPTION_BOUCLE") &&
+  lua.includes("alias-herite-agrege") &&
+  gd.includes("alias-herite-agrege") &&
+  lua.includes("compte_dans_couverture = false") &&
+  gd.includes('"compte_dans_couverture": false') &&
+  lua.includes("agrege_de") && gd.includes('"agrege_de"'));
+for (const nom of ["lireSensBoucle", "ecrireSensBoucle",
+    "couvertureSensBoucle", "migrerSensBoucle"]) {
+  verifier(`Lua API sens : ${nom}`,
+    new RegExp(`function NoyauConscience[.:]${nom}\\b`).test(luaCode));
+}
+for (const nom of ["lire_sens_boucle", "ecrire_sens_boucle",
+    "couverture_sens_boucle", "migrer_sens_boucle"]) {
+  verifier(`GDScript API sens : ${nom}`,
+    new RegExp(`func ${nom}\\b`).test(gdCode));
+}
+verifier("sens : migration ajout seulement depuis 8 capteurs",
+  lua.includes("Migration ajout seulement depuis les 8 anciens capteurs") &&
+  gd.includes("Migration ajout seulement depuis les 8 anciens capteurs") &&
+  lua.includes("migrerSensDepuisAnciensBoucle") &&
+  gd.includes("_migrer_sens_depuis_anciens_boucle") &&
+  lua.includes("migrerSensBoucleEtat(etat)") &&
+  gd.includes("_migrer_sens_boucle_etat(etat_dict)"));
+const effetsSens = ["souffrance:", "objectif-soulagement",
+  "objectif-manger:faim", "objectif-boire:soif",
+  "objectif-repos:fatigue", "objectif-repos:energie-glycemie-basse",
+  "posture-prudente:equilibre-bas",
+  "deplacement-prudent:proprioception-basse", "anxiete:",
+  "calme:respiration-rythme-tension", "attribution-soi:agence-corps",
+  "attribution-incertaine:agence-corps-basse",
+  "chercher un soulagement pour"];
+for (const effet of effetsSens) {
+  verifier(`sens : effet réel ${effet}`,
+    lua.includes(effet) && gd.includes(effet));
+}
+verifier("sens : perception sens/effets/couverture exposés",
+  lua.includes("perception.effets_sens") &&
+  lua.includes("perception.couverture_sens") &&
+  lua.includes("sens_presents") &&
+  gd.includes('perception["effets_sens"]') &&
+  gd.includes('perception["couverture_sens"]') &&
+  gd.includes('"sens_presents"'));
+verifier("sens : couverture 30/30 indicateurs + ablation 7/30",
+  lua.includes("sens = couvertureSensBoucleEtat(etat)") &&
+  gd.includes('"sens": _couverture_sens_boucle_etat(etat)') &&
+  lua.includes("sens : couverture 30/30, alias non compté") &&
+  gd.includes("sens : couverture 30/30, alias non compté") &&
+  lua.includes("sens : ablation retour 8 capteurs = couverture 7/30") &&
+  gd.includes("sens : ablation retour 8 capteurs = couverture 7/30"));
+verifier("sens : démos migration/effets présentes",
+  lua.includes("sens : migration ajout seulement depuis 8 capteurs") &&
+  gd.includes("sens : migration ajout seulement depuis 8 capteurs") &&
+  lua.includes("sens : douleur -> souffrance + soulagement, faim -> manger") &&
+  gd.includes("sens : douleur -> souffrance + soulagement, faim -> manger"));
+verifier("sens : zéro import maintenu (Lua require, GDScript import/preload)",
+  !/\brequire\s*\(/.test(luaCode) &&
+  !/^\s*import\b/m.test(gdCode) &&
+  !/\b(preload|load)\s*\(/.test(gdCode));
 
 // Équilibre grossier des délimiteurs hors chaînes/commentaires : attrape
 // une troncature, ne prouve pas la syntaxe.

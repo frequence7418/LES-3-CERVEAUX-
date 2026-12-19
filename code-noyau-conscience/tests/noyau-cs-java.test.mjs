@@ -189,6 +189,81 @@ for (const m of historiqueJava) {
   verifier("Java : API historique " + m, new RegExp("\\b" + m + "\\s*\\(").test(java));
 }
 
+// Phase 3 : 30 sens canoniques (structurel, C# et Java non compilés ici).
+const SENS_ATTENDUS = [
+  "vue", "ouie", "odorat", "gout", "toucher", "vibration",
+  "etirement-peau", "proprioception", "kinesthesie", "equilibre",
+  "acceleration-lineaire", "rotation-tete", "chaleur", "froid",
+  "douleur-mecanique", "douleur-thermique", "douleur-chimique",
+  "demangeaison", "faim", "soif", "satiete", "nausee",
+  "besoin-uriner", "besoin-defequer", "respiration",
+  "rythme-cardiaque", "tension-viscerale", "energie-glycemie",
+  "fatigue", "agence-corps"];
+const CATEGORIES_ATTENDUES = [
+  "recepteurs-externes", "recepteurs-externes", "recepteurs-externes",
+  "recepteurs-externes", "recepteurs-externes", "recepteurs-externes",
+  "recepteurs-externes", "proprio-vestibulaire", "proprio-vestibulaire",
+  "proprio-vestibulaire", "proprio-vestibulaire", "proprio-vestibulaire",
+  "recepteurs-externes", "recepteurs-externes", "recepteurs-externes",
+  "recepteurs-externes", "recepteurs-externes", "recepteurs-externes",
+  "interoception", "interoception", "interoception", "interoception",
+  "interoception", "interoception", "interoception", "interoception",
+  "interoception", "interoception", "interoception",
+  "perception-integree"];
+function extraireTableauChaines(source, marqueur) {
+  const debut = source.indexOf(marqueur);
+  if (debut < 0) return [];
+  const fin = source.indexOf("};", debut);
+  const morceau = source.slice(debut, fin);
+  return [...morceau.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+}
+for (const [nom, source, marqueurSens, marqueurCategories] of [
+  ["C#", cs, "SensCanoniquesBoucle", "CategoriesSensBoucle"],
+  ["Java", java, "sensCanoniquesBoucle", "categoriesSensBoucle"],
+]) {
+  const sens = extraireTableauChaines(source, marqueurSens);
+  verifier(`${nom} sens : liste canonique exacte de 30, dans l'ordre`,
+    JSON.stringify(sens) === JSON.stringify(SENS_ATTENDUS));
+  const categories = extraireTableauChaines(source, marqueurCategories);
+  verifier(`${nom} sens : categories 13/5/11/1 alignees`,
+    JSON.stringify(categories) === JSON.stringify(CATEGORIES_ATTENDUES));
+  verifier(`${nom} sens : champs valeur/intensite/fiabilite/seuil/` +
+      "adaptation/source/categorie",
+    ["\"valeur\"", "\"intensite\"", "\"fiabilite\"", "\"seuil\"",
+     "\"adaptation\"", "\"source\"", "\"categorie\""]
+      .every((champ) => source.includes(champ)));
+  verifier(`${nom} sens : sources vecu/imagine/reve/information-recue`,
+    ["\"vecu\"", "\"imagine\"", "\"reve\"", "\"information-recue\""]
+      .every((sourceSens) => source.includes(sourceSens)));
+  verifier(`${nom} sens : alias interoception agrege non compte`,
+    source.includes("alias_herites") &&
+    source.includes("alias-herite-agrege") &&
+    source.includes("compte_dans_couverture") &&
+    source.includes("agrege_de"));
+  verifier(`${nom} sens : effets soulagement/manger/boire/repos/` +
+      "prudents/anxiete/calme/attribution",
+    ["soulager", "manger", "boire", "se reposer", "prudents",
+     "anxiete", "calme", "attribution_corps"]
+      .every((mot) => source.includes(mot)));
+  verifier(`${nom} sens : couverture et objectifs sensoriels`,
+    source.includes("couverture_sens") &&
+    source.includes("objectifs_sensoriels") &&
+    source.includes("effets_sensoriels"));
+}
+verifier("C# sens : API LireSens/EcrireSens/CouvertureSens + migration",
+  ["LireSens", "EcrireSens", "CouvertureSens", "MigrerSensEtat",
+   "CouvertureSensEtat", "AppliquerEffetsSens",
+   "RecalculerObjectifsSensoriels", "CreerCapteursSens"]
+    .every((m) => cs.includes(m)));
+verifier("Java sens : API lireSens/ecrireSens/couvertureSens + migration",
+  ["lireSens", "ecrireSens", "couvertureSens", "migrerSensEtat",
+   "couvertureSensEtat", "appliquerEffetsSens",
+   "recalculerObjectifsSensoriels", "creerCapteursSens"]
+    .every((m) => java.includes(m)));
+verifier("C#/Java sens : ancien modele 8 capteurs remplace",
+  !cs.includes('"interoception", Capteur(0.85') &&
+  !java.includes('"interoception", capteur(0.85'));
+
 console.log(
   "\nVérifications structurelles : " + reussites + " réussies, " +
   echecs + " échouées.");

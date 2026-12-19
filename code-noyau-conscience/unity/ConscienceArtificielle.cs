@@ -11,6 +11,7 @@
 using System.IO;
 using UnityEngine;
 using UnityEngine.Events;
+using NoyauConsciencePortable; // cœur pur NoyauConscience.cs
 
 public class ConscienceArtificielle : MonoBehaviour
 {
@@ -44,14 +45,72 @@ public class ConscienceArtificielle : MonoBehaviour
         }
     }
 
+    // Santé optionnelle branchée par l'hôte (0..1) : Unity n'a pas de
+    // santé native, entrée hôte documentée, pas un capteur inventé.
+    public float santeHote = -1f;
+    private Vector3 vitessePrecedente;
+
+    // 30 sens canoniques : API lire/écrire/lister/couverture (30/30).
+    public CarteBoucle LireSens(string cle) { return noyau.LireSens(cle); }
+    public CarteBoucle EcrireSens(string cle, object valeur, object intensite,
+            object source, object fiabilite) {
+        return noyau.EcrireSens(cle, valeur, intensite, source, fiabilite);
+    }
+    public ListeBoucle ListerSens() { return noyau.ListerSens(); }
+    public CarteBoucle CouvertureSens() { return noyau.CouvertureSens(); }
+
+    // Dégâts signalés par l'hôte (événement de jeu) -> douleur.
+    public CarteBoucle RecevoirDegats(float montant, bool thermique = false)
+    {
+        var r = EcrireSens(thermique ? "douleur-thermique" : "douleur-mecanique",
+            "dégâts reçus", (double)Mathf.Clamp01(montant / 100f), "vecu", 0.95);
+        SauvegarderEtat();
+        return r;
+    }
+
+    private static CarteBoucle Sens(string valeur, double intensite)
+    {
+        var c = new CarteBoucle();
+        c["valeur"] = valeur; c["intensite"] = intensite; c["source"] = "vecu";
+        return c;
+    }
+
     private CarteBoucle Evenement(string texte, string action)
     {
         var e = new CarteBoucle();
         e["texte"] = texte; e["source"] = "vecu"; e["action_proposee"] = action;
+        // Capteurs natifs Unity (API moteur seulement) -> sens
+        // canoniques. Le reste (faim, soif, odeur...) n'existe pas
+        // dans Unity : entrée hôte documentée via EcrireSens.
         var capteurs = new CarteBoucle();
-        capteurs["position_x"] = transform.position.x;
-        capteurs["position_y"] = transform.position.y;
-        capteurs["position_z"] = transform.position.z;
+        Vector3 p = transform.position;
+        capteurs["proprioception"] = Sens(
+            string.Format("x={0:F1} y={1:F1} z={2:F1}", p.x, p.y, p.z), 0.95);
+        capteurs["vue"] = Sens("scène autour de moi", 0.8);
+        var corps = GetComponent<Rigidbody>();
+        if (corps != null)
+        {
+            Vector3 vel = corps.linearVelocity;
+            capteurs["kinesthesie"] = Sens(
+                vel.magnitude > 0.1f ? "en mouvement" : "immobile",
+                Mathf.Clamp01(vel.magnitude / 10f));
+            float accel = (vel - vitessePrecedente).magnitude;
+            vitessePrecedente = vel;
+            if (accel > 1f)
+                capteurs["acceleration-lineaire"] = Sens("accélération",
+                    Mathf.Clamp01(accel / 20f));
+            if (vel.y < -5f) // chute
+                capteurs["equilibre"] = Sens("chute", 0.3);
+            capteurs["agence-corps"] = Sens(
+                "corps contrôlé par le personnage", 0.9);
+        }
+        if (santeHote >= 0f)
+        {
+            float ratio = Mathf.Clamp01(santeHote);
+            capteurs["energie-glycemie"] = Sens(ratio.ToString(), ratio);
+            if (ratio < 0.5f)
+                capteurs["douleur-mecanique"] = Sens("santé basse", 1f - ratio);
+        }
         e["capteurs"] = capteurs;
         return e;
     }

@@ -29,6 +29,20 @@
 //   « tuer le temps ») / reparer_culpabilite_boucle /
 //   chercher_souvenirs_boucle (par source, synonymes) /
 //   ajouter_prediction_boucle / repondre_boucle / discuter_boucle /
+//   SENS : liste canonique unique de 30 sens (SENS_CANONIQUES_30, clés
+//   ASCII, catégories recepteurs-externes / proprio-vestibulaire /
+//   interoception / perception-integree), chacun avec valeur, intensite,
+//   fiabilite, seuil, adaptation (0..1), source et categorie.
+//   lire_sens_boucle / ecrire_sens_boucle / definir_sens_boucle /
+//   couverture_sens_boucle (30/30) / migrer_sens_boucle (ajout seulement
+//   depuis les 8 anciens capteurs ; l'ancien « interoception » est un
+//   alias hérité agrégé, préservé mais NON compté dans les 30).
+//   Effets réels dans vivre_boucle : douleur/demangeaison/nausee ->
+//   souffrance + objectif de soulagement ; faim/soif -> manger/boire ;
+//   fatigue/energie-glycemie basse -> repos ; equilibre/proprioception
+//   bas -> posture/déplacement prudents ; respiration/rythme-cardiaque/
+//   tension-viscerale -> anxiété ou calme ; agence-corps -> attribution
+//   de soi et avatar. L'hôte peut aussi fournir EvenementBoucle.sens.
 //   indicateurs_boucle / ablation_boucle (honnêtes : aucun pourcentage de
 //   « vraie conscience ») / exporter_etat_boucle / importer_etat_boucle
 //   (sérialisation maison déterministe, f64 exacts par bits, somme de
@@ -1578,6 +1592,93 @@ fn main() {
         rapport_temps.reves.len() == 2
             && mira.indicateurs_boucle().sources_distinctes >= 3);
 
+    // ---- 30 sens canoniques : couverture, migration, effets ----
+    let couverture = mira.couverture_sens_boucle();
+    verifier(
+        "sens : couverture 30/30, alias non compté",
+        couverture.presents == 30
+            && couverture.total == 30
+            && couverture.ratio == 1.0
+            && couverture.recepteurs_externes == 13
+            && couverture.proprio_vestibulaire == 5
+            && couverture.interoception == 11
+            && couverture.perception_integree == 1
+            && couverture.alias_interoception_present
+            && mira
+                .lire_sens_boucle("interoception")
+                .map(|x| !x.compte_dans_couverture)
+                .unwrap_or(false),
+    );
+    let anciens_capteurs: Vec<(String, String, f64)> = vec![
+        ("vue".into(), "lampe".into(), 0.9),
+        ("ouie".into(), String::new(), 0.88),
+        ("toucher".into(), String::new(), 0.92),
+        ("gout".into(), String::new(), 0.75),
+        ("odorat".into(), String::new(), 0.78),
+        ("proprioception".into(), "debout".into(), 0.95),
+        ("equilibre".into(), "0.40".into(), 0.95),
+        ("interoception".into(), String::new(), 0.85),
+    ];
+    let migres = migrer_sens_boucle(&anciens_capteurs);
+    verifier(
+        "sens : migration ajout seulement depuis 8 capteurs",
+        migres.len() == 31
+            && migres.iter().filter(|x| x.compte_dans_couverture).count()
+                == 30
+            && migres
+                .iter()
+                .find(|x| x.cle == "vue")
+                .map(|x| x.valeur == "lampe" && x.fiabilite == 0.9)
+                .unwrap_or(false)
+            && migres
+                .iter()
+                .find(|x| x.cle == "equilibre")
+                .map(|x| x.intensite == 0.4)
+                .unwrap_or(false),
+    );
+    verifier(
+        "sens : écriture/lecture et clé inconnue refusée",
+        mira.definir_sens_boucle(
+            "douleur-mecanique", "coup", 0.9, 0.95, "vecu",
+        ) && mira.definir_sens_boucle("faim", "", 0.9, 0.9, "vecu")
+            && mira
+                .lire_sens_boucle("douleur-mecanique")
+                .map(|x| x.intensite == 0.9
+                    && x.categorie == "recepteurs-externes"
+                    && x.source == "vecu")
+                .unwrap_or(false)
+            && !mira.definir_sens_boucle("sens-inconnu", "", 0.5, 0.5, "vecu"),
+    );
+    let mut evt_sens = EvenementBoucle::nouveau(
+        "Je me suis cogne et j ai faim",
+        "vecu",
+        "chercher un soulagement",
+    );
+    evt_sens.reussite = Some(0.7);
+    let r_sens = mira.vivre_boucle(evt_sens);
+    verifier(
+        "sens : douleur -> souffrance + objectif soulagement, faim -> manger",
+        r_sens.sens_presents == 30
+            && r_sens.couverture_sens == 1.0
+            && r_sens
+                .effets_sens
+                .iter()
+                .any(|e| e == "souffrance:douleur-mecanique")
+            && r_sens
+                .effets_sens
+                .iter()
+                .any(|e| e == "objectif-manger:faim")
+            && r_sens
+                .objectif_retenu
+                .texte
+                .contains("soulagement"),
+    );
+    verifier(
+        "sens : ablation retour 8 capteurs = couverture 7/30",
+        mira.ablation_boucle("sens").sens_presents == 7
+            && mira.indicateurs_boucle().sens_presents == 30,
+    );
+
     println!("\n== État final ==\n{}", mira.etat());
     println!("\nVérifications : {} réussies, {} échouées.", reussites, echecs);
     if echecs > 0 {
@@ -1595,6 +1696,51 @@ pub const SOURCES_BOUCLE: [&str; 4] = ["vecu", "imagine", "reve", "information-r
 pub const ETAPES_BOUCLE: [&str; 9] = [
     "perception", "ressenti", "monde_virtuel", "monologue", "objectif",
     "action", "consequence", "enregistrement", "adaptation",
+];
+/// Liste canonique unique des 30 sens (clés ASCII exactes, ordre fixe).
+pub const SENS_CANONIQUES_30: [&str; 30] = ["vue", "ouie", "odorat", "gout", "toucher", "vibration", "etirement-peau", "proprioception", "kinesthesie", "equilibre", "acceleration-lineaire", "rotation-tete", "chaleur", "froid", "douleur-mecanique", "douleur-thermique", "douleur-chimique", "demangeaison", "faim", "soif", "satiete", "nausee", "besoin-uriner", "besoin-defequer", "respiration", "rythme-cardiaque", "tension-viscerale", "energie-glycemie", "fatigue", "agence-corps"];
+/// Catégories : recepteurs-externes (13), proprio-vestibulaire (5),
+/// interoception (11), perception-integree (1 : agence-corps).
+/// (cle, categorie, valeur, intensite, fiabilite, seuil, adaptation)
+const SENS_DEFAUTS_BOUCLE: [(&str, &str, &str, f64, f64, f64, f64); 30] = [
+    ("vue", "recepteurs-externes", "", 0.20, 0.90, 0.50, 0.30),
+    ("ouie", "recepteurs-externes", "", 0.15, 0.88, 0.50, 0.30),
+    ("odorat", "recepteurs-externes", "", 0.10, 0.78, 0.50, 0.25),
+    ("gout", "recepteurs-externes", "", 0.10, 0.75, 0.50, 0.25),
+    ("toucher", "recepteurs-externes", "", 0.20, 0.92, 0.50, 0.30),
+    ("vibration", "recepteurs-externes", "", 0.00, 0.85, 0.50, 0.20),
+    ("etirement-peau", "recepteurs-externes", "", 0.10, 0.80, 0.50, 0.20),
+    ("proprioception", "proprio-vestibulaire", "debout", 0.90, 0.95, 0.50, 0.10),
+    ("kinesthesie", "proprio-vestibulaire", "", 0.50, 0.90, 0.50, 0.15),
+    ("equilibre", "proprio-vestibulaire", "0.95", 0.95, 0.95, 0.50, 0.10),
+    ("acceleration-lineaire", "proprio-vestibulaire", "", 0.00, 0.90, 0.60, 0.20),
+    ("rotation-tete", "proprio-vestibulaire", "", 0.00, 0.90, 0.60, 0.20),
+    ("chaleur", "recepteurs-externes", "", 0.30, 0.85, 0.70, 0.25),
+    ("froid", "recepteurs-externes", "", 0.10, 0.85, 0.70, 0.25),
+    ("douleur-mecanique", "recepteurs-externes", "", 0.00, 0.90, 0.30, 0.10),
+    ("douleur-thermique", "recepteurs-externes", "", 0.00, 0.85, 0.30, 0.10),
+    ("douleur-chimique", "recepteurs-externes", "", 0.00, 0.80, 0.30, 0.10),
+    ("demangeaison", "recepteurs-externes", "", 0.00, 0.80, 0.30, 0.20),
+    ("faim", "interoception", "", 0.25, 0.85, 0.65, 0.15),
+    ("soif", "interoception", "", 0.20, 0.85, 0.65, 0.15),
+    ("satiete", "interoception", "", 0.50, 0.80, 0.70, 0.15),
+    ("nausee", "interoception", "", 0.00, 0.85, 0.30, 0.10),
+    ("besoin-uriner", "interoception", "", 0.10, 0.85, 0.70, 0.10),
+    ("besoin-defequer", "interoception", "", 0.05, 0.85, 0.70, 0.10),
+    ("respiration", "interoception", "", 0.40, 0.90, 0.70, 0.20),
+    ("rythme-cardiaque", "interoception", "", 0.40, 0.90, 0.70, 0.20),
+    ("tension-viscerale", "interoception", "", 0.20, 0.80, 0.70, 0.15),
+    ("energie-glycemie", "interoception", "", 0.80, 0.85, 0.35, 0.10),
+    ("fatigue", "interoception", "", 0.20, 0.85, 0.65, 0.15),
+    ("agence-corps", "perception-integree", "soi", 0.80, 0.75, 0.50, 0.10),
+];
+/// Ancien capteur « interoception » : alias hérité agrégé des 11 sens
+/// d'interoception, préservé en migration, jamais compté dans les 30.
+pub const ALIAS_INTEROCEPTION_BOUCLE: &str = "interoception";
+const SENS_INTEROCEPTION_CLES: [&str; 11] = [
+    "faim", "soif", "satiete", "nausee", "besoin-uriner",
+    "besoin-defequer", "respiration", "rythme-cardiaque",
+    "tension-viscerale", "energie-glycemie", "fatigue",
 ];
 const EMOTIONS_BOUCLE: [&str; 26] = [
     "joie", "tristesse", "peur", "colere", "surprise", "degout", "honte",
@@ -1623,7 +1769,8 @@ pub struct EvenementBoucle {
     pub fatigue: Option<f64>,
     pub douleur: Option<f64>,
     pub position: Option<(f64, f64, f64)>,
-    pub capteurs: Vec<(String, String, f64)>, // (nom, valeur, fiabilité)
+    pub capteurs: Vec<(String, String, f64)>, // (nom, valeur, fiabilité), historique
+    pub sens: Vec<SensBoucle>, // écriture complète des 30 sens (+ alias)
     pub observations: Vec<(String, String)>,  // vérification des prédictions
     pub actions_possibles: Vec<String>,
     pub survie_immediate: bool,
@@ -1650,6 +1797,7 @@ impl EvenementBoucle {
             douleur: None,
             position: None,
             capteurs: Vec::new(),
+            sens: Vec::new(),
             observations: Vec::new(),
             actions_possibles: Vec::new(),
             survie_immediate: false,
@@ -1699,12 +1847,53 @@ pub struct ObjectifBoucle {
     pub priorite: f64,
     pub horizon: String,
 }
+/// État d'un sens : valeur libre (texte/nombre en texte), intensite,
+/// fiabilite, seuil et adaptation bornés 0..1, source distinguée
+/// (vecu/imagine/reve/information-recue) et categorie canonique.
+/// compte_dans_couverture est faux uniquement pour l'alias hérité
+/// « interoception » (agrégé, non compté dans les 30).
+#[derive(Clone, Debug)]
+pub struct SensBoucle {
+    pub cle: String,
+    pub valeur: String,
+    pub intensite: f64,
+    pub fiabilite: f64,
+    pub seuil: f64,
+    pub adaptation: f64,
+    pub source: String,
+    pub categorie: String,
+    pub compte_dans_couverture: bool,
+}
+/// Couverture des 30 sens canoniques (alias exclu du compte).
+#[derive(Clone, Debug)]
+pub struct CouvertureSensBoucle {
+    pub presents: usize,
+    pub total: usize,
+    pub ratio: f64,
+    pub recepteurs_externes: usize,
+    pub proprio_vestibulaire: usize,
+    pub interoception: usize,
+    pub perception_integree: usize,
+    pub alias_interoception_present: bool,
+}
+/// Effets corporels réellement appliqués pendant la perception.
+#[derive(Clone, Debug)]
+pub struct EffetsSensBoucle {
+    pub effets: Vec<String>,
+    pub objectifs: Vec<ObjectifBoucle>,
+    pub attribution: String,
+}
 #[derive(Clone, Debug)]
 pub struct ResultatBoucle {
     pub id: String,
     pub etapes: Vec<String>,
     pub attention: Vec<String>,
     pub fiabilite_moyenne_capteurs: f64,
+    pub sens: Vec<SensBoucle>,
+    pub effets_sens: Vec<String>,
+    pub sens_presents: usize,
+    pub sens_total: usize,
+    pub couverture_sens: f64,
     pub surprises_prediction: Vec<String>,
     pub emotion: String,
     pub intensite: f64,
@@ -1782,6 +1971,14 @@ pub struct IndicateursBoucle {
     pub reves: usize,
     pub consolidations: u64,
     pub culpabilite: f64,
+    pub sens_presents: usize,
+    pub sens_total: usize,
+    pub couverture_sens: f64,
+    pub sens_recepteurs_externes: usize,
+    pub sens_proprio_vestibulaire: usize,
+    pub sens_interoception: usize,
+    pub sens_perception_integree: usize,
+    pub alias_interoception_present: bool,
 }
 #[derive(Clone, Debug)]
 pub struct RapportTempsBoucle {
@@ -1915,6 +2112,393 @@ fn paires_set(paires: &mut Vec<(String, f64)>, cle: &str, valeur: f64) {
 fn paires_ajouter(paires: &mut Vec<(String, f64)>, cle: &str, delta: f64, lo: f64, hi: f64) {
     let v = borner(paires_get(paires, cle) + delta, lo, hi);
     paires_set(paires, cle, arrondir_boucle(v, 4));
+}
+
+
+// --- les 30 sens canoniques + alias hérité « interoception » ---
+fn sens_defaut_boucle(cle: &str) -> Option<SensBoucle> {
+    if cle == ALIAS_INTEROCEPTION_BOUCLE {
+        return Some(SensBoucle {
+            cle: cle.to_string(),
+            valeur: String::new(),
+            intensite: 0.2818,
+            fiabilite: 0.85,
+            seuil: 0.5,
+            adaptation: 0.15,
+            source: "vecu".to_string(),
+            categorie: "alias-herite-agrege".to_string(),
+            compte_dans_couverture: false,
+        });
+    }
+    SENS_DEFAUTS_BOUCLE
+        .iter()
+        .find(|d| d.0 == cle)
+        .map(|d| SensBoucle {
+            cle: d.0.to_string(),
+            valeur: d.2.to_string(),
+            intensite: d.3,
+            fiabilite: d.4,
+            seuil: d.5,
+            adaptation: d.6,
+            source: "vecu".to_string(),
+            categorie: d.1.to_string(),
+            compte_dans_couverture: true,
+        })
+}
+fn sens_par_defaut_boucle() -> Vec<SensBoucle> {
+    let mut out: Vec<SensBoucle> = SENS_CANONIQUES_30
+        .iter()
+        .filter_map(|cle| sens_defaut_boucle(cle))
+        .collect();
+    if let Some(alias) = sens_defaut_boucle(ALIAS_INTEROCEPTION_BOUCLE) {
+        out.push(alias);
+    }
+    out
+}
+fn normaliser_sens_boucle(sens: &mut SensBoucle) {
+    if let Some(defaut) = sens_defaut_boucle(&sens.cle) {
+        sens.categorie = defaut.categorie;
+        sens.compte_dans_couverture = defaut.compte_dans_couverture;
+    }
+    sens.intensite = borner(sens.intensite, 0.0, 1.0);
+    sens.fiabilite = borner(sens.fiabilite, 0.0, 1.0);
+    sens.seuil = borner(sens.seuil, 0.0, 1.0);
+    sens.adaptation = borner(sens.adaptation, 0.0, 1.0);
+    sens.source = source_normalisee_boucle(&sens.source);
+}
+/// Migration ajout seulement depuis les 8 anciens capteurs
+/// (vue/ouie/toucher/gout/odorat/proprioception/equilibre/
+/// interoception) : valeur et fiabilité existantes préservées, les
+/// 23 sens manquants ajoutés avec leurs défauts, l'ancien
+/// « interoception » préservé comme alias agrégé non compté.
+/// Aucun sens inconnu n'est créé, aucun existant n'est écrasé.
+pub fn migrer_sens_boucle(anciens: &[(String, String, f64)]) -> Vec<SensBoucle> {
+    let mut out = sens_par_defaut_boucle();
+    for (nom, valeur, fiabilite) in anciens {
+        for sens in out.iter_mut() {
+            if &sens.cle == nom {
+                sens.valeur = valeur.clone();
+                sens.fiabilite = borner(*fiabilite, 0.0, 1.0);
+                if nom == "equilibre" {
+                    if let Ok(n) = valeur.parse::<f64>() {
+                        sens.intensite = borner(n, 0.0, 1.0);
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+fn position_sens_boucle(cle: &str) -> usize {
+    if cle == ALIAS_INTEROCEPTION_BOUCLE {
+        return 1000;
+    }
+    SENS_CANONIQUES_30
+        .iter()
+        .position(|c| *c == cle)
+        .unwrap_or(500)
+}
+/// Ajout seulement : complète les sens manquants, normalise les
+/// champs, recalcule l'agrégat de l'alias, ordre canonique stable.
+fn assurer_sens_boucle(b: &mut EtatBoucle) {
+    for cle in SENS_CANONIQUES_30.iter() {
+        if !b.sens.iter().any(|x| x.cle == *cle) {
+            if let Some(defaut) = sens_defaut_boucle(cle) {
+                b.sens.push(defaut);
+            }
+        }
+    }
+    if !b.sens.iter().any(|x| x.cle == ALIAS_INTEROCEPTION_BOUCLE) {
+        if let Some(alias) = sens_defaut_boucle(ALIAS_INTEROCEPTION_BOUCLE) {
+            b.sens.push(alias);
+        }
+    }
+    for sens in b.sens.iter_mut() {
+        normaliser_sens_boucle(sens);
+    }
+    b.sens
+        .sort_by_key(|x| position_sens_boucle(&x.cle));
+    let somme: f64 = SENS_INTEROCEPTION_CLES
+        .iter()
+        .map(|cle| {
+            b.sens
+                .iter()
+                .find(|x| x.cle == *cle)
+                .map(|x| x.intensite)
+                .unwrap_or(0.0)
+        })
+        .sum();
+    let moyenne = arrondir_boucle(
+        somme / SENS_INTEROCEPTION_CLES.len() as f64,
+        4,
+    );
+    for sens in b.sens.iter_mut() {
+        if sens.cle == ALIAS_INTEROCEPTION_BOUCLE {
+            sens.intensite = moyenne;
+        }
+    }
+}
+fn couverture_sens_depuis(sens: &[SensBoucle]) -> CouvertureSensBoucle {
+    let mut presents = 0usize;
+    let (mut ext, mut proprio, mut intero, mut integree) = (0, 0, 0, 0);
+    for cle in SENS_CANONIQUES_30.iter() {
+        if let Some(x) = sens.iter().find(|y| y.cle == *cle) {
+            if x.compte_dans_couverture {
+                presents += 1;
+                match x.categorie.as_str() {
+                    "recepteurs-externes" => ext += 1,
+                    "proprio-vestibulaire" => proprio += 1,
+                    "interoception" => intero += 1,
+                    "perception-integree" => integree += 1,
+                    _ => {}
+                }
+            }
+        }
+    }
+    CouvertureSensBoucle {
+        presents,
+        total: 30,
+        ratio: arrondir_boucle(presents as f64 / 30.0, 4),
+        recepteurs_externes: ext,
+        proprio_vestibulaire: proprio,
+        interoception: intero,
+        perception_integree: integree,
+        alias_interoception_present: sens
+            .iter()
+            .any(|x| x.cle == ALIAS_INTEROCEPTION_BOUCLE),
+    }
+}
+fn sens_lu_boucle(b: &EtatBoucle, cle: &str) -> Option<SensBoucle> {
+    b.sens.iter().find(|x| x.cle == cle).cloned()
+}
+fn intensite_sens_boucle(b: &EtatBoucle, cle: &str) -> f64 {
+    sens_lu_boucle(b, cle).map(|x| x.intensite).unwrap_or(0.0)
+}
+/// Intensité effective d'un sens « montant » : l'adaptation atténue
+/// la réponse (au plus de moitié), sans masquer les niveaux bas
+/// (equilibre/proprioception/energie/agence lus en intensité brute).
+fn intensite_effective_sens_boucle(b: &EtatBoucle, cle: &str) -> f64 {
+    sens_lu_boucle(b, cle)
+        .map(|x| x.intensite * (1.0 - 0.5 * x.adaptation))
+        .unwrap_or(0.0)
+}
+fn seuil_sens_boucle(b: &EtatBoucle, cle: &str) -> f64 {
+    sens_lu_boucle(b, cle).map(|x| x.seuil).unwrap_or(0.5)
+}
+fn ecrire_sens_dans_etat(b: &mut EtatBoucle, mut sens: SensBoucle) -> bool {
+    if sens_defaut_boucle(&sens.cle).is_none() {
+        return false;
+    }
+    assurer_sens_boucle(b);
+    normaliser_sens_boucle(&mut sens);
+    for existant in b.sens.iter_mut() {
+        if existant.cle == sens.cle {
+            *existant = sens;
+            synchroniser_corps_depuis_sens(b);
+            assurer_sens_boucle(b);
+            return true;
+        }
+    }
+    false
+}
+fn synchroniser_corps_depuis_sens(b: &mut EtatBoucle) {
+    b.faim = borner(intensite_sens_boucle(b, "faim") * 100.0, 0.0, 100.0);
+    b.fatigue = borner(intensite_sens_boucle(b, "fatigue") * 100.0, 0.0, 100.0);
+    b.energie = borner(
+        intensite_sens_boucle(b, "energie-glycemie") * 100.0,
+        0.0,
+        100.0,
+    );
+    let douleur = intensite_sens_boucle(b, "douleur-mecanique")
+        .max(intensite_sens_boucle(b, "douleur-thermique"))
+        .max(intensite_sens_boucle(b, "douleur-chimique"));
+    b.douleur = borner(douleur * 100.0, 0.0, 100.0);
+}
+fn synchroniser_sens_depuis_corps(b: &mut EtatBoucle) {
+    assurer_sens_boucle(b);
+    let (faim, fatigue, energie) = (b.faim, b.fatigue, b.energie);
+    for sens in b.sens.iter_mut() {
+        match sens.cle.as_str() {
+            "faim" => sens.intensite = borner(faim / 100.0, 0.0, 1.0),
+            "fatigue" => sens.intensite = borner(fatigue / 100.0, 0.0, 1.0),
+            "energie-glycemie" => {
+                sens.intensite = borner(energie / 100.0, 0.0, 1.0)
+            }
+            _ => {}
+        }
+    }
+    assurer_sens_boucle(b);
+}
+/// Effets réels des sens, appliqués à chaque perception : motifs,
+/// émotions, objectifs du petit cerveau, attribution/avatar et
+/// adaptation croissante des sens déclenchés.
+fn appliquer_effets_sens_boucle(b: &mut EtatBoucle) -> EffetsSensBoucle {
+    assurer_sens_boucle(b);
+    synchroniser_corps_depuis_sens(b);
+    let mut effets: Vec<String> = Vec::new();
+    let mut objectifs: Vec<ObjectifBoucle> = Vec::new();
+    let mut declenches: Vec<String> = Vec::new();
+    // Douleur/démangeaison/nausée/besoins/chaleur/froid : souffrance
+    // + objectif de soulagement prioritaire.
+    let mut soulagement: Vec<String> = Vec::new();
+    let mut souffrance = 0.0;
+    for cle in [
+        "douleur-mecanique", "douleur-thermique", "douleur-chimique",
+        "demangeaison", "nausee", "besoin-uriner", "besoin-defequer",
+        "chaleur", "froid",
+    ] {
+        let eff = intensite_effective_sens_boucle(b, cle);
+        if eff >= seuil_sens_boucle(b, cle) {
+            soulagement.push(cle.to_string());
+            declenches.push(cle.to_string());
+            souffrance += eff * 18.0;
+            effets.push(format!("souffrance:{}", cle));
+        }
+    }
+    if !soulagement.is_empty() {
+        let v = paires_get(&b.motifs, "souffrance") + souffrance;
+        paires_set(&mut b.motifs, "souffrance", borner(v, 0.0, 100.0));
+        objectifs.push(ObjectifBoucle {
+            cerveau: "petit_cerveau".to_string(),
+            texte: format!(
+                "chercher un soulagement pour {}",
+                soulagement.join(", ")
+            ),
+            priorite: 90.0,
+            horizon: "survie".to_string(),
+        });
+        effets.push("objectif-soulagement".to_string());
+    }
+    // Faim/soif : manger/boire (la satiété atténue la faim).
+    if intensite_effective_sens_boucle(b, "faim") >= seuil_sens_boucle(b, "faim") {
+        declenches.push("faim".to_string());
+        if intensite_sens_boucle(b, "satiete") >= 0.7 {
+            effets.push("satiete:faim-attenuee".to_string());
+        } else {
+            objectifs.push(ObjectifBoucle {
+                cerveau: "petit_cerveau".to_string(),
+                texte: "manger pour restaurer l energie".to_string(),
+                priorite: 85.0,
+                horizon: "survie".to_string(),
+            });
+            effets.push("objectif-manger:faim".to_string());
+        }
+    }
+    if intensite_effective_sens_boucle(b, "soif") >= seuil_sens_boucle(b, "soif") {
+        declenches.push("soif".to_string());
+        objectifs.push(ObjectifBoucle {
+            cerveau: "petit_cerveau".to_string(),
+            texte: "boire pour restaurer l hydratation".to_string(),
+            priorite: 85.0,
+            horizon: "survie".to_string(),
+        });
+        effets.push("objectif-boire:soif".to_string());
+    }
+    // Fatigue ou énergie basse : repos.
+    let fatigue_eff = intensite_effective_sens_boucle(b, "fatigue");
+    let energie = intensite_sens_boucle(b, "energie-glycemie");
+    if fatigue_eff >= seuil_sens_boucle(b, "fatigue")
+        || energie < seuil_sens_boucle(b, "energie-glycemie")
+    {
+        if fatigue_eff >= seuil_sens_boucle(b, "fatigue") {
+            declenches.push("fatigue".to_string());
+            effets.push("objectif-repos:fatigue".to_string());
+        }
+        if energie < seuil_sens_boucle(b, "energie-glycemie") {
+            effets.push("objectif-repos:energie-glycemie-basse".to_string());
+        }
+        objectifs.push(ObjectifBoucle {
+            cerveau: "petit_cerveau".to_string(),
+            texte: "se reposer et consolider".to_string(),
+            priorite: 84.0,
+            horizon: "survie".to_string(),
+        });
+    }
+    // Équilibre/proprioception bas : posture et déplacement prudents.
+    let mut prudent = false;
+    if intensite_sens_boucle(b, "equilibre") < seuil_sens_boucle(b, "equilibre") {
+        prudent = true;
+        effets.push("posture-prudente:equilibre-bas".to_string());
+    }
+    if intensite_sens_boucle(b, "proprioception")
+        < seuil_sens_boucle(b, "proprioception")
+    {
+        prudent = true;
+        effets.push("deplacement-prudent:proprioception-basse".to_string());
+    }
+    if prudent {
+        objectifs.push(ObjectifBoucle {
+            cerveau: "petit_cerveau".to_string(),
+            texte: "stabiliser la posture et se deplacer prudemment"
+                .to_string(),
+            priorite: 82.0,
+            horizon: "survie".to_string(),
+        });
+    }
+    // Respiration/rythme/tension : anxiété si élevés, calme sinon.
+    let mut anxiete = 0.0f64;
+    for cle in ["respiration", "rythme-cardiaque", "tension-viscerale"] {
+        let eff = intensite_effective_sens_boucle(b, cle);
+        if eff >= seuil_sens_boucle(b, cle) {
+            declenches.push(cle.to_string());
+            anxiete = anxiete.max(eff);
+            effets.push(format!("anxiete:{}", cle));
+        }
+    }
+    if anxiete > 0.0 {
+        let v = paires_get(&b.emotions, "anxiete") + anxiete * 20.0;
+        paires_set(&mut b.emotions, "anxiete", borner(v, 0.0, 100.0));
+        let d = paires_get(&b.motifs, "doute") + anxiete * 8.0;
+        paires_set(&mut b.motifs, "doute", borner(d, 0.0, 100.0));
+        objectifs.push(ObjectifBoucle {
+            cerveau: "petit_cerveau".to_string(),
+            texte: "ralentir la respiration et retrouver le calme"
+                .to_string(),
+            priorite: 76.0,
+            horizon: "present".to_string(),
+        });
+    } else {
+        let v = paires_get(&b.emotions, "calme") + 2.0;
+        paires_set(&mut b.emotions, "calme", borner(v, 0.0, 100.0));
+        effets.push("calme:respiration-rythme-tension".to_string());
+    }
+    // Agence du corps : attribution de soi et avatar, ou incertitude.
+    let attribution = if intensite_sens_boucle(b, "agence-corps")
+        >= seuil_sens_boucle(b, "agence-corps")
+    {
+        effets.push("attribution-soi:agence-corps".to_string());
+        b.avatar_objectif = "habiter le corps ressenti".to_string();
+        let v = paires_get(&b.motifs, "ego") + 2.0;
+        paires_set(&mut b.motifs, "ego", borner(v, 0.0, 100.0));
+        "c est moi qui vis cela".to_string()
+    } else {
+        effets.push("attribution-incertaine:agence-corps-basse".to_string());
+        b.avatar_objectif =
+            "reancrer l attribution du corps et de l avatar".to_string();
+        let d = paires_get(&b.motifs, "doute") + 6.0;
+        paires_set(&mut b.motifs, "doute", borner(d, 0.0, 100.0));
+        objectifs.push(ObjectifBoucle {
+            cerveau: "petit_cerveau".to_string(),
+            texte: "verifier l attribution du corps et de l avatar"
+                .to_string(),
+            priorite: 74.0,
+            horizon: "identite".to_string(),
+        });
+        "attribution incertaine : le corps ressenti n est pas pleinement attribue a soi"
+            .to_string()
+    };
+    // Adaptation : les sens déclenchés s'adaptent lentement.
+    for sens in b.sens.iter_mut() {
+        if declenches.contains(&sens.cle) {
+            sens.adaptation = borner(sens.adaptation + 0.01, 0.0, 0.9);
+        }
+    }
+    assurer_sens_boucle(b);
+    EffetsSensBoucle {
+        effets,
+        objectifs,
+        attribution,
+    }
 }
 
 // --- morale détaillée : négation, idiomes, survie, péchés permis ---
@@ -2080,7 +2664,7 @@ pub struct EtatBoucle {
     faim: f64,
     fatigue: f64,
     douleur: f64,
-    capteurs: Vec<(String, String, f64)>,
+    sens: Vec<SensBoucle>,
     attention_contenus: Vec<String>,
     emotions: Vec<(String, f64)>,
     causes_emotions: Vec<(String, String)>,
@@ -2191,16 +2775,10 @@ impl EtatBoucle {
             faim: 25.0,
             fatigue: 20.0,
             douleur: 0.0,
-            capteurs: vec![
-                ("vue".into(), String::new(), 0.9),
-                ("ouie".into(), String::new(), 0.88),
-                ("toucher".into(), String::new(), 0.92),
-                ("gout".into(), String::new(), 0.75),
-                ("odorat".into(), String::new(), 0.78),
-                ("proprioception".into(), "debout".into(), 0.95),
-                ("equilibre".into(), "0.95".into(), 0.95),
-                ("interoception".into(), String::new(), 0.85),
-            ],
+            // 30 sens canoniques + alias hérité « interoception »
+            // (agrégé, non compté) ; valeurs/fiabilités des 8 anciens
+            // capteurs préservées dans les défauts.
+            sens: sens_par_defaut_boucle(),
             attention_contenus: Vec::new(),
             emotions: EMOTIONS_BOUCLE
                 .iter()
@@ -2312,6 +2890,56 @@ impl NoyauConscience {
     pub fn etat_boucle(&self) -> &EtatBoucle {
         &self.boucle
     }
+    /// Lit un sens (copie) ; « interoception » rend l'alias agrégé.
+    pub fn lire_sens_boucle(&self, cle: &str) -> Option<SensBoucle> {
+        sens_lu_boucle(&self.boucle, cle)
+    }
+    /// Écrit un sens complet (catégorie/compte forcés au canonique,
+    /// champs bornés 0..1, source normalisée). Faux si clé inconnue.
+    pub fn ecrire_sens_boucle(&mut self, sens: SensBoucle) -> bool {
+        ecrire_sens_dans_etat(&mut self.boucle, sens)
+    }
+    /// Écriture partielle pratique : valeur/intensite/fiabilite/source,
+    /// seuil et adaptation existants préservés.
+    pub fn definir_sens_boucle(
+        &mut self,
+        cle: &str,
+        valeur: &str,
+        intensite: f64,
+        fiabilite: f64,
+        source: &str,
+    ) -> bool {
+        assurer_sens_boucle(&mut self.boucle);
+        let mut sens = match sens_lu_boucle(&self.boucle, cle) {
+            Some(x) => x,
+            None => return false,
+        };
+        sens.valeur = valeur.to_string();
+        sens.intensite = intensite;
+        sens.fiabilite = fiabilite;
+        sens.source = source.to_string();
+        ecrire_sens_dans_etat(&mut self.boucle, sens)
+    }
+    /// Couverture des 30 sens (alias exclu) : présents/total/ratio
+    /// et compte par catégorie.
+    pub fn couverture_sens_boucle(&self) -> CouvertureSensBoucle {
+        couverture_sens_depuis(&self.boucle.sens)
+    }
+    /// Migration ajout seulement depuis les 8 anciens capteurs,
+    /// appliquée à l'état courant sans écraser les sens présents.
+    pub fn migrer_sens_boucle(
+        &mut self,
+        anciens: &[(String, String, f64)],
+    ) -> CouvertureSensBoucle {
+        let migres = migrer_sens_boucle(anciens);
+        for sens in migres {
+            if !self.boucle.sens.iter().any(|x| x.cle == sens.cle) {
+                self.boucle.sens.push(sens);
+            }
+        }
+        assurer_sens_boucle(&mut self.boucle);
+        self.couverture_sens_boucle()
+    }
     pub fn evaluer_morale_boucle(&self, texte: &str, survie_immediate: bool) -> MoraleBoucle {
         evaluer_morale_boucle(texte, survie_immediate)
     }
@@ -2373,16 +3001,40 @@ impl NoyauConscience {
             evenement.texte.clone()
         };
 
-        // 1) Perception : capteurs + schéma corporel + attention ≤ 2 +
-        //    vérification des prédictions (surprise).
+        // 1) Perception : 30 sens + alias, schéma corporel, attention
+        //    ≤ 2, vérification des prédictions (surprise), effets réels.
         b.journaliser("perception", &texte);
+        assurer_sens_boucle(b);
         for (nom, valeur, fiabilite) in &evenement.capteurs {
-            for capteur in b.capteurs.iter_mut() {
-                if &capteur.0 == nom {
-                    capteur.1 = valeur.clone();
-                    capteur.2 = borner(*fiabilite, 0.0, 1.0);
+            // Ancien format capteur : valeur/fiabilité préservées ;
+            // une valeur numérique 0..1 règle aussi l'intensité des
+            // sens corporels (pas des sens qualitatifs externes).
+            for sens in b.sens.iter_mut() {
+                if &sens.cle == nom {
+                    sens.valeur = valeur.clone();
+                    sens.fiabilite = borner(*fiabilite, 0.0, 1.0);
+                    sens.source = evenement.source.clone();
+                    let qualitatif = [
+                        "vue", "ouie", "odorat", "gout", "toucher",
+                        "proprioception", "agence-corps",
+                    ]
+                    .contains(&nom.as_str());
+                    if !qualitatif {
+                        if let Ok(n) = valeur.parse::<f64>() {
+                            if (0.0..=1.0).contains(&n) {
+                                sens.intensite = n;
+                            }
+                        }
+                    }
                 }
             }
+        }
+        for sens_evenement in &evenement.sens {
+            let mut sens = sens_evenement.clone();
+            if sens.source.is_empty() {
+                sens.source = evenement.source.clone();
+            }
+            ecrire_sens_dans_etat(b, sens);
         }
         if !evenement.lieu.is_empty() {
             b.lieu = evenement.lieu.clone();
@@ -2394,6 +3046,24 @@ impl NoyauConscience {
         if let Some(v) = evenement.faim { b.faim = borner(v, 0.0, 100.0); }
         if let Some(v) = evenement.fatigue { b.fatigue = borner(v, 0.0, 100.0); }
         if let Some(v) = evenement.douleur { b.douleur = borner(v, 0.0, 100.0); }
+        if evenement.energie.is_some()
+            || evenement.faim.is_some()
+            || evenement.fatigue.is_some()
+        {
+            synchroniser_sens_depuis_corps(b);
+        }
+        if let Some(v) = evenement.douleur {
+            for sens in b.sens.iter_mut() {
+                if sens.cle == "douleur-mecanique" {
+                    sens.intensite = borner(v / 100.0, 0.0, 1.0);
+                    sens.source = evenement.source.clone();
+                }
+            }
+        }
+        // Effets réels des 30 sens (souffrance, objectifs corporels,
+        // anxiété/calme, attribution) avant attention et ressenti.
+        let effets_sens = appliquer_effets_sens_boucle(b);
+        let couverture_sens = couverture_sens_depuis(&b.sens);
         let mut contenus: Vec<(String, f64)> =
             vec![(texte.clone(), borner(evenement.pertinence, 0.0, 100.0))];
         for r in b.chercher(&texte, None).iter().take(3) {
@@ -2412,17 +3082,38 @@ impl NoyauConscience {
                 contenus.push((format!("corps: {}", cle), valeur));
             }
         }
+        for (i, effet) in effets_sens.effets.iter().enumerate() {
+            if effet.starts_with("objectif-")
+                || effet.starts_with("souffrance:")
+                || effet.starts_with("posture-")
+                || effet.starts_with("deplacement-")
+                || effet.starts_with("anxiete:")
+                || effet.starts_with("attribution-incertaine")
+            {
+                contenus.push((
+                    format!("corps: {}", effet),
+                    88.0 - (i as f64).min(20.0),
+                ));
+            }
+        }
         contenus.sort_by(|a, c| {
             c.1.partial_cmp(&a.1).unwrap_or(core::cmp::Ordering::Equal)
         });
         contenus.truncate(2); // capacité d'attention : 2 contenus, seuil 55
         b.attention_contenus = contenus.iter().map(|c| c.0.clone()).collect();
         let attention = b.attention_contenus.clone();
-        let fiabilite_moyenne = if b.capteurs.is_empty() {
+        // Fiabilité moyenne sur les 30 sens comptés (alias exclu).
+        let sens_comptes: Vec<&SensBoucle> = b
+            .sens
+            .iter()
+            .filter(|x| x.compte_dans_couverture)
+            .collect();
+        let fiabilite_moyenne = if sens_comptes.is_empty() {
             0.0
         } else {
             arrondir_boucle(
-                b.capteurs.iter().map(|c| c.2).sum::<f64>() / b.capteurs.len() as f64,
+                sens_comptes.iter().map(|x| x.fiabilite).sum::<f64>()
+                    / sens_comptes.len() as f64,
                 4,
             )
         };
@@ -2644,7 +3335,7 @@ impl NoyauConscience {
             petit.priorite = 80.0;
             petit.horizon = "survie".to_string();
         }
-        let objectifs = vec![
+        let mut objectifs = vec![
             ObjectifBoucle {
                 cerveau: "conscient".to_string(),
                 texte: if evenement.objectif.is_empty() {
@@ -2668,6 +3359,9 @@ impl NoyauConscience {
             },
             petit,
         ];
+        // Objectifs corporels issus des sens (soulagement, manger,
+        // boire, repos, prudence, calme, attribution).
+        objectifs.extend(effets_sens.objectifs.iter().cloned());
         let objectif_retenu = objectifs
             .iter()
             .max_by(|a, c| {
@@ -2749,6 +3443,7 @@ impl NoyauConscience {
             b.energie = borner(b.energie - 4.0, 0.0, 100.0);
             b.fatigue = borner(b.fatigue + 3.0, 0.0, 100.0);
         }
+        synchroniser_sens_depuis_corps(b);
         b.journaliser("consequence", &consequence_description);
 
         // 8) Enregistrement : validation deux temps, source obligatoire,
@@ -2821,7 +3516,7 @@ impl NoyauConscience {
                 action: action_executee.clone(),
                 consequence: consequence_description.clone(),
                 attribution: if evenement.source == "vecu" {
-                    "c est moi qui ai vecu cela".to_string()
+                    effets_sens.attribution.clone()
                 } else {
                     format!("source distinguee : {}", evenement.source)
                 },
@@ -2919,6 +3614,11 @@ impl NoyauConscience {
             etapes: ETAPES_BOUCLE.iter().map(|e| e.to_string()).collect(),
             attention,
             fiabilite_moyenne_capteurs: fiabilite_moyenne,
+            sens: b.sens.clone(),
+            effets_sens: effets_sens.effets.clone(),
+            sens_presents: couverture_sens.presents,
+            sens_total: couverture_sens.total,
+            couverture_sens: couverture_sens.ratio,
             surprises_prediction: surprises,
             emotion,
             intensite,
@@ -2928,7 +3628,7 @@ impl NoyauConscience {
             charge_zone_miroir: b.charge_miroir,
             rappels,
             scenarios,
-            attribution_miroir: "c est moi qui vis cela".to_string(),
+            attribution_miroir: effets_sens.attribution.clone(),
             point_de_vue_autrui,
             monologue,
             objectifs,
@@ -3133,6 +3833,7 @@ impl NoyauConscience {
         for actif in b.etats_actifs.iter_mut() {
             actif.charge = borner(actif.charge - part * 9.0, 0.0, 100.0);
         }
+        synchroniser_sens_depuis_corps(b);
     }
     pub fn reparer_culpabilite_boucle(&mut self, action: &str) -> (f64, f64) {
         let avant = self.boucle.culpabilite;
@@ -3250,6 +3951,17 @@ impl NoyauConscience {
                     };
                 }
             }
+            "sens" => {
+                // Retour aux 8 anciens capteurs : couverture 7/30,
+                // alias préservé mais toujours non compté.
+                copie.sens.retain(|x| {
+                    [
+                        "vue", "ouie", "toucher", "gout", "odorat",
+                        "proprioception", "equilibre", "interoception",
+                    ]
+                    .contains(&x.cle.as_str())
+                });
+            }
             "apprentissage" => {
                 copie.experiences_conscient = 0;
                 copie.experiences_subconscient = 0;
@@ -3263,6 +3975,7 @@ impl NoyauConscience {
 }
 
 fn indicateurs_depuis_boucle(b: &EtatBoucle) -> IndicateursBoucle {
+    let couverture_sens = couverture_sens_depuis(&b.sens);
     let charges = [b.charge_memoire, b.charge_projection, b.charge_miroir];
     let max = charges.iter().cloned().fold(f64::MIN, f64::max);
     let min = charges.iter().cloned().fold(f64::MAX, f64::min);
@@ -3310,6 +4023,15 @@ fn indicateurs_depuis_boucle(b: &EtatBoucle) -> IndicateursBoucle {
         reves: b.reves.len(),
         consolidations: b.consolidations,
         culpabilite: b.culpabilite,
+        sens_presents: couverture_sens.presents,
+        sens_total: couverture_sens.total,
+        couverture_sens: couverture_sens.ratio,
+        sens_recepteurs_externes: couverture_sens.recepteurs_externes,
+        sens_proprio_vestibulaire: couverture_sens.proprio_vestibulaire,
+        sens_interoception: couverture_sens.interoception,
+        sens_perception_integree: couverture_sens.perception_integree,
+        alias_interoception_present: couverture_sens
+            .alias_interoception_present,
     }
 }
 
@@ -3523,6 +4245,9 @@ struct LecteurBoucle {
     champs: Vec<(String, String)>,
 }
 impl LecteurBoucle {
+    fn a_champ(&self, cle: &str) -> bool {
+        self.champs.iter().any(|c| c.0 == cle)
+    }
     fn brut(&self, cle: &str) -> Result<&str, String> {
         self.champs
             .iter()
@@ -3618,11 +4343,28 @@ impl NoyauConscience {
         w.n("faim", b.faim);
         w.n("fatigue", b.fatigue);
         w.n("douleur", b.douleur);
-        w.u("capteurs.n", b.capteurs.len() as u64);
-        for (i, c) in b.capteurs.iter().enumerate() {
-            w.t(&format!("capteurs.{}.nom", i), &c.0);
-            w.t(&format!("capteurs.{}.valeur", i), &c.1);
-            w.n(&format!("capteurs.{}.fiabilite", i), c.2);
+        // 30 sens + alias, champs complets ; vue « capteurs »
+        // historique écrite aussi pour les anciens lecteurs.
+        w.u("sens.n", b.sens.len() as u64);
+        for (i, sens) in b.sens.iter().enumerate() {
+            w.t(&format!("sens.{}.cle", i), &sens.cle);
+            w.t(&format!("sens.{}.valeur", i), &sens.valeur);
+            w.n(&format!("sens.{}.intensite", i), sens.intensite);
+            w.n(&format!("sens.{}.fiabilite", i), sens.fiabilite);
+            w.n(&format!("sens.{}.seuil", i), sens.seuil);
+            w.n(&format!("sens.{}.adaptation", i), sens.adaptation);
+            w.t(&format!("sens.{}.source", i), &sens.source);
+            w.t(&format!("sens.{}.categorie", i), &sens.categorie);
+            w.booleen(
+                &format!("sens.{}.compte_dans_couverture", i),
+                sens.compte_dans_couverture,
+            );
+        }
+        w.u("capteurs.n", b.sens.len() as u64);
+        for (i, sens) in b.sens.iter().enumerate() {
+            w.t(&format!("capteurs.{}.nom", i), &sens.cle);
+            w.t(&format!("capteurs.{}.valeur", i), &sens.valeur);
+            w.n(&format!("capteurs.{}.fiabilite", i), sens.fiabilite);
         }
         w.textes("attention_contenus", &b.attention_contenus);
         w.paires_n("emotions", &b.emotions);
@@ -3776,13 +4518,39 @@ impl NoyauConscience {
             }
         }
         let r = LecteurBoucle { champs };
-        let mut capteurs = Vec::new();
-        for i in 0..r.u("capteurs.n")? as usize {
-            capteurs.push((
-                r.t(&format!("capteurs.{}.nom", i))?,
-                r.t(&format!("capteurs.{}.valeur", i))?,
-                r.n(&format!("capteurs.{}.fiabilite", i))?,
-            ));
+        // Sens : format courant complet, sinon migration ajout
+        // seulement depuis les anciens capteurs (8 ou moins),
+        // sinon défauts canoniques 30/30 + alias.
+        let mut sens = Vec::new();
+        if r.a_champ("sens.n") {
+            for i in 0..r.u("sens.n")? as usize {
+                sens.push(SensBoucle {
+                    cle: r.t(&format!("sens.{}.cle", i))?,
+                    valeur: r.t(&format!("sens.{}.valeur", i))?,
+                    intensite: r.n(&format!("sens.{}.intensite", i))?,
+                    fiabilite: r.n(&format!("sens.{}.fiabilite", i))?,
+                    seuil: r.n(&format!("sens.{}.seuil", i))?,
+                    adaptation: r.n(&format!("sens.{}.adaptation", i))?,
+                    source: r.t(&format!("sens.{}.source", i))?,
+                    categorie: r.t(&format!("sens.{}.categorie", i))?,
+                    compte_dans_couverture: r.booleen(&format!(
+                        "sens.{}.compte_dans_couverture",
+                        i
+                    ))?,
+                });
+            }
+        } else if r.a_champ("capteurs.n") {
+            let mut anciens = Vec::new();
+            for i in 0..r.u("capteurs.n")? as usize {
+                anciens.push((
+                    r.t(&format!("capteurs.{}.nom", i))?,
+                    r.t(&format!("capteurs.{}.valeur", i))?,
+                    r.n(&format!("capteurs.{}.fiabilite", i))?,
+                ));
+            }
+            sens = migrer_sens_boucle(&anciens);
+        } else {
+            sens = sens_par_defaut_boucle();
         }
         let mut culpabilite_causes = Vec::new();
         for i in 0..r.u("culpabilite_causes.n")? as usize {
@@ -3875,7 +4643,7 @@ impl NoyauConscience {
                 r.u(&format!("sources_compteurs.{}.v", i))?,
             ));
         }
-        let nouvel_etat = EtatBoucle {
+        let mut nouvel_etat = EtatBoucle {
             nom: r.t("nom")?,
             age_initial: r.n("age_initial")?,
             genre: r.t("genre")?,
@@ -3898,7 +4666,7 @@ impl NoyauConscience {
             faim: r.n("faim")?,
             fatigue: r.n("fatigue")?,
             douleur: r.n("douleur")?,
-            capteurs,
+            sens,
             attention_contenus: r.textes("attention_contenus")?,
             emotions: r.paires_n("emotions")?,
             causes_emotions: r.paires_t("causes_emotions")?,
@@ -3946,6 +4714,9 @@ impl NoyauConscience {
             similarite_information_globale: r.n("similarite_information_globale")?,
             sources_compteurs,
         };
+        // Migration ajout seulement : sens manquants complétés,
+        // alias agrégé recalculé, existants préservés.
+        assurer_sens_boucle(&mut nouvel_etat);
         self.boucle = nouvel_etat;
         Ok(())
     }

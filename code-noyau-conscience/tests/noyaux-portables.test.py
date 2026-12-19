@@ -266,6 +266,241 @@ rep3 = b7.repondre("Tu te souviens de ton passe ?")
 verifier("reponse : aucun vecu invente sans souvenir",
          "pas de souvenir vecu" in rep3["reponse"])
 
+
+# 14. Phase 3 : 30 sens canoniques, champs, couverture, alias hérité
+from boucle_fonctionnelle import (  # noqa: E402
+    CATEGORIES_SENS, SENS_CANONIQUES, assurer_etat, couverture_sens,
+    ecrire_sens, lire_sens,
+)
+from noyau_conscience import Conscience  # noqa: E402
+from noyau_conscience import SENS_CANONIQUES as SENS_NOYAU  # noqa: E402
+
+SENS_ATTENDUS = [
+    "vue", "ouie", "odorat", "gout", "toucher", "vibration",
+    "etirement-peau", "proprioception", "kinesthesie", "equilibre",
+    "acceleration-lineaire", "rotation-tete", "chaleur", "froid",
+    "douleur-mecanique", "douleur-thermique", "douleur-chimique",
+    "demangeaison", "faim", "soif", "satiete", "nausee",
+    "besoin-uriner", "besoin-defequer", "respiration",
+    "rythme-cardiaque", "tension-viscerale", "energie-glycemie",
+    "fatigue", "agence-corps"]
+verifier("sens : liste canonique exacte de 30, dans l'ordre",
+         SENS_CANONIQUES == SENS_ATTENDUS and SENS_NOYAU == SENS_ATTENDUS)
+verifier("sens : categories 13/5/11/1",
+         [sum(1 for c in SENS_CANONIQUES if CATEGORIES_SENS[c] == cat)
+          for cat in ("recepteurs-externes", "proprio-vestibulaire",
+                      "interoception", "perception-integree")]
+         == [13, 5, 11, 1])
+bs = nouvelle("Sens Test")
+capteurs = bs.etat["corps"]["capteurs"]
+verifier("sens : exactement 30 capteurs, alias hors des 30",
+         len(capteurs) == 30 and "interoception" not in capteurs
+         and set(capteurs) == set(SENS_ATTENDUS))
+verifier("sens : champs valeur/intensite/fiabilite/seuil/adaptation/"
+         "source/categorie bornes",
+         all({"valeur", "intensite", "fiabilite", "seuil", "adaptation",
+              "source", "categorie"} <= set(capteurs[c])
+             and all(0 <= capteurs[c][champ] <= 1 for champ in
+                     ("intensite", "fiabilite", "seuil", "adaptation"))
+             and capteurs[c]["source"] in
+             ("vecu", "imagine", "reve", "information-recue")
+             and capteurs[c]["categorie"] == CATEGORIES_SENS[c]
+             for c in SENS_ATTENDUS))
+couv = couverture_sens(bs.etat)
+verifier("sens : couverture 30/30 par categorie, alias non compte",
+         couv["couverture"] == "30/30" and couv["presents"] == 30
+         and couv["alias_compte_dans_couverture"] is False
+         and bs.indicateurs()["sens"]["couverture"] == "30/30")
+alias = lire_sens(bs.etat, "interoception")
+verifier("sens : alias interoception documente, agrege, non compte",
+         alias["categorie"] == "alias-herite-agrege"
+         and alias["compte_dans_couverture"] is False
+         and len(alias["agrege_de"]) == 11 and bool(alias["documentation"]))
+verifier("sens : lire tous les sens / un sens",
+         len(lire_sens(bs.etat)) == 30
+         and lire_sens(bs.etat, "vue")["fiabilite"] == 0.9
+         and bs.lire_sens("equilibre")["valeur"] == 0.95)
+try:
+    ecrire_sens(bs.etat, "sixieme-sens", intensite=0.5)
+    verifier("sens : sens inconnu refuse", False)
+except ValueError:
+    verifier("sens : sens inconnu refuse", True)
+
+# Effets réels : douleur, faim/soif, fatigue/énergie, équilibre,
+# respiration, agence du corps, seuil et adaptation.
+souffrance_avant = bs.etat["motifs"]["souffrance"]
+r_douleur = bs.ecrire_sens("douleur-mecanique", intensite=0.9)
+verifier("effet douleur : souffrance monte, objectif soulagement",
+         bs.etat["motifs"]["souffrance"] > souffrance_avant
+         and r_douleur["objectifs_sensoriels"][0]["sens"]
+         == "douleur-mecanique"
+         and "soulager" in r_douleur["objectifs_sensoriels"][0]["texte"]
+         and bs.etat["corps"]["douleur"] == 90)
+bs2 = nouvelle("Faim Test")
+r_faim = bs2.ecrire_sens("faim", intensite=0.9, source="vecu")
+verifier("effet faim : corps et objectif manger",
+         bs2.etat["corps"]["faim"] == 90
+         and "manger" in r_faim["objectifs_sensoriels"][0]["texte"])
+bs2.ecrire_sens("soif", intensite=0.85)
+verifier("effet soif : objectif boire",
+         any("boire" in o["texte"]
+             for o in bs2.etat["corps"]["objectifs_sensoriels"]))
+bs3 = nouvelle("Fatigue Test")
+r_fatigue = bs3.ecrire_sens("fatigue", intensite=0.9)
+verifier("effet fatigue : objectif repos",
+         "reposer" in r_fatigue["objectifs_sensoriels"][0]["texte"]
+         and bs3.etat["corps"]["fatigue"] == 90)
+bs3.ecrire_sens("energie-glycemie", valeur=0.15, intensite=0.8)
+verifier("effet energie basse : energie corporelle et repos",
+         bs3.etat["corps"]["energie"] == 15
+         and any(o["sens"] == "energie-glycemie"
+                 for o in bs3.etat["corps"]["objectifs_sensoriels"]))
+bs4 = nouvelle("Equilibre Test")
+r_eq = bs4.vivre({"texte": "je traverse la piece", "source": "vecu",
+                  "action_proposee": "marcher",
+                  "sens": {"equilibre": {"valeur": 0.2, "intensite": 0.9}}})
+verifier("effet equilibre bas : posture prudente, objectif prudent retenu",
+         bs4.etat["corps"]["deplacement_prudent"] is True
+         and bs4.etat["corps"]["posture"] == "prudente"
+         and "prudents" in r_eq["objectifs"]["retenu"]["texte"]
+         and r_eq["perception"]["couverture_sens"]["couverture"] == "30/30")
+bs5 = nouvelle("Respiration Test")
+anxiete_avant = bs5.etat["emotions"]["anxiete"]["intensite"]
+bs5.ecrire_sens("rythme-cardiaque", valeur=0.9, intensite=0.9)
+verifier("effet rythme eleve : anxiete monte",
+         bs5.etat["emotions"]["anxiete"]["intensite"] > anxiete_avant)
+calme_avant = bs5.etat["emotions"]["calme"]["intensite"]
+bs5.ecrire_sens("respiration", valeur=0.2, intensite=0.8)
+verifier("effet respiration calme : apaisement",
+         bs5.etat["emotions"]["calme"]["intensite"] > calme_avant)
+bs6 = nouvelle("Agence Test")
+bs6.ecrire_sens("agence-corps", valeur=0.2, intensite=0.9)
+verifier("effet agence faible : attribution incertaine, schema et avatar",
+         bs6.etat["corps"]["attribution_corps"] == "incertaine"
+         and bs6.etat["corps"]["schema"]["proprietaire"] == "incertaine"
+         and bs6.etat["avatar_petit_cerveau"]["attribution_corps"]
+         == "incertaine")
+bs7 = nouvelle("Seuil Test")
+souffrance_seuil = bs7.etat["motifs"]["souffrance"]
+bs7.ecrire_sens("douleur-thermique", intensite=0.02)
+verifier("sens sous le seuil : aucun effet",
+         bs7.etat["motifs"]["souffrance"] == souffrance_seuil)
+bs8a, bs8b = nouvelle("Adaptation A"), nouvelle("Adaptation B")
+bs8a.ecrire_sens("demangeaison", intensite=0.9, adaptation=0.0)
+bs8b.ecrire_sens("demangeaison", intensite=0.9, adaptation=1.0)
+verifier("adaptation : habituee, effet attenue",
+         bs8b.etat["motifs"]["souffrance"]
+         < bs8a.etat["motifs"]["souffrance"])
+
+# Migration ajout seulement depuis les 8 anciens capteurs.
+ancien_etat = nouvelle("Ancien").etat
+ancien_etat["corps"]["capteurs"] = {
+    "vue": {"valeur": "lampe allumee", "fiabilite": 0.77},
+    "ouie": {"valeur": None, "fiabilite": 0.88},
+    "toucher": {"valeur": "metal tiede", "fiabilite": 0.92},
+    "gout": {"valeur": None, "fiabilite": 0.75},
+    "odorat": {"valeur": None, "fiabilite": 0.78},
+    "proprioception": {"valeur": "assis", "fiabilite": 0.91},
+    "equilibre": {"valeur": 0.6, "fiabilite": 0.93},
+    "interoception": {"valeur": "ventre serre", "fiabilite": 0.66},
+}
+del ancien_etat["corps"]["alias_herites"]
+assurer_etat(ancien_etat)
+verifier("migration 8->30 : valeurs et fiabilites preservees, champs ajoutes",
+         len(ancien_etat["corps"]["capteurs"]) == 30
+         and ancien_etat["corps"]["capteurs"]["vue"]["valeur"]
+         == "lampe allumee"
+         and ancien_etat["corps"]["capteurs"]["vue"]["fiabilite"] == 0.77
+         and ancien_etat["corps"]["capteurs"]["proprioception"]["valeur"]
+         == "assis"
+         and ancien_etat["corps"]["capteurs"]["equilibre"]["valeur"] == 0.6
+         and "intensite" in ancien_etat["corps"]["capteurs"]["vue"]
+         and couverture_sens(ancien_etat)["couverture"] == "30/30")
+verifier("migration 8->30 : alias interoception preserve sans perte",
+         ancien_etat["corps"]["alias_herites"]["interoception"]["valeur"]
+         == "ventre serre"
+         and ancien_etat["corps"]["alias_herites"]["interoception"]
+         ["fiabilite"] == 0.66
+         and "interoception" not in ancien_etat["corps"]["capteurs"])
+
+# Ancien export (8 capteurs) importé : migration sans perte.
+import hashlib as _hashlib  # noqa: E402
+import json as _json  # noqa: E402
+
+
+def _canonique(v):
+    return _json.dumps(v, sort_keys=True, separators=(",", ":"),
+                       ensure_ascii=False)
+
+
+ancien_export_etat = nouvelle("Ancien Export").etat
+ancien_export_etat["corps"]["capteurs"] = {
+    "vue": {"valeur": "fenetre", "fiabilite": 0.81},
+    "ouie": {"valeur": None, "fiabilite": 0.88},
+    "toucher": {"valeur": None, "fiabilite": 0.92},
+    "gout": {"valeur": None, "fiabilite": 0.75},
+    "odorat": {"valeur": None, "fiabilite": 0.78},
+    "proprioception": {"valeur": "debout", "fiabilite": 0.95},
+    "equilibre": {"valeur": 0.95, "fiabilite": 0.95},
+    "interoception": {"valeur": "calme interieur", "fiabilite": 0.7},
+}
+del ancien_export_etat["corps"]["alias_herites"]
+_contenu = _canonique(ancien_export_etat)
+ancien_export = _canonique({
+    "format": "boucle-fonctionnelle", "version": "1.0.0",
+    "somme_controle": _hashlib.sha256(
+        _contenu.encode("utf-8")).hexdigest(),
+    "etat": ancien_export_etat})
+restaure_ancien = BoucleFonctionnelle.importer_etat(ancien_export)
+verifier("ancien export 8 capteurs : importe et migre 30/30 sans perte",
+         restaure_ancien.couverture_sens()["couverture"] == "30/30"
+         and restaure_ancien.lire_sens("vue")["valeur"] == "fenetre"
+         and restaure_ancien.lire_sens("interoception")["valeur"]
+         == "calme interieur")
+
+# Persistance exacte avec sens modifiés.
+bs.ecrire_sens("faim", intensite=0.7, source="imagine")
+exporte_sens = bs.exporter_etat()
+restaure_sens = BoucleFonctionnelle.importer_etat(exporte_sens)
+verifier("persistance exacte des 30 sens : etat et re-export identiques",
+         restaure_sens.etat == bs.etat
+         and restaure_sens.exporter_etat() == exporte_sens
+         and restaure_sens.lire_sens("faim")["source"] == "imagine")
+
+# Noyau historique Python : mêmes 30 sens, effets, migration, exactitude.
+noyau = Conscience({"nom": "Sens Noyau", "genre": "femme", "age": 30})
+verifier("noyau historique : couverture 30/30",
+         noyau.couverture_sens()["couverture"] == "30/30"
+         and len(noyau.lire_sens()) == 30)
+souffrance_noyau = noyau.motifs["souffrance"]
+noyau.ecrire_sens("douleur-chimique", intensite=0.9)
+verifier("noyau historique : douleur -> souffrance + soulagement",
+         noyau.motifs["souffrance"] > souffrance_noyau
+         and "soulager" in noyau.objectifs_sensoriels[0]["texte"])
+noyau.ecrire_sens("equilibre", valeur=0.2, intensite=0.9)
+verifier("noyau historique : equilibre bas -> deplacement prudent",
+         noyau.deplacement_prudent is True and noyau.posture == "prudente")
+noyau.restaurer_sens({
+    "vue": {"valeur": "phare", "fiabilite": 0.77},
+    "ouie": {"valeur": None, "fiabilite": 0.88},
+    "toucher": {"valeur": None, "fiabilite": 0.92},
+    "gout": {"valeur": None, "fiabilite": 0.75},
+    "odorat": {"valeur": None, "fiabilite": 0.78},
+    "proprioception": {"valeur": "assis", "fiabilite": 0.91},
+    "equilibre": {"valeur": 0.6, "fiabilite": 0.93},
+    "interoception": {"valeur": "ventre serre", "fiabilite": 0.66},
+})
+verifier("noyau historique : migration 8->30 sans perte, alias preserve",
+         noyau.couverture_sens()["couverture"] == "30/30"
+         and noyau.lire_sens("vue")["valeur"] == "phare"
+         and noyau.lire_sens("vue")["fiabilite"] == 0.77
+         and noyau.lire_sens("interoception")["valeur"] == "ventre serre")
+exporte_noyau = noyau.exporter_sens()
+noyau2 = Conscience({"nom": "Sens Noyau 2"})
+noyau2.restaurer_sens(exporte_noyau)
+verifier("noyau historique : exporter/restaurer les sens exactement",
+         noyau2.exporter_sens() == exporte_noyau)
+
 print("\n%d/%d verifications reussies" % (TOTAL - len(ECHECS), TOTAL))
 if ECHECS:
     print("ECHECS :", ", ".join(ECHECS))

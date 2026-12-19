@@ -61,6 +61,21 @@ extends RefCounted
 ## avancer_temps_boucle / reparer_culpabilite_boucle / repondre_boucle /
 ## indicateurs_boucle / ablation_boucle / exporter_etat_boucle /
 ## restaurer_etat_boucle / importer_etat_boucle. État dans boucle_etat.
+## SENS : liste canonique unique de 30 sens (SENS_CANONIQUES_30, clés
+## ASCII, catégories recepteurs-externes / proprio-vestibulaire /
+## interoception / perception-integree), chacun avec valeur, intensite,
+## fiabilite, seuil, adaptation (0..1), source et categorie, stockés
+## dans corps.capteurs (nom historique) et exposés en perception.sens.
+## lire_sens_boucle / ecrire_sens_boucle / couverture_sens_boucle
+## (30/30) / migrer_sens_boucle (ajout seulement depuis les 8 anciens
+## capteurs ; l'ancien « interoception » est un alias hérité agrégé,
+## préservé mais NON compté dans les 30). Effets réels dans vivre() :
+## douleur/demangeaison/nausee -> souffrance + objectif soulagement ;
+## faim/soif -> manger/boire ; fatigue/energie-glycemie basse -> repos ;
+## equilibre/proprioception bas -> posture/déplacement prudents ;
+## respiration/rythme-cardiaque/tension-viscerale -> anxiété ou calme ;
+## agence-corps -> attribution de soi et avatar. L'hôte peut fournir
+## evenement.sens (dictionnaire par clé) ou evenement.capteurs.
 ##
 ## Honnêteté : implémenté/testé vs structurel
 ## ------------------------------------------
@@ -1322,6 +1337,11 @@ const SOURCES_BOUCLE := ["vecu", "imagine", "reve", "information-recue"]
 const ETAPES_BOUCLE := ["perception", "ressenti", "monde_virtuel",
 	"monologue", "objectif", "action", "consequence", "enregistrement",
 	"adaptation"]
+# Liste canonique unique des 30 sens (clés ASCII exactes, ordre fixe).
+const SENS_CANONIQUES_30 := ["vue", "ouie", "odorat", "gout", "toucher", "vibration", "etirement-peau", "proprioception", "kinesthesie", "equilibre", "acceleration-lineaire", "rotation-tete", "chaleur", "froid", "douleur-mecanique", "douleur-thermique", "douleur-chimique", "demangeaison", "faim", "soif", "satiete", "nausee", "besoin-uriner", "besoin-defequer", "respiration", "rythme-cardiaque", "tension-viscerale", "energie-glycemie", "fatigue", "agence-corps"]
+# Ancien capteur « interoception » : alias hérité agrégé des 11 sens
+# d'interoception, préservé en migration, jamais compté dans les 30.
+const ALIAS_INTEROCEPTION_BOUCLE := "interoception"
 
 
 static func _emotions_boucle() -> Array:
@@ -1472,6 +1492,401 @@ static func _joindre_boucle(morceaux: Array, separateur: String) -> String:
 			out += separateur
 		out += str(morceaux[i])
 	return out
+
+
+
+# ------------------------------------------------- les 30 sens canoniques
+# Catégories : recepteurs-externes (13), proprio-vestibulaire (5),
+# interoception (11), perception-integree (1 : agence-corps).
+# [cle, categorie, valeur, intensite, fiabilite, seuil, adaptation]
+static func _sens_defauts_boucle() -> Array:
+	return [
+		["vue", "recepteurs-externes", "", 0.20, 0.90, 0.50, 0.30],
+		["ouie", "recepteurs-externes", "", 0.15, 0.88, 0.50, 0.30],
+		["odorat", "recepteurs-externes", "", 0.10, 0.78, 0.50, 0.25],
+		["gout", "recepteurs-externes", "", 0.10, 0.75, 0.50, 0.25],
+		["toucher", "recepteurs-externes", "", 0.20, 0.92, 0.50, 0.30],
+		["vibration", "recepteurs-externes", "", 0.00, 0.85, 0.50, 0.20],
+		["etirement-peau", "recepteurs-externes", "", 0.10, 0.80, 0.50, 0.20],
+		["proprioception", "proprio-vestibulaire", "debout", 0.90, 0.95, 0.50, 0.10],
+		["kinesthesie", "proprio-vestibulaire", "", 0.50, 0.90, 0.50, 0.15],
+		["equilibre", "proprio-vestibulaire", 0.95, 0.95, 0.95, 0.50, 0.10],
+		["acceleration-lineaire", "proprio-vestibulaire", "", 0.00, 0.90, 0.60, 0.20],
+		["rotation-tete", "proprio-vestibulaire", "", 0.00, 0.90, 0.60, 0.20],
+		["chaleur", "recepteurs-externes", "", 0.30, 0.85, 0.70, 0.25],
+		["froid", "recepteurs-externes", "", 0.10, 0.85, 0.70, 0.25],
+		["douleur-mecanique", "recepteurs-externes", "", 0.00, 0.90, 0.30, 0.10],
+		["douleur-thermique", "recepteurs-externes", "", 0.00, 0.85, 0.30, 0.10],
+		["douleur-chimique", "recepteurs-externes", "", 0.00, 0.80, 0.30, 0.10],
+		["demangeaison", "recepteurs-externes", "", 0.00, 0.80, 0.30, 0.20],
+		["faim", "interoception", "", 0.25, 0.85, 0.65, 0.15],
+		["soif", "interoception", "", 0.20, 0.85, 0.65, 0.15],
+		["satiete", "interoception", "", 0.50, 0.80, 0.70, 0.15],
+		["nausee", "interoception", "", 0.00, 0.85, 0.30, 0.10],
+		["besoin-uriner", "interoception", "", 0.10, 0.85, 0.70, 0.10],
+		["besoin-defequer", "interoception", "", 0.05, 0.85, 0.70, 0.10],
+		["respiration", "interoception", "", 0.40, 0.90, 0.70, 0.20],
+		["rythme-cardiaque", "interoception", "", 0.40, 0.90, 0.70, 0.20],
+		["tension-viscerale", "interoception", "", 0.20, 0.80, 0.70, 0.15],
+		["energie-glycemie", "interoception", "", 0.80, 0.85, 0.35, 0.10],
+		["fatigue", "interoception", "", 0.20, 0.85, 0.65, 0.15],
+		["agence-corps", "perception-integree", "soi", 0.80, 0.75, 0.50, 0.10],
+	]
+
+
+static func _sens_interoception_cles() -> Array:
+	return ["faim", "soif", "satiete", "nausee", "besoin-uriner",
+		"besoin-defequer", "respiration", "rythme-cardiaque",
+		"tension-viscerale", "energie-glycemie", "fatigue"]
+
+
+static func _source_sens_boucle(source: Variant) -> String:
+	var s := _normaliser(_texte_boucle(source) if source != null
+		else "vecu").replace(" ", "-")
+	if s in ["imagine", "imagination", "simulation"]:
+		return "imagine"
+	if s in ["reve", "reves", "songe"]:
+		return "reve"
+	if s in ["information-recue", "recu", "information", "lu",
+			"entendu"]:
+		return "information-recue"
+	return "vecu"
+
+
+static func _sens_defaut_boucle(cle: String) -> Dictionary:
+	if cle == ALIAS_INTEROCEPTION_BOUCLE:
+		return {"cle": cle, "valeur": "", "intensite": 0.2818,
+			"fiabilite": 0.85, "seuil": 0.5, "adaptation": 0.15,
+			"source": "vecu", "categorie": "alias-herite-agrege",
+			"compte_dans_couverture": false,
+			"agrege_de": _sens_interoception_cles()}
+	for d in _sens_defauts_boucle():
+		if d[0] == cle:
+			return {"cle": d[0], "categorie": d[1], "valeur": d[2],
+				"intensite": d[3], "fiabilite": d[4], "seuil": d[5],
+				"adaptation": d[6], "source": "vecu",
+				"compte_dans_couverture": true}
+	return {}
+
+
+static func _sens_par_defaut_boucle() -> Dictionary:
+	var out := {}
+	for cle in SENS_CANONIQUES_30:
+		out[cle] = _sens_defaut_boucle(cle)
+	out[ALIAS_INTEROCEPTION_BOUCLE] = _sens_defaut_boucle(
+		ALIAS_INTEROCEPTION_BOUCLE)
+	return out
+
+
+static func _normaliser_sens_boucle(cle: String,
+		sens: Dictionary) -> Dictionary:
+	var defaut := _sens_defaut_boucle(cle)
+	if defaut.is_empty():
+		return sens
+	sens["cle"] = cle
+	if sens.get("valeur", null) == null:
+		sens["valeur"] = defaut["valeur"]
+	if sens.get("intensite", null) == null:
+		# Ancien equilibre numérique : la valeur porte le niveau.
+		if cle == "equilibre" and (typeof(sens["valeur"]) == TYPE_FLOAT
+				or typeof(sens["valeur"]) == TYPE_INT):
+			sens["intensite"] = sens["valeur"]
+		else:
+			sens["intensite"] = defaut["intensite"]
+	for champ in ["fiabilite", "seuil", "adaptation"]:
+		if sens.get(champ, null) == null:
+			sens[champ] = defaut[champ]
+	for champ in ["intensite", "fiabilite", "seuil", "adaptation"]:
+		sens[champ] = _clamp_boucle(sens[champ], 0.0, 1.0)
+	sens["source"] = _source_sens_boucle(sens.get("source", "vecu"))
+	sens["categorie"] = defaut["categorie"]
+	sens["compte_dans_couverture"] = defaut["compte_dans_couverture"]
+	if defaut.has("agrege_de") and not sens.has("agrege_de"):
+		sens["agrege_de"] = defaut["agrege_de"]
+	return sens
+
+
+# Migration ajout seulement depuis les 8 anciens capteurs
+# (vue/ouie/toucher/gout/odorat/proprioception/equilibre/
+# interoception) : valeur et fiabilité existantes préservées, les
+# 23 sens manquants ajoutés, l'ancien « interoception » préservé
+# comme alias agrégé non compté. Aucun inconnu créé, rien écrasé.
+static func _migrer_sens_depuis_anciens_boucle(
+		anciens: Dictionary) -> Dictionary:
+	var out := _sens_par_defaut_boucle()
+	for nom in anciens.keys():
+		if out.has(nom) and typeof(anciens[nom]) == TYPE_DICTIONARY:
+			var ancien: Dictionary = anciens[nom]
+			if ancien.get("valeur", null) != null:
+				out[nom]["valeur"] = _copie_profonde_boucle(
+					ancien["valeur"])
+			if ancien.get("fiabilite", null) != null:
+				out[nom]["fiabilite"] = _clamp_boucle(
+					ancien["fiabilite"], 0.0, 1.0)
+			if nom == "equilibre" and (typeof(ancien.get("valeur"))
+					== TYPE_FLOAT or typeof(ancien.get("valeur"))
+					== TYPE_INT):
+				out[nom]["intensite"] = _clamp_boucle(
+					ancien["valeur"], 0.0, 1.0)
+		elif out.has(nom):
+			out[nom]["valeur"] = _copie_profonde_boucle(anciens[nom])
+	return out
+
+
+# Ajout seulement sur l'état : complète les sens manquants,
+# normalise les champs, recalcule l'agrégat de l'alias.
+static func _migrer_sens_boucle_etat(etat: Dictionary) -> Dictionary:
+	if typeof(etat.get("corps", null)) != TYPE_DICTIONARY:
+		etat["corps"] = {}
+	if typeof(etat["corps"].get("capteurs", null)) != TYPE_DICTIONARY:
+		etat["corps"]["capteurs"] = _sens_par_defaut_boucle()
+	var capteurs: Dictionary = etat["corps"]["capteurs"]
+	for cle in SENS_CANONIQUES_30:
+		if typeof(capteurs.get(cle, null)) != TYPE_DICTIONARY:
+			capteurs[cle] = _sens_defaut_boucle(cle)
+		_normaliser_sens_boucle(cle, capteurs[cle])
+	if typeof(capteurs.get(ALIAS_INTEROCEPTION_BOUCLE, null)) \
+			!= TYPE_DICTIONARY:
+		capteurs[ALIAS_INTEROCEPTION_BOUCLE] = _sens_defaut_boucle(
+			ALIAS_INTEROCEPTION_BOUCLE)
+	_normaliser_sens_boucle(ALIAS_INTEROCEPTION_BOUCLE,
+		capteurs[ALIAS_INTEROCEPTION_BOUCLE])
+	var somme := 0.0
+	for cle in _sens_interoception_cles():
+		somme += _nombre_boucle(capteurs[cle]["intensite"])
+	capteurs[ALIAS_INTEROCEPTION_BOUCLE]["intensite"] = \
+		_arrondir_boucle(somme / float(
+			_sens_interoception_cles().size()), 4)
+	return etat
+
+
+static func _couverture_sens_boucle_etat(
+		etat: Dictionary) -> Dictionary:
+	var capteurs: Dictionary = {}
+	if typeof(etat.get("corps", null)) == TYPE_DICTIONARY:
+		capteurs = etat["corps"].get("capteurs", {})
+	var couverture := {"presents": 0, "total": 30, "ratio": 0.0,
+		"par_categorie": {"recepteurs-externes": 0,
+			"proprio-vestibulaire": 0, "interoception": 0,
+			"perception-integree": 0},
+		"alias_interoception_present":
+			capteurs.has(ALIAS_INTEROCEPTION_BOUCLE),
+		"alias_compte_dans_couverture": false}
+	for cle in SENS_CANONIQUES_30:
+		var sens: Variant = capteurs.get(cle, null)
+		if typeof(sens) == TYPE_DICTIONARY \
+				and bool(sens.get("compte_dans_couverture", false)):
+			couverture["presents"] = int(couverture["presents"]) + 1
+			var categorie := _texte_boucle(sens.get("categorie", ""))
+			if couverture["par_categorie"].has(categorie):
+				couverture["par_categorie"][categorie] = int(
+					couverture["par_categorie"][categorie]) + 1
+	couverture["ratio"] = _arrondir_boucle(
+		float(couverture["presents"]) / 30.0, 4)
+	return couverture
+
+
+static func _intensite_sens_boucle(etat: Dictionary,
+		cle: String) -> float:
+	var sens: Variant = etat["corps"]["capteurs"].get(cle, null)
+	if typeof(sens) != TYPE_DICTIONARY:
+		return 0.0
+	return _nombre_boucle(sens.get("intensite", 0.0))
+
+
+# Intensité effective d'un sens « montant » : l'adaptation atténue
+# la réponse (au plus de moitié), sans masquer les niveaux bas.
+static func _intensite_effective_sens_boucle(etat: Dictionary,
+		cle: String) -> float:
+	var sens: Variant = etat["corps"]["capteurs"].get(cle, null)
+	if typeof(sens) != TYPE_DICTIONARY:
+		return 0.0
+	return _nombre_boucle(sens.get("intensite", 0.0)) \
+		* (1.0 - 0.5 * _nombre_boucle(sens.get("adaptation", 0.0)))
+
+
+static func _seuil_sens_boucle(etat: Dictionary, cle: String) -> float:
+	var sens: Variant = etat["corps"]["capteurs"].get(cle, null)
+	if typeof(sens) != TYPE_DICTIONARY:
+		return 0.5
+	return _nombre_boucle(sens.get("seuil", 0.5), 0.5)
+
+
+static func _synchroniser_corps_depuis_sens_boucle(
+		etat: Dictionary) -> void:
+	etat["corps"]["faim"] = _clamp_boucle(
+		_intensite_sens_boucle(etat, "faim") * 100.0, 0.0, 100.0)
+	etat["corps"]["fatigue"] = _clamp_boucle(
+		_intensite_sens_boucle(etat, "fatigue") * 100.0, 0.0, 100.0)
+	etat["corps"]["energie"] = _clamp_boucle(
+		_intensite_sens_boucle(etat, "energie-glycemie") * 100.0,
+		0.0, 100.0)
+	var douleur := maxf(_intensite_sens_boucle(etat,
+		"douleur-mecanique"), maxf(_intensite_sens_boucle(etat,
+		"douleur-thermique"), _intensite_sens_boucle(etat,
+		"douleur-chimique")))
+	etat["corps"]["douleur"] = _clamp_boucle(douleur * 100.0, 0.0, 100.0)
+
+
+static func _synchroniser_sens_depuis_corps_boucle(
+		etat: Dictionary) -> void:
+	_migrer_sens_boucle_etat(etat)
+	var capteurs: Dictionary = etat["corps"]["capteurs"]
+	capteurs["faim"]["intensite"] = _clamp_boucle(
+		_nombre_boucle(etat["corps"].get("faim", 0.0)) / 100.0,
+		0.0, 1.0)
+	capteurs["fatigue"]["intensite"] = _clamp_boucle(
+		_nombre_boucle(etat["corps"].get("fatigue", 0.0)) / 100.0,
+		0.0, 1.0)
+	capteurs["energie-glycemie"]["intensite"] = _clamp_boucle(
+		_nombre_boucle(etat["corps"].get("energie", 0.0)) / 100.0,
+		0.0, 1.0)
+	_migrer_sens_boucle_etat(etat)
+
+
+static func _ecrire_sens_boucle_etat(etat: Dictionary, cle: String,
+		champs: Dictionary) -> Variant:
+	if _sens_defaut_boucle(cle).is_empty():
+		return null
+	_migrer_sens_boucle_etat(etat)
+	var sens: Dictionary = etat["corps"]["capteurs"][cle]
+	for champ in ["valeur", "intensite", "fiabilite", "seuil",
+			"adaptation", "source"]:
+		if champs.has(champ):
+			sens[champ] = _copie_profonde_boucle(champs[champ])
+	_normaliser_sens_boucle(cle, sens)
+	_synchroniser_corps_depuis_sens_boucle(etat)
+	_migrer_sens_boucle_etat(etat)
+	return _copie_profonde_boucle(etat["corps"]["capteurs"][cle])
+
+
+# Effets réels des sens, appliqués à chaque préparation
+# d'expérience : motifs, émotions, objectifs du petit cerveau,
+# attribution/avatar, adaptation des sens déclenchés.
+static func _appliquer_effets_sens_boucle(
+		etat: Dictionary) -> Dictionary:
+	_migrer_sens_boucle_etat(etat)
+	_synchroniser_corps_depuis_sens_boucle(etat)
+	var effets: Array = []
+	var objectifs: Array = []
+	var declenches: Array = []
+	var soulagement: Array = []
+	var souffrance := 0.0
+	for cle in ["douleur-mecanique", "douleur-thermique",
+			"douleur-chimique", "demangeaison", "nausee",
+			"besoin-uriner", "besoin-defequer", "chaleur", "froid"]:
+		var eff := _intensite_effective_sens_boucle(etat, cle)
+		if eff >= _seuil_sens_boucle(etat, cle):
+			soulagement.append(cle)
+			declenches.append(cle)
+			souffrance += eff * 18.0
+			effets.append("souffrance:" + cle)
+	if not soulagement.is_empty():
+		etat["motifs"]["souffrance"] = _clamp_boucle(
+			_nombre_boucle(etat["motifs"]["souffrance"]) + souffrance,
+			0.0, 100.0)
+		objectifs.append({"cerveau": "petit_cerveau",
+			"texte": "chercher un soulagement pour "
+				+ _joindre_boucle(soulagement, ", "),
+			"priorite": 90, "horizon": "survie"})
+		effets.append("objectif-soulagement")
+	if _intensite_effective_sens_boucle(etat, "faim") \
+			>= _seuil_sens_boucle(etat, "faim"):
+		declenches.append("faim")
+		if _intensite_sens_boucle(etat, "satiete") >= 0.7:
+			effets.append("satiete:faim-attenuee")
+		else:
+			objectifs.append({"cerveau": "petit_cerveau",
+				"texte": "manger pour restaurer l energie",
+				"priorite": 85, "horizon": "survie"})
+			effets.append("objectif-manger:faim")
+	if _intensite_effective_sens_boucle(etat, "soif") \
+			>= _seuil_sens_boucle(etat, "soif"):
+		declenches.append("soif")
+		objectifs.append({"cerveau": "petit_cerveau",
+			"texte": "boire pour restaurer l hydratation",
+			"priorite": 85, "horizon": "survie"})
+		effets.append("objectif-boire:soif")
+	var fatigue_eff := _intensite_effective_sens_boucle(etat, "fatigue")
+	var energie := _intensite_sens_boucle(etat, "energie-glycemie")
+	if fatigue_eff >= _seuil_sens_boucle(etat, "fatigue") \
+			or energie < _seuil_sens_boucle(etat, "energie-glycemie"):
+		if fatigue_eff >= _seuil_sens_boucle(etat, "fatigue"):
+			declenches.append("fatigue")
+			effets.append("objectif-repos:fatigue")
+		if energie < _seuil_sens_boucle(etat, "energie-glycemie"):
+			effets.append("objectif-repos:energie-glycemie-basse")
+		objectifs.append({"cerveau": "petit_cerveau",
+			"texte": "se reposer et consolider",
+			"priorite": 84, "horizon": "survie"})
+	var prudent := false
+	if _intensite_sens_boucle(etat, "equilibre") \
+			< _seuil_sens_boucle(etat, "equilibre"):
+		prudent = true
+		effets.append("posture-prudente:equilibre-bas")
+	if _intensite_sens_boucle(etat, "proprioception") \
+			< _seuil_sens_boucle(etat, "proprioception"):
+		prudent = true
+		effets.append("deplacement-prudent:proprioception-basse")
+	if prudent:
+		objectifs.append({"cerveau": "petit_cerveau",
+			"texte": "stabiliser la posture et se deplacer prudemment",
+			"priorite": 82, "horizon": "survie"})
+	var anxiete := 0.0
+	for cle in ["respiration", "rythme-cardiaque",
+			"tension-viscerale"]:
+		var eff := _intensite_effective_sens_boucle(etat, cle)
+		if eff >= _seuil_sens_boucle(etat, cle):
+			declenches.append(cle)
+			anxiete = maxf(anxiete, eff)
+			effets.append("anxiete:" + cle)
+	if anxiete > 0.0:
+		var e: Dictionary = etat["emotions"].get("anxiete",
+			{"intensite": 0.0})
+		e["intensite"] = _clamp_boucle(
+			_nombre_boucle(e.get("intensite", 0.0)) + anxiete * 20.0,
+			0.0, 100.0)
+		etat["emotions"]["anxiete"] = e
+		etat["motifs"]["doute"] = _clamp_boucle(
+			_nombre_boucle(etat["motifs"]["doute"]) + anxiete * 8.0,
+			0.0, 100.0)
+		objectifs.append({"cerveau": "petit_cerveau",
+			"texte": "ralentir la respiration et retrouver le calme",
+			"priorite": 76, "horizon": "present"})
+	else:
+		var e: Dictionary = etat["emotions"].get("calme",
+			{"intensite": 0.0})
+		e["intensite"] = _clamp_boucle(
+			_nombre_boucle(e.get("intensite", 0.0)) + 2.0, 0.0, 100.0)
+		etat["emotions"]["calme"] = e
+		effets.append("calme:respiration-rythme-tension")
+	var attribution := ""
+	if _intensite_sens_boucle(etat, "agence-corps") \
+			>= _seuil_sens_boucle(etat, "agence-corps"):
+		effets.append("attribution-soi:agence-corps")
+		etat["avatar_petit_cerveau"]["objectif"] = \
+			"habiter le corps ressenti"
+		etat["motifs"]["ego"] = _clamp_boucle(
+			_nombre_boucle(etat["motifs"]["ego"]) + 2.0, 0.0, 100.0)
+		attribution = "c est moi qui vis cela"
+	else:
+		effets.append("attribution-incertaine:agence-corps-basse")
+		etat["avatar_petit_cerveau"]["objectif"] = \
+			"reancrer l attribution du corps et de l avatar"
+		etat["motifs"]["doute"] = _clamp_boucle(
+			_nombre_boucle(etat["motifs"]["doute"]) + 6.0, 0.0, 100.0)
+		objectifs.append({"cerveau": "petit_cerveau",
+			"texte": "verifier l attribution du corps et de l avatar",
+			"priorite": 74, "horizon": "identite"})
+		attribution = "attribution incertaine : le corps ressenti " \
+			+ "n est pas pleinement attribue a soi"
+	for cle in declenches:
+		var sens: Dictionary = etat["corps"]["capteurs"][cle]
+		sens["adaptation"] = _clamp_boucle(
+			_nombre_boucle(sens["adaptation"]) + 0.01, 0.0, 0.9)
+	_migrer_sens_boucle_etat(etat)
+	return {"effets": effets, "objectifs": objectifs,
+		"attribution": attribution}
 
 
 static func _concepts_boucle(v: Variant) -> Array:
@@ -1710,16 +2125,10 @@ static func _creer_etat_boucle(description: Dictionary,
 				"capacites": ["regarder", "ecouter", "toucher", "parler",
 					"se deplacer", "manipuler"],
 			},
-			"capteurs": {
-				"vue": {"valeur": null, "fiabilite": 0.9},
-				"ouie": {"valeur": null, "fiabilite": 0.88},
-				"toucher": {"valeur": null, "fiabilite": 0.92},
-				"gout": {"valeur": null, "fiabilite": 0.75},
-				"odorat": {"valeur": null, "fiabilite": 0.78},
-				"proprioception": {"valeur": "debout", "fiabilite": 0.95},
-				"equilibre": {"valeur": 0.95, "fiabilite": 0.95},
-				"interoception": {"valeur": null, "fiabilite": 0.85},
-			},
+			# 30 sens canoniques + alias hérité « interoception »
+			# (agrégé, non compté) ; valeurs/fiabilités des 8
+			# anciens capteurs préservées dans les défauts.
+			"capteurs": _sens_par_defaut_boucle(),
 			"actionneurs": {"voix": true, "deplacement": true,
 				"manipulation": true},
 		},
@@ -1829,8 +2238,13 @@ static func _assurer_etat_boucle(etat: Variant, description: Dictionary = {},
 	var options_source: Dictionary = options
 	if options_source.is_empty() and etat_dict.has("id"):
 		options_source = {"id": etat_dict["id"]}
+	# Migration des sens ajout seulement, avant la fusion des
+	# défauts (ancien equilibre numérique, champs manquants),
+	# puis après (agrégat de l'alias, normalisation).
+	_migrer_sens_boucle_etat(etat_dict)
 	var defaut := _creer_etat_boucle(desc_source, options_source)
 	_fusionner_defauts_boucle(etat_dict, defaut)
+	_migrer_sens_boucle_etat(etat_dict)
 	etat_dict["version"] = VERSION_BOUCLE
 	if typeof(etat_dict.get("souvenirs", null)) != TYPE_ARRAY:
 		etat_dict["souvenirs"] = []
@@ -2054,29 +2468,84 @@ static func _ajouter_prediction_boucle_etat(etat: Dictionary, cle: Variant,
 
 static func _percevoir_boucle_etat(etat: Dictionary,
 		evenement: Dictionary) -> Dictionary:
+	_migrer_sens_boucle_etat(etat)
 	var capteurs: Dictionary = etat["corps"]["capteurs"]
+	# evenement.sens : écriture complète/partielle des 30 sens.
+	var sens_evenement: Dictionary = evenement.get("sens", {})
+	for nom_sens in sens_evenement.keys():
+		var champs: Variant = sens_evenement[nom_sens]
+		if typeof(champs) == TYPE_DICTIONARY:
+			var copie: Dictionary = _copie_profonde_boucle(champs)
+			if not copie.has("source"):
+				copie["source"] = evenement.get("source", "vecu")
+			_ecrire_sens_boucle_etat(etat, nom_sens, copie)
+		elif typeof(champs) == TYPE_FLOAT \
+				or typeof(champs) == TYPE_INT:
+			_ecrire_sens_boucle_etat(etat, nom_sens,
+				{"intensite": champs,
+				"source": evenement.get("source", "vecu")})
+	capteurs = etat["corps"]["capteurs"]
+	# evenement.capteurs : format historique préservé ; une valeur
+	# numérique 0..1 règle aussi l'intensité des sens corporels.
 	var capteurs_evenement: Dictionary = evenement.get("capteurs", {})
 	for nom_capteur in capteurs_evenement.keys():
 		if capteurs.has(nom_capteur):
 			var valeur: Variant = capteurs_evenement[nom_capteur]
 			if typeof(valeur) == TYPE_DICTIONARY \
 					and ((valeur as Dictionary).has("valeur")
-					or (valeur as Dictionary).has("fiabilite")):
-				capteurs[nom_capteur]["valeur"] = _copie_profonde_boucle(
-					(valeur as Dictionary).get("valeur", null))
-				if (valeur as Dictionary).has("fiabilite"):
-					capteurs[nom_capteur]["fiabilite"] = _clamp_boucle(
-						valeur["fiabilite"], 0.0, 1.0)
+					or (valeur as Dictionary).has("fiabilite")
+					or (valeur as Dictionary).has("intensite")
+					or (valeur as Dictionary).has("seuil")
+					or (valeur as Dictionary).has("adaptation")
+					or (valeur as Dictionary).has("source")):
+				var copie_capteur: Dictionary = \
+					_copie_profonde_boucle(valeur)
+				if not copie_capteur.has("source"):
+					copie_capteur["source"] = evenement.get("source",
+						"vecu")
+				_ecrire_sens_boucle_etat(etat, nom_capteur,
+					copie_capteur)
 			else:
-				capteurs[nom_capteur]["valeur"] = _copie_profonde_boucle(valeur)
+				capteurs[nom_capteur]["valeur"] = \
+					_copie_profonde_boucle(valeur)
+				capteurs[nom_capteur]["source"] = _source_sens_boucle(
+					evenement.get("source", "vecu"))
+				var qualitatif: bool = nom_capteur in ["vue", "ouie",
+					"odorat", "gout", "toucher", "proprioception",
+					"agence-corps"]
+				if not qualitatif and (typeof(valeur) == TYPE_FLOAT
+						or typeof(valeur) == TYPE_INT) \
+						and float(valeur) >= 0.0 \
+						and float(valeur) <= 1.0:
+					capteurs[nom_capteur]["intensite"] = float(valeur)
+				_normaliser_sens_boucle(nom_capteur,
+					capteurs[nom_capteur])
+	_migrer_sens_boucle_etat(etat)
+	capteurs = etat["corps"]["capteurs"]
 	if evenement.has("lieu"):
 		etat["corps"]["lieu"] = _texte_boucle(evenement["lieu"])
 	if evenement.has("position"):
 		etat["corps"]["position"] = _copie_profonde_boucle(
 			evenement["position"])
+	var corps_fourni := false
 	for k in ["energie", "faim", "fatigue", "douleur"]:
 		if evenement.has(k):
 			etat["corps"][k] = _clamp_boucle(evenement[k], 0.0, 100.0)
+			corps_fourni = true
+	if corps_fourni:
+		if evenement.has("energie") or evenement.has("faim") \
+				or evenement.has("fatigue"):
+			_synchroniser_sens_depuis_corps_boucle(etat)
+		if evenement.has("douleur"):
+			etat["corps"]["capteurs"]["douleur-mecanique"] \
+				["intensite"] = _clamp_boucle(
+				_nombre_boucle(etat["corps"]["douleur"]) / 100.0,
+				0.0, 1.0)
+			etat["corps"]["capteurs"]["douleur-mecanique"] \
+				["source"] = _source_sens_boucle(
+				evenement.get("source", "vecu"))
+		_migrer_sens_boucle_etat(etat)
+		capteurs = etat["corps"]["capteurs"]
 	var contenus: Array = [{"type": "evenement",
 		"contenu": _texte_boucle(evenement.get("texte",
 			evenement.get("description", "evenement"))),
@@ -2108,6 +2577,20 @@ static func _percevoir_boucle_etat(etat: Dictionary,
 			contenus.append({"type": "corps", "contenu": paire[0],
 				"pertinence": etat["corps"][paire[0]],
 				"id": "corps-" + str(paire[0])})
+	for cle_sens in ["douleur-mecanique", "douleur-thermique",
+			"douleur-chimique", "demangeaison", "nausee", "soif",
+			"besoin-uriner", "besoin-defequer"]:
+		var eff_sens := _intensite_effective_sens_boucle(etat, cle_sens)
+		if eff_sens >= _seuil_sens_boucle(etat, cle_sens):
+			contenus.append({"type": "corps",
+				"contenu": "sens:" + cle_sens,
+				"pertinence": 60.0 + eff_sens * 35.0,
+				"id": "sens-" + cle_sens})
+	if _intensite_sens_boucle(etat, "equilibre") \
+			< _seuil_sens_boucle(etat, "equilibre"):
+		contenus.append({"type": "corps",
+			"contenu": "sens:equilibre-bas", "pertinence": 82.0,
+			"id": "sens-equilibre-bas"})
 	_trier_boucle(contenus, "pertinence")
 	var retenus: Array = []
 	for i in range(mini(int(etat["attention"]["capacite"]), contenus.size())):
@@ -2144,23 +2627,36 @@ static func _percevoir_boucle_etat(etat: Dictionary,
 					_nombre_boucle(etat["motifs"]["doute"])
 					+ _nombre_boucle(p["surprise"]) * 18.0, 0.0, 100.0)
 				surprises.append(_copie_profonde_boucle(p))
+	# Fiabilité moyenne sur les 30 sens comptés (alias exclu).
 	var somme_fiabilite := 0.0
-	for nom_capteur in capteurs.keys():
-		somme_fiabilite += _nombre_boucle(capteurs[nom_capteur]["fiabilite"])
+	var nombre_sens := 0
+	for cle_sens in SENS_CANONIQUES_30:
+		var capteur_sens: Variant = capteurs.get(cle_sens, null)
+		if typeof(capteur_sens) == TYPE_DICTIONARY and bool(
+				capteur_sens.get("compte_dans_couverture", false)):
+			somme_fiabilite += _nombre_boucle(
+				capteur_sens.get("fiabilite", 0.0))
+			nombre_sens += 1
+	var couverture_sens := _couverture_sens_boucle_etat(etat)
 	return {
 		"capteurs": _copie_profonde_boucle(capteurs),
+		"sens": _copie_profonde_boucle(capteurs),
+		"couverture_sens": couverture_sens,
+		"sens_presents": couverture_sens["presents"],
+		"sens_total": couverture_sens["total"],
 		"lieu": etat["corps"]["lieu"],
 		"schema_corporel": _copie_profonde_boucle(etat["corps"]["schema"]),
 		"attention": _copie_profonde_boucle(retenus),
 		"capacite_attention": etat["attention"]["capacite"],
 		"surprises": surprises,
 		"fiabilite_moyenne": _arrondir_boucle(
-			somme_fiabilite / float(maxi(1, capteurs.size()))),
+			somme_fiabilite / float(maxi(1, nombre_sens))),
 	}
 
 
 static func _simuler_zones_boucle(etat: Dictionary, evenement: Dictionary,
-		reaction: Dictionary, options: Dictionary) -> Dictionary:
+		reaction: Dictionary, options: Dictionary,
+		perception: Dictionary = {}) -> Dictionary:
 	var zones: Dictionary = etat["monde_interieur"]["zones"]
 	etat["monde_interieur"]["cycle"] = \
 		int(etat["monde_interieur"]["cycle"]) + 1
@@ -2241,7 +2737,8 @@ static func _simuler_zones_boucle(etat: Dictionary, evenement: Dictionary,
 	zones["miroir"]["auto_evaluation"] = {
 		"avatar": {"etat": avatar["etat"], "humeur": avatar["humeur"],
 			"posture": avatar["posture"], "lieu": avatar["lieu"]},
-		"attribution": "c est moi qui vis cela",
+		"attribution": _texte_boucle(perception.get(
+			"attribution_sens", "c est moi qui vis cela")),
 		"source_evenement": _source_normalisee_boucle(
 			evenement.get("source", "vecu")),
 		"coherence": _arrondir_boucle(_clamp_boucle(100.0
@@ -2282,7 +2779,8 @@ static func _simuler_zones_boucle(etat: Dictionary, evenement: Dictionary,
 
 
 static func _objectifs_trois_cerveaux_boucle(etat: Dictionary,
-		evenement: Dictionary, simulation: Dictionary) -> Dictionary:
+		evenement: Dictionary, simulation: Dictionary,
+		perception: Dictionary = {}) -> Dictionary:
 	var meilleur_variante: Variant = simulation.get("meilleur_scenario", {})
 	var meilleur: Dictionary = meilleur_variante \
 		if typeof(meilleur_variante) == TYPE_DICTIONARY else {}
@@ -2310,6 +2808,10 @@ static func _objectifs_trois_cerveaux_boucle(etat: Dictionary,
 		propositions[2] = {"cerveau": "petit_cerveau",
 			"texte": "se reposer et consolider",
 			"priorite": 80, "horizon": "survie"}
+	# Objectifs corporels issus des sens (soulagement, manger,
+	# boire, repos, prudence, calme, attribution).
+	for objectif_sens in perception.get("objectifs_sens", []):
+		propositions.append(_copie_profonde_boucle(objectif_sens))
 	var retenu: Dictionary = propositions[0]
 	for p in propositions:
 		if int(p["priorite"]) > int(retenu["priorite"]):
@@ -2373,16 +2875,30 @@ static func _preparer_experience_boucle(etat: Dictionary,
 	_journaliser_boucle(etat, "perception", evenement.get("texte",
 		evenement.get("description", identifiant)))
 	var perception := _percevoir_boucle_etat(etat, evenement)
+	# Effets réels des 30 sens avant ressenti/monde virtuel/objectifs.
+	var effets_sens := _appliquer_effets_sens_boucle(etat)
+	perception["effets_sens"] = effets_sens["effets"]
+	perception["objectifs_sens"] = effets_sens["objectifs"]
+	perception["attribution_sens"] = effets_sens["attribution"]
+	perception["sens"] = _copie_profonde_boucle(
+		etat["corps"]["capteurs"])
+	perception["capteurs"] = _copie_profonde_boucle(
+		etat["corps"]["capteurs"])
+	perception["couverture_sens"] = _couverture_sens_boucle_etat(etat)
+	perception["sens_presents"] = perception["couverture_sens"] \
+		["presents"]
+	perception["sens_total"] = perception["couverture_sens"]["total"]
 	var reaction := _appliquer_emotion_boucle(etat,
 		_emotion_depuis_evenement_boucle(etat, evenement))
 	_journaliser_boucle(etat, "ressenti",
 		_texte_boucle(reaction["emotion"]) + " "
 		+ str(int(floor(_nombre_boucle(reaction["intensite"]) + 0.5))) + "%")
-	var simulation := _simuler_zones_boucle(etat, evenement, reaction, options)
+	var simulation := _simuler_zones_boucle(etat, evenement, reaction,
+		options, perception)
 	_journaliser_boucle(etat, "monde_virtuel",
 		"zones memoire/projection/miroir simulees pendant le vecu")
 	var objectifs := _objectifs_trois_cerveaux_boucle(
-		etat, evenement, simulation)
+		etat, evenement, simulation, perception)
 	var monologue := _composer_monologue_boucle(etat, evenement, perception,
 		reaction, simulation, objectifs)
 	(etat["monologue"] as Array).append({"id": identifiant,
@@ -2611,11 +3127,17 @@ static func _enregistrer_souvenir_boucle(etat: Dictionary,
 		"contexte": {"lieu": etat["corps"]["lieu"],
 			"interlocuteur": evenement.get("interlocuteur", null),
 			"capteurs": _copie_profonde_boucle(
-				preparation["perception"]["capteurs"])},
+				preparation["perception"]["capteurs"]),
+			"sens": _copie_profonde_boucle(
+				preparation["perception"].get("sens",
+				preparation["perception"]["capteurs"])),
+			"effets_sens": _copie_profonde_boucle(
+				preparation["perception"].get("effets_sens", []))},
 		"reaction": _copie_profonde_boucle(preparation["reaction"]),
 		"monologue": preparation["monologue"], "action": action,
 		"consequence": _copie_profonde_boucle(consequence),
-		"attribution": "c est moi qui ai vecu cela" \
+		"attribution": _texte_boucle(preparation["perception"].get(
+				"attribution_sens", "c est moi qui ai vecu cela")) \
 			if evenement["source"] == "vecu" \
 			else "source distinguee : " + _texte_boucle(evenement["source"]),
 		"cree_jour": etat["temps"]["jour"],
@@ -2705,6 +3227,7 @@ static func _accomplir_experience_boucle(etat: Dictionary,
 			_nombre_boucle(etat["corps"]["energie"]) - 4.0, 0.0, 100.0)
 		etat["corps"]["fatigue"] = _clamp_boucle(
 			_nombre_boucle(etat["corps"]["fatigue"]) + 3.0, 0.0, 100.0)
+	_synchroniser_sens_depuis_corps_boucle(etat)
 	_journaliser_boucle(etat, "consequence", consequence["description"])
 	var enregistrement := _enregistrer_souvenir_boucle(etat, preparation,
 		action_executee, consequence, options)
@@ -2934,6 +3457,7 @@ static func _avancer_temps_boucle_etat(etat: Dictionary, duree: Variant,
 				_nombre_boucle(etat["corps"]["fatigue"]) - 55.0, 0.0, 100.0)
 			etat["corps"]["energie"] = _clamp_boucle(
 				_nombre_boucle(etat["corps"]["energie"]) + 38.0, 0.0, 100.0)
+		_synchroniser_sens_depuis_corps_boucle(etat)
 	etat["temps"]["minute"] = int(fposmod(
 		_nombre_boucle(etat["temps"]["minute"]) + jours * 1440.0, 1440.0))
 	_journaliser_boucle(etat, "adaptation",
@@ -3068,6 +3592,7 @@ static func _indicateurs_boucle_etat(etat: Dictionary) -> Dictionary:
 		"sommeil": {"reves": (etat["sommeil"]["reves"] as Array).size(),
 			"consolidations": etat["sommeil"]["consolidations"]},
 		"culpabilite": _copie_profonde_boucle(etat["culpabilite"]),
+		"sens": _couverture_sens_boucle_etat(etat),
 	}
 
 
@@ -3088,6 +3613,16 @@ static func _ablation_boucle_etat(etat: Dictionary,
 		for s in SOURCES_BOUCLE:
 			copie["sources"][s] = (copie["souvenirs"] as Array).size() \
 				if s == "vecu" else 0
+	elif mecanisme == "sens":
+		# Retour aux 8 anciens capteurs : couverture 7/30, alias
+		# préservé mais toujours non compté. Pas de remigration :
+		# les indicateurs sont calculés sur cette copie réduite.
+		var gardes := {}
+		for cle_sens in ["vue", "ouie", "toucher", "gout", "odorat",
+				"proprioception", "equilibre", "interoception"]:
+			gardes[cle_sens] = copie["corps"]["capteurs"][cle_sens]
+		copie["corps"]["capteurs"] = gardes
+		return _indicateurs_boucle_etat(copie)
 	elif mecanisme == "apprentissage":
 		for z in ["conscient", "subconscient", "petit_cerveau"]:
 			copie["apprentissage"][z]["experiences"] = 0
@@ -3431,6 +3966,45 @@ func recevoir_information(texte_info: String,
 		"confiance": options_copie.get("confiance", 0.68),
 		"action_proposee": "verifier puis ranger l information"},
 		options_copie)
+
+
+# Lit un sens (copie) ; « interoception » rend l'alias agrégé.
+func lire_sens_boucle(cle: String) -> Variant:
+	var etat := _assurer_boucle()
+	var sens: Variant = etat["corps"]["capteurs"].get(cle, null)
+	if sens == null:
+		return null
+	return _copie_profonde_boucle(sens)
+
+
+# Écrit un sens (champs partiels acceptés : valeur, intensite,
+# fiabilite, seuil, adaptation, source ; catégorie/compte forcés).
+# Retourne le sens écrit, ou null si clé inconnue.
+func ecrire_sens_boucle(cle: String, champs: Dictionary) -> Variant:
+	var etat := _assurer_boucle()
+	return _ecrire_sens_boucle_etat(etat, cle, champs)
+
+
+# Couverture des 30 sens (alias exclu) : presents/total/ratio et
+# compte par catégorie.
+func couverture_sens_boucle() -> Dictionary:
+	var etat := _assurer_boucle()
+	return _couverture_sens_boucle_etat(etat)
+
+
+# Migration ajout seulement depuis les 8 anciens capteurs, appliquée
+# à l'état courant sans écraser les sens présents. Sans argument,
+# migre l'état courant ; avec un dictionnaire d'anciens capteurs, le
+# fusionne en ajout seulement. Retourne la couverture.
+func migrer_sens_boucle(anciens: Dictionary = {}) -> Dictionary:
+	var etat := _assurer_boucle()
+	if not anciens.is_empty():
+		var migres := _migrer_sens_depuis_anciens_boucle(anciens)
+		for cle_sens in migres.keys():
+			if not etat["corps"]["capteurs"].has(cle_sens):
+				etat["corps"]["capteurs"][cle_sens] = migres[cle_sens]
+	_migrer_sens_boucle_etat(etat)
+	return _couverture_sens_boucle_etat(etat)
 
 
 func percevoir_boucle(evenement: Variant) -> Dictionary:
@@ -3802,6 +4376,70 @@ static func demonstration() -> void:
 		"réparer et compenser")
 	_verifier(bilan, "boucle : culpabilité réparable",
 		float(reparation["avant"]) > 0.0 and float(reparation["baisse"]) > 0.0)
+
+	# 30 sens canoniques : couverture, migration, effets réels.
+	var couverture_sens := boucle.couverture_sens_boucle()
+	_verifier(bilan, "sens : couverture 30/30, alias non compté",
+		int(couverture_sens["presents"]) == 30
+		and int(couverture_sens["total"]) == 30
+		and float(couverture_sens["ratio"]) == 1.0
+		and int(couverture_sens["par_categorie"] \
+			["recepteurs-externes"]) == 13
+		and int(couverture_sens["par_categorie"] \
+			["proprio-vestibulaire"]) == 5
+		and int(couverture_sens["par_categorie"]["interoception"]) == 11
+		and int(couverture_sens["par_categorie"] \
+			["perception-integree"]) == 1
+		and bool(couverture_sens["alias_interoception_present"])
+		and not bool(boucle.lire_sens_boucle("interoception") \
+			["compte_dans_couverture"]))
+	var migre_test := NoyauConscience.creer(
+		{"nom": "Migration fictive", "age": 30})
+	migre_test.vivre({"texte": "premier vecu", "source": "vecu",
+		"action_proposee": "observer"})
+	migre_test.boucle_etat["corps"]["capteurs"] = {
+		"vue": {"valeur": "lampe", "fiabilite": 0.9},
+		"ouie": {"valeur": null, "fiabilite": 0.88},
+		"toucher": {"valeur": null, "fiabilite": 0.92},
+		"gout": {"valeur": null, "fiabilite": 0.75},
+		"odorat": {"valeur": null, "fiabilite": 0.78},
+		"proprioception": {"valeur": "debout", "fiabilite": 0.95},
+		"equilibre": {"valeur": 0.4, "fiabilite": 0.95},
+		"interoception": {"valeur": null, "fiabilite": 0.85},
+	}
+	var couverture_migree := migre_test.migrer_sens_boucle()
+	_verifier(bilan, "sens : migration ajout seulement depuis 8 capteurs",
+		int(couverture_migree["presents"]) == 30
+		and str(migre_test.lire_sens_boucle("vue")["valeur"]) == "lampe"
+		and float(migre_test.lire_sens_boucle("vue")["fiabilite"]) == 0.9
+		and float(migre_test.lire_sens_boucle("equilibre") \
+			["intensite"]) == 0.4
+		and migre_test.lire_sens_boucle("agence-corps") != null)
+	_verifier(bilan, "sens : écriture/lecture et clé inconnue refusée",
+		boucle.ecrire_sens_boucle("douleur-mecanique",
+			{"valeur": "coup", "intensite": 0.9, "fiabilite": 0.95,
+			"source": "vecu"}) != null
+		and boucle.ecrire_sens_boucle("faim",
+			{"intensite": 0.9, "source": "vecu"}) != null
+		and str(boucle.lire_sens_boucle("douleur-mecanique") \
+			["categorie"]) == "recepteurs-externes"
+		and boucle.ecrire_sens_boucle("sens-inconnu",
+			{"intensite": 0.5}) == null)
+	var resultat_sens := boucle.vivre({
+		"texte": "Je me suis cogne et j ai faim", "source": "vecu",
+		"action_proposee": "chercher un soulagement"})
+	_verifier(bilan,
+		"sens : douleur -> souffrance + soulagement, faim -> manger",
+		int(resultat_sens["perception"]["sens_presents"]) == 30
+		and (resultat_sens["perception"]["effets_sens"] as Array) \
+			.has("souffrance:douleur-mecanique")
+		and (resultat_sens["perception"]["effets_sens"] as Array) \
+			.has("objectif-manger:faim")
+		and str(resultat_sens["objectifs"]["retenu"]["texte"]) \
+			.contains("soulagement"))
+	_verifier(bilan, "sens : ablation retour 8 capteurs = couverture 7/30",
+		int(boucle.ablation_boucle("sens")["sens"]["presents"]) == 7
+		and int(boucle.indicateurs_boucle()["sens"]["presents"]) == 30)
 
 	print("== Bilan démo GDScript : %d OK, %d échecs ==" % [
 		int(bilan["ok"]), int(bilan["echecs"])])

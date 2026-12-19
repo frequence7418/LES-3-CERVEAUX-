@@ -23,6 +23,7 @@ const ici = dirname(fileURLToPath(import.meta.url));
 const racine = join(ici, "..");
 const sourceTS = readFileSync(join(racine, "noyau-conscience.ts"), "utf8");
 const sourcePHP = readFileSync(join(racine, "noyau-conscience.php"), "utf8");
+const sourceJS = readFileSync(join(racine, "noyau-conscience.js"), "utf8");
 
 let total = 0;
 const echecs = [];
@@ -314,6 +315,208 @@ try {
   demoOk = sortie.includes("toutes les vérifications passent");
 } catch { demoOk = false; }
 verifier("demo historique TS : toutes les verifications passent", demoOk);
+
+
+/* ---------- 3. Les 30 sens (JS + TS executes, PHP structurel) ---------- */
+const SENS_ATTENDUS = ["vue","ouie","odorat","gout","toucher","vibration",
+  "etirement-peau","proprioception","kinesthesie","equilibre",
+  "acceleration-lineaire","rotation-tete","chaleur","froid",
+  "douleur-mecanique","douleur-thermique","douleur-chimique","demangeaison",
+  "faim","soif","satiete","nausee","besoin-uriner","besoin-defequer",
+  "respiration","rythme-cardiaque","tension-viscerale","energie-glycemie",
+  "fatigue","agence-corps"];
+const CATEGORIES_ATTENDUES = { "recepteurs-externes": 13, "proprio-vestibulaire": 5,
+  "interoception": 11, "perception-integree": 1 };
+verifier("sens : liste canonique TS exacte et ordonnee",
+  JSON.stringify(m.SENS_30.map((x) => x.cle)) === JSON.stringify(SENS_ATTENDUS));
+for (const cle of SENS_ATTENDUS) {
+  verifier("sens present JS+TS+PHP : " + cle,
+    sourceJS.includes('"' + cle + '"') && sourceTS.includes('"' + cle + '"')
+    && sourcePHP.includes("'" + cle + "'"));
+}
+for (const cat of Object.keys(CATEGORIES_ATTENDUES)) {
+  verifier("categorie sens JS+TS+PHP : " + cat,
+    sourceJS.includes(cat) && sourceTS.includes(cat) && sourcePHP.includes(cat));
+}
+verifier("sens : alias interoception documente JS+TS+PHP",
+  [sourceJS, sourceTS, sourcePHP].every((src) =>
+    src.includes("aliasHerite") && src.includes("compteDansLes30")));
+for (const f of ["migrerSens", "lireSens", "ecrireSens", "couvertureSens", "appliquerEffetsSens", "sensParDefaut"]) {
+  verifier("API sens TS exportee : " + f, new RegExp("export function " + f + "\\b").test(sourceTS));
+}
+for (const f of ["sens30", "sensParDefaut", "migrerSensEtat", "lireSensEtat",
+    "ecrireSensEtat", "couvertureSensEtat", "appliquerEffetsSensEtat",
+    "migrerSens", "lireSens", "ecrireSens", "couvertureSens", "appliquerEffetsSens"]) {
+  verifier("API sens PHP presente : " + f, new RegExp("function " + f + "\\s*\\(").test(sourcePHP));
+}
+verifier("PHP : aucun doublon de methode apres ajout sens",
+  new Set([...sourcePHP.matchAll(/function (\w+)\s*\(/g)].map((x) => x[1])).size
+  === [...sourcePHP.matchAll(/function (\w+)\s*\(/g)].length);
+
+// TS execute : couverture, champs, categories.
+const cs = nouvelle("Sens Test");
+const couv = cs.couvertureSens();
+verifier("TS sens : couverture 30/30 des la creation",
+  couv.couverture === "30/30" && couv.complets === 30 && couv.manquants.length === 0);
+verifier("TS sens : categories 13/5/11/1",
+  Object.keys(CATEGORIES_ATTENDUES).every((cat) =>
+    couv.parCategorie[cat].presents === CATEGORIES_ATTENDUES[cat]
+    && couv.parCategorie[cat].total === CATEGORIES_ATTENDUES[cat]));
+const tousSens = cs.lireSens();
+verifier("TS sens : lireSens() rend 30 sens + alias non compte",
+  Object.keys(tousSens.sens).length === 30
+  && tousSens.aliasInteroception.aliasHerite === true
+  && tousSens.aliasInteroception.compteDansLes30 === false
+  && couv.aliasInteroception.compteDansLes30 === false);
+verifier("TS sens : chaque sens a les 7 champs bornes et une source valide",
+  SENS_ATTENDUS.every((cle) => {
+    const x = tousSens.sens[cle];
+    return ["valeur","intensite","fiabilite","seuil","adaptation","source","categorie"]
+      .every((champ) => champ in x)
+      && ["intensite","fiabilite","seuil","adaptation"]
+        .every((champ) => x[champ] >= 0 && x[champ] <= 1)
+      && ["vecu","imagine","reve","information-recue"].includes(x.source);
+  }));
+
+// TS migration ajout seulement depuis les 8 anciens sens.
+const ancienEtat = { corps: { faim: 40, fatigue: 30, energie: 60, capteurs: {
+  vue: { valeur: "une lampe", fiabilite: 0.77 }, ouie: { valeur: null, fiabilite: 0.88 },
+  toucher: { valeur: "metal", fiabilite: 0.92 }, gout: { valeur: null, fiabilite: 0.75 },
+  odorat: { valeur: null, fiabilite: 0.78 }, proprioception: { valeur: "assise", fiabilite: 0.95 },
+  equilibre: { valeur: 0.8, fiabilite: 0.95 }, interoception: { valeur: "calme dedans", fiabilite: 0.66 } } },
+  motifs: { souffrance: 10 }, emotions: {}, objectifs: [], avatarPetitCerveau: {} };
+const migration = m.migrerSens(ancienEtat);
+verifier("TS sens : migration 8 -> 30, couverture 30/30",
+  migration.couverture.couverture === "30/30" && migration.ajoutes === 23);
+verifier("TS sens : migration preserve valeurs et fiabilites existantes",
+  ancienEtat.corps.capteurs.vue.valeur === "une lampe"
+  && ancienEtat.corps.capteurs.vue.fiabilite === 0.77
+  && ancienEtat.corps.capteurs.proprioception.valeur === "assise"
+  && ancienEtat.corps.capteurs.equilibre.valeur === 0.8
+  && ancienEtat.corps.capteurs.interoception.valeur === "calme dedans"
+  && ancienEtat.corps.capteurs.interoception.fiabilite === 0.66);
+verifier("TS sens : migration idempotente (aucun ajout au 2e passage)",
+  m.migrerSens(ancienEtat).ajoutes === 0
+  && ancienEtat.corps.capteurs.vue.valeur === "une lampe");
+
+// TS ecrire/lire + validation.
+const ecrit = cs.ecrireSens("vue", { valeur: "un atelier", intensite: 0.8, source: "imagine" });
+verifier("TS sens : ecrire/lire avec source distinguee",
+  ecrit.sens.valeur === "un atelier" && cs.lireSens("vue").source === "imagine");
+let sensInconnuRefuse = false;
+try { cs.ecrireSens("telepathie", 0.5); } catch { sensInconnuRefuse = true; }
+verifier("TS sens : sens inconnu refuse", sensInconnuRefuse);
+let sourceInvalideRefusee = false;
+try { cs.ecrireSens("vue", { valeur: "x", source: "invente" }); } catch { sourceInvalideRefusee = true; }
+verifier("TS sens : source invalide refusee", sourceInvalideRefusee);
+verifier("TS sens : valeurs bornees 0..1",
+  cs.ecrireSens("vibration", { valeur: 5, intensite: 5, fiabilite: -2 }).sens.intensite === 1
+  && cs.lireSens("vibration").fiabilite === 0);
+
+// TS effets reels.
+const ce = nouvelle("Effets Sens");
+const souffranceAvant = ce.assurerEtatBoucle().motifs.souffrance;
+const effetsDouleur = ce.ecrireSens("douleur-mecanique", 0.9).effets;
+verifier("TS effets : douleur -> souffrance + objectif soulagement",
+  effetsDouleur.souffranceAjoutee > 20
+  && ce.boucleEtat.motifs.souffrance > souffranceAvant
+  && effetsDouleur.objectifs.some((o) => o.texte.includes("soulager"))
+  && ce.boucleEtat.objectifs.some((o) => o.sourceSens === "douleur"));
+const souffranceApresDouleur = ce.boucleEtat.motifs.souffrance;
+ce.appliquerEffetsSens(); ce.appliquerEffetsSens();
+verifier("TS effets : recalcul sans accumulation",
+  Math.abs(ce.boucleEtat.motifs.souffrance - souffranceApresDouleur) < 0.01);
+verifier("TS effets : faim -> manger, soif -> boire",
+  ce.ecrireSens("faim", 0.9).effets.objectifs.some((o) => o.texte.includes("manger"))
+  && ce.ecrireSens("soif", 0.9).effets.objectifs.some((o) => o.texte.includes("boire"))
+  && ce.boucleEtat.corps.faim === 90);
+verifier("TS effets : fatigue/energie basse -> repos",
+  ce.ecrireSens("fatigue", 0.9).effets.objectifs.some((o) => o.texte.includes("reposer"))
+  && nouvelle("Energie Basse").ecrireSens("energie-glycemie", 0.2)
+    .effets.objectifs.some((o) => o.texte.includes("reposer")));
+const effetsEquilibre = ce.ecrireSens("equilibre", 0.2).effets;
+verifier("TS effets : equilibre bas -> posture/deplacement prudents",
+  effetsEquilibre.posturePrudente === true && effetsEquilibre.deplacementPrudent === true
+  && ce.boucleEtat.avatarPetitCerveau.posturePrudente === true);
+const cAnx = nouvelle("Anxiete Sens");
+const anxAvant = cAnx.assurerEtatBoucle().emotions.anxiete.intensite;
+const effetsResp = cAnx.ecrireSens("respiration", 0.95).effets;
+verifier("TS effets : respiration deviante -> anxiete",
+  effetsResp.anxieteAjoutee > 15
+  && cAnx.boucleEtat.emotions.anxiete.intensite > anxAvant);
+const cCalme = nouvelle("Calme Sens");
+verifier("TS effets : respiration/rythme au repos -> calme",
+  cCalme.appliquerEffetsSens().calmeAjoute > 5);
+const cAgence = nouvelle("Agence Sens");
+const effetsAgence = cAgence.ecrireSens("agence-corps", 0.1).effets;
+verifier("TS effets : agence-corps basse -> attribution dissociee/avatar",
+  effetsAgence.attributionCorps === "dissociee"
+  && cAgence.boucleEtat.avatarPetitCerveau.attributionCorps === "dissociee"
+  && cAgence.boucleEtat.corps.schema.proprietaire === "incertain");
+verifier("TS effets : nausee/demangeaison -> souffrance + soulagement",
+  nouvelle("Nausee").ecrireSens("nausee", 0.9).effets.souffranceAjoutee > 10
+  && nouvelle("Demangeaison").ecrireSens("demangeaison", 0.9)
+    .effets.objectifs.some((o) => o.texte.includes("soulager")));
+
+// TS vivre avec capteurs sens + indicateurs + persistance.
+const cv = nouvelle("Vivre Sens");
+const cycleSens = cv.vivre({ texte: "je perds l equilibre", source: "vecu",
+  capteurs: { equilibre: { valeur: 0.2, intensite: 0.2 }, toucher: "sol froid" } },
+  { consequence: { description: "je me rattrape", reussite: 0.6 } });
+verifier("TS sens : vivre applique les capteurs et expose les effets",
+  cycleSens.perception.sens.couverture.couverture === "30/30"
+  && cycleSens.perception.sens.effets.posturePrudente === true
+  && cv.lireSens("toucher").valeur === "sol froid"
+  && cv.lireSens("equilibre").source === "vecu");
+verifier("TS sens : indicateurs portent la couverture 30/30",
+  cv.indicateurs().sens.couverture.couverture === "30/30");
+cv.ecrireSens("faim", { valeur: 0.7, intensite: 0.7, source: "reve" });
+const paquetSens = cv.exporterEtat();
+const restaureSens = m.importerEtat(paquetSens);
+verifier("TS sens : persistance export/import exacte des sens",
+  restaureSens.corps.capteurs.faim.intensite === 0.7
+  && restaureSens.corps.capteurs.faim.source === "reve"
+  && m.couvertureSens(restaureSens).couverture === "30/30"
+  && m.exporterEtat(restaureSens) === paquetSens);
+
+// JS noyau execute (meme contrat, via le moteur partage).
+const noyauJS = (await import(join(racine, "noyau-conscience.js"))).default;
+verifier("JS sens : liste canonique exacte",
+  JSON.stringify(noyauJS.SENS_30.map((x) => x.cle)) === JSON.stringify(SENS_ATTENDUS));
+const cj = new noyauJS.Conscience({ nom: "Sens JS", genre: "femme", age: 30 });
+verifier("JS sens : couverture 30/30 et alias non compte",
+  cj.couvertureSens().couverture === "30/30"
+  && Object.keys(cj.lireSens().sens).length === 30
+  && cj.lireSens("interoception").compteDansLes30 === false);
+const souffranceJS = cj.motifs.souffrance;
+const effetsJS = cj.ecrireSens("douleur-thermique", 0.9).effets;
+verifier("JS effets : douleur -> souffrance synchronisee + soulagement",
+  effetsJS.souffranceAjoutee > 20 && cj.motifs.souffrance > souffranceJS
+  && effetsJS.objectifs.some((o) => o.texte.includes("soulager")));
+verifier("JS effets : faim/soif/fatigue/equilibre/agence",
+  cj.ecrireSens("soif", 0.9).effets.objectifs.some((o) => o.texte.includes("boire"))
+  && cj.ecrireSens("equilibre", 0.2).effets.posturePrudente === true
+  && cj.ecrireSens("agence-corps", 0.1).effets.attributionCorps === "dissociee");
+const cycleJS = cj.vivre({ texte: "je marche prudemment", source: "vecu",
+  capteurs: { proprioception: { valeur: "instable", intensite: 0.3 } } });
+verifier("JS sens : vivre expose couverture/effets des sens",
+  cycleJS.sens.couverture.couverture === "30/30"
+  && cycleJS.sens.effets.posturePrudente === true
+  && cj.indicateursBoucle().sens.couverture.couverture === "30/30");
+const paquetJS = cj.exporterEtatBoucle();
+const cj2 = new noyauJS.Conscience({ nom: "Autre JS", genre: "femme", age: 40 });
+cj2.importerEtatBoucle(paquetJS);
+verifier("JS sens : persistance export/import des sens",
+  cj2.couvertureSens().couverture === "30/30"
+  && cj2.lireSens("douleur-thermique").intensite === 0.9);
+const ancienJS = { corps: { capteurs: {
+  vue: { valeur: "lampe", fiabilite: 0.77 },
+  interoception: { valeur: "calme", fiabilite: 0.66 } } },
+  motifs: { souffrance: 10 }, emotions: {}, objectifs: [], avatarPetitCerveau: {} };
+verifier("JS sens : migration ajout seulement preserve l'ancien",
+  noyauJS.migrerSens(ancienJS).couverture.couverture === "30/30"
+  && ancienJS.corps.capteurs.vue.valeur === "lampe"
+  && ancienJS.corps.capteurs.interoception.valeur === "calme");
 
 console.log("\n" + (total - echecs.length) + "/" + total + " verifications reussies");
 if (echecs.length) {

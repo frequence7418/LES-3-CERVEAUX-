@@ -39,6 +39,8 @@
  * @text Rêver et consolider
  * @command Indicateurs
  * @text Indicateurs fonctionnels (console)
+ * @command Sens
+ * @text Couverture des 30 sens (console)
  */
 /*
  * Boucle fonctionnelle des trois cerveaux.
@@ -63,6 +65,46 @@
 
   var VERSION = "1.0.0";
   var SOURCES = ["vecu", "imagine", "reve", "information-recue"];
+  // 30 sens canoniques (phase 3) : [cle, categorie, fiabilite, seuil,
+  // adaptation, intensite initiale]. Cles ASCII exactes, ordre canonique.
+  // Categories : recepteurs-externes (13), proprio-vestibulaire (5),
+  // interoception (11), perception-integree (1). L'ancien capteur
+  // "interoception" est un alias herite agrege, documente, NON compte
+  // dans les 30, preserve en migration (voir migrerSens).
+  var SENS_CANONIQUES = [
+    ["vue", "recepteurs-externes", 0.9, 0.05, 0.3, 0.0],
+    ["ouie", "recepteurs-externes", 0.88, 0.05, 0.35, 0.0],
+    ["odorat", "recepteurs-externes", 0.78, 0.1, 0.6, 0.0],
+    ["gout", "recepteurs-externes", 0.75, 0.1, 0.5, 0.0],
+    ["toucher", "recepteurs-externes", 0.92, 0.05, 0.4, 0.0],
+    ["vibration", "recepteurs-externes", 0.85, 0.08, 0.45, 0.0],
+    ["etirement-peau", "recepteurs-externes", 0.8, 0.1, 0.5, 0.0],
+    ["proprioception", "proprio-vestibulaire", 0.95, 0.05, 0.2, 0.95],
+    ["kinesthesie", "proprio-vestibulaire", 0.9, 0.05, 0.25, 0.0],
+    ["equilibre", "proprio-vestibulaire", 0.95, 0.05, 0.2, 0.95],
+    ["acceleration-lineaire", "proprio-vestibulaire", 0.88, 0.08, 0.3, 0.0],
+    ["rotation-tete", "proprio-vestibulaire", 0.88, 0.08, 0.3, 0.0],
+    ["chaleur", "recepteurs-externes", 0.85, 0.15, 0.55, 0.0],
+    ["froid", "recepteurs-externes", 0.85, 0.15, 0.55, 0.0],
+    ["douleur-mecanique", "recepteurs-externes", 0.95, 0.1, 0.1, 0.0],
+    ["douleur-thermique", "recepteurs-externes", 0.95, 0.1, 0.1, 0.0],
+    ["douleur-chimique", "recepteurs-externes", 0.9, 0.1, 0.15, 0.0],
+    ["demangeaison", "recepteurs-externes", 0.8, 0.15, 0.35, 0.0],
+    ["faim", "interoception", 0.9, 0.2, 0.3, 0.25],
+    ["soif", "interoception", 0.9, 0.2, 0.3, 0.2],
+    ["satiete", "interoception", 0.85, 0.2, 0.4, 0.5],
+    ["nausee", "interoception", 0.85, 0.15, 0.2, 0.0],
+    ["besoin-uriner", "interoception", 0.9, 0.25, 0.1, 0.1],
+    ["besoin-defequer", "interoception", 0.9, 0.25, 0.1, 0.1],
+    ["respiration", "interoception", 0.95, 0.05, 0.25, 0.5],
+    ["rythme-cardiaque", "interoception", 0.95, 0.05, 0.2, 0.5],
+    ["tension-viscerale", "interoception", 0.8, 0.2, 0.3, 0.2],
+    ["energie-glycemie", "interoception", 0.85, 0.15, 0.35, 0.8],
+    ["fatigue", "interoception", 0.9, 0.2, 0.25, 0.2],
+    ["agence-corps", "perception-integree", 0.9, 0.1, 0.2, 0.9]
+  ];
+  var SENS_PAR_CLE = {};
+  SENS_CANONIQUES.forEach(function (s) { SENS_PAR_CLE[s[0]] = s; });
   var EMOTIONS = ["joie", "tristesse", "peur", "colere", "surprise", "degout", "honte", "culpabilite", "fierte", "amour", "ennui", "espoir", "anxiete", "gratitude", "solitude", "calme", "frustration", "jalousie", "doute", "faim", "fatigue", "confiance", "anticipation", "mepris", "tendresse", "soulagement"];
   var DEMI_VIES_JOURS = { surprise: 0.08, degout: 0.12, colere: 0.35, peur: 0.5, joie: 0.8, tristesse: 1.4, honte: 2.5, culpabilite: 3, amour: 14, tendresse: 10, confiance: 9, gratitude: 5, espoir: 4, calme: 2 };
   var SYNONYMES = {
@@ -169,6 +211,161 @@
       objectifs: clone(d.objectifs || [])
     };
   }
+
+  function sensParDefaut(def) {
+    var valeur = def[0] === "proprioception" ? "debout" : (def[5] > 0 ? def[5] : null);
+    return { valeur: valeur, intensite: def[5], fiabilite: def[2], seuil: def[3],
+      adaptation: def[4], source: "vecu", categorie: def[1] };
+  }
+  function capteursInitiaux() {
+    var c = {};
+    SENS_CANONIQUES.forEach(function (def) { c[def[0]] = sensParDefaut(def); });
+    c.interoception = { valeur: null, intensite: 0, fiabilite: 0.85, seuil: 0.2,
+      adaptation: 0.3, source: "vecu", categorie: "interoception",
+      aliasHerite: true, agregeDe: SENS_CANONIQUES.filter(function (s) {
+        return s[1] === "interoception"; }).map(function (s) { return s[0]; }) };
+    return c;
+  }
+  // Migration ajout seulement depuis les 8 anciens sens : les valeurs et
+  // fiabilites existantes sont preservees, les champs manquants remplis,
+  // les 22 sens absents ajoutes, l'alias interoception conserve et
+  // recalcule comme agregat (moyenne des intensites interoceptives).
+  function migrerSens(etat) {
+    if (!etat.corps || typeof etat.corps !== "object") etat.corps = {};
+    if (!etat.corps.capteurs || typeof etat.corps.capteurs !== "object") etat.corps.capteurs = {};
+    var capteurs = etat.corps.capteurs, defauts = capteursInitiaux();
+    SENS_CANONIQUES.forEach(function (def) {
+      var cle = def[0];
+      if (!capteurs[cle] || typeof capteurs[cle] !== "object") capteurs[cle] = defauts[cle];
+      var s = capteurs[cle];
+      if (s.valeur === undefined) s.valeur = defauts[cle].valeur;
+      s.intensite = clamp(s.intensite == null ? def[5] : s.intensite, 0, 1);
+      s.fiabilite = clamp(s.fiabilite == null ? def[2] : s.fiabilite, 0, 1);
+      s.seuil = clamp(s.seuil == null ? def[3] : s.seuil, 0, 1);
+      s.adaptation = clamp(s.adaptation == null ? def[4] : s.adaptation, 0, 1);
+      s.source = SOURCES.indexOf(s.source) >= 0 ? s.source : "vecu";
+      s.categorie = def[1];
+    });
+    if (!capteurs.interoception || typeof capteurs.interoception !== "object")
+      capteurs.interoception = defauts.interoception;
+    var alias = capteurs.interoception;
+    alias.aliasHerite = true; alias.categorie = "interoception";
+    alias.agregeDe = defauts.interoception.agregeDe;
+    alias.fiabilite = clamp(alias.fiabilite == null ? 0.85 : alias.fiabilite, 0, 1);
+    alias.seuil = clamp(alias.seuil == null ? 0.2 : alias.seuil, 0, 1);
+    alias.adaptation = clamp(alias.adaptation == null ? 0.3 : alias.adaptation, 0, 1);
+    alias.source = SOURCES.indexOf(alias.source) >= 0 ? alias.source : "vecu";
+    var somme = 0;
+    alias.agregeDe.forEach(function (cle) { somme += capteurs[cle].intensite; });
+    alias.intensite = arrondir(somme / alias.agregeDe.length, 4);
+    alias.valeur = alias.intensite;
+    return etat;
+  }
+  function couvertureSens(etat) {
+    migrerSens(etat);
+    var categories = {}, manquants = [], presents = 0;
+    SENS_CANONIQUES.forEach(function (def) {
+      categories[def[1]] = (categories[def[1]] || 0) + 1;
+      if (etat.corps.capteurs[def[0]]) presents++; else manquants.push(def[0]);
+    });
+    return { couverture: presents + "/30", presents: presents, total: 30,
+      manquants: manquants, categories: categories,
+      aliasHerite: "interoception (agrege, non compte)" };
+  }
+  function ajouterObjectifSensoriel(etat, texteObjectif) {
+    if (!Array.isArray(etat.objectifs)) etat.objectifs = [];
+    var existe = etat.objectifs.some(function (o) { return (o && o.texte ? o.texte : o) === texteObjectif; });
+    if (!existe) etat.objectifs.push({ texte: texteObjectif, priorite: 70, origine: "sens" });
+    return !existe;
+  }
+  function ajusterEmotionSens(etat, nom, delta) {
+    if (etat.emotions && etat.emotions[nom])
+      etat.emotions[nom].intensite = clamp(etat.emotions[nom].intensite + delta, 0, 100);
+  }
+  // Effets reels d'un sens ecrit (intensite >= seuil sauf posture/agence/
+  // anxiete-calme) : souffrance + objectif de soulagement, manger/boire,
+  // repos, posture/deplacement prudents, anxiete/calme, attribution avatar.
+  function appliquerEffetsSens(etat, cle) {
+    var s = etat.corps.capteurs[cle], effets = [], i = s.intensite, f = s.fiabilite;
+    if (["douleur-mecanique", "douleur-thermique", "douleur-chimique",
+        "demangeaison", "nausee"].indexOf(cle) >= 0 && i >= s.seuil) {
+      etat.motifs.souffrance = clamp(etat.motifs.souffrance + 25 * i * f, 0, 100);
+      if (cle.indexOf("douleur-") === 0)
+        etat.corps.douleur = Math.max(etat.corps.douleur || 0, Math.round(i * 100));
+      ajouterObjectifSensoriel(etat, "chercher un soulagement et retrouver le confort");
+      effets.push("souffrance+objectif-soulagement");
+    }
+    if (cle === "faim") { etat.corps.faim = Math.round(i * 100);
+      if (i >= 0.5) { ajouterObjectifSensoriel(etat, "manger pour restaurer l energie"); effets.push("objectif-manger"); } }
+    if (cle === "soif") { etat.corps.soif = Math.round(i * 100);
+      if (i >= 0.5) { ajouterObjectifSensoriel(etat, "boire pour se rehydrater"); effets.push("objectif-boire"); } }
+    if (cle === "fatigue") etat.corps.fatigue = Math.round(i * 100);
+    if (cle === "energie-glycemie") etat.corps.energie = Math.round(i * 100);
+    if ((cle === "fatigue" && i >= 0.5) || (cle === "energie-glycemie" && i <= 0.3)) {
+      ajouterObjectifSensoriel(etat, "se reposer et consolider"); effets.push("objectif-repos");
+    }
+    if (cle === "besoin-uriner" || cle === "besoin-defequer") {
+      if (i >= 0.7) { ajouterObjectifSensoriel(etat, "trouver un lieu adapte pour se soulager"); effets.push("objectif-lieu-adapte"); }
+    }
+    if (cle === "equilibre" || cle === "proprioception") {
+      var eq = etat.corps.capteurs.equilibre.intensite,
+          pr = etat.corps.capteurs.proprioception.intensite;
+      if (eq < 0.4 || pr < 0.4) {
+        etat.corps.posture = "prudente"; etat.corps.deplacementPrudent = true;
+        ajouterObjectifSensoriel(etat, "se deplacer prudemment et stabiliser sa posture");
+        effets.push("posture-prudente");
+      } else if (eq >= 0.6 && pr >= 0.6) {
+        etat.corps.posture = "normale"; etat.corps.deplacementPrudent = false;
+        effets.push("posture-normale");
+      }
+    }
+    if (["respiration", "rythme-cardiaque", "tension-viscerale"].indexOf(cle) >= 0) {
+      if (i >= 0.75) { ajusterEmotionSens(etat, "anxiete", 15 * f);
+        ajusterEmotionSens(etat, "calme", -10 * f); effets.push("anxiete"); }
+      else if (i >= 0.3 && i <= 0.65) { ajusterEmotionSens(etat, "calme", 5 * f);
+        ajusterEmotionSens(etat, "anxiete", -5 * f); effets.push("calme"); }
+    }
+    if (cle === "agence-corps") {
+      etat.avatarPetitCerveau.attributionCorps = i;
+      if (etat.corps.schema) etat.corps.schema.proprietaire = i >= 0.5 ? "soi" : "incertain";
+      effets.push("attribution-avatar");
+    }
+    return effets;
+  }
+  function lireSens(etat, cle) {
+    migrerSens(etat);
+    if (cle === "interoception") return clone(etat.corps.capteurs.interoception);
+    if (!SENS_PAR_CLE[cle]) return { erreur: "sens inconnu : " + cle };
+    return clone(etat.corps.capteurs[cle]);
+  }
+  // Ecrit un sens : valeur libre, intensite 0..1 (defaut : valeur si
+  // numerique, sinon intensite precedente), source vecu/imagine/reve/
+  // information-recue, fiabilite optionnelle. Adaptation : a valeur
+  // inchangee, l'intensite effective decroit (habituation).
+  function ecrireSens(etat, cle, valeur, intensite, source, fiabilite) {
+    migrerSens(etat);
+    if (cle === "interoception")
+      return { erreur: "interoception est un alias herite agrege, non compte : ecrire les sens interoceptifs eux-memes" };
+    if (!SENS_PAR_CLE[cle]) return { erreur: "sens inconnu : " + cle };
+    var s = etat.corps.capteurs[cle];
+    var memeValeur = JSON.stringify(s.valeur) === JSON.stringify(valeur === undefined ? null : valeur);
+    if (valeur !== undefined) s.valeur = clone(valeur);
+    var i = intensite != null ? clamp(intensite, 0, 1)
+      : (typeof valeur === "number" ? clamp(valeur, 0, 1) : s.intensite);
+    if (memeValeur && intensite != null) i = clamp(i * (1 - s.adaptation * 0.25), 0, 1);
+    s.intensite = arrondir(i, 4);
+    if (fiabilite != null) s.fiabilite = clamp(fiabilite, 0, 1);
+    s.source = sourceNormalisee(source || "vecu");
+    var effets = appliquerEffetsSens(etat, cle);
+    migrerSens(etat); // recalcule l'alias agrege
+    return { cle: cle, sens: clone(s), effets: effets, couverture: couvertureSens(etat).couverture };
+  }
+  function listerSens(etat) {
+    migrerSens(etat);
+    return SENS_CANONIQUES.map(function (def) {
+      var s = clone(etat.corps.capteurs[def[0]]); s.cle = def[0]; return s;
+    });
+  }
   function etatInitial(description, options) {
     options = options || {};
     var desc = descriptionNormalisee(description);
@@ -186,11 +383,7 @@
       corps: {
         lieu: "maison", position: { x: 0, y: 0, z: 0 }, energie: 80, faim: 25, fatigue: 20, douleur: 0,
         schema: { parties: ["tete", "torse", "bras", "mains", "jambes", "pieds"], proprietaire: "soi", capacites: ["regarder", "ecouter", "toucher", "parler", "se deplacer", "manipuler"] },
-        capteurs: {
-          vue: { valeur: null, fiabilite: 0.9 }, ouie: { valeur: null, fiabilite: 0.88 }, toucher: { valeur: null, fiabilite: 0.92 },
-          gout: { valeur: null, fiabilite: 0.75 }, odorat: { valeur: null, fiabilite: 0.78 }, proprioception: { valeur: "debout", fiabilite: 0.95 },
-          equilibre: { valeur: 0.95, fiabilite: 0.95 }, interoception: { valeur: null, fiabilite: 0.85 }
-        },
+        capteurs: capteursInitiaux(), // 30 sens canoniques + alias interoception
         actionneurs: { voix: true, deplacement: true, manipulation: true }
       },
       attention: { capacite: 2, seuil: 55, contenus: [], historique: [] },
@@ -241,6 +434,7 @@
     if (!etat || typeof etat !== "object") return etatInitial(description, options);
     var defaut = etatInitial(description || etat.description || {}, options || { id: etat.id });
     fusionnerDefauts(etat, defaut);
+    migrerSens(etat); // migration 8 -> 30 sens, ajout seulement
     etat.version = VERSION;
     if (!Array.isArray(etat.souvenirs)) etat.souvenirs = [];
     etat.souvenirs.forEach(function (s) { appliquerRegleTag(s); if (!s.source) s.source = "vecu"; });
@@ -380,20 +574,27 @@
     assurerEtat(etat);
     evenement = evenement || {};
     var capteurs = evenement.capteurs || {};
-    Object.keys(etat.corps.capteurs).forEach(function (nom) {
-      if (capteurs[nom] !== undefined) {
-        var c = capteurs[nom];
-        if (c && typeof c === "object" && ("valeur" in c || "fiabilite" in c)) {
-          etat.corps.capteurs[nom].valeur = clone(c.valeur);
-          if (c.fiabilite != null) etat.corps.capteurs[nom].fiabilite = clamp(c.fiabilite, 0, 1);
-        } else etat.corps.capteurs[nom].valeur = clone(c);
-      }
+    var effetsSens = [];
+    Object.keys(capteurs).forEach(function (nom) {
+      if (!SENS_PAR_CLE[nom]) return; // hote non sensoriel (position, carte...)
+      var c = capteurs[nom];
+      var r = (c && typeof c === "object" && ("valeur" in c || "intensite" in c || "fiabilite" in c))
+        ? ecrireSens(etat, nom, c.valeur, c.intensite, c.source || evenement.source, c.fiabilite)
+        : ecrireSens(etat, nom, c, null, evenement.source, null);
+      if (r.effets) effetsSens = effetsSens.concat(r.effets);
     });
     if (evenement.lieu) etat.corps.lieu = texte(evenement.lieu);
     if (evenement.position) etat.corps.position = clone(evenement.position);
     ["energie", "faim", "fatigue", "douleur"].forEach(function (k) {
       if (evenement[k] != null) etat.corps[k] = clamp(evenement[k], 0, 100);
     });
+    // Synchronisation corps -> sens correspondants (sans redeclencher
+    // les effets : les objectifs corporels sont deja arbitres plus loin).
+    if (evenement.faim != null) etat.corps.capteurs.faim.intensite = clamp(evenement.faim / 100, 0, 1);
+    if (evenement.fatigue != null) etat.corps.capteurs.fatigue.intensite = clamp(evenement.fatigue / 100, 0, 1);
+    if (evenement.energie != null) etat.corps.capteurs["energie-glycemie"].intensite = clamp(evenement.energie / 100, 0, 1);
+    if (evenement.douleur != null) etat.corps.capteurs["douleur-mecanique"].intensite = clamp(evenement.douleur / 100, 0, 1);
+    migrerSens(etat);
     var contenus = [];
     function ajouter(type, contenu, pertinence) {
       contenus.push({ type: type, contenu: texte(contenu), pertinence: clamp(pertinence, 0, 100) });
@@ -427,7 +628,8 @@
     return {
       capteurs: clone(etat.corps.capteurs), lieu: etat.corps.lieu, attention: clone(retenus),
       capaciteAttention: etat.attention.capacite, surprises: surprises,
-      fiabiliteMoyenne: arrondir(Object.keys(etat.corps.capteurs).reduce(function (a, k) { return a + etat.corps.capteurs[k].fiabilite; }, 0) / Object.keys(etat.corps.capteurs).length, 4)
+      effetsSens: effetsSens, couvertureSens: couvertureSens(etat).couverture,
+      fiabiliteMoyenne: arrondir(SENS_CANONIQUES.reduce(function (a, def) { return a + etat.corps.capteurs[def[0]].fiabilite; }, 0) / 30, 4)
     };
   }
   function simulerZones(etat, evenement, reaction, options) {
@@ -979,6 +1181,7 @@
       attention: { capacite: etat.attention.capacite, contenusActuels: etat.attention.contenus.length },
       predictions: { total: etat.predictions.length, verifiees: etat.predictions.filter(function (p) { return p.statut === "verifiee"; }).length },
       sommeil: { reves: etat.sommeil.reves.length, consolidations: etat.sommeil.consolidations },
+      sens: couvertureSens(etat),
       culpabilite: clone(etat.culpabilite)
     };
   }
@@ -1032,6 +1235,8 @@
     confirmerNaissance: confirmerNaissance, arbitrerContradiction: arbitrerContradiction,
     reparerCulpabilite: reparerCulpabilite, controlerAvatar: controlerAvatar, repondre: repondre,
     indicateurs: indicateurs, ablation: ablation, exporterEtat: exporterEtat, importerEtat: importerEtat,
+    SENS_CANONIQUES: SENS_CANONIQUES, lireSens: lireSens, ecrireSens: ecrireSens,
+    listerSens: listerSens, couvertureSens: couvertureSens, migrerSens: migrerSens,
     etatCanonique: etatCanonique, appliquerRegleTag: appliquerRegleTag, concepts: concepts, similarite: similarite
   };
 });
@@ -1051,16 +1256,37 @@ class ConscienceRPG {
       aspiration: description.aspiration || "explorer ce monde" });
   }
   _capteurs() {
+    // Capteurs natifs RPG Maker MZ (API du moteur seulement) traduits en
+    // sens canoniques ; le reste est une entree hote documentee
+    // (ecrireSens) car RPG Maker n'a ni faim, ni douleur, ni equilibre.
     const c = {};
     if (typeof $gameMap !== "undefined" && $gameMap) {
-      c.carte = $gameMap.displayName ? $gameMap.displayName() : "";
-      c.carte_id = $gameMap.mapId ? $gameMap.mapId() : 0;
+      const nomCarte = $gameMap.displayName ? $gameMap.displayName() : "";
+      c.vue = { valeur: nomCarte, intensite: nomCarte ? 0.8 : 0.2, source: "vecu" };
     }
     if (typeof $gamePlayer !== "undefined" && $gamePlayer) {
-      c.position_x = $gamePlayer.x; c.position_y = $gamePlayer.y;
+      c.proprioception = { valeur: "x=" + $gamePlayer.x + ",y=" + $gamePlayer.y,
+        intensite: 0.95, source: "vecu" };
+      c.kinesthesie = { valeur: $gamePlayer.isMoving && $gamePlayer.isMoving() ? "en mouvement" : "immobile",
+        intensite: $gamePlayer.isMoving && $gamePlayer.isMoving() ? 0.7 : 0.1, source: "vecu" };
+      c["agence-corps"] = { valeur: "controle du personnage joueur", intensite: 0.9, source: "vecu" };
+    }
+    if (typeof $gameParty !== "undefined" && $gameParty && $gameParty.leader) {
+      const chef = $gameParty.leader();
+      if (chef && chef.mhp) { // vie du chef d'equipe -> energie/douleur
+        const ratio = Math.max(0, Math.min(1, chef.hp / chef.mhp));
+        c["energie-glycemie"] = { valeur: ratio, intensite: ratio, source: "vecu" };
+        if (ratio < 0.5) c["douleur-mecanique"] = { valeur: "vie basse", intensite: 1 - ratio, source: "vecu" };
+      }
     }
     return c;
   }
+  lireSens(cle) { return Boucle.lireSens(this.etat, cle); }
+  ecrireSens(cle, valeur, intensite, source, fiabilite) {
+    return Boucle.ecrireSens(this.etat, cle, valeur, intensite, source, fiabilite);
+  }
+  listerSens() { return Boucle.listerSens(this.etat); }
+  couvertureSens() { return Boucle.couvertureSens(this.etat); }
   vivreEvenement(texte, actionProposee = "") {
     return Boucle.vivre(this.etat, { texte, source: "vecu",
       actionProposee, capteurs: this._capteurs() });
@@ -1100,6 +1326,7 @@ if (typeof PluginManager !== "undefined" && PluginManager.registerCommand) {
   PluginManager.registerCommand(PLUGIN, "Recevoir", args => conscience.recevoirInformation(args.texte || ""));
   PluginManager.registerCommand(PLUGIN, "Rever", () => { conscience.rever(); conscience.consolider(); });
   PluginManager.registerCommand(PLUGIN, "Indicateurs", () => console.log(conscience.indicateurs()));
+  PluginManager.registerCommand(PLUGIN, "Sens", () => console.log(conscience.couvertureSens(), conscience.listerSens()));
 }
 // Sauvegarde RPG Maker : l'état exact voyage dans le fichier de partie.
 if (typeof DataManager !== "undefined" && DataManager.makeSaveContents) {

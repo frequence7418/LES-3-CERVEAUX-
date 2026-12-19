@@ -46,6 +46,13 @@
  *   en arrière-plan) ; ce fichier-ci est le NOYAU (le fonctionnement d'une
  *   conscience elle-même). L'un ne remplace pas l'autre.
  *
+ * Les 30 sens du personnage/avatar (SENS_30, categories recepteurs-
+ * externes/proprio-vestibulaire/interoception/perception-integree)
+ * vivent dans corps.capteurs avec {valeur,intensite,fiabilite,seuil,
+ * adaptation,source,categorie} ; API migrerSens/lireSens/ecrireSens/
+ * couvertureSens/appliquerEffetsSens (etat et instance). L'ancien
+ * « interoception » est un alias herite agrege, jamais compte dans 30.
+ *
  * Règles tenues partout : aucun aléatoire dans la génération de texte
  * (déterminisme complet à état égal), aucun vécu inventé (seuls les faits
  * fournis par l'appelant ou journalisés sont affirmés), aucune récitation
@@ -1417,6 +1424,330 @@ function bDescriptionNormalisee(d: any): any {
     objectifs: bClone(Array.isArray(d.objectifs) ? d.objectifs : (d.objectifs ? [d.objectifs] : []))
   };
 }
+/* ---------------- Les 30 sens du personnage / avatar ----------------
+ * Liste canonique (cles ASCII exactes, ordre fixe) demandee par Scientia
+ * le 2026-12-18 : les trente sens au complet, dans le noyau conscience.
+ * Categories : recepteurs-externes, proprio-vestibulaire, interoception,
+ * perception-integree. Chaque sens porte { valeur, intensite 0..1,
+ * fiabilite 0..1, seuil 0..1, adaptation 0..1, source
+ * vecu/imagine/reve/information-recue, categorie }.
+ * L'ancien capteur unique « interoception » des 8 sens d'origine est
+ * conserve comme ALIAS HERITE AGREGE documente (aliasHerite: true) :
+ * il n'est PAS compte dans les 30 et sa valeur n'est jamais ecrasee par
+ * la migration. Migration AJOUT SEULEMENT depuis les 8 sens : les
+ * valeurs/fiabilites existantes sont preservees, seuls les sens et les
+ * champs manquants sont ajoutes. Effets reels (appliquerEffetsSens) :
+ * douleur/demangeaison/nausee -> souffrance + objectif de soulagement ;
+ * faim/soif -> manger/boire ; fatigue/energie basse -> repos ;
+ * equilibre/proprioception bas -> posture et deplacement prudents ;
+ * respiration/rythme-cardiaque/tension-viscerale -> anxiete/calme ;
+ * agence-corps -> attribution du corps et de l'avatar. Ce sont des
+ * variables fonctionnelles du modele, pas des mesures d'un corps reel. */
+
+export const SENS_30: any[] = [
+  { cle: "vue", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.9, seuil: 0.1, adaptation: 0.3 },
+  { cle: "ouie", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.88, seuil: 0.1, adaptation: 0.3 },
+  { cle: "odorat", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.78, seuil: 0.15, adaptation: 0.5 },
+  { cle: "gout", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.75, seuil: 0.15, adaptation: 0.4 },
+  { cle: "toucher", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.92, seuil: 0.08, adaptation: 0.35 },
+  { cle: "vibration", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.85, seuil: 0.12, adaptation: 0.45 },
+  { cle: "etirement-peau", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.8, seuil: 0.15, adaptation: 0.4 },
+  { cle: "proprioception", categorie: "proprio-vestibulaire", valeur: "debout", intensite: 0.9, fiabilite: 0.95, seuil: 0.1, adaptation: 0.2 },
+  { cle: "kinesthesie", categorie: "proprio-vestibulaire", valeur: "immobile", intensite: 0.5, fiabilite: 0.9, seuil: 0.12, adaptation: 0.25 },
+  { cle: "equilibre", categorie: "proprio-vestibulaire", valeur: 0.95, intensite: 0.95, fiabilite: 0.95, seuil: 0.1, adaptation: 0.2 },
+  { cle: "acceleration-lineaire", categorie: "proprio-vestibulaire", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.15, adaptation: 0.3 },
+  { cle: "rotation-tete", categorie: "proprio-vestibulaire", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.15, adaptation: 0.3 },
+  { cle: "chaleur", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.85, seuil: 0.2, adaptation: 0.5 },
+  { cle: "froid", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.85, seuil: 0.2, adaptation: 0.5 },
+  { cle: "douleur-mecanique", categorie: "recepteurs-externes", valeur: 0, intensite: 0, fiabilite: 0.9, seuil: 0.1, adaptation: 0.1 },
+  { cle: "douleur-thermique", categorie: "recepteurs-externes", valeur: 0, intensite: 0, fiabilite: 0.9, seuil: 0.1, adaptation: 0.1 },
+  { cle: "douleur-chimique", categorie: "recepteurs-externes", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.12, adaptation: 0.1 },
+  { cle: "demangeaison", categorie: "recepteurs-externes", valeur: 0, intensite: 0, fiabilite: 0.8, seuil: 0.15, adaptation: 0.2 },
+  { cle: "faim", categorie: "interoception", valeur: 0.25, intensite: 0.25, fiabilite: 0.85, seuil: 0.3, adaptation: 0.3 },
+  { cle: "soif", categorie: "interoception", valeur: 0.25, intensite: 0.25, fiabilite: 0.85, seuil: 0.3, adaptation: 0.3 },
+  { cle: "satiete", categorie: "interoception", valeur: 0.5, intensite: 0.5, fiabilite: 0.8, seuil: 0.3, adaptation: 0.3 },
+  { cle: "nausee", categorie: "interoception", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.15, adaptation: 0.15 },
+  { cle: "besoin-uriner", categorie: "interoception", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.3, adaptation: 0.2 },
+  { cle: "besoin-defequer", categorie: "interoception", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.3, adaptation: 0.2 },
+  { cle: "respiration", categorie: "interoception", valeur: 0.5, intensite: 0.5, fiabilite: 0.9, seuil: 0.1, adaptation: 0.3 },
+  { cle: "rythme-cardiaque", categorie: "interoception", valeur: 0.5, intensite: 0.5, fiabilite: 0.9, seuil: 0.1, adaptation: 0.25 },
+  { cle: "tension-viscerale", categorie: "interoception", valeur: 0.2, intensite: 0.2, fiabilite: 0.8, seuil: 0.2, adaptation: 0.25 },
+  { cle: "energie-glycemie", categorie: "interoception", valeur: 0.8, intensite: 0.8, fiabilite: 0.85, seuil: 0.25, adaptation: 0.3 },
+  { cle: "fatigue", categorie: "interoception", valeur: 0.2, intensite: 0.2, fiabilite: 0.85, seuil: 0.3, adaptation: 0.3 },
+  { cle: "agence-corps", categorie: "perception-integree", valeur: 1, intensite: 1, fiabilite: 0.9, seuil: 0.2, adaptation: 0.2 },
+];
+export const CATEGORIES_SENS: string[] = ["recepteurs-externes", "proprio-vestibulaire",
+  "interoception", "perception-integree"];
+export const SOURCES_SENS: string[] = ["vecu", "imagine", "reve", "information-recue"];
+const SENS_PAR_CLE: Record<string, any> = {};
+for (const s of SENS_30) SENS_PAR_CLE[s.cle] = s;
+export type CleSens = "vue" | "ouie" | "odorat" | "gout" | "toucher" | "vibration" | "etirement-peau" | "proprioception" | "kinesthesie" | "equilibre" | "acceleration-lineaire" | "rotation-tete" | "chaleur" | "froid" | "douleur-mecanique" | "douleur-thermique" | "douleur-chimique" | "demangeaison" | "faim" | "soif" | "satiete" | "nausee" | "besoin-uriner" | "besoin-defequer" | "respiration" | "rythme-cardiaque" | "tension-viscerale" | "energie-glycemie" | "fatigue" | "agence-corps";
+export interface SensCorps { valeur: any; intensite: number; fiabilite: number; seuil: number; adaptation: number; source: string; categorie: string; [cle: string]: any; }
+
+function bornerSens(v: any, defaut: number): number {
+  const n = Number(v);
+  return isFinite(n) ? Math.max(0, Math.min(1, n)) : defaut;
+}
+function clonerSens(v: any): any {
+  return v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+}
+function sourceSensValide(source: any): string {
+  const s = String(source == null ? "vecu" : source).toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-");
+  if (!SOURCES_SENS.includes(s)) {
+    throw new Error("source de sens invalide : " + source
+      + " (vecu, imagine, reve ou information-recue)");
+  }
+  return s;
+}
+// Capteurs par defaut : les 30 sens canoniques + l'alias herite.
+export function sensParDefaut(): Record<string, SensCorps> {
+  const capteurs: Record<string, any> = {};
+  for (const s of SENS_30) {
+    capteurs[s.cle] = { valeur: clonerSens(s.valeur), intensite: s.intensite,
+      fiabilite: s.fiabilite, seuil: s.seuil, adaptation: s.adaptation,
+      source: "vecu", categorie: s.categorie };
+  }
+  capteurs.interoception = { valeur: null, fiabilite: 0.85, intensite: 0,
+    seuil: 0.2, adaptation: 0.25, source: "vecu", categorie: "interoception",
+    aliasHerite: true, compteDansLes30: false,
+    note: "alias herite agrege des anciens 8 sens, non compte dans les 30 sens",
+    agrege: SENS_30.filter((s) => s.categorie === "interoception").map((s) => s.cle) };
+  return capteurs;
+}
+// Migration ajout seulement : ne supprime rien, n'ecrase aucune valeur
+// existante, ajoute les sens/champs manquants et documente l'alias.
+export function migrerSens(etat: any): any {
+  if (!etat || typeof etat !== "object") throw new Error("migrerSens : etat manquant");
+  if (!etat.corps || typeof etat.corps !== "object") etat.corps = {};
+  if (!etat.corps.capteurs || typeof etat.corps.capteurs !== "object") etat.corps.capteurs = {};
+  const capteurs = etat.corps.capteurs;
+  const defauts = sensParDefaut();
+  let ajoutes = 0;
+  for (const s of SENS_30) {
+    const actuel = capteurs[s.cle];
+    if (!actuel || typeof actuel !== "object") {
+      capteurs[s.cle] = defauts[s.cle]; ajoutes += 1;
+      // Coherence avec les scalaires corporels historiques a la creation.
+      if (s.cle === "faim" && typeof etat.corps.faim === "number") {
+        capteurs[s.cle].valeur = capteurs[s.cle].intensite = bornerSens(etat.corps.faim / 100, 0.25);
+      }
+      if (s.cle === "fatigue" && typeof etat.corps.fatigue === "number") {
+        capteurs[s.cle].valeur = capteurs[s.cle].intensite = bornerSens(etat.corps.fatigue / 100, 0.2);
+      }
+      if (s.cle === "energie-glycemie" && typeof etat.corps.energie === "number") {
+        capteurs[s.cle].valeur = capteurs[s.cle].intensite = bornerSens(etat.corps.energie / 100, 0.8);
+      }
+    } else {
+      // Valeur et fiabilite existantes preservees ; champs manquants ajoutes.
+      if (!("valeur" in actuel)) actuel.valeur = clonerSens(s.valeur);
+      if (typeof actuel.intensite !== "number") {
+        actuel.intensite = typeof actuel.valeur === "number"
+          ? bornerSens(actuel.valeur, s.intensite) : s.intensite;
+      }
+      if (typeof actuel.fiabilite !== "number") actuel.fiabilite = s.fiabilite;
+      if (typeof actuel.seuil !== "number") actuel.seuil = s.seuil;
+      if (typeof actuel.adaptation !== "number") actuel.adaptation = s.adaptation;
+      if (!SOURCES_SENS.includes(actuel.source)) actuel.source = "vecu";
+      actuel.categorie = s.categorie;
+      actuel.intensite = bornerSens(actuel.intensite, s.intensite);
+      actuel.fiabilite = bornerSens(actuel.fiabilite, s.fiabilite);
+      actuel.seuil = bornerSens(actuel.seuil, s.seuil);
+      actuel.adaptation = bornerSens(actuel.adaptation, s.adaptation);
+    }
+  }
+  const alias = capteurs.interoception;
+  if (!alias || typeof alias !== "object") {
+    capteurs.interoception = defauts.interoception;
+  } else {
+    if (!("valeur" in alias)) alias.valeur = null;
+    if (typeof alias.fiabilite !== "number") alias.fiabilite = 0.85;
+    if (typeof alias.intensite !== "number") alias.intensite = 0;
+    if (typeof alias.seuil !== "number") alias.seuil = 0.2;
+    if (typeof alias.adaptation !== "number") alias.adaptation = 0.25;
+    if (!SOURCES_SENS.includes(alias.source)) alias.source = "vecu";
+    alias.categorie = "interoception";
+    alias.aliasHerite = true;
+    alias.compteDansLes30 = false;
+    if (!alias.note) alias.note = defauts.interoception.note;
+    if (!Array.isArray(alias.agrege)) alias.agrege = defauts.interoception.agrege;
+  }
+  return { ajoutes: ajoutes, couverture: couvertureSens(etat) };
+}
+export function couvertureSens(etat: any): any {
+  const capteurs = (etat && etat.corps && etat.corps.capteurs) || {};
+  const champs: string[] = ["valeur", "intensite", "fiabilite", "seuil", "adaptation", "source", "categorie"];
+  const manquants: string[] = [], incomplets: string[] = [], parCategorie: Record<string, any> = {};
+  for (const cat of CATEGORIES_SENS) parCategorie[cat] = { presents: 0, total: 0 };
+  let presents = 0, complets = 0;
+  for (const s of SENS_30) {
+    parCategorie[s.categorie].total += 1;
+    const actuel = capteurs[s.cle];
+    if (!actuel || typeof actuel !== "object") { manquants.push(s.cle); continue; }
+    presents += 1; parCategorie[s.categorie].presents += 1;
+    const ok = champs.every((c) => c in actuel)
+      && ["intensite", "fiabilite", "seuil", "adaptation"]
+        .every((c) => typeof actuel[c] === "number" && actuel[c] >= 0 && actuel[c] <= 1)
+      && SOURCES_SENS.includes(actuel.source) && actuel.categorie === s.categorie;
+    if (ok) complets += 1; else incomplets.push(s.cle);
+  }
+  return { presents: presents, complets: complets, total: 30,
+    couverture: complets + "/30", manquants: manquants, incomplets: incomplets,
+    parCategorie: parCategorie,
+    aliasInteroception: { present: !!(capteurs.interoception && typeof capteurs.interoception === "object"),
+      compteDansLes30: false,
+      note: "alias herite agrege, documente, jamais compte dans les 30 sens" } };
+}
+export function lireSens(etat: any, cle?: string): any {
+  migrerSens(etat);
+  if (cle == null) {
+    const sens: Record<string, any> = {};
+    for (const s of SENS_30) sens[s.cle] = clonerSens(etat.corps.capteurs[s.cle]);
+    return { sens: sens, aliasInteroception: clonerSens(etat.corps.capteurs.interoception),
+      couverture: couvertureSens(etat) };
+  }
+  if (cle === "interoception") return clonerSens(etat.corps.capteurs.interoception);
+  if (!SENS_PAR_CLE[cle]) throw new Error("sens inconnu : " + cle);
+  return clonerSens(etat.corps.capteurs[cle]);
+}
+// Ecrit un sens : scalaire (valeur ; nombre 0..1 = aussi intensite) ou
+// objet partiel {valeur,intensite,fiabilite,seuil,adaptation,source}.
+// Applique ensuite les effets reels et retourne {sens, effets, couverture}.
+export function ecrireSens(etat: any, cle: string, entree: any, options?: any): any {
+  migrerSens(etat);
+  options = options || {};
+  const capteurs = etat.corps.capteurs;
+  if (cle === "interoception") { // alias herite : valeur preservee/ecrite, jamais compte
+    const alias = capteurs.interoception;
+    if (entree && typeof entree === "object") {
+      if ("valeur" in entree) alias.valeur = clonerSens(entree.valeur);
+      for (const c of ["intensite", "fiabilite", "seuil", "adaptation"]) {
+        if (typeof entree[c] === "number") alias[c] = bornerSens(entree[c], alias[c]);
+      }
+      if (entree.source != null) alias.source = sourceSensValide(entree.source);
+    } else alias.valeur = clonerSens(entree);
+    return { sens: clonerSens(alias), aliasHerite: true,
+      effets: appliquerEffetsSens(etat), couverture: couvertureSens(etat) };
+  }
+  const def = SENS_PAR_CLE[cle];
+  if (!def) throw new Error("sens inconnu : " + cle);
+  const sens = capteurs[cle];
+  if (entree && typeof entree === "object" && !Array.isArray(entree)) {
+    if ("valeur" in entree) {
+      sens.valeur = clonerSens(entree.valeur);
+      if (typeof entree.valeur === "number" && typeof entree.intensite !== "number") {
+        sens.intensite = bornerSens(entree.valeur, sens.intensite);
+      }
+    }
+    for (const c of ["intensite", "fiabilite", "seuil", "adaptation"]) {
+      if (typeof entree[c] === "number") sens[c] = bornerSens(entree[c], sens[c]);
+    }
+    if (entree.source != null) sens.source = sourceSensValide(entree.source);
+  } else {
+    sens.valeur = clonerSens(entree);
+    if (typeof entree === "number") sens.intensite = bornerSens(entree, sens.intensite);
+  }
+  if (options.source != null) sens.source = sourceSensValide(options.source);
+  if (typeof options.intensite === "number") sens.intensite = bornerSens(options.intensite, sens.intensite);
+  sens.categorie = def.categorie;
+  // Adaptation : une stimulation au-dessus du seuil adapte le recepteur.
+  if (options.adapter !== false && sens.intensite > sens.seuil) {
+    sens.adaptation = Math.min(0.95, sens.adaptation + 0.02 * sens.intensite);
+  }
+  // Synchronisation des scalaires corporels historiques.
+  if (cle === "faim") etat.corps.faim = Math.round(sens.intensite * 100);
+  if (cle === "fatigue") etat.corps.fatigue = Math.round(sens.intensite * 100);
+  if (cle === "energie-glycemie") etat.corps.energie = Math.round(sens.intensite * 100);
+  if (cle.indexOf("douleur-") === 0) {
+    etat.corps.douleur = Math.round(100 * Math.max(
+      capteurs["douleur-mecanique"].intensite, capteurs["douleur-thermique"].intensite,
+      capteurs["douleur-chimique"].intensite));
+  }
+  return { sens: clonerSens(sens), effets: appliquerEffetsSens(etat),
+    couverture: couvertureSens(etat) };
+}
+function niveauSens(sens: any): number {
+  return typeof sens.valeur === "number" ? bornerSens(sens.valeur, sens.intensite) : sens.intensite;
+}
+function intensiteEffectiveSens(sens: any): number {
+  // Sous le seuil, le signal est attenue ; l'adaptation attenue aussi.
+  const base = sens.intensite < sens.seuil ? sens.intensite * 0.25 : sens.intensite;
+  return base * (1 - sens.adaptation * 0.5) * (0.5 + sens.fiabilite * 0.5);
+}
+// Effets reels des 30 sens sur souffrance, emotions, objectifs, posture
+// et attribution. Contributions appliquees en delta (aucune accumulation
+// si on recalcule a etat egal).
+export function appliquerEffetsSens(etat: any): any {
+  migrerSens(etat);
+  const capteurs = etat.corps.capteurs;
+  const eff = (cle: string): number => intensiteEffectiveSens(capteurs[cle]);
+  const declencheurs: string[] = [], objectifs: any[] = [];
+  const ajouterObjectif = (texte: string, priorite: number, sens: string): void => {
+    objectifs.push({ texte: texte, priorite: priorite, sourceSens: sens, horizon: "corps" });
+    declencheurs.push(sens);
+  };
+  const douleur = Math.max(eff("douleur-mecanique"), eff("douleur-thermique"), eff("douleur-chimique"));
+  const souffrance = Math.min(60, 45 * douleur + 25 * eff("demangeaison") + 30 * eff("nausee"));
+  if (Math.max(capteurs["douleur-mecanique"].intensite, capteurs["douleur-thermique"].intensite,
+      capteurs["douleur-chimique"].intensite, capteurs.demangeaison.intensite,
+      capteurs.nausee.intensite) >= 0.55) {
+    ajouterObjectif("soulager la douleur et retrouver un etat corporel supportable", 88, "douleur");
+  }
+  if (capteurs.faim.intensite >= 0.55) ajouterObjectif("manger pour repondre a la faim", 80, "faim");
+  if (capteurs.soif.intensite >= 0.55) ajouterObjectif("boire pour repondre a la soif", 82, "soif");
+  if (capteurs.fatigue.intensite >= 0.55 || niveauSens(capteurs["energie-glycemie"]) <= 0.3) {
+    ajouterObjectif("se reposer pour restaurer l energie", 84, "fatigue");
+  }
+  if (capteurs["besoin-uriner"].intensite >= 0.6) ajouterObjectif("repondre au besoin d uriner", 76, "besoin-uriner");
+  if (capteurs["besoin-defequer"].intensite >= 0.6) ajouterObjectif("repondre au besoin de defequer", 76, "besoin-defequer");
+  if (capteurs.chaleur.intensite >= 0.7) ajouterObjectif("se proteger de la chaleur", 70, "chaleur");
+  if (capteurs.froid.intensite >= 0.7) ajouterObjectif("se proteger du froid", 70, "froid");
+  const equilibre = niveauSens(capteurs.equilibre);
+  const proprio = niveauSens(capteurs.proprioception);
+  const prudent = equilibre < 0.45 || proprio < 0.45;
+  if (prudent) ajouterObjectif("stabiliser sa posture et se deplacer prudemment", 78, "equilibre");
+  const deviation = Math.max(Math.abs(niveauSens(capteurs.respiration) - 0.5) * 2,
+    Math.abs(niveauSens(capteurs["rythme-cardiaque"]) - 0.5) * 2,
+    Math.max(0, capteurs["tension-viscerale"].intensite - 0.35));
+  const anxiete = Math.min(45, 40 * deviation);
+  const calme = deviation < 0.25 ? 10 * (1 - deviation / 0.25) : 0;
+  const agence = niveauSens(capteurs["agence-corps"]);
+  const attribution = agence >= 0.6 ? "soi" : (agence >= 0.35 ? "incertaine" : "dissociee");
+  // Delta par rapport a la contribution precedente (pas d'accumulation).
+  const precedent = etat.corps.effetsSens || { souffranceAjoutee: 0, anxieteAjoutee: 0, calmeAjoute: 0 };
+  if (!etat.motifs || typeof etat.motifs !== "object") etat.motifs = { souffrance: 10 };
+  etat.motifs.souffrance = Math.max(0, Math.min(100,
+    (etat.motifs.souffrance || 0) + souffrance - (precedent.souffranceAjoutee || 0)));
+  if (!etat.emotions || typeof etat.emotions !== "object") etat.emotions = {};
+  const ajusterEmotion = (nom: string, delta: number): void => {
+    const e = etat.emotions[nom];
+    if (e && typeof e === "object") e.intensite = Math.max(0, Math.min(100, (e.intensite || 0) + delta));
+    else if (typeof e === "number") etat.emotions[nom] = Math.max(0, Math.min(100, e + delta));
+    else etat.emotions[nom] = { intensite: Math.max(0, Math.min(100, delta)), cause: "sens corporels", depuis: null };
+  };
+  ajusterEmotion("anxiete", anxiete - (precedent.anxieteAjoutee || 0));
+  ajusterEmotion("calme", calme - (precedent.calmeAjoute || 0));
+  // Objectifs issus des sens : remplaces, jamais empiles en double.
+  if (!Array.isArray(etat.objectifs)) etat.objectifs = [];
+  etat.objectifs = etat.objectifs.filter((o: any) => !(o && typeof o === "object" && o.sourceSens));
+  for (const o of objectifs) etat.objectifs.push(o);
+  etat.corps.posturePrudente = prudent;
+  etat.corps.deplacementPrudent = prudent;
+  if (!etat.corps.schema || typeof etat.corps.schema !== "object") etat.corps.schema = {};
+  etat.corps.schema.proprietaire = agence >= 0.35 ? "soi" : "incertain";
+  if (!etat.avatarPetitCerveau || typeof etat.avatarPetitCerveau !== "object") etat.avatarPetitCerveau = {};
+  etat.avatarPetitCerveau.attributionCorps = attribution;
+  etat.avatarPetitCerveau.posturePrudente = prudent;
+  const effets = { souffranceAjoutee: Math.round(souffrance * 100) / 100,
+    anxieteAjoutee: Math.round(anxiete * 100) / 100,
+    calmeAjoute: Math.round(calme * 100) / 100,
+    objectifs: objectifs, posturePrudente: prudent, deplacementPrudent: prudent,
+    attributionCorps: attribution, agenceCorps: agence,
+    sensDeclencheurs: declencheurs, couverture: couvertureSens(etat).couverture };
+  etat.corps.effetsSens = effets;
+  return clonerSens(effets);
+}
+
 export function creerEtat(description?: any, options?: OptionsBoucle): EtatBoucle {
   options = options || {};
   const desc = bDescriptionNormalisee(description);
@@ -1442,11 +1773,7 @@ export function creerEtat(description?: any, options?: OptionsBoucle): EtatBoucl
     corps: {
       lieu: "maison", position: { x: 0, y: 0, z: 0 }, energie: 80, faim: 25, fatigue: 20, douleur: 0,
       schema: { parties: ["tete", "torse", "bras", "mains", "jambes", "pieds"], proprietaire: "soi", capacites: ["regarder", "ecouter", "toucher", "parler", "se deplacer", "manipuler"] },
-      capteurs: {
-        vue: { valeur: null, fiabilite: 0.9 }, ouie: { valeur: null, fiabilite: 0.88 }, toucher: { valeur: null, fiabilite: 0.92 },
-        gout: { valeur: null, fiabilite: 0.75 }, odorat: { valeur: null, fiabilite: 0.78 }, proprioception: { valeur: "debout", fiabilite: 0.95 },
-        equilibre: { valeur: 0.95, fiabilite: 0.95 }, interoception: { valeur: null, fiabilite: 0.85 }
-      },
+      capteurs: sensParDefaut(), // les 30 sens + alias herite interoception
       actionneurs: { voix: true, deplacement: true, manipulation: true }
     },
     attention: { capacite: 2, seuil: 55, contenus: [], historique: [] },
@@ -1497,6 +1824,7 @@ export function assurerEtat(etat: any, description?: any, options?: OptionsBoucl
   if (!etat || typeof etat !== "object") return creerEtat(description, options);
   const defaut = creerEtat(description || etat.description || {}, options || { id: etat.id });
   bFusionnerDefauts(etat, defaut);
+  migrerSens(etat); // 8 anciens sens -> 30, ajout seulement, valeurs preservees
   etat.version = VERSION_BOUCLE;
   if (!Array.isArray(etat.souvenirs)) etat.souvenirs = [];
   etat.souvenirs.forEach((s: any) => { appliquerRegleTag(s); if (!s.source) s.source = "vecu"; });
@@ -1641,16 +1969,13 @@ export function ajouterPrediction(etat: EtatBoucle, cle: string, valeurPrevue: a
 export function percevoir(etat: EtatBoucle, evenement: EvenementBoucle, options?: OptionsBoucle): any {
   assurerEtat(etat);
   evenement = evenement || {};
-  const capteurs: Record<string, any> = evenement.capteurs || {};
-  Object.keys(etat.corps.capteurs).forEach((nom: string) => {
-    if (capteurs[nom] !== undefined) {
-      const c = capteurs[nom];
-      if (c && typeof c === "object" && ("valeur" in c || "fiabilite" in c)) {
-        etat.corps.capteurs[nom].valeur = bClone(c.valeur);
-        if (c.fiabilite != null) etat.corps.capteurs[nom].fiabilite = bClamp(c.fiabilite, 0, 1);
-      } else etat.corps.capteurs[nom].valeur = bClone(c);
+  const capteurs: Record<string, any> = Object.assign({}, evenement.capteurs || {}, (evenement as any).sens || {});
+  Object.keys(capteurs).forEach((nom: string) => {
+    if (SENS_PAR_CLE[nom] || nom === "interoception") {
+      ecrireSens(etat, nom, capteurs[nom], { source: sourceNormalisee(evenement.source) });
     }
   });
+  const effetsSens = appliquerEffetsSens(etat);
   if (evenement.lieu) etat.corps.lieu = bTexte(evenement.lieu);
   if (evenement.position) etat.corps.position = bClone(evenement.position);
   ["energie", "faim", "fatigue", "douleur"].forEach((k: string) => {
@@ -1690,7 +2015,8 @@ export function percevoir(etat: EtatBoucle, evenement: EvenementBoucle, options?
     capteurs: bClone(etat.corps.capteurs), schemaCorporel: bClone(etat.corps.schema),
     lieu: etat.corps.lieu, attention: bClone(retenus),
     capaciteAttention: etat.attention.capacite, surprises: surprises,
-    fiabiliteMoyenne: bArrondir(nomsCapteurs.reduce((a: number, k: string) => a + etat.corps.capteurs[k].fiabilite, 0) / nomsCapteurs.length, 4)
+    fiabiliteMoyenne: bArrondir(nomsCapteurs.reduce((a: number, k: string) => a + etat.corps.capteurs[k].fiabilite, 0) / nomsCapteurs.length, 4),
+    sens: { couverture: couvertureSens(etat), effets: effetsSens }
   };
 }
 function bSimulerZones(etat: EtatBoucle, evenement: any, reaction: any, options?: OptionsBoucle): any {
@@ -1722,7 +2048,7 @@ function bSimulerZones(etat: EtatBoucle, evenement: any, reaction: any, options?
   const avatar = etat.avatarPetitCerveau;
   const auto = {
     avatar: { etat: avatar.etat, humeur: avatar.humeur, posture: avatar.posture, lieu: avatar.lieu },
-    attribution: "c est moi qui vis cela", sourceEvenement: sourceNormalisee(evenement.source),
+    attribution: etat.avatarPetitCerveau.attributionCorps === "dissociee" ? "ce corps ne semble pas le mien (agence-corps basse)" : (etat.avatarPetitCerveau.attributionCorps === "incertaine" ? "attribution du corps incertaine (agence-corps moyenne)" : "c est moi qui vis cela"), sourceEvenement: sourceNormalisee(evenement.source),
     coherence: bArrondir(bClamp(100 - Math.abs(etat.motifs.souffrance - etat.motifs.plaisir) * 0.35 - etat.culpabilite.valeur * 0.3, 0, 100), 2),
     pointDeVueAutrui: evenement.interlocuteur ? "representer ce que " + evenement.interlocuteur + " peut savoir sans confondre ses souvenirs avec les miens" : null
   };
@@ -1744,7 +2070,10 @@ function bObjectifsTroisCerveaux(etat: EtatBoucle, evenement: any, simulation: a
   const conscient = { cerveau: "conscient", texte: bTexte(evenement.objectif || (simulation.meilleurScenario && simulation.meilleurScenario.action) || "comprendre ce qui se passe"), priorite: 50, horizon: "present" };
   const subconscient = { cerveau: "subconscient", texte: etat.souvenirs.length ? "tenir compte du passe pertinent sans le confondre avec le present" : "enregistrer une premiere trace fiable", priorite: 55, horizon: "passe-vers-present" };
   let petit = { cerveau: "petit-cerveau", texte: etat.culpabilite.valeur > 35 ? "reparer et retrouver une coherence identitaire" : "preserver les valeurs et la vitalite", priorite: 60, horizon: "identite" };
-  if (etat.corps.faim > 70) petit = { cerveau: "petit-cerveau", texte: "manger pour restaurer l energie", priorite: 78, horizon: "survie" };
+  const objectifsSens = ((etat.corps.effetsSens && etat.corps.effetsSens.objectifs) || [])
+    .slice().sort((a: any, b: any) => b.priorite - a.priorite);
+  if (objectifsSens.length) petit = { cerveau: "petit-cerveau", texte: objectifsSens[0].texte, priorite: objectifsSens[0].priorite, horizon: "corps" };
+  if (etat.corps.faim > 70) petit = { cerveau: "petit-cerveau", texte: "manger pour restaurer l energie", priorite: Math.max(78, petit.priorite), horizon: "survie" };
   if (etat.corps.fatigue > 78) petit = { cerveau: "petit-cerveau", texte: "se reposer et consolider", priorite: 80, horizon: "survie" };
   const tous = [conscient, subconscient, petit].sort((a: any, b: any) => b.priorite - a.priorite);
   return { propositions: [conscient, subconscient, petit], retenu: tous[0], arbitrage: "priorites explicites conscient=50 subconscient=55 petit-cerveau=60, besoins corporels urgents prioritaires" };
@@ -2233,7 +2562,8 @@ export function indicateurs(etat: EtatBoucle): any {
     attention: { capacite: etat.attention.capacite, contenusActuels: etat.attention.contenus.length },
     predictions: { total: etat.predictions.length, verifiees: etat.predictions.filter((p: any) => p.statut === "verifiee").length },
     sommeil: { reves: etat.sommeil.reves.length, consolidations: etat.sommeil.consolidations },
-    culpabilite: bClone(etat.culpabilite)
+    culpabilite: bClone(etat.culpabilite),
+    sens: { couverture: couvertureSens(etat), effets: bClone(etat.corps.effetsSens || null) }
   };
 }
 export function ablation(etat: EtatBoucle, mecanisme: string): any {
@@ -2303,6 +2633,11 @@ export interface Conscience {
   ajouterPrediction(cle: string, valeurPrevue: any, confiance?: number): any;
   chercherSouvenirsBoucle(requete: any, options?: OptionsBoucle): any[];
   repenserBoucle(idOuTag: string, options?: OptionsBoucle): any;
+  migrerSens(): any;
+  lireSens(cle?: string): any;
+  ecrireSens(cle: string, entree: any, options?: any): any;
+  couvertureSens(): any;
+  appliquerEffetsSens(): any;
 }
 const bProto: any = Conscience.prototype;
 bProto.boucleEtat = null;
@@ -2345,3 +2680,8 @@ bProto.confirmerNaissanceBoucle = function (this: any, proposition: any, confirm
 bProto.ajouterPrediction = function (this: any, cle: string, valeurPrevue: any, confiance?: number): any { return ajouterPrediction(this.assurerEtatBoucle(), cle, valeurPrevue, confiance); };
 bProto.chercherSouvenirsBoucle = function (this: any, requete: any, options?: OptionsBoucle): any[] { return chercherSouvenirs(this.assurerEtatBoucle(), requete, options); };
 bProto.repenserBoucle = function (this: any, idOuTag: string, options?: OptionsBoucle): any { return repenser(this.assurerEtatBoucle(), idOuTag, options); };
+bProto.migrerSens = function (this: any): any { return migrerSens(this.assurerEtatBoucle()); };
+bProto.lireSens = function (this: any, cle?: string): any { return lireSens(this.assurerEtatBoucle(), cle); };
+bProto.ecrireSens = function (this: any, cle: string, entree: any, options?: any): any { return ecrireSens(this.assurerEtatBoucle(), cle, entree, options); };
+bProto.couvertureSens = function (this: any): any { return couvertureSens(this.assurerEtatBoucle()); };
+bProto.appliquerEffetsSens = function (this: any): any { return appliquerEffetsSens(this.assurerEtatBoucle()); };
