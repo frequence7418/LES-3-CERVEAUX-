@@ -15,6 +15,18 @@ capteurs et schéma corporel, sommeil/rêves/consolidation/rattrapage,
 attention limitée et prédictions, export/import exacts avec somme de
 contrôle, indicateurs fonctionnels honnêtes.
 
+Sens (phase 3) : liste canonique unique de 30 sens (clés ASCII exactes,
+voir SENS_CANONIQUES), chacun avec valeur, intensite/fiabilite/seuil/
+adaptation dans 0..1, source vecu/imagine/reve/information-recue et
+categorie. L'ancien capteur « interoception » n'est pas un 31e sens :
+c'est un alias hérité agrégé, documenté, non compté dans la couverture
+30/30, préservé en migration sous corps["alias_herites"]. La migration
+depuis l'ancien modèle à 8 capteurs est en ajout seulement : les valeurs
+et fiabilités existantes sont conservées, les champs et les sens
+manquants sont ajoutés. Les sens ont des effets réels sur les motifs,
+les émotions, l'état corporel et l'objectif arbitré (douleur, faim,
+soif, fatigue, équilibre, respiration, agence du corps...).
+
 Honnêteté : les indicateurs sont des mesures fonctionnelles observables.
 Ils ne prouvent pas une expérience subjective réelle et ne fournissent
 aucun pourcentage de « vraie conscience ». La compréhension est lexicale
@@ -102,6 +114,61 @@ PECHES = {
 ETAPES_BOUCLE = ["perception", "ressenti", "monde_virtuel", "monologue",
                  "objectif", "action", "consequence", "enregistrement",
                  "adaptation"]
+
+# ------------------------------------------------------------- 30 sens
+# Liste canonique unique (phase 3), dans l'ordre, clés ASCII exactes.
+# Catégories : recepteurs-externes, proprio-vestibulaire, interoception,
+# perception-integree. Chaque sens porte valeur, intensite, fiabilite,
+# seuil et adaptation (0..1 sauf valeur, libre), source et categorie.
+# Sémantique : intensite = force du signal ; valeur = mesure rapportée
+# (numérique 0..1 quand elle est graduée, texte sinon, None si absente) ;
+# le signal est perçu si intensite >= seuil ; l'adaptation (habituation)
+# atténue l'effet : intensite_effective = niveau * fiabilite *
+# (1 - adaptation / 2), où niveau = valeur numérique si présente,
+# sinon intensite.
+# (cle, categorie, fiabilite, seuil, adaptation, valeur_defaut,
+#  intensite_defaut)
+_SENS_TABLE = [
+    ("vue", "recepteurs-externes", 0.9, 0.05, 0.1, None, 0.0),
+    ("ouie", "recepteurs-externes", 0.88, 0.05, 0.1, None, 0.0),
+    ("odorat", "recepteurs-externes", 0.78, 0.1, 0.35, None, 0.0),
+    ("gout", "recepteurs-externes", 0.75, 0.1, 0.25, None, 0.0),
+    ("toucher", "recepteurs-externes", 0.92, 0.05, 0.15, None, 0.0),
+    ("vibration", "recepteurs-externes", 0.85, 0.08, 0.2, None, 0.0),
+    ("etirement-peau", "recepteurs-externes", 0.85, 0.08, 0.2, None, 0.0),
+    ("proprioception", "proprio-vestibulaire", 0.95, 0.05, 0.05,
+     "debout", 0.95),
+    ("kinesthesie", "proprio-vestibulaire", 0.9, 0.05, 0.1, None, 0.0),
+    ("equilibre", "proprio-vestibulaire", 0.95, 0.05, 0.05, 0.95, 0.95),
+    ("acceleration-lineaire", "proprio-vestibulaire", 0.9, 0.08, 0.15,
+     None, 0.0),
+    ("rotation-tete", "proprio-vestibulaire", 0.9, 0.08, 0.15, None, 0.0),
+    ("chaleur", "recepteurs-externes", 0.85, 0.1, 0.3, None, 0.0),
+    ("froid", "recepteurs-externes", 0.85, 0.1, 0.3, None, 0.0),
+    ("douleur-mecanique", "recepteurs-externes", 0.9, 0.05, 0.05, None, 0.0),
+    ("douleur-thermique", "recepteurs-externes", 0.88, 0.05, 0.05, None, 0.0),
+    ("douleur-chimique", "recepteurs-externes", 0.85, 0.08, 0.1, None, 0.0),
+    ("demangeaison", "recepteurs-externes", 0.8, 0.1, 0.2, None, 0.0),
+    ("faim", "interoception", 0.85, 0.1, 0.05, None, 0.0),
+    ("soif", "interoception", 0.85, 0.1, 0.05, None, 0.0),
+    ("satiete", "interoception", 0.8, 0.1, 0.1, None, 0.0),
+    ("nausee", "interoception", 0.85, 0.08, 0.05, None, 0.0),
+    ("besoin-uriner", "interoception", 0.85, 0.1, 0.05, None, 0.0),
+    ("besoin-defequer", "interoception", 0.85, 0.1, 0.05, None, 0.0),
+    ("respiration", "interoception", 0.9, 0.05, 0.2, None, 0.0),
+    ("rythme-cardiaque", "interoception", 0.9, 0.05, 0.1, None, 0.0),
+    ("tension-viscerale", "interoception", 0.8, 0.1, 0.1, None, 0.0),
+    ("energie-glycemie", "interoception", 0.8, 0.1, 0.05, None, 0.0),
+    ("fatigue", "interoception", 0.85, 0.1, 0.05, None, 0.0),
+    ("agence-corps", "perception-integree", 0.9, 0.05, 0.05, "soi", 0.9),
+]
+SENS_CANONIQUES = [ligne[0] for ligne in _SENS_TABLE]
+CATEGORIES_SENS = {
+    cle: ligne[1] for cle, ligne in zip(SENS_CANONIQUES, _SENS_TABLE)}
+# Ancien capteur agrégé : alias hérité, jamais compté dans les 30.
+ALIAS_SENS_HERITE = "interoception"
+AGREGAT_INTEROCEPTION = [c for c in SENS_CANONIQUES
+                         if CATEGORIES_SENS[c] == "interoception"]
 
 
 # ---------------------------------------------------------------- outils
@@ -221,6 +288,34 @@ def _description_normalisee(d):
     }
 
 
+def _sens_defaut(cle):
+    for ligne in _SENS_TABLE:
+        if ligne[0] == cle:
+            return {"valeur": copy.deepcopy(ligne[5]),
+                    "intensite": ligne[6], "fiabilite": ligne[2],
+                    "seuil": ligne[3], "adaptation": ligne[4],
+                    "source": "vecu", "categorie": ligne[1]}
+    raise ValueError("sens inconnu : %s" % cle)
+
+
+def creer_capteurs_sens():
+    """Les 30 sens canoniques, dans l'ordre canonique."""
+    return {cle: _sens_defaut(cle) for cle in SENS_CANONIQUES}
+
+
+def _alias_interoception_defaut():
+    return {
+        "valeur": None, "intensite": 0.0, "fiabilite": 0.85,
+        "seuil": 0.1, "adaptation": 0.0, "source": "vecu",
+        "categorie": "alias-herite-agrege",
+        "agrege_de": list(AGREGAT_INTEROCEPTION),
+        "compte_dans_couverture": False,
+        "documentation": "ancien capteur agrege interoception, remplace "
+                         "par les sens interoceptifs detailles ; alias "
+                         "herite preserve, non compte dans les 30 sens",
+    }
+
+
 # ---------------------------------------------------------------- état
 
 def creer_etat(description=None, options=None):
@@ -236,7 +331,7 @@ def creer_etat(description=None, options=None):
     ancrage = 0.6 if re.search(r"femme|fille|feminin", genre) else (
         -0.6 if re.search(r"homme|garcon|masculin", genre) else 0.0)
     graine_source = options.get("graine") or (desc["nom"] + desc["aspiration"])
-    return {
+    etat = {
         "version": VERSION,
         "id": options.get("id") or "conscience-" + _hash_texte(
             desc["nom"] + ":" + _texte(graine_source)),
@@ -258,23 +353,21 @@ def creer_etat(description=None, options=None):
         "corps": {
             "lieu": desc["environnement"] or "maison",
             "position": {"x": 0, "y": 0, "z": 0},
-            "energie": 80.0, "faim": 25.0, "fatigue": 20.0, "douleur": 0.0,
+            "energie": 80.0, "faim": 25.0, "soif": 0.0, "fatigue": 20.0,
+            "douleur": 0.0, "posture": "normale",
+            "deplacement_prudent": False, "attribution_corps": "soi",
+            "objectifs_sensoriels": [], "derniers_effets_sensoriels": [],
             "schema": {
                 "parties": ["tete", "torse", "bras", "mains", "jambes", "pieds"],
                 "proprietaire": "soi",
                 "capacites": ["regarder", "ecouter", "toucher", "parler",
                               "se deplacer", "manipuler"],
             },
-            "capteurs": {
-                "vue": {"valeur": None, "fiabilite": 0.9},
-                "ouie": {"valeur": None, "fiabilite": 0.88},
-                "toucher": {"valeur": None, "fiabilite": 0.92},
-                "gout": {"valeur": None, "fiabilite": 0.75},
-                "odorat": {"valeur": None, "fiabilite": 0.78},
-                "proprioception": {"valeur": "debout", "fiabilite": 0.95},
-                "equilibre": {"valeur": 0.95, "fiabilite": 0.95},
-                "interoception": {"valeur": None, "fiabilite": 0.85},
-            },
+            # Exactement les 30 sens canoniques ; l'alias hérité
+            # « interoception » vit à part, non compté.
+            "capteurs": creer_capteurs_sens(),
+            "alias_herites": {
+                ALIAS_SENS_HERITE: _alias_interoception_defaut()},
             "actionneurs": {"voix": True, "deplacement": True,
                             "manipulation": True},
         },
@@ -313,6 +406,7 @@ def creer_etat(description=None, options=None):
             "reconstructions": 0, "interruptions_conscient": 0,
             "modulations_pendant_enregistrement": 0,
             "controle_par_conscient": True, "dernier_changement": None,
+            "attribution_corps": "soi",
         },
         "souvenirs": [], "resumes_supprimes": [], "informations_globales": [],
         "objectifs": copy.deepcopy(desc["objectifs"]),
@@ -330,6 +424,17 @@ def creer_etat(description=None, options=None):
                        "similarite_information_globale": 0.7},
         "sources": {s: 0 for s in SOURCES},
     }
+    # Sens initiaux fournis par l'hôte (description/options, clés
+    # "sens" ou "capteurs", ancien modèle à 8 capteurs accepté).
+    initiaux = {}
+    for source_init in (description or {}, options):
+        for cle_init in ("sens", "capteurs"):
+            if isinstance(source_init.get(cle_init), dict):
+                initiaux.update(source_init[cle_init])
+    if initiaux:
+        _appliquer_sens_fournis(etat, initiaux, "vecu")
+    _recalculer_objectifs_sensoriels(etat)
+    return etat
 
 
 def _fusionner_defauts(cible, defaut):
@@ -347,6 +452,7 @@ def assurer_etat(etat, description=None, options=None):
     defaut = creer_etat(description or etat.get("description"),
                         options or {"id": etat.get("id")})
     _fusionner_defauts(etat, defaut)
+    migrer_sens(etat)
     etat["version"] = VERSION
     if not isinstance(etat.get("souvenirs"), list):
         etat["souvenirs"] = []
@@ -399,6 +505,406 @@ def source_normalisee(source):
     if s in ("information-recue", "recu", "information", "lu", "entendu"):
         return "information-recue"
     return "vecu"
+
+
+# ---------------------------------------------------------------- sens
+
+def _est_nombre(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) \
+        and math.isfinite(float(v))
+
+
+def niveau_sens(sens):
+    """Niveau gradué 0..1 : valeur numérique si présente, sinon intensite."""
+    if _est_nombre(sens.get("valeur")):
+        return _clamp(sens["valeur"], 0, 1)
+    return _clamp(sens.get("intensite", 0), 0, 1)
+
+
+def sens_percu(sens):
+    return _clamp(sens.get("intensite", 0), 0, 1) > 0 and \
+        _clamp(sens.get("intensite", 0), 0, 1) >= _clamp(
+            sens.get("seuil", 0), 0, 1)
+
+
+def intensite_effective_sens(sens):
+    if not sens_percu(sens):
+        return 0.0
+    return _arrondir(niveau_sens(sens)
+                     * _clamp(sens.get("fiabilite", 0), 0, 1)
+                     * (1 - _clamp(sens.get("adaptation", 0), 0, 1) / 2))
+
+
+def _normaliser_sens(cle, sens):
+    """Complète un sens en ajout seulement : valeur/fiabilite et champs
+    supplémentaires existants sont préservés, les champs manquants sont
+    ajoutés, les graduations sont bornées à 0..1, la catégorie est la
+    catégorie canonique."""
+    defaut = _sens_defaut(cle)
+    if not isinstance(sens, dict):
+        sens = {"valeur": sens}
+    for champ, valeur_defaut in defaut.items():
+        if champ not in sens:
+            sens[champ] = copy.deepcopy(valeur_defaut)
+    for champ in ("intensite", "fiabilite", "seuil", "adaptation"):
+        sens[champ] = _clamp(sens.get(champ), 0, 1)
+    sens["source"] = source_normalisee(sens.get("source"))
+    sens["categorie"] = defaut["categorie"]
+    return sens
+
+
+def migrer_sens(etat):
+    """Migration ajout seulement vers les 30 sens canoniques.
+
+    Depuis l'ancien modèle à 8 capteurs (vue, ouie, toucher, gout,
+    odorat, proprioception, equilibre, interoception) : les 7 sens
+    canoniques présents gardent valeur et fiabilite exactes et reçoivent
+    les champs manquants, les 23 sens manquants sont ajoutés, et
+    l'ancien « interoception » est préservé comme alias hérité agrégé
+    sous corps["alias_herites"], hors des 30 et hors couverture.
+    Tout capteur inconnu supplémentaire est conservé tel quel.
+    Idempotente : un état déjà migré n'est pas modifié."""
+    corps = etat.setdefault("corps", {})
+    if not isinstance(corps, dict):
+        corps = {}
+        etat["corps"] = corps
+    capteurs = corps.get("capteurs")
+    if not isinstance(capteurs, dict):
+        capteurs = {}
+        corps["capteurs"] = capteurs
+    alias = corps.get("alias_herites")
+    if not isinstance(alias, dict):
+        alias = {}
+        corps["alias_herites"] = alias
+    if ALIAS_SENS_HERITE in capteurs:
+        ancien = capteurs.pop(ALIAS_SENS_HERITE)
+        if not isinstance(ancien, dict):
+            ancien = {"valeur": ancien}
+        conserve = _alias_interoception_defaut()
+        # L'alias déjà migré, s'il porte des données, n'est pas écrasé
+        # par un doublon ; sinon l'ancien capteur est préservé tel quel.
+        existant = alias.get(ALIAS_SENS_HERITE)
+        base = existant if isinstance(existant, dict) and (
+            existant.get("valeur") is not None
+            or _clamp(existant.get("intensite", 0), 0, 1) > 0) else ancien
+        for champ, valeur in base.items():
+            conserve[champ] = copy.deepcopy(valeur)
+        for champ in ("intensite", "fiabilite", "seuil", "adaptation"):
+            conserve[champ] = _clamp(conserve.get(champ), 0, 1)
+        conserve["source"] = source_normalisee(conserve.get("source"))
+        conserve["categorie"] = "alias-herite-agrege"
+        conserve["agrege_de"] = list(AGREGAT_INTEROCEPTION)
+        conserve["compte_dans_couverture"] = False
+        if not conserve.get("documentation"):
+            conserve["documentation"] = \
+                _alias_interoception_defaut()["documentation"]
+        alias[ALIAS_SENS_HERITE] = conserve
+    elif ALIAS_SENS_HERITE not in alias:
+        alias[ALIAS_SENS_HERITE] = _alias_interoception_defaut()
+    for cle in SENS_CANONIQUES:
+        if cle not in capteurs:
+            capteurs[cle] = _sens_defaut(cle)
+        else:
+            capteurs[cle] = _normaliser_sens(cle, capteurs[cle])
+    return etat
+
+
+def couverture_sens(etat):
+    """Indicateur de couverture : sens canoniques présents / 30."""
+    assurer_etat(etat)
+    capteurs = etat["corps"]["capteurs"]
+    presents = [c for c in SENS_CANONIQUES if c in capteurs]
+    par_categorie = {}
+    for categorie in ("recepteurs-externes", "proprio-vestibulaire",
+                      "interoception", "perception-integree"):
+        total = sum(1 for c in SENS_CANONIQUES
+                    if CATEGORIES_SENS[c] == categorie)
+        par_categorie[categorie] = {
+            "presents": sum(1 for c in presents
+                            if CATEGORIES_SENS[c] == categorie),
+            "total": total}
+    return {
+        "presents": len(presents), "total": len(SENS_CANONIQUES),
+        "couverture": "%d/%d" % (len(presents), len(SENS_CANONIQUES)),
+        "par_categorie": par_categorie,
+        "manquants": [c for c in SENS_CANONIQUES if c not in capteurs],
+        "alias_herites": sorted(etat["corps"].get("alias_herites") or {}),
+        "alias_compte_dans_couverture": False,
+        "fiabilite_moyenne": _arrondir(
+            sum(capteurs[c]["fiabilite"] for c in presents)
+            / len(presents)) if presents else 0.0,
+    }
+
+
+def lire_sens(etat, nom=None):
+    """Lit un sens (copie), ou les 30 sens si nom est None.
+
+    « interoception » lit l'alias hérité agrégé, documenté comme tel."""
+    assurer_etat(etat)
+    if nom is None:
+        return {cle: copy.deepcopy(etat["corps"]["capteurs"][cle])
+                for cle in SENS_CANONIQUES}
+    if nom == ALIAS_SENS_HERITE:
+        return copy.deepcopy(
+            etat["corps"]["alias_herites"][ALIAS_SENS_HERITE])
+    if nom not in SENS_CANONIQUES:
+        raise ValueError("sens inconnu : %s" % nom)
+    return copy.deepcopy(etat["corps"]["capteurs"][nom])
+
+
+def _objectif_sensoriel(sens, texte, priorite):
+    return {"cerveau": "petit_cerveau", "texte": texte,
+            "priorite": _arrondir(_clamp(priorite, 0, 100), 2),
+            "horizon": "corps", "sens": sens}
+
+
+def _recalculer_objectifs_sensoriels(etat):
+    """Objectifs corporels déduits des sens perçus + synchronisation de
+    l'état corporel. Ne touche pas aux motifs/émotions (effets ponctuels
+    à l'écriture, voir _appliquer_effets_sens)."""
+    corps = etat["corps"]
+    capteurs = corps["capteurs"]
+    objectifs = []
+
+    def niveau(cle):
+        sens = capteurs[cle]
+        return niveau_sens(sens) if sens_percu(sens) else None
+
+    douleurs = [niveau(c) for c in ("douleur-mecanique",
+                                     "douleur-thermique",
+                                     "douleur-chimique")]
+    douleurs = [n for n in douleurs if n is not None]
+    if douleurs:
+        corps["douleur"] = _clamp(max(douleurs) * 100, 0, 100)
+    for cle, texte in (
+            ("douleur-mecanique", "soulager la douleur mecanique"),
+            ("douleur-thermique", "soulager la douleur thermique"),
+            ("douleur-chimique", "soulager la douleur chimique"),
+            ("demangeaison", "soulager la demangeaison"),
+            ("nausee", "soulager la nausee et se reposer")):
+        n = niveau(cle)
+        if n is not None and n >= 0.35:
+            objectifs.append(_objectif_sensoriel(cle, texte, 70 + 30 * n))
+    n = niveau("faim")
+    if n is not None:
+        corps["faim"] = _clamp(n * 100, 0, 100)
+        if n >= 0.5:
+            objectifs.append(_objectif_sensoriel(
+                "faim", "manger pour restaurer l energie", 65 + 30 * n))
+    n = niveau("soif")
+    if n is not None:
+        corps["soif"] = _clamp(n * 100, 0, 100)
+        if n >= 0.5:
+            objectifs.append(_objectif_sensoriel(
+                "soif", "boire pour s hydrater", 65 + 30 * n))
+    n = niveau("satiete")
+    if n is not None and n >= 0.7:
+        objectifs.append(_objectif_sensoriel(
+            "satiete", "cesser de manger, satiete atteinte", 55 + 20 * n))
+    n = niveau("fatigue")
+    if n is not None:
+        corps["fatigue"] = _clamp(n * 100, 0, 100)
+        if n >= 0.5:
+            objectifs.append(_objectif_sensoriel(
+                "fatigue", "se reposer et consolider", 65 + 30 * n))
+    n = niveau("energie-glycemie")
+    if n is not None:
+        corps["energie"] = _clamp(n * 100, 0, 100)
+        if n <= 0.3:
+            objectifs.append(_objectif_sensoriel(
+                "energie-glycemie",
+                "se reposer et restaurer l energie", 90 - 30 * n))
+    prudent = False
+    for cle in ("equilibre", "proprioception"):
+        n = niveau(cle)
+        if n is not None and n <= 0.45:
+            prudent = True
+            objectifs.append(_objectif_sensoriel(
+                cle, "posture et deplacement prudents, "
+                     "retrouver l equilibre", 82 - 20 * n))
+    corps["deplacement_prudent"] = prudent
+    corps["posture"] = "prudente" if prudent else "normale"
+    for cle, texte in (("besoin-uriner", "aller uriner"),
+                       ("besoin-defequer", "aller a la selle")):
+        n = niveau(cle)
+        if n is not None and n >= 0.5:
+            objectifs.append(_objectif_sensoriel(
+                cle, texte, 60 + 30 * n))
+    for cle in ("respiration", "rythme-cardiaque", "tension-viscerale"):
+        n = niveau(cle)
+        if n is not None and n >= 0.75:
+            objectifs.append(_objectif_sensoriel(
+                cle, "ralentir la respiration et retrouver le calme",
+                62 + 25 * n))
+    for cle, texte in (("chaleur", "se rafraichir"),
+                       ("froid", "se rechauffer")):
+        n = niveau(cle)
+        if n is not None and n >= 0.75:
+            objectifs.append(_objectif_sensoriel(
+                cle, texte, 60 + 25 * n))
+    n = niveau("agence-corps")
+    if n is not None:
+        attribution = "soi" if n >= 0.45 else "incertaine"
+        corps["attribution_corps"] = attribution
+        corps["schema"]["proprietaire"] = attribution
+        etat["avatar_petit_cerveau"]["attribution_corps"] = attribution
+        if n < 0.45:
+            objectifs.append(_objectif_sensoriel(
+                "agence-corps",
+                "verifier l attribution du corps et de l avatar",
+                80 - 25 * n))
+    objectifs.sort(key=lambda o: -o["priorite"])
+    corps["objectifs_sensoriels"] = objectifs
+    return objectifs
+
+
+def _appliquer_effets_sens(etat, noms_modifies):
+    """Effets réels ponctuels des sens modifiés : motifs, émotions,
+    corps, objectifs. Retourne la liste des effets appliqués."""
+    corps = etat["corps"]
+    capteurs = corps["capteurs"]
+    effets = []
+
+    def motif(nom, delta):
+        etat["motifs"][nom] = _clamp(etat["motifs"][nom] + delta, 0, 100)
+
+    def emotion(nom, delta):
+        e = etat["emotions"].setdefault(
+            nom, {"intensite": 0.0, "cause": None})
+        e["intensite"] = _clamp(e["intensite"] + delta, 0, 100)
+
+    for cle in noms_modifies:
+        if cle not in capteurs:
+            continue
+        sens = capteurs[cle]
+        if not sens_percu(sens):
+            continue
+        n = niveau_sens(sens)
+        eff = intensite_effective_sens(sens)
+        if cle in ("douleur-mecanique", "douleur-thermique",
+                   "douleur-chimique", "demangeaison", "nausee"):
+            motif("souffrance", 28 * eff)
+            emotion("anxiete", 18 * eff)
+            emotion("calme", -14 * eff)
+            effets.append("%s: souffrance et objectif de soulagement" % cle)
+        elif cle == "faim":
+            emotion("faim", 30 * eff)
+            effets.append("faim: faim corporelle et objectif manger")
+        elif cle == "soif":
+            effets.append("soif: soif corporelle et objectif boire")
+        elif cle == "satiete" and n >= 0.7:
+            faim_sens = capteurs["faim"]
+            faim_sens["intensite"] = _clamp(
+                faim_sens["intensite"] * (1 - n), 0, 1)
+            if _est_nombre(faim_sens.get("valeur")):
+                faim_sens["valeur"] = _clamp(
+                    faim_sens["valeur"] * (1 - n), 0, 1)
+            effets.append("satiete: faim reduite")
+        elif cle == "fatigue":
+            emotion("fatigue", 30 * eff)
+            effets.append("fatigue: fatigue corporelle et objectif repos")
+        elif cle == "energie-glycemie" and n <= 0.3:
+            emotion("fatigue", 20 * (1 - n))
+            effets.append("energie-glycemie basse: objectif repos")
+        elif cle in ("equilibre", "proprioception") and n <= 0.45:
+            motif("doute", 12 * (1 - n))
+            effets.append("%s bas: posture et deplacement prudents" % cle)
+        elif cle in ("respiration", "rythme-cardiaque",
+                     "tension-viscerale"):
+            if n >= 0.75:
+                emotion("anxiete", 24 * eff)
+                emotion("calme", -16 * eff)
+                motif("doute", 10 * eff)
+                effets.append("%s eleve: anxiete" % cle)
+            elif n <= 0.35:
+                emotion("calme", 18 * (1 - n))
+                emotion("anxiete", -14 * (1 - n))
+                effets.append("%s calme: apaisement" % cle)
+        elif cle == "agence-corps":
+            if n < 0.45:
+                motif("doute", 16 * (1 - n))
+                effets.append("agence-corps faible: attribution "
+                              "incertaine, avatar a verifier")
+            else:
+                motif("ego", 6 * eff)
+                effets.append("agence-corps: corps attribue a soi, "
+                              "avatar coherent")
+    objectifs = _recalculer_objectifs_sensoriels(etat)
+    corps["derniers_effets_sensoriels"] = effets
+    return {"effets": effets, "objectifs_sensoriels": objectifs}
+
+
+def _appliquer_sens_fournis(etat, fournis, source_defaut):
+    """Applique une carte de sens fournis (événement/description).
+    Accepte valeur brute ou dict partiel ; l'alias « interoception »
+    met à jour l'alias hérité sans entrer dans les 30. Retourne les
+    noms canoniques modifiés."""
+    migrer_sens(etat)
+    capteurs = etat["corps"]["capteurs"]
+    modifies = []
+    for nom, valeur in (fournis or {}).items():
+        if nom == ALIAS_SENS_HERITE:
+            alias = etat["corps"]["alias_herites"][ALIAS_SENS_HERITE]
+            if isinstance(valeur, dict):
+                for champ, v in valeur.items():
+                    alias[champ] = copy.deepcopy(v)
+            else:
+                alias["valeur"] = copy.deepcopy(valeur)
+            for champ in ("intensite", "fiabilite", "seuil", "adaptation"):
+                alias[champ] = _clamp(alias.get(champ), 0, 1)
+            alias["source"] = source_normalisee(
+                alias.get("source") or source_defaut)
+            alias["categorie"] = "alias-herite-agrege"
+            alias["compte_dans_couverture"] = False
+            continue
+        if nom not in capteurs:
+            continue
+        sens = capteurs[nom]
+        if isinstance(valeur, dict):
+            for champ in ("valeur", "intensite", "fiabilite", "seuil",
+                          "adaptation", "source"):
+                if champ in valeur:
+                    sens[champ] = copy.deepcopy(valeur[champ])
+            if "valeur" in valeur and "intensite" not in valeur \
+                    and _est_nombre(valeur["valeur"]):
+                sens["intensite"] = _clamp(valeur["valeur"], 0, 1)
+            if "source" not in valeur:
+                sens["source"] = source_normalisee(source_defaut)
+        else:
+            sens["valeur"] = copy.deepcopy(valeur)
+            sens["source"] = source_normalisee(source_defaut)
+            if _est_nombre(valeur):
+                sens["intensite"] = _clamp(valeur, 0, 1)
+            elif sens["intensite"] <= 0:
+                # Valeur qualitative rapportée : signal présent.
+                sens["intensite"] = max(sens["seuil"], 0.5)
+        capteurs[nom] = _normaliser_sens(nom, sens)
+        modifies.append(nom)
+    return modifies
+
+
+def ecrire_sens(etat, nom, valeur=None, intensite=None, fiabilite=None,
+                seuil=None, adaptation=None, source="vecu", detail=None):
+    """Écrit un sens (ou l'alias hérité) et applique ses effets réels.
+
+    detail : dict partiel optionnel (valeur/intensite/fiabilite/seuil/
+    adaptation/source), prioritaire sur les paramètres nommés.
+    Retourne {sens, effets, objectifs_sensoriels, couverture}."""
+    assurer_etat(etat)
+    detail = dict(detail or {})
+    for champ, v in (("valeur", valeur), ("intensite", intensite),
+                     ("fiabilite", fiabilite), ("seuil", seuil),
+                     ("adaptation", adaptation), ("source", source)):
+        if v is not None and champ not in detail:
+            detail[champ] = v
+    if nom != ALIAS_SENS_HERITE and nom not in SENS_CANONIQUES:
+        raise ValueError("sens inconnu : %s" % nom)
+    modifies = _appliquer_sens_fournis(etat, {nom: detail},
+                                       detail.get("source") or "vecu")
+    resultat = _appliquer_effets_sens(etat, modifies)
+    return {"sens": lire_sens(etat, nom), "effets": resultat["effets"],
+            "objectifs_sensoriels": resultat["objectifs_sensoriels"],
+            "couverture": couverture_sens(etat)}
 
 
 # ---------------------------------------------------------------- morale
@@ -562,18 +1068,13 @@ def ajouter_prediction(etat, cle, valeur_prevue, confiance=0.72):
 def percevoir(etat, evenement, options=None):
     assurer_etat(etat)
     evenement = evenement or {}
-    for nom, valeur in (evenement.get("capteurs") or {}).items():
-        if nom not in etat["corps"]["capteurs"]:
-            continue
-        if isinstance(valeur, dict) and ("valeur" in valeur
-                                         or "fiabilite" in valeur):
-            etat["corps"]["capteurs"][nom]["valeur"] = copy.deepcopy(
-                valeur.get("valeur"))
-            if valeur.get("fiabilite") is not None:
-                etat["corps"]["capteurs"][nom]["fiabilite"] = _clamp(
-                    valeur["fiabilite"], 0, 1)
-        else:
-            etat["corps"]["capteurs"][nom]["valeur"] = copy.deepcopy(valeur)
+    fournis = {}
+    for cle_fournie in ("capteurs", "sens"):
+        if isinstance(evenement.get(cle_fournie), dict):
+            fournis.update(evenement[cle_fournie])
+    modifies = _appliquer_sens_fournis(
+        etat, fournis, evenement.get("source") or "vecu")
+    effets_sens = _appliquer_effets_sens(etat, modifies)
     if evenement.get("lieu"):
         etat["corps"]["lieu"] = _texte(evenement["lieu"])
     if evenement.get("position"):
@@ -603,6 +1104,10 @@ def percevoir(etat, evenement, options=None):
         if etat["corps"][cle] > seuil:
             contenus.append({"type": "corps", "contenu": cle,
                              "pertinence": etat["corps"][cle]})
+    for objectif_sens in etat["corps"]["objectifs_sensoriels"][:3]:
+        contenus.append({"type": "sens", "contenu": objectif_sens["texte"],
+                         "sens": objectif_sens["sens"],
+                         "pertinence": objectif_sens["priorite"]})
     contenus.sort(key=lambda c: -c["pertinence"])
     retenus = contenus[:etat["attention"]["capacite"]]
     etat["attention"]["contenus"] = copy.deepcopy(retenus)
@@ -632,13 +1137,18 @@ def percevoir(etat, evenement, options=None):
 
     capteurs = etat["corps"]["capteurs"]
     return {
-        "capteurs": copy.deepcopy(capteurs), "lieu": etat["corps"]["lieu"],
+        "capteurs": copy.deepcopy(capteurs),
+        "sens": copy.deepcopy(capteurs),
+        "couverture_sens": couverture_sens(etat),
+        "effets_sensoriels": effets_sens["effets"],
+        "objectifs_sensoriels": copy.deepcopy(
+            effets_sens["objectifs_sensoriels"]),
+        "lieu": etat["corps"]["lieu"],
         "schema_corporel": copy.deepcopy(etat["corps"]["schema"]),
         "attention": copy.deepcopy(retenus),
         "capacite_attention": etat["attention"]["capacite"],
         "surprises": surprises,
-        "fiabilite_moyenne": _arrondir(
-            sum(c["fiabilite"] for c in capteurs.values()) / len(capteurs)),
+        "fiabilite_moyenne": couverture_sens(etat)["fiabilite_moyenne"],
     }
 
 
@@ -698,7 +1208,10 @@ def _simuler_zones(etat, evenement, reaction, options):
     zones["miroir"]["auto_evaluation"] = {
         "avatar": {"etat": avatar["etat"], "humeur": avatar["humeur"],
                    "posture": avatar["posture"], "lieu": avatar["lieu"]},
-        "attribution": "c est moi qui vis cela",
+        "attribution": ("c est moi qui vis cela"
+                        if etat["corps"].get("attribution_corps") == "soi"
+                        else "attribution du corps incertaine, a verifier"),
+        "attribution_corps": etat["corps"].get("attribution_corps"),
         "source_evenement": source_normalisee(evenement.get("source")),
         "coherence": _arrondir(_clamp(
             100 - abs(etat["motifs"]["souffrance"] - etat["motifs"]["plaisir"])
@@ -760,11 +1273,16 @@ def _objectifs_trois_cerveaux(etat, evenement, simulation):
         petit = {"cerveau": "petit_cerveau",
                  "texte": "se reposer et consolider",
                  "priorite": 80, "horizon": "survie"}
+    sensoriels = _recalculer_objectifs_sensoriels(etat)
+    if sensoriels and sensoriels[0]["priorite"] > petit["priorite"]:
+        petit = dict(sensoriels[0])
     propositions = [conscient, subconscient, petit]
     return {"propositions": propositions,
             "retenu": max(propositions, key=lambda o: o["priorite"]),
+            "objectifs_sensoriels": copy.deepcopy(sensoriels),
             "arbitrage": "priorites explicites conscient=50 subconscient=55 "
-                         "petit_cerveau=60, besoins corporels urgents prioritaires"}
+                         "petit_cerveau=60, besoins corporels urgents et "
+                         "objectifs sensoriels prioritaires"}
 
 
 def _composer_monologue(etat, evenement, perception, reaction, simulation,
@@ -792,6 +1310,10 @@ def _composer_monologue(etat, evenement, perception, reaction, simulation,
         "Je retiens l objectif du %s : %s." % (
             objectifs["retenu"]["cerveau"], objectifs["retenu"]["texte"]),
     ]
+    sensoriels = etat["corps"].get("objectifs_sensoriels") or []
+    if sensoriels:
+        morceaux.insert(-1, "Mon corps signale : %s (sens %s)." % (
+            sensoriels[0]["texte"], sensoriels[0]["sens"]))
     return " ".join(morceaux)
 
 
@@ -1054,12 +1576,28 @@ def accomplir_experience(etat, preparation, action, consequence, options=None):
         consequence["reussite"] = max(consequence["reussite"], 0.58)
     _journaliser(etat, "action", action_executee)
     action_norm = normaliser(action_executee)
+    def _reduire_sens(cle, delta):
+        sens = etat["corps"]["capteurs"][cle]
+        sens["intensite"] = _clamp(sens["intensite"] - delta, 0, 1)
+        if _est_nombre(sens.get("valeur")):
+            sens["valeur"] = _clamp(sens["valeur"] - delta, 0, 1)
+
     if re.search(r"manger|repas", action_norm):
         etat["corps"]["faim"] = _clamp(etat["corps"]["faim"] - 35, 0, 100)
         etat["corps"]["energie"] = _clamp(etat["corps"]["energie"] + 18, 0, 100)
-    if re.search(r"dormir|repos", action_norm):
+        _reduire_sens("faim", 0.35)
+    if re.search(r"boire|hydrater", action_norm):
+        etat["corps"]["soif"] = _clamp(
+            etat["corps"].get("soif", 0) - 40, 0, 100)
+        _reduire_sens("soif", 0.4)
+    if re.search(r"dormir|repos|soulager", action_norm):
         etat["corps"]["fatigue"] = _clamp(etat["corps"]["fatigue"] - 30, 0, 100)
         etat["corps"]["energie"] = _clamp(etat["corps"]["energie"] + 15, 0, 100)
+        _reduire_sens("fatigue", 0.3)
+        for cle_douleur in ("douleur-mecanique", "douleur-thermique",
+                            "douleur-chimique", "demangeaison", "nausee"):
+            _reduire_sens(cle_douleur, 0.3)
+    _recalculer_objectifs_sensoriels(etat)
     if re.search(r"marcher|aller|deplacer", action_norm):
         etat["corps"]["position"]["x"] += 1
         etat["corps"]["energie"] = _clamp(etat["corps"]["energie"] - 4, 0, 100)
@@ -1249,6 +1787,15 @@ def avancer_temps(etat, duree, options=None):
             etat["corps"]["fatigue"] + part * 22, 0, 100)
         etat["corps"]["energie"] = _clamp(
             etat["corps"]["energie"] - part * 12, 0, 100)
+        for cle_sens, cle_corps in (("faim", "faim"),
+                                    ("fatigue", "fatigue"),
+                                    ("energie-glycemie", "energie")):
+            sens = etat["corps"]["capteurs"][cle_sens]
+            sens["intensite"] = _clamp(
+                etat["corps"][cle_corps] / 100.0, 0, 1)
+            if _est_nombre(sens.get("valeur")):
+                sens["valeur"] = sens["intensite"]
+        _recalculer_objectifs_sensoriels(etat)
         for s in etat["souvenirs"]:
             if s.get("niveau", 1) >= 10:
                 continue
@@ -1379,6 +1926,13 @@ def indicateurs(etat):
         "sommeil": {"reves": len(etat["sommeil"]["reves"]),
                     "consolidations": etat["sommeil"]["consolidations"]},
         "culpabilite": copy.deepcopy(etat["culpabilite"]),
+        "sens": dict(couverture_sens(etat),
+                     objectifs_sensoriels=copy.deepcopy(
+                         etat["corps"].get("objectifs_sensoriels") or []),
+                     attribution_corps=etat["corps"].get(
+                         "attribution_corps"),
+                     deplacement_prudent=etat["corps"].get(
+                         "deplacement_prudent")),
     }
 
 
@@ -1480,6 +2034,17 @@ class BoucleFonctionnelle:
     def repondre(self, message, options=None):
         return repondre(self.etat, message, options)
 
+    def lire_sens(self, nom=None):
+        return lire_sens(self.etat, nom)
+
+    def ecrire_sens(self, nom, valeur=None, intensite=None, fiabilite=None,
+                    seuil=None, adaptation=None, source="vecu", detail=None):
+        return ecrire_sens(self.etat, nom, valeur, intensite, fiabilite,
+                           seuil, adaptation, source, detail)
+
+    def couverture_sens(self):
+        return couverture_sens(self.etat)
+
     def indicateurs(self):
         return indicateurs(self.etat)
 
@@ -1496,6 +2061,10 @@ class BoucleFonctionnelle:
 
 __all__ = [
     "VERSION", "SOURCES", "EMOTIONS", "REGLES_MORALES", "ETAPES_BOUCLE",
+    "SENS_CANONIQUES", "CATEGORIES_SENS", "ALIAS_SENS_HERITE",
+    "AGREGAT_INTEROCEPTION", "creer_capteurs_sens", "migrer_sens",
+    "lire_sens", "ecrire_sens", "couverture_sens", "niveau_sens",
+    "sens_percu", "intensite_effective_sens",
     "BoucleFonctionnelle", "creer_etat", "assurer_etat", "evaluer_morale",
     "percevoir", "preparer_experience", "accomplir_experience", "vivre",
     "imaginer", "recevoir_information", "rever", "chercher_souvenirs",

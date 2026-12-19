@@ -17,14 +17,65 @@ function CA.Nouvelle(description, entite)
     local self = setmetatable({}, Meta)
     self.noyau = Noyau.creer(description or {nom = "Nora", age = 29})
     self.entite = entite
+    self.rayonPerception = 512
     self:ChargerEtat()
     return self
 end
+-- 30 sens canoniques : API lire/ecrire/lister/couverture (30/30).
+function Meta:LireSens(cle) return self.noyau:lireSensBoucle(cle) end
+function Meta:EcrireSens(cle, valeur, intensite, source, fiabilite)
+    return self.noyau:ecrireSensBoucle(cle, valeur, intensite, source,
+        fiabilite)
+end
+function Meta:ListerSens() return self.noyau:listerSensBoucle() end
+function Meta:CouvertureSens() return self.noyau:couvertureSensBoucle() end
+-- Capteurs natifs GMod (API moteur seulement) -> sens canoniques.
+-- Le reste (faim, soif, odeur...) n'existe pas dans GMod : entree
+-- hote documentee via EcrireSens.
+function Meta:MettreAJourCapteurs()
+    if not IsValid(self.entite) then return end
+    local ent = self.entite
+    local p = ent:GetPos()
+    local proches = ents.FindInSphere(p, self.rayonPerception)
+    self:EcrireSens("vue", #proches .. " entites proches",
+        math.min(1, #proches / 20), "vecu", 0.9)
+    self:EcrireSens("proprioception",
+        string.format("x=%.0f y=%.0f z=%.0f", p.x, p.y, p.z),
+        0.95, "vecu", 0.95)
+    local vel = ent:GetVelocity()
+    local vitesse = vel:Length()
+    self:EcrireSens("kinesthesie", vitesse > 10 and "en mouvement"
+        or "immobile", math.min(1, vitesse / 500), "vecu", 0.9)
+    if vel.z < -300 then -- chute : acceleration + equilibre fragilise
+        self:EcrireSens("acceleration-lineaire", "chute",
+            math.min(1, -vel.z / 1000), "vecu", 0.88)
+        self:EcrireSens("equilibre", "chute", 0.3, "vecu", 0.9)
+    end
+    if ent.Health and ent.GetMaxHealth and ent:GetMaxHealth() > 0 then
+        local ratio = ent:Health() / ent:GetMaxHealth()
+        self:EcrireSens("energie-glycemie", ratio, ratio, "vecu", 0.9)
+        if ratio < 0.5 then
+            self:EcrireSens("douleur-mecanique", "sante basse",
+                1 - ratio, "vecu", 0.9)
+        end
+    end
+end
+function Meta:MettreAJour(dt)
+    self:MettreAJourCapteurs()
+    if dt and dt > 0 then
+        self.noyau:avancerTempsBoucle(dt / 600) -- 600 s = 1 jour vecu
+    end
+end
 function Meta:VivreEvenement(texte, actionProposee)
+    self:MettreAJourCapteurs()
     local capteurs = {}
     if IsValid(self.entite) then
         local p = self.entite:GetPos()
-        capteurs = {position_x = p.x, position_y = p.y, position_z = p.z}
+        capteurs = {vue = {valeur = "scene autour de moi", intensite = 0.8,
+            source = "vecu"},
+            proprioception = {valeur = string.format(
+                "x=%.0f y=%.0f z=%.0f", p.x, p.y, p.z),
+                intensite = 0.95, source = "vecu"}}
     end
     local r = self.noyau:vivre({texte = texte, source = "vecu",
         action_proposee = actionProposee or "", capteurs = capteurs})
@@ -60,6 +111,17 @@ if SERVER then
     hook.Add("PlayerSay", "ConscienceArtificielleParler", function(joueur, texte)
         if CA.instance then CA.instance:Parler(joueur, texte) end
     end)
+    -- Degats reels du moteur -> douleur mecanique / thermique.
+    hook.Add("EntityTakeDamage", "ConscienceArtificielleDouleur",
+        function(cible, degats)
+            if not CA.instance or cible ~= CA.instance.entite then return end
+            local typeDegats = degats:GetDamageType()
+            local cle = (typeDegats == DMG_BURN or typeDegats == DMG_SLOWBURN)
+                and "douleur-thermique" or "douleur-mecanique"
+            CA.instance:EcrireSens(cle, "degats recus",
+                math.min(1, degats:GetDamage() / 100), "vecu", 0.95)
+            CA.instance:SauvegarderEtat()
+        end)
     hook.Add("PlayerInitialSpawn", "ConscienceArtificielleArrivee", function(joueur)
         if CA.instance then
             CA.instance:VivreEvenement(joueur:Nick() .. " entre dans le monde", "accueillir")

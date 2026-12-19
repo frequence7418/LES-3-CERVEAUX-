@@ -3,6 +3,26 @@
 // aucun compilateur TypeScript n'a été exécuté dans cette passe.
 
 export type SourceExperience = "vecu" | "imagine" | "reve" | "information-recue";
+export type CleSens = "vue" | "ouie" | "odorat" | "gout" | "toucher" | "vibration" | "etirement-peau" | "proprioception" | "kinesthesie" | "equilibre" | "acceleration-lineaire" | "rotation-tete" | "chaleur" | "froid" | "douleur-mecanique" | "douleur-thermique" | "douleur-chimique" | "demangeaison" | "faim" | "soif" | "satiete" | "nausee" | "besoin-uriner" | "besoin-defequer" | "respiration" | "rythme-cardiaque" | "tension-viscerale" | "energie-glycemie" | "fatigue" | "agence-corps";
+export type CategorieSens = "recepteurs-externes" | "proprio-vestibulaire" | "interoception" | "perception-integree";
+export interface SensCorps {
+  valeur: unknown; intensite: number; fiabilite: number; seuil: number;
+  adaptation: number; source: SourceExperience; categorie: CategorieSens;
+  [cle: string]: unknown;
+}
+export interface CouvertureSens {
+  presents: number; complets: number; total: 30; couverture: string;
+  manquants: string[]; incomplets: string[];
+  parCategorie: Record<CategorieSens, { presents: number; total: number }>;
+  aliasInteroception: { present: boolean; compteDansLes30: false; note: string };
+}
+export interface EffetsSens {
+  souffranceAjoutee: number; anxieteAjoutee: number; calmeAjoute: number;
+  objectifs: Array<{ texte: string; priorite: number; sourceSens: string }>;
+  posturePrudente: boolean; deplacementPrudent: boolean;
+  attributionCorps: "soi" | "incertaine" | "dissociee"; couverture: string;
+  [cle: string]: unknown;
+}
 export type EtapeBoucle =
   | "perception" | "ressenti" | "mondeVirtuel" | "monologue" | "objectif"
   | "action" | "consequence" | "enregistrement" | "adaptation";
@@ -146,6 +166,7 @@ export interface IndicateursBoucle {
   predictions: { total: number; verifiees: number };
   sommeil: { reves: number; consolidations: number };
   culpabilite: { valeur: number; causes: unknown[]; reparations: unknown[] };
+  sens?: { couverture: CouvertureSens; effets: EffetsSens | null };
 }
 
 export interface PaquetEtatBoucle {
@@ -199,6 +220,11 @@ export interface Boucle {
   exporterEtat(): string;
   importerEtat(paquet: string | PaquetEtatBoucle): EtatBoucle;
   etatCanonique(): string;
+  migrerSens(): { ajoutes: number; couverture: CouvertureSens };
+  lireSens(cle?: CleSens | "interoception"): SensCorps | { sens: Record<CleSens, SensCorps>; aliasInteroception: SensCorps; couverture: CouvertureSens };
+  ecrireSens(cle: CleSens | "interoception", entree: unknown, options?: Record<string, unknown>): { sens: SensCorps; effets: EffetsSens; couverture: CouvertureSens };
+  couvertureSens(): CouvertureSens;
+  appliquerEffetsSens(): EffetsSens;
 }
 
 export declare class Conscience {
@@ -233,6 +259,11 @@ export declare class Conscience {
   ablationBoucle(mecanisme: string): IndicateursBoucle;
   exporterEtatBoucle(): string;
   importerEtatBoucle(paquet: string | PaquetEtatBoucle): EtatBoucle;
+  migrerSens(): { ajoutes: number; couverture: CouvertureSens };
+  lireSens(cle?: CleSens | "interoception"): SensCorps | { sens: Record<CleSens, SensCorps>; aliasInteroception: SensCorps; couverture: CouvertureSens };
+  ecrireSens(cle: CleSens | "interoception", entree: unknown, options?: Record<string, unknown>): { sens: SensCorps; effets: EffetsSens; couverture: CouvertureSens };
+  couvertureSens(): CouvertureSens;
+  appliquerEffetsSens(): EffetsSens;
 }
 
 export declare function creerConscience(description: DescriptionPersonnage, parametres?: ParametresNoyau): Conscience;
@@ -247,6 +278,15 @@ export declare const REGLES_PETIT_CERVEAU: string[];
 export declare const SEPT_PECHES: string[];
 export declare const FORMULES_REVE: string[];
 export declare function similariteMots(a: string, b: string): number;
+export declare const SENS_30: Array<{ cle: CleSens; categorie: CategorieSens; valeur: unknown; intensite: number; fiabilite: number; seuil: number; adaptation: number }>;
+export declare const CATEGORIES_SENS: CategorieSens[];
+export declare const SOURCES_SENS: SourceExperience[];
+export declare function sensParDefaut(): Record<string, SensCorps>;
+export declare function migrerSens(etat: EtatBoucle): { ajoutes: number; couverture: CouvertureSens };
+export declare function lireSens(etat: EtatBoucle, cle?: CleSens | "interoception"): SensCorps | { sens: Record<CleSens, SensCorps>; aliasInteroception: SensCorps; couverture: CouvertureSens };
+export declare function ecrireSens(etat: EtatBoucle, cle: CleSens | "interoception", entree: unknown, options?: Record<string, unknown>): { sens: SensCorps; effets: EffetsSens; couverture: CouvertureSens };
+export declare function couvertureSens(etat: EtatBoucle): CouvertureSens;
+export declare function appliquerEffetsSens(etat: EtatBoucle): EffetsSens;
 export declare class PenduleChaotique {
   constructor(longueur?: number, gravite?: number);
   [cle: string]: unknown;

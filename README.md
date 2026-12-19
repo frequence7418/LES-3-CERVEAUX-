@@ -48,3 +48,8 @@ g++ -std=c++17 -Wall -Wextra code-noyau-conscience/tests/noyau-cpp-test.cpp -o /
 ```
 
 État des noyaux portables et limites par langage/extension : voir `code-noyau-conscience/BOUCLE-FONCTIONNELLE.md`.
+
+
+## Les trente sens du personnage/avatar
+
+Le personnage/avatar porte les 30 sens humains au complet, dans le programme principal, le moteur `boucle-fonctionnelle.js`, tous les noyaux de `code-noyau-conscience` et toutes les extensions, en code pur sans bibliothèque externe : vue, ouïe, odorat, goût, toucher, vibration, étirement de la peau, proprioception, kinesthésie, équilibre, accélération linéaire, rotation de la tête, chaleur, froid, douleur mécanique, douleur thermique, douleur chimique, démangeaison, faim, soif, satiété, nausée, besoin d'uriner, besoin de déféquer, respiration, rythme cardiaque, tension viscérale, énergie/glycémie, fatigue et agence du corps (perception intégrée). Chaque sens porte valeur, intensité, fiabilité, seuil, adaptation, source (vécu/imaginé/rêvé/reçu) et catégorie, et alimente réellement la boucle (douleur → souffrance et objectif de soulagement, faim/soif → manger/boire, fatigue → repos, équilibre bas → posture prudente, agence du corps → attribution). L'ancien capteur unique « interoception » reste un alias hérité agrégé documenté, jamais compté dans les 30 ; la migration des anciennes sauvegardes se fait par ajout seulement. API : `ConscienceAPI.sens()`, `ecrireSens()`, `couvertureSens()`, `sensQuartier()`, `ecrireSensQuartier()`. Ce sont des variables fonctionnelles du modèle, pas des mesures d'un corps réel.

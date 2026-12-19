@@ -65,10 +65,69 @@ func parler(message: String) -> String:
 	reponse_texte.emit(texte)
 	return texte
 
+## 30 sens canoniques : API lire/écrire/lister/couverture (30/30).
+func lire_sens(cle: String) -> Dictionary:
+	return noyau.lire_sens_boucle(cle)
+
+func ecrire_sens(cle: String, valeur: Variant, intensite: Variant = null,
+		source: Variant = "vecu", fiabilite: Variant = null) -> Dictionary:
+	return noyau.ecrire_sens_boucle(cle, valeur, intensite, source, fiabilite)
+
+func lister_sens() -> Array:
+	return noyau.lister_sens_boucle()
+
+func couverture_sens() -> Dictionary:
+	return noyau.couverture_sens_boucle()
+
+## Santé optionnelle branchée par l'hôte (0..1) : Godot n'a pas de
+## santé native, c'est une entrée hôte documentée, pas un capteur inventé.
+@export var sante_hote: float = -1.0
+var _vitesse_precedente: Vector3 = Vector3.ZERO
+
 func _capteurs() -> Dictionary:
-	# Capteurs hôte seulement : position de scène, aucun vécu inventé.
-	return {"position_x": global_position.x, "position_y": global_position.y,
-		"position_z": global_position.z}
+	# Capteurs natifs Godot (API moteur seulement) -> sens canoniques.
+	# Le reste (faim, soif, odeur...) n'existe pas dans Godot : entrée
+	# hôte documentée via ecrire_sens().
+	var c: Dictionary = {}
+	var p := global_position
+	c["proprioception"] = {"valeur": "x=%.1f y=%.1f z=%.1f" % [p.x, p.y, p.z],
+		"intensite": 0.95, "source": "vecu"}
+	c["vue"] = {"valeur": "scène autour de moi", "intensite": 0.8,
+		"source": "vecu"}
+	var corps := get_parent() as CharacterBody3D
+	if corps == null:
+		corps = self as CharacterBody3D
+	if corps != null:
+		var vel: Vector3 = corps.velocity
+		c["kinesthesie"] = {"valeur": "en mouvement" if vel.length() > 0.1
+			else "immobile", "intensite": clampf(vel.length() / 10.0, 0.0, 1.0),
+			"source": "vecu"}
+		var accel: float = (vel - _vitesse_precedente).length()
+		_vitesse_precedente = vel
+		if accel > 1.0:
+			c["acceleration-lineaire"] = {"valeur": "accélération",
+				"intensite": clampf(accel / 20.0, 0.0, 1.0), "source": "vecu"}
+		if vel.y < -5.0: # chute
+			c["equilibre"] = {"valeur": "chute", "intensite": 0.3,
+				"source": "vecu"}
+		c["agence-corps"] = {"valeur": "corps contrôlé par le personnage",
+			"intensite": 0.9, "source": "vecu"}
+	if sante_hote >= 0.0:
+		var ratio := clampf(sante_hote, 0.0, 1.0)
+		c["energie-glycemie"] = {"valeur": ratio, "intensite": ratio,
+			"source": "vecu"}
+		if ratio < 0.5:
+			c["douleur-mecanique"] = {"valeur": "santé basse",
+				"intensite": 1.0 - ratio, "source": "vecu"}
+	return c
+
+## Dégâts signalés par l'hôte (signal de jeu) -> douleur mécanique.
+func recevoir_degats(montant: float, thermique: bool = false) -> Dictionary:
+	var cle := "douleur-thermique" if thermique else "douleur-mecanique"
+	var r := ecrire_sens(cle, "dégâts reçus", clampf(montant / 100.0, 0.0, 1.0),
+		"vecu", 0.95)
+	sauvegarder_etat()
+	return r
 
 func sauvegarder_etat() -> bool:
 	var f := FileAccess.open(fichier_sauvegarde, FileAccess.WRITE)

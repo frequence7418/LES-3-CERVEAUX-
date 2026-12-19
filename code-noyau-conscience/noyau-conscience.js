@@ -33,6 +33,12 @@
  * - Dans le navigateur, chargez d'abord `boucle-fonctionnelle.js` (il pose
  *   le global `BoucleFonctionnelle`), puis ce fichier (il pose le global
  *   `NoyauConscience`). Aucun chargeur de modules n'est requis.
+ * - Les 30 sens du personnage/avatar (cles canoniques SENS_30, categories
+ *   recepteurs-externes/proprio-vestibulaire/interoception/perception-
+ *   integree) vivent dans `boucleEtat.corps.capteurs`, chacun avec
+ *   {valeur,intensite,fiabilite,seuil,adaptation,source,categorie} ;
+ *   API lireSens/ecrireSens/couvertureSens/appliquerEffetsSens/migrerSens.
+ *   L'ancien « interoception » est un alias herite agrege non compte.
  * - L'API historique de `Conscience` est inchangée. Les méthodes ajoutées
  *   (`vivre`, `imaginer`, `recevoirInformation`, `reverBoucle`,
  *   `avancerTempsBoucle`, `controlerAvatarPetitCerveau`,
@@ -219,6 +225,328 @@ const FORMULES_REVE = (() => {
   return formules; // exactement 100
 })();
 
+/* ---------------- Les 30 sens du personnage / avatar ----------------
+ * Liste canonique (cles ASCII exactes, ordre fixe) demandee par Scientia
+ * le 2026-12-18 : les trente sens au complet, dans le noyau conscience.
+ * Categories : recepteurs-externes, proprio-vestibulaire, interoception,
+ * perception-integree. Chaque sens porte { valeur, intensite 0..1,
+ * fiabilite 0..1, seuil 0..1, adaptation 0..1, source
+ * vecu/imagine/reve/information-recue, categorie }.
+ * L'ancien capteur unique « interoception » des 8 sens d'origine est
+ * conserve comme ALIAS HERITE AGREGE documente (aliasHerite: true) :
+ * il n'est PAS compte dans les 30 et sa valeur n'est jamais ecrasee par
+ * la migration. Migration AJOUT SEULEMENT depuis les 8 sens : les
+ * valeurs/fiabilites existantes sont preservees, seuls les sens et les
+ * champs manquants sont ajoutes. Effets reels (appliquerEffetsSens) :
+ * douleur/demangeaison/nausee -> souffrance + objectif de soulagement ;
+ * faim/soif -> manger/boire ; fatigue/energie basse -> repos ;
+ * equilibre/proprioception bas -> posture et deplacement prudents ;
+ * respiration/rythme-cardiaque/tension-viscerale -> anxiete/calme ;
+ * agence-corps -> attribution du corps et de l'avatar. Ce sont des
+ * variables fonctionnelles du modele, pas des mesures d'un corps reel. */
+
+const SENS_30 = [
+  { cle: "vue", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.9, seuil: 0.1, adaptation: 0.3 },
+  { cle: "ouie", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.88, seuil: 0.1, adaptation: 0.3 },
+  { cle: "odorat", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.78, seuil: 0.15, adaptation: 0.5 },
+  { cle: "gout", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.75, seuil: 0.15, adaptation: 0.4 },
+  { cle: "toucher", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.92, seuil: 0.08, adaptation: 0.35 },
+  { cle: "vibration", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.85, seuil: 0.12, adaptation: 0.45 },
+  { cle: "etirement-peau", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.8, seuil: 0.15, adaptation: 0.4 },
+  { cle: "proprioception", categorie: "proprio-vestibulaire", valeur: "debout", intensite: 0.9, fiabilite: 0.95, seuil: 0.1, adaptation: 0.2 },
+  { cle: "kinesthesie", categorie: "proprio-vestibulaire", valeur: "immobile", intensite: 0.5, fiabilite: 0.9, seuil: 0.12, adaptation: 0.25 },
+  { cle: "equilibre", categorie: "proprio-vestibulaire", valeur: 0.95, intensite: 0.95, fiabilite: 0.95, seuil: 0.1, adaptation: 0.2 },
+  { cle: "acceleration-lineaire", categorie: "proprio-vestibulaire", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.15, adaptation: 0.3 },
+  { cle: "rotation-tete", categorie: "proprio-vestibulaire", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.15, adaptation: 0.3 },
+  { cle: "chaleur", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.85, seuil: 0.2, adaptation: 0.5 },
+  { cle: "froid", categorie: "recepteurs-externes", valeur: null, intensite: 0, fiabilite: 0.85, seuil: 0.2, adaptation: 0.5 },
+  { cle: "douleur-mecanique", categorie: "recepteurs-externes", valeur: 0, intensite: 0, fiabilite: 0.9, seuil: 0.1, adaptation: 0.1 },
+  { cle: "douleur-thermique", categorie: "recepteurs-externes", valeur: 0, intensite: 0, fiabilite: 0.9, seuil: 0.1, adaptation: 0.1 },
+  { cle: "douleur-chimique", categorie: "recepteurs-externes", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.12, adaptation: 0.1 },
+  { cle: "demangeaison", categorie: "recepteurs-externes", valeur: 0, intensite: 0, fiabilite: 0.8, seuil: 0.15, adaptation: 0.2 },
+  { cle: "faim", categorie: "interoception", valeur: 0.25, intensite: 0.25, fiabilite: 0.85, seuil: 0.3, adaptation: 0.3 },
+  { cle: "soif", categorie: "interoception", valeur: 0.25, intensite: 0.25, fiabilite: 0.85, seuil: 0.3, adaptation: 0.3 },
+  { cle: "satiete", categorie: "interoception", valeur: 0.5, intensite: 0.5, fiabilite: 0.8, seuil: 0.3, adaptation: 0.3 },
+  { cle: "nausee", categorie: "interoception", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.15, adaptation: 0.15 },
+  { cle: "besoin-uriner", categorie: "interoception", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.3, adaptation: 0.2 },
+  { cle: "besoin-defequer", categorie: "interoception", valeur: 0, intensite: 0, fiabilite: 0.85, seuil: 0.3, adaptation: 0.2 },
+  { cle: "respiration", categorie: "interoception", valeur: 0.5, intensite: 0.5, fiabilite: 0.9, seuil: 0.1, adaptation: 0.3 },
+  { cle: "rythme-cardiaque", categorie: "interoception", valeur: 0.5, intensite: 0.5, fiabilite: 0.9, seuil: 0.1, adaptation: 0.25 },
+  { cle: "tension-viscerale", categorie: "interoception", valeur: 0.2, intensite: 0.2, fiabilite: 0.8, seuil: 0.2, adaptation: 0.25 },
+  { cle: "energie-glycemie", categorie: "interoception", valeur: 0.8, intensite: 0.8, fiabilite: 0.85, seuil: 0.25, adaptation: 0.3 },
+  { cle: "fatigue", categorie: "interoception", valeur: 0.2, intensite: 0.2, fiabilite: 0.85, seuil: 0.3, adaptation: 0.3 },
+  { cle: "agence-corps", categorie: "perception-integree", valeur: 1, intensite: 1, fiabilite: 0.9, seuil: 0.2, adaptation: 0.2 },
+];
+const CATEGORIES_SENS = ["recepteurs-externes", "proprio-vestibulaire",
+  "interoception", "perception-integree"];
+const SOURCES_SENS = ["vecu", "imagine", "reve", "information-recue"];
+const SENS_PAR_CLE = {};
+for (const s of SENS_30) SENS_PAR_CLE[s.cle] = s;
+
+function bornerSens(v, defaut) {
+  const n = Number(v);
+  return isFinite(n) ? Math.max(0, Math.min(1, n)) : defaut;
+}
+function clonerSens(v) {
+  return v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+}
+function sourceSensValide(source) {
+  const s = String(source == null ? "vecu" : source).toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-");
+  if (!SOURCES_SENS.includes(s)) {
+    throw new Error("source de sens invalide : " + source
+      + " (vecu, imagine, reve ou information-recue)");
+  }
+  return s;
+}
+// Capteurs par defaut : les 30 sens canoniques + l'alias herite.
+function sensParDefaut() {
+  const capteurs = {};
+  for (const s of SENS_30) {
+    capteurs[s.cle] = { valeur: clonerSens(s.valeur), intensite: s.intensite,
+      fiabilite: s.fiabilite, seuil: s.seuil, adaptation: s.adaptation,
+      source: "vecu", categorie: s.categorie };
+  }
+  capteurs.interoception = { valeur: null, fiabilite: 0.85, intensite: 0,
+    seuil: 0.2, adaptation: 0.25, source: "vecu", categorie: "interoception",
+    aliasHerite: true, compteDansLes30: false,
+    note: "alias herite agrege des anciens 8 sens, non compte dans les 30 sens",
+    agrege: SENS_30.filter((s) => s.categorie === "interoception").map((s) => s.cle) };
+  return capteurs;
+}
+// Migration ajout seulement : ne supprime rien, n'ecrase aucune valeur
+// existante, ajoute les sens/champs manquants et documente l'alias.
+function migrerSensEtat(etat) {
+  if (!etat || typeof etat !== "object") throw new Error("migrerSens : etat manquant");
+  if (!etat.corps || typeof etat.corps !== "object") etat.corps = {};
+  if (!etat.corps.capteurs || typeof etat.corps.capteurs !== "object") etat.corps.capteurs = {};
+  const capteurs = etat.corps.capteurs;
+  const defauts = sensParDefaut();
+  let ajoutes = 0;
+  for (const s of SENS_30) {
+    const actuel = capteurs[s.cle];
+    if (!actuel || typeof actuel !== "object") {
+      capteurs[s.cle] = defauts[s.cle]; ajoutes += 1;
+      // Coherence avec les scalaires corporels historiques a la creation.
+      if (s.cle === "faim" && typeof etat.corps.faim === "number") {
+        capteurs[s.cle].valeur = capteurs[s.cle].intensite = bornerSens(etat.corps.faim / 100, 0.25);
+      }
+      if (s.cle === "fatigue" && typeof etat.corps.fatigue === "number") {
+        capteurs[s.cle].valeur = capteurs[s.cle].intensite = bornerSens(etat.corps.fatigue / 100, 0.2);
+      }
+      if (s.cle === "energie-glycemie" && typeof etat.corps.energie === "number") {
+        capteurs[s.cle].valeur = capteurs[s.cle].intensite = bornerSens(etat.corps.energie / 100, 0.8);
+      }
+    } else {
+      // Valeur et fiabilite existantes preservees ; champs manquants ajoutes.
+      if (!("valeur" in actuel)) actuel.valeur = clonerSens(s.valeur);
+      if (typeof actuel.intensite !== "number") {
+        actuel.intensite = typeof actuel.valeur === "number"
+          ? bornerSens(actuel.valeur, s.intensite) : s.intensite;
+      }
+      if (typeof actuel.fiabilite !== "number") actuel.fiabilite = s.fiabilite;
+      if (typeof actuel.seuil !== "number") actuel.seuil = s.seuil;
+      if (typeof actuel.adaptation !== "number") actuel.adaptation = s.adaptation;
+      if (!SOURCES_SENS.includes(actuel.source)) actuel.source = "vecu";
+      actuel.categorie = s.categorie;
+      actuel.intensite = bornerSens(actuel.intensite, s.intensite);
+      actuel.fiabilite = bornerSens(actuel.fiabilite, s.fiabilite);
+      actuel.seuil = bornerSens(actuel.seuil, s.seuil);
+      actuel.adaptation = bornerSens(actuel.adaptation, s.adaptation);
+    }
+  }
+  const alias = capteurs.interoception;
+  if (!alias || typeof alias !== "object") {
+    capteurs.interoception = defauts.interoception;
+  } else {
+    if (!("valeur" in alias)) alias.valeur = null;
+    if (typeof alias.fiabilite !== "number") alias.fiabilite = 0.85;
+    if (typeof alias.intensite !== "number") alias.intensite = 0;
+    if (typeof alias.seuil !== "number") alias.seuil = 0.2;
+    if (typeof alias.adaptation !== "number") alias.adaptation = 0.25;
+    if (!SOURCES_SENS.includes(alias.source)) alias.source = "vecu";
+    alias.categorie = "interoception";
+    alias.aliasHerite = true;
+    alias.compteDansLes30 = false;
+    if (!alias.note) alias.note = defauts.interoception.note;
+    if (!Array.isArray(alias.agrege)) alias.agrege = defauts.interoception.agrege;
+  }
+  return { ajoutes: ajoutes, couverture: couvertureSensEtat(etat) };
+}
+function couvertureSensEtat(etat) {
+  const capteurs = (etat && etat.corps && etat.corps.capteurs) || {};
+  const champs = ["valeur", "intensite", "fiabilite", "seuil", "adaptation", "source", "categorie"];
+  const manquants = [], incomplets = [], parCategorie = {};
+  for (const cat of CATEGORIES_SENS) parCategorie[cat] = { presents: 0, total: 0 };
+  let presents = 0, complets = 0;
+  for (const s of SENS_30) {
+    parCategorie[s.categorie].total += 1;
+    const actuel = capteurs[s.cle];
+    if (!actuel || typeof actuel !== "object") { manquants.push(s.cle); continue; }
+    presents += 1; parCategorie[s.categorie].presents += 1;
+    const ok = champs.every((c) => c in actuel)
+      && ["intensite", "fiabilite", "seuil", "adaptation"]
+        .every((c) => typeof actuel[c] === "number" && actuel[c] >= 0 && actuel[c] <= 1)
+      && SOURCES_SENS.includes(actuel.source) && actuel.categorie === s.categorie;
+    if (ok) complets += 1; else incomplets.push(s.cle);
+  }
+  return { presents: presents, complets: complets, total: 30,
+    couverture: complets + "/30", manquants: manquants, incomplets: incomplets,
+    parCategorie: parCategorie,
+    aliasInteroception: { present: !!(capteurs.interoception && typeof capteurs.interoception === "object"),
+      compteDansLes30: false,
+      note: "alias herite agrege, documente, jamais compte dans les 30 sens" } };
+}
+function lireSensEtat(etat, cle) {
+  migrerSensEtat(etat);
+  if (cle == null) {
+    const sens = {};
+    for (const s of SENS_30) sens[s.cle] = clonerSens(etat.corps.capteurs[s.cle]);
+    return { sens: sens, aliasInteroception: clonerSens(etat.corps.capteurs.interoception),
+      couverture: couvertureSensEtat(etat) };
+  }
+  if (cle === "interoception") return clonerSens(etat.corps.capteurs.interoception);
+  if (!SENS_PAR_CLE[cle]) throw new Error("sens inconnu : " + cle);
+  return clonerSens(etat.corps.capteurs[cle]);
+}
+// Ecrit un sens : scalaire (valeur ; nombre 0..1 = aussi intensite) ou
+// objet partiel {valeur,intensite,fiabilite,seuil,adaptation,source}.
+// Applique ensuite les effets reels et retourne {sens, effets, couverture}.
+function ecrireSensEtat(etat, cle, entree, options) {
+  migrerSensEtat(etat);
+  options = options || {};
+  const capteurs = etat.corps.capteurs;
+  if (cle === "interoception") { // alias herite : valeur preservee/ecrite, jamais compte
+    const alias = capteurs.interoception;
+    if (entree && typeof entree === "object") {
+      if ("valeur" in entree) alias.valeur = clonerSens(entree.valeur);
+      for (const c of ["intensite", "fiabilite", "seuil", "adaptation"]) {
+        if (typeof entree[c] === "number") alias[c] = bornerSens(entree[c], alias[c]);
+      }
+      if (entree.source != null) alias.source = sourceSensValide(entree.source);
+    } else alias.valeur = clonerSens(entree);
+    return { sens: clonerSens(alias), aliasHerite: true,
+      effets: appliquerEffetsSensEtat(etat), couverture: couvertureSensEtat(etat) };
+  }
+  const def = SENS_PAR_CLE[cle];
+  if (!def) throw new Error("sens inconnu : " + cle);
+  const sens = capteurs[cle];
+  if (entree && typeof entree === "object" && !Array.isArray(entree)) {
+    if ("valeur" in entree) {
+      sens.valeur = clonerSens(entree.valeur);
+      if (typeof entree.valeur === "number" && typeof entree.intensite !== "number") {
+        sens.intensite = bornerSens(entree.valeur, sens.intensite);
+      }
+    }
+    for (const c of ["intensite", "fiabilite", "seuil", "adaptation"]) {
+      if (typeof entree[c] === "number") sens[c] = bornerSens(entree[c], sens[c]);
+    }
+    if (entree.source != null) sens.source = sourceSensValide(entree.source);
+  } else {
+    sens.valeur = clonerSens(entree);
+    if (typeof entree === "number") sens.intensite = bornerSens(entree, sens.intensite);
+  }
+  if (options.source != null) sens.source = sourceSensValide(options.source);
+  if (typeof options.intensite === "number") sens.intensite = bornerSens(options.intensite, sens.intensite);
+  sens.categorie = def.categorie;
+  // Adaptation : une stimulation au-dessus du seuil adapte le recepteur.
+  if (options.adapter !== false && sens.intensite > sens.seuil) {
+    sens.adaptation = Math.min(0.95, sens.adaptation + 0.02 * sens.intensite);
+  }
+  // Synchronisation des scalaires corporels historiques.
+  if (cle === "faim") etat.corps.faim = Math.round(sens.intensite * 100);
+  if (cle === "fatigue") etat.corps.fatigue = Math.round(sens.intensite * 100);
+  if (cle === "energie-glycemie") etat.corps.energie = Math.round(sens.intensite * 100);
+  if (cle.indexOf("douleur-") === 0) {
+    etat.corps.douleur = Math.round(100 * Math.max(
+      capteurs["douleur-mecanique"].intensite, capteurs["douleur-thermique"].intensite,
+      capteurs["douleur-chimique"].intensite));
+  }
+  return { sens: clonerSens(sens), effets: appliquerEffetsSensEtat(etat),
+    couverture: couvertureSensEtat(etat) };
+}
+function niveauSens(sens) {
+  return typeof sens.valeur === "number" ? bornerSens(sens.valeur, sens.intensite) : sens.intensite;
+}
+function intensiteEffectiveSens(sens) {
+  // Sous le seuil, le signal est attenue ; l'adaptation attenue aussi.
+  const base = sens.intensite < sens.seuil ? sens.intensite * 0.25 : sens.intensite;
+  return base * (1 - sens.adaptation * 0.5) * (0.5 + sens.fiabilite * 0.5);
+}
+// Effets reels des 30 sens sur souffrance, emotions, objectifs, posture
+// et attribution. Contributions appliquees en delta (aucune accumulation
+// si on recalcule a etat egal).
+function appliquerEffetsSensEtat(etat) {
+  migrerSensEtat(etat);
+  const capteurs = etat.corps.capteurs;
+  const eff = (cle) => intensiteEffectiveSens(capteurs[cle]);
+  const declencheurs = [], objectifs = [];
+  const ajouterObjectif = (texte, priorite, sens) => {
+    objectifs.push({ texte: texte, priorite: priorite, sourceSens: sens, horizon: "corps" });
+    declencheurs.push(sens);
+  };
+  const douleur = Math.max(eff("douleur-mecanique"), eff("douleur-thermique"), eff("douleur-chimique"));
+  const souffrance = Math.min(60, 45 * douleur + 25 * eff("demangeaison") + 30 * eff("nausee"));
+  if (Math.max(capteurs["douleur-mecanique"].intensite, capteurs["douleur-thermique"].intensite,
+      capteurs["douleur-chimique"].intensite, capteurs.demangeaison.intensite,
+      capteurs.nausee.intensite) >= 0.55) {
+    ajouterObjectif("soulager la douleur et retrouver un etat corporel supportable", 88, "douleur");
+  }
+  if (capteurs.faim.intensite >= 0.55) ajouterObjectif("manger pour repondre a la faim", 80, "faim");
+  if (capteurs.soif.intensite >= 0.55) ajouterObjectif("boire pour repondre a la soif", 82, "soif");
+  if (capteurs.fatigue.intensite >= 0.55 || niveauSens(capteurs["energie-glycemie"]) <= 0.3) {
+    ajouterObjectif("se reposer pour restaurer l energie", 84, "fatigue");
+  }
+  if (capteurs["besoin-uriner"].intensite >= 0.6) ajouterObjectif("repondre au besoin d uriner", 76, "besoin-uriner");
+  if (capteurs["besoin-defequer"].intensite >= 0.6) ajouterObjectif("repondre au besoin de defequer", 76, "besoin-defequer");
+  if (capteurs.chaleur.intensite >= 0.7) ajouterObjectif("se proteger de la chaleur", 70, "chaleur");
+  if (capteurs.froid.intensite >= 0.7) ajouterObjectif("se proteger du froid", 70, "froid");
+  const equilibre = niveauSens(capteurs.equilibre);
+  const proprio = niveauSens(capteurs.proprioception);
+  const prudent = equilibre < 0.45 || proprio < 0.45;
+  if (prudent) ajouterObjectif("stabiliser sa posture et se deplacer prudemment", 78, "equilibre");
+  const deviation = Math.max(Math.abs(niveauSens(capteurs.respiration) - 0.5) * 2,
+    Math.abs(niveauSens(capteurs["rythme-cardiaque"]) - 0.5) * 2,
+    Math.max(0, capteurs["tension-viscerale"].intensite - 0.35));
+  const anxiete = Math.min(45, 40 * deviation);
+  const calme = deviation < 0.25 ? 10 * (1 - deviation / 0.25) : 0;
+  const agence = niveauSens(capteurs["agence-corps"]);
+  const attribution = agence >= 0.6 ? "soi" : (agence >= 0.35 ? "incertaine" : "dissociee");
+  // Delta par rapport a la contribution precedente (pas d'accumulation).
+  const precedent = etat.corps.effetsSens || { souffranceAjoutee: 0, anxieteAjoutee: 0, calmeAjoute: 0 };
+  if (!etat.motifs || typeof etat.motifs !== "object") etat.motifs = { souffrance: 10 };
+  etat.motifs.souffrance = Math.max(0, Math.min(100,
+    (etat.motifs.souffrance || 0) + souffrance - (precedent.souffranceAjoutee || 0)));
+  if (!etat.emotions || typeof etat.emotions !== "object") etat.emotions = {};
+  const ajusterEmotion = (nom, delta) => {
+    const e = etat.emotions[nom];
+    if (e && typeof e === "object") e.intensite = Math.max(0, Math.min(100, (e.intensite || 0) + delta));
+    else if (typeof e === "number") etat.emotions[nom] = Math.max(0, Math.min(100, e + delta));
+    else etat.emotions[nom] = { intensite: Math.max(0, Math.min(100, delta)), cause: "sens corporels", depuis: null };
+  };
+  ajusterEmotion("anxiete", anxiete - (precedent.anxieteAjoutee || 0));
+  ajusterEmotion("calme", calme - (precedent.calmeAjoute || 0));
+  // Objectifs issus des sens : remplaces, jamais empiles en double.
+  if (!Array.isArray(etat.objectifs)) etat.objectifs = [];
+  etat.objectifs = etat.objectifs.filter((o) => !(o && typeof o === "object" && o.sourceSens));
+  for (const o of objectifs) etat.objectifs.push(o);
+  etat.corps.posturePrudente = prudent;
+  etat.corps.deplacementPrudent = prudent;
+  if (!etat.corps.schema || typeof etat.corps.schema !== "object") etat.corps.schema = {};
+  etat.corps.schema.proprietaire = agence >= 0.35 ? "soi" : "incertain";
+  if (!etat.avatarPetitCerveau || typeof etat.avatarPetitCerveau !== "object") etat.avatarPetitCerveau = {};
+  etat.avatarPetitCerveau.attributionCorps = attribution;
+  etat.avatarPetitCerveau.posturePrudente = prudent;
+  const effets = { souffranceAjoutee: Math.round(souffrance * 100) / 100,
+    anxieteAjoutee: Math.round(anxiete * 100) / 100,
+    calmeAjoute: Math.round(calme * 100) / 100,
+    objectifs: objectifs, posturePrudente: prudent, deplacementPrudent: prudent,
+    attributionCorps: attribution, agenceCorps: agence,
+    sensDeclencheurs: declencheurs, couverture: couvertureSensEtat(etat).couverture };
+  etat.corps.effetsSens = effets;
+  return clonerSens(effets);
+}
+
 /* ---------------- Moteur de boucle fonctionnelle partagé ----------------
  * Résolution, dans l'ordre : moteur injecté, global navigateur
  * `BoucleFonctionnelle`, puis `require` relatif sous Node. Échec = null
@@ -351,6 +679,9 @@ class Conscience {
       ? this._moteurBoucle.creerEtat(descriptionPourBoucle(this),
         p.graineBoucle ? { graine: p.graineBoucle } : undefined)
       : null;
+    // Les 30 sens : migration ajout seulement de l'etat de boucle (les
+    // 8 anciens capteurs sont preserves, l'alias interoception documente).
+    if (this.boucleEtat) migrerSensEtat(this.boucleEtat);
   }
 
   /* ----- Boucle fonctionnelle partagée (façade) -----
@@ -388,13 +719,63 @@ class Conscience {
     }
   }
 
+  /* ----- Les 30 sens (lire/ecrire/couverture/effets) -----
+   * Etat porte par boucleEtat.corps.capteurs ; si le moteur de boucle
+   * est absent, un etat corporel local minimal porte les sens pour que
+   * l'API reste utilisable avec le noyau copie seul. */
+  _etatSens() {
+    if (this.boucleEtat) return this.boucleEtat;
+    if (!this._etatSensLocal) {
+      this._etatSensLocal = { corps: { capteurs: {}, schema: { proprietaire: "soi" } },
+        motifs: this.motifs, emotions: {}, objectifs: this.objectifs,
+        avatarPetitCerveau: {} };
+      migrerSensEtat(this._etatSensLocal);
+    }
+    return this._etatSensLocal;
+  }
+  _synchroniserSensVersHistorique() {
+    const etat = this._etatSens();
+    if (etat.motifs && typeof etat.motifs.souffrance === "number") {
+      this.motifs.souffrance = borner(etat.motifs.souffrance, 0, 100);
+    }
+    const anx = etat.emotions && etat.emotions.anxiete;
+    if (anx && typeof anx.intensite === "number") this.emotions["anxiété"] = borner(anx.intensite, 0, 100);
+    const calme = etat.emotions && etat.emotions.calme;
+    if (calme && typeof calme.intensite === "number") this.emotions.calme = borner(calme.intensite, 0, 100);
+  }
+  migrerSens() { return migrerSensEtat(this._etatSens()); }
+  lireSens(cle) { return lireSensEtat(this._etatSens(), cle); }
+  ecrireSens(cle, entree, options) {
+    const r = ecrireSensEtat(this._etatSens(), cle, entree, options);
+    this._synchroniserSensVersHistorique();
+    return r;
+  }
+  couvertureSens() { return couvertureSensEtat(this._etatSens()); }
+  appliquerEffetsSens() {
+    const r = appliquerEffetsSensEtat(this._etatSens());
+    this._synchroniserSensVersHistorique();
+    return r;
+  }
   // Boucle complète : vécu -> ressenti -> monde virtuel différencié ->
   // monologue -> objectif -> action -> conséquence -> enregistrement ->
   // adaptation. `evenement` : { texte, source, capteurs, lieu, ... }.
   vivre(evenement, options) {
     const moteur = this.moteurBoucle();
-    const resultat = moteur.vivre(this.boucleEtat, evenement || {}, options || {});
+    const ev = evenement || {};
+    // Sens fournis (capteurs ou sens) : champs complets + source de
+    // l'evenement, avant le cycle ; le moteur voit les memes valeurs.
+    const fournis = Object.assign({}, ev.capteurs || {}, ev.sens || {});
+    for (const cle of Object.keys(fournis)) {
+      if (SENS_PAR_CLE[cle] || cle === "interoception") {
+        ecrireSensEtat(this.boucleEtat, cle, fournis[cle],
+          { source: ev.source || "vecu" });
+      }
+    }
+    const resultat = moteur.vivre(this.boucleEtat, ev, options || {});
+    resultat.sens = { couverture: couvertureSensEtat(this.boucleEtat),
+      effets: appliquerEffetsSensEtat(this.boucleEtat) };
     this._synchroniserDepuisBoucle();
+    this._synchroniserSensVersHistorique();
     return resultat;
   }
   imaginer(texteImagine, options) {
@@ -448,18 +829,23 @@ class Conscience {
   // Indicateurs fonctionnels observables seulement : aucune preuve
   // d'expérience subjective réelle, aucun pourcentage de vraie conscience.
   indicateursBoucle() {
-    return this.moteurBoucle().indicateurs(this.boucleEtat);
+    const ind = this.moteurBoucle().indicateurs(this.boucleEtat);
+    ind.sens = { couverture: couvertureSensEtat(this.boucleEtat),
+      effets: clonerSens(this.boucleEtat.corps.effetsSens || null) };
+    return ind;
   }
   ablationBoucle(mecanisme) {
     return this.moteurBoucle().ablation(this.boucleEtat, mecanisme);
   }
   // Export/import exacts de l'état de boucle, avec somme de contrôle.
   exporterEtatBoucle() {
+    migrerSensEtat(this.boucleEtat);
     return this.moteurBoucle().exporterEtat(this.boucleEtat);
   }
   importerEtatBoucle(texteExporte) {
     const moteur = this.moteurBoucle();
     this.boucleEtat = moteur.importerEtat(texteExporte);
+    migrerSensEtat(this.boucleEtat); // anciens paquets 8 sens : ajout seulement
     this._synchroniserDepuisBoucle();
     return this.boucleEtat;
   }
@@ -1311,6 +1697,11 @@ if (typeof module !== "undefined" && module.exports) {
     REGLES_PETIT_CERVEAU, SEPT_PECHES, FORMULES_REVE, similariteMots,
     // Ajouts boucle fonctionnelle (rétrocompatibles) :
     chargerBoucleFonctionnelle,
+    // Les 30 sens (etat de boucle) :
+    SENS_30, CATEGORIES_SENS, SOURCES_SENS, sensParDefaut,
+    migrerSens: migrerSensEtat, lireSens: lireSensEtat,
+    ecrireSens: ecrireSensEtat, couvertureSens: couvertureSensEtat,
+    appliquerEffetsSens: appliquerEffetsSensEtat,
     BoucleFonctionnelle: chargerBoucleFonctionnelle(null)
   };
 }
@@ -1318,6 +1709,10 @@ if (typeof window !== "undefined") {
   window.NoyauConscience = {
     Conscience, PenduleChaotique, EMOTIONS, PLAFONDS_EMOTIONS,
     REGLES_PETIT_CERVEAU, SEPT_PECHES, FORMULES_REVE, similariteMots,
-    chargerBoucleFonctionnelle
+    chargerBoucleFonctionnelle,
+    SENS_30, CATEGORIES_SENS, SOURCES_SENS, sensParDefaut,
+    migrerSens: migrerSensEtat, lireSens: lireSensEtat,
+    ecrireSens: ecrireSensEtat, couvertureSens: couvertureSensEtat,
+    appliquerEffetsSens: appliquerEffetsSensEtat
   };
 }

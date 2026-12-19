@@ -92,6 +92,13 @@
  * gardien, sans persistance. Un gardien peut héberger ce noyau ; ce noyau
  * ne sait rien du gardien.
  *
+ * Les 30 sens du personnage/avatar (sens30(), categories recepteurs-
+ * externes/proprio-vestibulaire/interoception/perception-integree)
+ * vivent dans corps.capteurs avec valeur/intensite/fiabilite/seuil/
+ * adaptation/source/categorie ; API migrerSens/lireSens/ecrireSens/
+ * couvertureSens/appliquerEffetsSens. L'ancien 'interoception' est un
+ * alias herite agrege, jamais compte dans les 30.
+ *
  * Personnage de démo : entièrement fictif, inventé pour ce fichier. Aucun
  * élément d'un monde existant n'y est repris.
  */
@@ -1457,6 +1464,455 @@ class NoyauConscience
         ];
     }
 
+    // ----- Les 30 sens du personnage / avatar (Scientia, 2026-12-18) -----
+    // Liste canonique, cles ASCII exactes, ordre fixe. Categories :
+    // recepteurs-externes, proprio-vestibulaire, interoception,
+    // perception-integree. Chaque sens : valeur, intensite 0..1,
+    // fiabilite 0..1, seuil 0..1, adaptation 0..1, source
+    // vecu/imagine/reve/information-recue, categorie. L'ancien capteur
+    // unique 'interoception' des 8 sens d'origine est conserve comme
+    // alias herite agrege documente (aliasHerite, compteDansLes30=false),
+    // jamais compte dans les 30, valeur jamais ecrasee par la migration.
+    // Migration ajout seulement depuis les 8 sens. Effets reels :
+    // douleur/demangeaison/nausee -> souffrance + objectif soulagement ;
+    // faim/soif -> manger/boire ; fatigue/energie basse -> repos ;
+    // equilibre/proprioception bas -> posture/deplacement prudents ;
+    // respiration/rythme/tension -> anxiete/calme ; agence-corps ->
+    // attribution du corps et de l'avatar. Variables du modele, pas des
+    // mesures d'un corps reel. API etat : sens30/sensParDefaut/
+    // migrerSensEtat/lireSensEtat/ecrireSensEtat/couvertureSensEtat/
+    // appliquerEffetsSensEtat ; API instance : migrerSens/lireSens/
+    // ecrireSens/couvertureSens/appliquerEffetsSens.
+
+    public static function sens30()
+    {
+        return [
+            ['cle' => 'vue', 'categorie' => 'recepteurs-externes', 'valeur' => null, 'intensite' => 0, 'fiabilite' => 0.9, 'seuil' => 0.1, 'adaptation' => 0.3],
+            ['cle' => 'ouie', 'categorie' => 'recepteurs-externes', 'valeur' => null, 'intensite' => 0, 'fiabilite' => 0.88, 'seuil' => 0.1, 'adaptation' => 0.3],
+            ['cle' => 'odorat', 'categorie' => 'recepteurs-externes', 'valeur' => null, 'intensite' => 0, 'fiabilite' => 0.78, 'seuil' => 0.15, 'adaptation' => 0.5],
+            ['cle' => 'gout', 'categorie' => 'recepteurs-externes', 'valeur' => null, 'intensite' => 0, 'fiabilite' => 0.75, 'seuil' => 0.15, 'adaptation' => 0.4],
+            ['cle' => 'toucher', 'categorie' => 'recepteurs-externes', 'valeur' => null, 'intensite' => 0, 'fiabilite' => 0.92, 'seuil' => 0.08, 'adaptation' => 0.35],
+            ['cle' => 'vibration', 'categorie' => 'recepteurs-externes', 'valeur' => null, 'intensite' => 0, 'fiabilite' => 0.85, 'seuil' => 0.12, 'adaptation' => 0.45],
+            ['cle' => 'etirement-peau', 'categorie' => 'recepteurs-externes', 'valeur' => null, 'intensite' => 0, 'fiabilite' => 0.8, 'seuil' => 0.15, 'adaptation' => 0.4],
+            ['cle' => 'proprioception', 'categorie' => 'proprio-vestibulaire', 'valeur' => 'debout', 'intensite' => 0.9, 'fiabilite' => 0.95, 'seuil' => 0.1, 'adaptation' => 0.2],
+            ['cle' => 'kinesthesie', 'categorie' => 'proprio-vestibulaire', 'valeur' => 'immobile', 'intensite' => 0.5, 'fiabilite' => 0.9, 'seuil' => 0.12, 'adaptation' => 0.25],
+            ['cle' => 'equilibre', 'categorie' => 'proprio-vestibulaire', 'valeur' => 0.95, 'intensite' => 0.95, 'fiabilite' => 0.95, 'seuil' => 0.1, 'adaptation' => 0.2],
+            ['cle' => 'acceleration-lineaire', 'categorie' => 'proprio-vestibulaire', 'valeur' => 0, 'intensite' => 0, 'fiabilite' => 0.85, 'seuil' => 0.15, 'adaptation' => 0.3],
+            ['cle' => 'rotation-tete', 'categorie' => 'proprio-vestibulaire', 'valeur' => 0, 'intensite' => 0, 'fiabilite' => 0.85, 'seuil' => 0.15, 'adaptation' => 0.3],
+            ['cle' => 'chaleur', 'categorie' => 'recepteurs-externes', 'valeur' => null, 'intensite' => 0, 'fiabilite' => 0.85, 'seuil' => 0.2, 'adaptation' => 0.5],
+            ['cle' => 'froid', 'categorie' => 'recepteurs-externes', 'valeur' => null, 'intensite' => 0, 'fiabilite' => 0.85, 'seuil' => 0.2, 'adaptation' => 0.5],
+            ['cle' => 'douleur-mecanique', 'categorie' => 'recepteurs-externes', 'valeur' => 0, 'intensite' => 0, 'fiabilite' => 0.9, 'seuil' => 0.1, 'adaptation' => 0.1],
+            ['cle' => 'douleur-thermique', 'categorie' => 'recepteurs-externes', 'valeur' => 0, 'intensite' => 0, 'fiabilite' => 0.9, 'seuil' => 0.1, 'adaptation' => 0.1],
+            ['cle' => 'douleur-chimique', 'categorie' => 'recepteurs-externes', 'valeur' => 0, 'intensite' => 0, 'fiabilite' => 0.85, 'seuil' => 0.12, 'adaptation' => 0.1],
+            ['cle' => 'demangeaison', 'categorie' => 'recepteurs-externes', 'valeur' => 0, 'intensite' => 0, 'fiabilite' => 0.8, 'seuil' => 0.15, 'adaptation' => 0.2],
+            ['cle' => 'faim', 'categorie' => 'interoception', 'valeur' => 0.25, 'intensite' => 0.25, 'fiabilite' => 0.85, 'seuil' => 0.3, 'adaptation' => 0.3],
+            ['cle' => 'soif', 'categorie' => 'interoception', 'valeur' => 0.25, 'intensite' => 0.25, 'fiabilite' => 0.85, 'seuil' => 0.3, 'adaptation' => 0.3],
+            ['cle' => 'satiete', 'categorie' => 'interoception', 'valeur' => 0.5, 'intensite' => 0.5, 'fiabilite' => 0.8, 'seuil' => 0.3, 'adaptation' => 0.3],
+            ['cle' => 'nausee', 'categorie' => 'interoception', 'valeur' => 0, 'intensite' => 0, 'fiabilite' => 0.85, 'seuil' => 0.15, 'adaptation' => 0.15],
+            ['cle' => 'besoin-uriner', 'categorie' => 'interoception', 'valeur' => 0, 'intensite' => 0, 'fiabilite' => 0.85, 'seuil' => 0.3, 'adaptation' => 0.2],
+            ['cle' => 'besoin-defequer', 'categorie' => 'interoception', 'valeur' => 0, 'intensite' => 0, 'fiabilite' => 0.85, 'seuil' => 0.3, 'adaptation' => 0.2],
+            ['cle' => 'respiration', 'categorie' => 'interoception', 'valeur' => 0.5, 'intensite' => 0.5, 'fiabilite' => 0.9, 'seuil' => 0.1, 'adaptation' => 0.3],
+            ['cle' => 'rythme-cardiaque', 'categorie' => 'interoception', 'valeur' => 0.5, 'intensite' => 0.5, 'fiabilite' => 0.9, 'seuil' => 0.1, 'adaptation' => 0.25],
+            ['cle' => 'tension-viscerale', 'categorie' => 'interoception', 'valeur' => 0.2, 'intensite' => 0.2, 'fiabilite' => 0.8, 'seuil' => 0.2, 'adaptation' => 0.25],
+            ['cle' => 'energie-glycemie', 'categorie' => 'interoception', 'valeur' => 0.8, 'intensite' => 0.8, 'fiabilite' => 0.85, 'seuil' => 0.25, 'adaptation' => 0.3],
+            ['cle' => 'fatigue', 'categorie' => 'interoception', 'valeur' => 0.2, 'intensite' => 0.2, 'fiabilite' => 0.85, 'seuil' => 0.3, 'adaptation' => 0.3],
+            ['cle' => 'agence-corps', 'categorie' => 'perception-integree', 'valeur' => 1, 'intensite' => 1, 'fiabilite' => 0.9, 'seuil' => 0.2, 'adaptation' => 0.2],
+        ];
+    }
+
+    public static function categoriesSens()
+    {
+        return ['recepteurs-externes', 'proprio-vestibulaire', 'interoception', 'perception-integree'];
+    }
+
+    private static function bBornerSens($v, $defaut)
+    {
+        return is_numeric($v) ? max(0, min(1, (float) $v)) : $defaut;
+    }
+
+    private static function bSourceSens($source)
+    {
+        $s = str_replace(' ', '-', self::bNormaliser($source === null ? 'vecu' : $source));
+        if (!in_array($s, self::SOURCES_BOUCLE, true)) {
+            throw new Exception('source de sens invalide : ' . $source . ' (vecu, imagine, reve ou information-recue)');
+        }
+        return $s;
+    }
+
+    public static function sensParDefaut()
+    {
+        $capteurs = [];
+        $agrege = [];
+        foreach (self::sens30() as $s) {
+            $capteurs[$s['cle']] = ['valeur' => $s['valeur'], 'intensite' => $s['intensite'],
+                'fiabilite' => $s['fiabilite'], 'seuil' => $s['seuil'], 'adaptation' => $s['adaptation'],
+                'source' => 'vecu', 'categorie' => $s['categorie']];
+            if ($s['categorie'] === 'interoception') {
+                $agrege[] = $s['cle'];
+            }
+        }
+        $capteurs['interoception'] = ['valeur' => null, 'fiabilite' => 0.85, 'intensite' => 0,
+            'seuil' => 0.2, 'adaptation' => 0.25, 'source' => 'vecu', 'categorie' => 'interoception',
+            'aliasHerite' => true, 'compteDansLes30' => false,
+            'note' => 'alias herite agrege des anciens 8 sens, non compte dans les 30 sens',
+            'agrege' => $agrege];
+        return $capteurs;
+    }
+
+    // Migration ajout seulement : rien n'est supprime ni ecrase.
+    public static function migrerSensEtat(&$etat)
+    {
+        if (!is_array($etat)) {
+            throw new Exception('migrerSens : etat manquant');
+        }
+        if (!isset($etat['corps']) || !is_array($etat['corps'])) {
+            $etat['corps'] = [];
+        }
+        if (!isset($etat['corps']['capteurs']) || !is_array($etat['corps']['capteurs'])) {
+            $etat['corps']['capteurs'] = [];
+        }
+        $defauts = self::sensParDefaut();
+        $ajoutes = 0;
+        foreach (self::sens30() as $s) {
+            $cle = $s['cle'];
+            if (!isset($etat['corps']['capteurs'][$cle]) || !is_array($etat['corps']['capteurs'][$cle])) {
+                $etat['corps']['capteurs'][$cle] = $defauts[$cle];
+                $ajoutes++;
+                if ($cle === 'faim' && isset($etat['corps']['faim']) && is_numeric($etat['corps']['faim'])) {
+                    $etat['corps']['capteurs'][$cle]['valeur'] = self::bBornerSens($etat['corps']['faim'] / 100, 0.25);
+                    $etat['corps']['capteurs'][$cle]['intensite'] = $etat['corps']['capteurs'][$cle]['valeur'];
+                }
+                if ($cle === 'fatigue' && isset($etat['corps']['fatigue']) && is_numeric($etat['corps']['fatigue'])) {
+                    $etat['corps']['capteurs'][$cle]['valeur'] = self::bBornerSens($etat['corps']['fatigue'] / 100, 0.2);
+                    $etat['corps']['capteurs'][$cle]['intensite'] = $etat['corps']['capteurs'][$cle]['valeur'];
+                }
+                if ($cle === 'energie-glycemie' && isset($etat['corps']['energie']) && is_numeric($etat['corps']['energie'])) {
+                    $etat['corps']['capteurs'][$cle]['valeur'] = self::bBornerSens($etat['corps']['energie'] / 100, 0.8);
+                    $etat['corps']['capteurs'][$cle]['intensite'] = $etat['corps']['capteurs'][$cle]['valeur'];
+                }
+            } else {
+                $actuel = $etat['corps']['capteurs'][$cle];
+                if (!array_key_exists('valeur', $actuel)) {
+                    $actuel['valeur'] = $s['valeur'];
+                }
+                if (!isset($actuel['intensite']) || !is_numeric($actuel['intensite'])) {
+                    $actuel['intensite'] = is_numeric($actuel['valeur']) ? self::bBornerSens($actuel['valeur'], $s['intensite']) : $s['intensite'];
+                }
+                foreach (['fiabilite', 'seuil', 'adaptation'] as $champ) {
+                    if (!isset($actuel[$champ]) || !is_numeric($actuel[$champ])) {
+                        $actuel[$champ] = $s[$champ];
+                    }
+                    $actuel[$champ] = self::bBornerSens($actuel[$champ], $s[$champ]);
+                }
+                $actuel['intensite'] = self::bBornerSens($actuel['intensite'], $s['intensite']);
+                if (!isset($actuel['source']) || !in_array($actuel['source'], self::SOURCES_BOUCLE, true)) {
+                    $actuel['source'] = 'vecu';
+                }
+                $actuel['categorie'] = $s['categorie'];
+                $etat['corps']['capteurs'][$cle] = $actuel;
+            }
+        }
+        if (!isset($etat['corps']['capteurs']['interoception']) || !is_array($etat['corps']['capteurs']['interoception'])) {
+            $etat['corps']['capteurs']['interoception'] = $defauts['interoception'];
+        } else {
+            $alias = $etat['corps']['capteurs']['interoception'];
+            if (!array_key_exists('valeur', $alias)) {
+                $alias['valeur'] = null;
+            }
+            foreach (['fiabilite' => 0.85, 'intensite' => 0, 'seuil' => 0.2, 'adaptation' => 0.25] as $champ => $def) {
+                if (!isset($alias[$champ]) || !is_numeric($alias[$champ])) {
+                    $alias[$champ] = $def;
+                }
+            }
+            if (!isset($alias['source']) || !in_array($alias['source'], self::SOURCES_BOUCLE, true)) {
+                $alias['source'] = 'vecu';
+            }
+            $alias['categorie'] = 'interoception';
+            $alias['aliasHerite'] = true;
+            $alias['compteDansLes30'] = false;
+            if (empty($alias['note'])) {
+                $alias['note'] = $defauts['interoception']['note'];
+            }
+            if (!isset($alias['agrege']) || !is_array($alias['agrege'])) {
+                $alias['agrege'] = $defauts['interoception']['agrege'];
+            }
+            $etat['corps']['capteurs']['interoception'] = $alias;
+        }
+        return ['ajoutes' => $ajoutes, 'couverture' => self::couvertureSensEtat($etat)];
+    }
+
+    public static function couvertureSensEtat($etat)
+    {
+        $capteurs = isset($etat['corps']['capteurs']) && is_array($etat['corps']['capteurs']) ? $etat['corps']['capteurs'] : [];
+        $parCategorie = [];
+        foreach (self::categoriesSens() as $cat) {
+            $parCategorie[$cat] = ['presents' => 0, 'total' => 0];
+        }
+        $presents = 0;
+        $complets = 0;
+        $manquants = [];
+        $incomplets = [];
+        foreach (self::sens30() as $s) {
+            $parCategorie[$s['categorie']]['total']++;
+            if (!isset($capteurs[$s['cle']]) || !is_array($capteurs[$s['cle']])) {
+                $manquants[] = $s['cle'];
+                continue;
+            }
+            $presents++;
+            $parCategorie[$s['categorie']]['presents']++;
+            $a = $capteurs[$s['cle']];
+            $ok = array_key_exists('valeur', $a) && isset($a['source'], $a['categorie'])
+                && in_array($a['source'], self::SOURCES_BOUCLE, true) && $a['categorie'] === $s['categorie'];
+            foreach (['intensite', 'fiabilite', 'seuil', 'adaptation'] as $champ) {
+                if (!isset($a[$champ]) || !is_numeric($a[$champ]) || $a[$champ] < 0 || $a[$champ] > 1) {
+                    $ok = false;
+                }
+            }
+            if ($ok) {
+                $complets++;
+            } else {
+                $incomplets[] = $s['cle'];
+            }
+        }
+        return ['presents' => $presents, 'complets' => $complets, 'total' => 30,
+            'couverture' => $complets . '/30', 'manquants' => $manquants, 'incomplets' => $incomplets,
+            'parCategorie' => $parCategorie,
+            'aliasInteroception' => ['present' => isset($capteurs['interoception']) && is_array($capteurs['interoception']),
+                'compteDansLes30' => false,
+                'note' => 'alias herite agrege, documente, jamais compte dans les 30 sens']];
+    }
+
+    public static function lireSensEtat(&$etat, $cle = null)
+    {
+        self::migrerSensEtat($etat);
+        if ($cle === null) {
+            $sens = [];
+            foreach (self::sens30() as $s) {
+                $sens[$s['cle']] = $etat['corps']['capteurs'][$s['cle']];
+            }
+            return ['sens' => $sens, 'aliasInteroception' => $etat['corps']['capteurs']['interoception'],
+                'couverture' => self::couvertureSensEtat($etat)];
+        }
+        if ($cle === 'interoception') {
+            return $etat['corps']['capteurs']['interoception'];
+        }
+        foreach (self::sens30() as $s) {
+            if ($s['cle'] === $cle) {
+                return $etat['corps']['capteurs'][$cle];
+            }
+        }
+        throw new Exception('sens inconnu : ' . $cle);
+    }
+
+    public static function ecrireSensEtat(&$etat, $cle, $entree, $options = null)
+    {
+        self::migrerSensEtat($etat);
+        if (!is_array($options)) {
+            $options = [];
+        }
+        if ($cle === 'interoception') {
+            $alias = $etat['corps']['capteurs']['interoception'];
+            if (is_array($entree)) {
+                if (array_key_exists('valeur', $entree)) {
+                    $alias['valeur'] = $entree['valeur'];
+                }
+                foreach (['intensite', 'fiabilite', 'seuil', 'adaptation'] as $champ) {
+                    if (isset($entree[$champ]) && is_numeric($entree[$champ])) {
+                        $alias[$champ] = self::bBornerSens($entree[$champ], $alias[$champ]);
+                    }
+                }
+                if (isset($entree['source'])) {
+                    $alias['source'] = self::bSourceSens($entree['source']);
+                }
+            } else {
+                $alias['valeur'] = $entree;
+            }
+            $etat['corps']['capteurs']['interoception'] = $alias;
+            return ['sens' => $alias, 'aliasHerite' => true,
+                'effets' => self::appliquerEffetsSensEtat($etat), 'couverture' => self::couvertureSensEtat($etat)];
+        }
+        $def = null;
+        foreach (self::sens30() as $s) {
+            if ($s['cle'] === $cle) {
+                $def = $s;
+            }
+        }
+        if ($def === null) {
+            throw new Exception('sens inconnu : ' . $cle);
+        }
+        $sens = $etat['corps']['capteurs'][$cle];
+        if (is_array($entree)) {
+            if (array_key_exists('valeur', $entree)) {
+                $sens['valeur'] = $entree['valeur'];
+                if (is_numeric($entree['valeur']) && !isset($entree['intensite'])) {
+                    $sens['intensite'] = self::bBornerSens($entree['valeur'], $sens['intensite']);
+                }
+            }
+            foreach (['intensite', 'fiabilite', 'seuil', 'adaptation'] as $champ) {
+                if (isset($entree[$champ]) && is_numeric($entree[$champ])) {
+                    $sens[$champ] = self::bBornerSens($entree[$champ], $sens[$champ]);
+                }
+            }
+            if (isset($entree['source'])) {
+                $sens['source'] = self::bSourceSens($entree['source']);
+            }
+        } else {
+            $sens['valeur'] = $entree;
+            if (is_numeric($entree)) {
+                $sens['intensite'] = self::bBornerSens($entree, $sens['intensite']);
+            }
+        }
+        if (isset($options['source'])) {
+            $sens['source'] = self::bSourceSens($options['source']);
+        }
+        if (isset($options['intensite']) && is_numeric($options['intensite'])) {
+            $sens['intensite'] = self::bBornerSens($options['intensite'], $sens['intensite']);
+        }
+        $sens['categorie'] = $def['categorie'];
+        if (!isset($options['adapter']) || $options['adapter'] !== false) {
+            if ($sens['intensite'] > $sens['seuil']) {
+                $sens['adaptation'] = min(0.95, $sens['adaptation'] + 0.02 * $sens['intensite']);
+            }
+        }
+        $etat['corps']['capteurs'][$cle] = $sens;
+        if ($cle === 'faim') {
+            $etat['corps']['faim'] = (int) round($sens['intensite'] * 100);
+        }
+        if ($cle === 'fatigue') {
+            $etat['corps']['fatigue'] = (int) round($sens['intensite'] * 100);
+        }
+        if ($cle === 'energie-glycemie') {
+            $etat['corps']['energie'] = (int) round($sens['intensite'] * 100);
+        }
+        if (strpos($cle, 'douleur-') === 0) {
+            $etat['corps']['douleur'] = (int) round(100 * max(
+                $etat['corps']['capteurs']['douleur-mecanique']['intensite'],
+                $etat['corps']['capteurs']['douleur-thermique']['intensite'],
+                $etat['corps']['capteurs']['douleur-chimique']['intensite']));
+        }
+        return ['sens' => $sens, 'effets' => self::appliquerEffetsSensEtat($etat),
+            'couverture' => self::couvertureSensEtat($etat)];
+    }
+
+    private static function bNiveauSens($sens)
+    {
+        return is_numeric($sens['valeur']) ? self::bBornerSens($sens['valeur'], $sens['intensite']) : $sens['intensite'];
+    }
+
+    private static function bIntensiteEffectiveSens($sens)
+    {
+        $base = $sens['intensite'] < $sens['seuil'] ? $sens['intensite'] * 0.25 : $sens['intensite'];
+        return $base * (1 - $sens['adaptation'] * 0.5) * (0.5 + $sens['fiabilite'] * 0.5);
+    }
+
+    // Effets reels, contributions en delta (aucune accumulation).
+    public static function appliquerEffetsSensEtat(&$etat)
+    {
+        self::migrerSensEtat($etat);
+        $capteurs = $etat['corps']['capteurs'];
+        $eff = function ($cle) use ($capteurs) {
+            return self::bIntensiteEffectiveSens($capteurs[$cle]);
+        };
+        $objectifs = [];
+        $declencheurs = [];
+        $ajouter = function ($texte, $priorite, $sens) use (&$objectifs, &$declencheurs) {
+            $objectifs[] = ['texte' => $texte, 'priorite' => $priorite, 'sourceSens' => $sens, 'horizon' => 'corps'];
+            $declencheurs[] = $sens;
+        };
+        $douleur = max($eff('douleur-mecanique'), $eff('douleur-thermique'), $eff('douleur-chimique'));
+        $souffrance = min(60, 45 * $douleur + 25 * $eff('demangeaison') + 30 * $eff('nausee'));
+        if (max($capteurs['douleur-mecanique']['intensite'], $capteurs['douleur-thermique']['intensite'],
+                $capteurs['douleur-chimique']['intensite'], $capteurs['demangeaison']['intensite'],
+                $capteurs['nausee']['intensite']) >= 0.55) {
+            $ajouter('soulager la douleur et retrouver un etat corporel supportable', 88, 'douleur');
+        }
+        if ($capteurs['faim']['intensite'] >= 0.55) {
+            $ajouter('manger pour repondre a la faim', 80, 'faim');
+        }
+        if ($capteurs['soif']['intensite'] >= 0.55) {
+            $ajouter('boire pour repondre a la soif', 82, 'soif');
+        }
+        if ($capteurs['fatigue']['intensite'] >= 0.55 || self::bNiveauSens($capteurs['energie-glycemie']) <= 0.3) {
+            $ajouter('se reposer pour restaurer l energie', 84, 'fatigue');
+        }
+        if ($capteurs['besoin-uriner']['intensite'] >= 0.6) {
+            $ajouter('repondre au besoin d uriner', 76, 'besoin-uriner');
+        }
+        if ($capteurs['besoin-defequer']['intensite'] >= 0.6) {
+            $ajouter('repondre au besoin de defequer', 76, 'besoin-defequer');
+        }
+        if ($capteurs['chaleur']['intensite'] >= 0.7) {
+            $ajouter('se proteger de la chaleur', 70, 'chaleur');
+        }
+        if ($capteurs['froid']['intensite'] >= 0.7) {
+            $ajouter('se proteger du froid', 70, 'froid');
+        }
+        $prudent = self::bNiveauSens($capteurs['equilibre']) < 0.45
+            || self::bNiveauSens($capteurs['proprioception']) < 0.45;
+        if ($prudent) {
+            $ajouter('stabiliser sa posture et se deplacer prudemment', 78, 'equilibre');
+        }
+        $deviation = max(abs(self::bNiveauSens($capteurs['respiration']) - 0.5) * 2,
+            abs(self::bNiveauSens($capteurs['rythme-cardiaque']) - 0.5) * 2,
+            max(0, $capteurs['tension-viscerale']['intensite'] - 0.35));
+        $anxiete = min(45, 40 * $deviation);
+        $calme = $deviation < 0.25 ? 10 * (1 - $deviation / 0.25) : 0;
+        $agence = self::bNiveauSens($capteurs['agence-corps']);
+        $attribution = $agence >= 0.6 ? 'soi' : ($agence >= 0.35 ? 'incertaine' : 'dissociee');
+        $precedent = isset($etat['corps']['effetsSens']) && is_array($etat['corps']['effetsSens'])
+            ? $etat['corps']['effetsSens'] : ['souffranceAjoutee' => 0, 'anxieteAjoutee' => 0, 'calmeAjoute' => 0];
+        if (!isset($etat['motifs']) || !is_array($etat['motifs'])) {
+            $etat['motifs'] = ['souffrance' => 10];
+        }
+        $etat['motifs']['souffrance'] = max(0, min(100,
+            (isset($etat['motifs']['souffrance']) ? $etat['motifs']['souffrance'] : 0)
+            + $souffrance - (isset($precedent['souffranceAjoutee']) ? $precedent['souffranceAjoutee'] : 0)));
+        if (!isset($etat['emotions']) || !is_array($etat['emotions'])) {
+            $etat['emotions'] = [];
+        }
+        foreach (['anxiete' => $anxiete - (isset($precedent['anxieteAjoutee']) ? $precedent['anxieteAjoutee'] : 0),
+                  'calme' => $calme - (isset($precedent['calmeAjoute']) ? $precedent['calmeAjoute'] : 0)] as $nom => $delta) {
+            if (isset($etat['emotions'][$nom]) && is_array($etat['emotions'][$nom])) {
+                $etat['emotions'][$nom]['intensite'] = max(0, min(100,
+                    (isset($etat['emotions'][$nom]['intensite']) ? $etat['emotions'][$nom]['intensite'] : 0) + $delta));
+            } elseif (isset($etat['emotions'][$nom]) && is_numeric($etat['emotions'][$nom])) {
+                $etat['emotions'][$nom] = max(0, min(100, $etat['emotions'][$nom] + $delta));
+            } else {
+                $etat['emotions'][$nom] = ['intensite' => max(0, min(100, $delta)), 'cause' => 'sens corporels', 'depuis' => null];
+            }
+        }
+        if (!isset($etat['objectifs']) || !is_array($etat['objectifs'])) {
+            $etat['objectifs'] = [];
+        }
+        $gardes = [];
+        foreach ($etat['objectifs'] as $o) {
+            if (!(is_array($o) && isset($o['sourceSens']))) {
+                $gardes[] = $o;
+            }
+        }
+        $etat['objectifs'] = array_merge($gardes, $objectifs);
+        $etat['corps']['posturePrudente'] = $prudent;
+        $etat['corps']['deplacementPrudent'] = $prudent;
+        if (!isset($etat['corps']['schema']) || !is_array($etat['corps']['schema'])) {
+            $etat['corps']['schema'] = [];
+        }
+        $etat['corps']['schema']['proprietaire'] = $agence >= 0.35 ? 'soi' : 'incertain';
+        if (!isset($etat['avatarPetitCerveau']) || !is_array($etat['avatarPetitCerveau'])) {
+            $etat['avatarPetitCerveau'] = [];
+        }
+        $etat['avatarPetitCerveau']['attributionCorps'] = $attribution;
+        $etat['avatarPetitCerveau']['posturePrudente'] = $prudent;
+        $effets = ['souffranceAjoutee' => round($souffrance * 100) / 100,
+            'anxieteAjoutee' => round($anxiete * 100) / 100,
+            'calmeAjoute' => round($calme * 100) / 100,
+            'objectifs' => $objectifs, 'posturePrudente' => $prudent,
+            'deplacementPrudent' => $prudent, 'attributionCorps' => $attribution,
+            'agenceCorps' => $agence, 'sensDeclencheurs' => $declencheurs,
+            'couverture' => self::couvertureSensEtat($etat)['couverture']];
+        $etat['corps']['effetsSens'] = $effets;
+        return $effets;
+    }
+
     public static function creerEtat($description = null, $options = null)
     {
         if (!is_array($options)) {
@@ -1497,12 +1953,7 @@ class NoyauConscience
                 'lieu' => 'maison', 'position' => ['x' => 0, 'y' => 0, 'z' => 0],
                 'energie' => 80, 'faim' => 25, 'fatigue' => 20, 'douleur' => 0,
                 'schema' => ['parties' => ['tete', 'torse', 'bras', 'mains', 'jambes', 'pieds'], 'proprietaire' => 'soi', 'capacites' => ['regarder', 'ecouter', 'toucher', 'parler', 'se deplacer', 'manipuler']],
-                'capteurs' => [
-                    'vue' => ['valeur' => null, 'fiabilite' => 0.9], 'ouie' => ['valeur' => null, 'fiabilite' => 0.88],
-                    'toucher' => ['valeur' => null, 'fiabilite' => 0.92], 'gout' => ['valeur' => null, 'fiabilite' => 0.75],
-                    'odorat' => ['valeur' => null, 'fiabilite' => 0.78], 'proprioception' => ['valeur' => 'debout', 'fiabilite' => 0.95],
-                    'equilibre' => ['valeur' => 0.95, 'fiabilite' => 0.95], 'interoception' => ['valeur' => null, 'fiabilite' => 0.85],
-                ],
+                'capteurs' => self::sensParDefaut(), // les 30 sens + alias herite interoception
                 'actionneurs' => ['voix' => true, 'deplacement' => true, 'manipulation' => true],
             ],
             'attention' => ['capacite' => 2, 'seuil' => 55, 'contenus' => [], 'historique' => []],
@@ -1579,6 +2030,7 @@ class NoyauConscience
         $defaut = self::creerEtat($description !== null ? $description : (isset($etat['description']) ? $etat['description'] : []),
             $options !== null ? $options : ['id' => isset($etat['id']) ? $etat['id'] : null]);
         self::bFusionnerDefauts($etat, $defaut);
+        self::migrerSensEtat($etat); // 8 anciens sens -> 30, ajout seulement
         $etat['version'] = self::VERSION_BOUCLE;
         if (!isset($etat['souvenirs']) || !is_array($etat['souvenirs'])) {
             $etat['souvenirs'] = [];
@@ -1855,19 +2307,21 @@ class NoyauConscience
             $evenement = [];
         }
         $capteurs = isset($evenement['capteurs']) && is_array($evenement['capteurs']) ? $evenement['capteurs'] : [];
-        foreach (array_keys($etat['corps']['capteurs']) as $nom) {
-            if (array_key_exists($nom, $capteurs)) {
-                $c = $capteurs[$nom];
-                if (is_array($c) && (array_key_exists('valeur', $c) || array_key_exists('fiabilite', $c))) {
-                    $etat['corps']['capteurs'][$nom]['valeur'] = isset($c['valeur']) ? $c['valeur'] : null;
-                    if (isset($c['fiabilite'])) {
-                        $etat['corps']['capteurs'][$nom]['fiabilite'] = self::bClamp($c['fiabilite'], 0, 1);
-                    }
-                } else {
-                    $etat['corps']['capteurs'][$nom]['valeur'] = $c;
-                }
+        if (isset($evenement['sens']) && is_array($evenement['sens'])) {
+            $capteurs = array_merge($capteurs, $evenement['sens']);
+        }
+        $clesSens = [];
+        foreach (self::sens30() as $s30) {
+            $clesSens[] = $s30['cle'];
+        }
+        $clesSens[] = 'interoception';
+        foreach ($capteurs as $nom => $c) {
+            if (in_array($nom, $clesSens, true)) {
+                self::ecrireSensEtat($etat, $nom, $c,
+                    ['source' => self::sourceNormalisee(isset($evenement['source']) ? $evenement['source'] : 'vecu')]);
             }
         }
+        $effetsSens = self::appliquerEffetsSensEtat($etat);
         if (!empty($evenement['lieu'])) {
             $etat['corps']['lieu'] = self::bTexte($evenement['lieu']);
         }
@@ -1947,6 +2401,7 @@ class NoyauConscience
             'lieu' => $etat['corps']['lieu'], 'attention' => $retenus,
             'capaciteAttention' => $etat['attention']['capacite'], 'surprises' => $surprises,
             'fiabiliteMoyenne' => self::bArrondir($fiabilite / max(1, count($etat['corps']['capteurs'])), 4),
+            'sens' => ['couverture' => self::couvertureSensEtat($etat), 'effets' => $effetsSens],
         ];
     }
 
@@ -2069,8 +2524,17 @@ class NoyauConscience
         $petit = ['cerveau' => 'petit-cerveau',
             'texte' => $etat['culpabilite']['valeur'] > 35 ? 'reparer et retrouver une coherence identitaire' : 'preserver les valeurs et la vitalite',
             'priorite' => 60, 'horizon' => 'identite'];
+        $objectifsSens = isset($etat['corps']['effetsSens']['objectifs']) && is_array($etat['corps']['effetsSens']['objectifs'])
+            ? $etat['corps']['effetsSens']['objectifs'] : [];
+        if (count($objectifsSens) > 0) {
+            usort($objectifsSens, function ($a, $b) {
+                return $b['priorite'] - $a['priorite'];
+            });
+            $petit = ['cerveau' => 'petit-cerveau', 'texte' => $objectifsSens[0]['texte'],
+                'priorite' => $objectifsSens[0]['priorite'], 'horizon' => 'corps'];
+        }
         if ($etat['corps']['faim'] > 70) {
-            $petit = ['cerveau' => 'petit-cerveau', 'texte' => 'manger pour restaurer l energie', 'priorite' => 78, 'horizon' => 'survie'];
+            $petit = ['cerveau' => 'petit-cerveau', 'texte' => 'manger pour restaurer l energie', 'priorite' => max(78, $petit['priorite']), 'horizon' => 'survie'];
         }
         if ($etat['corps']['fatigue'] > 78) {
             $petit = ['cerveau' => 'petit-cerveau', 'texte' => 'se reposer et consolider', 'priorite' => 80, 'horizon' => 'survie'];
@@ -2915,6 +3379,8 @@ class NoyauConscience
             'predictions' => ['total' => count($etat['predictions']), 'verifiees' => $predictionsVerifiees],
             'sommeil' => ['reves' => count($etat['sommeil']['reves']), 'consolidations' => $etat['sommeil']['consolidations']],
             'culpabilite' => $etat['culpabilite'],
+            'sens' => ['couverture' => self::couvertureSensEtat($etat),
+                'effets' => isset($etat['corps']['effetsSens']) ? $etat['corps']['effetsSens'] : null],
         ];
     }
 
@@ -3215,6 +3681,37 @@ class NoyauConscience
     {
         $this->assurerEtatBoucle();
         return self::repenserEtat($this->boucleEtat, $idOuTag, $options);
+    }
+
+    // ----- Les 30 sens (instance) -----
+    public function migrerSens()
+    {
+        $this->assurerEtatBoucle();
+        return self::migrerSensEtat($this->boucleEtat);
+    }
+
+    public function lireSens($cle = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::lireSensEtat($this->boucleEtat, $cle);
+    }
+
+    public function ecrireSens($cle, $entree, $options = null)
+    {
+        $this->assurerEtatBoucle();
+        return self::ecrireSensEtat($this->boucleEtat, $cle, $entree, $options);
+    }
+
+    public function couvertureSens()
+    {
+        $this->assurerEtatBoucle();
+        return self::couvertureSensEtat($this->boucleEtat);
+    }
+
+    public function appliquerEffetsSens()
+    {
+        $this->assurerEtatBoucle();
+        return self::appliquerEffetsSensEtat($this->boucleEtat);
     }
 }
 

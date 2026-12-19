@@ -41,10 +41,35 @@ le module ne fonctionnera pas — c'est assumé.
 ## Honnêteté
 
 **Testé ici** : `node code-noyau-conscience/tests/extension-de-conscience.test.mjs`
-→ **55/55** (les 5 types ensemble ; partie bibliothèque : cycle complet
+→ **68/68** (les 5 types ensemble ; partie bibliothèque : cycle complet
 dans l'ordre, 4 sources distinguées, avatar, consolidation, rattrapage
 2 jours, export/import exact, altération refusée). Types relus à la
 main, aucun compilateur TypeScript exécuté. Paquet privé, non publié.
 Les indicateurs sont des mesures fonctionnelles observables ; ils ne
 prouvent pas une expérience subjective réelle et ne donnent aucun
 pourcentage de « vraie conscience ».
+
+## Les 30 sens du personnage / avatar
+
+Les trente sens canoniques (clés ASCII : `vue, ouie, odorat, gout,
+toucher, vibration, etirement-peau, proprioception, kinesthesie,
+equilibre, acceleration-lineaire, rotation-tete, chaleur, froid,
+douleur-mecanique, douleur-thermique, douleur-chimique, demangeaison,
+faim, soif, satiete, nausee, besoin-uriner, besoin-defequer,
+respiration, rythme-cardiaque, tension-viscerale, energie-glycemie,
+fatigue, agence-corps`) vivent dans `corps.capteurs`, catégories
+`recepteurs-externes` (13), `proprio-vestibulaire` (5), `interoception`
+(11), `perception-integree` (1). Chaque sens porte `{valeur, intensite,
+fiabilite, seuil, adaptation, source, categorie}` (nombres 0..1, source
+`vecu/imagine/reve/information-recue`). L'ancien capteur unique
+`interoception` est conservé comme **alias hérité agrégé documenté**
+(`aliasHerite: true`, `compteDansLes30: false`), jamais compté dans les
+30 ; la migration depuis les 8 anciens sens est **en ajout seulement**
+(valeurs existantes préservées). API : `lireSens / ecrireSens /
+couvertureSens / appliquerEffetsSens / migrerSens` (couverture `30/30`
+dans les indicateurs). Effets réels : douleur/démangeaison/nausée →
+souffrance + objectif de soulagement ; faim/soif → manger/boire ;
+fatigue/énergie basse → repos ; équilibre/proprioception bas → posture
+et déplacement prudents ; respiration/rythme/tension → anxiété/calme ;
+`agence-corps` → attribution du corps et de l'avatar. Variables
+fonctionnelles du modèle, pas des mesures d'un corps réel.

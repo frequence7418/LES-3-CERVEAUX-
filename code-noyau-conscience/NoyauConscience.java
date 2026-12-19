@@ -887,6 +887,19 @@ public class NoyauConscience {
     public CarteBoucle repondreBoucle(String message) {
         return repondreBoucle(message, null);
     }
+    public CarteBoucle lireSens(String nom) { return boucle.lireSens(nom); }
+    public CarteBoucle lireSens() { return boucle.lireSens(); }
+    public CarteBoucle ecrireSens(String nom, CarteBoucle detail) {
+        CarteBoucle r = boucle.ecrireSens(nom, detail);
+        synchroniserDepuisBoucle();
+        return r;
+    }
+    public CarteBoucle ecrireSens(String nom, double intensite) {
+        CarteBoucle r = boucle.ecrireSens(nom, intensite);
+        synchroniserDepuisBoucle();
+        return r;
+    }
+    public CarteBoucle couvertureSens() { return boucle.couvertureSens(); }
     public CarteBoucle indicateurs() { return boucle.indicateurs(); }
     public CarteBoucle ablation(String mecanisme) { return boucle.ablation(mecanisme); }
     public String exporterEtat() { return boucle.exporterEtat(); }
@@ -971,7 +984,9 @@ public class NoyauConscience {
                "), motifs souffrance/plaisir/doute/ego " + (int) souffrance + "/" +
                (int) plaisir + "/" + (int) douteMotif + "/" + (int) ego +
                ", ancrage " + BoucleFonctionnelle.formaterNombre(orientationAncrage, 2) +
-               ", autonomie d'attribution " + BoucleFonctionnelle.formaterNombre(autonomieAttribution, 2);
+               ", autonomie d'attribution " + BoucleFonctionnelle.formaterNombre(autonomieAttribution, 2) +
+               ", sens " + BoucleFonctionnelle.texteEnfant(
+                   boucle.couvertureSens(), "couverture", "");
     }
 
     private double ancrageValeurs(String texte) {
@@ -2268,7 +2283,7 @@ public class NoyauConscience {
             double age = nombreEnfant(desc, "age", 30.0);
             String lieu = texteEnfant(desc, "environnement", "");
             if (longueurTexte(lieu) == 0) lieu = "maison";
-            return cartePaires(new Object[]
+            CarteBoucle etat = cartePaires(new Object[]
             {
                 "version", versionBoucle,
                 "id", identifiant,
@@ -2305,8 +2320,12 @@ public class NoyauConscience {
                     "lieu", lieu,
                     "position", cartePaires(new Object[]
                         { "x", 0.0, "y", 0.0, "z", 0.0 }),
-                    "energie", 80.0, "faim", 25.0, "fatigue", 20.0,
-                    "douleur", 0.0,
+                    "energie", 80.0, "faim", 25.0, "soif", 0.0,
+                    "fatigue", 20.0, "douleur", 0.0,
+                    "posture", "normale", "deplacement_prudent", false,
+                    "attribution_corps", "soi",
+                    "objectifs_sensoriels", new ListeBoucle(),
+                    "derniers_effets_sensoriels", new ListeBoucle(),
                     "schema", cartePaires(new Object[]
                     {
                         "parties", listePaires(new Object[]
@@ -2318,16 +2337,10 @@ public class NoyauConscience {
                             "se deplacer", "manipuler"
                         })
                     }),
-                    "capteurs", cartePaires(new Object[]
+                    "capteurs", creerCapteursSens(),
+                    "alias_herites", cartePaires(new Object[]
                     {
-                        "vue", capteur(0.9, null),
-                        "ouie", capteur(0.88, null),
-                        "toucher", capteur(0.92, null),
-                        "gout", capteur(0.75, null),
-                        "odorat", capteur(0.78, null),
-                        "proprioception", capteur(0.95, "debout"),
-                        "equilibre", capteur(0.95, 0.95),
-                        "interoception", capteur(0.85, null)
+                        "interoception", aliasInteroceptionDefaut()
                     }),
                     "actionneurs", cartePaires(new Object[]
                     {
@@ -2380,7 +2393,8 @@ public class NoyauConscience {
                     "interruptions_conscient", 0.0,
                     "modulations_pendant_enregistrement", 0.0,
                     "controle_par_conscient", true,
-                    "dernier_changement", null
+                    "dernier_changement", null,
+                    "attribution_corps", "soi"
                 }),
                 "souvenirs", new ListeBoucle(),
                 "resumes_supprimes", new ListeBoucle(),
@@ -2443,6 +2457,26 @@ public class NoyauConscience {
                 }),
                 "sources", sources
             });
+            CarteBoucle initiaux = new CarteBoucle();
+            String[] clesInit = new String[] { "sens", "capteurs" };
+            for (int i = 0; i < clesInit.length; i++)
+            {
+                if (description != null &&
+                    estCarte(description.obtenir(clesInit[i])))
+                {
+                    CarteBoucle fournis =
+                        (CarteBoucle)description.obtenir(clesInit[i]);
+                    String[] nomsInit = fournis.clesTableau();
+                    for (int j = 0; j < nomsInit.length; j++)
+                        initiaux.mettre(nomsInit[j],
+                                        copier(fournis.obtenir(nomsInit[j])));
+                }
+            }
+            if (initiaux.nombre > 0)
+                appliquerEffetsSens(etat,
+                    appliquerSensFournis(etat, initiaux, "vecu"));
+            recalculerObjectifsSensoriels(etat);
+            return etat;
         }
         public static void fusionnerDefauts(CarteBoucle cible, CarteBoucle defaut)
         {
@@ -2466,6 +2500,7 @@ public class NoyauConscience {
                 estCarte(etat.obtenir("description"))
                     ? (CarteBoucle)etat.obtenir("description") : null, options);
             fusionnerDefauts(etat, defaut);
+            migrerSensEtat(etat);
             etat.mettre("version", versionBoucle);
             if (!estListe(etat.obtenir("souvenirs")))
                 etat.mettre("souvenirs", new ListeBoucle());
@@ -2540,6 +2575,741 @@ public class NoyauConscience {
                 egalTexte(s, "information") || egalTexte(s, "lu") ||
                 egalTexte(s, "entendu")) return "information-recue";
             return "vecu";
+        }
+
+
+        // ------------------------------------------------------- 30 sens
+        // Liste canonique unique (phase 3), clés ASCII exactes, dans
+        // l'ordre. Catégories : recepteurs-externes,
+        // proprio-vestibulaire, interoception, perception-integree.
+        // Chaque sens : valeur, intensite/fiabilite/seuil/adaptation
+        // dans 0..1, source vecu/imagine/reve/information-recue,
+        // categorie. L'ancien « interoception » est un alias hérité
+        // agrégé, documenté, non compté dans la couverture 30/30,
+        // préservé en migration sous corps.alias_herites. Migration
+        // depuis 8 capteurs en ajout seulement.
+        public static final String[] sensCanoniquesBoucle = new String[]
+        {
+            "vue", "ouie", "odorat", "gout", "toucher", "vibration",
+            "etirement-peau", "proprioception", "kinesthesie", "equilibre",
+            "acceleration-lineaire", "rotation-tete", "chaleur", "froid",
+            "douleur-mecanique", "douleur-thermique", "douleur-chimique",
+            "demangeaison", "faim", "soif", "satiete", "nausee",
+            "besoin-uriner", "besoin-defequer", "respiration",
+            "rythme-cardiaque", "tension-viscerale", "energie-glycemie",
+            "fatigue", "agence-corps"
+        };
+        public static final String[] categoriesSensBoucle = new String[]
+        {
+            "recepteurs-externes", "recepteurs-externes",
+            "recepteurs-externes", "recepteurs-externes",
+            "recepteurs-externes", "recepteurs-externes",
+            "recepteurs-externes", "proprio-vestibulaire",
+            "proprio-vestibulaire", "proprio-vestibulaire",
+            "proprio-vestibulaire", "proprio-vestibulaire",
+            "recepteurs-externes", "recepteurs-externes",
+            "recepteurs-externes", "recepteurs-externes",
+            "recepteurs-externes", "recepteurs-externes",
+            "interoception", "interoception", "interoception",
+            "interoception", "interoception", "interoception",
+            "interoception", "interoception", "interoception",
+            "interoception", "interoception", "perception-integree"
+        };
+        public static int indiceSens(String cle)
+        {
+            for (int i = 0; i < sensCanoniquesBoucle.length; i++)
+                if (egalTexte(sensCanoniquesBoucle[i], cle)) return i;
+            return -1;
+        }
+        public static String categorieSens(String cle)
+        {
+            int i = indiceSens(cle);
+            return i < 0 ? "" : categoriesSensBoucle[i];
+        }
+        public static CarteBoucle sensDefaut(String cle)
+        {
+            double[] fiabilites = new double[]
+            {
+                0.9, 0.88, 0.78, 0.75, 0.92, 0.85, 0.85, 0.95, 0.9, 0.95,
+                0.9, 0.9, 0.85, 0.85, 0.9, 0.88, 0.85, 0.8, 0.85, 0.85,
+                0.8, 0.85, 0.85, 0.85, 0.9, 0.9, 0.8, 0.8, 0.85, 0.9
+            };
+            double[] seuils = new double[]
+            {
+                0.05, 0.05, 0.1, 0.1, 0.05, 0.08, 0.08, 0.05, 0.05, 0.05,
+                0.08, 0.08, 0.1, 0.1, 0.05, 0.05, 0.08, 0.1, 0.1, 0.1,
+                0.1, 0.08, 0.1, 0.1, 0.05, 0.05, 0.1, 0.1, 0.1, 0.05
+            };
+            double[] adaptations = new double[]
+            {
+                0.1, 0.1, 0.35, 0.25, 0.15, 0.2, 0.2, 0.05, 0.1, 0.05,
+                0.15, 0.15, 0.3, 0.3, 0.05, 0.05, 0.1, 0.2, 0.05, 0.05,
+                0.1, 0.05, 0.05, 0.05, 0.2, 0.1, 0.1, 0.05, 0.05, 0.05
+            };
+            int i = indiceSens(cle);
+            Object valeur = null;
+            double intensite = 0.0;
+            if (egalTexte(cle, "proprioception"))
+            {
+                valeur = "debout";
+                intensite = 0.95;
+            }
+            else if (egalTexte(cle, "equilibre"))
+            {
+                valeur = 0.95;
+                intensite = 0.95;
+            }
+            else if (egalTexte(cle, "agence-corps"))
+            {
+                valeur = "soi";
+                intensite = 0.9;
+            }
+            return cartePaires(new Object[]
+            {
+                "valeur", valeur, "intensite", intensite,
+                "fiabilite", i < 0 ? 0.85 : fiabilites[i],
+                "seuil", i < 0 ? 0.1 : seuils[i],
+                "adaptation", i < 0 ? 0.0 : adaptations[i],
+                "source", "vecu", "categorie", categorieSens(cle)
+            });
+        }
+        public static CarteBoucle creerCapteursSens()
+        {
+            CarteBoucle capteurs = new CarteBoucle();
+            for (int i = 0; i < sensCanoniquesBoucle.length; i++)
+                capteurs.mettre(sensCanoniquesBoucle[i],
+                                sensDefaut(sensCanoniquesBoucle[i]));
+            return capteurs;
+        }
+        public static ListeBoucle agregatInteroception()
+        {
+            ListeBoucle liste = new ListeBoucle();
+            for (int i = 0; i < sensCanoniquesBoucle.length; i++)
+                if (egalTexte(categoriesSensBoucle[i], "interoception"))
+                    liste.ajouter(sensCanoniquesBoucle[i]);
+            return liste;
+        }
+        public static CarteBoucle aliasInteroceptionDefaut()
+        {
+            return cartePaires(new Object[]
+            {
+                "valeur", null, "intensite", 0.0, "fiabilite", 0.85,
+                "seuil", 0.1, "adaptation", 0.0, "source", "vecu",
+                "categorie", "alias-herite-agrege",
+                "agrege_de", agregatInteroception(),
+                "compte_dans_couverture", false,
+                "documentation", "ancien capteur agrege interoception, " +
+                    "remplace par les sens interoceptifs detailles ; " +
+                    "alias herite preserve, non compte dans les 30 sens"
+            });
+        }
+        public static double niveauSens(CarteBoucle sens)
+        {
+            if (estNombre(sens.obtenir("valeur")))
+                return borner(nombreEnfant(sens, "valeur", 0.0), 0.0, 1.0);
+            return borner(nombreEnfant(sens, "intensite", 0.0), 0.0, 1.0);
+        }
+        public static boolean sensPercu(CarteBoucle sens)
+        {
+            double intensite = borner(
+                nombreEnfant(sens, "intensite", 0.0), 0.0, 1.0);
+            return intensite > 0.0 && intensite >= borner(
+                nombreEnfant(sens, "seuil", 0.0), 0.0, 1.0);
+        }
+        public static double intensiteEffectiveSens(CarteBoucle sens)
+        {
+            if (!sensPercu(sens)) return 0.0;
+            return arrondir(niveauSens(sens) *
+                borner(nombreEnfant(sens, "fiabilite", 0.0), 0.0, 1.0) *
+                (1.0 - borner(nombreEnfant(sens, "adaptation", 0.0),
+                              0.0, 1.0) / 2.0), 4);
+        }
+        public static CarteBoucle normaliserSens(String cle, CarteBoucle sens)
+        {
+            CarteBoucle defaut = sensDefaut(cle);
+            String[] champs = new String[]
+            {
+                "valeur", "intensite", "fiabilite", "seuil", "adaptation",
+                "source", "categorie"
+            };
+            for (int i = 0; i < champs.length; i++)
+                if (!sens.contient(champs[i]))
+                    sens.mettre(champs[i], copier(defaut.obtenir(champs[i])));
+            String[] gradues = new String[]
+                { "intensite", "fiabilite", "seuil", "adaptation" };
+            for (int i = 0; i < gradues.length; i++)
+                sens.mettre(gradues[i], borner(
+                    nombreEnfant(sens, gradues[i],
+                                 nombreEnfant(defaut, gradues[i], 0.0)),
+                    0.0, 1.0));
+            sens.mettre("source", sourceNormalisee(sens.obtenir("source")));
+            sens.mettre("categorie", categorieSens(cle));
+            return sens;
+        }
+        public static CarteBoucle migrerSensEtat(CarteBoucle etat)
+        {
+            CarteBoucle corps = carteEnfant(etat, "corps");
+            CarteBoucle capteurs = carteEnfant(corps, "capteurs");
+            CarteBoucle alias = carteEnfant(corps, "alias_herites");
+            if (capteurs.contient("interoception"))
+            {
+                Object ancienObjet = capteurs.obtenir("interoception");
+                capteurs.supprimer("interoception");
+                CarteBoucle ancien = estCarte(ancienObjet)
+                    ? (CarteBoucle)ancienObjet
+                    : cartePaires(new Object[] { "valeur", ancienObjet });
+                CarteBoucle existant = estCarte(alias.obtenir("interoception"))
+                    ? (CarteBoucle)alias.obtenir("interoception") : null;
+                boolean existantRempli = existant != null &&
+                    (existant.obtenir("valeur") != null ||
+                     nombreEnfant(existant, "intensite", 0.0) > 0.0);
+                CarteBoucle baseAlias = existantRempli ? existant : ancien;
+                CarteBoucle conserve = aliasInteroceptionDefaut();
+                String[] clesBase = baseAlias.clesTableau();
+                for (int i = 0; i < clesBase.length; i++)
+                    conserve.mettre(clesBase[i],
+                                    copier(baseAlias.obtenir(clesBase[i])));
+                String[] gradues = new String[]
+                    { "intensite", "fiabilite", "seuil", "adaptation" };
+                for (int i = 0; i < gradues.length; i++)
+                    conserve.mettre(gradues[i], borner(
+                        nombreEnfant(conserve, gradues[i], 0.0), 0.0, 1.0));
+                conserve.mettre("source",
+                    sourceNormalisee(conserve.obtenir("source")));
+                conserve.mettre("categorie", "alias-herite-agrege");
+                conserve.mettre("agrege_de", agregatInteroception());
+                conserve.mettre("compte_dans_couverture", false);
+                if (longueurTexte(texteEnfant(
+                        conserve, "documentation", "")) == 0)
+                    conserve.mettre("documentation", texteEnfant(
+                        aliasInteroceptionDefaut(), "documentation", ""));
+                alias.mettre("interoception", conserve);
+            }
+            else if (!alias.contient("interoception"))
+                alias.mettre("interoception", aliasInteroceptionDefaut());
+            for (int i = 0; i < sensCanoniquesBoucle.length; i++)
+            {
+                String cle = sensCanoniquesBoucle[i];
+                if (!capteurs.contient(cle))
+                    capteurs.mettre(cle, sensDefaut(cle));
+                else if (estCarte(capteurs.obtenir(cle)))
+                    normaliserSens(cle, (CarteBoucle)capteurs.obtenir(cle));
+                else
+                    capteurs.mettre(cle, normaliserSens(cle,
+                        cartePaires(new Object[]
+                            { "valeur", capteurs.obtenir(cle) })));
+            }
+            return etat;
+        }
+        public static CarteBoucle couvertureSensEtat(CarteBoucle etat)
+        {
+            assurerEtat(etat);
+            CarteBoucle capteurs = carteEnfant(
+                carteEnfant(etat, "corps"), "capteurs");
+            int presents = 0;
+            double sommeFiabilite = 0.0;
+            String[] categories = new String[]
+            {
+                "recepteurs-externes", "proprio-vestibulaire",
+                "interoception", "perception-integree"
+            };
+            CarteBoucle parCategorie = new CarteBoucle();
+            ListeBoucle manquants = new ListeBoucle();
+            for (int c = 0; c < categories.length; c++)
+            {
+                int presentsCat = 0;
+                int totalCat = 0;
+                for (int i = 0; i < sensCanoniquesBoucle.length; i++)
+                {
+                    if (!egalTexte(categoriesSensBoucle[i], categories[c]))
+                        continue;
+                    totalCat = totalCat + 1;
+                    if (capteurs.contient(sensCanoniquesBoucle[i]))
+                        presentsCat = presentsCat + 1;
+                }
+                parCategorie.mettre(categories[c], cartePaires(new Object[]
+                {
+                    "presents", (double)presentsCat,
+                    "total", (double)totalCat
+                }));
+            }
+            for (int i = 0; i < sensCanoniquesBoucle.length; i++)
+            {
+                String cle = sensCanoniquesBoucle[i];
+                if (capteurs.contient(cle))
+                {
+                    presents = presents + 1;
+                    sommeFiabilite = sommeFiabilite + nombreEnfant(
+                        carteEnfant(capteurs, cle), "fiabilite", 0.0);
+                }
+                else manquants.ajouter(cle);
+            }
+            CarteBoucle alias = carteEnfant(
+                carteEnfant(etat, "corps"), "alias_herites");
+            ListeBoucle aliasListe = new ListeBoucle();
+            String[] clesAlias = alias.clesTableau();
+            for (int i = 0; i < clesAlias.length; i++)
+                aliasListe.ajouter(clesAlias[i]);
+            return cartePaires(new Object[]
+            {
+                "presents", (double)presents,
+                "total", (double)sensCanoniquesBoucle.length,
+                "couverture", entierTexte(presents) + "/" +
+                    entierTexte(sensCanoniquesBoucle.length),
+                "par_categorie", parCategorie,
+                "manquants", manquants,
+                "alias_herites", aliasListe,
+                "alias_compte_dans_couverture", false,
+                "fiabilite_moyenne", presents > 0
+                    ? arrondir(sommeFiabilite / presents, 4) : 0.0
+            });
+        }
+        public static CarteBoucle lireSensEtat(CarteBoucle etat, String nom)
+        {
+            assurerEtat(etat);
+            CarteBoucle corps = carteEnfant(etat, "corps");
+            if (nom == null)
+            {
+                CarteBoucle outSens = new CarteBoucle();
+                CarteBoucle capteurs = carteEnfant(corps, "capteurs");
+                for (int i = 0; i < sensCanoniquesBoucle.length; i++)
+                    outSens.mettre(sensCanoniquesBoucle[i], copier(
+                        capteurs.obtenir(sensCanoniquesBoucle[i])));
+                return outSens;
+            }
+            if (egalTexte(nom, "interoception"))
+                return copierCarte(carteEnfant(
+                    carteEnfant(corps, "alias_herites"), "interoception"));
+            if (indiceSens(nom) < 0)
+                return cartePaires(new Object[]
+                {
+                    "erreur", "sens inconnu : " + nom, "refusee", true
+                });
+            return copierCarte(carteEnfant(
+                carteEnfant(corps, "capteurs"), nom));
+        }
+        public static ListeBoucle appliquerSensFournis(
+            CarteBoucle etat, CarteBoucle fournis, String sourceDefaut)
+        {
+            migrerSensEtat(etat);
+            ListeBoucle modifies = new ListeBoucle();
+            if (fournis == null) return modifies;
+            CarteBoucle corps = carteEnfant(etat, "corps");
+            CarteBoucle capteurs = carteEnfant(corps, "capteurs");
+            String[] noms = fournis.clesTableau();
+            for (int i = 0; i < noms.length; i++)
+            {
+                String nom = noms[i];
+                Object valeur = fournis.obtenir(nom);
+                if (egalTexte(nom, "interoception"))
+                {
+                    CarteBoucle alias = carteEnfant(
+                        carteEnfant(corps, "alias_herites"),
+                        "interoception");
+                    if (estCarte(valeur))
+                    {
+                        CarteBoucle detail = (CarteBoucle)valeur;
+                        String[] cles = detail.clesTableau();
+                        for (int j = 0; j < cles.length; j++)
+                            alias.mettre(cles[j],
+                                         copier(detail.obtenir(cles[j])));
+                    }
+                    else alias.mettre("valeur", copier(valeur));
+                    String[] gradues = new String[]
+                        { "intensite", "fiabilite", "seuil", "adaptation" };
+                    for (int j = 0; j < gradues.length; j++)
+                        alias.mettre(gradues[j], borner(
+                            nombreEnfant(alias, gradues[j], 0.0), 0.0, 1.0));
+                    alias.mettre("source", sourceNormalisee(
+                        alias.contient("source")
+                            ? alias.obtenir("source") : sourceDefaut));
+                    alias.mettre("categorie", "alias-herite-agrege");
+                    alias.mettre("compte_dans_couverture", false);
+                    continue;
+                }
+                if (indiceSens(nom) < 0) continue;
+                CarteBoucle sens = carteEnfant(capteurs, nom);
+                if (estCarte(valeur))
+                {
+                    CarteBoucle detail = (CarteBoucle)valeur;
+                    String[] champs = new String[]
+                    {
+                        "valeur", "intensite", "fiabilite", "seuil",
+                        "adaptation", "source"
+                    };
+                    for (int j = 0; j < champs.length; j++)
+                        if (detail.contient(champs[j]))
+                            sens.mettre(champs[j],
+                                        copier(detail.obtenir(champs[j])));
+                    if (detail.contient("valeur") &&
+                        !detail.contient("intensite") &&
+                        estNombre(detail.obtenir("valeur")))
+                        sens.mettre("intensite", borner(
+                            nombreEnfant(detail, "valeur", 0.0), 0.0, 1.0));
+                    if (!detail.contient("source"))
+                        sens.mettre("source",
+                                    sourceNormalisee(sourceDefaut));
+                }
+                else
+                {
+                    sens.mettre("valeur", copier(valeur));
+                    sens.mettre("source", sourceNormalisee(sourceDefaut));
+                    if (estNombre(valeur))
+                        sens.mettre("intensite", borner(
+                            nombreDe(valeur, 0.0), 0.0, 1.0));
+                    else if (nombreEnfant(sens, "intensite", 0.0) <= 0.0)
+                        sens.mettre("intensite", maximum(
+                            nombreEnfant(sens, "seuil", 0.0), 0.5));
+                }
+                normaliserSens(nom, sens);
+                modifies.ajouter(nom);
+            }
+            return modifies;
+        }
+        public static CarteBoucle objectifSensoriel(
+            String sens, String texte, double priorite)
+        {
+            return cartePaires(new Object[]
+            {
+                "cerveau", "petit_cerveau", "texte", texte,
+                "priorite", arrondir(borner(priorite, 0.0, 100.0), 2),
+                "horizon", "corps", "sens", sens
+            });
+        }
+        public static ListeBoucle recalculerObjectifsSensoriels(
+            CarteBoucle etat)
+        {
+            migrerSensEtat(etat);
+            CarteBoucle corps = carteEnfant(etat, "corps");
+            CarteBoucle capteurs = carteEnfant(corps, "capteurs");
+            ListeBoucle objectifs = new ListeBoucle();
+            String[][] soulagements = new String[][]
+            {
+                new String[] { "douleur-mecanique",
+                    "soulager la douleur mecanique" },
+                new String[] { "douleur-thermique",
+                    "soulager la douleur thermique" },
+                new String[] { "douleur-chimique",
+                    "soulager la douleur chimique" },
+                new String[] { "demangeaison",
+                    "soulager la demangeaison" },
+                new String[] { "nausee",
+                    "soulager la nausee et se reposer" }
+            };
+            double douleurMax = -1.0;
+            for (int i = 0; i < 3; i++)
+            {
+                CarteBoucle sens = carteEnfant(capteurs, soulagements[i][0]);
+                if (sensPercu(sens) && niveauSens(sens) > douleurMax)
+                    douleurMax = niveauSens(sens);
+            }
+            if (douleurMax >= 0.0)
+                corps.mettre("douleur", borner(douleurMax * 100.0, 0.0, 100.0));
+            for (int i = 0; i < soulagements.length; i++)
+            {
+                CarteBoucle sens = carteEnfant(capteurs, soulagements[i][0]);
+                if (sensPercu(sens) && niveauSens(sens) >= 0.35)
+                    objectifs.ajouter(objectifSensoriel(
+                        soulagements[i][0], soulagements[i][1],
+                        70.0 + 30.0 * niveauSens(sens)));
+            }
+            CarteBoucle sensFaim = carteEnfant(capteurs, "faim");
+            if (sensPercu(sensFaim))
+            {
+                corps.mettre("faim",
+                    borner(niveauSens(sensFaim) * 100.0, 0.0, 100.0));
+                if (niveauSens(sensFaim) >= 0.5)
+                    objectifs.ajouter(objectifSensoriel("faim",
+                        "manger pour restaurer l energie",
+                        65.0 + 30.0 * niveauSens(sensFaim)));
+            }
+            CarteBoucle sensSoif = carteEnfant(capteurs, "soif");
+            if (sensPercu(sensSoif))
+            {
+                corps.mettre("soif",
+                    borner(niveauSens(sensSoif) * 100.0, 0.0, 100.0));
+                if (niveauSens(sensSoif) >= 0.5)
+                    objectifs.ajouter(objectifSensoriel("soif",
+                        "boire pour s hydrater",
+                        65.0 + 30.0 * niveauSens(sensSoif)));
+            }
+            CarteBoucle sensSatiete = carteEnfant(capteurs, "satiete");
+            if (sensPercu(sensSatiete) && niveauSens(sensSatiete) >= 0.7)
+                objectifs.ajouter(objectifSensoriel("satiete",
+                    "cesser de manger, satiete atteinte",
+                    55.0 + 20.0 * niveauSens(sensSatiete)));
+            CarteBoucle sensFatigue = carteEnfant(capteurs, "fatigue");
+            if (sensPercu(sensFatigue))
+            {
+                corps.mettre("fatigue",
+                    borner(niveauSens(sensFatigue) * 100.0, 0.0, 100.0));
+                if (niveauSens(sensFatigue) >= 0.5)
+                    objectifs.ajouter(objectifSensoriel("fatigue",
+                        "se reposer et consolider",
+                        65.0 + 30.0 * niveauSens(sensFatigue)));
+            }
+            CarteBoucle sensEnergie = carteEnfant(capteurs, "energie-glycemie");
+            if (sensPercu(sensEnergie))
+            {
+                corps.mettre("energie",
+                    borner(niveauSens(sensEnergie) * 100.0, 0.0, 100.0));
+                if (niveauSens(sensEnergie) <= 0.3)
+                    objectifs.ajouter(objectifSensoriel("energie-glycemie",
+                        "se reposer et restaurer l energie",
+                        90.0 - 30.0 * niveauSens(sensEnergie)));
+            }
+            boolean prudent = false;
+            String[] clesEquilibre = new String[]
+                { "equilibre", "proprioception" };
+            for (int i = 0; i < clesEquilibre.length; i++)
+            {
+                CarteBoucle sens = carteEnfant(capteurs, clesEquilibre[i]);
+                if (sensPercu(sens) && niveauSens(sens) <= 0.45)
+                {
+                    prudent = true;
+                    objectifs.ajouter(objectifSensoriel(clesEquilibre[i],
+                        "posture et deplacement prudents, retrouver " +
+                        "l equilibre", 82.0 - 20.0 * niveauSens(sens)));
+                }
+            }
+            corps.mettre("deplacement_prudent", prudent);
+            corps.mettre("posture", prudent ? "prudente" : "normale");
+            String[][] besoins = new String[][]
+            {
+                new String[] { "besoin-uriner", "aller uriner" },
+                new String[] { "besoin-defequer", "aller a la selle" }
+            };
+            for (int i = 0; i < besoins.length; i++)
+            {
+                CarteBoucle sens = carteEnfant(capteurs, besoins[i][0]);
+                if (sensPercu(sens) && niveauSens(sens) >= 0.5)
+                    objectifs.ajouter(objectifSensoriel(
+                        besoins[i][0], besoins[i][1],
+                        60.0 + 30.0 * niveauSens(sens)));
+            }
+            String[] clesCalme = new String[]
+                { "respiration", "rythme-cardiaque", "tension-viscerale" };
+            for (int i = 0; i < clesCalme.length; i++)
+            {
+                CarteBoucle sens = carteEnfant(capteurs, clesCalme[i]);
+                if (sensPercu(sens) && niveauSens(sens) >= 0.75)
+                    objectifs.ajouter(objectifSensoriel(clesCalme[i],
+                        "ralentir la respiration et retrouver le calme",
+                        62.0 + 25.0 * niveauSens(sens)));
+            }
+            String[][] thermiques = new String[][]
+            {
+                new String[] { "chaleur", "se rafraichir" },
+                new String[] { "froid", "se rechauffer" }
+            };
+            for (int i = 0; i < thermiques.length; i++)
+            {
+                CarteBoucle sens = carteEnfant(capteurs, thermiques[i][0]);
+                if (sensPercu(sens) && niveauSens(sens) >= 0.75)
+                    objectifs.ajouter(objectifSensoriel(
+                        thermiques[i][0], thermiques[i][1],
+                        60.0 + 25.0 * niveauSens(sens)));
+            }
+            CarteBoucle sensAgence = carteEnfant(capteurs, "agence-corps");
+            if (sensPercu(sensAgence))
+            {
+                String attribution = niveauSens(sensAgence) >= 0.45
+                    ? "soi" : "incertaine";
+                corps.mettre("attribution_corps", attribution);
+                carteEnfant(corps, "schema").mettre(
+                    "proprietaire", attribution);
+                carteEnfant(etat, "avatar_petit_cerveau").mettre(
+                    "attribution_corps", attribution);
+                if (niveauSens(sensAgence) < 0.45)
+                    objectifs.ajouter(objectifSensoriel("agence-corps",
+                        "verifier l attribution du corps et de l avatar",
+                        80.0 - 25.0 * niveauSens(sensAgence)));
+            }
+            trierParNombreDesc(objectifs, "priorite");
+            corps.mettre("objectifs_sensoriels", objectifs);
+            return objectifs;
+        }
+        public static void ajusterMotifSens(
+            CarteBoucle etat, String nom, double delta)
+        {
+            CarteBoucle motifs = carteEnfant(etat, "motifs");
+            motifs.mettre(nom, borner(
+                nombreEnfant(motifs, nom, 0.0) + delta, 0.0, 100.0));
+        }
+        public static void ajusterEmotionSens(
+            CarteBoucle etat, String nom, double delta)
+        {
+            CarteBoucle emotion = carteEnfant(
+                carteEnfant(etat, "emotions"), nom);
+            emotion.mettre("intensite", borner(
+                nombreEnfant(emotion, "intensite", 0.0) + delta,
+                0.0, 100.0));
+        }
+        public static CarteBoucle appliquerEffetsSens(
+            CarteBoucle etat, ListeBoucle modifies)
+        {
+            CarteBoucle capteurs = carteEnfant(
+                carteEnfant(etat, "corps"), "capteurs");
+            ListeBoucle effets = new ListeBoucle();
+            for (int i = 0; modifies != null && i < modifies.nombre; i++)
+            {
+                String cle = texteDe(modifies.obtenir(i), "");
+                if (!capteurs.contient(cle)) continue;
+                CarteBoucle sens = carteEnfant(capteurs, cle);
+                if (!sensPercu(sens)) continue;
+                double n = niveauSens(sens);
+                double eff = intensiteEffectiveSens(sens);
+                if (egalTexte(cle, "douleur-mecanique") ||
+                    egalTexte(cle, "douleur-thermique") ||
+                    egalTexte(cle, "douleur-chimique") ||
+                    egalTexte(cle, "demangeaison") ||
+                    egalTexte(cle, "nausee"))
+                {
+                    ajusterMotifSens(etat, "souffrance", 28.0 * eff);
+                    ajusterEmotionSens(etat, "anxiete", 18.0 * eff);
+                    ajusterEmotionSens(etat, "calme", -14.0 * eff);
+                    effets.ajouter(cle +
+                        ": souffrance et objectif de soulagement");
+                }
+                else if (egalTexte(cle, "faim"))
+                {
+                    ajusterEmotionSens(etat, "faim", 30.0 * eff);
+                    effets.ajouter(
+                        "faim: faim corporelle et objectif manger");
+                }
+                else if (egalTexte(cle, "soif"))
+                    effets.ajouter(
+                        "soif: soif corporelle et objectif boire");
+                else if (egalTexte(cle, "satiete") && n >= 0.7)
+                {
+                    CarteBoucle faimSens = carteEnfant(capteurs, "faim");
+                    faimSens.mettre("intensite", borner(
+                        nombreEnfant(faimSens, "intensite", 0.0) * (1.0 - n),
+                        0.0, 1.0));
+                    if (estNombre(faimSens.obtenir("valeur")))
+                        faimSens.mettre("valeur", borner(
+                            nombreEnfant(faimSens, "valeur", 0.0) * (1.0 - n),
+                            0.0, 1.0));
+                    effets.ajouter("satiete: faim reduite");
+                }
+                else if (egalTexte(cle, "fatigue"))
+                {
+                    ajusterEmotionSens(etat, "fatigue", 30.0 * eff);
+                    effets.ajouter(
+                        "fatigue: fatigue corporelle et objectif repos");
+                }
+                else if (egalTexte(cle, "energie-glycemie") && n <= 0.3)
+                {
+                    ajusterEmotionSens(etat, "fatigue", 20.0 * (1.0 - n));
+                    effets.ajouter(
+                        "energie-glycemie basse: objectif repos");
+                }
+                else if ((egalTexte(cle, "equilibre") ||
+                          egalTexte(cle, "proprioception")) && n <= 0.45)
+                {
+                    ajusterMotifSens(etat, "doute", 12.0 * (1.0 - n));
+                    effets.ajouter(cle +
+                        " bas: posture et deplacement prudents");
+                }
+                else if (egalTexte(cle, "respiration") ||
+                         egalTexte(cle, "rythme-cardiaque") ||
+                         egalTexte(cle, "tension-viscerale"))
+                {
+                    if (n >= 0.75)
+                    {
+                        ajusterEmotionSens(etat, "anxiete", 24.0 * eff);
+                        ajusterEmotionSens(etat, "calme", -16.0 * eff);
+                        ajusterMotifSens(etat, "doute", 10.0 * eff);
+                        effets.ajouter(cle + " eleve: anxiete");
+                    }
+                    else if (n <= 0.35)
+                    {
+                        ajusterEmotionSens(etat, "calme", 18.0 * (1.0 - n));
+                        ajusterEmotionSens(etat, "anxiete",
+                                           -14.0 * (1.0 - n));
+                        effets.ajouter(cle + " calme: apaisement");
+                    }
+                }
+                else if (egalTexte(cle, "agence-corps"))
+                {
+                    if (n < 0.45)
+                    {
+                        ajusterMotifSens(etat, "doute", 16.0 * (1.0 - n));
+                        effets.ajouter("agence-corps faible: attribution " +
+                            "incertaine, avatar a verifier");
+                    }
+                    else
+                    {
+                        ajusterMotifSens(etat, "ego", 6.0 * eff);
+                        effets.ajouter("agence-corps: corps attribue a " +
+                            "soi, avatar coherent");
+                    }
+                }
+            }
+            ListeBoucle objectifs = recalculerObjectifsSensoriels(etat);
+            carteEnfant(etat, "corps").mettre(
+                "derniers_effets_sensoriels", effets);
+            return cartePaires(new Object[]
+            {
+                "effets", effets, "objectifs_sensoriels", objectifs
+            });
+        }
+        public static CarteBoucle ecrireSensEtat(
+            CarteBoucle etat, String nom, CarteBoucle detail)
+        {
+            assurerEtat(etat);
+            if (!egalTexte(nom, "interoception") && indiceSens(nom) < 0)
+                return cartePaires(new Object[]
+                {
+                    "erreur", "sens inconnu : " + nom, "refusee", true
+                });
+            CarteBoucle fournis = new CarteBoucle();
+            fournis.mettre(nom, detail == null ? new CarteBoucle() : detail);
+            ListeBoucle modifies = appliquerSensFournis(etat, fournis,
+                detail == null ? "vecu"
+                    : texteEnfant(detail, "source", "vecu"));
+            CarteBoucle resultat = appliquerEffetsSens(etat, modifies);
+            return cartePaires(new Object[]
+            {
+                "sens", lireSensEtat(etat, nom),
+                "effets", listeEnfant(resultat, "effets"),
+                "objectifs_sensoriels",
+                    listeEnfant(resultat, "objectifs_sensoriels"),
+                "couverture", couvertureSensEtat(etat)
+            });
+        }
+        public static void reduireSensEtat(
+            CarteBoucle etat, String cle, double delta)
+        {
+            CarteBoucle sens = carteEnfant(
+                carteEnfant(carteEnfant(etat, "corps"), "capteurs"), cle);
+            sens.mettre("intensite", borner(
+                nombreEnfant(sens, "intensite", 0.0) - delta, 0.0, 1.0));
+            if (estNombre(sens.obtenir("valeur")))
+                sens.mettre("valeur", borner(
+                    nombreEnfant(sens, "valeur", 0.0) - delta, 0.0, 1.0));
+        }
+        public static void synchroniserSensDepuisCorps(CarteBoucle etat)
+        {
+            CarteBoucle corps = carteEnfant(etat, "corps");
+            CarteBoucle capteurs = carteEnfant(corps, "capteurs");
+            String[][] paires = new String[][]
+            {
+                new String[] { "faim", "faim" },
+                new String[] { "fatigue", "fatigue" },
+                new String[] { "energie-glycemie", "energie" }
+            };
+            for (int i = 0; i < paires.length; i++)
+            {
+                CarteBoucle sens = carteEnfant(capteurs, paires[i][0]);
+                double niveau = borner(
+                    nombreEnfant(corps, paires[i][1], 0.0) / 100.0,
+                    0.0, 1.0);
+                sens.mettre("intensite", niveau);
+                if (estNombre(sens.obtenir("valeur")))
+                    sens.mettre("valeur", niveau);
+            }
+            recalculerObjectifsSensoriels(etat);
         }
 
         // ------------------------------------------------ perception/ressenti
@@ -2701,29 +3471,23 @@ public class NoyauConscience {
             if (evenement == null) evenement = new CarteBoucle();
             CarteBoucle corps = carteEnfant(etat, "corps");
             CarteBoucle capteurs = carteEnfant(corps, "capteurs");
-            Object capteursEvenement = evenement.obtenir("capteurs");
-            if (estCarte(capteursEvenement))
+            CarteBoucle fournis = new CarteBoucle();
+            String[] clesFournies = new String[] { "capteurs", "sens" };
+            for (int i = 0; i < clesFournies.length; i++)
             {
-                CarteBoucle fournis = (CarteBoucle)capteursEvenement;
-                String[] noms = fournis.clesTableau();
-                for (int i = 0; i < noms.length; i++)
+                if (estCarte(evenement.obtenir(clesFournies[i])))
                 {
-                    if (!capteurs.contient(noms[i])) continue;
-                    CarteBoucle capteur = carteEnfant(capteurs, noms[i]);
-                    Object valeur = fournis.obtenir(noms[i]);
-                    if (estCarte(valeur) &&
-                        (((CarteBoucle)valeur).contient("valeur") ||
-                         ((CarteBoucle)valeur).contient("fiabilite")))
-                    {
-                        CarteBoucle detail = (CarteBoucle)valeur;
-                        capteur.mettre("valeur", copier(detail.obtenir("valeur")));
-                        if (detail.contient("fiabilite"))
-                            capteur.mettre("fiabilite", borner(
-                                nombreEnfant(detail, "fiabilite", 0.0), 0.0, 1.0));
-                    }
-                    else capteur.mettre("valeur", copier(valeur));
+                    CarteBoucle sourceFournie =
+                        (CarteBoucle)evenement.obtenir(clesFournies[i]);
+                    String[] nomsFournis = sourceFournie.clesTableau();
+                    for (int j = 0; j < nomsFournis.length; j++)
+                        fournis.mettre(nomsFournis[j],
+                            copier(sourceFournie.obtenir(nomsFournis[j])));
                 }
             }
+            ListeBoucle modifies = appliquerSensFournis(etat, fournis,
+                texteEnfant(evenement, "source", "vecu"));
+            CarteBoucle effetsSens = appliquerEffetsSens(etat, modifies);
             if (longueurTexte(texteEnfant(evenement, "lieu", "")) > 0)
                 corps.mettre("lieu", texteEnfant(evenement, "lieu", ""));
             if (estCarte(evenement.obtenir("position")))
@@ -2784,6 +3548,20 @@ public class NoyauConscience {
                         "pertinence", valeur
                     }));
             }
+            ListeBoucle objectifsSens = listeEnfant(
+                corps, "objectifs_sensoriels");
+            for (int i = 0; i < objectifsSens.nombre && i < 3; i++)
+            {
+                CarteBoucle objectifSens =
+                    (CarteBoucle)objectifsSens.obtenir(i);
+                contenus.ajouter(cartePaires(new Object[]
+                {
+                    "type", "sens",
+                    "contenu", texteEnfant(objectifSens, "texte", ""),
+                    "sens", texteEnfant(objectifSens, "sens", ""),
+                    "pertinence", nombreEnfant(objectifSens, "priorite", 0.0)
+                }));
+            }
             trierParNombreDesc(contenus, "pertinence");
             CarteBoucle attention = carteEnfant(etat, "attention");
             int capacite = (int)nombreEnfant(attention, "capacite", 2.0);
@@ -2835,16 +3613,16 @@ public class NoyauConscience {
                     nombreEnfant(motifs, "doute", 0.0) + surprise * 18.0, 0.0, 100.0));
                 surprises.ajouter(copier(prediction));
             }
-            double sommeFiabilite = 0.0;
-            String[] nomsCapteurs = capteurs.clesTableau();
-            for (int i = 0; i < nomsCapteurs.length; i++)
-                sommeFiabilite = sommeFiabilite + nombreEnfant(
-                    carteEnfant(capteurs, nomsCapteurs[i]), "fiabilite", 0.0);
-            double fiabiliteMoyenne = nomsCapteurs.length > 0
-                ? arrondir(sommeFiabilite / nomsCapteurs.length, 4) : 0.0;
+            double fiabiliteMoyenne = nombreEnfant(
+                couvertureSensEtat(etat), "fiabilite_moyenne", 0.0);
             return cartePaires(new Object[]
             {
                 "capteurs", copier(capteurs),
+                "sens", copier(capteurs),
+                "couverture_sens", couvertureSensEtat(etat),
+                "effets_sensoriels", listeEnfant(effetsSens, "effets"),
+                "objectifs_sensoriels",
+                    listeEnfant(effetsSens, "objectifs_sensoriels"),
                 "lieu", texteEnfant(corps, "lieu", ""),
                 "schema_corporel", copier(carteEnfant(corps, "schema")),
                 "attention", retenus,
@@ -2978,7 +3756,13 @@ public class NoyauConscience {
                     "posture", texteEnfant(avatar, "posture", ""),
                     "lieu", texteEnfant(avatar, "lieu", "")
                 }),
-                "attribution", "c est moi qui vis cela",
+                "attribution", egalTexte(texteEnfant(
+                        carteEnfant(etat, "corps"),
+                        "attribution_corps", "soi"), "soi")
+                    ? "c est moi qui vis cela"
+                    : "attribution du corps incertaine, a verifier",
+                "attribution_corps", texteEnfant(
+                    carteEnfant(etat, "corps"), "attribution_corps", "soi"),
                 "source_evenement", sourceNormalisee(evenement.obtenir("source")),
                 "coherence", arrondir(borner(100.0 -
                     absolu(nombreEnfant(motifs, "souffrance", 0.0) -
@@ -3078,6 +3862,11 @@ public class NoyauConscience {
                     "texte", "se reposer et consolider",
                     "priorite", 80.0, "horizon", "survie"
                 });
+            ListeBoucle sensoriels = recalculerObjectifsSensoriels(etat);
+            if (sensoriels.nombre > 0 && nombreEnfant(
+                    (CarteBoucle)sensoriels.obtenir(0), "priorite", 0.0) >
+                nombreEnfant(petit, "priorite", 0.0))
+                petit = copierCarte((CarteBoucle)sensoriels.obtenir(0));
             ListeBoucle propositions = listePaires(new Object[]
                 { conscient, subconscient, petit });
             CarteBoucle retenu = conscient;
@@ -3090,8 +3879,10 @@ public class NoyauConscience {
             return cartePaires(new Object[]
             {
                 "propositions", propositions, "retenu", retenu,
+                "objectifs_sensoriels", copier(sensoriels),
                 "arbitrage", "priorites explicites conscient=50 subconscient=55 " +
-                    "petit_cerveau=60, besoins corporels urgents prioritaires"
+                    "petit_cerveau=60, besoins corporels urgents et " +
+                    "objectifs sensoriels prioritaires"
             });
         }
         public static String composerMonologue(CarteBoucle etat, CarteBoucle evenement, CarteBoucle perception, CarteBoucle reaction, CarteBoucle simulation, CarteBoucle objectifs)
@@ -3129,6 +3920,16 @@ public class NoyauConscience {
                     " %. ";
             else monologue = monologue +
                 "Ma zone projection attend une action possible. ";
+            ListeBoucle sensorielsMonologue = listeEnfant(
+                carteEnfant(etat, "corps"), "objectifs_sensoriels");
+            if (sensorielsMonologue.nombre > 0)
+            {
+                CarteBoucle premierSens =
+                    (CarteBoucle)sensorielsMonologue.obtenir(0);
+                monologue = monologue + "Mon corps signale : " +
+                    texteEnfant(premierSens, "texte", "") + " (sens " +
+                    texteEnfant(premierSens, "sens", "") + "). ";
+            }
             monologue = monologue +
                 "Dans ma zone miroir, mon avatar du petit cerveau est " +
                 texteEnfant(avatar, "etat", "") + " et " +
@@ -3561,12 +4362,28 @@ public class NoyauConscience {
             {
                 corps.mettre("faim", borner(nombreEnfant(corps, "faim", 0.0) - 35.0, 0.0, 100.0));
                 corps.mettre("energie", borner(nombreEnfant(corps, "energie", 0.0) + 18.0, 0.0, 100.0));
+                reduireSensEtat(etat, "faim", 0.35);
             }
-            if (contientMotif(actionNorm, "dormir") || contientMotif(actionNorm, "repos"))
+            if (contientMotif(actionNorm, "boire") || contientMotif(actionNorm, "hydrater"))
+            {
+                corps.mettre("soif", borner(nombreEnfant(corps, "soif", 0.0) - 40.0, 0.0, 100.0));
+                reduireSensEtat(etat, "soif", 0.4);
+            }
+            if (contientMotif(actionNorm, "dormir") || contientMotif(actionNorm, "repos") ||
+                contientMotif(actionNorm, "soulager"))
             {
                 corps.mettre("fatigue", borner(nombreEnfant(corps, "fatigue", 0.0) - 30.0, 0.0, 100.0));
                 corps.mettre("energie", borner(nombreEnfant(corps, "energie", 0.0) + 15.0, 0.0, 100.0));
+                reduireSensEtat(etat, "fatigue", 0.3);
+                String[] clesDouleur = new String[]
+                {
+                    "douleur-mecanique", "douleur-thermique",
+                    "douleur-chimique", "demangeaison", "nausee"
+                };
+                for (int i = 0; i < clesDouleur.length; i++)
+                    reduireSensEtat(etat, clesDouleur[i], 0.3);
             }
+            recalculerObjectifsSensoriels(etat);
             if (contientMotif(actionNorm, "marcher") || contientMotif(actionNorm, "aller") ||
                 contientMotif(actionNorm, "deplacer"))
             {
@@ -3978,6 +4795,7 @@ public class NoyauConscience {
             corps.mettre("faim", borner(nombreEnfant(corps, "faim", 0.0) + part * 18.0, 0.0, 100.0));
             corps.mettre("fatigue", borner(nombreEnfant(corps, "fatigue", 0.0) + part * 22.0, 0.0, 100.0));
             corps.mettre("energie", borner(nombreEnfant(corps, "energie", 0.0) - part * 12.0, 0.0, 100.0));
+            synchroniserSensDepuisCorps(etat);
             ListeBoucle souvenirs = listeEnfant(etat, "souvenirs");
             for (int i = 0; i < souvenirs.nombre; i++)
             {
@@ -4015,6 +4833,7 @@ public class NoyauConscience {
                     nombreEnfant(corps, "fatigue", 0.0) - 55.0, 0.0, 100.0));
                 corps.mettre("energie", borner(
                     nombreEnfant(corps, "energie", 0.0) + 38.0, 0.0, 100.0));
+                synchroniserSensDepuisCorps(etat);
             }
         }
         public static CarteBoucle avancerTempsEtat(CarteBoucle etat, double jours, CarteBoucle options)
@@ -4390,7 +5209,33 @@ public class NoyauConscience {
                     "reves", (double)listeEnfant(sommeil, "reves").nombre,
                     "consolidations", nombreEnfant(sommeil, "consolidations", 0.0)
                 }),
-                "culpabilite", copier(carteEnfant(etat, "culpabilite"))
+                "culpabilite", copier(carteEnfant(etat, "culpabilite")),
+                "sens", cartePaires(new Object[]
+                {
+                    "couverture", texteEnfant(
+                        couvertureSensEtat(etat), "couverture", ""),
+                    "presents", nombreEnfant(
+                        couvertureSensEtat(etat), "presents", 0.0),
+                    "total", nombreEnfant(
+                        couvertureSensEtat(etat), "total", 0.0),
+                    "par_categorie", carteEnfant(
+                        couvertureSensEtat(etat), "par_categorie"),
+                    "alias_herites", listeEnfant(
+                        couvertureSensEtat(etat), "alias_herites"),
+                    "alias_compte_dans_couverture", false,
+                    "fiabilite_moyenne", nombreEnfant(
+                        couvertureSensEtat(etat),
+                        "fiabilite_moyenne", 0.0),
+                    "objectifs_sensoriels", copier(listeEnfant(
+                        carteEnfant(etat, "corps"),
+                        "objectifs_sensoriels")),
+                    "attribution_corps", texteEnfant(
+                        carteEnfant(etat, "corps"),
+                        "attribution_corps", "soi"),
+                    "deplacement_prudent", booleenEnfant(
+                        carteEnfant(etat, "corps"),
+                        "deplacement_prudent", false)
+                })
             });
         }
         public static CarteBoucle ablationEtat(CarteBoucle etat, String mecanisme)
@@ -4685,6 +5530,29 @@ public class NoyauConscience {
         public CarteBoucle repondre(String message)
         {
             return repondreEtat(etatInterne, message, null);
+        }
+        public CarteBoucle lireSens(String nom)
+        {
+            return lireSensEtat(etatInterne, nom);
+        }
+        public CarteBoucle lireSens()
+        {
+            return lireSensEtat(etatInterne, null);
+        }
+        public CarteBoucle ecrireSens(String nom, CarteBoucle detail)
+        {
+            return ecrireSensEtat(etatInterne, nom, detail);
+        }
+        public CarteBoucle ecrireSens(String nom, double intensite)
+        {
+            CarteBoucle detail = new CarteBoucle();
+            detail.mettre("intensite", intensite);
+            detail.mettre("source", "vecu");
+            return ecrireSensEtat(etatInterne, nom, detail);
+        }
+        public CarteBoucle couvertureSens()
+        {
+            return couvertureSensEtat(etatInterne);
         }
         public CarteBoucle indicateurs()
         {

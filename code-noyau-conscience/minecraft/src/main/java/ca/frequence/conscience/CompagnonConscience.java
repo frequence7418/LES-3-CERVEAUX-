@@ -118,6 +118,9 @@ public class CompagnonConscience {
         noyau.percevoir("environnement",
             env.length() == 0 ? "du vide autour" : env.toString());
 
+        // 30 sens : capteurs natifs Minecraft -> sens canoniques.
+        mettreAJourSensDepuisJoueur(joueur);
+
         // Santé et faim du joueur (le compagnon veille sur lui).
         noyau.percevoir("sante", "santé du joueur " + Math.round(joueur.getHealth())
             + "/" + Math.round(joueur.getMaxHealth())
@@ -177,6 +180,60 @@ public class CompagnonConscience {
     public NoyauConscience.CarteBoucle avancerTemps(double jours) { return noyau.avancerTemps(jours); }
     public NoyauConscience.CarteBoucle indicateurs() { return noyau.indicateurs(); }
     public NoyauConscience.CarteBoucle reparerCulpabilite(String action) { return noyau.reparerCulpabilite(action); }
+
+    // ---- 30 sens canoniques : API lire/écrire/lister/couverture ----
+    public NoyauConscience.CarteBoucle lireSens(String cle) { return noyau.lireSens(cle); }
+    public NoyauConscience.CarteBoucle ecrireSens(String cle, Object valeur,
+            Object intensite, Object source, Object fiabilite) {
+        return noyau.ecrireSens(cle, valeur, intensite, source, fiabilite);
+    }
+    public NoyauConscience.ListeBoucle listerSens() { return noyau.listerSens(); }
+    public NoyauConscience.CarteBoucle couvertureSens() { return noyau.couvertureSens(); }
+
+    /**
+     * Capteurs natifs Minecraft (API Fabric/Yarn seulement) traduits en
+     * sens canoniques, depuis l'état réel du joueur veillé : faim
+     * (HungerManager), santé, chute (fallDistance), vitesse, eau/air,
+     * lumière, météo. Le reste (odeur, goût...) n'existe pas dans
+     * Minecraft : entrée hôte documentée via ecrireSens.
+     */
+    public void mettreAJourSensDepuisJoueur(ServerPlayerEntity joueur) {
+        ServerWorld monde = joueur.getServerWorld();
+        double faim = 1.0 - joueur.getHungerManager().getFoodLevel() / 20.0;
+        ecrireSens("faim", faim, faim, "vecu", 0.9);
+        ecrireSens("satiete", 1.0 - faim, 1.0 - faim, "vecu", 0.85);
+        double sante = joueur.getMaxHealth() > 0
+            ? joueur.getHealth() / joueur.getMaxHealth() : 1.0;
+        ecrireSens("energie-glycemie", sante, sante, "vecu", 0.9);
+        if (sante < 0.5)
+            ecrireSens("douleur-mecanique", "santé basse", 1.0 - sante, "vecu", 0.9);
+        double chute = joueur.fallDistance;
+        if (chute > 3.0) {
+            ecrireSens("acceleration-lineaire", "chute",
+                Math.min(1.0, chute / 20.0), "vecu", 0.88);
+            ecrireSens("equilibre", "chute", 0.3, "vecu", 0.9);
+        }
+        double vitesse = joueur.getVelocity().length();
+        ecrireSens("kinesthesie", vitesse > 0.01 ? "en mouvement" : "immobile",
+            Math.min(1.0, vitesse), "vecu", 0.9);
+        BlockPos pos = joueur.getBlockPos();
+        ecrireSens("proprioception",
+            "x=" + pos.getX() + " y=" + pos.getY() + " z=" + pos.getZ(),
+            0.95, "vecu", 0.95);
+        int lumiere = monde.getLightLevel(pos);
+        ecrireSens("vue", "lumière " + lumiere + "/15", lumiere / 15.0, "vecu", 0.9);
+        if (joueur.isTouchingWater())
+            ecrireSens("toucher", "dans l'eau", 0.8, "vecu", 0.92);
+        if (joueur.isOnFire())
+            ecrireSens("douleur-thermique", "en feu", 0.9, "vecu", 0.95);
+        else if (monde.isRaining())
+            ecrireSens("toucher", "pluie", 0.5, "vecu", 0.85);
+        int air = joueur.getAir();
+        if (air < joueur.getMaxAir())
+            ecrireSens("respiration", "air " + air,
+                Math.max(0.0, air / (double) joueur.getMaxAir()), "vecu", 0.95);
+        ecrireSens("agence-corps", "corps du joueur veillé", 0.9, "vecu", 0.9);
+    }
 
     /** Persistance exacte (paquet + somme de contrôle) dans le dossier du monde. */
     public boolean sauvegarderEtat(Path dossier) {

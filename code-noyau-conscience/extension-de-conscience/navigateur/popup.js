@@ -84,6 +84,14 @@ document.getElementById("btn-consolider").addEventListener("click", async () => 
 document.getElementById("btn-temps").addEventListener("click", async () => {
   afficherCycle(await envoyer("temps", { jours: 1 }));
 });
+document.getElementById("btn-sens").addEventListener("click", async () => {
+  const reponse = await envoyer("sens");
+  if (reponse) {
+    afficher("[sens couverture " + reponse.couverture.couverture
+      + " ; alias interoception herite non compte]");
+    afficher(JSON.stringify(reponse.sens, null, 2));
+  }
+});
 document.getElementById("btn-indicateurs").addEventListener("click", async () => {
   const reponse = await envoyer("indicateurs");
   // Mesures fonctionnelles observables seulement, sans pourcentage.

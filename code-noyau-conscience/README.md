@@ -154,3 +154,46 @@ l'intégration hôte/moteur, API native seulement pour
 événements/actions/persistance. État exact, imports restants justifiés et
 tests par langage/extension : voir `BOUCLE-FONCTIONNELLE.md`, section
 « Phase 2 ». Aucune extension de jeu n'a été testée dans le jeu réel ici.
+
+## Les 30 sens du personnage / avatar
+
+Les trente sens canoniques (clés ASCII : `vue, ouie, odorat, gout,
+toucher, vibration, etirement-peau, proprioception, kinesthesie,
+equilibre, acceleration-lineaire, rotation-tete, chaleur, froid,
+douleur-mecanique, douleur-thermique, douleur-chimique, demangeaison,
+faim, soif, satiete, nausee, besoin-uriner, besoin-defequer,
+respiration, rythme-cardiaque, tension-viscerale, energie-glycemie,
+fatigue, agence-corps`) vivent dans `corps.capteurs`, catégories
+`recepteurs-externes` (13), `proprio-vestibulaire` (5), `interoception`
+(11), `perception-integree` (1). Chaque sens porte `{valeur, intensite,
+fiabilite, seuil, adaptation, source, categorie}` (nombres 0..1, source
+`vecu/imagine/reve/information-recue`). L'ancien capteur unique
+`interoception` est conservé comme **alias hérité agrégé documenté**
+(`aliasHerite: true`, `compteDansLes30: false`), jamais compté dans les
+30 ; la migration depuis les 8 anciens sens est **en ajout seulement**
+(valeurs existantes préservées). API : `lireSens / ecrireSens /
+couvertureSens / appliquerEffetsSens / migrerSens` (couverture `30/30`
+dans les indicateurs). Effets réels : douleur/démangeaison/nausée →
+souffrance + objectif de soulagement ; faim/soif → manger/boire ;
+fatigue/énergie basse → repos ; équilibre/proprioception bas → posture
+et déplacement prudents ; respiration/rythme/tension → anxiété/calme ;
+`agence-corps` → attribution du corps et de l'avatar. Variables
+fonctionnelles du modèle, pas des mesures d'un corps réel.
+
+Noyaux concernés ici : `noyau-conscience.js` (require local du moteur
+seulement), `noyau-conscience.ts` et `noyau-conscience.php` (zéro
+import, code pur ; PHP : méthodes d'état suffixées `*Etat`, méthodes
+d'instance `lireSens/ecrireSens/...`). Tests :
+`node code-noyau-conscience/tests/noyau-ts-php.test.mjs` → 253/253
+(JS+TS exécutés, PHP structurel faute d'interpréteur PHP ici) et
+`node code-noyau-conscience/tests/extension-de-conscience.test.mjs`
+→ 68/68.
+
+
+## Phase 3 — les trente sens du personnage/avatar
+
+Demande de Scientia (2026-12-18) : « on rajoute tous les sens au complet, les trente sens à notre personnage de l'avatar », « même dans le noyau conscience ». Liste canonique unique, clés ASCII exactes, dans cet ordre : `vue`, `ouie`, `odorat`, `gout`, `toucher`, `vibration`, `etirement-peau`, `proprioception`, `kinesthesie`, `equilibre`, `acceleration-lineaire`, `rotation-tete`, `chaleur`, `froid`, `douleur-mecanique`, `douleur-thermique`, `douleur-chimique`, `demangeaison`, `faim`, `soif`, `satiete`, `nausee`, `besoin-uriner`, `besoin-defequer`, `respiration`, `rythme-cardiaque`, `tension-viscerale`, `energie-glycemie`, `fatigue`, `agence-corps`.
+
+Catégories honnêtes : récepteurs externes (13 : vue, ouïe, odorat, goût, toucher, vibration, étirement de la peau, chaleur, froid, douleurs mécanique/thermique/chimique, démangeaison), proprio/vestibulaire (5 : proprioception, kinesthésie, équilibre, accélération linéaire, rotation de la tête), interoception (11 : faim, soif, satiété, nausée, besoins d'uriner et de déféquer, respiration, rythme cardiaque, tension viscérale, énergie/glycémie, fatigue), perception intégrée (1 : agence du corps). Chaque sens porte `valeur`, `intensite`, `fiabilite`, `seuil`, `adaptation` (0..1), `source` (vécu/imaginé/rêvé/information reçue) et `categorie`. L'ancien capteur unique « interoception » des 8 sens d'origine reste un alias hérité agrégé documenté, jamais compté dans les 30, valeur préservée. Migration des anciennes sauvegardes par ajout seulement.
+
+Les sens alimentent réellement la boucle : douleur/démangeaison/nausée → souffrance et objectif de soulagement ; faim/soif → manger/boire ; fatigue ou énergie basse → repos ; équilibre/proprioception bas → posture et déplacement prudents ; respiration/rythme cardiaque/tension viscérale → anxiété ou calme ; agence du corps → attribution de soi et de l'avatar. API lire/écrire les sens et couverture 30/30 dans les indicateurs, dans le programme principal (`ConscienceAPI.sens/ecrireSens/couvertureSens/sensQuartier/ecrireSensQuartier`), le moteur, les 11 noyaux et toutes les extensions, en code pur sans bibliothèque externe (API native du moteur seulement pour les capteurs/persistance de plateforme dans les extensions de jeu). Ce sont des variables fonctionnelles du modèle, pas des mesures d'un corps réel ; seuils et pondérations sont des paramètres du modèle.

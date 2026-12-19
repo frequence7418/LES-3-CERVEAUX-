@@ -113,7 +113,7 @@
       "type": "Extension navigateur",
       "dossier": "navigateur/",
       "quoi": "Manifest V3 Chromium, popup + service worker branchés boucle, copies moteur/noyau synchronisées, permission storage seule, persistance exacte chrome.storage.local",
-      "etat_test": "branchée boucle fonctionnelle, code pur ; testée ici : node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 55/55 (les 5 types ensemble) ; navigateur vérifié structurellement seulement, non testé dans un vrai navigateur",
+      "etat_test": "branchée boucle fonctionnelle, code pur ; testée ici : node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 68/68 (les 5 types ensemble) ; navigateur vérifié structurellement seulement, non testé dans un vrai navigateur",
       "boucle_fonctionnelle": true,
       "code_pur_sans_bibliotheque_externe": true
     },
@@ -121,7 +121,7 @@
       "type": "Extension serveur / API",
       "dossier": "serveur-api/",
       "quoi": "Node HTTP (node:http seul), API JSON boucle /vivre /imaginer /recevoir /rever /consolider /temps /avatar /parler /indicateurs /exporter /importer",
-      "etat_test": "branchée boucle fonctionnelle, code pur ; testée ici : node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 55/55 (les 5 types ensemble)",
+      "etat_test": "branchée boucle fonctionnelle, code pur ; testée ici : node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 68/68 (les 5 types ensemble)",
       "boucle_fonctionnelle": true,
       "code_pur_sans_bibliotheque_externe": true
     },
@@ -129,7 +129,7 @@
       "type": "Extension bibliothèque / module",
       "dossier": "bibliotheque-module/",
       "quoi": "package.json sans dépendances + index.mjs (creerConscience, creerBoucle, BoucleFonctionnelle) + types index.d.ts boucle",
-      "etat_test": "branchée boucle fonctionnelle, code pur ; testée ici : node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 55/55 (les 5 types ensemble)",
+      "etat_test": "branchée boucle fonctionnelle, code pur ; testée ici : node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 68/68 (les 5 types ensemble)",
       "boucle_fonctionnelle": true,
       "code_pur_sans_bibliotheque_externe": true
     },
@@ -137,7 +137,7 @@
       "type": "Format d'échange JSON",
       "dossier": "format-echange-json/",
       "quoi": "schéma du paquet d'état de boucle {format, version, sommeControle, etat} + exemple réel 4 sources + export/import exact echanger.mjs",
-      "etat_test": "branchée boucle fonctionnelle, code pur ; testée ici : node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 55/55 (les 5 types ensemble)",
+      "etat_test": "branchée boucle fonctionnelle, code pur ; testée ici : node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 68/68 (les 5 types ensemble)",
       "boucle_fonctionnelle": true,
       "code_pur_sans_bibliotheque_externe": true
     },
@@ -145,7 +145,7 @@
       "type": "Extension ligne de commande",
       "dossier": "ligne-de-commande/",
       "quoi": "CLI boucle --vivre/--imaginer/--recevoir/--rever/--consolider/--temps/--avatar/--indicateurs/--exporter/--importer + interactif stdin pur",
-      "etat_test": "branchée boucle fonctionnelle, code pur ; testée ici : node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 55/55 (les 5 types ensemble)",
+      "etat_test": "branchée boucle fonctionnelle, code pur ; testée ici : node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 68/68 (les 5 types ensemble)",
       "boucle_fonctionnelle": true,
       "code_pur_sans_bibliotheque_externe": true
     }
@@ -160,6 +160,6 @@
       "information-recue"
     ],
     "indicateurs": "mesures fonctionnelles observables seulement, aucun pourcentage de vraie conscience",
-    "tests": "node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 55/55"
+    "tests": "node code-noyau-conscience/tests/extension-de-conscience.test.mjs → 68/68"
   }
 }

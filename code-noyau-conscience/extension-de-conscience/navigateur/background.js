@@ -95,6 +95,16 @@ async function traiter(message) {
       resultat = { importe: true };
       break;
     }
+    case "sens":
+      // Les 30 sens via la copie synchronisee du noyau (global NoyauConscience).
+      if (message.cle) {
+        resultat = NoyauConscience.ecrireSens(etat, String(message.cle),
+          message.entree !== undefined ? message.entree : message.valeur,
+          message.source ? { source: message.source } : undefined);
+      } else {
+        resultat = NoyauConscience.lireSens(etat);
+      }
+      break;
     case "indicateurs":
     case "etat":
       resultat = {};
@@ -104,7 +114,10 @@ async function traiter(message) {
   }
   const avertissement = await sauvegarderEtat(etat);
   // Indicateurs fonctionnels observables seulement, sans pourcentage.
+  NoyauConscience.migrerSens(etat);
   resultat.indicateurs = BoucleFonctionnelle.indicateurs(etat);
+  resultat.indicateurs.sens = { couverture: NoyauConscience.couvertureSens(etat),
+    effets: etat.corps.effetsSens || null };
   resultat.nom = etat.description.nom;
   if (avertissement) resultat.avertissement = avertissement;
   return resultat;
