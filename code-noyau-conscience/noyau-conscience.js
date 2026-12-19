@@ -26,6 +26,23 @@
  *   c.enregistrerSouvenir("...", { tags: ["atelier"] });
  *   c.repondre("Quel âge as-tu ?");
  *
+ * Boucle fonctionnelle partagée (branchement) :
+ * - Sous Node, ce fichier charge automatiquement le moteur partagé
+ *   `../boucle-fonctionnelle.js` par `require` relatif quand il est présent
+ *   à côté du dossier `code-noyau-conscience/`.
+ * - Dans le navigateur, chargez d'abord `boucle-fonctionnelle.js` (il pose
+ *   le global `BoucleFonctionnelle`), puis ce fichier (il pose le global
+ *   `NoyauConscience`). Aucun chargeur de modules n'est requis.
+ * - L'API historique de `Conscience` est inchangée. Les méthodes ajoutées
+ *   (`vivre`, `imaginer`, `recevoirInformation`, `reverBoucle`,
+ *   `avancerTempsBoucle`, `controlerAvatarPetitCerveau`,
+ *   `indicateursBoucle`, `exporterEtatBoucle`, `importerEtatBoucle`, …)
+ *   délèguent au moteur partagé et travaillent sur `this.boucleEtat`.
+ * - Si le moteur est absent (fichier copié seul, hors du dépôt), l'API
+ *   historique fonctionne toujours ; seules les méthodes de boucle lèvent
+ *   une erreur explicite. On peut aussi injecter un moteur compatible via
+ *   le paramètre `moteurBoucle` du constructeur.
+ *
  * Honnêteté sur l'état du fichier :
  * - IMPLÉMENTÉ ET TESTÉ par la démo en fin de fichier : trois cerveaux,
  *   motifs, deux pendules chaotiques déterministes, mémoire niveaux 0-10
@@ -202,6 +219,47 @@ const FORMULES_REVE = (() => {
   return formules; // exactement 100
 })();
 
+/* ---------------- Moteur de boucle fonctionnelle partagé ----------------
+ * Résolution, dans l'ordre : moteur injecté, global navigateur
+ * `BoucleFonctionnelle`, puis `require` relatif sous Node. Échec = null
+ * (façade dégradée documentée en tête de fichier), jamais d'exception au
+ * chargement, pour ne pas casser l'API historique. */
+
+function chargerBoucleFonctionnelle(moteurInjecte) {
+  if (moteurInjecte && typeof moteurInjecte.vivre === "function") return moteurInjecte;
+  if (typeof globalThis !== "undefined" && globalThis.BoucleFonctionnelle
+    && typeof globalThis.BoucleFonctionnelle.vivre === "function") {
+    return globalThis.BoucleFonctionnelle;
+  }
+  if (typeof require !== "undefined") {
+    try {
+      const moteur = require("../boucle-fonctionnelle.js");
+      if (moteur && typeof moteur.vivre === "function") return moteur;
+    } catch (e) { /* fichier copié seul : façade dégradée, voir en-tête */ }
+  }
+  return null;
+}
+
+// Description du noyau -> description du moteur partagé. Les compétences
+// du noyau sont sur 0..100, celles du moteur sur 0..1 : conversion ici,
+// sans modifier les champs historiques de l'instance.
+function descriptionPourBoucle(instance) {
+  const competences = {};
+  for (const [cle, valeur] of Object.entries(instance.competences || {})) {
+    const v = Number(valeur) || 0;
+    competences[cle] = borner(v > 1 ? v / 100 : v, 0, 1);
+  }
+  const lieu = instance.environnement && instance.environnement.lieu;
+  return {
+    nom: instance.nom, genre: instance.genre, age: instance.age,
+    traits: instance.traits.slice(), valeurs: instance.valeurs.slice(),
+    aspiration: instance.aspiration, competences,
+    facilitesHeritees: Object.assign({}, instance.facilitesHeritees),
+    environnement: lieu ? String(lieu) : "",
+    objectifs: instance.objectifs.map((o) => (typeof o === "string" ? { texte: o } : o))
+  };
+}
+
 /* ---------------- La conscience ---------------- */
 
 class Conscience {
@@ -285,6 +343,125 @@ class Conscience {
     };
     this.dernierReve = null; // seul le dernier rêve est partiellement rappelable
     this.nombreReves = 0;
+
+    // État de la boucle fonctionnelle partagée (null si moteur absent).
+    // Champ AJOUTÉ : aucun champ historique n'est renommé ni retiré.
+    this._moteurBoucle = chargerBoucleFonctionnelle(p.moteurBoucle || p.boucleFonctionnelle);
+    this.boucleEtat = this._moteurBoucle
+      ? this._moteurBoucle.creerEtat(descriptionPourBoucle(this),
+        p.graineBoucle ? { graine: p.graineBoucle } : undefined)
+      : null;
+  }
+
+  /* ----- Boucle fonctionnelle partagée (façade) -----
+   * Délègue à `../boucle-fonctionnelle.js` (Node) ou au global
+   * `BoucleFonctionnelle` (navigateur). L'état vit dans `this.boucleEtat`
+   * et se synchronise sur la culpabilité historique après chaque cycle. */
+
+  moteurBoucle() {
+    if (!this._moteurBoucle) {
+      this._moteurBoucle = chargerBoucleFonctionnelle(null);
+    }
+    if (!this._moteurBoucle) {
+      throw new Error("Boucle fonctionnelle indisponible : chargez "
+        + "boucle-fonctionnelle.js avant noyau-conscience.js dans le "
+        + "navigateur, gardez-le à la racine du dépôt sous Node, ou "
+        + "injectez { moteurBoucle } au constructeur.");
+    }
+    if (!this.boucleEtat) {
+      this.boucleEtat = this._moteurBoucle.creerEtat(descriptionPourBoucle(this));
+    }
+    return this._moteurBoucle;
+  }
+
+  _synchroniserDepuisBoucle() {
+    if (!this.boucleEtat) return;
+    const culpabilite = this.boucleEtat.culpabilite
+      ? this.boucleEtat.culpabilite.valeur : null;
+    if (typeof culpabilite === "number") {
+      this.petitCerveau.etat.culpabilite = borner(culpabilite, 0, 100);
+      this.emotions["culpabilité"] = borner(culpabilite, 0, 100);
+    }
+    const monologue = this.boucleEtat.monologue || [];
+    if (monologue.length) {
+      this.conscient.monologue.push(monologue[monologue.length - 1].texte);
+    }
+  }
+
+  // Boucle complète : vécu -> ressenti -> monde virtuel différencié ->
+  // monologue -> objectif -> action -> conséquence -> enregistrement ->
+  // adaptation. `evenement` : { texte, source, capteurs, lieu, ... }.
+  vivre(evenement, options) {
+    const moteur = this.moteurBoucle();
+    const resultat = moteur.vivre(this.boucleEtat, evenement || {}, options || {});
+    this._synchroniserDepuisBoucle();
+    return resultat;
+  }
+  imaginer(texteImagine, options) {
+    const moteur = this.moteurBoucle();
+    const resultat = moteur.imaginer(this.boucleEtat, texteImagine, options || {});
+    this._synchroniserDepuisBoucle();
+    return resultat;
+  }
+  recevoirInformation(texteInfo, options) {
+    const moteur = this.moteurBoucle();
+    const resultat = moteur.recevoirInformation(this.boucleEtat, texteInfo, options || {});
+    this._synchroniserDepuisBoucle();
+    return resultat;
+  }
+  reverBoucle(options) {
+    const moteur = this.moteurBoucle();
+    const resultat = moteur.rever(this.boucleEtat, options || {});
+    this._synchroniserDepuisBoucle();
+    return resultat;
+  }
+  // Rattrapage temporel de la boucle (sommeil, rêves, consolidation,
+  // décroissance). Ne remplace pas avancerTemps() historique.
+  avancerTempsBoucle(duree, options) {
+    const moteur = this.moteurBoucle();
+    const resultat = moteur.avancerTemps(this.boucleEtat, duree, options || {});
+    this._synchroniserDepuisBoucle();
+    return resultat;
+  }
+  // Le conscient contrôle l'avatar du petit cerveau (sans interruption).
+  controlerAvatarPetitCerveau(changement, options) {
+    return this.moteurBoucle().controlerAvatar(this.boucleEtat, changement || {}, options || {});
+  }
+  evaluerMoraleBoucle(texteAction, options) {
+    return this.moteurBoucle().evaluerMorale(texteAction, options || {});
+  }
+  reparerCulpabiliteBoucle(action, options) {
+    const moteur = this.moteurBoucle();
+    const resultat = moteur.reparerCulpabilite(this.boucleEtat, action, options || {});
+    this._synchroniserDepuisBoucle();
+    return resultat;
+  }
+  chercherSouvenirsBoucle(requete, options) {
+    return this.moteurBoucle().chercherSouvenirs(this.boucleEtat, requete, options || {});
+  }
+  repondreBoucle(message, options) {
+    const moteur = this.moteurBoucle();
+    const resultat = moteur.repondre(this.boucleEtat, message, options || {});
+    this._synchroniserDepuisBoucle();
+    return resultat;
+  }
+  // Indicateurs fonctionnels observables seulement : aucune preuve
+  // d'expérience subjective réelle, aucun pourcentage de vraie conscience.
+  indicateursBoucle() {
+    return this.moteurBoucle().indicateurs(this.boucleEtat);
+  }
+  ablationBoucle(mecanisme) {
+    return this.moteurBoucle().ablation(this.boucleEtat, mecanisme);
+  }
+  // Export/import exacts de l'état de boucle, avec somme de contrôle.
+  exporterEtatBoucle() {
+    return this.moteurBoucle().exporterEtat(this.boucleEtat);
+  }
+  importerEtatBoucle(texteExporte) {
+    const moteur = this.moteurBoucle();
+    this.boucleEtat = moteur.importerEtat(texteExporte);
+    this._synchroniserDepuisBoucle();
+    return this.boucleEtat;
   }
 
   /* ----- Étapes de vie ----- */
@@ -1131,6 +1308,16 @@ if (typeof require !== "undefined" && typeof module !== "undefined"
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     Conscience, PenduleChaotique, EMOTIONS, PLAFONDS_EMOTIONS,
-    REGLES_PETIT_CERVEAU, SEPT_PECHES, FORMULES_REVE, similariteMots
+    REGLES_PETIT_CERVEAU, SEPT_PECHES, FORMULES_REVE, similariteMots,
+    // Ajouts boucle fonctionnelle (rétrocompatibles) :
+    chargerBoucleFonctionnelle,
+    BoucleFonctionnelle: chargerBoucleFonctionnelle(null)
+  };
+}
+if (typeof window !== "undefined") {
+  window.NoyauConscience = {
+    Conscience, PenduleChaotique, EMOTIONS, PLAFONDS_EMOTIONS,
+    REGLES_PETIT_CERVEAU, SEPT_PECHES, FORMULES_REVE, similariteMots,
+    chargerBoucleFonctionnelle
   };
 }

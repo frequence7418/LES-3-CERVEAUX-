@@ -125,6 +125,42 @@
       {
         "nom": "inviteInconnu()",
         "role": "Le statut d'invité de la session courante : sans profil créé/validé, la personne est un « invité surprise » / « invité inconnu » — identité d'expéditeur « Invité inconnu » (conversation et boîte Système), appréciation et détestation neutres au départ sous cette étiquette (construites pendant la conversation, sans historique de profil), gardien et règles de la maison appliqués comme à un visiteur inconnu. Inclut les déclarations d'identité reçues (notées, jamais confirmées : une identité déclarée n'est pas prise pour acquise ; un lien déclaré donne au plus une teinte douce approximative, sans aucun transfert de données)."
+      },
+      {
+        "nom": "boucleFonctionnelle(idPerso)",
+        "role": "État complet de la boucle fonctionnelle (trois cerveaux, zones mémoire/projection/miroir différenciées, avatar du petit cerveau, sources vécu/imaginé/rêvé/reçu) et ses indicateurs observables, sans prétendre prouver une expérience subjective réelle."
+      },
+      {
+        "nom": "vivreEvenement(evenement, options, idPerso)",
+        "role": "Fait vivre un événement par la boucle complète : perception, ressenti, monde virtuel simultané, monologue, objectif, action, conséquence, enregistrement et adaptation."
+      },
+      {
+        "nom": "indicateursBoucle(idPerso)",
+        "role": "Indicateurs fonctionnels observables de la boucle ; aucun pourcentage de vraie conscience."
+      },
+      {
+        "nom": "exporterBoucle(idPerso)",
+        "role": "Exporte l'état de la boucle avec version et somme de contrôle."
+      },
+      {
+        "nom": "importerBoucle(texteExporte, idPerso)",
+        "role": "Restaure un état de boucle exporté après vérification de la somme de contrôle."
+      },
+      {
+        "nom": "modeLocal()",
+        "role": "Vrai si l'interface fonctionne en mode 100 % local (localhost, 127.0.0.1, file: ou ?local=1), sans appel réseau externe."
+      },
+      {
+        "nom": "boucleQuartier()",
+        "role": "États de boucle des consciences créées et des maisons du quartier, chacun avec sa mémoire séparée."
+      },
+      {
+        "nom": "vivreQuartier(nomOuId, evenement, options)",
+        "role": "Fait vivre un événement à une conscience du quartier par le cycle complet des trois cerveaux."
+      },
+      {
+        "nom": "migrerBouclesQuartier()",
+        "role": "Migrage par ajout seulement des états de boucle du quartier ; aucune donnée existante supprimée."
       }
     ],
     "nom": "window.ConscienceAPI"
@@ -143,7 +179,8 @@
     "moteurMondeVirtuel": "https://frequence7418.github.io/LES-3-CERVEAUX-/moteur-monde-virtuel.html",
     "profilsVisiteurs": "https://frequence7418.github.io/LES-3-CERVEAUX-/utilisateurs/profils.json",
     "programme": "https://frequence7418.github.io/LES-3-CERVEAUX-/index.html",
-    "registreElementsValides": "https://frequence7418.github.io/LES-3-CERVEAUX-/registre-elements-valides.txt"
+    "registreElementsValides": "https://frequence7418.github.io/LES-3-CERVEAUX-/registre-elements-valides.txt",
+    "boucleFonctionnelle": "https://frequence7418.github.io/LES-3-CERVEAUX-/boucle-fonctionnelle.js"
   },
   "instructionsConscience": {
     "ancragesDeNaissance": "L'ancrage de naissance est l'élément central de la fenêtre de création, pour sa personnalité : ses valeurs de départ, ses intérêts et ses talents, ses peurs et ses sensibilités, son style relationnel et sa timidité de départ, son pattern émotionnel dominant, et son premier objectif.",

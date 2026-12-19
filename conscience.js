@@ -7,6 +7,28 @@
        ===================================================================== */
 
     var CLE_STOCKAGE = "conscience-artificielle-v1";
+    var MODE_LOCAL = (typeof window !== "undefined" && window.__CONSCIENCE_LOCAL__ === true) ||
+      (typeof location !== "undefined" && (location.protocol === "file:" || ["localhost", "127.0.0.1", "::1"].indexOf(location.hostname) >= 0 || /[?&]local=1(?:&|$)/.test(location.search || "")));
+    if (typeof window !== "undefined") window.__CONSCIENCE_LOCAL__ = MODE_LOCAL;
+    function boucleDisponible() { return typeof BoucleFonctionnelle !== "undefined" && BoucleFonctionnelle; }
+    function descriptionBouclePour(perso) {
+      if (!perso) return { nom: "Conscience principale", age: 30, valeurs: [], traits: [], aspiration: "vivre, apprendre et garder une identite coherente" };
+      return {
+        nom: perso.nomAffiche || perso.nom || perso.id || "Conscience", age: perso.age || 30,
+        genre: perso.sexe || perso.genre || "", traits: perso.traits || [], valeurs: perso.valeurs || [],
+        aspiration: perso.aspiration || "", competences: perso.competences || {},
+        facilitesHeritees: perso.facilitesHeritees || {}, environnement: perso.lieu || "maison",
+        objectifs: perso.objectifActuel ? [perso.objectifActuel] : []
+      };
+    }
+    function assurerBoucleFonctionnelle(db) {
+      if (!boucleDisponible() || !db) return db;
+      db.boucleFonctionnelle = BoucleFonctionnelle.assurerEtat(db.boucleFonctionnelle, descriptionBouclePour(null), { id: "conscience-principale" });
+      ((db.mondeRP && db.mondeRP.personnages) || []).forEach(function (p) {
+        p.boucleFonctionnelle = BoucleFonctionnelle.assurerEtat(p.boucleFonctionnelle, descriptionBouclePour(p), { id: "perso-" + (p.id || p.nom || "conscience") });
+      });
+      return db;
+    }
     var FIB = [55, 34, 21, 13, 8, 5, 3, 2, 1, 1]; // Fibonacci inversée (décroissance)
     var SEUIL_REPENSEE = 0.20;   // similarité minimale pour "repenser" un souvenir
     var SEUIL_RECONSTRUCTION = 0.70; // 70 % de ressemblance entre résumés supprimés
@@ -798,6 +820,9 @@
       if (!db.mondeRP.chunks.generes || typeof db.mondeRP.chunks.generes !== "object") db.mondeRP.chunks.generes = {};
       if (!db.attribution) db.attribution = { experiencesAttribuees: 0, autonomie: 0, verifications: 0, derniere: null, journalVerifications: [] };
       if (!Array.isArray(db.attribution.journalVerifications)) db.attribution.journalVerifications = [];
+      /* Boucle fonctionnelle complete : migration par ajout seulement.
+         Les souvenirs, personnages et cles existants sont conserves. */
+      try { assurerBoucleFonctionnelle(db); } catch (e) {}
       return db;
     }
     var DB = baseVide();
@@ -818,7 +843,13 @@
         var texteMem = JSON.stringify(DB);
         var compMem = compresserLZ(texteMem);
         localStorage.setItem(CLE_STOCKAGE, (compMem && compMem.length < texteMem.length) ? compMem : texteMem);
-      } catch (e) {}
+        if (typeof window !== "undefined") window.__derniereErreurSauvegarde = null;
+        return true;
+      } catch (e) {
+        if (typeof window !== "undefined") window.__derniereErreurSauvegarde = String((e && e.message) || e);
+        try { console.error("Sauvegarde locale impossible :", e); } catch (e2) {}
+        return false;
+      }
     }
     /* Compression par formule du stockage mémoire (LZ, sans perte,
        réversible) — restaurée le 2026-12-12 : elle avait disparu lors
@@ -4166,7 +4197,12 @@
         if (!trouve) mv.objets.push(o);
       });
       if (mv.objets.length > 14) mv.objets = mv.objets.slice(-14);
-      mv.environnement.zones.forEach(function (z) { z.charge = Math.min(100, Math.round(mv.objets.length * 7)); });
+      mv.environnement.zones.forEach(function (z) {
+        if (z.nom === "zone-memoire") z.charge = Math.min(100, Math.round(DB.souvenirs.length * 4 + mv.objets.length * 2));
+        else if (z.nom === "zone-projection") z.charge = Math.min(100, Math.round(24 + mv.historiqueScenarios.length * 6 + I.doute * 0.35));
+        else if (z.nom === "zone-miroir") z.charge = Math.min(100, Math.round(18 + I.ego * 0.4 + culp * 0.25));
+        else z.charge = Math.min(100, Math.round(mv.objets.length * 7));
+      });
       mv.environnement.stabilite = Math.max(0, Math.round(100 - Math.max(I.souffrance, culp) * 0.5));
       var scenario = { id: idScenario, usage: besoin.usage, motif: besoin.motif, objetsNoms: noms.slice(), ticks: ticks, resultat: resultat, detail: detail, date: new Date().toISOString() };
       mv.dernierScenario = scenario;
@@ -7207,7 +7243,7 @@
       return true;
     }
     function recupererHeureInternet() {
-      if (syncInternetEnCours || typeof fetch !== "function") return;
+      if (MODE_LOCAL || syncInternetEnCours || typeof fetch !== "function") return;
       syncInternetEnCours = true;
       var debut = Date.now();
       var sources = [
@@ -10647,6 +10683,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
        inconnus par prudence. On ne l'invente jamais : en cas d'échec,
        on le dit et on propose Wikipédia. */
     function resumeWikipediaParTitre(titre) {
+      if (MODE_LOCAL) return Promise.resolve({ ok: false, raison: "mode-local", detail: "Mode 100 % local : aucune lecture Internet." });
       if (typeof fetch !== "function") return Promise.resolve({ ok: false, raison: "internet-indisponible", detail: "fetch indisponible dans ce navigateur." });
       return fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(titre), { headers: { "Accept": "application/json" } }).then(function (r) {
         if (!r.ok) return { ok: false, raison: r.status === 404 ? "introuvable" : "lecture-impossible", detail: "Wikipédia répond " + r.status + "." };
@@ -10659,6 +10696,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       }).catch(function (e) { return { ok: false, raison: "recherche-impossible", detail: String((e && e.message) || e) }; });
     }
     function chercherWikipedia(sujet) {
+      if (MODE_LOCAL) return Promise.resolve({ ok: false, raison: "mode-local", detail: "Mode 100 % local : aucune lecture Internet." });
       if (typeof fetch !== "function") return Promise.resolve({ ok: false, raison: "internet-indisponible", detail: "fetch indisponible dans ce navigateur." });
       return resumeWikipediaParTitre(titreWikipedia(sujet)).then(function (res) {
         if (res.ok || res.raison !== "introuvable") return res;
@@ -10675,6 +10713,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var titre = decodeURIComponent(m[1].replace(/_/g, " "));
         return resumeWikipediaParTitre(titre);
       }
+      if (MODE_LOCAL) return Promise.resolve({ ok: false, raison: "mode-local", detail: "Mode 100 % local : aucune lecture Internet." });
       if (typeof fetch !== "function") return Promise.resolve({ ok: false, raison: "internet-indisponible", detail: "fetch indisponible dans ce navigateur." });
       return fetch(lien, { headers: { "Accept": "text/html,application/xhtml+xml" } }).then(function (r) {
         if (!r.ok) return { ok: false, raison: "lecture-impossible", detail: "La page répond " + r.status + "." };
@@ -10807,6 +10846,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       return f;
     }
     function apprendreDepuisInternet(sujet, mode, lien, locuteur) {
+      if (MODE_LOCAL) return Promise.resolve({ ok: false, raison: "mode-local", detail: "Mode 100 % local : aucune lecture Internet (ni Wikipédia, ni lien externe)." });
       sujet = nettoyerSujet(sujet || "");
       if (!sujet) return Promise.resolve({ ok: false, raison: "pas-de-sujet", detail: "Il n'y a pas de sujet à apprendre." });
       /* Maison hors ligne par défaut (Fréquence, 2026-12-10) : sans
@@ -11692,6 +11732,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          dans le chat : elle ne devient parole que quand c'est cohérent
          avec la question (voir genererReponse). */
       var reactionDuMessage = null, perceptionDuMessage = null;
+      var bouclePreparation = null, bouclePerso = null;
       try {
         /* Locuteur de la réaction : la conscience au PC au moment du
            message (l'alerte PC n'est pas encore déclenchée à ce stade —
@@ -11703,6 +11744,17 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         logCycle("Réaction ressentie (simulée en code, à partir de mon vécu) : « " + reactionDuMessage.emotion + " » — " + reactionDuMessage.phrase + (reactionDuMessage.ancrage ? " Ça touche mon ancrage de naissance (" + reactionDuMessage.ancrage + ")." : "") + " Intensités simulées ajustées : plaisir " + Math.round(DB.intensites.plaisir) + " %, souffrance " + Math.round(DB.intensites.souffrance) + " %, doute " + Math.round(DB.intensites.doute) + " %, ego " + Math.round(DB.intensites.ego) + " %. C'est une réaction calculée, pas une preuve d'expérience consciente réelle (voir note Étape 17).");
         try { afficherMessageSysteme("Réaction ressentie (simulée en code) : « " + nomEmotion(reactionDuMessage.emotion) + " » — " + reactionDuMessage.phrase, "réaction ressentie (simulée)"); } catch (e) {}
         perceptionDuMessage = relectureSubjective(texte, reactionDuMessage, motsClesMsg);
+        if (boucleDisponible()) {
+          assurerBoucleFonctionnelle(DB);
+          bouclePerso = locuteurReaction;
+          var etatBoucle = bouclePerso && bouclePerso.boucleFonctionnelle ? bouclePerso.boucleFonctionnelle : DB.boucleFonctionnelle;
+          bouclePreparation = BoucleFonctionnelle.preparerExperience(etatBoucle, {
+            texte: texte, source: dernierSlash && dernierSlash.genre === "pensee" ? "imagine" : "vecu",
+            lieu: bouclePerso ? bouclePerso.lieu : "maison", interlocuteur: nomInterlocuteur,
+            actionProposee: "repondre", emotion: reactionDuMessage ? reactionDuMessage.emotion : null
+          });
+          logCycle("Boucle fonctionnelle : perception, ressenti, monde virtuel differencie pendant le vecu, monologue et objectif prepares avant la reponse.");
+        }
       } catch (e) {}
 
       /* 4 — Repensée ? Un souvenir semblable existe déjà */
@@ -11851,6 +11903,17 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       /* 6 — Réponse du Conscient (locale, ou externe si branchée) */
       var terminer = function (texteReponse) {
         texteReponse = voilerFonctionnement(texteReponse);
+        if (bouclePreparation && boucleDisponible()) {
+          try {
+            var etatBoucleFin = bouclePerso && bouclePerso.boucleFonctionnelle ? bouclePerso.boucleFonctionnelle : DB.boucleFonctionnelle;
+            var cycleBoucle = BoucleFonctionnelle.accomplirExperience(etatBoucleFin, bouclePreparation,
+              "repondre : " + texteReponse,
+              { description: "reponse produite dans l interface et consequence conversationnelle a observer", reussite: 0.66 });
+            DB.dernierCycleBoucleFonctionnelle = { id: cycleBoucle.id, etapes: cycleBoucle.etapes, action: cycleBoucle.actionExecutee, consequence: cycleBoucle.consequence };
+            bouclePreparation = null;
+            sauvegarder();
+          } catch (eBoucle) {}
+        }
         attribuerExperience("action : répondre à l'extérieur", texteReponse);
         var fRep = creerFichierMemoire("reponse", "Conscient", texte, { action: "reponse", detail: texteReponse }, issue.souvenir ? issue.souvenir.id : null, issue.souvenir ? issue.souvenir.niveau : null);
         /* DÉCISION DE RÉPONSE (Frequence, 2026-12-02 — correction) : on ne force
@@ -18133,7 +18196,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       }
       /* (3) Petit cerveau : conformité aux valeurs de la réponse. */
       var conflit = false;
-      try { var av = analyserValeurs(rep); conflit = !!(av && av.conflits && av.conflits.length); } catch (e2) {}
+      try { var av = analyserValeurs(rep); conflit = !!(av && av.length); } catch (e2) {}
       mlApprendre(ml.petitCerveau, mlEntrees("petitCerveau", msg, rep), conflit ? -1 : Math.max(recompense, 0.2), 0.01);
       mlMajIdentite(rep, !conflit && recompense > 0);
       ml.echangesAppris += 1;
@@ -18976,6 +19039,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         appliquerRegleTag(s); /* niveau 0 : plus de tag */
         if (s.niveau <= 0) logCycle("Subconscient : un souvenir non réutilisé est descendu au niveau 0 par l'oubli gradué cumulatif des paliers, son tag temporaire disparaît : « " + faireResume(s.texte) + " ».");
       });
+      if (DB.culpabilite > 0) {
+        var avantCulpabilite = DB.culpabilite;
+        DB.culpabilite = Math.max(0, Math.round((DB.culpabilite * Math.pow(0.5, joursEcoules / 7)) * 10) / 10);
+        if (DB.culpabilite !== avantCulpabilite) change = true;
+      }
       if (change) { sauvegarder(); rendreSouvenirs(); rendreEtat(); }
       /* Les intensités émotionnelles simulées redescendent progressivement,
          comme l'intensité des souvenirs : le monde en code se calme. */
@@ -19486,6 +19554,7 @@ function avancementEtat(db) {
   return { jours: h.joursVecusTotal || 0, messages: (db && db.compteurMessages) || 0, dateMonde: h.dateMonde || "" };
 }
 function synchroniserEtatVecu() {
+  if (MODE_LOCAL) return Promise.resolve({ adopte: false, raison: "mode-local", modeLocal: true });
   return fetch(PONT_BASE + "memoire/etat-hebergement.json?t=" + Date.now())
     .then(function (r) { return r.text(); })
     .then(function (t) {
@@ -19516,6 +19585,7 @@ function pontMajEtat() {
   if (e) e.textContent = PONT.dernierSync ? ("synchronisé le " + PONT.dernierSync + " — " + Object.keys(PONT.fichiers).length + " fichiers reçus du dépôt central, " + PONT.demandes.length + " demande(s) de modification en file") : "pas encore synchronisé";
 }
 function synchroniserPont(silencieux) {
+  if (MODE_LOCAL) { pontMajEtat(); return Promise.resolve({ recus: 0, demandes: 0, erreurs: 0, modeLocal: true, dernierSync: PONT.dernierSync }); }
   var recus = 0;
   var chaine = Promise.resolve();
   PONT_FICHIERS.forEach(function (f) {
@@ -22625,6 +22695,21 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       return reponse;
     }
 
+    /* Certificats : en mode 100 % local, les fichiers sources du dépôt
+       principal sont lus dans la copie locale (même dossier) ; ceux des
+       autres dépôts, absents de la copie, sont refusés explicitement
+       plutôt que lus sur GitHub. Hors mode local, comportement inchangé. */
+    function lireSourceCertifica(depotEtChemin) {
+      var parts = String(depotEtChemin).split("/"); var repo = parts.shift(); var chemin = parts.join("/");
+      if (MODE_LOCAL) {
+        if (repo !== "LES-3-CERVEAUX-") return Promise.reject(new Error("Mode 100 % local : fichier absent de la copie locale (" + depotEtChemin + ") — aucune lecture GitHub."));
+        return fetch(chemin).then(function (r) { if (!r.ok) throw new Error("Fichier local inaccessible : " + chemin); return r.text(); });
+      }
+      return fetch("https://raw.githubusercontent.com/frequence7418/" + repo + "/main/" + chemin).then(function (r) {
+        if (!r.ok) throw new Error("Fichier original inaccessible : " + depotEtChemin);
+        return r.text();
+      });
+    }
     window.ConscienceAPI = {
       discussionEntrePersonnages: discussionEntrePersonnages,
       emotionsEntrePersonnages: etatEmotionsEntrePersonnages,
@@ -22840,7 +22925,6 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       croiserSHA: function (shaLigne, cle) { return ConscienceAPI.tripleSHA(String(shaLigne || "") + String(cle || "").trim().toLowerCase()); },
       reconstruireCertifica: function (cle) {
         var c = String(cle || "").trim().toLowerCase();
-        var RAW = "https://raw.githubusercontent.com/frequence7418/";
         return fetch("Certifica.txt").then(function (rep) {
           if (!rep.ok) throw new Error("Certifica.txt inaccessible depuis cette page");
           return rep.text();
@@ -22854,11 +22938,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
           var directs = [], total = 0, ok = 0;
           return ordre.reduce(function (prom, f) {
             return prom.then(function () {
-              var parts = f.split("/"); var repo = parts.shift(); var chemin = parts.join("/");
-              return fetch(RAW + repo + "/main/" + chemin).then(function (r) {
-                if (!r.ok) throw new Error("Fichier original inaccessible : " + f);
-                return r.text();
-              }).then(function (code) {
+              return lireSourceCertifica(f).then(function (code) {
                 var lignes = code.split("\n"); if (lignes.length && lignes[lignes.length - 1] === "") lignes.pop();
                 directs.push("", "--------------------------------------------------------------------", "FICHIER : " + f, "DÉPÔT : " + repo, "LIGNES : " + lignes.length, "--------------------------------------------------------------------");
                 return lignes.reduce(function (p2, ligne, i) {
@@ -23128,7 +23208,6 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         });
       },
       produireFichier256: function (cle) {
-        var RAW = "https://raw.githubusercontent.com/frequence7418/";
         return fetch("Certifica.txt").then(function (rep) {
           if (!rep.ok) throw new Error("Certifica.txt inaccessible depuis cette page");
           return rep.text();
@@ -23140,11 +23219,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
           var sorties = [], total = 0;
           return ordre.reduce(function (prom, f) {
             return prom.then(function () {
-              var parts = f.split("/"); var repo = parts.shift(); var chemin = parts.join("/");
-              return fetch(RAW + repo + "/main/" + chemin).then(function (r) {
-                if (!r.ok) throw new Error("Fichier original inaccessible : " + f);
-                return r.text();
-              }).then(function (code) {
+              return lireSourceCertifica(f).then(function (code) {
                 var lignes = code.split("\n"); if (lignes.length && lignes[lignes.length - 1] === "") lignes.pop();
                 sorties.push("", "--------------------------------------------------------------------", "FICHIER : " + f, "DÉPÔT : " + repo, "LIGNES : " + lignes.length, "--------------------------------------------------------------------");
                 return lignes.reduce(function (p2, ligne, i) {
@@ -23229,6 +23304,37 @@ setInterval(function () { synchroniserPont(true); }, 120000);
          L'outil ne s'ouvre que sur besoin — simuler() déclare ce besoin
          (usage "travail" ou "vie"), à tout moment, sans horaire. */
       mondeVirtuel: function () { return JSON.parse(JSON.stringify(DB.mondeVirtuel)); },
+      boucleFonctionnelle: function (idPerso) {
+        assurerBoucleFonctionnelle(DB);
+        var p = idPerso ? persoParId(String(idPerso)) : null;
+        var etat = p && p.boucleFonctionnelle ? p.boucleFonctionnelle : DB.boucleFonctionnelle;
+        return { etat: JSON.parse(JSON.stringify(etat)), indicateurs: BoucleFonctionnelle.indicateurs(etat), modeLocal: MODE_LOCAL };
+      },
+      vivreEvenement: function (evenement, options, idPerso) {
+        assurerBoucleFonctionnelle(DB);
+        var p = idPerso ? persoParId(String(idPerso)) : null;
+        var etat = p && p.boucleFonctionnelle ? p.boucleFonctionnelle : DB.boucleFonctionnelle;
+        var resultat = BoucleFonctionnelle.vivre(etat, evenement || {}, options || {});
+        sauvegarder(); try { rendreTout(); } catch (e) {}
+        return JSON.parse(JSON.stringify(resultat));
+      },
+      indicateursBoucle: function (idPerso) {
+        assurerBoucleFonctionnelle(DB);
+        var p = idPerso ? persoParId(String(idPerso)) : null;
+        return BoucleFonctionnelle.indicateurs(p && p.boucleFonctionnelle ? p.boucleFonctionnelle : DB.boucleFonctionnelle);
+      },
+      exporterBoucle: function (idPerso) {
+        assurerBoucleFonctionnelle(DB);
+        var p = idPerso ? persoParId(String(idPerso)) : null;
+        return BoucleFonctionnelle.exporterEtat(p && p.boucleFonctionnelle ? p.boucleFonctionnelle : DB.boucleFonctionnelle);
+      },
+      importerBoucle: function (texteExporte, idPerso) {
+        var etat = BoucleFonctionnelle.importerEtat(texteExporte);
+        var p = idPerso ? persoParId(String(idPerso)) : null;
+        if (p) p.boucleFonctionnelle = etat; else DB.boucleFonctionnelle = etat;
+        sauvegarder(); return BoucleFonctionnelle.indicateurs(etat);
+      },
+      modeLocal: function () { return MODE_LOCAL; },
       intensites: function () { return JSON.parse(JSON.stringify(DB.intensites)); },
       simuler: function (motif, usage, motsCles) {
         var u = (usage === "vie") ? "vie" : "travail";

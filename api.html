@@ -70,6 +70,22 @@
 </main>
 <script>
 (function () {
+  var LOCAL = location.protocol === "file:" || ["localhost", "127.0.0.1", "::1"].indexOf(location.hostname) >= 0 || new URLSearchParams(location.search).get("local") === "1";
+  function localiser(href) {
+    if (!LOCAL) return href;
+    var m = String(href).match(/^https:\/\/frequence7418\.github\.io\/LES-3-CERVEAUX-\/(.*)$/);
+    if (m) { var chemin = m[1] || "index.html"; return chemin + (/\.html$/.test(chemin) ? "?local=1" : ""); }
+    if (/^https:\/\/api\.github\.com\//.test(href)) return "api.json";
+    if (href === "index.html") return "index.html?local=1";
+    return href;
+  }
+  if (LOCAL) {
+    document.querySelectorAll("a[href]").forEach(function (a) {
+      var href = a.getAttribute("href") || "";
+      var local = localiser(href);
+      if (local !== href) { a.setAttribute("href", local); if (/^https?:\/\//.test(a.textContent.trim())) a.textContent = local; }
+    });
+  }
   function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   fetch("api.json").then(function (r) { return r.json(); }).then(function (api) {
     var ul = document.getElementById("fonctions"); ul.innerHTML = "";
@@ -101,7 +117,8 @@
     Object.keys(noms).forEach(function (k) {
       if (!api.fichiers[k]) return;
       var li = document.createElement("li");
-      li.innerHTML = esc(noms[k]) + " : <a class='mono' href='" + esc(api.fichiers[k]) + "'>" + esc(api.fichiers[k]) + "</a>";
+      var adresse = localiser(api.fichiers[k]);
+      li.innerHTML = esc(noms[k]) + " : <a class='mono' href='" + esc(adresse) + "'>" + esc(adresse) + "</a>";
       uf.appendChild(li);
     });
   }).catch(function () { document.getElementById("erreur").style.display = "block"; });
