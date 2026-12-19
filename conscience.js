@@ -23334,6 +23334,33 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         if (p) p.boucleFonctionnelle = etat; else DB.boucleFonctionnelle = etat;
         sauvegarder(); return BoucleFonctionnelle.indicateurs(etat);
       },
+      /* Les 30 sens du personnage/avatar (vue, ouïe, odorat, goût,
+         toucher, vibration, étirement de la peau, proprioception,
+         kinesthésie, équilibre, accélération linéaire, rotation de la
+         tête, chaleur, froid, douleurs mécanique/thermique/chimique,
+         démangeaison, faim, soif, satiété, nausée, besoins d'uriner et
+         de déféquer, respiration, rythme cardiaque, tension viscérale,
+         énergie/glycémie, fatigue, agence du corps) ; l'ancien capteur
+         interoception reste un alias hérité agrégé, non compté. */
+      sens: function (cle, idPerso) {
+        assurerBoucleFonctionnelle(DB);
+        var p = idPerso ? persoParId(String(idPerso)) : null;
+        var etat = p && p.boucleFonctionnelle ? p.boucleFonctionnelle : DB.boucleFonctionnelle;
+        return BoucleFonctionnelle.lireSens(etat, cle || null);
+      },
+      ecrireSens: function (cle, entree, options, idPerso) {
+        assurerBoucleFonctionnelle(DB);
+        var p = idPerso ? persoParId(String(idPerso)) : null;
+        var etat = p && p.boucleFonctionnelle ? p.boucleFonctionnelle : DB.boucleFonctionnelle;
+        var resultat = BoucleFonctionnelle.ecrireSens(etat, cle, entree, options || {});
+        sauvegarder(); try { rendreTout(); } catch (e) {}
+        return JSON.parse(JSON.stringify(resultat));
+      },
+      couvertureSens: function (idPerso) {
+        assurerBoucleFonctionnelle(DB);
+        var p = idPerso ? persoParId(String(idPerso)) : null;
+        return BoucleFonctionnelle.couvertureSens(p && p.boucleFonctionnelle ? p.boucleFonctionnelle : DB.boucleFonctionnelle);
+      },
       modeLocal: function () { return MODE_LOCAL; },
       intensites: function () { return JSON.parse(JSON.stringify(DB.intensites)); },
       simuler: function (motif, usage, motsCles) {
