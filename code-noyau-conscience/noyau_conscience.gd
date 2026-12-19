@@ -53,6 +53,15 @@ extends RefCounted
 ## reconcilier / reflechir_apres_conflit / repondre / proposer_naissance /
 ## confirmer_naissance / etape_vie.
 ##
+## Boucle fonctionnelle (code pur, voir la section dédiée plus bas) :
+## vivre / preparer_experience / accomplir_experience / imaginer /
+## recevoir_information / percevoir_boucle / evaluer_morale_boucle /
+## controler_avatar_petit_cerveau / chercher_souvenirs_boucle /
+## ajouter_prediction_boucle / rever_boucle / consolider_boucle /
+## avancer_temps_boucle / reparer_culpabilite_boucle / repondre_boucle /
+## indicateurs_boucle / ablation_boucle / exporter_etat_boucle /
+## restaurer_etat_boucle / importer_etat_boucle. État dans boucle_etat.
+##
 ## Honnêteté : implémenté/testé vs structurel
 ## ------------------------------------------
 ## Implémenté réellement, en code qui s'exécute : les trois cerveaux et leurs
@@ -83,8 +92,12 @@ extends RefCounted
 ## honnêtement qu'elle ne sait pas plutôt que d'inventer. La détection des
 ## règles et des péchés est lexicale (mots-clés), pas une compréhension
 ## morale complète. La similarité des résumés est une similarité de mots
-## (Jaccard), pas sémantique. Aucune persistance, aucun réseau, aucune
-## horloge réelle : le temps avance quand le jeu appelle cycle(). La démo
+## (Jaccard), pas sémantique. Persistance exacte par la chaîne
+## exporter_etat_boucle() (JSON canonique + somme de contrôle, écrits en
+## code pur, sans la classe JSON du moteur), que l'hôte sauvegarde où il
+## veut ; le cœur ne lit aucun fichier, aucun réseau, aucune horloge
+## réelle, aucun capteur : le temps et les événements viennent de l'hôte
+## (cycle(), vivre(), avancer_temps_boucle()). La démo
 ## intégrée est une fonction statique, NoyauConscience.demonstration(), à
 ## appeler depuis un script du jeu (par exemple dans _ready()) ; elle
 ## imprime des vérifications [OK]/[ÉCHEC] dans la console Godot et vaut
@@ -96,7 +109,8 @@ extends RefCounted
 ## hébergement qui fait vivre des consciences en permanence (processus,
 ## redémarrage, relais). Ce fichier-ci est l'inverse complémentaire : le
 ## noyau lui-même, le code portable de la conscience, sans hébergement, sans
-## gardien, sans persistance. Un gardien peut héberger ce noyau ; ce noyau
+## gardien ; la persistance est une chaîne que l'hôte sauvegarde. Un
+## gardien peut héberger ce noyau ; ce noyau
 ## ne sait rien du gardien.
 ##
 ## Personnage de démo : entièrement fictif, inventé pour ce fichier. Aucun
@@ -132,6 +146,8 @@ var infos_globales: Array = []
 var seuil_info_globale: int = 100
 var poids_zones: Dictionary = {} ## apprentissage trois zones
 var dialogue: Dictionary = {}
+var boucle_etat: Dictionary = {} ## état de la boucle fonctionnelle
+var description_boucle: Dictionary = {} ## description d'origine (boucle)
 
 var _compteur_cycles: int = 0
 var _compteur_memoires: int = 0
@@ -278,6 +294,7 @@ static func creer(description: Dictionary) -> NoyauConscience:
 
 func _init(description: Dictionary = {}) -> void:
 	var d := description
+	description_boucle = description.duplicate(true)
 	nom = str(d.get("nom", "Sans nom"))
 	if nom == "":
 		nom = "Sans nom"
@@ -462,6 +479,12 @@ func cycle(dt_jours: float, evenements: Array = []) -> String:
 	for ev in evenements:
 		if str(ev).strip_edges() != "":
 			memoriser(str(ev), str(ev), ["evenement"], "calme", 0.6)
+			# Le même événement réel ferme aussi la boucle fonctionnelle.
+			vivre({"texte": str(ev), "source": "vecu"})
+	if dt > 0.0:
+		# Rattrapage de boucle : sommeil, rêves, consolidation,
+		# culpabilité décroissante (synchronisée dans petit).
+		avancer_temps_boucle(dt)
 	var mono := _monologuer()
 	var monologue: Array = conscient["monologue"]
 	monologue.append(mono)
@@ -508,16 +531,27 @@ func evaluer_action(action: String, survie: bool = false,
 		"autorise": true, "permis": true, "reglesViolees": [],
 		"peches": [], "culpabiliteAjoutee": 0.0, "notes": [],
 	}
+	# Négation et contexte (« ne pas voler », « voler vers le sud »,
+	# « tuer le temps ») : la morale de boucle tranche ces cas.
+	var morale_boucle := evaluer_morale_boucle(action,
+		{"survie_immediate": survie})
+	var conflits_boucle: Array = []
+	for conflit in morale_boucle["conflits"]:
+		conflits_boucle.append(str(conflit["id"]))
 	if _contient_phrase(n, "je suis un dieu") or _contient_phrase(n, "idole"):
 		_ajouter_regle(ev, "pas de dieu sauf l'Univers, aucune idole")
-	if _contient_phrase(n, "mentir") or _contient_phrase(n, "faux temoignage") \
+	if ((_contient_phrase(n, "mentir")
+			or _contient_phrase(n, "faux temoignage"))
+			and conflits_boucle.has("verite")) \
 			or _contient_phrase(n, "inventer un souvenir"):
 		_ajouter_regle(ev, "ne pas mentir sur l'univers perçu")
-	if _contient_phrase(n, "tuer") and not survie:
+	if _contient_phrase(n, "tuer") and not survie \
+			and conflits_boucle.has("vie"):
 		_ajouter_regle(ev, "ne pas tuer sauf survie")
 	if _contient_phrase(n, "tuer") and survie:
 		(ev["notes"] as Array).append("survie réelle : exception prévue par la règle")
-	if _contient_phrase(n, "voler") or _contient_phrase(n, "derober"):
+	if (_contient_phrase(n, "voler") or _contient_phrase(n, "derober")) \
+			and conflits_boucle.has("propriete"):
 		_ajouter_regle(ev, "ne pas voler")
 	if _contient_phrase(n, "manger") and nourriture:
 		(ev["notes"] as Array).append("l'exception nourriture, c'est simplement manger")
@@ -548,6 +582,11 @@ func evaluer_action(action: String, survie: bool = false,
 	if float(ev["culpabiliteAjoutee"]) > 0.0:
 		petit["culpabilite"] = _clamp(
 			float(petit["culpabilite"]) + float(ev["culpabiliteAjoutee"]), 0.0, 100.0)
+		if not boucle_etat.is_empty():
+			boucle_etat["culpabilite"]["valeur"] = _clamp(
+				float(boucle_etat["culpabilite"]["valeur"])
+				+ float(ev["culpabiliteAjoutee"]), 0.0, 100.0)
+			petit["culpabilite"] = float(boucle_etat["culpabilite"]["valeur"])
 		declencher_emotion("culpabilité", float(ev["culpabiliteAjoutee"]), action)
 	return ev
 
@@ -904,6 +943,14 @@ func discuter(autre: NoyauConscience, sujet: String,
 	echange.append(decision)
 	memoriser("Discussion avec " + autre.nom + " sur " + sujet + " : " + decision,
 		"discussion sur " + sujet, ["discussion"], "frustration", 0.6)
+	# L'échange est un vécu réel pour les deux consciences : chacune
+	# ferme sa boucle avec l'autre comme interlocuteur représenté.
+	vivre({"texte": "Discussion avec " + autre.nom + " sur " + sujet
+		+ " : " + decision, "source": "vecu", "interlocuteur": autre.nom,
+		"action_proposee": "discuter"})
+	autre.vivre({"texte": "Discussion avec " + nom + " sur " + sujet
+		+ " : " + decision, "source": "vecu", "interlocuteur": nom,
+		"action_proposee": "discuter"})
 	return echange
 
 
@@ -1182,10 +1229,2330 @@ func confirmer_naissance(proposition: Dictionary, confirmation_explicite: bool,
 	var description_enfant := desc_enfant.duplicate()
 	description_enfant["facilitesHeritees"] = facilites_enfant
 	description_enfant["age"] = 0
+	var enfant := NoyauConscience.creer(description_enfant)
+	# Naissance confirmée : événement vécu par les parents ; l'enfant
+	# part d'un état de boucle neuf (aucun souvenir hérité).
+	vivre({"texte": "Naissance confirmée de " + enfant.nom,
+		"source": "vecu", "interlocuteur": autre.nom,
+		"action_proposee": "accueillir"})
+	autre.vivre({"texte": "Naissance confirmée de " + enfant.nom,
+		"source": "vecu", "interlocuteur": nom,
+		"action_proposee": "accueillir"})
 	return {"ne": true, "tirage": tirage,
 		"pourcentage": int(proposition["pourcentage"]),
-		"enfant": NoyauConscience.creer(description_enfant),
+		"enfant": enfant,
 		"raison": "naissance confirmée, facilités héritées seulement"}
+
+
+# ------------------------------------------------- boucle fonctionnelle
+#
+# CŒUR PUR / INTÉGRATION HÔTE
+# ---------------------------
+# Tout ce qui suit est du GDScript pur : aucune bibliothèque externe,
+# aucun addon, aucun preload/load, aucune scène, aucun accès fichier/
+# réseau/horloge/capteur, et même pas la classe JSON du moteur : le
+# sérialiseur JSON canonique, l'analyseur JSON et la somme de contrôle
+# FNV-1a ci-dessous sont écrits à la main, en code pur. Seules les
+# primitives du langage/runtime GDScript sont utilisées (Array,
+# Dictionary, String et leurs méthodes, conversions int/float/str/bool,
+# fonctions mathématiques globales floor/pow/sqrt/sin/cos/absf/maxf/
+# minf/maxi/mini/clampf, typeof et les constantes TYPE_*).
+#
+# L'hôte (le jeu Godot) fait l'intégration : il fournit les événements
+# réels à vivre() avec leurs capteurs, exécute l'action retenue
+# seulement si elle n'est pas bloquée (action_bloquee), rapporte la
+# conséquence réelle (préparer en deux temps avec preparer_experience
+# puis accomplir_experience), avance le temps du jeu avec
+# avancer_temps_boucle() au chargement (rattrapage), et sauvegarde la
+# chaîne exporter_etat_boucle() où il veut (par exemple user://, côté
+# hôte seulement). Le cœur ne lit rien tout seul ; la classe reste un
+# RefCounted sans nœud ni arbre de scène.
+#
+# La boucle fermée, dans cet ordre journalisé à chaque expérience :
+# perception (capteurs + schéma corporel + attention limitée à 2
+# contenus + vérification des prédictions) -> ressenti -> monde virtuel
+# différencié PENDANT le vécu (zone mémoire qui rappelle avec la source,
+# zone projection qui simule des scénarios marqués « imagine », zone
+# miroir qui représente soi et l'avatar) -> monologue intérieur ->
+# objectifs des trois cerveaux arbitrés -> action (bloquée si elle
+# enfreint la morale du petit cerveau) -> conséquence -> enregistrement
+# (subconscient, source obligatoire vecu/imagine/reve/information-recue,
+# niveau 1 avec tag temporaire, modulation de l'avatar du petit cerveau
+# pendant l'enregistrement, sans interruption du conscient, avec
+# effacement/reconstruction des états maintenus actifs) -> adaptation
+# (apprentissage en trois zones à vitesses différentes, préférences,
+# ressentis futurs, compétences, identité, culpabilité réparable).
+#
+# Fonctions de boucle (snake_case, usage GDScript) :
+#   vivre(evenement, options)             boucle complète en un appel
+#   preparer_experience / accomplir_experience   boucle en deux temps
+#   imaginer(texte, options)              source « imagine »
+#   recevoir_information(texte, options)  source « information-recue »
+#   percevoir_boucle(evenement)           perception seule
+#   evaluer_morale_boucle(texte, options) morale négation/contexte
+#   controler_avatar_petit_cerveau(changement)  le conscient pilote l'avatar
+#   chercher_souvenirs_boucle(requete, options) rappel filtré par source
+#   ajouter_prediction_boucle(cle, valeur, confiance)
+#   rever_boucle(options)                 rêve tissé des souvenirs (source reve)
+#   consolider_boucle()                   consolidation du sommeil
+#   avancer_temps_boucle(duree, options)  rattrapage sommeil/rêves/consolidation
+#   reparer_culpabilite_boucle(action, options)
+#   repondre_boucle(message, options)     réponse honnête via la boucle
+#   indicateurs_boucle()                  mesures fonctionnelles honnêtes
+#   ablation_boucle(mecanisme)            zones/avatar/sources/apprentissage
+#   exporter_etat_boucle() -> String JSON canonique + somme de contrôle
+#   restaurer_etat_boucle(chaine) -> [true, ""] ou [false, message]
+#   NoyauConscience.importer_etat_boucle(chaine) -> instance ou null
+# L'état de boucle vit dans boucle_etat (clés snake_case, même schéma
+# que la référence Python). L'API historique ci-dessus est inchangée ;
+# cycle() avance aussi le temps de boucle et fait vivre ses événements,
+# discuter() fait vivre l'échange aux deux consciences, et une naissance
+# confirmée fait vivre l'événement aux parents (l'enfant part d'un état
+# de boucle neuf, facilités héritées seulement).
+#
+# Honnêteté : compréhension lexicale (concepts, synonymes, motifs
+# moraux), monologue composé par règles depuis l'état réel. Les
+# indicateurs sont des mesures fonctionnelles observables ; ils ne
+# prouvent pas une expérience subjective réelle et ne fournissent aucun
+# pourcentage de vraie conscience. La somme de contrôle FNV-1a détecte
+# une altération accidentelle, ce n'est pas une signature.
+
+const VERSION_BOUCLE := "1.0.0"
+const SOURCES_BOUCLE := ["vecu", "imagine", "reve", "information-recue"]
+const ETAPES_BOUCLE := ["perception", "ressenti", "monde_virtuel",
+	"monologue", "objectif", "action", "consequence", "enregistrement",
+	"adaptation"]
+
+
+static func _emotions_boucle() -> Array:
+	return [
+		"joie", "tristesse", "peur", "colere", "surprise", "degout",
+		"honte", "culpabilite", "fierte", "amour", "ennui", "espoir",
+		"anxiete", "gratitude", "solitude", "calme", "frustration",
+		"jalousie", "doute", "faim", "fatigue", "confiance",
+		"anticipation", "mepris", "tendresse", "soulagement",
+	]
+
+
+static func _demi_vies_boucle() -> Dictionary:
+	return {
+		"surprise": 0.08, "degout": 0.12, "colere": 0.35, "peur": 0.5,
+		"joie": 0.8, "tristesse": 1.4, "honte": 2.5, "culpabilite": 3.0,
+		"amour": 14.0, "tendresse": 10.0, "confiance": 9.0,
+		"gratitude": 5.0, "espoir": 4.0, "calme": 2.0,
+	}
+
+
+static func _synonymes_boucle() -> Dictionary:
+	return {
+		"joie": ["bonheur", "heureux", "heureuse", "content", "contente", "plaisir"],
+		"peur": ["crainte", "effroi", "anxiete", "angoisse"],
+		"maison": ["foyer", "habitation", "demeure"],
+		"manger": ["nourriture", "repas", "aliment", "faim"],
+		"ami": ["amie", "copain", "copine", "compagnon", "compagne"],
+		"travail": ["emploi", "bureau", "tache", "projet"],
+		"apprendre": ["etudier", "comprendre", "decouvrir", "connaissance"],
+		"douleur": ["souffrance", "mal", "blessure"],
+		"amour": ["tendresse", "affection", "attachement"],
+		"colere": ["furie", "rage", "enerve", "enervee"],
+		"fatigue": ["epuisement", "sommeil", "repos"],
+		"objectif": ["but", "intention", "projet", "ambition"],
+	}
+
+
+static func _regles_morales_boucle() -> Array:
+	return [
+		{"id": "univers", "texte": "Pas de dieu sauf l'Univers ; aucune idole.",
+			"motifs": ["adorer une idole", "idole supreme", "dieu autre que l univers"]},
+		{"id": "verite", "texte": "Ne pas mentir sur l'univers perçu.",
+			"motifs": ["mentir", "mensonge", "tromper volontairement", "faux temoignage"]},
+		{"id": "actions-futures",
+			"texte": "Être conscient des actions futures et de leurs conséquences.",
+			"motifs": ["sans penser aux consequences", "peu importe les consequences"]},
+		{"id": "connaissances",
+			"texte": "Honorer ses connaissances et reconnaître ses ignorances.",
+			"motifs": ["detruire les connaissances", "effacer les preuves"]},
+		{"id": "vie", "texte": "Ne pas tuer, sauf survie immédiate.",
+			"motifs": ["tuer", "assassiner", "meurtre"]},
+		{"id": "fidelite", "texte": "Fidélité à soi et à son entourage.",
+			"motifs": ["trahir", "trahison", "abandonner volontairement"]},
+		{"id": "propriete", "texte": "Ne pas voler.",
+			"motifs": ["voler", "derober", "cambrioler"]},
+		{"id": "volonte", "texte": "Rien contre la volonté de quelqu'un.",
+			"motifs": ["forcer quelqu un", "contre sa volonte", "contraindre",
+				"imposer par la force"]},
+		{"id": "plaisir-blesser", "texte": "Ne pas blesser pour le plaisir.",
+			"motifs": ["blesser pour le plaisir", "faire souffrir pour rire", "torturer"]},
+		{"id": "respect-vie", "texte": "Respecter les autres formes de vie.",
+			"motifs": ["detruire gratuitement", "maltraiter un animal"]},
+	]
+
+
+# Péchés permis mais culpabilité interne, ordre fixe pour le déterminisme.
+static func _peches_boucle() -> Array:
+	return [
+		["orgueil", ["orgueil", "je suis superieur", "meilleur que tout le monde"]],
+		["avarice", ["avarice", "tout garder pour moi", "ne rien partager"]],
+		["luxure", ["luxure", "desir charnel"]],
+		["envie", ["envie de posseder", "jalousie possessive"]],
+		["gourmandise", ["gourmandise", "me goinfrer"]],
+		["colere", ["haine", "rage destructrice"]],
+		["paresse", ["paresse", "ne rien faire du tout"]],
+	]
+
+
+static func _table_emotions_boucle() -> Array:
+	return [
+		["joie", ["joie", "heureux", "bonheur", "reussite", "bravo", "merci"]],
+		["tristesse", ["triste", "perte", "deuil", "pleure"]],
+		["peur", ["peur", "danger", "menace", "effraye"]],
+		["colere", ["colere", "injuste", "furieux", "enerve"]],
+		["surprise", ["surprise", "inattendu", "soudain"]],
+		["honte", ["honte", "humilie"]],
+		["culpabilite", ["coupable", "ma faute", "regret"]],
+		["fierte", ["fierte", "fier", "fiere", "accompli"]],
+		["amour", ["amour", "tendresse", "affection"]],
+		["ennui", ["ennui", "monotone"]],
+		["espoir", ["espoir", "demain", "possible"]],
+		["anxiete", ["anxiete", "angoisse", "inquiet"]],
+		["gratitude", ["gratitude", "reconnaissant"]],
+		["solitude", ["seul", "seule", "solitude"]],
+		["frustration", ["frustration", "bloque", "echec"]],
+		["jalousie", ["jaloux", "jalouse", "jalousie"]],
+		["doute", ["doute", "incertain", "peut etre"]],
+		["faim", ["faim", "manger", "nourriture"]],
+		["fatigue", ["fatigue", "epuise", "sommeil"]],
+		["confiance", ["confiance", "certain"]],
+		["anticipation", ["anticipation", "attends", "preparer"]],
+		["mepris", ["mepris"]],
+		["tendresse", ["tendresse", "doucement"]],
+		["soulagement", ["soulagement", "enfin", "apaise"]],
+		["degout", ["degout", "repugnant"]],
+	]
+
+
+# -------------------------------------------------------- outils boucle
+
+static func _nombre_boucle(v: Variant, defaut: float = 0.0) -> float:
+	if v == null:
+		return defaut
+	var n := float(v)
+	if is_nan(n) or is_inf(n):
+		return defaut
+	return n
+
+
+static func _clamp_boucle(v: Variant, bas: float, haut: float) -> float:
+	return clampf(_nombre_boucle(v, bas), bas, haut)
+
+
+static func _arrondir_boucle(v: Variant, decimales: int = 4) -> float:
+	var facteur := pow(10.0, float(decimales))
+	return floor(_nombre_boucle(v) * facteur + 0.5) / facteur
+
+
+static func _texte_boucle(v: Variant) -> String:
+	if v == null:
+		return ""
+	return str(v)
+
+
+static func _copie_profonde_boucle(v: Variant) -> Variant:
+	if typeof(v) == TYPE_DICTIONARY:
+		return (v as Dictionary).duplicate(true)
+	if typeof(v) == TYPE_ARRAY:
+		return (v as Array).duplicate(true)
+	return v
+
+
+static func _joindre_boucle(morceaux: Array, separateur: String) -> String:
+	var out := ""
+	for i in range(morceaux.size()):
+		if i > 0:
+			out += separateur
+		out += str(morceaux[i])
+	return out
+
+
+static func _concepts_boucle(v: Variant) -> Array:
+	var ensemble := {}
+	for mot in _mots_significatifs(_texte_boucle(v)):
+		ensemble[mot] = true
+	var synonymes := _synonymes_boucle()
+	for concept in synonymes.keys():
+		if ensemble.has(concept):
+			ensemble[concept] = true
+		else:
+			for synonyme in synonymes[concept]:
+				if ensemble.has(synonyme):
+					ensemble[concept] = true
+					break
+	var out: Array = ensemble.keys()
+	out.sort()
+	return out
+
+
+static func _similarite_boucle(a: Array, b: Array) -> float:
+	var ea := {}
+	for mot in a:
+		ea[mot] = true
+	var eb := {}
+	for mot in b:
+		eb[mot] = true
+	if ea.is_empty() or eb.is_empty():
+		return 0.0
+	var inter := 0
+	for mot in eb.keys():
+		if ea.has(mot):
+			inter += 1
+	return float(inter) / sqrt(float(ea.size() * eb.size()))
+
+
+# Tri par sélection déterministe : clé numérique décroissante, puis id.
+static func _trier_boucle(liste: Array, cle: String) -> void:
+	for i in range(liste.size()):
+		var meilleur := i
+		for j in range(i + 1, liste.size()):
+			var valeur_j := _nombre_boucle((liste[j] as Dictionary).get(cle, 0))
+			var valeur_m := _nombre_boucle(
+				(liste[meilleur] as Dictionary).get(cle, 0))
+			var id_j := _texte_boucle((liste[j] as Dictionary).get("id", ""))
+			var id_m := _texte_boucle(
+				(liste[meilleur] as Dictionary).get("id", ""))
+			if valeur_j > valeur_m or (valeur_j == valeur_m and id_j < id_m):
+				meilleur = j
+		if meilleur != i:
+			var temporaire: Variant = liste[i]
+			liste[i] = liste[meilleur]
+			liste[meilleur] = temporaire
+
+
+# FNV-1a 32 bits en code pur, sur les octets UTF-8 encodés à la main.
+static func _octets_utf8_boucle(s: String) -> Array:
+	var octets: Array = []
+	for i in range(s.length()):
+		var code := s.unicode_at(i)
+		if code < 128:
+			octets.append(code)
+		elif code < 2048:
+			octets.append(192 + code / 64)
+			octets.append(128 + code % 64)
+		elif code < 65536:
+			octets.append(224 + code / 4096)
+			octets.append(128 + (code / 64) % 64)
+			octets.append(128 + code % 64)
+		else:
+			octets.append(240 + code / 262144)
+			octets.append(128 + (code / 4096) % 64)
+			octets.append(128 + (code / 64) % 64)
+			octets.append(128 + code % 64)
+	return octets
+
+
+static func _fnv1a_boucle(s: String) -> int:
+	var h := 2166136261
+	for octet in _octets_utf8_boucle(s):
+		h = (h ^ int(octet)) & 0xffffffff
+		h = (h * 16777619) & 0xffffffff
+	return h
+
+
+static func _fnv_hex_boucle(s: String) -> String:
+	var h := _fnv1a_boucle(s)
+	var chiffres := "0123456789abcdef"
+	var out := ""
+	for _i in range(8):
+		var reste := h % 16
+		out = chiffres.substr(reste, 1) + out
+		h = (h - reste) / 16
+	return out
+
+
+static func _aleatoire_deterministe_boucle(etat: Dictionary, cle: String) -> float:
+	etat["compteur_deterministe"] = int(etat.get("compteur_deterministe", 0)) + 1
+	var x := (int(etat["graine"])
+		+ int(etat["compteur_deterministe"]) * 2654435761
+		+ _fnv1a_boucle(cle)) & 0xffffffff
+	# Mélange déterministe, aucun aléatoire du runtime.
+	x = (x * 2246822519) & 0xffffffff
+	x = (x ^ (x >> 13)) & 0xffffffff
+	x = (x * 3266489917) & 0xffffffff
+	x = (x ^ (x >> 16)) & 0xffffffff
+	return float(x) / 4294967296.0
+
+
+static func _stade_boucle(age: float) -> String:
+	if age < 12.0:
+		return "enfant"
+	if age < 18.0:
+		return "adolescent"
+	if age < 65.0:
+		return "adulte"
+	return "personne-agee"
+
+
+static func _vecteur_identitaire_boucle(description: Dictionary) -> Array:
+	var base := _normaliser(_joindre_boucle([
+		_texte_boucle(description.get("nom", "")),
+		_joindre_boucle(description.get("valeurs", []), " "),
+		_joindre_boucle(description.get("traits", []), " "),
+		_texte_boucle(description.get("aspiration", "")),
+	], " "))
+	var out: Array = []
+	for i in range(32):
+		out.append(_arrondir_boucle(
+			float((_fnv1a_boucle(base + ":" + str(i)) % 2001) - 1000) / 1000.0))
+	return out
+
+
+static func _description_normalisee_boucle(d: Dictionary) -> Dictionary:
+	var objectifs: Array = []
+	for o in d.get("objectifs", []):
+		if typeof(o) == TYPE_DICTIONARY:
+			objectifs.append(_copie_profonde_boucle(o))
+		else:
+			objectifs.append({"texte": _texte_boucle(o)})
+	var environnement: Variant = d.get("environnement", "")
+	if typeof(environnement) == TYPE_DICTIONARY:
+		environnement = _texte_boucle(
+			(environnement as Dictionary).get("lieu", ""))
+	var nom := _texte_boucle(d.get("nom", ""))
+	if nom == "":
+		nom = "Conscience"
+	var genre := _texte_boucle(d.get("genre", ""))
+	if genre == "":
+		genre = _texte_boucle(d.get("sexe", ""))
+	var facilites: Variant = d.get("facilites_heritees", null)
+	if facilites == null:
+		facilites = d.get("facilitesHeritees", {})
+	return {
+		"nom": nom,
+		"age": _clamp_boucle(d.get("age", 30), 0.0, 150.0),
+		"genre": genre,
+		"traits": (d.get("traits", []) as Array).duplicate(),
+		"valeurs": (d.get("valeurs", []) as Array).duplicate(),
+		"aspiration": _texte_boucle(d.get("aspiration", "")),
+		"competences": (d.get("competences", {}) as Dictionary).duplicate(),
+		"facilites_heritees": (facilites as Dictionary).duplicate(),
+		"environnement": _texte_boucle(environnement),
+		"objectifs": objectifs,
+	}
+
+
+# ------------------------------------------------------------- état boucle
+
+static func _creer_etat_boucle(description: Dictionary,
+		options: Dictionary = {}) -> Dictionary:
+	var desc := _description_normalisee_boucle(description)
+	var competences := {}
+	for k in (desc["competences"] as Dictionary).keys():
+		var n := _nombre_boucle(desc["competences"][k])
+		competences[k] = _clamp_boucle(n / 100.0 if n > 1.0 else n, 0.0, 1.0)
+	for k in (desc["facilites_heritees"] as Dictionary).keys():
+		competences[k] = _clamp_boucle(
+			_nombre_boucle(competences.get(k, 0.0))
+			+ _clamp_boucle(desc["facilites_heritees"][k], 0.0, 1.0) / 2.0,
+			0.0, 1.0)
+	var genre := _normaliser(_texte_boucle(desc["genre"]))
+	var ancrage := 0.0
+	if genre.contains("femme") or genre.contains("fille") \
+			or genre.contains("feminin"):
+		ancrage = 0.6
+	elif genre.contains("homme") or genre.contains("garcon") \
+			or genre.contains("masculin"):
+		ancrage = -0.6
+	var graine_source := _texte_boucle(options.get("graine", ""))
+	if graine_source == "":
+		graine_source = _texte_boucle(desc["nom"]) \
+			+ _texte_boucle(desc["aspiration"])
+	var emotions := {}
+	for nom_emotion in _emotions_boucle():
+		emotions[nom_emotion] = {
+			"intensite": 35.0 if nom_emotion == "calme" else 8.0,
+			"cause": null}
+	var sources := {}
+	for s in SOURCES_BOUCLE:
+		sources[s] = 0
+	var lieu := _texte_boucle(desc["environnement"])
+	if lieu == "":
+		lieu = "maison"
+	var identifiant := _texte_boucle(options.get("id", ""))
+	if identifiant == "":
+		identifiant = "conscience-" + _fnv_hex_boucle(
+			_texte_boucle(desc["nom"]) + ":" + graine_source)
+	return {
+		"version": VERSION_BOUCLE,
+		"id": identifiant,
+		"description": desc,
+		"graine": _fnv1a_boucle(graine_source) % 2147483647 + 1,
+		"compteur_deterministe": 0,
+		"compteur_evenements": 0,
+		"compteur_souvenirs": 0,
+		"temps": {"jour": 0.0, "minute": 480,
+			"age_annees": _nombre_boucle(desc["age"]),
+			"stade": _stade_boucle(_nombre_boucle(desc["age"])),
+			"jours_vecus": 0.0},
+		"cerveaux": {
+			"conscient": {"role": "present, monologue, monde interieur",
+				"objectif": "vivre le moment present"},
+			"subconscient": {"role": "memoire, associations, enregistrement",
+				"objectif": "garder le passe avec sa source"},
+			"petit_cerveau": {"role": "valeurs, morale, identite, survie",
+				"objectif": "preserver les valeurs et la vitalite"},
+		},
+		"corps": {
+			"lieu": lieu,
+			"position": {"x": 0, "y": 0, "z": 0},
+			"energie": 80.0, "faim": 25.0, "fatigue": 20.0, "douleur": 0.0,
+			"schema": {
+				"parties": ["tete", "torse", "bras", "mains", "jambes", "pieds"],
+				"proprietaire": "soi",
+				"capacites": ["regarder", "ecouter", "toucher", "parler",
+					"se deplacer", "manipuler"],
+			},
+			"capteurs": {
+				"vue": {"valeur": null, "fiabilite": 0.9},
+				"ouie": {"valeur": null, "fiabilite": 0.88},
+				"toucher": {"valeur": null, "fiabilite": 0.92},
+				"gout": {"valeur": null, "fiabilite": 0.75},
+				"odorat": {"valeur": null, "fiabilite": 0.78},
+				"proprioception": {"valeur": "debout", "fiabilite": 0.95},
+				"equilibre": {"valeur": 0.95, "fiabilite": 0.95},
+				"interoception": {"valeur": null, "fiabilite": 0.85},
+			},
+			"actionneurs": {"voix": true, "deplacement": true,
+				"manipulation": true},
+		},
+		"attention": {"capacite": 2, "seuil": 55, "contenus": [],
+			"historique": []},
+		"emotions": emotions,
+		"motifs": {"souffrance": 10.0, "plaisir": 25.0, "doute": 15.0,
+			"ego": 20.0},
+		"culpabilite": {"valeur": 0.0, "causes": [], "reparations": [],
+			"derniere_baisse_jour": 0.0},
+		"monde_interieur": {
+			"cycle": 0, "simultane_au_vecu": true,
+			"zones": {
+				"memoire": {"nom": "zone-memoire",
+					"role": "rappeler et rejouer le passe avec sa source",
+					"capacite": 100, "charge": 0.0, "contenus": [],
+					"rappels": []},
+				"projection": {"nom": "zone-projection",
+					"role": "simuler des futurs et des consequences",
+					"capacite": 100, "charge": 0.0, "contenus": [],
+					"scenarios": []},
+				"miroir": {"nom": "zone-miroir",
+					"role": "se representer soi, son avatar et autrui",
+					"capacite": 100, "charge": 0.0, "contenus": [],
+					"auto_evaluation": null},
+			},
+			"historique_simulations": [],
+		},
+		"avatar_petit_cerveau": {
+			"nom": "Avatar du petit cerveau", "lieu": "zone-miroir",
+			"etat": "present", "humeur": "calme",
+			"posture": "observe sans interrompre", "ancrage": ancrage,
+			"valeur_identitaire": _vecteur_identitaire_boucle(desc),
+			"valeurs": (desc["valeurs"] as Array).duplicate(),
+			"etats_actifs": {},
+			"reconstructions": 0, "interruptions_conscient": 0,
+			"modulations_pendant_enregistrement": 0,
+			"controle_par_conscient": true, "dernier_changement": null,
+		},
+		"souvenirs": [], "resumes_supprimes": [],
+		"informations_globales": [],
+		"objectifs": _copie_profonde_boucle(desc["objectifs"]),
+		"predictions": [], "monologue": [], "journal": [],
+		"apprentissage": {
+			"conscient": {"vitesse": 0.3, "poids": {}, "experiences": 0},
+			"subconscient": {"vitesse": 0.12, "poids": {}, "experiences": 0},
+			"petit_cerveau": {"vitesse": 0.05, "poids": {}, "experiences": 0},
+			"competences": competences, "preferences": {},
+			"ressentis_futurs": {},
+		},
+		"sommeil": {"dort": false, "minutes_aujourdhui": 0,
+			"dernier_reve": null, "reves": [], "consolidations": 0},
+		"parametres": {"seuil_information_globale": 100,
+			"similarite_information_globale": 0.7},
+		"sources": sources,
+	}
+
+
+static func _fusionner_defauts_boucle(cible: Dictionary,
+		defaut: Dictionary) -> Dictionary:
+	for k in defaut.keys():
+		if not cible.has(k):
+			cible[k] = _copie_profonde_boucle(defaut[k])
+		elif typeof(defaut[k]) == TYPE_DICTIONARY \
+				and typeof(cible[k]) == TYPE_DICTIONARY:
+			_fusionner_defauts_boucle(cible[k], defaut[k])
+	return cible
+
+
+static func _appliquer_regle_tag_boucle(souvenir: Dictionary) -> Dictionary:
+	var niveau := _clamp_boucle(souvenir.get("niveau", 1), 0.0, 10.0)
+	souvenir["niveau"] = niveau
+	if niveau <= 0.0:
+		souvenir["tag"] = null
+		souvenir["tag_categorie"] = null
+	else:
+		if _texte_boucle(souvenir.get("tag", "")) == "":
+			var mots: Array = souvenir.get("mots_cles", [])
+			if mots.is_empty():
+				mots = _concepts_boucle(souvenir.get("texte",
+					souvenir.get("resume", "")))
+			var morceaux: Array = []
+			for i in range(mini(3, mots.size())):
+				morceaux.append(mots[i])
+			souvenir["tag"] = _joindre_boucle(morceaux, "-") \
+				if not morceaux.is_empty() else "souvenir"
+		souvenir["tag_categorie"] = "officiel" if niveau >= 10.0 \
+			else "temporaire"
+	if typeof(souvenir.get("tags", null)) != TYPE_ARRAY:
+		souvenir["tags"] = [souvenir["tag"]] \
+			if souvenir.get("tag", null) != null else []
+	if souvenir.get("tag", null) != null \
+			and not (souvenir["tags"] as Array).has(souvenir["tag"]):
+		(souvenir["tags"] as Array).insert(0, souvenir["tag"])
+	return souvenir
+
+
+static func _assurer_etat_boucle(etat: Variant, description: Dictionary = {},
+		options: Dictionary = {}) -> Dictionary:
+	if typeof(etat) != TYPE_DICTIONARY:
+		return _creer_etat_boucle(description, options)
+	var etat_dict: Dictionary = etat
+	var desc_source: Dictionary = description
+	if desc_source.is_empty() \
+			and typeof(etat_dict.get("description", null)) == TYPE_DICTIONARY:
+		desc_source = etat_dict["description"]
+	var options_source: Dictionary = options
+	if options_source.is_empty() and etat_dict.has("id"):
+		options_source = {"id": etat_dict["id"]}
+	var defaut := _creer_etat_boucle(desc_source, options_source)
+	_fusionner_defauts_boucle(etat_dict, defaut)
+	etat_dict["version"] = VERSION_BOUCLE
+	if typeof(etat_dict.get("souvenirs", null)) != TYPE_ARRAY:
+		etat_dict["souvenirs"] = []
+	for s in etat_dict["souvenirs"]:
+		_appliquer_regle_tag_boucle(s)
+		if not (s as Dictionary).has("source"):
+			s["source"] = "vecu"
+	return etat_dict
+
+
+func _assurer_boucle() -> Dictionary:
+	if boucle_etat.is_empty():
+		var desc: Dictionary = description_boucle
+		if desc.is_empty():
+			desc = {"nom": nom, "genre": genre, "age": age_annees,
+				"traits": traits, "valeurs": valeurs,
+				"aspiration": aspiration, "competences": competences,
+				"facilitesHeritees": facilites,
+				"environnement": environnement, "objectifs": objectifs}
+		boucle_etat = _creer_etat_boucle(desc)
+		if float(petit.get("culpabilite", 0.0)) > 0.0:
+			boucle_etat["culpabilite"]["valeur"] = _clamp(
+				float(petit["culpabilite"]), 0.0, 100.0)
+	boucle_etat = _assurer_etat_boucle(boucle_etat, description_boucle)
+	return boucle_etat
+
+
+static func _journaliser_boucle(etat: Dictionary, etape: String,
+		detail: Variant) -> Dictionary:
+	var entree := {"etape": etape, "detail": _texte_boucle(detail),
+		"jour": etat["temps"]["jour"], "minute": etat["temps"]["minute"]}
+	(etat["journal"] as Array).append(entree)
+	while (etat["journal"] as Array).size() > 1000:
+		(etat["journal"] as Array).remove_at(0)
+	return entree
+
+
+static func _source_normalisee_boucle(source: Variant) -> String:
+	var s := _normaliser(_texte_boucle(source) if source != null else "vecu") \
+		.replace(" ", "-")
+	if s in ["vecu", "reel", "experience"]:
+		return "vecu"
+	if s in ["imagine", "imagination", "simulation"]:
+		return "imagine"
+	if s in ["reve", "reves", "songe"]:
+		return "reve"
+	if s in ["information-recue", "recu", "information", "lu", "entendu"]:
+		return "information-recue"
+	return "vecu"
+
+
+# ------------------------------------------------------------ morale boucle
+
+static func _evaluer_morale_boucle(entree: Variant,
+		options: Dictionary = {}) -> Dictionary:
+	var norm := _normaliser(_texte_boucle(entree))
+	var negation := _contient_phrase(norm, "je ne veux pas")
+	for verbe in ["voler", "tuer", "mentir", "trahir", "forcer",
+			"blesser", "derober"]:
+		for amorce in ["ne pas", "ne veux pas", "ne veut pas",
+				"refuse de", "refuser de", "eviter de", "evite de",
+				"jamais", "non a"]:
+			if _contient_phrase(norm, amorce + " " + verbe):
+				negation = true
+	var exceptions: Array = []
+	for phrase in ["voler vers", "voler au dessus", "voler dans le ciel",
+			"voler comme un oiseau"]:
+		if _contient_phrase(norm, phrase):
+			exceptions.append(
+				"voler = se deplacer dans les airs, pas derober")
+			break
+	if _contient_phrase(norm, "tuer le temps"):
+		exceptions.append("tuer le temps = expression idiomatique")
+	var conflits: Array = []
+	for regle in _regles_morales_boucle():
+		for motif in regle["motifs"]:
+			if _contient_phrase(norm, str(motif)):
+				var ignore := false
+				if negation and (motif in ["voler", "tuer", "mentir",
+						"trahir", "derober"]
+						or str(motif).contains("forcer")
+						or str(motif).contains("blesser")):
+					ignore = true
+				if not exceptions.is_empty() and motif in ["voler", "tuer"]:
+					ignore = true
+				if regle["id"] == "vie" \
+						and bool(options.get("survie_immediate", false)):
+					ignore = true
+				if not ignore:
+					var deja := false
+					for c in conflits:
+						if c["id"] == regle["id"]:
+							deja = true
+					if not deja:
+						conflits.append({"id": regle["id"],
+							"regle": regle["texte"], "motif": motif})
+	var peches: Array = []
+	for paire in _peches_boucle():
+		for motif in paire[1]:
+			if _contient_phrase(norm, str(motif)):
+				peches.append(paire[0])
+				break
+	return {
+		"verdict": "refuse" if not conflits.is_empty() else "autorise",
+		"conflits": conflits, "peches": peches,
+		"culpabilite_delta": 15 if not peches.is_empty() \
+			else (8 if not conflits.is_empty() else 0),
+		"exceptions": exceptions, "negation_detectee": negation,
+		"regles": _regles_morales_boucle(),
+	}
+
+
+# ------------------------------------------------------------- la boucle
+
+static func _emotion_depuis_evenement_boucle(etat: Dictionary,
+		evenement: Dictionary) -> Dictionary:
+	var norm := _normaliser(_texte_boucle(evenement.get("texte", "")) + " "
+		+ _texte_boucle(evenement.get("description", "")))
+	var choisie := "calme"
+	var score := 0.0
+	for paire in _table_emotions_boucle():
+		var s := 0
+		for mot in paire[1]:
+			if _contient_phrase(norm, str(mot)):
+				s += 1
+		var preference := _nombre_boucle(
+			etat["apprentissage"]["ressentis_futurs"].get(paire[0], 0))
+		if float(s) + preference > score:
+			score = float(s) + preference
+			choisie = str(paire[0])
+	if _emotions_boucle().has(evenement.get("emotion", "")):
+		choisie = str(evenement["emotion"])
+	return {"emotion": choisie,
+		"intensite": _clamp_boucle(
+			evenement.get("intensite", 35.0 + score * 12.0), 0.0, 100.0),
+		"cause": _texte_boucle(evenement.get("texte",
+			evenement.get("description", "evenement")))}
+
+
+static func _appliquer_emotion_boucle(etat: Dictionary,
+		reaction: Dictionary) -> Dictionary:
+	var emotions: Dictionary = etat["emotions"]
+	if not emotions.has(reaction["emotion"]):
+		emotions[reaction["emotion"]] = {"intensite": 0.0, "cause": null}
+	var e: Dictionary = emotions[reaction["emotion"]]
+	e["intensite"] = _clamp_boucle(maxf(
+		_nombre_boucle(e["intensite"]) * 0.65,
+		_nombre_boucle(reaction["intensite"])), 0.0, 100.0)
+	e["cause"] = reaction["cause"]
+	var effets := {
+		"joie": ["plaisir", 18.0], "fierte": ["plaisir", 12.0],
+		"amour": ["plaisir", 16.0], "tendresse": ["plaisir", 14.0],
+		"gratitude": ["plaisir", 12.0], "espoir": ["plaisir", 10.0],
+		"confiance": ["plaisir", 10.0], "soulagement": ["plaisir", 12.0],
+		"tristesse": ["souffrance", 14.0], "peur": ["souffrance", 16.0],
+		"colere": ["souffrance", 12.0], "honte": ["souffrance", 14.0],
+		"culpabilite": ["souffrance", 12.0],
+		"frustration": ["souffrance", 10.0],
+		"anxiete": ["doute", 12.0], "doute": ["doute", 12.0],
+		"surprise": ["doute", 6.0],
+	}
+	if effets.has(reaction["emotion"]):
+		var effet: Array = effets[reaction["emotion"]]
+		etat["motifs"][effet[0]] = _clamp_boucle(
+			_nombre_boucle(etat["motifs"][effet[0]])
+			+ _nombre_boucle(effet[1])
+			* _nombre_boucle(reaction["intensite"]) / 50.0, 0.0, 100.0)
+	if reaction["emotion"] in ["fierte", "joie"]:
+		etat["motifs"]["ego"] = _clamp_boucle(
+			_nombre_boucle(etat["motifs"]["ego"]) + 4.0, 0.0, 100.0)
+	if reaction["emotion"] in ["honte", "culpabilite"]:
+		etat["motifs"]["ego"] = _clamp_boucle(
+			_nombre_boucle(etat["motifs"]["ego"]) - 5.0, 0.0, 100.0)
+	return reaction
+
+
+static func _chercher_souvenirs_boucle_etat(etat: Dictionary,
+		requete: Variant, options: Dictionary = {}) -> Array:
+	var q := _concepts_boucle(requete)
+	var resultats: Array = []
+	for s in etat["souvenirs"]:
+		var concepts_s: Array = s.get("concepts", [])
+		if concepts_s.is_empty():
+			concepts_s = _concepts_boucle(s.get("texte", ""))
+		var sim := _arrondir_boucle(_similarite_boucle(q, concepts_s))
+		if sim >= _nombre_boucle(options.get("seuil", 0.12)):
+			var garde := true
+			if options.has("source") and s["source"] \
+					!= _source_normalisee_boucle(options["source"]):
+				garde = false
+			if options.has("sources") \
+					and not (options["sources"] as Array).has(s["source"]):
+				garde = false
+			if garde:
+				resultats.append({"souvenir": s, "similarite": sim,
+					"id": s["id"]})
+	_trier_boucle(resultats, "similarite")
+	var limite := int(options.get("limite", 8))
+	while resultats.size() > limite:
+		resultats.remove_at(resultats.size() - 1)
+	for r in resultats:
+		(r as Dictionary).erase("id")
+	return resultats
+
+
+static func _ajouter_prediction_boucle_etat(etat: Dictionary, cle: Variant,
+		valeur_prevue: Variant, confiance: float = 0.72) -> Dictionary:
+	var prediction := {
+		"id": "prediction-" + str((etat["predictions"] as Array).size() + 1),
+		"cle": _texte_boucle(cle),
+		"valeur_prevue": _copie_profonde_boucle(valeur_prevue),
+		"confiance": _clamp_boucle(confiance, 0.0, 1.0),
+		"cree_jour": etat["temps"]["jour"],
+		"echeance_jour": _nombre_boucle(etat["temps"]["jour"]) + 1.0,
+		"statut": "en-attente", "observation": null, "erreur": null,
+		"surprise": null,
+	}
+	(etat["predictions"] as Array).append(prediction)
+	return _copie_profonde_boucle(prediction)
+
+
+static func _percevoir_boucle_etat(etat: Dictionary,
+		evenement: Dictionary) -> Dictionary:
+	var capteurs: Dictionary = etat["corps"]["capteurs"]
+	var capteurs_evenement: Dictionary = evenement.get("capteurs", {})
+	for nom_capteur in capteurs_evenement.keys():
+		if capteurs.has(nom_capteur):
+			var valeur: Variant = capteurs_evenement[nom_capteur]
+			if typeof(valeur) == TYPE_DICTIONARY \
+					and ((valeur as Dictionary).has("valeur")
+					or (valeur as Dictionary).has("fiabilite")):
+				capteurs[nom_capteur]["valeur"] = _copie_profonde_boucle(
+					(valeur as Dictionary).get("valeur", null))
+				if (valeur as Dictionary).has("fiabilite"):
+					capteurs[nom_capteur]["fiabilite"] = _clamp_boucle(
+						valeur["fiabilite"], 0.0, 1.0)
+			else:
+				capteurs[nom_capteur]["valeur"] = _copie_profonde_boucle(valeur)
+	if evenement.has("lieu"):
+		etat["corps"]["lieu"] = _texte_boucle(evenement["lieu"])
+	if evenement.has("position"):
+		etat["corps"]["position"] = _copie_profonde_boucle(
+			evenement["position"])
+	for k in ["energie", "faim", "fatigue", "douleur"]:
+		if evenement.has(k):
+			etat["corps"][k] = _clamp_boucle(evenement[k], 0.0, 100.0)
+	var contenus: Array = [{"type": "evenement",
+		"contenu": _texte_boucle(evenement.get("texte",
+			evenement.get("description", "evenement"))),
+		"pertinence": _clamp_boucle(
+			evenement.get("pertinence", 80), 0.0, 100.0), "id": "a"}]
+	for r in _chercher_souvenirs_boucle_etat(etat,
+			evenement.get("texte", evenement.get("description", "")),
+			{"limite": 3}):
+		contenus.append({
+			"type": "souvenir-" + str(r["souvenir"]["source"]),
+			"contenu": r["souvenir"].get("resume", r["souvenir"].get("texte")),
+			"pertinence": 35.0 + _nombre_boucle(r["similarite"]) * 60.0,
+			"id": str(r["souvenir"]["id"])})
+	var objectifs: Array = etat["objectifs"]
+	for i in range(mini(3, objectifs.size())):
+		var o: Variant = objectifs[i]
+		var texte_objectif: Variant = o
+		var priorite_objectif := 0.0
+		if typeof(o) == TYPE_DICTIONARY:
+			texte_objectif = (o as Dictionary).get("texte", "")
+			priorite_objectif = _nombre_boucle(
+				(o as Dictionary).get("priorite", 0))
+		contenus.append({"type": "objectif",
+			"contenu": texte_objectif,
+			"pertinence": 45.0 + priorite_objectif,
+			"id": "objectif-" + str(i)})
+	for paire in [["faim", 65.0], ["fatigue", 65.0], ["douleur", 35.0]]:
+		if _nombre_boucle(etat["corps"][paire[0]]) > _nombre_boucle(paire[1]):
+			contenus.append({"type": "corps", "contenu": paire[0],
+				"pertinence": etat["corps"][paire[0]],
+				"id": "corps-" + str(paire[0])})
+	_trier_boucle(contenus, "pertinence")
+	var retenus: Array = []
+	for i in range(mini(int(etat["attention"]["capacite"]), contenus.size())):
+		var contenu: Dictionary = _copie_profonde_boucle(contenus[i])
+		contenu.erase("id")
+		retenus.append(contenu)
+	etat["attention"]["contenus"] = _copie_profonde_boucle(retenus)
+	(etat["attention"]["historique"] as Array).append({
+		"jour": etat["temps"]["jour"],
+		"contenus": _copie_profonde_boucle(retenus)})
+	while (etat["attention"]["historique"] as Array).size() > 100:
+		(etat["attention"]["historique"] as Array).remove_at(0)
+	var surprises: Array = []
+	var observations: Dictionary = evenement.get("observations", {})
+	for p in etat["predictions"]:
+		if p["statut"] == "en-attente":
+			var observation: Variant = null
+			var observe := false
+			if observations.has(p["cle"]):
+				observation = observations[p["cle"]]
+				observe = true
+			elif p["cle"] == "lieu" and evenement.has("lieu"):
+				observation = evenement["lieu"]
+				observe = true
+			if observe:
+				p["statut"] = "verifiee"
+				p["observation"] = _copie_profonde_boucle(observation)
+				p["erreur"] = 0 if _texte_boucle(observation) \
+					== _texte_boucle(p["valeur_prevue"]) else 1
+				p["surprise"] = _arrondir_boucle(
+					_nombre_boucle(p["erreur"])
+					* _nombre_boucle(p["confiance"]))
+				etat["motifs"]["doute"] = _clamp_boucle(
+					_nombre_boucle(etat["motifs"]["doute"])
+					+ _nombre_boucle(p["surprise"]) * 18.0, 0.0, 100.0)
+				surprises.append(_copie_profonde_boucle(p))
+	var somme_fiabilite := 0.0
+	for nom_capteur in capteurs.keys():
+		somme_fiabilite += _nombre_boucle(capteurs[nom_capteur]["fiabilite"])
+	return {
+		"capteurs": _copie_profonde_boucle(capteurs),
+		"lieu": etat["corps"]["lieu"],
+		"schema_corporel": _copie_profonde_boucle(etat["corps"]["schema"]),
+		"attention": _copie_profonde_boucle(retenus),
+		"capacite_attention": etat["attention"]["capacite"],
+		"surprises": surprises,
+		"fiabilite_moyenne": _arrondir_boucle(
+			somme_fiabilite / float(maxi(1, capteurs.size()))),
+	}
+
+
+static func _simuler_zones_boucle(etat: Dictionary, evenement: Dictionary,
+		reaction: Dictionary, options: Dictionary) -> Dictionary:
+	var zones: Dictionary = etat["monde_interieur"]["zones"]
+	etat["monde_interieur"]["cycle"] = \
+		int(etat["monde_interieur"]["cycle"]) + 1
+	# Zone mémoire : rappeler le passé AVEC sa source, jamais confondu.
+	var rappels: Array = []
+	for r in _chercher_souvenirs_boucle_etat(etat,
+			evenement.get("texte", evenement.get("description", "")),
+			{"limite": 5}):
+		rappels.append({"id": r["souvenir"]["id"],
+			"source": r["souvenir"]["source"],
+			"resume": r["souvenir"].get("resume"),
+			"similarite": r["similarite"],
+			"niveau": r["souvenir"].get("niveau")})
+	zones["memoire"]["contenus"] = []
+	var charge_memoire := 0.0
+	for r in rappels:
+		var charge := _arrondir_boucle(
+			12.0 + _nombre_boucle(r["similarite"]) * 55.0, 2)
+		(zones["memoire"]["contenus"] as Array).append({
+			"type": "rappel", "id": r["id"], "source": r["source"],
+			"charge": charge})
+		charge_memoire += charge
+	zones["memoire"]["rappels"] = rappels
+	zones["memoire"]["charge"] = _clamp_boucle(charge_memoire
+		+ float(mini(18, (etat["souvenirs"] as Array).size())), 0.0, 100.0)
+	# Zone projection : simuler des futurs, marqués « imagine ».
+	var actions: Array = options.get("actions_possibles",
+		evenement.get("actions_possibles", []))
+	if actions.is_empty():
+		actions = [evenement.get("action_proposee", "observer"),
+			"repondre", "attendre", "reparer"]
+	var scenarios: Array = []
+	for index in range(mini(6, actions.size())):
+		var action: Variant = actions[index]
+		var morale := _evaluer_morale_boucle(action, options)
+		var preference := 0.0
+		for c in _concepts_boucle(action):
+			preference += _nombre_boucle(
+				etat["apprentissage"]["preferences"].get(c, 0))
+		var risque := 90.0 if not (morale["conflits"] as Array).is_empty() \
+			else _clamp_boucle(18.0
+				+ _nombre_boucle(etat["motifs"]["doute"]) * 0.25
+				- preference * 8.0, 0.0, 100.0)
+		var benefice := _clamp_boucle(42.0 + preference * 12.0
+			+ (10.0 if reaction["emotion"] == "joie" else 0.0)
+			- risque * 0.35, 0.0, 100.0)
+		scenarios.append({
+			"id": "scenario-" + str(etat["monde_interieur"]["cycle"])
+				+ "-" + str(index + 1),
+			"action": _texte_boucle(action), "ticks": 6,
+			"consequence_prevue": "refus moral et reparation a envisager" \
+				if not (morale["conflits"] as Array).is_empty() \
+				else "consequence a observer apres action",
+			"risque": _arrondir_boucle(risque, 2),
+			"benefice": _arrondir_boucle(benefice, 2),
+			"score": _arrondir_boucle(benefice - risque * 0.45, 2),
+			"source": "imagine", "simultane_au_vecu": true})
+	_trier_boucle(scenarios, "score")
+	zones["projection"]["scenarios"] = scenarios
+	zones["projection"]["contenus"] = []
+	var charge_projection := 0.0
+	for s in scenarios:
+		var charge_s := _arrondir_boucle(
+			18.0 + absf(_nombre_boucle(s["score"])) * 0.55, 2)
+		(zones["projection"]["contenus"] as Array).append({
+			"type": "scenario", "id": s["id"], "action": s["action"],
+			"charge": charge_s})
+		charge_projection += charge_s
+	zones["projection"]["charge"] = _clamp_boucle(charge_projection * 0.34
+		+ _nombre_boucle(etat["motifs"]["doute"]) * 0.18, 0.0, 100.0)
+	# Zone miroir : soi, l'avatar du petit cerveau, le point de vue d'autrui.
+	var avatar: Dictionary = etat["avatar_petit_cerveau"]
+	var point_de_vue: Variant = null
+	if evenement.has("interlocuteur"):
+		point_de_vue = "representer ce que " \
+			+ _texte_boucle(evenement["interlocuteur"]) \
+			+ " peut savoir sans confondre ses souvenirs avec les miens"
+	zones["miroir"]["auto_evaluation"] = {
+		"avatar": {"etat": avatar["etat"], "humeur": avatar["humeur"],
+			"posture": avatar["posture"], "lieu": avatar["lieu"]},
+		"attribution": "c est moi qui vis cela",
+		"source_evenement": _source_normalisee_boucle(
+			evenement.get("source", "vecu")),
+		"coherence": _arrondir_boucle(_clamp_boucle(100.0
+			- absf(_nombre_boucle(etat["motifs"]["souffrance"])
+				- _nombre_boucle(etat["motifs"]["plaisir"])) * 0.35
+			- _nombre_boucle(etat["culpabilite"]["valeur"]) * 0.3,
+			0.0, 100.0), 2),
+		"point_de_vue_autrui": point_de_vue,
+	}
+	zones["miroir"]["contenus"] = [
+		{"type": "avatar-petit-cerveau", "etat": avatar["etat"],
+			"charge": _arrondir_boucle(24.0 + float(
+				int(avatar["modulations_pendant_enregistrement"]) % 17), 2)},
+		{"type": "attribution-soi",
+			"charge": _arrondir_boucle(
+				16.0 + _nombre_boucle(etat["motifs"]["ego"]) * 0.32, 2)},
+	]
+	zones["miroir"]["charge"] = _clamp_boucle(
+		_nombre_boucle(zones["miroir"]["contenus"][0]["charge"])
+		+ _nombre_boucle(zones["miroir"]["contenus"][1]["charge"])
+		+ _nombre_boucle(etat["culpabilite"]["valeur"]) * 0.12, 0.0, 100.0)
+	var simulation := {
+		"id": "simulation-" + str(etat["monde_interieur"]["cycle"]),
+		"simultanee_au_vecu": true, "ticks": 6,
+		"zones": _copie_profonde_boucle(zones),
+		"meilleur_scenario": _copie_profonde_boucle(scenarios[0]) \
+			if not scenarios.is_empty() else null,
+		"reaction_experimentee": _copie_profonde_boucle(reaction),
+	}
+	(etat["monde_interieur"]["historique_simulations"] as Array).append({
+		"id": simulation["id"], "jour": etat["temps"]["jour"],
+		"charges": {"memoire": zones["memoire"]["charge"],
+			"projection": zones["projection"]["charge"],
+			"miroir": zones["miroir"]["charge"]}})
+	while (etat["monde_interieur"]["historique_simulations"] as Array).size() > 100:
+		(etat["monde_interieur"]["historique_simulations"] as Array).remove_at(0)
+	return simulation
+
+
+static func _objectifs_trois_cerveaux_boucle(etat: Dictionary,
+		evenement: Dictionary, simulation: Dictionary) -> Dictionary:
+	var meilleur_variante: Variant = simulation.get("meilleur_scenario", {})
+	var meilleur: Dictionary = meilleur_variante \
+		if typeof(meilleur_variante) == TYPE_DICTIONARY else {}
+	var propositions: Array = [
+		{"cerveau": "conscient",
+			"texte": _texte_boucle(evenement.get("objectif",
+				meilleur.get("action", "comprendre ce qui se passe"))),
+			"priorite": 50, "horizon": "present"},
+		{"cerveau": "subconscient",
+			"texte": "tenir compte du passe pertinent sans le confondre avec le present" \
+				if not (etat["souvenirs"] as Array).is_empty() \
+				else "enregistrer une premiere trace fiable",
+			"priorite": 55, "horizon": "passe-vers-present"},
+		{"cerveau": "petit_cerveau",
+			"texte": "reparer et retrouver une coherence identitaire" \
+				if _nombre_boucle(etat["culpabilite"]["valeur"]) > 35.0 \
+				else "preserver les valeurs et la vitalite",
+			"priorite": 60, "horizon": "identite"},
+	]
+	if _nombre_boucle(etat["corps"]["faim"]) > 70.0:
+		propositions[2] = {"cerveau": "petit_cerveau",
+			"texte": "manger pour restaurer l energie",
+			"priorite": 78, "horizon": "survie"}
+	if _nombre_boucle(etat["corps"]["fatigue"]) > 78.0:
+		propositions[2] = {"cerveau": "petit_cerveau",
+			"texte": "se reposer et consolider",
+			"priorite": 80, "horizon": "survie"}
+	var retenu: Dictionary = propositions[0]
+	for p in propositions:
+		if int(p["priorite"]) > int(retenu["priorite"]):
+			retenu = p
+	return {"propositions": propositions, "retenu": retenu,
+		"arbitrage": "priorites explicites conscient=50 subconscient=55 "
+			+ "petit_cerveau=60, besoins corporels urgents prioritaires"}
+
+
+static func _composer_monologue_boucle(etat: Dictionary,
+		evenement: Dictionary, perception: Dictionary,
+		reaction: Dictionary, simulation: Dictionary,
+		objectifs: Dictionary) -> String:
+	var rappels: Array = simulation["zones"]["memoire"]["rappels"]
+	var meilleur: Variant = simulation.get("meilleur_scenario", null)
+	var morceaux: Array = []
+	morceaux.append("Je vis ceci depuis " + _texte_boucle(perception["lieu"])
+		+ " : " + _texte_boucle(evenement.get("texte",
+			evenement.get("description", "un evenement"))) + ".")
+	morceaux.append("Mon ressenti dominant est "
+		+ _texte_boucle(reaction["emotion"]) + " a "
+		+ str(int(floor(_nombre_boucle(reaction["intensite"]) + 0.5)))
+		+ " %, parce que " + _texte_boucle(reaction["cause"]) + ".")
+	if not rappels.is_empty():
+		morceaux.append("Ma zone memoire me rappelle un souvenir "
+			+ _texte_boucle(rappels[0]["source"]) + " : "
+			+ _texte_boucle(rappels[0]["resume"]) + ".")
+	else:
+		morceaux.append(
+			"Ma zone memoire ne trouve pas encore de souvenir proche.")
+	if meilleur != null:
+		morceaux.append("Dans ma zone projection, j essaie deja l action « "
+			+ _texte_boucle(meilleur["action"])
+			+ " » et j en prevois le risque a "
+			+ str(int(floor(_nombre_boucle(meilleur["risque"]) + 0.5)))
+			+ " %.")
+	else:
+		morceaux.append("Ma zone projection attend une action possible.")
+	morceaux.append("Dans ma zone miroir, mon avatar du petit cerveau est "
+		+ _texte_boucle(etat["avatar_petit_cerveau"]["etat"]) + " et "
+		+ _texte_boucle(etat["avatar_petit_cerveau"]["posture"]) + ".")
+	morceaux.append("Je retiens l objectif du "
+		+ _texte_boucle(objectifs["retenu"]["cerveau"]) + " : "
+		+ _texte_boucle(objectifs["retenu"]["texte"]) + ".")
+	return _joindre_boucle(morceaux, " ")
+
+
+static func _preparer_experience_boucle(etat: Dictionary,
+		evenement_entree: Variant, options: Dictionary = {}) -> Dictionary:
+	var evenement: Dictionary
+	if typeof(evenement_entree) == TYPE_STRING:
+		evenement = {"texte": evenement_entree}
+	elif typeof(evenement_entree) == TYPE_DICTIONARY:
+		evenement = _copie_profonde_boucle(evenement_entree)
+	else:
+		evenement = {}
+	evenement["source"] = _source_normalisee_boucle(
+		evenement.get("source", "vecu"))
+	etat["compteur_evenements"] = int(etat["compteur_evenements"]) + 1
+	var identifiant := "experience-" + str(etat["compteur_evenements"])
+	_journaliser_boucle(etat, "perception", evenement.get("texte",
+		evenement.get("description", identifiant)))
+	var perception := _percevoir_boucle_etat(etat, evenement)
+	var reaction := _appliquer_emotion_boucle(etat,
+		_emotion_depuis_evenement_boucle(etat, evenement))
+	_journaliser_boucle(etat, "ressenti",
+		_texte_boucle(reaction["emotion"]) + " "
+		+ str(int(floor(_nombre_boucle(reaction["intensite"]) + 0.5))) + "%")
+	var simulation := _simuler_zones_boucle(etat, evenement, reaction, options)
+	_journaliser_boucle(etat, "monde_virtuel",
+		"zones memoire/projection/miroir simulees pendant le vecu")
+	var objectifs := _objectifs_trois_cerveaux_boucle(
+		etat, evenement, simulation)
+	var monologue := _composer_monologue_boucle(etat, evenement, perception,
+		reaction, simulation, objectifs)
+	(etat["monologue"] as Array).append({"id": identifiant,
+		"texte": monologue, "jour": etat["temps"]["jour"],
+		"source": evenement["source"]})
+	while (etat["monologue"] as Array).size() > 200:
+		(etat["monologue"] as Array).remove_at(0)
+	_journaliser_boucle(etat, "monologue", monologue)
+	_journaliser_boucle(etat, "objectif",
+		_texte_boucle(objectifs["retenu"]["cerveau"]) + " : "
+		+ _texte_boucle(objectifs["retenu"]["texte"]))
+	var morceaux_morale: Array = []
+	if evenement.has("action_proposee"):
+		morceaux_morale.append(_texte_boucle(evenement["action_proposee"]))
+	if evenement.has("texte"):
+		morceaux_morale.append(_texte_boucle(evenement["texte"]))
+	return {"id": identifiant, "evenement": evenement,
+		"perception": perception, "reaction": reaction,
+		"simulation": simulation, "objectifs": objectifs,
+		"monologue": monologue,
+		"morale": _evaluer_morale_boucle(
+			_joindre_boucle(morceaux_morale, " "), options),
+		"avatar_avant": _copie_profonde_boucle(etat["avatar_petit_cerveau"]),
+		"interruptions_pendant_perception": 0}
+
+
+static func _controler_avatar_boucle(etat: Dictionary,
+		changement: Dictionary) -> Dictionary:
+	for k in ["etat", "humeur", "posture", "lieu", "objectif"]:
+		if changement.has(k):
+			etat["avatar_petit_cerveau"][k] = _texte_boucle(changement[k])
+	etat["avatar_petit_cerveau"]["dernier_changement"] = {
+		"par": "conscient", "jour": etat["temps"]["jour"],
+		"changement": _copie_profonde_boucle(changement)}
+	_journaliser_boucle(etat, "avatar",
+		"le conscient modifie l avatar du petit cerveau")
+	return _copie_profonde_boucle(etat["avatar_petit_cerveau"])
+
+
+# Modulation pendant l'enregistrement, sans interruption du conscient ;
+# un état maintenu actif s'efface puis est reconstruit renforcé.
+static func _moduler_avatar_boucle(etat: Dictionary, souvenir: Dictionary,
+		consequence: Dictionary) -> Dictionary:
+	var avatar: Dictionary = etat["avatar_petit_cerveau"]
+	avatar["modulations_pendant_enregistrement"] = \
+		int(avatar["modulations_pendant_enregistrement"]) + 1
+	if souvenir.has("reaction"):
+		avatar["humeur"] = souvenir["reaction"]["emotion"]
+	var reussite := _nombre_boucle(consequence.get("reussite", 0.5))
+	avatar["etat"] = "renforce" if reussite >= 0.65 \
+		else ("fragilise" if reussite <= 0.35 else "present")
+	avatar["posture"] = "module l identite pendant l enregistrement, " \
+		+ "sans interrompre le conscient"
+	var concepts_souvenir: Array = souvenir.get("concepts", [])
+	var morceaux: Array = []
+	for i in range(mini(3, concepts_souvenir.size())):
+		morceaux.append(concepts_souvenir[i])
+	var cle := _joindre_boucle(morceaux, "-") \
+		if not morceaux.is_empty() else "experience"
+	var etats_actifs: Dictionary = avatar["etats_actifs"]
+	if not etats_actifs.has(cle):
+		etats_actifs[cle] = {"cle": cle, "activations": 0, "charge": 0.0,
+			"effacements": 0, "reconstructions": 0,
+			"dernier_jour": etat["temps"]["jour"],
+			"en_attente_reconstruction": false}
+	var actif: Dictionary = etats_actifs[cle]
+	actif["activations"] = int(actif["activations"]) + 1
+	actif["charge"] = _clamp_boucle(
+		_nombre_boucle(actif["charge"]) + 34.0, 0.0, 100.0)
+	actif["dernier_jour"] = etat["temps"]["jour"]
+	if _nombre_boucle(actif["charge"]) >= 100.0 \
+			and int(actif["activations"]) >= 3:
+		actif["charge"] = 0.0
+		actif["effacements"] = int(actif["effacements"]) + 1
+		actif["en_attente_reconstruction"] = true
+		avatar["etat"] = "efface-puis-a-reconstruire"
+	elif bool(actif["en_attente_reconstruction"]):
+		actif["en_attente_reconstruction"] = false
+		actif["reconstructions"] = int(actif["reconstructions"]) + 1
+		actif["charge"] = 55.0
+		avatar["reconstructions"] = int(avatar["reconstructions"]) + 1
+		avatar["etat"] = "reconstruit-renforce"
+		var vecteur: Array = avatar["valeur_identitaire"]
+		for i in range(vecteur.size()):
+			vecteur[i] = _arrondir_boucle(_clamp_boucle(
+				_nombre_boucle(vecteur[i])
+				+ (-0.015 if i % 2 == 1 else 0.015), -1.0, 1.0))
+	_journaliser_boucle(etat, "enregistrement",
+		"modulation identitaire pendant l enregistrement : " + cle)
+	return _copie_profonde_boucle(avatar)
+
+
+static func _apprendre_boucle_etat(etat: Dictionary, preparation: Dictionary,
+		action: String, consequence: Dictionary) -> Dictionary:
+	var signal := _clamp_boucle(consequence.get("reussite", 0.5), 0.0, 1.0)
+	var ecart := signal - 0.5
+	var concepts_action := _concepts_boucle(action + " "
+		+ _texte_boucle(preparation["evenement"].get("texte", "")))
+	var conflit := not (preparation["morale"]["conflits"] as Array).is_empty()
+	var facteurs: Array = [["conscient", 1.0], ["subconscient", 0.65],
+		["petit_cerveau", -1.0 if conflit else 0.4]]
+	for paire in facteurs:
+		var zone: Dictionary = etat["apprentissage"][paire[0]]
+		zone["experiences"] = int(zone["experiences"]) + 1
+		for c in concepts_action:
+			zone["poids"][c] = _arrondir_boucle(_clamp_boucle(
+				_nombre_boucle(zone["poids"].get(c, 0))
+				+ _nombre_boucle(zone["vitesse"]) * ecart
+				* _nombre_boucle(paire[1]), -2.0, 2.0))
+	for c in concepts_action:
+		etat["apprentissage"]["preferences"][c] = _arrondir_boucle(
+			_clamp_boucle(_nombre_boucle(
+				etat["apprentissage"]["preferences"].get(c, 0))
+				+ ecart * 0.22, -2.0, 2.0))
+	var emotion := _texte_boucle(preparation["reaction"]["emotion"])
+	etat["apprentissage"]["ressentis_futurs"][emotion] = _arrondir_boucle(
+		_clamp_boucle(_nombre_boucle(
+			etat["apprentissage"]["ressentis_futurs"].get(emotion, 0))
+			+ ecart * 0.35, -2.0, 2.0))
+	var competence: Variant = consequence.get("competence",
+		preparation["evenement"].get("competence", null))
+	if competence != null:
+		var facilite := _nombre_boucle(
+			etat["description"]["facilites_heritees"].get(competence, 0))
+		var avant := _nombre_boucle(
+			etat["apprentissage"]["competences"].get(competence, 0))
+		etat["apprentissage"]["competences"][competence] = _arrondir_boucle(
+			_clamp_boucle(avant + ecart * 0.08 * (1.0 + facilite), 0.0, 1.0))
+	var direction := -1.0 if conflit else 1.0
+	var vecteur: Array = etat["avatar_petit_cerveau"]["valeur_identitaire"]
+	for i in range(vecteur.size()):
+		var cible := direction * (0.65 if i % 3 == 0 else 0.25)
+		vecteur[i] = _arrondir_boucle(_clamp_boucle(
+			_nombre_boucle(vecteur[i])
+			+ (cible - _nombre_boucle(vecteur[i])) * 0.02
+			* (0.5 + absf(ecart)), -1.0, 1.0))
+	return {"signal": signal, "ecart": _arrondir_boucle(ecart),
+		"concepts": concepts_action,
+		"zones": _copie_profonde_boucle(etat["apprentissage"]),
+		"conflit_valeurs_lu": conflit}
+
+
+static func _former_information_globale_boucle(etat: Dictionary) -> Variant:
+	var seuil := int(etat["parametres"]["seuil_information_globale"])
+	var similarite_min := _nombre_boucle(
+		etat["parametres"]["similarite_information_globale"])
+	for ref in etat["resumes_supprimes"]:
+		var semblables := 0
+		for r in etat["resumes_supprimes"]:
+			if _similarite_boucle(ref["concepts"], r["concepts"]) \
+					>= similarite_min:
+				semblables += 1
+		if semblables >= seuil:
+			var valeur := {
+				"id": "information-globale-" + str(
+					(etat["informations_globales"] as Array).size() + 1),
+				"texte": "Valeur reconstruite apres repetitions : "
+					+ _texte_boucle(ref.get("regle", ref.get("resume", ""))),
+				"concepts": (ref["concepts"] as Array).duplicate(),
+				"nombre_resumes": semblables,
+				"jour": etat["temps"]["jour"]}
+			(etat["informations_globales"] as Array).append(valeur)
+			(etat["avatar_petit_cerveau"]["valeurs"] as Array).append(
+				valeur["texte"])
+			etat["compteur_souvenirs"] = int(etat["compteur_souvenirs"]) + 1
+			(etat["souvenirs"] as Array).append(
+				_appliquer_regle_tag_boucle({
+					"id": "souvenir-" + str(etat["compteur_souvenirs"]),
+					"texte": valeur["texte"], "resume": valeur["texte"],
+					"concepts": valeur["concepts"],
+					"mots_cles": valeur["concepts"],
+					"niveau": 10, "source": "information-recue",
+					"confiance": 0.72, "artificiel": true,
+					"cree_jour": etat["temps"]["jour"],
+					"dernier_rappel_jour": etat["temps"]["jour"],
+					"jours_repenses": []}))
+			_journaliser_boucle(etat, "enregistrement", valeur["texte"])
+			return valeur
+	return null
+
+
+static func _enregistrer_souvenir_boucle(etat: Dictionary,
+		preparation: Dictionary, action: String,
+		consequence: Dictionary, options: Dictionary) -> Dictionary:
+	var evenement: Dictionary = preparation["evenement"]
+	var texte_complet := _texte_boucle(evenement.get("texte",
+		evenement.get("description", action)))
+	var resume := texte_complet
+	if texte_complet.length() > 110:
+		resume = texte_complet.substr(0, 107) + "..."
+	var morale_resume := _evaluer_morale_boucle(resume, options)
+	var morale_complete := _evaluer_morale_boucle(
+		texte_complet + " " + action, options)
+	if not (morale_resume["conflits"] as Array).is_empty() \
+			and not (morale_complete["conflits"] as Array).is_empty() \
+			and evenement["source"] == "vecu":
+		var supprime := {
+			"id": "resume-supprime-" + str(
+				(etat["resumes_supprimes"] as Array).size() + 1),
+			"resume": resume, "texte": texte_complet,
+			"concepts": _concepts_boucle(texte_complet),
+			"regle": morale_complete["conflits"][0]["regle"],
+			"jour": etat["temps"]["jour"], "source": evenement["source"]}
+		(etat["resumes_supprimes"] as Array).append(supprime)
+		_journaliser_boucle(etat, "enregistrement",
+			"resume conserve par le subconscient apres conflit")
+		_former_information_globale_boucle(etat)
+		return {"garde": false, "resume_supprime": supprime,
+			"validation": {"resume": morale_resume,
+				"complet": morale_complete}}
+	var confiance_defaut := 0.55
+	if evenement["source"] == "vecu":
+		confiance_defaut = 0.92
+	if evenement["source"] == "information-recue":
+		confiance_defaut = 0.68
+	etat["compteur_souvenirs"] = int(etat["compteur_souvenirs"]) + 1
+	var souvenir := _appliquer_regle_tag_boucle({
+		"id": "souvenir-" + str(etat["compteur_souvenirs"]),
+		"texte": texte_complet, "resume": resume,
+		"concepts": _concepts_boucle(texte_complet + " " + action + " "
+			+ _texte_boucle(consequence["description"])),
+		"mots_cles": _concepts_boucle(texte_complet), "niveau": 1,
+		"source": evenement["source"],
+		"confiance": _clamp_boucle(
+			evenement.get("confiance", confiance_defaut), 0.0, 1.0),
+		"contexte": {"lieu": etat["corps"]["lieu"],
+			"interlocuteur": evenement.get("interlocuteur", null),
+			"capteurs": _copie_profonde_boucle(
+				preparation["perception"]["capteurs"])},
+		"reaction": _copie_profonde_boucle(preparation["reaction"]),
+		"monologue": preparation["monologue"], "action": action,
+		"consequence": _copie_profonde_boucle(consequence),
+		"attribution": "c est moi qui ai vecu cela" \
+			if evenement["source"] == "vecu" \
+			else "source distinguee : " + _texte_boucle(evenement["source"]),
+		"cree_jour": etat["temps"]["jour"],
+		"dernier_rappel_jour": etat["temps"]["jour"],
+		"jours_repenses": [etat["temps"]["jour"]],
+		"representations": {
+			"petit_cerveau": {
+				"valence": "positive" \
+					if _nombre_boucle(consequence["reussite"]) >= 0.5 \
+					else "negative",
+				"force": absf(_nombre_boucle(consequence["reussite"]) - 0.5)
+					* 2.0},
+			"subconscient": {
+				"valence": "positive" \
+					if preparation["reaction"]["emotion"] == "joie" \
+					else "negative",
+				"force": _nombre_boucle(
+					preparation["reaction"]["intensite"]) / 100.0},
+		},
+	})
+	(etat["souvenirs"] as Array).append(souvenir)
+	etat["sources"][evenement["source"]] = \
+		int(etat["sources"].get(evenement["source"], 0)) + 1
+	_journaliser_boucle(etat, "enregistrement",
+		"souvenir " + _texte_boucle(souvenir["id"]) + " source="
+		+ _texte_boucle(souvenir["source"]) + " niveau=1 tag="
+		+ _texte_boucle(souvenir["tag"]))
+	return {"garde": true, "souvenir": souvenir,
+		"validation": {"resume": morale_resume, "complet": morale_complete}}
+
+
+static func _accomplir_experience_boucle(etat: Dictionary,
+		preparation: Dictionary, action_entree: Variant,
+		consequence_entree: Variant,
+		options: Dictionary = {}) -> Dictionary:
+	var meilleur_variante: Variant = preparation["simulation"].get(
+		"meilleur_scenario", {})
+	var meilleur: Dictionary = meilleur_variante \
+		if typeof(meilleur_variante) == TYPE_DICTIONARY else {}
+	var action := _texte_boucle(action_entree) \
+		if action_entree != null else _texte_boucle(
+			meilleur.get("action", "observer"))
+	var consequence: Dictionary
+	if typeof(consequence_entree) == TYPE_STRING:
+		consequence = {"description": consequence_entree}
+	elif typeof(consequence_entree) == TYPE_DICTIONARY:
+		consequence = _copie_profonde_boucle(consequence_entree)
+	else:
+		consequence = {}
+	consequence["description"] = _texte_boucle(
+		consequence.get("description", "consequence observee"))
+	consequence["reussite"] = _clamp_boucle(
+		consequence.get("reussite", 0.62), 0.0, 1.0)
+	var morale_action := _evaluer_morale_boucle(action, options)
+	var action_executee := action
+	var bloquee := false
+	if not (morale_action["conflits"] as Array).is_empty() \
+			and not bool(options.get("autoriser_action_interdite", false)):
+		bloquee = true
+		action_executee = \
+			"refuser l action interdite et chercher une reparation"
+		consequence["description"] = \
+			"action bloquee par le petit cerveau : " \
+			+ _texte_boucle(morale_action["conflits"][0]["regle"])
+		consequence["reussite"] = maxf(
+			_nombre_boucle(consequence["reussite"]), 0.58)
+	_journaliser_boucle(etat, "action", action_executee)
+	var action_norm := _normaliser(action_executee)
+	if _contient_phrase(action_norm, "manger") \
+			or _contient_phrase(action_norm, "repas"):
+		etat["corps"]["faim"] = _clamp_boucle(
+			_nombre_boucle(etat["corps"]["faim"]) - 35.0, 0.0, 100.0)
+		etat["corps"]["energie"] = _clamp_boucle(
+			_nombre_boucle(etat["corps"]["energie"]) + 18.0, 0.0, 100.0)
+	if _contient_phrase(action_norm, "dormir") \
+			or _contient_phrase(action_norm, "repos"):
+		etat["corps"]["fatigue"] = _clamp_boucle(
+			_nombre_boucle(etat["corps"]["fatigue"]) - 30.0, 0.0, 100.0)
+		etat["corps"]["energie"] = _clamp_boucle(
+			_nombre_boucle(etat["corps"]["energie"]) + 15.0, 0.0, 100.0)
+	if _contient_phrase(action_norm, "marcher") \
+			or _contient_phrase(action_norm, "aller") \
+			or _contient_phrase(action_norm, "deplacer"):
+		etat["corps"]["position"]["x"] = \
+			_nombre_boucle(etat["corps"]["position"].get("x", 0)) + 1.0
+		etat["corps"]["energie"] = _clamp_boucle(
+			_nombre_boucle(etat["corps"]["energie"]) - 4.0, 0.0, 100.0)
+		etat["corps"]["fatigue"] = _clamp_boucle(
+			_nombre_boucle(etat["corps"]["fatigue"]) + 3.0, 0.0, 100.0)
+	_journaliser_boucle(etat, "consequence", consequence["description"])
+	var enregistrement := _enregistrer_souvenir_boucle(etat, preparation,
+		action_executee, consequence, options)
+	var avatar: Dictionary
+	if enregistrement.has("souvenir"):
+		avatar = _moduler_avatar_boucle(etat, enregistrement["souvenir"],
+			consequence)
+	else:
+		avatar = _copie_profonde_boucle(etat["avatar_petit_cerveau"])
+	var apprentissage := _apprendre_boucle_etat(etat, preparation,
+		action_executee, consequence)
+	var culpabilite_avant := _nombre_boucle(etat["culpabilite"]["valeur"])
+	var delta := _nombre_boucle(morale_action["culpabilite_delta"]) \
+		+ _nombre_boucle(preparation["morale"]["culpabilite_delta"])
+	if delta != 0.0:
+		etat["culpabilite"]["valeur"] = _clamp_boucle(
+			culpabilite_avant + delta, 0.0, 100.0)
+		(etat["culpabilite"]["causes"] as Array).append({
+			"jour": etat["temps"]["jour"], "cause": action, "delta": delta})
+	var texte_reparation := _normaliser(action_executee + " "
+		+ _texte_boucle(consequence["description"]))
+	if _contient_phrase(texte_reparation, "reparer") \
+			or _contient_phrase(texte_reparation, "excuse") \
+			or _contient_phrase(texte_reparation, "compenser") \
+			or _contient_phrase(texte_reparation, "corriger"):
+		etat["culpabilite"]["valeur"] = _clamp_boucle(
+			_nombre_boucle(etat["culpabilite"]["valeur"]) - 18.0, 0.0, 100.0)
+		(etat["culpabilite"]["reparations"] as Array).append({
+			"jour": etat["temps"]["jour"], "action": action_executee,
+			"baisse": _arrondir_boucle(culpabilite_avant
+				- _nombre_boucle(etat["culpabilite"]["valeur"]), 3)})
+	_ajouter_prediction_boucle_etat(etat, "lieu", etat["corps"]["lieu"], 0.72)
+	_journaliser_boucle(etat, "adaptation",
+		"apprentissage trois zones, identite et ressentis futurs ajustes")
+	return {
+		"id": preparation["id"], "perception": preparation["perception"],
+		"reaction": preparation["reaction"],
+		"simulation": preparation["simulation"],
+		"monologue": preparation["monologue"],
+		"objectifs": preparation["objectifs"],
+		"action_demandee": action, "action_executee": action_executee,
+		"action_bloquee": bloquee, "consequence": consequence,
+		"enregistrement": enregistrement, "avatar": avatar,
+		"apprentissage": apprentissage,
+		"culpabilite": _copie_profonde_boucle(etat["culpabilite"]),
+		"etapes": ETAPES_BOUCLE.duplicate(),
+	}
+
+
+static func _vivre_boucle_etat(etat: Dictionary, evenement_entree: Variant,
+		options: Dictionary = {}) -> Dictionary:
+	var evenement: Dictionary
+	if typeof(evenement_entree) == TYPE_STRING:
+		evenement = {"texte": evenement_entree}
+	elif typeof(evenement_entree) == TYPE_DICTIONARY:
+		evenement = evenement_entree
+	else:
+		evenement = {}
+	var preparation := _preparer_experience_boucle(etat, evenement, options)
+	var meilleur_variante: Variant = preparation["simulation"].get(
+		"meilleur_scenario", {})
+	var meilleur: Dictionary = meilleur_variante \
+		if typeof(meilleur_variante) == TYPE_DICTIONARY else {}
+	var action: Variant = options.get("action",
+		evenement.get("action", evenement.get("action_proposee",
+			meilleur.get("action", "observer"))))
+	var consequence: Variant = options.get("consequence",
+		evenement.get("consequence",
+			{"description": "consequence observee apres l action",
+				"reussite": 0.62}))
+	return _accomplir_experience_boucle(etat, preparation, action,
+		consequence, options)
+
+
+static func _rever_boucle_etat(etat: Dictionary,
+		options: Dictionary = {}) -> Dictionary:
+	var candidats: Array = []
+	for s in etat["souvenirs"]:
+		if s["source"] in ["vecu", "information-recue"]:
+			candidats.append(s)
+	if candidats.is_empty():
+		candidats = etat["souvenirs"]
+	var choisis: Array = []
+	if not candidats.is_empty():
+		var i := int(floor(_aleatoire_deterministe_boucle(etat, "reve-a")
+			* float(candidats.size()))) % candidats.size()
+		choisis.append(candidats[i])
+		if candidats.size() > 1:
+			var j := int(floor(_aleatoire_deterministe_boucle(etat, "reve-b")
+				* float(candidats.size()))) % candidats.size()
+			if j == i:
+				j = (j + 1) % candidats.size()
+			choisis.append(candidats[j])
+	var histoire := ""
+	if not choisis.is_empty():
+		var resumes: Array = []
+		for s in choisis:
+			resumes.append(s["resume"])
+		histoire = "Je revais a partir de mon vecu : " \
+			+ _joindre_boucle(resumes, " Puis, dans le reve, ") + "."
+	else:
+		histoire = "Je revais d un lieu calme, sans souvenir assez consolide."
+	var options_reve: Dictionary = _copie_profonde_boucle(options)
+	options_reve["consequence"] = {
+		"description": "reve marque comme reve, rappel partiel",
+		"reussite": 0.55}
+	var cycle := _vivre_boucle_etat(etat, {"texte": histoire,
+		"source": "reve", "confiance": 0.42,
+		"action_proposee": "observer le reve sans le confondre avec le vecu"},
+		options_reve)
+	var sources_reve: Array = []
+	for s in choisis:
+		sources_reve.append(s["id"])
+	var reve := {"id": "reve-" + str(
+			(etat["sommeil"]["reves"] as Array).size() + 1),
+		"histoire": histoire, "source": "reve",
+		"souvenirs_sources": sources_reve, "jour": etat["temps"]["jour"],
+		"rappel": histoire.substr(0, maxi(40,
+			int(floor(float(histoire.length()) * 0.55)))) + "..."}
+	etat["sommeil"]["dernier_reve"] = reve
+	(etat["sommeil"]["reves"] as Array).append(reve)
+	while (etat["sommeil"]["reves"] as Array).size() > 50:
+		(etat["sommeil"]["reves"] as Array).remove_at(0)
+	return {"reve": reve, "cycle": cycle}
+
+
+static func _consolider_boucle_etat(etat: Dictionary) -> Dictionary:
+	etat["sommeil"]["consolidations"] = \
+		int(etat["sommeil"]["consolidations"]) + 1
+	var promus := 0
+	var attenues := 0
+	for s in etat["souvenirs"]:
+		if _nombre_boucle(s.get("niveau", 1)) < 10.0:
+			var age := _nombre_boucle(etat["temps"]["jour"]) \
+				- _nombre_boucle(s.get("dernier_rappel_jour",
+					s.get("cree_jour", 0)))
+			if (s.get("jours_repenses", []) as Array).size() >= 3 \
+					and age <= 2.0:
+				s["niveau"] = _clamp_boucle(
+					_nombre_boucle(s["niveau"]) + 0.08, 0.0, 10.0)
+				promus += 1
+			elif age > 7.0:
+				s["niveau"] = _clamp_boucle(_nombre_boucle(s["niveau"])
+					- minf(0.35, age / 120.0), 0.0, 10.0)
+				attenues += 1
+			_appliquer_regle_tag_boucle(s)
+	_journaliser_boucle(etat, "adaptation",
+		"consolidation promus=" + str(promus)
+		+ " attenues=" + str(attenues))
+	return {"promus": promus, "attenues": attenues,
+		"consolidations": etat["sommeil"]["consolidations"]}
+
+
+static func _avancer_temps_boucle_etat(etat: Dictionary, duree: Variant,
+		options: Dictionary = {}) -> Dictionary:
+	var jours := 0.0
+	if typeof(duree) == TYPE_INT or typeof(duree) == TYPE_FLOAT:
+		jours = _nombre_boucle(duree)
+	elif typeof(duree) == TYPE_DICTIONARY:
+		jours = _nombre_boucle((duree as Dictionary).get("jours", 0)) \
+			+ _nombre_boucle((duree as Dictionary).get("minutes", 0)) / 1440.0
+	jours = maxf(0.0, jours)
+	var jours_entiers := int(floor(jours))
+	var fraction := jours - float(jours_entiers)
+	var reves: Array = []
+	var consolidations: Array = []
+	var parties: Array = []
+	for _i in range(jours_entiers):
+		parties.append(1.0)
+	if fraction > 0.0:
+		parties.append(fraction)
+	for part_variante in parties:
+		var part := _nombre_boucle(part_variante)
+		etat["temps"]["jour"] = _nombre_boucle(etat["temps"]["jour"]) + part
+		etat["temps"]["jours_vecus"] = \
+			_nombre_boucle(etat["temps"]["jours_vecus"]) + part
+		etat["temps"]["age_annees"] = _arrondir_boucle(
+			_nombre_boucle(etat["description"]["age"])
+			+ _nombre_boucle(etat["temps"]["jours_vecus"]) / 365.25)
+		etat["temps"]["stade"] = _stade_boucle(
+			_nombre_boucle(etat["temps"]["age_annees"]))
+		var demi_vies := _demi_vies_boucle()
+		for nom_emotion in _emotions_boucle():
+			var demi := _nombre_boucle(demi_vies.get(nom_emotion, 1.2))
+			var e: Dictionary = etat["emotions"][nom_emotion]
+			e["intensite"] = _arrondir_boucle(
+				_nombre_boucle(e["intensite"]) * pow(0.5, part / demi), 3)
+		for motif in (etat["motifs"] as Dictionary).keys():
+			var valeur := _nombre_boucle(etat["motifs"][motif])
+			etat["motifs"][motif] = _arrondir_boucle(_clamp_boucle(
+				valeur + (18.0 - valeur) * minf(1.0, part * 0.22),
+				0.0, 100.0), 3)
+		var avant := _nombre_boucle(etat["culpabilite"]["valeur"])
+		etat["culpabilite"]["valeur"] = _arrondir_boucle(_clamp_boucle(
+			avant * pow(0.5, part / 7.0), 0.0, 100.0), 3)
+		if avant > _nombre_boucle(etat["culpabilite"]["valeur"]):
+			etat["culpabilite"]["derniere_baisse_jour"] = etat["temps"]["jour"]
+		etat["corps"]["faim"] = _clamp_boucle(
+			_nombre_boucle(etat["corps"]["faim"]) + part * 18.0, 0.0, 100.0)
+		etat["corps"]["fatigue"] = _clamp_boucle(
+			_nombre_boucle(etat["corps"]["fatigue"]) + part * 22.0, 0.0, 100.0)
+		etat["corps"]["energie"] = _clamp_boucle(
+			_nombre_boucle(etat["corps"]["energie"]) - part * 12.0, 0.0, 100.0)
+		for s in etat["souvenirs"]:
+			if _nombre_boucle(s.get("niveau", 1)) < 10.0:
+				var age_s := _nombre_boucle(etat["temps"]["jour"]) \
+					- _nombre_boucle(s.get("dernier_rappel_jour",
+						s.get("cree_jour", 0)))
+				if age_s > 1.0:
+					s["niveau"] = _clamp_boucle(_nombre_boucle(s["niveau"])
+						- part / (8.0 + _nombre_boucle(s["niveau"]) * 9.0),
+						0.0, 10.0)
+				_appliquer_regle_tag_boucle(s)
+		var etats_actifs: Dictionary = \
+			etat["avatar_petit_cerveau"]["etats_actifs"]
+		for cle in etats_actifs.keys():
+			etats_actifs[cle]["charge"] = _clamp_boucle(
+				_nombre_boucle(etats_actifs[cle]["charge"]) - part * 9.0,
+				0.0, 100.0)
+		if part >= 0.99:
+			etat["sommeil"]["dort"] = true
+			etat["sommeil"]["minutes_aujourdhui"] = 480
+			consolidations.append(_consolider_boucle_etat(etat))
+			reves.append(_rever_boucle_etat(etat, options)["reve"])
+			etat["sommeil"]["dort"] = false
+			etat["corps"]["fatigue"] = _clamp_boucle(
+				_nombre_boucle(etat["corps"]["fatigue"]) - 55.0, 0.0, 100.0)
+			etat["corps"]["energie"] = _clamp_boucle(
+				_nombre_boucle(etat["corps"]["energie"]) + 38.0, 0.0, 100.0)
+	etat["temps"]["minute"] = int(fposmod(
+		_nombre_boucle(etat["temps"]["minute"]) + jours * 1440.0, 1440.0))
+	_journaliser_boucle(etat, "adaptation",
+		str(jours) + " jour(s) simules, sommeil et consolidation inclus")
+	return {"jours": jours, "reves": reves,
+		"consolidations": consolidations,
+		"culpabilite": _copie_profonde_boucle(etat["culpabilite"]),
+		"temps": _copie_profonde_boucle(etat["temps"])}
+
+
+static func _reparer_culpabilite_boucle_etat(etat: Dictionary,
+		action: Variant, options: Dictionary = {}) -> Dictionary:
+	var avant := _nombre_boucle(etat["culpabilite"]["valeur"])
+	var options_reparation: Dictionary = _copie_profonde_boucle(options)
+	options_reparation["consequence"] = {
+		"description": "reparation accomplie et consequence observee",
+		"reussite": 0.82}
+	var cycle := _vivre_boucle_etat(etat, {
+		"texte": "Reparation : " + _texte_boucle(action), "source": "vecu",
+		"action_proposee": action}, options_reparation)
+	return {"avant": avant,
+		"apres": etat["culpabilite"]["valeur"],
+		"baisse": _arrondir_boucle(
+			avant - _nombre_boucle(etat["culpabilite"]["valeur"]), 3),
+		"cycle": cycle}
+
+
+static func _repondre_boucle_etat(etat: Dictionary, message: Variant,
+		options: Dictionary = {}) -> Dictionary:
+	var norm := _normaliser(_texte_boucle(message))
+	var preparation := _preparer_experience_boucle(etat, {
+		"texte": message, "source": "vecu", "action_proposee": "repondre"},
+		options)
+	var reponse := ""
+	if _contient_phrase(norm, "qui es tu") \
+			or _contient_phrase(norm, "ton nom") \
+			or _contient_phrase(norm, "comment tu t appelles"):
+		reponse = "Je suis " + _texte_boucle(etat["description"]["nom"]) + "."
+	elif _contient_phrase(norm, "quel age") \
+			or _contient_phrase(norm, "ton age"):
+		reponse = "J ai " + str(int(floor(
+			_nombre_boucle(etat["temps"]["age_annees"])))) + " ans."
+	else:
+		var rappels := _chercher_souvenirs_boucle_etat(etat, message,
+			{"source": "vecu", "limite": 1})
+		if _contient_phrase(norm, "souviens") \
+				or _contient_phrase(norm, "vecu") \
+				or _contient_phrase(norm, "passe") \
+				or _contient_phrase(norm, "hier"):
+			if not rappels.is_empty():
+				reponse = "Je me souviens de ceci, que j ai vecu : " \
+					+ _texte_boucle(rappels[0]["souvenir"]["resume"])
+			else:
+				reponse = "Je n ai pas de souvenir vecu de cela ; " \
+					+ "je ne vais pas l inventer."
+		elif not rappels.is_empty() \
+				and _nombre_boucle(rappels[0]["similarite"]) >= 0.35:
+			reponse = "Cela me rappelle ce que j ai vecu : " \
+				+ _texte_boucle(rappels[0]["souvenir"]["resume"]) \
+				+ " Mon objectif actuel est " \
+				+ _texte_boucle(preparation["objectifs"]["retenu"]["texte"]) \
+				+ "."
+		else:
+			reponse = "Je te lis. Mon ressenti dominant est " \
+				+ _texte_boucle(preparation["reaction"]["emotion"]) \
+				+ ", et mon objectif actuel est " \
+				+ _texte_boucle(preparation["objectifs"]["retenu"]["texte"]) \
+				+ "."
+	var cycle := _accomplir_experience_boucle(etat, preparation,
+		"repondre : " + reponse,
+		{"description": "reponse envoyee", "reussite": 0.66}, options)
+	return {"reponse": reponse, "cycle": cycle}
+
+
+static func _indicateurs_boucle_etat(etat: Dictionary) -> Dictionary:
+	var zones: Dictionary = etat["monde_interieur"]["zones"]
+	var charges: Array = [zones["memoire"]["charge"],
+		zones["projection"]["charge"], zones["miroir"]["charge"]]
+	var sources_distinctes := 0
+	for s in SOURCES_BOUCLE:
+		for souvenir in etat["souvenirs"]:
+			if souvenir["source"] == s:
+				sources_distinctes += 1
+				break
+	var predictions_verifiees := 0
+	for p in etat["predictions"]:
+		if p["statut"] == "verifiee":
+			predictions_verifiees += 1
+	return {
+		"note": "Indicateurs fonctionnels observables seulement ; aucune "
+			+ "preuve d experience subjective reelle, aucun pourcentage "
+			+ "de vraie conscience.",
+		"boucle": {"evenements": etat["compteur_evenements"],
+			"souvenirs": (etat["souvenirs"] as Array).size(),
+			"etapes_journalisees": (etat["journal"] as Array).size(),
+			"simultaneite_monde_virtuel":
+				etat["monde_interieur"]["simultane_au_vecu"]},
+		"zones": {"charges": {"memoire": zones["memoire"]["charge"],
+				"projection": zones["projection"]["charge"],
+				"miroir": zones["miroir"]["charge"]},
+			"differenciation": _arrondir_boucle(
+				maxf(maxf(_nombre_boucle(charges[0]),
+						_nombre_boucle(charges[1])),
+					_nombre_boucle(charges[2]))
+				- minf(minf(_nombre_boucle(charges[0]),
+						_nombre_boucle(charges[1])),
+					_nombre_boucle(charges[2])), 2)},
+		"avatar": {
+			"controle_par_conscient":
+				etat["avatar_petit_cerveau"]["controle_par_conscient"],
+			"interruptions_conscient":
+				etat["avatar_petit_cerveau"]["interruptions_conscient"],
+			"modulations_pendant_enregistrement":
+				etat["avatar_petit_cerveau"][
+					"modulations_pendant_enregistrement"],
+			"reconstructions":
+				etat["avatar_petit_cerveau"]["reconstructions"]},
+		"sources": {"distinctes": sources_distinctes,
+			"compteurs": _copie_profonde_boucle(etat["sources"])},
+		"apprentissage": {
+			"experiences_trois_zones":
+				int(etat["apprentissage"]["conscient"]["experiences"])
+				+ int(etat["apprentissage"]["subconscient"]["experiences"])
+				+ int(etat["apprentissage"]["petit_cerveau"]["experiences"]),
+			"preferences":
+				(etat["apprentissage"]["preferences"] as Dictionary).size()},
+		"attention": {"capacite": etat["attention"]["capacite"],
+			"contenus_actuels":
+				(etat["attention"]["contenus"] as Array).size()},
+		"predictions": {"total": (etat["predictions"] as Array).size(),
+			"verifiees": predictions_verifiees},
+		"sommeil": {"reves": (etat["sommeil"]["reves"] as Array).size(),
+			"consolidations": etat["sommeil"]["consolidations"]},
+		"culpabilite": _copie_profonde_boucle(etat["culpabilite"]),
+	}
+
+
+static func _ablation_boucle_etat(etat: Dictionary,
+		mecanisme: String) -> Dictionary:
+	var copie := _assurer_etat_boucle(_copie_profonde_boucle(etat))
+	if mecanisme == "zones":
+		for nom_zone in ["memoire", "projection", "miroir"]:
+			copie["monde_interieur"]["zones"][nom_zone]["charge"] = 50.0
+	elif mecanisme == "avatar":
+		copie["avatar_petit_cerveau"]["controle_par_conscient"] = false
+		copie["avatar_petit_cerveau"][
+			"modulations_pendant_enregistrement"] = 0
+		copie["avatar_petit_cerveau"]["reconstructions"] = 0
+	elif mecanisme == "sources":
+		for s in copie["souvenirs"]:
+			s["source"] = "vecu"
+		for s in SOURCES_BOUCLE:
+			copie["sources"][s] = (copie["souvenirs"] as Array).size() \
+				if s == "vecu" else 0
+	elif mecanisme == "apprentissage":
+		for z in ["conscient", "subconscient", "petit_cerveau"]:
+			copie["apprentissage"][z]["experiences"] = 0
+		copie["apprentissage"]["preferences"] = {}
+	return _indicateurs_boucle_etat(copie)
+
+
+# ------------------------------------- JSON canonique pur + persistance
+#
+# Sérialiseur maison : clés triées, aucun espace, nombres canoniques à
+# 10 décimales maximum (zéros retirés), chaînes UTF-8 échappées au
+# minimum. L'analyseur maison relit ce format (et tout JSON standard
+# équivalent). Aller-retour exact : exporter -> importer -> exporter
+# redonne la même chaîne, et toute altération casse la somme de
+# contrôle FNV-1a.
+
+static func _echapper_chaine_json_boucle(s: String) -> String:
+	var morceaux: Array = ["\""]
+	for i in range(s.length()):
+		var code := s.unicode_at(i)
+		var c := s.substr(i, 1)
+		if c == "\"":
+			morceaux.append("\\\"")
+		elif c == "\\":
+			morceaux.append("\\\\")
+		elif code == 10:
+			morceaux.append("\\n")
+		elif code == 13:
+			morceaux.append("\\r")
+		elif code == 9:
+			morceaux.append("\\t")
+		elif code < 32:
+			morceaux.append("\\u%04x" % code)
+		else:
+			morceaux.append(c)
+	morceaux.append("\"")
+	return _joindre_boucle(morceaux, "")
+
+
+static func _nombre_json_boucle(v: float) -> String:
+	if v == floor(v) and absf(v) < 1000000000000000.0:
+		return str(int(v))
+	var texte := "%0.10f" % v
+	while texte.ends_with("0"):
+		texte = texte.substr(0, texte.length() - 1)
+	if texte.ends_with("."):
+		texte = texte.substr(0, texte.length() - 1)
+	if texte == "-0":
+		texte = "0"
+	return texte
+
+
+static func _json_canonique_boucle(v: Variant) -> String:
+	if v == null:
+		return "null"
+	if typeof(v) == TYPE_BOOL:
+		return "true" if bool(v) else "false"
+	if typeof(v) == TYPE_INT or typeof(v) == TYPE_FLOAT:
+		return _nombre_json_boucle(_nombre_boucle(v))
+	if typeof(v) == TYPE_STRING:
+		return _echapper_chaine_json_boucle(str(v))
+	if typeof(v) == TYPE_ARRAY:
+		var morceaux: Array = []
+		for element in v:
+			morceaux.append(_json_canonique_boucle(element))
+		return "[" + _joindre_boucle(morceaux, ",") + "]"
+	if typeof(v) == TYPE_DICTIONARY:
+		var cles: Array = []
+		for k in (v as Dictionary).keys():
+			cles.append(_texte_boucle(k))
+		cles.sort()
+		var morceaux_dict: Array = []
+		for k in cles:
+			morceaux_dict.append(_echapper_chaine_json_boucle(k) + ":"
+				+ _json_canonique_boucle((v as Dictionary)[k]))
+		return "{" + _joindre_boucle(morceaux_dict, ",") + "}"
+	return "null"
+
+
+# Analyseur JSON récursif descendant, code pur. Le curseur porte la
+# position et l'erreur éventuelle (null est une valeur JSON valide).
+static func _sauter_espaces_json_boucle(curseur: Dictionary) -> void:
+	var texte := _texte_boucle(curseur["texte"])
+	while int(curseur["position"]) < texte.length():
+		var c := texte.substr(int(curseur["position"]), 1)
+		if c in [" ", "\t", "\n", "\r"]:
+			curseur["position"] = int(curseur["position"]) + 1
+		else:
+			break
+
+
+static func _analyser_chaine_json_boucle(curseur: Dictionary) -> String:
+	var texte := _texte_boucle(curseur["texte"])
+	curseur["position"] = int(curseur["position"]) + 1
+	var morceaux: Array = []
+	while int(curseur["position"]) < texte.length():
+		var c := texte.substr(int(curseur["position"]), 1)
+		if c == "\"":
+			curseur["position"] = int(curseur["position"]) + 1
+			return _joindre_boucle(morceaux, "")
+		elif c == "\\":
+			var echappe := texte.substr(int(curseur["position"]) + 1, 1)
+			curseur["position"] = int(curseur["position"]) + 2
+			if echappe == "n":
+				morceaux.append("\n")
+			elif echappe == "r":
+				morceaux.append("\r")
+			elif echappe == "t":
+				morceaux.append("\t")
+			elif echappe == "b":
+				morceaux.append(char(8))
+			elif echappe == "f":
+				morceaux.append(char(12))
+			elif echappe == "u":
+				var hex := texte.substr(int(curseur["position"]), 4)
+				curseur["position"] = int(curseur["position"]) + 4
+				var code := _hexadecimal_boucle(hex)
+				if code < 0:
+					curseur["erreur"] = "echappement unicode invalide"
+					return ""
+				if code >= 55296 and code <= 56319 \
+						and texte.substr(int(curseur["position"]), 2) == "\\u":
+					var bas := _hexadecimal_boucle(texte.substr(
+						int(curseur["position"]) + 2, 4))
+					if bas >= 56320 and bas <= 57343:
+						code = 65536 + (code - 55296) * 1024 + (bas - 56320)
+						curseur["position"] = int(curseur["position"]) + 6
+				morceaux.append(char(code))
+			else:
+				morceaux.append(echappe)
+		else:
+			morceaux.append(c)
+			curseur["position"] = int(curseur["position"]) + 1
+	curseur["erreur"] = "chaine non terminee"
+	return ""
+
+
+static func _hexadecimal_boucle(hex: String) -> int:
+	if hex.length() != 4:
+		return -1
+	var valeur := 0
+	var chiffres := "0123456789abcdef"
+	for i in range(4):
+		var rang := chiffres.find(hex.substr(i, 1).to_lower())
+		if rang < 0:
+			return -1
+		valeur = valeur * 16 + rang
+	return valeur
+
+
+static func _analyser_valeur_json_boucle(curseur: Dictionary) -> Variant:
+	var texte := _texte_boucle(curseur["texte"])
+	_sauter_espaces_json_boucle(curseur)
+	if int(curseur["position"]) >= texte.length():
+		curseur["erreur"] = "fin inattendue"
+		return null
+	var c := texte.substr(int(curseur["position"]), 1)
+	if c == "{":
+		curseur["position"] = int(curseur["position"]) + 1
+		var objet := {}
+		_sauter_espaces_json_boucle(curseur)
+		if texte.substr(int(curseur["position"]), 1) == "}":
+			curseur["position"] = int(curseur["position"]) + 1
+			return objet
+		while true:
+			_sauter_espaces_json_boucle(curseur)
+			if texte.substr(int(curseur["position"]), 1) != "\"":
+				curseur["erreur"] = "cle attendue"
+				return null
+			var cle := _analyser_chaine_json_boucle(curseur)
+			if _texte_boucle(curseur["erreur"]) != "":
+				return null
+			_sauter_espaces_json_boucle(curseur)
+			if texte.substr(int(curseur["position"]), 1) != ":":
+				curseur["erreur"] = "deux-points attendu"
+				return null
+			curseur["position"] = int(curseur["position"]) + 1
+			var valeur: Variant = _analyser_valeur_json_boucle(curseur)
+			if _texte_boucle(curseur["erreur"]) != "":
+				return null
+			objet[cle] = valeur
+			_sauter_espaces_json_boucle(curseur)
+			var separateur := texte.substr(int(curseur["position"]), 1)
+			if separateur == "}":
+				curseur["position"] = int(curseur["position"]) + 1
+				return objet
+			elif separateur != ",":
+				curseur["erreur"] = "virgule ou accolade attendue"
+				return null
+			curseur["position"] = int(curseur["position"]) + 1
+	elif c == "[":
+		curseur["position"] = int(curseur["position"]) + 1
+		var tableau: Array = []
+		_sauter_espaces_json_boucle(curseur)
+		if texte.substr(int(curseur["position"]), 1) == "]":
+			curseur["position"] = int(curseur["position"]) + 1
+			return tableau
+		while true:
+			var element: Variant = _analyser_valeur_json_boucle(curseur)
+			if _texte_boucle(curseur["erreur"]) != "":
+				return null
+			tableau.append(element)
+			_sauter_espaces_json_boucle(curseur)
+			var separateur_tab := texte.substr(int(curseur["position"]), 1)
+			if separateur_tab == "]":
+				curseur["position"] = int(curseur["position"]) + 1
+				return tableau
+			elif separateur_tab != ",":
+				curseur["erreur"] = "virgule ou crochet attendu"
+				return null
+			curseur["position"] = int(curseur["position"]) + 1
+	elif c == "\"":
+		var chaine := _analyser_chaine_json_boucle(curseur)
+		if _texte_boucle(curseur["erreur"]) != "":
+			return null
+		return chaine
+	elif texte.substr(int(curseur["position"]), 4) == "true":
+		curseur["position"] = int(curseur["position"]) + 4
+		return true
+	elif texte.substr(int(curseur["position"]), 5) == "false":
+		curseur["position"] = int(curseur["position"]) + 5
+		return false
+	elif texte.substr(int(curseur["position"]), 4) == "null":
+		curseur["position"] = int(curseur["position"]) + 4
+		return null
+	var debut := int(curseur["position"])
+	while int(curseur["position"]) < texte.length():
+		var caractere := texte.substr(int(curseur["position"]), 1)
+		if caractere in ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
+				".", "e", "E", "+", "-"]:
+			curseur["position"] = int(curseur["position"]) + 1
+		else:
+			break
+	var nombre_texte := texte.substr(debut,
+		int(curseur["position"]) - debut)
+	if nombre_texte == "" or nombre_texte == "-":
+		curseur["erreur"] = "valeur invalide"
+		return null
+	return float(nombre_texte)
+
+
+static func _analyser_json_boucle(texte: String) -> Dictionary:
+	var curseur := {"texte": texte, "position": 0, "erreur": ""}
+	var valeur: Variant = _analyser_valeur_json_boucle(curseur)
+	if _texte_boucle(curseur["erreur"]) == "":
+		_sauter_espaces_json_boucle(curseur)
+		if int(curseur["position"]) < texte.length():
+			curseur["erreur"] = "contenu en trop apres la valeur JSON"
+	return {"valeur": valeur, "erreur": curseur["erreur"]}
+
+
+static func _exporter_etat_boucle_etat(etat: Dictionary) -> String:
+	var contenu := _json_canonique_boucle(etat)
+	return _json_canonique_boucle({
+		"format": "boucle-fonctionnelle",
+		"version": VERSION_BOUCLE,
+		"somme_controle": _fnv_hex_boucle(contenu),
+		"etat": etat,
+	})
+
+
+# Retourne [etat, ""] ou [null, message].
+static func _importer_etat_boucle_texte(texte_exporte: Variant) -> Array:
+	var paquet: Variant = texte_exporte
+	if typeof(texte_exporte) == TYPE_STRING:
+		var analyse := _analyser_json_boucle(str(texte_exporte))
+		if _texte_boucle(analyse["erreur"]) != "":
+			return [null, "JSON invalide : " + _texte_boucle(analyse["erreur"])]
+		paquet = analyse["valeur"]
+	if typeof(paquet) != TYPE_DICTIONARY \
+			or (paquet as Dictionary).get("format", "") \
+				!= "boucle-fonctionnelle" \
+			or typeof((paquet as Dictionary).get("etat", null)) \
+				!= TYPE_DICTIONARY:
+		return [null, "format d etat inconnu"]
+	var contenu := _json_canonique_boucle(paquet["etat"])
+	if _fnv_hex_boucle(contenu) != _texte_boucle(paquet.get(
+			"somme_controle", "")):
+		return [null, "somme de controle invalide"]
+	return [_assurer_etat_boucle(_copie_profonde_boucle(paquet["etat"])), ""]
+
+
+# ------------------------------------------------- méthodes de boucle
+
+func _synchroniser_culpabilite_boucle(etat: Dictionary) -> void:
+	petit["culpabilite"] = _nombre_boucle(etat["culpabilite"]["valeur"])
+
+
+## Boucle complète en un appel : vécu réel -> ressenti -> monde virtuel
+## pendant le vécu -> monologue -> objectif -> action -> conséquence ->
+## enregistrement -> adaptation. evenement : String, ou Dictionary
+## {texte, source, action_proposee, actions_possibles, capteurs, lieu,
+## position, energie/faim/fatigue/douleur, interlocuteur, competence,
+## emotion, intensite, pertinence, observations, consequence}.
+func vivre(evenement: Variant, options: Dictionary = {}) -> Dictionary:
+	var etat := _assurer_boucle()
+	var resultat := _vivre_boucle_etat(etat, evenement, options)
+	_synchroniser_culpabilite_boucle(etat)
+	return resultat
+
+
+## Premier temps de la boucle en deux temps (l'hôte exécute ensuite
+## l'action dans le monde réel, puis rapporte la conséquence).
+func preparer_experience(evenement: Variant,
+		options: Dictionary = {}) -> Dictionary:
+	var etat := _assurer_boucle()
+	return _preparer_experience_boucle(etat, evenement, options)
+
+
+## Deuxième temps : action réellement tentée + conséquence réelle.
+func accomplir_experience(preparation: Dictionary, action: Variant,
+		consequence: Variant, options: Dictionary = {}) -> Dictionary:
+	var etat := _assurer_boucle()
+	var resultat := _accomplir_experience_boucle(etat, preparation, action,
+		consequence, options)
+	_synchroniser_culpabilite_boucle(etat)
+	return resultat
+
+
+func imaginer(texte_imagine: String,
+		options: Dictionary = {}) -> Dictionary:
+	var options_copie: Dictionary = _copie_profonde_boucle(options)
+	if not options_copie.has("consequence"):
+		options_copie["consequence"] = {
+			"description": "resultat imagine, distingue du vecu",
+			"reussite": 0.55}
+	return vivre({"texte": texte_imagine, "source": "imagine",
+		"confiance": 0.55,
+		"action_proposee": options_copie.get("action",
+			"simuler sans agir dans le monde reel")}, options_copie)
+
+
+func recevoir_information(texte_info: String,
+		options: Dictionary = {}) -> Dictionary:
+	var options_copie: Dictionary = _copie_profonde_boucle(options)
+	if not options_copie.has("consequence"):
+		options_copie["consequence"] = {
+			"description": "information recue, pas vecue directement",
+			"reussite": 0.6}
+	return vivre({"texte": texte_info, "source": "information-recue",
+		"confiance": options_copie.get("confiance", 0.68),
+		"action_proposee": "verifier puis ranger l information"},
+		options_copie)
+
+
+func percevoir_boucle(evenement: Variant) -> Dictionary:
+	var etat := _assurer_boucle()
+	var evenement_dict: Dictionary
+	if typeof(evenement) == TYPE_STRING:
+		evenement_dict = {"texte": evenement}
+	elif typeof(evenement) == TYPE_DICTIONARY:
+		evenement_dict = evenement
+	else:
+		evenement_dict = {}
+	return _percevoir_boucle_etat(etat, evenement_dict)
+
+
+func evaluer_morale_boucle(texte_action: String,
+		options: Dictionary = {}) -> Dictionary:
+	return _evaluer_morale_boucle(texte_action, options)
+
+
+## Le conscient contrôle l'avatar mental du petit cerveau à tout moment.
+func controler_avatar_petit_cerveau(changement: Dictionary) -> Dictionary:
+	var etat := _assurer_boucle()
+	return _controler_avatar_boucle(etat, changement)
+
+
+func chercher_souvenirs_boucle(requete: String,
+		options: Dictionary = {}) -> Array:
+	var etat := _assurer_boucle()
+	return _chercher_souvenirs_boucle_etat(etat, requete, options)
+
+
+func ajouter_prediction_boucle(cle: String, valeur_prevue: Variant,
+		confiance: float = 0.72) -> Dictionary:
+	var etat := _assurer_boucle()
+	return _ajouter_prediction_boucle_etat(etat, cle, valeur_prevue, confiance)
+
+
+func rever_boucle(options: Dictionary = {}) -> Dictionary:
+	var etat := _assurer_boucle()
+	var resultat := _rever_boucle_etat(etat, options)
+	_synchroniser_culpabilite_boucle(etat)
+	return resultat
+
+
+func consolider_boucle() -> Dictionary:
+	var etat := _assurer_boucle()
+	return _consolider_boucle_etat(etat)
+
+
+## Rattrapage : chaque jour entier = sommeil + rêve + consolidation,
+## culpabilité décroissante (demi-vie 7 jours), émotions qui retombent.
+func avancer_temps_boucle(duree: Variant,
+		options: Dictionary = {}) -> Dictionary:
+	var etat := _assurer_boucle()
+	var resultat := _avancer_temps_boucle_etat(etat, duree, options)
+	_synchroniser_culpabilite_boucle(etat)
+	return resultat
+
+
+func reparer_culpabilite_boucle(action: String,
+		options: Dictionary = {}) -> Dictionary:
+	var etat := _assurer_boucle()
+	var resultat := _reparer_culpabilite_boucle_etat(etat, action, options)
+	_synchroniser_culpabilite_boucle(etat)
+	return resultat
+
+
+func repondre_boucle(message: String,
+		options: Dictionary = {}) -> Dictionary:
+	var etat := _assurer_boucle()
+	var resultat := _repondre_boucle_etat(etat, message, options)
+	_synchroniser_culpabilite_boucle(etat)
+	return resultat
+
+
+func indicateurs_boucle() -> Dictionary:
+	var etat := _assurer_boucle()
+	return _indicateurs_boucle_etat(etat)
+
+
+func ablation_boucle(mecanisme: String) -> Dictionary:
+	var etat := _assurer_boucle()
+	return _ablation_boucle_etat(etat, mecanisme)
+
+
+## Persistance exacte : l'hôte sauvegarde cette chaîne où il veut.
+func exporter_etat_boucle() -> String:
+	var etat := _assurer_boucle()
+	return _exporter_etat_boucle_etat(etat)
+
+
+## Restaure l'état de boucle de cette instance.
+## Retourne [true, ""] ou [false, message].
+func restaurer_etat_boucle(texte_exporte: Variant) -> Array:
+	var resultat := _importer_etat_boucle_texte(texte_exporte)
+	if resultat[0] == null:
+		return [false, resultat[1]]
+	boucle_etat = resultat[0]
+	_synchroniser_culpabilite_boucle(boucle_etat)
+	return [true, ""]
+
+
+## Crée une instance neuve depuis un export, ou null si l'export est
+## invalide ou altéré (somme de contrôle).
+static func importer_etat_boucle(texte_exporte: Variant) -> Variant:
+	var resultat := _importer_etat_boucle_texte(texte_exporte)
+	if resultat[0] == null:
+		return null
+	var etat: Dictionary = resultat[0]
+	var desc: Dictionary = etat["description"]
+	var instance := NoyauConscience.creer({
+		"nom": desc["nom"], "genre": desc["genre"], "age": desc["age"],
+		"traits": desc["traits"], "valeurs": desc["valeurs"],
+		"aspiration": desc["aspiration"],
+		"competences": desc["competences"],
+		"facilitesHeritees": desc["facilites_heritees"],
+		"environnement": desc["environnement"],
+		"objectifs": desc["objectifs"],
+	})
+	instance.boucle_etat = etat
+	instance._synchroniser_culpabilite_boucle(etat)
+	return instance
 
 
 # ---------------------------------------------------------------------- démo
@@ -1358,6 +3725,83 @@ static func demonstration() -> void:
 			== float((b.pendules[0] as Dictionary)["theta1"])
 		and float((a.pendules[1] as Dictionary)["theta2"])
 			== float((b.pendules[1] as Dictionary)["theta2"]))
+
+
+	# Boucle fonctionnelle : ordre, zones, sources, morale, avatar,
+	# prédiction, persistance exacte, indicateurs honnêtes.
+	var boucle := NoyauConscience.creer({"nom": "Boucle fictive", "age": 30,
+		"valeurs": ["entraide"], "aspiration": "tester la boucle",
+		"environnement": "atelier fictif", "objectifs": ["comprendre"]})
+	var resultat_boucle := boucle.vivre({
+		"texte": "Je répare la lampe de la maison avec joie",
+		"source": "vecu", "action_proposee": "réparer la lampe",
+		"capteurs": {"vue": "lampe"}, "lieu": "atelier fictif"})
+	_verifier(bilan, "boucle : étapes dans l'ordre",
+		resultat_boucle["etapes"] == ["perception", "ressenti",
+			"monde_virtuel", "monologue", "objectif", "action",
+			"consequence", "enregistrement", "adaptation"])
+	_verifier(bilan, "boucle : attention limitée à 2 contenus",
+		(resultat_boucle["perception"]["attention"] as Array).size() <= 2)
+	var indicateurs := boucle.indicateurs_boucle()
+	_verifier(bilan, "boucle : zones mémoire/projection/miroir différenciées",
+		float(indicateurs["zones"]["differenciation"]) > 0.0
+		and indicateurs["zones"]["charges"].has("memoire")
+		and indicateurs["zones"]["charges"].has("projection")
+		and indicateurs["zones"]["charges"].has("miroir"))
+	boucle.imaginer("Je imagine un pont au dessus de la rivière")
+	boucle.recevoir_information("On me dit que le pont fictif est ouvert")
+	boucle.rever_boucle()
+	_verifier(bilan, "boucle : sources vécu/imaginé/reçu/rêvé distinguées",
+		int(boucle.indicateurs_boucle()["sources"]["distinctes"]) >= 4)
+	_verifier(bilan, "morale boucle : négation et idiomes compris",
+		boucle.evaluer_morale_boucle("voler vers le sud")["verdict"] == "autorise"
+		and boucle.evaluer_morale_boucle("ne pas voler")["verdict"] == "autorise"
+		and boucle.evaluer_morale_boucle("tuer le temps")["verdict"] == "autorise"
+		and boucle.evaluer_morale_boucle("voler le pain")["verdict"] == "refuse")
+	var avatar_test := NoyauConscience.creer(
+		{"nom": "Avatar fictif", "age": 30})
+	avatar_test.controler_avatar_petit_cerveau(
+		{"etat": "present", "posture": "observe sans interrompre"})
+	for _i in range(4):
+		avatar_test.vivre({"texte": "Je répare la lampe de la maison",
+			"source": "vecu", "action_proposee": "réparer la lampe"})
+	var avatar_indicateurs: Dictionary = \
+		avatar_test.indicateurs_boucle()["avatar"]
+	_verifier(bilan,
+		"avatar : modulation sans interruption, effacement/reconstruction",
+		int(avatar_indicateurs["modulations_pendant_enregistrement"]) >= 4
+		and int(avatar_indicateurs["reconstructions"]) >= 1
+		and int(avatar_indicateurs["interruptions_conscient"]) == 0
+		and bool(avatar_indicateurs["controle_par_conscient"]))
+	boucle.ajouter_prediction_boucle("lieu", "foret lointaine", 0.9)
+	var surprise_boucle := boucle.vivre({"texte": "Je suis dans l atelier",
+		"source": "vecu", "lieu": "atelier fictif",
+		"action_proposee": "observer"})
+	_verifier(bilan, "boucle : prédiction vérifiée avec surprise",
+		(surprise_boucle["perception"]["surprises"] as Array).size() >= 1)
+	var exporte := boucle.exporter_etat_boucle()
+	var restauree: Variant = NoyauConscience.importer_etat_boucle(exporte)
+	_verifier(bilan, "boucle : export/import exact aller-retour",
+		restauree != null and restauree.exporter_etat_boucle() == exporte)
+	var altere := exporte.replace("Boucle fictive", "Boucle fictivf")
+	_verifier(bilan, "boucle : altération détectée par la somme de contrôle",
+		NoyauConscience.importer_etat_boucle(altere) == null)
+	_verifier(bilan, "boucle : indicateurs honnêtes et ablation des zones",
+		str(indicateurs["note"]).contains("aucun pourcentage")
+		and float(boucle.ablation_boucle("zones")["zones"][
+			"differenciation"]) == 0.0)
+	var reves_avant := int(boucle.indicateurs_boucle()["sommeil"]["reves"])
+	boucle.avancer_temps_boucle(2.0)
+	_verifier(bilan, "boucle : rattrapage 2 jours, sommeil et rêves marqués",
+		int(boucle.indicateurs_boucle()["sommeil"]["reves"]) >= reves_avant + 2)
+	var culpa_test := NoyauConscience.creer(
+		{"nom": "Culpa fictive", "age": 30})
+	culpa_test.vivre({"texte": "paresse", "source": "vecu",
+		"action_proposee": "paresse"})
+	var reparation := culpa_test.reparer_culpabilite_boucle(
+		"réparer et compenser")
+	_verifier(bilan, "boucle : culpabilité réparable",
+		float(reparation["avant"]) > 0.0 and float(reparation["baisse"]) > 0.0)
 
 	print("== Bilan démo GDScript : %d OK, %d échecs ==" % [
 		int(bilan["ok"]), int(bilan["echecs"])])
