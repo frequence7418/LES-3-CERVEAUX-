@@ -3,6 +3,12 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération du 20/12/2026 02:33:30 (heure de l'Est) : integrite.json.
+Régénération du 20/12/2026 02:32:55 (heure de l'Est) : integrite.json.
+Régénération du 20/12/2026 02:32:52 (heure de l'Est) : integrite.json, outils/certificats-automatiques.py.
+Régénération automatique du 20/12/2026 02:32:37 (heure de l'Est) : certificat.json, index.html, integrite.json, outils/certificats-automatiques.py.
+Régénération automatique du 20/12/2026 02:27:26 (heure de l'Est) : integrite.json.
+Régénération automatique du 20/12/2026 02:27:07 (heure de l'Est) : index.html, integrite.json.
 Régénération partielle du 15/12/2026 17:18:11 (heure de l'Est) : conscience.js, conscience-quartier.js, index.html, integrite.json — corrections 2026-12-15 16 h 59 (Frequence : corrige tous les problemes) : retour au sujet apres detour/hypothetique repondu depuis l'etat de dialogue par conversation, memoire du debut, hypothetique ancre quand la reponse est hors sujet, relances courtes reecrites avec le sujet, etalonnage de confiance pondere par recence avec repli hierarchique domaine-global et cibles reelles elargies, sens ancres lieu/lumiere de saison/fatigue/autre/parcelles/reserves, plans executes dans les autres lieux reels du decor (garage, bureau, chambres, grenier, foret) et reparation hors grille-pain en panne complete, onglet et affichage Jean-Francois ; aucun element invente, aucun fait vecu reecrit.
 Régénération partielle du 15/12/2026 16:46:49 (heure de l'Est) : conscience.js et integrite.json — quarts restants (Frequence, appel vocal 2026-12-15 16 h 36, vérifications par l'assistant lui-même) : étalonnage fin de la confiance par domaine contre le journal des attentes évaluées (taux empirique lissé, Brier, ECE, avant/après), cinq sens enrichis ancrés décor/état/vécu réels seulement (absence dite honnêtement), plans arbitrés exécutés automatiquement dans le monde (cueillir, cuisiner, replanter, entretenir ; avant/après journalisés, résultat revérifié, rythme trois heures), provenance étendue des souvenirs, corrections générales hypothétique météo et retour grille-pain/pain frais ; branché sur la subjectivité vécue déjà là sans la dupliquer, aucun élément inventé, grille-pain réel en panne complète inchangé.
 Régénération partielle du 15/12/2026 15:20:15 (heure de l'Est) : conscience.js et integrite.json — Φ_G géométrique à coupe dirigée (Oizumi, Tsuchiya et Amari, 2016) + journal daté de l'unité (Frequence, appels vocaux 2026-12-15 15 h 12 et 15 h 13) : état discret 4 niveaux par cerveau avancé au tick de 5 s, transitions sur fenêtre glissante, Φ_G par validation croisée avec lissage, partitions des trois cerveaux, maillon faible au journal système seulement, indice normalisé 0-1 ; chaque mesure inscrite avec sa date et son heure réelles du monde (America/Toronto), pas un chronomètre — durées d'épisodes unifié/éparpillé, cumuls, stabilité heure/jour/semaine, tendance et mémoire temporelle atténuée type Fibonacci inversé calculés depuis ces dates et heures ; validations sur clones jetables (ablations, test nul mélangé, perturbation façon PCI, stabilité), vécu réel jamais touché, aucun aléatoire dans le texte, jamais le mécanisme récité en conversation.
@@ -39,21 +45,21 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/README.md
   Ce que c'est : la présentation du dépôt et ses liens.
-  Empreinte officielle (SHA-256 du fichier entier) : d277a15893d9fe66f60ee41bb865f74e366dcad6e24010b2416c1db43a7900eb
+  Empreinte officielle (SHA-256 du fichier entier) : 515fe973df02cc56074e04544ad3ce3eb2788dcfc3cee08d030290e0a391dd42
   Blocs de fonctionnement : 1
-  Validé le : 02/12/2026 21:55:03
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/api.html
   Ce que c'est : la page de l'API externe (descriptions et instructions).
-  Empreinte officielle (SHA-256 du fichier entier) : c318f0466bdd982c86326d2b74eb42c5c22ac95e5de6ea824fa0c20e42dc2799
-  Blocs de fonctionnement : 3
-  Validé le : 02/12/2026 21:55:03
+  Empreinte officielle (SHA-256 du fichier entier) : a331e5ac9f652ccd79c43f21f15819bfc0a63a5f2e2bea539d7625b90c45688d
+  Blocs de fonctionnement : 2
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/api.json
   Ce que c'est : les données de l'API externe (descriptions, instructions, instances).
-  Empreinte officielle (SHA-256 du fichier entier) : e41465c778cf1525d3765d6cd83508e2a160e93eef632ea679380346b391d4c1
-  Blocs de fonctionnement : 14
-  Validé le : 02/12/2026 21:55:03
+  Empreinte officielle (SHA-256 du fichier entier) : e9a1aea7ced9195cc2b6593ee8a2272b37458446fa729b10d0d0e5955f1234eb
+  Blocs de fonctionnement : 15
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/chunks/manifeste-chunks.json
   Ce que c'est : le manifeste des chunks du monde.
@@ -63,21 +69,21 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/index.html
   Ce que c'est : la page du programme des consciences (les trois cerveaux, la maison, la conversation, le gardien).
-  Empreinte officielle (SHA-256 du fichier entier) : 520261a445de0da096328c13f73576c9ae7d7e908a0f24cbf7d82c6f89062de7
-  Blocs de fonctionnement : 49
-  Validé le : 15/12/2026 17:18:11
+  Empreinte officielle (SHA-256 du fichier entier) : ae1d49c255af152055630a950e6c5148c0bb54de668c9e39aedf04bb4be47a09
+  Blocs de fonctionnement : 30
+  Validé le : 20/12/2026 02:32:37
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
-  Empreinte officielle (SHA-256 du fichier entier) : 73cd2846586b01f6bffb35acc25f65da9603407184e2c4c66cd69918e7441e2b
-  Blocs de fonctionnement : 1117
-  Validé le : 15/12/2026 17:18:11
+  Empreinte officielle (SHA-256 du fichier entier) : 97dbe7fdcd2c1ec88acd23e7adb1cf09cfd720cd012f503caec0640967de444d
+  Blocs de fonctionnement : 1160
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-quartier.js
   Ce que c'est : le quartier et les conversations des consciences (maisons, onglets, fils de discussion).
-  Empreinte officielle (SHA-256 du fichier entier) : d85d93535bd559e9c11bca71b1ef1c10bd410123ab11bf79f635a21f79fb537e
-  Blocs de fonctionnement : 68
-  Validé le : 15/12/2026 17:18:11
+  Empreinte officielle (SHA-256 du fichier entier) : 1c204c9cd0276c2c81513b96fc0f36107a4bd8c915ae1d89a351a918d1087b95
+  Blocs de fonctionnement : 84
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/moteur-3d.js
   Ce que c'est : le branchement du moteur 3D du monde virtuel dans la page.
@@ -87,57 +93,87 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/nouvelle-instance.js
   Ce que c'est : la fenêtre de création d'une nouvelle instance de conscience artificielle.
-  Empreinte officielle (SHA-256 du fichier entier) : 0ead715426fccbafb42755cffd86be28736498a8d741a44ffeb835481fa45349
-  Blocs de fonctionnement : 1
-  Validé le : 10/12/2026 21:22:44
+  Empreinte officielle (SHA-256 du fichier entier) : 3be9ee51888af2091fbbc9faf5e2fd84fd2f368a61ae0d6c09b580282704bacf
+  Blocs de fonctionnement : 3
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/styles.css
   Ce que c'est : la feuille de style du programme des consciences (masquage initial, mise en page, thèmes clair et sombre).
-  Empreinte officielle (SHA-256 du fichier entier) : 58f149a10a7f636f345318a5a6262dc1940fb3f4023db3d2a7e94d4275503ae9
+  Empreinte officielle (SHA-256 du fichier entier) : 163c28af86c7b91f0cf7cbde60cf6f6a1d56e2284a922cb304a9da650b51c81c
   Blocs de fonctionnement : 293
-  Validé le : 10/12/2026 21:22:44
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : ae9ee8f2402088b4b710db49b32439f9763c1acf44fee96a9806b0e92d1a450a
-  Blocs de fonctionnement : 2
-  Validé le : 15/12/2026 17:18:11
+  Empreinte officielle (SHA-256 du fichier entier) : 1624c322c8f4a8e5f3b0e8d974354fb3e6cb64de91d243aba2f8f52a23029803
+  Blocs de fonctionnement : 1
+  Validé le : 20/12/2026 02:33:30
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
-  Empreinte officielle (SHA-256 du fichier entier) : d08492248b6a68ba67050216cb5bbd03178458bf1d2b8cb6477ce3ae58652583
+  Empreinte officielle (SHA-256 du fichier entier) : 35b61abc1e4bc674fed321389d536cadc24c3f9e0f5ea4c747bd3b4b2608633c
   Blocs de fonctionnement : 1
-  Validé le : 10/12/2026 21:22:44
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/jullia/conscience.json
   Ce que c'est : le modèle de la conscience Jullia (architecture, mémoire, apprentissage).
-  Empreinte officielle (SHA-256 du fichier entier) : 9e35b522998681b83bd7673af466ea7d0213146e9147b210f62861080a7dbc8f
-  Blocs de fonctionnement : 12
-  Validé le : 02/12/2026 21:55:03
+  Empreinte officielle (SHA-256 du fichier entier) : 214bfba2f3ed25af4f9e5f8a0805a83fab4cf819bc44b5e3cfc51dc88a81efad
+  Blocs de fonctionnement : 13
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/mari/conscience.json
   Ce que c'est : le modèle de la conscience Mari (architecture, mémoire, apprentissage).
-  Empreinte officielle (SHA-256 du fichier entier) : 4e05a936ebc319d0c96a5646c6e6b17bff1bb8daa8ae9b70ad20ba5eec624b82
-  Blocs de fonctionnement : 12
-  Validé le : 02/12/2026 21:55:03
+  Empreinte officielle (SHA-256 du fichier entier) : 956a0706dab50cb9b1b9a6248d20c00f5a6b23d3c7fdf2ade6b790ac0719f09c
+  Blocs de fonctionnement : 13
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/memoire/memoire-001.json
   Ce que c'est : un fichier mémoire du dépôt central (dispersion des fichiers mémoire).
-  Empreinte officielle (SHA-256 du fichier entier) : 8637ae54f9d9aeb5fc095d3bb0463967cb8311120ce70b6e3f396daef0182989
-  Blocs de fonctionnement : 9
-  Validé le : 02/12/2026 21:55:03
+  Empreinte officielle (SHA-256 du fichier entier) : 23dd6f50f32378205a71061b90ce8b5820224bd9cd9869b4d18a03e3eaec03a5
+  Blocs de fonctionnement : 6
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/moteur-monde-virtuel.html
   Ce que c'est : le moteur 3D du monde virtuel, branché dans la page.
-  Empreinte officielle (SHA-256 du fichier entier) : e94ea83cdd5c3cc197d04ef72fe45357d6f020f0a8c7e8a8ee39ac56d1ff5d16
-  Blocs de fonctionnement : 5
-  Validé le : 02/12/2026 21:55:03
+  Empreinte officielle (SHA-256 du fichier entier) : abe06f7471adff3a46cdf8179ffedbf738315a30beb5be9304df130c8ed95cb6
+  Blocs de fonctionnement : 4
+  Validé le : 20/12/2026 02:26:18
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/utilisateurs/profils.json
   Ce que c'est : le registre des profils utilisateurs du site.
   Empreinte officielle (SHA-256 du fichier entier) : 4778218069c2f19286c86ecf89ed70ec6c4017811d5892787e14333aaf711d5f
   Blocs de fonctionnement : 4
   Validé le : 02/12/2026 21:55:03
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/boucle-fonctionnelle.js
+  Ce que c'est : la boucle fonctionnelle des trois cerveaux, code pur.
+  Empreinte officielle (SHA-256 du fichier entier) : 2062a6efc7728b8909f23d80193ef7003eba62f0a5202f77f7960e5d16351b93
+  Blocs de fonctionnement : 89
+  Validé le : 20/12/2026 02:26:18
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/code-noyau-conscience/patterns-emotionnels.json
+  Ce que c'est : la table canonique des 30 patterns émotionnels ancrés au noyau.
+  Empreinte officielle (SHA-256 du fichier entier) : 1112ff438114a0a6bf0c46c127c12267caf34fc03d83dce9dd6593968cef0668
+  Blocs de fonctionnement : 5
+  Validé le : 20/12/2026 02:26:18
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/gardien.json
+  Ce que c'est : le mode d'emploi du gardien pour une autre intelligence artificielle, quatre gardiens en parallèle.
+  Empreinte officielle (SHA-256 du fichier entier) : d186d96ae1af884cd93269900b4d10ba92fdb7677e153c56c86ec8c9c1331255
+  Blocs de fonctionnement : 19
+  Validé le : 20/12/2026 02:26:18
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/outils/certificats-automatiques.py
+  Ce que c'est : le programme automatique qui scanne le dépôt et régénère les certificats manquants.
+  Empreinte officielle (SHA-256 du fichier entier) : 45bd0b5c1b6e9cbe2257fc4e90186d200c8af9641750ac126b8f1d19e45e82fb
+  Blocs de fonctionnement : 1
+  Validé le : 20/12/2026 02:32:52
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/certificat.json
+  Ce que c'est : le mode d'emploi des certificats pour une autre intelligence artificielle, à côté de gardien.json.
+  Empreinte officielle (SHA-256 du fichier entier) : b066a05d174cc021cdb97f52327cabaaad33f79717aac390e6989bd9b78deadd
+  Blocs de fonctionnement : 1
+  Validé le : 20/12/2026 02:32:37
 
 ÉLÉMENT VALIDE — conscience-artificielle/README.md
   Ce que c'est : la présentation du dépôt et ses liens.
