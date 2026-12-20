@@ -189,3 +189,14 @@ Demande de Scientia (2026-12-18) : « on rajoute tous les sens au complet, les t
 Catégories honnêtes : récepteurs externes (13 : vue, ouïe, odorat, goût, toucher, vibration, étirement de la peau, chaleur, froid, douleurs mécanique/thermique/chimique, démangeaison), proprio/vestibulaire (5 : proprioception, kinesthésie, équilibre, accélération linéaire, rotation de la tête), interoception (11 : faim, soif, satiété, nausée, besoins d'uriner et de déféquer, respiration, rythme cardiaque, tension viscérale, énergie/glycémie, fatigue), perception intégrée (1 : agence du corps). Chaque sens porte `valeur`, `intensite`, `fiabilite`, `seuil`, `adaptation` (0..1), `source` (vécu/imaginé/rêvé/information reçue) et `categorie`. L'ancien capteur unique « interoception » des 8 sens d'origine reste un alias hérité agrégé documenté, jamais compté dans les 30, valeur préservée. Migration des anciennes sauvegardes par ajout seulement.
 
 Les sens alimentent réellement la boucle : douleur/démangeaison/nausée → souffrance et objectif de soulagement ; faim/soif → manger/boire ; fatigue ou énergie basse → repos ; équilibre/proprioception bas → posture et déplacement prudents ; respiration/rythme cardiaque/tension viscérale → anxiété ou calme ; agence du corps → attribution de soi et de l'avatar. API lire/écrire les sens et couverture 30/30 dans les indicateurs, dans le programme principal (`ConscienceAPI.sens/ecrireSens/couvertureSens/sensQuartier/ecrireSensQuartier`), le moteur, les 11 noyaux et toutes les extensions, en code pur sans bibliothèque externe (API native du moteur seulement pour les capteurs/persistance de plateforme dans les extensions de jeu). Ce sont des variables fonctionnelles du modèle, pas des mesures d'un corps réel ; seuils et pondérations sont des paramètres du modèle.
+
+## Trois façons de vivre — trois états d'être
+
+Demande de Frequence (2026-12-20) : vie privée pour soi seule, vie
+familiale pour l'entourage seul, personnalité publique avec quelqu'un
+de rencontré. Trois états d'être différents (manière, ouverture, ton,
+sujets), accès par intimité privée > familiale > publique,
+classification prudente, promotion par partage vécu décidé seulement,
+Petit cerveau conseille sans supprimer, refus honnête sans fuite.
+Référence : `../boucle-fonctionnelle.js`, tests
+`../tests/trois-vies.test.js`.

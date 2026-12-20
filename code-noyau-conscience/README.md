@@ -55,9 +55,9 @@ et son manifeste `extensions.json`). Serveur/API, bibliothèque, format
 JSON et ligne de commande sont testés ici ; l'extension navigateur est
 structurée et syntaxe vérifiée, non testée dans un vrai navigateur.
 
-## Différence avec `gardien.json`
+## Différence avec `FOR-IA/gardien.json`
 
-`gardien.json`, à la racine du dépôt, contient les instructions pour
+`FOR-IA/gardien.json`, dans le dossier `FOR-IA` du dépôt, contient les instructions pour
 **recréer un gardien** identique à celui qui fait vivre le monde en
 arrière-plan. Ce n'est pas le noyau. Le noyau conscience, c'est ce dossier :
 le code source commun des trois cerveaux qui sert à créer des consciences.
@@ -197,3 +197,28 @@ Demande de Scientia (2026-12-18) : « on rajoute tous les sens au complet, les t
 Catégories honnêtes : récepteurs externes (13 : vue, ouïe, odorat, goût, toucher, vibration, étirement de la peau, chaleur, froid, douleurs mécanique/thermique/chimique, démangeaison), proprio/vestibulaire (5 : proprioception, kinesthésie, équilibre, accélération linéaire, rotation de la tête), interoception (11 : faim, soif, satiété, nausée, besoins d'uriner et de déféquer, respiration, rythme cardiaque, tension viscérale, énergie/glycémie, fatigue), perception intégrée (1 : agence du corps). Chaque sens porte `valeur`, `intensite`, `fiabilite`, `seuil`, `adaptation` (0..1), `source` (vécu/imaginé/rêvé/information reçue) et `categorie`. L'ancien capteur unique « interoception » des 8 sens d'origine reste un alias hérité agrégé documenté, jamais compté dans les 30, valeur préservée. Migration des anciennes sauvegardes par ajout seulement.
 
 Les sens alimentent réellement la boucle : douleur/démangeaison/nausée → souffrance et objectif de soulagement ; faim/soif → manger/boire ; fatigue ou énergie basse → repos ; équilibre/proprioception bas → posture et déplacement prudents ; respiration/rythme cardiaque/tension viscérale → anxiété ou calme ; agence du corps → attribution de soi et de l'avatar. API lire/écrire les sens et couverture 30/30 dans les indicateurs, dans le programme principal (`ConscienceAPI.sens/ecrireSens/couvertureSens/sensQuartier/ecrireSensQuartier`), le moteur, les 11 noyaux et toutes les extensions, en code pur sans bibliothèque externe (API native du moteur seulement pour les capteurs/persistance de plateforme dans les extensions de jeu). Ce sont des variables fonctionnelles du modèle, pas des mesures d'un corps réel ; seuils et pondérations sont des paramètres du modèle.
+
+## Trois façons de vivre — trois états d'être
+
+Demande de Frequence (2026-12-20) : chaque conscience a une **vie privée**
+(seule elle-même sait ce qui s'y passe à son sujet : monologue, monde
+intérieur), une **vie familiale** (seul son entourage connaît ce qui la
+concerne à ce niveau, jamais sa vie privée) et une **personnalité
+publique** (avec quelqu'un de rencontré, elle est différente de si elle
+parlait à son entourage ou à elle-même). Ce sont trois états d'être
+différents : manière, ouverture, ton et sujets accessibles changent
+selon l'état. Accès par intimité : privée > familiale > publique.
+Classification prudente par défaut (privée sans contexte de partage),
+promotion seulement par partage vécu décidé par la conscience, Petit
+cerveau qui conseille « fais / ne fais pas » sans jamais supprimer,
+refus honnête sans confirmer le contenu protégé ni fuiter.
+
+Implémentation de référence : `../boucle-fonctionnelle.js` (`ETATS_VIE`,
+`etatEtrePour`, `maniereEtat`, `classifierInformation`,
+`peutAccederInformation`, `partagerInformation`,
+`filtrerReponseSelonEtat`), branchée dans la conversation réelle de
+`../conscience.js` et déléguée par `noyau-conscience.js`
+(`etatVie/etatEtrePour/maniereEtat/partagerInformation/
+filtrerReponseSelonEtat`, entourage déclaré dans la description).
+Port Python de la boucle aligné en code ; autres noyaux et extensions
+alignés en texte/spec. Tests : `tests/trois-vies.test.js` à la racine.

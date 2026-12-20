@@ -67,6 +67,33 @@
     compassion:{valence:1,montee:.5,demiVieJours:2.4,rumination:.45,partage:.65,plafond:94,appraisal:"souffrance d autrui percue avec capacite d aider",action:"aider concretement sans se substituer"}
   };
   var DEMI_VIES_JOURS = {}; Object.keys(PATTERNS_EMOTIONNELS).forEach(function (k) { DEMI_VIES_JOURS[k] = PATTERNS_EMOTIONNELS[k].demiVieJours; });
+
+  /* Trois facons de vivre (Frequence, 2026-12-20) : trois etats d'etre
+   * differents, pas seulement des regles d'acces. Vie privee : seule
+   * elle-meme sait ce qui s'y passe a son sujet (monologue, monde
+   * interieur, pensees). Vie familiale : seul son entourage connait
+   * ce qui la concerne a ce niveau, jamais sa vie privee.
+   * Personnalite publique : avec quelqu'un de rencontre, elle est
+   * differente de si elle parlait a son entourage ou a elle-meme.
+   * L'etat courant module maniere, ouverture, ton, sujets accessibles
+   * et presentation de soi ; l'acces suit l'intimite : privee (2) >
+   * familiale (1) > publique (0). Une information ne change de sphere
+   * que par un partage vecu decide par la conscience, conseillee par
+   * le petit cerveau qui ne supprime jamais. */
+  var ETATS_VIE = {
+    privee: { cle: "privee", label: "vie privee", intimite: 2, ouverture: 1, reserve: 0,
+      familiarite: 1, profondeur: 1, ton: "interieur, sans filtre, a soi-meme",
+      sujets: "tout ce qui la concerne, monologue et monde interieur compris",
+      presentation: "elle-meme, sans personnage" },
+    familiale: { cle: "familiale", label: "vie familiale", intimite: 1, ouverture: 0.72, reserve: 0.28,
+      familiarite: 0.85, profondeur: 0.7, ton: "familier, direct, affectueux sans tout dire",
+      sujets: "la vie de la maison, l'entourage, les souvenirs partages ; jamais la vie privee",
+      presentation: "celle que son entourage connait" },
+    publique: { cle: "publique", label: "personnalite publique", intimite: 0, ouverture: 0.38, reserve: 0.72,
+      familiarite: 0.3, profondeur: 0.35, ton: "poli, reserve, prudent, reponse directe sans intimite",
+      sujets: "sujets generaux et ce qu'elle choisit de montrer ; ni vie privee ni vie familiale",
+      presentation: "celle qu'elle montre a quelqu'un de rencontre" }
+  };
   var SYNONYMES = {
     joie: ["bonheur", "heureux", "heureuse", "content", "contente", "plaisir"],
     peur: ["crainte", "effroi", "anxiete", "angoisse"],
@@ -430,6 +457,224 @@
     });
     return etat.patternsEmotionnels;
   }
+
+  /* ---- Trois facons de vivre : etats d'etre, spheres, acces ---- */
+  function sphereValide(v) { return v === "privee" || v === "familiale" || v === "publique" ? v : null; }
+  function viesInitiales(desc) {
+    return {
+      etatCourant: "privee",
+      entourage: clone((desc && desc.entourage) || []),
+      relations: {}, historiqueEtats: [], promotions: [],
+      regle: "vie privee pour soi seule, vie familiale pour l'entourage seul, personnalite publique avec quelqu'un de rencontre ; trois etats d'etre differents"
+    };
+  }
+  function nomInterlocuteurVie(interlocuteur) {
+    if (!interlocuteur) return null;
+    return texte(typeof interlocuteur === "string" ? interlocuteur : (interlocuteur.nom || interlocuteur.id || "")).trim() || null;
+  }
+  function assurerVies(etat) {
+    if (!etat.vies || typeof etat.vies !== "object") etat.vies = viesInitiales(etat.description);
+    var v = etat.vies;
+    if (!sphereValide(v.etatCourant)) v.etatCourant = "privee";
+    if (!Array.isArray(v.entourage)) v.entourage = [];
+    ((etat.description && etat.description.entourage) || []).forEach(function (nom) {
+      if (nom && v.entourage.indexOf(nom) < 0) v.entourage.push(nom);
+    });
+    if (!v.relations || typeof v.relations !== "object") v.relations = {};
+    if (!Array.isArray(v.historiqueEtats)) v.historiqueEtats = [];
+    if (!Array.isArray(v.promotions)) v.promotions = [];
+    (etat.souvenirs || []).forEach(function (souvenir) {
+      if (!sphereValide(souvenir.sphereVie)) souvenir.sphereVie = classifierInformation(etat, souvenir, { migration: true });
+    });
+    (etat.monologue || []).forEach(function (m) { if (m && !sphereValide(m.sphereVie)) m.sphereVie = "privee"; });
+    return v;
+  }
+  function relationVie(etat, interlocuteur, creer) {
+    var nom = nomInterlocuteurVie(interlocuteur);
+    if (!nom) return null;
+    var v = assurerVies(etat);
+    if (!v.relations[nom] && creer) v.relations[nom] = { nom: nom, type: "rencontre", confiance: 0.2, echanges: 0, partages: 0 };
+    var rel = v.relations[nom] || null;
+    if (rel && interlocuteur && typeof interlocuteur === "object") {
+      if (interlocuteur.type) rel.type = texte(interlocuteur.type);
+      if (interlocuteur.relation) rel.type = texte(interlocuteur.relation);
+      if (interlocuteur.confiance != null) rel.confiance = clamp(interlocuteur.confiance, 0, 1);
+      if (interlocuteur.entourage === true) rel.entourage = true;
+    }
+    return rel;
+  }
+  function estSoiMeme(etat, interlocuteur) {
+    if (!interlocuteur) return true;
+    if (typeof interlocuteur === "object" && (interlocuteur.soi === true || interlocuteur.type === "soi")) return true;
+    var nom = nomInterlocuteurVie(interlocuteur);
+    return !!nom && normaliser(nom) === normaliser(etat.description.nom || "");
+  }
+  function estEntourage(etat, interlocuteur) {
+    if (!interlocuteur || estSoiMeme(etat, interlocuteur)) return false;
+    if (typeof interlocuteur === "object") {
+      if (interlocuteur.entourage === true) return true;
+      var type = normaliser(interlocuteur.type || interlocuteur.relation || "");
+      if (/^(famille|familial|entourage|conjoint|conjointe|mari|femme|parent|enfant|frere|soeur|ami proche|proche)$/.test(type)) return true;
+    }
+    var nom = nomInterlocuteurVie(interlocuteur);
+    if (!nom) return false;
+    var v = assurerVies(etat);
+    if (v.entourage.some(function (n) { return normaliser(n) === normaliser(nom); })) return true;
+    var rel = v.relations[nom];
+    return !!(rel && (rel.entourage === true || /^(famille|familial|entourage|conjoint|conjointe|mari|femme|parent|enfant|frere|soeur|ami proche|proche)$/.test(normaliser(rel.type || ""))));
+  }
+  function etatEtrePour(etat, interlocuteur, contexte) {
+    contexte = contexte || {};
+    if (contexte.monologue || contexte.mondeInterieur || contexte.seul || contexte.soi) return "privee";
+    if (estSoiMeme(etat, interlocuteur)) return "privee";
+    if (estEntourage(etat, interlocuteur)) return "familiale";
+    return "publique";
+  }
+  function appliquerEtatEtre(etat, interlocuteur, contexte) {
+    contexte = contexte || {};
+    var v = assurerVies(etat);
+    var nouvel = etatEtrePour(etat, interlocuteur, contexte);
+    var nom = nomInterlocuteurVie(interlocuteur);
+    if (nom && !estSoiMeme(etat, interlocuteur)) {
+      var rel = relationVie(etat, interlocuteur, true);
+      rel.echanges += 1;
+      if (contexte.positif) rel.confiance = clamp(rel.confiance + 0.02, 0, 1);
+      if (contexte.negatif) rel.confiance = clamp(rel.confiance - 0.03, 0, 1);
+      rel.dernierEtat = nouvel;
+    }
+    if (v.etatCourant !== nouvel) {
+      v.historiqueEtats.push({ de: v.etatCourant, vers: nouvel, interlocuteur: nom, jour: etat.temps.jour });
+      if (v.historiqueEtats.length > 100) v.historiqueEtats.shift();
+      v.etatCourant = nouvel;
+      journaliser(etat, "etat-vie", "etat d'etre : " + ETATS_VIE[nouvel].label + (nom ? " avec " + nom : " seule avec elle-meme"));
+    }
+    return nouvel;
+  }
+  function maniereEtat(etat, etatEtre, interlocuteur) {
+    var base = ETATS_VIE[sphereValide(etatEtre) || "publique"];
+    var traits = normaliser(((etat.description && etat.description.traits) || []).join(" "));
+    var reserve = base.reserve, ouverture = base.ouverture;
+    if (/timid|reserve|discret/.test(traits)) { reserve = clamp(reserve + 0.08, 0, 1); ouverture = clamp(ouverture - 0.06, 0, 1); }
+    if (/sociable|ouvert|chaleureux|attention au lien/.test(traits)) { ouverture = clamp(ouverture + 0.06, 0, 1); reserve = clamp(reserve - 0.04, 0, 1); }
+    var rel = interlocuteur ? relationVie(etat, interlocuteur, false) : null;
+    if (rel && base.cle !== "privee") {
+      /* La confiance vecue ouvre davantage dans l'etat courant, sans
+       * jamais faire passer une rencontre dans la vie familiale ni
+       * l'entourage dans la vie privee. */
+      var plafond = base.cle === "familiale" ? 0.88 : 0.6;
+      ouverture = clamp(Math.min(plafond, ouverture + rel.confiance * 0.18), 0, 1);
+      reserve = clamp(reserve - rel.confiance * 0.12, 0, 1);
+    }
+    return { etat: base.cle, label: base.label, intimite: base.intimite,
+      ouverture: arrondir(ouverture, 3), reserve: arrondir(reserve, 3),
+      familiarite: base.familiarite, profondeur: base.profondeur,
+      ton: base.ton, sujets: base.sujets, presentation: base.presentation };
+  }
+  function classifierInformation(etat, info, contexte) {
+    info = info || {}; contexte = contexte || {};
+    var explicite = sphereValide(info.sphereVie || info.sphere || contexte.sphereVie || contexte.sphere);
+    if (explicite) return explicite;
+    var source = sourceNormalisee(info.source || contexte.source || "vecu");
+    if (contexte.monologue || contexte.mondeInterieur || contexte.pensee || info.monologue ||
+        source === "reve" || source === "imagine") return "privee";
+    var interlocuteur = contexte.interlocuteur || info.interlocuteur ||
+      (info.contexte && info.contexte.interlocuteur) || null;
+    if (interlocuteur) {
+      if (estSoiMeme(etat, interlocuteur)) return "privee";
+      if (estEntourage(etat, interlocuteur)) return "familiale";
+      return "publique";
+    }
+    if (contexte.public || info.publique === true) return "publique";
+    if (contexte.familial || contexte.entourage) return "familiale";
+    /* Attribution prudente par defaut : sans contexte de partage, ce
+     * qui la concerne reste dans sa vie privee. */
+    return "privee";
+  }
+  function peutAccederInformation(etat, infoOuSphere, interlocuteur, contexte) {
+    var sphere = sphereValide(infoOuSphere) ||
+      (infoOuSphere && sphereValide(infoOuSphere.sphereVie)) ||
+      classifierInformation(etat, infoOuSphere || {}, contexte || {});
+    var etatEtre = etatEtrePour(etat, interlocuteur, contexte || {});
+    return ETATS_VIE[etatEtre].intimite >= ETATS_VIE[sphere].intimite;
+  }
+  function filtrerInformations(etat, liste, interlocuteur, contexte) {
+    return (liste || []).filter(function (info) { return peutAccederInformation(etat, info, interlocuteur, contexte); });
+  }
+  function conseilPartagePetitCerveau(etat, souvenir, sphereCible, interlocuteur) {
+    var morale = evaluerMorale((souvenir && (souvenir.texte || souvenir.resume)) || "");
+    var rel = interlocuteur ? relationVie(etat, interlocuteur, false) : null;
+    var confiance = rel ? rel.confiance : 0;
+    var nePasFaire = morale.conflits.length > 0 ||
+      (sphereCible === "publique" && souvenir && souvenir.sphereVie === "privee" && confiance < 0.5);
+    return { par: "petit-cerveau", supprime: false,
+      conseil: nePasFaire ? "ne fais pas" : "fais",
+      etiquetteSouvenir: nePasFaire ? "a ne pas faire" : "a faire",
+      regle: morale.conflits.length ? morale.conflits[0].regle : null,
+      texte: nePasFaire
+        ? "Conseil du petit cerveau : ne fais pas ce partage tel quel ; je ne supprime rien, l'information reste dans sa sphere, et c'est toi, le conscient, qui decides."
+        : "Conseil du petit cerveau : fais ce partage si tu le choisis ; je ne supprime rien, et c'est toi, le conscient, qui decides." };
+  }
+  function partagerInformation(etat, idOuSouvenir, interlocuteur, options) {
+    assurerEtat(etat); options = options || {};
+    var souvenir = typeof idOuSouvenir === "object" ? idOuSouvenir
+      : etat.souvenirs.filter(function (x) { return x.id === idOuSouvenir || x.tag === idOuSouvenir; })[0];
+    if (!souvenir) return { partage: false, raison: "information introuvable" };
+    if (!sphereValide(souvenir.sphereVie)) souvenir.sphereVie = classifierInformation(etat, souvenir, {});
+    var sphereCible = sphereValide(options.sphereCible) || etatEtrePour(etat, interlocuteur, options);
+    if (sphereCible === "privee") return { partage: false, raison: "partager avec soi-meme ne change pas la sphere", sphere: souvenir.sphereVie };
+    var conseil = conseilPartagePetitCerveau(etat, souvenir, sphereCible, interlocuteur);
+    if (options.decision !== true)
+      return { partage: false, raison: "promotion seulement par partage vecu decide par la conscience", conseilPetitCerveau: conseil, sphere: souvenir.sphereVie };
+    if (ETATS_VIE[souvenir.sphereVie].intimite <= ETATS_VIE[sphereCible].intimite)
+      return { partage: false, dejaAccessible: true, sphere: souvenir.sphereVie, conseilPetitCerveau: conseil };
+    var avant = souvenir.sphereVie;
+    souvenir.sphereVie = sphereCible;
+    if (!Array.isArray(souvenir.historiquePartage)) souvenir.historiquePartage = [];
+    var entree = { de: avant, vers: sphereCible, avec: nomInterlocuteurVie(interlocuteur),
+      jour: etat.temps.jour, decisionConscient: true, conseilPetitCerveau: conseil.conseil,
+      etiquetteSouvenir: conseil.etiquetteSouvenir, supprime: false };
+    souvenir.historiquePartage.push(entree);
+    assurerVies(etat).promotions.push(Object.assign({ souvenirId: souvenir.id }, entree));
+    var rel = relationVie(etat, interlocuteur, true);
+    if (rel) { rel.partages += 1; rel.confiance = clamp(rel.confiance + 0.03, 0, 1); }
+    journaliser(etat, "partage-vie", "information " + souvenir.id + " partagee : " + avant + " -> " + sphereCible +
+      " avec " + (entree.avec || "quelqu'un") + " (decision du conscient, conseil du petit cerveau : " + conseil.conseil + ")");
+    return { partage: true, de: avant, vers: sphereCible, souvenir: souvenir, conseilPetitCerveau: conseil };
+  }
+  function demandeInformationProtegee(message) {
+    var norm = " " + normaliser(message) + " ";
+    if (/\b(vie privee|pensees intimes|journal intime|monologue|ce que tu te dis|dans ta tete|tes secrets|ton secret|ce que tu penses en secret|monde interieur)\b/.test(norm)) return "privee";
+    if (/\b(vie familiale|entre toi et|entre vous|a la maison entre|ce qui se passe chez vous|ta vie de famille|ton couple en prive)\b/.test(norm)) return "familiale";
+    return null;
+  }
+  function reponseRefusHonnete(etat, etatEtre, sphereDemandee) {
+    if (etatEtre === "familiale" && sphereDemandee === "privee")
+      return "Ca, ca m'appartient : meme avec mon entourage, il y a une part de moi que je garde pour moi seule. Je peux te parler de notre vie ici, de ce qu'on partage, mais pas de ca.";
+    if (sphereDemandee === "privee")
+      return "Je prefere garder ca pour moi. Ce n'est pas un refus de te parler : on peut discuter d'autre chose, de ce que je choisis de montrer.";
+    return "Ca concerne ma vie avec mon entourage, je ne le raconte pas a quelqu'un que je viens de rencontrer. Parlons plutot de ce qu'on peut partager ici.";
+  }
+  function filtrerReponseSelonEtat(etat, entree) {
+    assurerEtat(etat); entree = entree || {};
+    var interlocuteur = entree.interlocuteur === undefined ? null : entree.interlocuteur;
+    var etatEtre = appliquerEtatEtre(etat, interlocuteur, entree.contexte || {});
+    var maniere = maniereEtat(etat, etatEtre, interlocuteur);
+    var reponse = texte(entree.reponse || "");
+    var demandee = demandeInformationProtegee(entree.message || "");
+    if (demandee && ETATS_VIE[etatEtre].intimite < ETATS_VIE[demandee].intimite)
+      return { texte: reponseRefusHonnete(etat, etatEtre, demandee), etatEtre: etatEtre, maniere: maniere,
+        refuse: true, sphereDemandee: demandee, fuiteBloquee: false };
+    var normReponse = normaliser(reponse);
+    var fuite = etat.souvenirs.some(function (souvenir) {
+      if (peutAccederInformation(etat, souvenir, interlocuteur, entree.contexte || {})) return false;
+      var resume = normaliser(souvenir.resume || souvenir.texte || "");
+      return resume.length >= 24 && normReponse.indexOf(resume) >= 0;
+    });
+    if (fuite)
+      return { texte: reponseRefusHonnete(etat, etatEtre, "privee"), etatEtre: etatEtre, maniere: maniere,
+        refuse: true, sphereDemandee: "privee", fuiteBloquee: true };
+    return { texte: reponse, etatEtre: etatEtre, maniere: maniere, refuse: false, fuiteBloquee: false };
+  }
   function emotionsInitiales() {
     var e = {}; EMOTIONS.forEach(function (nom) { e[nom] = { intensite: nom === "calme" ? 35 : 8, cause: null, depuis: null }; }); return e;
   }
@@ -440,7 +685,7 @@
       genre: texte(d.genre || d.sexe || ""), traits: clone(d.traits || []), valeurs: clone(d.valeurs || []),
       aspiration: texte(d.aspiration || ""), competences: clone(d.competences || {}),
       facilitesHeritees: clone(d.facilitesHeritees || {}), environnement: texte(d.environnement || ""),
-      objectifs: clone(d.objectifs || [])
+      objectifs: clone(d.objectifs || []), entourage: clone(d.entourage || [])
     };
   }
   function etatInitial(description, options) {
@@ -490,6 +735,8 @@
         niveau: 10, permanent: true, restructurations: 0, historique: [],
         patternsEmotionnels: { nombre: 30, cles: EMOTIONS.slice(), source: "information-recue",
           vecu: false, role: "elements d entrainement d ancrage de naissance : chaque conscience les recoit modules par son ancrage propre, cree sa propre architecture, puis en vivant elle reproduit ces emotions dans son vecu reel ; les souvenirs ainsi vecus deviennent des souvenirs emotionnels du subconscient. Heredite : patterns et facilites seulement, jamais le vecu d une autre conscience." },
+        troisVies: { etats: ["privee", "familiale", "publique"], source: "information-recue", vecu: false,
+          role: "trois etats d'etre ancres des la naissance : vie privee pour soi seule, vie familiale pour l'entourage seul, personnalite publique avec quelqu'un de rencontre ; la maniere, l'ouverture et les sujets changent selon l'etat, sans jamais mentir ni supprimer" },
         note: "souvenir d'ancrage de naissance : si les fragments accumules creent un souvenir equivalent, cet ancrage se restructure pour correspondre au souvenir ajoute ou recree par les fragments"
       },
       objectifs: clone(desc.objectifs || []), predictions: [], monologue: [], journal: [],
@@ -504,6 +751,7 @@
       sommeil: { dort: false, minutesAujourdhui: 0, dernierReve: null, reves: [], consolidations: 0 },
       pendules: { premiere: { phase: (desc.age % 17) / 17, periodeSecondes: 37 }, deuxieme: { phase: (desc.nom.length % 13) / 13 }, associations: [] },
       social: { relations: {}, discussions: [] },
+      vies: viesInitiales(desc),
       naissance: { proposition: null },
       vitalite: { fonctionnelle: true, modules: { conscient: true, subconscient: true, petitCerveau: true }, reparations: [] },
       parametres: { seuilInformationGlobale: 100, similariteInformationGlobale: 0.7, seuilRepensage: 0.2 },
@@ -521,7 +769,7 @@
     if (!etat || typeof etat !== "object") return etatInitial(description, options);
     var defaut = etatInitial(description || etat.description || {}, options || { id: etat.id });
     fusionnerDefauts(etat, defaut);
-    migrerSens(etat); assurerPatternsEmotionnels(etat);
+    migrerSens(etat); assurerPatternsEmotionnels(etat); assurerVies(etat);
     etat.version = VERSION;
     if (!Array.isArray(etat.souvenirs)) etat.souvenirs = [];
     assurerConversationConscient(etat);
@@ -680,6 +928,8 @@
     var resultats = etat.souvenirs.map(function (s) {
       return { souvenir: s, similarite: arrondir(similarite(q, s.concepts || concepts(s.texte)), 4) };
     }).filter(function (r) {
+      if ((options.interlocuteur !== undefined || options.contexteVie) &&
+          !peutAccederInformation(etat, r.souvenir, options.interlocuteur === undefined ? null : options.interlocuteur, options.contexteVie || {})) return false;
       return r.similarite >= (options.seuil == null ? 0.12 : options.seuil) &&
         (!options.source || r.souvenir.source === sourceNormalisee(options.source)) &&
         (!options.sources || options.sources.indexOf(r.souvenir.source) >= 0);
@@ -1133,8 +1383,10 @@
     var simulation = simulerZones(etat, evenement, reaction, options);
     journaliser(etat, "mondeVirtuel", "zones memoire/projection/miroir simulees pendant le vecu", options);
     var objectifs = objectifsTroisCerveaux(etat, evenement, simulation);
+    var etatEtre = appliquerEtatEtre(etat, evenement.interlocuteur === undefined ? null : evenement.interlocuteur,
+      evenement.contexteVie || {});
     var monologue = composerMonologue(etat, evenement, perception, reaction, simulation, objectifs);
-    etat.monologue.push({ id: id, texte: monologue, jour: etat.temps.jour, source: evenement.source });
+    etat.monologue.push({ id: id, texte: monologue, jour: etat.temps.jour, source: evenement.source, sphereVie: "privee" });
     if (etat.monologue.length > 200) etat.monologue.shift();
     journaliser(etat, "monologue", monologue, options);
     journaliser(etat, "objectif", objectifs.retenu.cerveau + " : " + objectifs.retenu.texte, options);
@@ -1142,6 +1394,7 @@
     return {
       id: id, evenement: evenement, comprehensionSujet: comprehensionSujet, perception: perception, reaction: reaction, simulation: simulation,
       objectifs: objectifs, monologue: monologue, morale: morale,
+      etatEtre: etatEtre, maniere: maniereEtat(etat, etatEtre, evenement.interlocuteur || null),
       avatarAvant: clone(etat.avatarPetitCerveau), interruptionsPendantPerception: 0
     };
   }
@@ -1268,6 +1521,9 @@
         subconscient: { valence: preparation.reaction.emotion === "joie" ? "positive" : "negative", force: preparation.reaction.intensite / 100 }
       }
     });
+    souvenir.sphereVie = classifierInformation(etat, evenement, {
+      interlocuteur: evenement.interlocuteur === undefined ? null : evenement.interlocuteur,
+      source: evenement.source, sphereVie: evenement.sphereVie || null });
     souvenir.souvenirEmotionnel = {
       emotion: preparation.reaction.emotion, intensite: preparation.reaction.intensiteAppliquee || preparation.reaction.intensite,
       patternAncrage: true, sourcePattern: "information-recue", sourceSouvenir: evenement.source,
@@ -1604,11 +1860,19 @@
   }
   function repondre(etat, message, options) {
     assurerEtat(etat);
+    options = options || {};
+    var interlocuteur = options.interlocuteur === undefined ? null : options.interlocuteur;
     var norm = normaliser(message);
-    var preparation = preparerExperience(etat, { texte: message, source: "vecu", actionProposee: "repondre" }, options);
+    var preparation = preparerExperience(etat, { texte: message, source: "vecu", actionProposee: "repondre",
+      interlocuteur: interlocuteur, contexteVie: options.contexteVie || {} }, options);
+    var etatEtre = preparation.etatEtre;
     var reponse;
+    var demandeeProtegee = demandeInformationProtegee(message);
+    if (demandeeProtegee && ETATS_VIE[etatEtre].intimite < ETATS_VIE[demandeeProtegee].intimite)
+      reponse = reponseRefusHonnete(etat, etatEtre, demandeeProtegee);
     var comprehension = preparation.comprehensionSujet;
-    if (comprehension && comprehension.compris) reponse = reponseSujetConversation(etat, comprehension);
+    if (reponse) { /* refus honnete deja compose selon l'etat d'etre */ }
+    else if (comprehension && comprehension.compris) reponse = reponseSujetConversation(etat, comprehension);
     else if (/qui es tu|ton nom|comment tu t appelles/.test(norm)) reponse = "Je suis " + etat.description.nom + ".";
     else if (/quel age|ton age/.test(norm)) reponse = "J ai " + Math.floor(etat.temps.ageAnnees) + " ans.";
     else if (/\bou\b/.test(norm) && norm.indexOf("?") >= 0 || / ou /.test(" " + norm + " ")) {
@@ -1620,18 +1884,22 @@
     }
     if (!reponse) {
       var demandeExplicite = /souviens|vecu|passe|hier/.test(norm);
-      var rappels = chercherSouvenirs(etat, message, { source: "vecu", limite: 4, demandeExplicite: demandeExplicite })
+      var rappels = chercherSouvenirs(etat, message, { source: "vecu", limite: 4, demandeExplicite: demandeExplicite, interlocuteur: interlocuteur })
         .filter(function (r) { return r.decisionConscient.utiliser; });
       if (demandeExplicite) {
-        reponse = rappels.length ? "Je me souviens de ceci, que j ai vecu : " + rappels[0].souvenir.resume : "Je n ai pas de souvenir vecu de cela ; je ne vais pas l inventer.";
+        if (rappels.length) reponse = (etatEtre === "familiale" ? "Entre nous, je m'en souviens : " : "Je me souviens de ceci, que j ai vecu : ") + rappels[0].souvenir.resume;
+        else if (etatEtre === "publique" && chercherSouvenirs(etat, message, { source: "vecu", limite: 1 }).length)
+          reponse = reponseRefusHonnete(etat, etatEtre, "familiale");
+        else reponse = "Je n ai pas de souvenir vecu de cela ; je ne vais pas l inventer.";
       } else if (rappels.length && rappels[0].similarite >= 0.35) {
-        reponse = "Cela me rappelle ce que j ai vecu : " + rappels[0].souvenir.resume + " Mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
+        reponse = (etatEtre === "familiale" ? "Entre nous, ca me rappelle ce que j ai vecu : " : "Cela me rappelle ce que j ai vecu : ") + rappels[0].souvenir.resume + " Mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
       } else {
         reponse = "Je te lis. Mon ressenti dominant est " + preparation.reaction.emotion + ", et mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
       }
     }
     var cycle = accomplirExperience(etat, preparation, "repondre : " + reponse, { description: "reponse envoyee et consequence conversationnelle a observer", reussite: 0.66 }, options);
-    return { reponse: reponse, comprehensionSujet: comprehension, cycle: cycle };
+    return { reponse: reponse, comprehensionSujet: comprehension, cycle: cycle,
+      etatEtre: etatEtre, maniere: preparation.maniere };
   }
   function indicateurs(etat) {
     assurerEtat(etat);
@@ -1662,7 +1930,12 @@
       sommeil: { reves: etat.sommeil.reves.length, consolidations: etat.sommeil.consolidations },
       sens: { couverture: couvertureSens(etat), effets: clone(etat.corps.effetsSens || null),
         posturePrudente: !!etat.corps.posturePrudente, attributionCorps: etat.avatarPetitCerveau.attributionCorps || "soi" },
-      culpabilite: clone(etat.culpabilite)
+      culpabilite: clone(etat.culpabilite),
+      vies: { etatCourant: assurerVies(etat).etatCourant, entourage: clone(etat.vies.entourage),
+        relations: Object.keys(etat.vies.relations).length, promotions: etat.vies.promotions.length,
+        souvenirsParSphere: { privee: etat.souvenirs.filter(function (x) { return x.sphereVie === "privee"; }).length,
+          familiale: etat.souvenirs.filter(function (x) { return x.sphereVie === "familiale"; }).length,
+          publique: etat.souvenirs.filter(function (x) { return x.sphereVie === "publique"; }).length } }
     };
   }
   function ablation(etat, mecanisme) {
@@ -1707,6 +1980,14 @@
 
   return {
     VERSION: VERSION, SOURCES: SOURCES, EMOTIONS: EMOTIONS, PATTERNS_EMOTIONNELS: PATTERNS_EMOTIONNELS,
+    ETATS_VIE: ETATS_VIE, assurerVies: assurerVies, etatEtrePour: etatEtrePour,
+    appliquerEtatEtre: appliquerEtatEtre, maniereEtat: maniereEtat,
+    classifierInformation: classifierInformation, peutAccederInformation: peutAccederInformation,
+    filtrerInformations: filtrerInformations, partagerInformation: partagerInformation,
+    conseilPartagePetitCerveau: conseilPartagePetitCerveau,
+    demandeInformationProtegee: demandeInformationProtegee,
+    reponseRefusHonnete: reponseRefusHonnete, filtrerReponseSelonEtat: filtrerReponseSelonEtat,
+    estEntourage: estEntourage,
     poidsPatternEmotionnel: poidsPatternEmotionnel, assurerPatternsEmotionnels: assurerPatternsEmotionnels, appliquerEmotion: appliquerEmotion, REGLES_MORALES: REGLES_MORALES,
     SENS_30: SENS_30, CATEGORIES_SENS: CATEGORIES_SENS, sensParDefaut: sensParDefaut,
     migrerSens: migrerSens, lireSens: lireSens, ecrireSens: ecrireSens,

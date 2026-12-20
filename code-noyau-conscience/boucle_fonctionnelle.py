@@ -285,6 +285,7 @@ def _description_normalisee(d):
             d.get("facilites_heritees") or d.get("facilitesHeritees") or {}),
         "environnement": _texte(environnement),
         "objectifs": objectifs,
+        "entourage": list(d.get("entourage") or []),
     }
 
 
@@ -317,6 +318,132 @@ def _alias_interoception_defaut():
 
 
 # ---------------------------------------------------------------- état
+
+# Trois facons de vivre (Frequence, 2026-12-20) : trois etats d'etre
+# differents. Vie privee pour soi seule, vie familiale pour
+# l'entourage seul, personnalite publique avec quelqu'un de rencontre.
+# Acces par intimite : privee (2) > familiale (1) > publique (0).
+ETATS_VIE = {
+    "privee": {"label": "vie privee", "intimite": 2, "ouverture": 1.0, "reserve": 0.0,
+               "ton": "interieur, sans filtre, a soi-meme"},
+    "familiale": {"label": "vie familiale", "intimite": 1, "ouverture": 0.72, "reserve": 0.28,
+                  "ton": "familier, direct, affectueux sans tout dire"},
+    "publique": {"label": "personnalite publique", "intimite": 0, "ouverture": 0.38, "reserve": 0.72,
+                 "ton": "poli, reserve, prudent, reponse directe sans intimite"},
+}
+
+
+def _sphere_valide(v):
+    return v if v in ETATS_VIE else None
+
+
+def _nom_interlocuteur(interlocuteur):
+    if not interlocuteur:
+        return None
+    if isinstance(interlocuteur, str):
+        return interlocuteur.strip() or None
+    return _texte(interlocuteur.get("nom") or interlocuteur.get("id") or "").strip() or None
+
+
+def assurer_vies(etat):
+    vies = etat.get("vies")
+    if not isinstance(vies, dict):
+        vies = {"etat_courant": "privee", "entourage": [], "relations": {},
+                "historique_etats": [], "promotions": []}
+        etat["vies"] = vies
+    if not _sphere_valide(vies.get("etat_courant")):
+        vies["etat_courant"] = "privee"
+    for nom in (etat.get("description") or {}).get("entourage") or []:
+        if nom and nom not in vies["entourage"]:
+            vies["entourage"].append(nom)
+    vies.setdefault("relations", {})
+    vies.setdefault("historique_etats", [])
+    vies.setdefault("promotions", [])
+    for souvenir in etat.get("souvenirs") or []:
+        if not _sphere_valide(souvenir.get("sphere_vie")):
+            souvenir["sphere_vie"] = classifier_information(etat, souvenir)
+    return vies
+
+
+def est_entourage(etat, interlocuteur):
+    if not interlocuteur:
+        return False
+    if isinstance(interlocuteur, dict):
+        if interlocuteur.get("entourage") is True:
+            return True
+        if normaliser(interlocuteur.get("type") or interlocuteur.get("relation") or "") in (
+                "famille", "familial", "entourage", "conjoint", "conjointe",
+                "mari", "femme", "parent", "enfant", "frere", "soeur", "proche"):
+            return True
+    nom = _nom_interlocuteur(interlocuteur)
+    if not nom:
+        return False
+    vies = assurer_vies(etat)
+    return any(normaliser(n) == normaliser(nom) for n in vies["entourage"])
+
+
+def etat_etre_pour(etat, interlocuteur=None, contexte=None):
+    contexte = contexte or {}
+    if contexte.get("monologue") or contexte.get("monde_interieur") or contexte.get("seul"):
+        return "privee"
+    nom = _nom_interlocuteur(interlocuteur)
+    if not nom or normaliser(nom) == normaliser((etat.get("description") or {}).get("nom") or ""):
+        return "privee"
+    return "familiale" if est_entourage(etat, interlocuteur) else "publique"
+
+
+def maniere_etat(etat, etat_etre, interlocuteur=None):
+    base = ETATS_VIE[_sphere_valide(etat_etre) or "publique"]
+    return {"etat": _sphere_valide(etat_etre) or "publique", "label": base["label"],
+            "intimite": base["intimite"], "ouverture": base["ouverture"],
+            "reserve": base["reserve"], "ton": base["ton"]}
+
+
+def classifier_information(etat, info=None, contexte=None):
+    info = info or {}
+    contexte = contexte or {}
+    explicite = _sphere_valide(info.get("sphere_vie") or contexte.get("sphere_vie"))
+    if explicite:
+        return explicite
+    source = source_normalisee(info.get("source") or contexte.get("source") or "vecu")
+    if contexte.get("monologue") or source in ("reve", "imagine"):
+        return "privee"
+    interlocuteur = contexte.get("interlocuteur") or info.get("interlocuteur") or (
+        (info.get("contexte") or {}).get("interlocuteur"))
+    if interlocuteur:
+        return etat_etre_pour(etat, interlocuteur)
+    return "privee"  # attribution prudente par defaut
+
+
+def peut_acceder_information(etat, info_ou_sphere, interlocuteur=None, contexte=None):
+    sphere = _sphere_valide(info_ou_sphere) or classifier_information(
+        etat, info_ou_sphere if isinstance(info_ou_sphere, dict) else {}, contexte)
+    return ETATS_VIE[etat_etre_pour(etat, interlocuteur, contexte)]["intimite"] >= ETATS_VIE[sphere]["intimite"]
+
+
+def partager_information(etat, id_ou_souvenir, interlocuteur, options=None):
+    assurer_etat(etat)
+    options = options or {}
+    souvenir = id_ou_souvenir if isinstance(id_ou_souvenir, dict) else next(
+        (x for x in etat["souvenirs"] if x.get("id") == id_ou_souvenir), None)
+    if not souvenir:
+        return {"partage": False, "raison": "information introuvable"}
+    cible = _sphere_valide(options.get("sphere_cible")) or etat_etre_pour(etat, interlocuteur)
+    conseil = {"par": "petit-cerveau", "supprime": False, "conseil": "fais",
+               "etiquette_souvenir": "a faire"}
+    if options.get("decision") is not True:
+        return {"partage": False, "raison": "promotion seulement par partage vecu decide",
+                "conseil_petit_cerveau": conseil, "sphere": souvenir.get("sphere_vie")}
+    if ETATS_VIE[souvenir["sphere_vie"]]["intimite"] <= ETATS_VIE[cible]["intimite"]:
+        return {"partage": False, "deja_accessible": True, "sphere": souvenir["sphere_vie"]}
+    avant = souvenir["sphere_vie"]
+    souvenir["sphere_vie"] = cible
+    entree = {"de": avant, "vers": cible, "avec": _nom_interlocuteur(interlocuteur),
+              "decision_conscient": True, "conseil_petit_cerveau": "fais", "supprime": False}
+    souvenir.setdefault("historique_partage", []).append(entree)
+    assurer_vies(etat)["promotions"].append(dict(entree, souvenir_id=souvenir.get("id")))
+    return {"partage": True, "de": avant, "vers": cible, "conseil_petit_cerveau": conseil}
+
 
 def creer_etat(description=None, options=None):
     options = options or {}
@@ -423,6 +550,8 @@ def creer_etat(description=None, options=None):
         "parametres": {"seuil_information_globale": 100,
                        "similarite_information_globale": 0.7},
         "sources": {s: 0 for s in SOURCES},
+        "vies": {"etat_courant": "privee", "entourage": list(desc["entourage"]),
+                 "relations": {}, "historique_etats": [], "promotions": []},
     }
     # Sens initiaux fournis par l'hôte (description/options, clés
     # "sens" ou "capteurs", ancien modèle à 8 capteurs accepté).
@@ -453,6 +582,7 @@ def assurer_etat(etat, description=None, options=None):
                         options or {"id": etat.get("id")})
     _fusionner_defauts(etat, defaut)
     migrer_sens(etat)
+    assurer_vies(etat)
     etat["version"] = VERSION
     if not isinstance(etat.get("souvenirs"), list):
         etat["souvenirs"] = []
@@ -2070,6 +2200,8 @@ __all__ = [
     "imaginer", "recevoir_information", "rever", "chercher_souvenirs",
     "ajouter_prediction", "consolider", "avancer_temps", "controler_avatar",
     "reparer_culpabilite", "repondre", "indicateurs", "ablation",
+    "ETATS_VIE", "assurer_vies", "etat_etre_pour", "maniere_etat",
+    "classifier_information", "peut_acceder_information", "partager_information",
     "exporter_etat", "importer_etat", "etat_canonique", "concepts",
     "similarite", "normaliser", "source_normalisee", "appliquer_regle_tag",
 ]

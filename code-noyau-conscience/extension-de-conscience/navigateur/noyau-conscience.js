@@ -584,7 +584,8 @@ function descriptionPourBoucle(instance) {
     aspiration: instance.aspiration, competences,
     facilitesHeritees: Object.assign({}, instance.facilitesHeritees),
     environnement: lieu ? String(lieu) : "",
-    objectifs: instance.objectifs.map((o) => (typeof o === "string" ? { texte: o } : o))
+    objectifs: instance.objectifs.map((o) => (typeof o === "string" ? { texte: o } : o)),
+    entourage: (instance.entourage || []).slice()
   };
 }
 
@@ -610,6 +611,9 @@ class Conscience {
     this.objectifs = Array.isArray(d.objectifs) ? d.objectifs.slice()
       : (d.objectifs ? [d.objectifs] : []);
     this.preferences = Object.assign({}, d.preferences || {});
+    // Trois facons de vivre : l'entourage declare dans la description
+    // (vie familiale) ; sans declaration, toute rencontre est publique.
+    this.entourage = (d.entourage || []).slice();
     this.jourActuel = 0; // jours vécus depuis la création de l'instance
 
     // Motifs émotionnels de fond (0 à 100).
@@ -751,6 +755,16 @@ class Conscience {
     return r;
   }
   couvertureSens() { return couvertureSensEtat(this._etatSens()); }
+  /* Trois facons de vivre (Frequence, 2026-12-20) : vie privee pour
+   * soi seule, vie familiale pour l'entourage seul, personnalite
+   * publique avec quelqu'un de rencontre. Delegue au moteur partage. */
+  etatVie() { const m = this.moteurBoucle(); return m.assurerVies(this.boucleEtat); }
+  etatEtrePour(interlocuteur, contexte) { return this.moteurBoucle().etatEtrePour(this.boucleEtat, interlocuteur, contexte || {}); }
+  maniereEtat(etatEtre, interlocuteur) { return this.moteurBoucle().maniereEtat(this.boucleEtat, etatEtre, interlocuteur); }
+  partagerInformation(idOuSouvenir, interlocuteur, options) {
+    return this.moteurBoucle().partagerInformation(this.boucleEtat, idOuSouvenir, interlocuteur, options || {});
+  }
+  filtrerReponseSelonEtat(entree) { return this.moteurBoucle().filtrerReponseSelonEtat(this.boucleEtat, entree || {}); }
   appliquerEffetsSens() {
     const r = appliquerEffetsSensEtat(this._etatSens());
     this._synchroniserSensVersHistorique();

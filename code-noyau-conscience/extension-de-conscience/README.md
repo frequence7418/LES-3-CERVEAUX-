@@ -98,7 +98,7 @@ le jeu ; un fait absent est dit honnêtement, jamais inventé.
 L'installation de chaque extension est expliquée dans le `README.md`
 de son sous-dossier.
 
-Différence avec `gardien.json` (racine du dépôt) : ce fichier-là contient
+Différence avec `FOR-IA/gardien.json` (dossier `FOR-IA` du dépôt) : ce fichier-là contient
 les instructions pour recréer le gardien qui fait vivre le monde en
 arrière-plan. Ici, ce sont les extensions du noyau conscience lui-même,
 pour créer de nouveaux modèles et les intégrer dans des programmes et
@@ -128,3 +128,11 @@ fatigue/énergie basse → repos ; équilibre/proprioception bas → posture
 et déplacement prudents ; respiration/rythme/tension → anxiété/calme ;
 `agence-corps` → attribution du corps et de l'avatar. Variables
 fonctionnelles du modèle, pas des mesures d'un corps réel.
+
+## Trois façons de vivre
+
+Vie privée pour soi seule, vie familiale pour l'entourage seul,
+personnalité publique avec quelqu'un de rencontré (Frequence,
+2026-12-20) : trois états d'être différents, accès par intimité,
+promotion par partage décidé seulement. Référence :
+`../../boucle-fonctionnelle.js` (copie navigateur synchronisée).
