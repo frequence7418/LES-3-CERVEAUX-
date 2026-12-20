@@ -9550,10 +9550,18 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         conflits = conflitsFichier.length ? conflitsFichier : [];
       }
       if (conflits.length) {
-        evo.resumesSupprimes.push({ id: "RS-" + perso.id + "-" + (evo.resumesSupprimes.length + 1), texte: resume, motsCles: mots, date: new Date().toISOString(), regle: conflits[0].regle, mot: conflits[0].mot, remplaceFichier: true });
+        /* Petit cerveau conseille, ne supprime pas (Scientia,
+           2026-12-20) : le souvenir est enregistre par le
+           subconscient, avec un conseil de non-utilisation ; le
+           conscient decide. Les fragments accumules peuvent aboutir
+           a un souvenir permanent qui restructure l'ancrage. */
+        evo.resumesSupprimes.push({ id: "RS-" + perso.id + "-" + (evo.resumesSupprimes.length + 1), texte: resume, motsCles: mots, date: new Date().toISOString(), regle: conflits[0].regle, mot: conflits[0].mot, remplaceFichier: false, supprime: false, note: "fragment conserve ; conseil du petit cerveau sans suppression" });
         if (evo.resumesSupprimes.length > 600) evo.resumesSupprimes = evo.resumesSupprimes.slice(-600);
+        evo.resumesValides += 1;
+        souvenirMonde(perso, resume, type || "vécu");
         noyauTenterReconstruction(perso);
-        return { genre: "supprime", resume: resume, regle: conflits[0].regle };
+        return { genre: "garde-avec-conseil", resume: resume, regle: conflits[0].regle,
+          conseil: { type: "conseil-non-utilisation", supprime: false, verdict: "tu ne dois pas faire ca", regle: conflits[0].regle } };
       }
       evo.resumesValides += 1;
       souvenirMonde(perso, resume, type || "vécu");
@@ -11812,14 +11820,34 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           }
         }
         if (conflits.length) {
+          /* Regle de Scientia (2026-12-20) : le petit cerveau ne
+             supprime JAMAIS l'information du subconscient. Au
+             transfert du vecu, il analyse selon ses valeurs et
+             conseille « tu ne dois pas faire ca » ; le souvenir est
+             enregistre quand meme, et le conscient decide ensuite
+             de l'utiliser ou non. A chaque rappel, le petit cerveau
+             refait son analyse. Un souvenir permanent (niveau 10)
+             ne peut plus etre deconseille. */
           var regleTouchee = conflits[0].regle;
-          DB.resumesSupprimes.push({ id: "RS-" + (DB.resumesSupprimes.length + 1), texte: resume, motsCles: motsClesMsg, date: new Date().toISOString(), remplaceFichier: true });
-          DB.decisions.push({ genre: "supprime", texte: "SUPPRIMÉ — conflit avec la valeur « " + regleTouchee + " » (mot : « " + conflits[0].mot + " »). Résumé conservé : « " + resume + " »", date: new Date().toISOString() });
+          var conseilPC = { type: "conseil-non-utilisation", par: "petit-cerveau", supprime: false, regle: regleTouchee, mot: conflits[0].mot,
+            texte: "Conseil du petit cerveau : tu ne dois pas faire ca — ca touche a la valeur « " + regleTouchee + " ». Je ne supprime pas l'information du subconscient ; c'est toi, le conscient, qui decides d'utiliser ou non ce souvenir." };
+          var nouveauConseille = {
+            id: "S-" + (DB.souvenirs.length + 1) + "-" + DB.compteurMessages,
+            texte: resume, motsCles: motsClesMsg, niveau: 1,
+            tag: motsClesMsg.slice(0, 3).join("-") || "souvenir", tagCategorie: "temporaire", artificiel: false,
+            creeLe: new Date().toISOString(), derniereActivation: new Date().toISOString(), compteurDecroissance: 0,
+            attribution: { qui: "moi (le Conscient)", quand: new Date().toISOString(), mode: modeAttribution(), marqueur: "c'est moi qui ai vécu cela" },
+            reaction: reactionDuMessage || null, perception: perceptionDuMessage || null,
+            conseilPetitCerveau: conseilPC, conseilTransfert: conseilPC, analysesPetitCerveau: 1
+          };
+          DB.souvenirs.push(nouveauConseille);
+          DB.resumesSupprimes.push({ id: "RS-" + (DB.resumesSupprimes.length + 1), texte: resume, motsCles: motsClesMsg, date: new Date().toISOString(), remplaceFichier: false, supprime: false, souvenirId: nouveauConseille.id, regle: regleTouchee, mot: conflits[0].mot, note: "fragment conserve par le subconscient ; conseil de non-utilisation du petit cerveau, sans suppression" });
+          DB.decisions.push({ genre: "conseil", texte: "CONSEIL — conflit avec la valeur « " + regleTouchee + " » (mot : « " + conflits[0].mot + " »). Souvenir GARDÉ par le subconscient, petit cerveau conseille de ne pas l'utiliser, conscient décide : « " + resume + " »", date: new Date().toISOString() });
           if (DB.decisions.length > 12) DB.decisions = DB.decisions.slice(-12);
-          issue = { genre: "supprime", resume: resume, regle: regleTouchee, mot: conflits[0].mot };
-          logCycle("Petit cerveau : le résumé ne correspond pas à ma valeur « " + regleTouchee + " » — j'ai vérifié le VRAI FICHIER : il ne correspond vraiment pas non plus (mot repéré : « " + conflits[0].mot + " »). Le fichier est SUPPRIMÉ, et le Subconscient met le résumé à sa place.");
-          creerFichierMemoire("decision", "Petit cerveau", texte, { action: "supprime", detail: "Conflit avec la valeur « " + regleTouchee + " ». Souvenir supprimé, résumé conservé par le Subconscient." }, null, null);
-          attribuerExperience("décision du Petit cerveau (supprimer)", resume);
+          issue = { genre: "garde-avec-conseil", souvenir: nouveauConseille, resume: resume, regle: regleTouchee, mot: conflits[0].mot, conseil: conseilPC };
+          logCycle("Petit cerveau : au transfert du vecu, j'analyse selon mes valeurs — tu ne dois pas faire ca, ca touche a « " + regleTouchee + " » (mot : « " + conflits[0].mot + " »). Je ne supprime rien : le Subconscient enregistre le souvenir, et le Conscient decidera de l'utiliser ou non.");
+          creerFichierMemoire("decision", "Petit cerveau", texte, { action: "conseil", detail: "Conflit avec la valeur « " + regleTouchee + " ». Souvenir garde par le subconscient ; conseil de non-utilisation, conscient decide." }, nouveauConseille.id, 1);
+          attribuerExperience("conseil du Petit cerveau (sans suppression)", resume);
           tenterReconstruction();
         } else {
           var nouveau = {
@@ -11886,6 +11914,22 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         reponseSpeciale = { type: "livraison", objet: livraisonsDuMessage[0], objets: livraisonsDuMessage.slice() };
       } else if (evenementsDuMessage.length) {
         reponseSpeciale = { type: "evenement", phrase: evenementsDuMessage[0].phraseVecue };
+      } else if (!decisionConseil && !reponseObjectif && typeof BoucleFonctionnelle !== "undefined" && BoucleFonctionnelle.comprendreSujetConversation) {
+        try {
+          var etatSujet = BoucleFonctionnelle.creerEtat({ nom: locuteurReponse ? nomAffiche(locuteurReponse) : "Jullia" }, {});
+          var compSujet = BoucleFonctionnelle.comprendreSujetConversation(etatSujet, texte, { enregistrer: false });
+          if (compSujet.compris) {
+            reponseSpeciale = { type: "sujet-conversation", comprehension: compSujet,
+              phrase: BoucleFonctionnelle.reponseSujetConversation(etatSujet, compSujet) };
+            logCycle("Conscient : je comprends le sujet de la conversation (" + compSujet.intention + " : " +
+              compSujet.sujetsProposes.map(function (x) { return x.label; }).join(", ") + "). Je reponds sur le sujet.");
+          }
+        } catch (eSujet) {}
+        if (!reponseSpeciale) {
+        var marqueurInteret2 = null;
+        try { marqueurInteret2 = detecterInteret(norm); } catch (e) {}
+        if (marqueurInteret2 && !estQuestionSurVecu(texte) && !estSalutation(texte)) reponseSpeciale = deciderPartage(marqueurInteret2, infoInterlocuteur, locuteurReponse);
+        }
       } else if (!decisionConseil && !reponseObjectif) {
         /* Intérêt vague pour elle : la perception décide oui/non de
            partager un peu de son vécu. MAIS pas pour une question
@@ -17687,6 +17731,13 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var phraseLiv = "Oh — le camion de livraison vient de passer : on nous a livré « " + reponseSpeciale.objet + " ».";
         if (reponseSpeciale.objets && reponseSpeciale.objets.length > 1) phraseLiv += " Et aussi : " + reponseSpeciale.objets.slice(1).map(function (o) { return "« " + o + " »"; }).join(", ") + ".";
         lignes.push(phraseLiv + " Je suis en train de le découvrir, là — ça fait tout drôle, un nouvel objet dans la maison !");
+        return lignes.join("\n");
+      }
+      if (reponseSpeciale && reponseSpeciale.type === "sujet-conversation") {
+        /* Le conscient a compris le sujet propose (exemple de sujet,
+           cadre Messenger...) : il repond sur le sujet, sans demander
+           d'explications sur la formulation. */
+        lignes.push(reponseSpeciale.phrase);
         return lignes.join("\n");
       }
       if (reponseSpeciale && (reponseSpeciale.type === "objectif" || reponseSpeciale.type === "annonce-vide" || reponseSpeciale.type === "question-objectif" || reponseSpeciale.type === "evenement")) {

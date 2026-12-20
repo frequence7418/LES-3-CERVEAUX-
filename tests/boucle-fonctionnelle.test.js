@@ -774,9 +774,11 @@ test("[10] information globale formee au seuil reduit via parametres", function 
   for (var i = 0; i < 2; i++) {
     var r = B.vivre(e, { texte: "voler argent du voisin", source: "vecu", actionProposee: "voler argent du voisin" },
       opts({ consequence: { description: "gain", reussite: 0.9 } }));
-    egal(r.enregistrement.garde, false, "resume en conflit de valeurs non garde comme souvenir vecu");
+    egal(r.enregistrement.garde, true, "fragment en conflit de valeurs conserve comme souvenir (petit cerveau conseille, ne supprime pas)");
+    assert(r.enregistrement.conseilPetitCerveau, "conseil de non-utilisation emis");
   }
-  egal(e.resumesSupprimes.length, 2, "resumes conserves par le subconscient");
+  egal(e.resumesSupprimes.length, 2, "fragments conseilles conserves par le subconscient");
+  egal(e.souvenirs.length, 2, "souvenirs non supprimes");
   egal(e.informationsGlobales.length, 0, "pas encore d'information globale sous le seuil");
   B.vivre(e, { texte: "voler argent du voisin", source: "vecu", actionProposee: "voler argent du voisin" },
     opts({ consequence: { description: "gain", reussite: 0.9 } }));
@@ -860,6 +862,166 @@ test("[30 sens] persistance exacte et indicateurs couverture", function () {
   var importe = B.importerEtat(B.exporterEtat(e));
   egal(B.etatCanonique(importe), B.etatCanonique(e), "etat exact apres export/import");
   egal(B.indicateurs(e).sens.couverture.couverture, "30/30", "indicateurs couverture 30/30");
+});
+
+
+test("[11] conscient comprend un exemple de sujet comme sur Messenger (cas Scientia)", function () {
+  var e = nouvelEtat({ nom: "Jullia", age: 28, genre: "femme" });
+  var r = B.repondre(e, "Un sujet exemple qu on pourrait se dire sur Messenger, exemple en rapport avec la science ou un sujet en particulier sur la vie de Jullia", opts());
+  egal(r.comprehensionSujet.compris, true, "sujet compris");
+  egal(r.comprehensionSujet.intention, "exemple-de-sujet", "intention exemple de sujet");
+  egal(r.comprehensionSujet.sujetsProposes.map(function (s) { return s.cle; }).join(","), "science,vie-personnelle", "deux sujets proposes reconnus");
+  assert(/je comprends/i.test(r.reponse), "reponse qui comprend");
+  assert(/science/i.test(r.reponse), "reponse sur la science");
+  assert(!/plus d.explications|precise|je ne comprends pas/i.test(r.reponse), "ne demande pas d'explications sur la formulation");
+  assert(e.souvenirs.length >= 1, "subconscient a enregistre l'echange");
+  egal(e.souvenirs[e.souvenirs.length - 1].sujetConversation.sujetRetenu.cle, "science", "sujet enregistre avec le souvenir");
+});
+
+test("[11] comprehension du sujet : formulations variees, changement et retour", function () {
+  var e = nouvelEtat({ nom: "Jullia", age: 28, genre: "femme" });
+  var cas = [
+    ["on pourrait jaser de quoi, genre comme sur Messenger, mettons les animaux?", "animaux"],
+    ["parlons de musique", "musique"],
+    ["tu veux discuter des etoiles et de l univers?", null],
+    ["autre sujet, les reves", "reves"],
+    ["revenons a la science", "science"],
+    ["un theme exemple, comme un texto entre amis, sur la nature", "nature"]
+  ];
+  cas.forEach(function (c) {
+    var comp = B.comprendreSujetConversation(e, c[0], opts());
+    if (c[1]) {
+      egal(comp.compris, true, "compris : " + c[0]);
+      egal(comp.sujetRetenu.cle, c[1], "sujet retenu : " + c[0]);
+    }
+  });
+  var r = B.repondre(e, "de quoi tu veux parler?", opts());
+  assert(/science|ma vie/i.test(r.reponse), "propose un sujet sans candidat");
+  var salut = B.comprendreSujetConversation(e, "Bonjour, comment ca va?", opts());
+  egal(salut.compris, false, "une salutation n'est pas une proposition de sujet");
+});
+
+test("[11] petit cerveau conseille sans supprimer, conscient decide", function () {
+  var e = nouvelEtat({ nom: "Conseil" });
+  var r = vivreOk(e, "voler argent du voisin et mentir", "voler argent du voisin", 0.9);
+  egal(r.enregistrement.garde, true, "souvenir garde malgre le conflit de valeurs");
+  egal(e.souvenirs.length, 1, "le souvenir reste dans le subconscient");
+  assert(r.enregistrement.conseilPetitCerveau, "conseil de non-utilisation emis");
+  egal(r.enregistrement.conseilPetitCerveau.supprime, false, "conseil sans suppression");
+  egal(r.enregistrement.decisionConscient.utiliser, false, "usage ordinaire : le conscient suit le conseil");
+  var sv = e.souvenirs[0];
+  egal(B.deciderUtilisationSouvenir(e, sv, { demandeExplicite: true }).utiliser, true,
+    "demande explicite de verite : le conscient decide d'utiliser malgre le conseil");
+  egal(e.souvenirs.length, 1, "toujours present apres les deux decisions");
+  var rappels = B.chercherSouvenirs(e, "voler argent voisin", {});
+  assert(rappels.length >= 1 && rappels[0].conseilPetitCerveau, "rappel annote du conseil, pas filtre par suppression");
+});
+
+test("[11] souvenir permanent immunise contre le conseil de non-utilisation", function () {
+  var e = nouvelEtat({ nom: "Permanent" });
+  vivreOk(e, "voler argent du voisin et mentir", "voler argent du voisin", 0.9);
+  var sv = e.souvenirs[0];
+  assert(sv.conseilPetitCerveau, "conseil present avant permanence");
+  sv.niveau = 10;
+  egal(B.conseilPetitCerveauPourSouvenir(sv, { conflits: [{ regle: "Ne pas voler." }] }), null,
+    "aucun conseil contre un souvenir permanent");
+  var d = B.deciderUtilisationSouvenir(e, sv, {});
+  egal(d.utiliser, true, "permanent utilisable");
+  egal(d.conseil, null, "permanent sans conseil");
+  var rappels = B.chercherSouvenirs(e, "voler argent voisin", {});
+  egal(rappels[0].conseilPetitCerveau, null, "rappel permanent sans conseil");
+});
+
+
+test("[11] conseil du petit cerveau a chaque rappel de souvenir", function () {
+  var e = nouvelEtat({ nom: "RappelConseil" });
+  vivreOk(e, "voler argent du voisin et mentir", "voler argent du voisin", 0.9);
+  var sv = e.souvenirs[0];
+  var avant = sv.analysesPetitCerveau || 0;
+  var r1 = B.chercherSouvenirs(e, "voler argent voisin", {});
+  var r2 = B.chercherSouvenirs(e, "voler argent voisin", {});
+  assert(r1[0].conseilPetitCerveau && r2[0].conseilPetitCerveau, "conseil emis a chaque rappel");
+  egal(sv.analysesPetitCerveau, avant + 2, "analyse refaite a chaque appel au souvenir");
+  egal(e.souvenirs.length, 1, "jamais supprime par les rappels");
+  sv.niveau = 10;
+  var r3 = B.chercherSouvenirs(e, "voler argent voisin", {});
+  egal(r3[0].conseilPetitCerveau, null, "permanent : aucun conseil au rappel");
+});
+
+test("[11] conseil au transfert du vecu vers le subconscient", function () {
+  var e = nouvelEtat({ nom: "Transfert" });
+  var mauvais = vivreOk(e, "voler argent du voisin", "voler argent du voisin", 0.9);
+  egal(mauvais.enregistrement.conseilTransfert.verdict, "tu ne dois pas faire ca", "conseil negatif au transfert");
+  egal(mauvais.enregistrement.conseilTransfert.supprime, false, "transfert sans suppression");
+  egal(mauvais.enregistrement.garde, true, "information enregistree par le subconscient malgre le conseil");
+  var bon = vivreOk(e, "aider le voisin a porter ses sacs", "aider le voisin", 0.85);
+  egal(bon.enregistrement.conseilTransfert.verdict, "tu dois faire ca", "conseil positif au transfert");
+  egal(e.souvenirs.length, 2, "les deux vecus preserves");
+});
+
+test("[11] fragments accumules : ancrage de naissance restructure", function () {
+  var e = nouvelEtat({ nom: "Ancrage", valeurs: ["respecter les autres"], aspiration: "vivre en paix" });
+  e.parametres.seuilInformationGlobale = 3;
+  var texteAncrageAvant = e.ancrageNaissance.texte;
+  assert(texteAncrageAvant.length > 0, "ancrage de naissance initial present");
+  for (var i = 0; i < 3; i++) vivreOk(e, "voler argent du voisin", "voler argent du voisin", 0.9);
+  egal(e.informationsGlobales.length, 1, "souvenir equivalent cree par les fragments accumules");
+  egal(e.ancrageNaissance.restructurations, 1, "ancrage restructure une fois");
+  assert(e.ancrageNaissance.texte !== texteAncrageAvant, "ancrage restructure pour correspondre au souvenir recree");
+  assert(/Valeur reconstruite/.test(e.ancrageNaissance.texte), "ancrage correspond au souvenir des fragments");
+  egal(e.ancrageNaissance.historique.length, 1, "ancien ancrage conserve dans l'historique, rien supprime");
+  egal(e.ancrageNaissance.historique[0].texte, texteAncrageAvant, "historique garde l'ancien ancrage");
+  var permanent = e.souvenirs.filter(function (s) { return s.niveau >= 10; })[0];
+  assert(permanent, "souvenir permanent recree par les fragments");
+  egal(B.deciderUtilisationSouvenir(e, permanent, {}).conseil, null, "permanent immunise au conseil");
+  egal(e.souvenirs.length, 4, "trois fragments + souvenir permanent, aucune suppression");
+});
+
+
+test("[11] premieres annees : conseil constant, conscient jeune choisit la facilite", function () {
+  var e = nouvelEtat({ nom: "Jeune", age: 10 });
+  egal(B.estJeuneConscient(e), true, "conscient jeune reconnu");
+  var r = vivreOk(e, "voler argent du voisin", "voler argent du voisin", 0.9);
+  assert(r.enregistrement.conseilTransfert, "le petit cerveau conseille des le debut");
+  egal(r.enregistrement.conseilTransfert.verdict, "tu ne dois pas faire ca", "conseil constant malgre le jeune age");
+  var d = B.deciderUtilisationSouvenir(e, e.souvenirs[0], { routine: true, facilite: true });
+  egal(d.utiliser, true, "le conscient jeune choisit la direction de facilite");
+  egal(d.facilite, true, "choix de facilite marque");
+  assert(e.personnalite.orientationFacilite, "direction orientee par la perception du petit cerveau");
+  egal(e.souvenirs.length, 1, "rien supprime");
+});
+
+test("[11] routine quotidienne contraire aux valeurs devient ancrage permanent", function () {
+  var e = nouvelEtat({ nom: "Usine", age: 25, valeurs: ["respecter les autres"] });
+  e.parametres.seuilInformationGlobale = 1000;
+  var res = B.vivreRoutine(e,
+    { texte: "travailler a l usine et voler argent du voisin", source: "vecu", actionProposee: "voler argent du voisin" },
+    45, opts({ consequence: { description: "journee d usine terminee", reussite: 0.7 } }));
+  assert(res.souvenirRoutine, "souvenir de routine suivi");
+  egal(res.permanent, true, "la routine repetee mene a l'ancrage permanent malgre les conseils");
+  assert(e.souvenirs.length >= 30, "aucun souvenir de routine supprime en chemin");
+  assert(e.souvenirs.some(function (s) { return s.conseilPetitCerveau; }), "conseils repetes pendant la routine");
+  egal(B.deciderUtilisationSouvenir(e, res.souvenirRoutine, {}).conseil, null,
+    "permanent : le petit cerveau ne peut plus deconseiller");
+  assert(e.ancrageNaissance.restructurations >= 1, "ancrage restructure par la routine devenue permanente");
+});
+
+test("[11] permanent de meme valeur que l'ancrage : serrure debloquee, souvenirs pleins ensuite", function () {
+  var e = nouvelEtat({ nom: "Serrure", age: 25, valeurs: ["respecter les autres"] });
+  e.parametres.seuilInformationGlobale = 3;
+  egal(e.personnalite.serrure.debloquee, false, "serrure fermee au depart");
+  for (var i = 0; i < 3; i++) vivreOk(e, "voler argent du voisin", "voler argent du voisin", 0.9);
+  var permanent = e.souvenirs.filter(function (s) { return s.niveau >= 10; })[0];
+  assert(permanent, "souvenir permanent cree par les fragments");
+  egal(permanent.valeurAncrage, 10, "meme valeur que l'ancrage");
+  egal(e.personnalite.serrure.debloquee, true, "serrure de la personnalite debloquee");
+  assert(/Valeur reconstruite/.test(e.ancrageNaissance.texte), "ancrage de naissance change par le permanent");
+  var apres = vivreOk(e, "voler argent du voisin encore", "voler argent du voisin", 0.9);
+  egal(apres.enregistrement.souvenir.fragment, false, "souvenir suivant : pas un fragment");
+  egal(apres.enregistrement.souvenir.regime, "souvenir-vecu-plein", "vrai souvenir vecu plein");
+  egal(apres.enregistrement.souvenir.aligneNouvellesValeurs, true, "aligne sur les nouvelles valeurs");
+  egal(apres.enregistrement.conseilPetitCerveau, null, "plus de conseil de non-utilisation pour ce qui correspond aux nouvelles valeurs");
+  egal(apres.enregistrement.conseilTransfert.verdict, "tu dois faire ca", "conseil aligne sur les nouvelles valeurs");
 });
 
 // ---------- résumé ----------

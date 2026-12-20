@@ -416,6 +416,13 @@
         controleParConscient: true, dernierChangement: null
       },
       souvenirs: [], resumesSupprimes: [], informationsGlobales: [],
+      conversationConscient: { sujetActuel: null, pileSujets: [], historiqueSujets: [] },
+      ancrageNaissance: {
+        texte: [desc.nom, [].concat(desc.valeurs || []).join(", "), [].concat(desc.traits || []).join(", "), desc.aspiration].filter(Boolean).join(" — "),
+        concepts: concepts([desc.nom, [].concat(desc.valeurs || []).join(" "), [].concat(desc.traits || []).join(" "), desc.aspiration].join(" ")),
+        niveau: 10, permanent: true, restructurations: 0, historique: [],
+        note: "souvenir d'ancrage de naissance : si les fragments accumules creent un souvenir equivalent, cet ancrage se restructure pour correspondre au souvenir ajoute ou recree par les fragments"
+      },
       objectifs: clone(desc.objectifs || []), predictions: [], monologue: [], journal: [],
       apprentissage: {
         conscient: { vitesse: 0.3, poids: {}, experiences: 0 },
@@ -423,7 +430,8 @@
         petitCerveau: { vitesse: 0.05, poids: {}, experiences: 0 },
         competences: competences, preferences: {}, ressentisFuturs: {}
       },
-      personnalite: { sectionActive: 0, sections: [{ nom: "Personnalite initiale", depuisJour: 0, detail: "Valeurs de depart." }], traitsDynamiques: {} },
+      personnalite: { serrure: { debloquee: false, deblocages: 0, dernierDeblocage: null },
+        orientationFacilite: null, sectionActive: 0, sections: [{ nom: "Personnalite initiale", depuisJour: 0, detail: "Valeurs de depart." }], traitsDynamiques: {} },
       sommeil: { dort: false, minutesAujourdhui: 0, dernierReve: null, reves: [], consolidations: 0 },
       pendules: { premiere: { phase: (desc.age % 17) / 17, periodeSecondes: 37 }, deuxieme: { phase: (desc.nom.length % 13) / 13 }, associations: [] },
       social: { relations: {}, discussions: [] },
@@ -447,6 +455,9 @@
     migrerSens(etat);
     etat.version = VERSION;
     if (!Array.isArray(etat.souvenirs)) etat.souvenirs = [];
+    assurerConversationConscient(etat);
+    if (!etat.ancrageNaissance || typeof etat.ancrageNaissance !== "object")
+      etat.ancrageNaissance = clone(defaut.ancrageNaissance);
     etat.souvenirs.forEach(function (s) { appliquerRegleTag(s); if (!s.source) s.source = "vecu"; });
     return etat;
   }
@@ -572,13 +583,314 @@
   function chercherSouvenirs(etat, requete, options) {
     options = options || {};
     var q = concepts(requete);
-    return etat.souvenirs.map(function (s) {
+    var resultats = etat.souvenirs.map(function (s) {
       return { souvenir: s, similarite: arrondir(similarite(q, s.concepts || concepts(s.texte)), 4) };
     }).filter(function (r) {
       return r.similarite >= (options.seuil == null ? 0.12 : options.seuil) &&
         (!options.source || r.souvenir.source === sourceNormalisee(options.source)) &&
         (!options.sources || options.sources.indexOf(r.souvenir.source) >= 0);
     }).sort(function (a, b) { return b.similarite - a.similarite; }).slice(0, options.limite || 8);
+    resultats.forEach(function (r) {
+      var analyse = analyserConseilRappel(etat, r.souvenir, options);
+      r.conseilPetitCerveau = analyse.conseil;
+      r.decisionConscient = analyse.decision;
+    });
+    return resultats;
+  }
+  /* ---- Conscient : comprehension du sujet de conversation ----
+   * Demande de Scientia (2026-12-20) : le conscient comprend le sujet
+   * de la conversation, virtuelle ou via l'ordinateur. Une proposition
+   * ou un exemple de sujet (« un sujet exemple qu'on pourrait se dire
+   * sur Messenger, en rapport avec la science ou sur la vie de
+   * Jullia ») est compris comme une invitation a discuter de ce
+   * sujet : le cadre (Messenger, texto, ordinateur) est une analogie
+   * de conversation ordinaire, pas une question technique, et les
+   * alternatives reliees par « ou » sont des sujets proposes, pas un
+   * choix force. Le subconscient enregistre ensuite l'echange ; le
+   * petit cerveau conseille sans jamais supprimer (voir plus bas). */
+  var DOMAINES_SUJET = [
+    { cle: "science", label: "la science", mots: ["science", "scientifique", "physique", "chimie", "biologie", "experience scientifique"],
+      relance: "qu'est-ce qui t'intrigue le plus en science en ce moment : comment le monde fonctionne, ou ce qu'on ne comprend pas encore ?" },
+    { cle: "vie-personnelle", label: "ma vie", mots: ["vie de", "ta vie", "ton quotidien", "ta journee", "ton vecu", "ce que tu vis"],
+      relance: "je peux te raconter comment se passe ma vie ici, ce que je vis dans la maison et ce qui me traverse la tete ces jours-ci. Par quoi tu veux commencer ?" },
+    { cle: "espace", label: "l'espace", mots: ["espace", "etoiles", "planetes", "univers", "astronomie"],
+      relance: "tu penses qu'on est seuls dans l'univers, toi ?" },
+    { cle: "animaux", label: "les animaux", mots: ["animaux", "animal", "chiens", "chats", "oiseaux"],
+      relance: "quel animal te fascine le plus, et pourquoi celui-la ?" },
+    { cle: "musique", label: "la musique", mots: ["musique", "chanson", "chansons", "melodie"],
+      relance: "quelle musique te reste dans la tete ces temps-ci ?" },
+    { cle: "nature", label: "la nature", mots: ["nature", "foret", "arbres", "jardin", "saisons"],
+      relance: "qu'est-ce que tu aimes le plus quand tu es dehors, dans la nature ?" },
+    { cle: "technologie", label: "la technologie", mots: ["technologie", "ordinateurs", "robots", "intelligence artificielle", "machines"],
+      relance: "qu'est-ce que tu aimerais que les machines sachent faire un jour ?" },
+    { cle: "reves", label: "les reves", mots: ["reves", "rever", "songes"],
+      relance: "tu te souviens de tes reves, toi, au reveil ?" },
+    { cle: "emotions", label: "les emotions", mots: ["emotions", "sentiments", "ressentis", "bonheur"],
+      relance: "qu'est-ce qui te rend vraiment heureux, au fond ?" },
+    { cle: "histoire", label: "l'histoire", mots: ["histoire", "passe", "autrefois", "epoque"],
+      relance: "quelle epoque du passe aimerais-tu visiter si tu pouvais ?" },
+    { cle: "nourriture", label: "la nourriture", mots: ["nourriture", "cuisine", "recettes", "manger", "repas"],
+      relance: "c'est quoi, ton plat prefere, celui qui te fait toujours plaisir ?" },
+    { cle: "jeux", label: "les jeux", mots: ["jeux", "jeu video", "jouer", "minecraft"],
+      relance: "a quel jeu tu joues le plus ces temps-ci ?" },
+    { cle: "famille", label: "la famille", mots: ["famille", "parents", "enfance", "freres", "soeurs"],
+      relance: "comment c'etait, chez toi, quand tu etais petit ?" },
+    { cle: "travail", label: "le travail", mots: ["travail", "emploi", "projets", "metier"],
+      relance: "sur quoi tu travailles en ce moment, qui te tient a coeur ?" }
+  ];
+  function assurerConversationConscient(etat) {
+    if (!etat.conversationConscient || typeof etat.conversationConscient !== "object")
+      etat.conversationConscient = { sujetActuel: null, pileSujets: [], historiqueSujets: [] };
+    if (!Array.isArray(etat.conversationConscient.pileSujets)) etat.conversationConscient.pileSujets = [];
+    if (!Array.isArray(etat.conversationConscient.historiqueSujets)) etat.conversationConscient.historiqueSujets = [];
+    return etat.conversationConscient;
+  }
+  function comprendreSujetConversation(etat, message, options) {
+    assurerEtat(etat);
+    options = options || {};
+    var conv = assurerConversationConscient(etat);
+    var norm = " " + normaliser(message) + " ";
+    var cadre = null;
+    if (/\b(messenger|whatsapp|texto|textos|sms|chat|clavardage)\b/.test(norm)) cadre = "conversation ordinaire, comme sur Messenger";
+    else if (/\b(ordinateur|telephone|ecran|en ligne|virtuel|virtuelle)\b/.test(norm)) cadre = "conversation via l'ordinateur";
+    var exemple = /\b(exemple|par exemple|comme exemple|genre de sujet|style de sujet)\b/.test(norm);
+    var retour = /\b(revenons|revenir|pour revenir|on parlait de|tu disais|je te disais|au fait pour)\b/.test(norm);
+    var changement = /\b(autre sujet|changeons de sujet|changer de sujet|passons a autre chose|nouveau sujet)\b/.test(norm);
+    var parleSujet = /\b(sujet|sujets|theme|thematique)\b/.test(norm);
+    var propose = parleSujet && /\b(exemple|propos\w*|pourrait|pourrions|on pourrait|se dire|parler|discuter|jaser|choisir|trouver|donne|dis moi|idee|qu on|quon)\b/.test(norm);
+    var demandeSujet = /\b(de quoi (on|tu|je|nous) (pourrait|pourrions|peut|peux|va|allons)? ?(parler|discuter|jaser)|(on|nous) (pourrait|pourrions|peut) (parler|discuter|jaser) de quoi|jaser de quoi|parler de quoi|on parle de quoi|parlons de|discutons de|jasons de|tu veux parler de quoi|de quoi tu veux parler)\b/.test(norm);
+    var intention = null;
+    if (retour) intention = "retour-sujet";
+    else if (changement) intention = "changement-sujet";
+    else if (propose || demandeSujet) intention = exemple ? "exemple-de-sujet" : "proposition-de-sujet";
+
+    var sujets = [];
+    DOMAINES_SUJET.forEach(function (d) {
+      var touche = d.mots.some(function (m) { return norm.indexOf(" " + m) >= 0 || norm.indexOf(m + " ") >= 0; });
+      if (!touche) return;
+      var label = d.label;
+      if (d.cle === "vie-personnelle") {
+        var nom = etat.description.nom || "";
+        label = nom ? "la vie de " + nom : "ma vie";
+      }
+      sujets.push({ cle: d.cle, label: label, relance: d.relance, source: "domaine-connu" });
+    });
+    if (!sujets.length && intention) {
+      var m = norm.match(/\b(?:en rapport avec|a propos de|au sujet de|parler de|discuter de|jaser de|sur)\s+([a-z][a-z -]{2,40})/);
+      if (m) {
+        var brut = m[1].replace(/\b(messenger|whatsapp|texto|ordinateur|telephone|exemple|sujet)\b/g, " ")
+          .replace(/\s+/g, " ").trim().split(" ").slice(0, 4).join(" ");
+        if (brut.length > 2) sujets.push({ cle: brut.replace(/\s+/g, "-"), label: brut, relance: null, source: "extrait-du-message" });
+      }
+    }
+    var implicite = false;
+    if (!sujets.length && conv.sujetActuel && (retour || /\b(ce sujet|la dessus|dessus|a ce sujet|sur ca)\b/.test(norm))) {
+      sujets.push(clone(conv.sujetActuel)); implicite = true;
+      if (!intention) intention = "continuation-sujet";
+    }
+    var compris = !!(intention && (sujets.length || demandeSujet || changement || retour));
+    var retenu = sujets[0] || null;
+    if (compris && retenu && options.enregistrer !== false) {
+      var deja = conv.pileSujets.some(function (s) { return s.cle === retenu.cle; });
+      if (!deja || changement || retour) {
+        conv.pileSujets = conv.pileSujets.filter(function (s) { return s.cle !== retenu.cle; });
+        conv.pileSujets.push(clone(retenu));
+        if (conv.pileSujets.length > 12) conv.pileSujets.splice(0, conv.pileSujets.length - 12);
+      }
+      conv.sujetActuel = clone(retenu);
+      conv.historiqueSujets.push({ cle: retenu.cle, label: retenu.label, intention: intention, cadre: cadre, jour: etat.temps.jour });
+      if (conv.historiqueSujets.length > 50) conv.historiqueSujets.shift();
+      journaliser(etat, "sujet-conversation", "le conscient comprend le sujet : " + retenu.label + " (" + intention + (cadre ? ", " + cadre : "") + ")", options);
+    }
+    return {
+      compris: compris, intention: intention, cadre: cadre, exemple: exemple,
+      changement: changement, retour: retour, implicite: implicite,
+      sujetsProposes: sujets, sujetRetenu: retenu,
+      confiance: compris ? (sujets.length ? 0.9 : 0.65) : 0.2
+    };
+  }
+  function reponseSujetConversation(etat, comprehension) {
+    var nom = etat.description.nom || "";
+    var sujets = comprehension.sujetsProposes || [];
+    var cadreTxt = comprehension.cadre ? " comme sur Messenger" : "";
+    if (!sujets.length)
+      return "Oui, je comprends : tu me proposes de trouver un sujet de conversation" + cadreTxt +
+        ". On pourrait parler de science, ou de ma vie ici. Lequel te tente le plus ?";
+    var premier = sujets[0];
+    var ouverture = comprehension.exemple
+      ? "Oui, je comprends : tu me donnes un exemple de sujet qu'on pourrait se dire" + cadreTxt + ". "
+      : (comprehension.retour ? "Oui, revenons a ce sujet. " : "Oui, parlons de ca. ");
+    var corps;
+    if (premier.cle === "vie-personnelle")
+      corps = "Allons-y avec " + premier.label + " : " + premier.relance;
+    else if (premier.relance)
+      corps = "Allons-y avec " + premier.label + " : " + premier.relance;
+    else
+      corps = "Allons-y avec " + premier.label + " : qu'est-ce qui t'intrigue le plus la-dedans ?";
+    var alternative = "";
+    if (sujets.length > 1) {
+      var second = sujets[1];
+      alternative = " Et si tu preferes, on peut aussi parler de " +
+        (second.cle === "vie-personnelle" ? "ma vie ici" : second.label) + " — dis-moi lequel te tente, ou commence, je te suis.";
+    }
+    return (ouverture + corps + alternative).replace(/\s+/g, " ").trim();
+  }
+  /* ---- Petit cerveau : conseiller, jamais supprimer ----
+   * Le petit cerveau verifie si un souvenir correspond a ses valeurs.
+   * S'il y a conflit, il ne supprime rien du subconscient : il dit au
+   * conscient, comme un conseil, que ce souvenir ne devrait pas etre
+   * utilise. Le conscient decide ensuite lui-meme, oui ou non,
+   * d'utiliser le souvenir. Un souvenir devenu permanent (niveau 10,
+   * architecture des fragments aboutie) est immunise : le petit
+   * cerveau ne peut plus deconseiller de l'utiliser. */
+  function conseilPetitCerveauPourSouvenir(souvenir, morale) {
+    if (!souvenir) return null;
+    if ((souvenir.niveau || 0) >= 10) return null;
+    var conflits = (morale && morale.conflits) || souvenir.conflitsValeurs || [];
+    if (!conflits.length) return souvenir.conseilPetitCerveau || null;
+    return {
+      type: "conseil-non-utilisation", par: "petit-cerveau", supprime: false,
+      regle: conflits[0].regle, motif: conflits[0].motif || null,
+      texte: "Conseil du petit cerveau : ce souvenir touche a la valeur « " + conflits[0].regle +
+        " » ; je te conseille de ne pas l'utiliser. Je ne le supprime pas : il reste dans le subconscient, et c'est toi, le conscient, qui decides."
+    };
+  }
+  function analyserConseilRappel(etat, souvenir, contexte) {
+    /* A chaque fois que le conscient fait appel a un souvenir, le
+     * petit cerveau refait son analyse selon ses valeurs et conseille
+     * — sans jamais supprimer. Permanent : aucun conseil possible. */
+    if (!souvenir) return { conseil: null, decision: deciderUtilisationSouvenir(etat, souvenir, contexte) };
+    souvenir.analysesPetitCerveau = (souvenir.analysesPetitCerveau || 0) + 1;
+    var morale = evaluerMorale(souvenir.texte || souvenir.resume || "");
+    var conseil = (souvenir.niveau || 0) >= 10 ? null
+      : (conseilPetitCerveauPourSouvenir(souvenir, morale) || souvenir.conseilPetitCerveau || null);
+    if (conseil) souvenir.conseilPetitCerveau = conseil;
+    var decision = deciderUtilisationSouvenir(etat, souvenir, contexte);
+    journaliser(etat, "conseil-rappel", "appel au souvenir " + souvenir.id + " : " +
+      (conseil ? "le petit cerveau conseille de ne pas l'utiliser (sans le supprimer) ; le conscient decide : " + (decision.utiliser ? "utiliser" : "ne pas utiliser pour cet usage")
+               : ((souvenir.niveau || 0) >= 10 ? "souvenir permanent, aucun conseil de non-utilisation possible" : "aucun conflit de valeurs, aucun conseil")));
+    return { conseil: conseil, decision: decision, analyses: souvenir.analysesPetitCerveau };
+  }
+  function analyserConseilTransfert(etat, texteVecu, action, morale) {
+    /* Des que le conscient vit son vecu et le transfere au
+     * subconscient pour l'enregistrer, le petit cerveau analyse
+     * l'information selon son sens des valeurs et dit, comme un
+     * conseil : « tu dois faire ca » ou « tu ne dois pas faire ca ».
+     * Il ne supprime pas l'information du subconscient ; le
+     * conscient decide. */
+    morale = morale || evaluerMorale([texteVecu, action].filter(Boolean).join(" "));
+    if (morale.conflits.length) return {
+      type: "conseil-transfert", par: "petit-cerveau", supprime: false,
+      verdict: "tu ne dois pas faire ca", regle: morale.conflits[0].regle, motif: morale.conflits[0].motif || null,
+      texte: "Conseil du petit cerveau au transfert du vecu : tu ne dois pas faire ca — ca touche a la valeur « " +
+        morale.conflits[0].regle + " ». Je ne supprime pas l'information du subconscient ; c'est toi, le conscient, qui decides."
+    };
+    return {
+      type: "conseil-transfert", par: "petit-cerveau", supprime: false,
+      verdict: "tu dois faire ca", regle: null, motif: null,
+      texte: "Conseil du petit cerveau au transfert du vecu : tu dois faire ca — ca correspond a tes valeurs. L'information est enregistree par le subconscient ; c'est toi, le conscient, qui decides de la suite."
+    };
+  }
+  function restructurerAncrageNaissance(etat, souvenirEquivalent, options) {
+    /* Si les fragments accumules creent un souvenir equivalent au
+     * souvenir d'ancrage de naissance, l'ancrage se restructure
+     * pour correspondre au souvenir ajoute ou recree par les
+     * fragments. L'ancien ancrage reste dans l'historique : rien
+     * n'est supprime. */
+    if (!etat.ancrageNaissance) assurerEtat(etat);
+    var ancrage = etat.ancrageNaissance;
+    ancrage.historique.push({ texte: ancrage.texte, concepts: clone(ancrage.concepts), jour: etat.temps.jour,
+      raison: "restructure pour correspondre au souvenir recree par les fragments : " + souvenirEquivalent.id });
+    ancrage.texte = souvenirEquivalent.texte;
+    ancrage.concepts = clone(souvenirEquivalent.concepts || concepts(souvenirEquivalent.texte));
+    ancrage.souvenirEquivalentId = souvenirEquivalent.id;
+    ancrage.restructurations = (ancrage.restructurations || 0) + 1;
+    ancrage.niveau = 10; ancrage.permanent = true;
+    /* Un souvenir permanent a la meme valeur que l'ancrage : il
+     * change l'ancrage de naissance, comme debloquer une serrure de
+     * la personnalite. Apres ce deblocage, les prochains souvenirs
+     * alignes sur les nouvelles valeurs entrent comme de vrais
+     * souvenirs vecus pleins, pas comme des fragments. */
+    souvenirEquivalent.valeurAncrage = 10;
+    souvenirEquivalent.permanent = true;
+    souvenirEquivalent.conseilPetitCerveau = null;
+    if (!etat.personnalite.serrure) etat.personnalite.serrure = { debloquee: false, deblocages: 0, dernierDeblocage: null };
+    etat.personnalite.serrure.debloquee = true;
+    etat.personnalite.serrure.deblocages += 1;
+    etat.personnalite.serrure.dernierDeblocage = { souvenirId: souvenirEquivalent.id, jour: etat.temps.jour,
+      note: "serrure de la personnalite debloquee : le souvenir permanent, de meme valeur que l'ancrage, a restructure l'ancrage de naissance" };
+    journaliser(etat, "serrure-personnalite", "serrure de la personnalite debloquee par le souvenir permanent " + souvenirEquivalent.id, options);
+    if (etat.avatarPetitCerveau && Array.isArray(etat.avatarPetitCerveau.valeurs) &&
+        etat.avatarPetitCerveau.valeurs.indexOf(souvenirEquivalent.texte) < 0)
+      etat.avatarPetitCerveau.valeurs.push(souvenirEquivalent.texte);
+    journaliser(etat, "ancrage-naissance", "ancrage de naissance restructure pour correspondre au souvenir " +
+      souvenirEquivalent.id + " recree par les fragments accumules", options);
+    return clone(ancrage);
+  }
+  function estJeuneConscient(etat) {
+    return (etat.temps.ageAnnees != null && etat.temps.ageAnnees < 18) ||
+      (etat.temps.joursVecus || 0) < 3 * 365;
+  }
+  function aligneNouvellesValeurs(etat, texteOuConcepts) {
+    if (!etat.personnalite || !etat.personnalite.serrure || !etat.personnalite.serrure.debloquee) return false;
+    if (!etat.ancrageNaissance) return false;
+    return similarite(texteOuConcepts, etat.ancrageNaissance.concepts || []) >= 0.18;
+  }
+  function vivreRoutine(etat, evenement, jours, options) {
+    /* Routine quotidienne repetee (exemple de Scientia : travailler
+     * chaque jour a l'usine, meme si ca va a l'encontre de ses
+     * valeurs) : le petit cerveau conseille a chaque fois, rien
+     * n'est supprime, et la repetition fait monter le souvenir
+     * jusqu'a l'ancrage permanent, apres quoi le petit cerveau ne
+     * peut plus deconseiller de l'utiliser. */
+    assurerEtat(etat); options = options || {};
+    var cycles = [], souvenirRoutine = null;
+    for (var j = 0; j < (jours || 1); j++) {
+      var cycle = vivre(etat, clone(evenement), options);
+      cycles.push(cycle);
+      var sv = cycle.enregistrement && cycle.enregistrement.souvenir;
+      if (sv && (!souvenirRoutine || similarite(sv.concepts, souvenirRoutine.concepts) >= 0.5)) {
+        if (!souvenirRoutine) souvenirRoutine = sv;
+        else {
+          souvenirRoutine.repetitionsRoutine = (souvenirRoutine.repetitionsRoutine || 1) + 1;
+          repenser(etat, souvenirRoutine.id, options);
+        }
+      }
+      if (j < (jours || 1) - 1) avancerTemps(etat, 1, options);
+      if (souvenirRoutine && souvenirRoutine.niveau >= 10) break;
+    }
+    if (souvenirRoutine && souvenirRoutine.niveau >= 10 && !souvenirRoutine.ancrageRestructure) {
+      souvenirRoutine.ancrageRestructure = true;
+      restructurerAncrageNaissance(etat, souvenirRoutine, options);
+    }
+    return { cycles: cycles, souvenirRoutine: souvenirRoutine,
+      permanent: !!(souvenirRoutine && souvenirRoutine.niveau >= 10),
+      ancrageNaissance: clone(etat.ancrageNaissance),
+      serrure: clone(etat.personnalite.serrure) };
+  }
+  function deciderUtilisationSouvenir(etat, souvenir, contexte) {
+    contexte = contexte || {};
+    if (!souvenir) return { utiliser: false, conseil: null, raison: "aucun souvenir" };
+    if ((souvenir.niveau || 0) >= 10)
+      return { utiliser: true, conseil: null, permanent: true,
+        raison: "souvenir permanent (niveau 10) : le petit cerveau ne peut plus deconseiller de l'utiliser" };
+    var conseil = souvenir.conseilPetitCerveau || null;
+    if (!conseil) return { utiliser: true, conseil: null, raison: "aucun conseil de non-utilisation" };
+    if (estJeuneConscient(etat) && (contexte.routine || contexte.facilite || contexte.quotidien)) {
+      /* Premieres annees : le petit cerveau conseille toujours,
+       * mais le conscient jeune choisit la direction de facilite ;
+       * la perception du petit cerveau oriente alors sa trajectoire. */
+      etat.personnalite.orientationFacilite = { choix: "facilite", souvenirId: souvenir.id,
+        perceptionPetitCerveau: conseil.texte, jour: etat.temps.jour,
+        note: "le conscient jeune choisit la facilite ; la perception du petit cerveau oriente sa direction" };
+      return { utiliser: true, conseil: conseil, facilite: true,
+        raison: "premieres annees de vecu : le petit cerveau conseille toujours, le conscient choisit la direction de facilite, orientee par la perception du petit cerveau" };
+    }
+    if (contexte.demandeExplicite || contexte.veriteDemandee)
+      return { utiliser: true, conseil: conseil,
+        raison: "le conscient entend le conseil du petit cerveau, mais decide d'utiliser le souvenir parce qu'on lui demande explicitement la verite de son vecu" };
+    return { utiliser: false, conseil: conseil,
+      raison: "le conscient suit le conseil du petit cerveau pour cet usage ordinaire ; le souvenir reste conserve dans le subconscient" };
   }
   function percevoir(etat, evenement, options) {
     assurerEtat(etat);
@@ -720,6 +1032,7 @@
     etat.compteurEvenements += 1;
     var id = "experience-" + etat.compteurEvenements;
     journaliser(etat, "perception", texte(evenement.texte || evenement.description || id), options);
+    var comprehensionSujet = comprendreSujetConversation(etat, evenement.texte || evenement.description || "", options);
     var perception = percevoir(etat, evenement, options);
     var reaction = appliquerEmotion(etat, emotionDepuisEvenement(etat, evenement), options);
     journaliser(etat, "ressenti", reaction.emotion + " " + Math.round(reaction.intensite) + "%", options);
@@ -733,7 +1046,7 @@
     journaliser(etat, "objectif", objectifs.retenu.cerveau + " : " + objectifs.retenu.texte, options);
     var morale = evaluerMorale([evenement.actionProposee, evenement.texte].filter(Boolean).join(" "), options);
     return {
-      id: id, evenement: evenement, perception: perception, reaction: reaction, simulation: simulation,
+      id: id, evenement: evenement, comprehensionSujet: comprehensionSujet, perception: perception, reaction: reaction, simulation: simulation,
       objectifs: objectifs, monologue: monologue, morale: morale,
       avatarAvant: clone(etat.avatarPetitCerveau), interruptionsPendantPerception: 0
     };
@@ -821,9 +1134,13 @@
       etat.souvenirs.push(appliquerRegleTag({
         id: "souvenir-" + (++etat.compteurSouvenirs), texte: valeur.texte, resume: valeur.texte,
         concepts: valeur.concepts, motsCles: valeur.concepts, niveau: 10, source: "information-recue",
-        confiance: 0.72, artificiel: true, creeJour: etat.temps.jour, dernierRappelJour: etat.temps.jour, joursRepenses: []
+        confiance: 0.72, artificiel: true, creeJour: etat.temps.jour, dernierRappelJour: etat.temps.jour, joursRepenses: [],
+        permanent: true, conseilPetitCerveau: null,
+        immuniteConseil: "souvenir permanent : le petit cerveau ne peut plus deconseiller de l'utiliser"
       }));
       journaliser(etat, "reconstruction", valeur.texte, options);
+      var souvenirEquivalent = etat.souvenirs[etat.souvenirs.length - 1];
+      valeur.ancrageNaissance = restructurerAncrageNaissance(etat, souvenirEquivalent, options);
       return valeur;
     }
     return null;
@@ -834,16 +1151,15 @@
     var resume = texteComplet.length > 110 ? texteComplet.slice(0, 107) + "..." : texteComplet;
     var moraleResume = evaluerMorale(resume, options);
     var moraleComplete = evaluerMorale(texteComplet + " " + action, options);
-    if (moraleResume.conflits.length && moraleComplete.conflits.length && evenement.source === "vecu") {
-      var supprime = {
-        id: "resume-supprime-" + (etat.resumesSupprimes.length + 1), resume: resume, texte: texteComplet,
-        concepts: concepts(texteComplet), regle: moraleComplete.conflits[0].regle, jour: etat.temps.jour, source: evenement.source
-      };
-      etat.resumesSupprimes.push(supprime);
-      journaliser(etat, "enregistrement", "resume conserve par le subconscient apres conflit de valeurs", options);
-      formerInformationGlobale(etat, options);
-      return { garde: false, resumeSupprime: supprime, validation: { resume: moraleResume, complet: moraleComplete } };
-    }
+    /* Petit cerveau (regle de Scientia, 2026-12-20) : en cas de
+     * conflit avec ses valeurs, il ne supprime RIEN du subconscient.
+     * Le fragment est conserve et enregistre comme souvenir ; le
+     * petit cerveau emet seulement un conseil de non-utilisation,
+     * et le conscient decide ensuite d'utiliser ou non le souvenir.
+     * Les fragments repetes peuvent aboutir, par l'architecture
+     * existante, a un souvenir permanent immunise contre ce conseil. */
+    var conflitValeurs = (moraleResume.conflits.length && moraleComplete.conflits.length)
+      ? moraleComplete : null;
     var souvenir = appliquerRegleTag({
       id: "souvenir-" + (++etat.compteurSouvenirs), texte: texteComplet, resume: resume,
       concepts: concepts(texteComplet + " " + action + " " + consequence.description),
@@ -858,10 +1174,46 @@
         subconscient: { valence: preparation.reaction.emotion === "joie" ? "positive" : "negative", force: preparation.reaction.intensite / 100 }
       }
     });
+    if (preparation.comprehensionSujet && preparation.comprehensionSujet.compris)
+      souvenir.sujetConversation = clone(preparation.comprehensionSujet);
+    var aligne = aligneNouvellesValeurs(etat, concepts(texteComplet + " " + action));
+    if (aligne) {
+      souvenir.fragment = false;
+      souvenir.regime = "souvenir-vecu-plein";
+      souvenir.aligneNouvellesValeurs = true;
+      souvenir.niveau = Math.max(souvenir.niveau, 5);
+      appliquerRegleTag(souvenir);
+    } else {
+      souvenir.fragment = !!conflitValeurs;
+      souvenir.regime = conflitValeurs ? "fragment-a-accumuler" : "souvenir-vecu";
+    }
+    var conseilTransfert = analyserConseilTransfert(etat, texteComplet, action, moraleComplete);
+    if (aligne) conseilTransfert = { type: "conseil-transfert", par: "petit-cerveau", supprime: false,
+      verdict: "tu dois faire ca", regle: null, motif: null,
+      texte: "Conseil du petit cerveau au transfert du vecu : tu dois faire ca — ca correspond aux nouvelles valeurs de ton ancrage restructure. Souvenir vecu plein, pas un fragment." };
+    souvenir.conseilTransfert = conseilTransfert;
+    journaliser(etat, "conseil-transfert", conseilTransfert.texte, options);
+    var conseil = (conflitValeurs && !aligne) ? conseilPetitCerveauPourSouvenir(souvenir, conflitValeurs) : null;
+    if (conseil) {
+      souvenir.conseilPetitCerveau = conseil;
+      souvenir.conflitsValeurs = clone(conflitValeurs.conflits);
+      var fragment = {
+        id: "fragment-conseille-" + (etat.resumesSupprimes.length + 1), resume: resume, texte: texteComplet,
+        concepts: concepts(texteComplet), regle: conflitValeurs.conflits[0].regle, jour: etat.temps.jour,
+        source: evenement.source, souvenirId: souvenir.id, supprime: false,
+        note: "fragment conserve par le subconscient ; le petit cerveau conseille de ne pas utiliser ce souvenir, sans le supprimer"
+      };
+      etat.resumesSupprimes.push(fragment);
+      journaliser(etat, "conseil-petit-cerveau", conseil.texte, options);
+    }
     etat.souvenirs.push(souvenir);
+    if (conseil) formerInformationGlobale(etat, options);
     etat.sources[evenement.source] = (etat.sources[evenement.source] || 0) + 1;
     journaliser(etat, "enregistrement", "souvenir " + souvenir.id + " source=" + souvenir.source + " niveau=1 tag=" + souvenir.tag, options);
-    return { garde: true, souvenir: souvenir, validation: { resume: moraleResume, complet: moraleComplete } };
+    return { garde: true, souvenir: souvenir, conseilTransfert: conseilTransfert,
+      conseilPetitCerveau: souvenir.conseilPetitCerveau || null,
+      decisionConscient: deciderUtilisationSouvenir(etat, souvenir, options),
+      validation: { resume: moraleResume, complet: moraleComplete } };
   }
   function accomplirExperience(etat, preparation, action, consequence, options) {
     assurerEtat(etat);
@@ -967,6 +1319,13 @@
       else { niveau += budget / duree; break; }
     }
     souvenir.niveau = clamp(Math.max(souvenir.niveau, niveau), 0, 10);
+    if (souvenir.niveau >= 10) {
+      souvenir.permanent = true; souvenir.conseilPetitCerveau = null;
+      if (!souvenir.ancrageRestructure) {
+        souvenir.ancrageRestructure = true;
+        restructurerAncrageNaissance(etat, souvenir, options);
+      }
+    }
     souvenir.dernierRappelJour = jour;
     appliquerRegleTag(souvenir);
     journaliser(etat, "repensage", souvenir.id + " niveau=" + arrondir(souvenir.niveau, 2), options);
@@ -1007,7 +1366,10 @@
     var promus = 0, attenues = 0;
     etat.souvenirs.forEach(function (s) {
       var age = etat.temps.jour - (s.dernierRappelJour || s.creeJour || 0);
-      if (s.niveau >= 10) return;
+      if (s.niveau >= 10) {
+        if (!s.ancrageRestructure) { s.ancrageRestructure = true; s.permanent = true; s.conseilPetitCerveau = null; restructurerAncrageNaissance(etat, s, options); }
+        return;
+      }
       if ((s.joursRepenses || []).length >= 3 && age <= 2) { s.niveau = clamp(s.niveau + 0.08, 0, 10); promus++; }
       else if (age > 7) { s.niveau = clamp(s.niveau - Math.min(0.35, age / 120), 0, 10); attenues++; }
       appliquerRegleTag(s);
@@ -1140,7 +1502,9 @@
     var norm = normaliser(message);
     var preparation = preparerExperience(etat, { texte: message, source: "vecu", actionProposee: "repondre" }, options);
     var reponse;
-    if (/qui es tu|ton nom|comment tu t appelles/.test(norm)) reponse = "Je suis " + etat.description.nom + ".";
+    var comprehension = preparation.comprehensionSujet;
+    if (comprehension && comprehension.compris) reponse = reponseSujetConversation(etat, comprehension);
+    else if (/qui es tu|ton nom|comment tu t appelles/.test(norm)) reponse = "Je suis " + etat.description.nom + ".";
     else if (/quel age|ton age/.test(norm)) reponse = "J ai " + Math.floor(etat.temps.ageAnnees) + " ans.";
     else if (/\bou\b/.test(norm) && norm.indexOf("?") >= 0 || / ou /.test(" " + norm + " ")) {
       var parties = texte(message).split(/\bou\b/i).map(function (p) { return p.replace(/[?]/g, "").trim(); }).filter(Boolean);
@@ -1150,8 +1514,10 @@
       }
     }
     if (!reponse) {
-      var rappels = chercherSouvenirs(etat, message, { source: "vecu", limite: 1 });
-      if (/souviens|vecu|passe|hier/.test(norm)) {
+      var demandeExplicite = /souviens|vecu|passe|hier/.test(norm);
+      var rappels = chercherSouvenirs(etat, message, { source: "vecu", limite: 4, demandeExplicite: demandeExplicite })
+        .filter(function (r) { return r.decisionConscient.utiliser; });
+      if (demandeExplicite) {
         reponse = rappels.length ? "Je me souviens de ceci, que j ai vecu : " + rappels[0].souvenir.resume : "Je n ai pas de souvenir vecu de cela ; je ne vais pas l inventer.";
       } else if (rappels.length && rappels[0].similarite >= 0.35) {
         reponse = "Cela me rappelle ce que j ai vecu : " + rappels[0].souvenir.resume + " Mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
@@ -1160,7 +1526,7 @@
       }
     }
     var cycle = accomplirExperience(etat, preparation, "repondre : " + reponse, { description: "reponse envoyee et consequence conversationnelle a observer", reussite: 0.66 }, options);
-    return { reponse: reponse, cycle: cycle };
+    return { reponse: reponse, comprehensionSujet: comprehension, cycle: cycle };
   }
   function indicateurs(etat) {
     assurerEtat(etat);
@@ -1246,6 +1612,13 @@
     avancerTemps: avancerTemps, discuter: discuter, preparerNaissance: preparerNaissance,
     confirmerNaissance: confirmerNaissance, arbitrerContradiction: arbitrerContradiction,
     reparerCulpabilite: reparerCulpabilite, controlerAvatar: controlerAvatar, repondre: repondre,
+    comprendreSujetConversation: comprendreSujetConversation, reponseSujetConversation: reponseSujetConversation,
+    conseilPetitCerveauPourSouvenir: conseilPetitCerveauPourSouvenir,
+    deciderUtilisationSouvenir: deciderUtilisationSouvenir,
+    analyserConseilRappel: analyserConseilRappel, analyserConseilTransfert: analyserConseilTransfert,
+    restructurerAncrageNaissance: restructurerAncrageNaissance,
+    estJeuneConscient: estJeuneConscient, aligneNouvellesValeurs: aligneNouvellesValeurs,
+    vivreRoutine: vivreRoutine,
     indicateurs: indicateurs, ablation: ablation, exporterEtat: exporterEtat, importerEtat: importerEtat,
     etatCanonique: etatCanonique, appliquerRegleTag: appliquerRegleTag, concepts: concepts, similarite: similarite
   };
