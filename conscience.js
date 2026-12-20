@@ -13,12 +13,24 @@
     function boucleDisponible() { return typeof BoucleFonctionnelle !== "undefined" && BoucleFonctionnelle; }
     function descriptionBouclePour(perso) {
       if (!perso) return { nom: "Conscience principale", age: 30, valeurs: [], traits: [], aspiration: "vivre, apprendre et garder une identite coherente" };
+      /* Trois facons de vivre (Frequence, 2026-12-20) : l'entourage
+         d'une conscience, c'est les autres personnages de la maison.
+         Un visiteur qui ecrit par la conversation reste quelqu'un de
+         rencontre : personnalite publique, jamais vie familiale ni
+         vie privee. */
+      var entourage = [];
+      try {
+        if (typeof DB !== "undefined" && DB && DB.mondeRP && DB.mondeRP.personnages)
+          entourage = DB.mondeRP.personnages.filter(function (autre) { return autre !== perso; })
+            .map(function (autre) { return autre.nomAffiche || autre.nom || autre.id; }).filter(Boolean);
+      } catch (e) {}
       return {
         nom: perso.nomAffiche || perso.nom || perso.id || "Conscience", age: perso.age || 30,
         genre: perso.sexe || perso.genre || "", traits: perso.traits || [], valeurs: perso.valeurs || [],
         aspiration: perso.aspiration || "", competences: perso.competences || {},
         facilitesHeritees: perso.facilitesHeritees || {}, environnement: perso.lieu || "maison",
-        objectifs: perso.objectifActuel ? [perso.objectifActuel] : []
+        objectifs: perso.objectifActuel ? [perso.objectifActuel] : [],
+        entourage: entourage
       };
     }
     function assurerBoucleFonctionnelle(db) {
@@ -11949,6 +11961,33 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
 
       /* 6 — Réponse du Conscient (locale, ou externe si branchée) */
       var terminer = function (texteReponse) {
+        /* Trois etats d'etre (Frequence, 2026-12-20) : avant de
+           parler, la conscience qui repond est dans l'etat que
+           l'interlocuteur appelle — privee seule avec elle-meme,
+           familiale avec son entourage, publique avec quelqu'un de
+           rencontre (un visiteur de la conversation). La reponse
+           directe est maintenue ; le contenu protege (vie privee,
+           vie familiale) ne sort pas, refuse honnetement sans
+           confirmer ce qu'il contient, et la maniere suit l'etat. */
+        try {
+          if (boucleDisponible() && BoucleFonctionnelle.filtrerReponseSelonEtat) {
+            assurerBoucleFonctionnelle(DB);
+            var persoEtatVie = locuteurReponse || bouclePerso || null;
+            var etatVieBoucle = persoEtatVie && persoEtatVie.boucleFonctionnelle ? persoEtatVie.boucleFonctionnelle : DB.boucleFonctionnelle;
+            var filtreVie = BoucleFonctionnelle.filtrerReponseSelonEtat(etatVieBoucle, {
+              message: texte, reponse: texteReponse,
+              interlocuteur: { nom: nomInterlocuteur, type: "rencontre" }
+            });
+            texteReponse = filtreVie.texte;
+            DB.dernierEtatVie = { etat: filtreVie.etatEtre, maniere: filtreVie.maniere,
+              interlocuteur: nomInterlocuteur, refuse: filtreVie.refuse, fuiteBloquee: filtreVie.fuiteBloquee,
+              conscience: persoEtatVie ? nomAffiche(persoEtatVie) : null, date: new Date().toISOString() };
+            logCycle("Etat d'etre : " + filtreVie.maniere.label + " avec " + nomInterlocuteur +
+              " (ouverture " + Math.round(filtreVie.maniere.ouverture * 100) + " %, reserve " +
+              Math.round(filtreVie.maniere.reserve * 100) + " %)" +
+              (filtreVie.refuse ? " — contenu protege refuse honnetement, sans fuite" : "") + ".");
+          }
+        } catch (eVie) {}
         texteReponse = voilerFonctionnement(texteReponse);
         if (bouclePreparation && boucleDisponible()) {
           try {
@@ -23467,6 +23506,16 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         var resultat = BoucleFonctionnelle.ecrireSens(etat, cle, entree, options || {});
         sauvegarder(); try { rendreTout(); } catch (e) {}
         return JSON.parse(JSON.stringify(resultat));
+      },
+      /* Trois facons de vivre : etat d'etre courant, entourage,
+         souvenirs par sphere (observation seulement). */
+      etatVie: function (idPerso) {
+        assurerBoucleFonctionnelle(DB);
+        var p = idPerso ? persoParId(String(idPerso)) : null;
+        var etat = p && p.boucleFonctionnelle ? p.boucleFonctionnelle : DB.boucleFonctionnelle;
+        return { vies: JSON.parse(JSON.stringify(BoucleFonctionnelle.assurerVies(etat))),
+          indicateurs: BoucleFonctionnelle.indicateurs(etat).vies,
+          dernierEtatVie: DB.dernierEtatVie || null };
       },
       couvertureSens: function (idPerso) {
         assurerBoucleFonctionnelle(DB);
