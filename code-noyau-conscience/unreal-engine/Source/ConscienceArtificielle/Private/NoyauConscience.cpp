@@ -12,8 +12,8 @@ const std::vector<std::string> EMOTIONS = {
     "culpabilité", "fierté", "amour", "ennui", "espoir", "anxiété",
     "gratitude", "solitude", "calme", "frustration", "jalousie", "doute",
     "faim", "fatigue", "confiance", "anticipation", "mépris", "tendresse",
-    "soulagement"
-}; // 26 émotions
+    "soulagement", "curiosite", "emerveillement", "nostalgie", "compassion"
+}; // 30 patterns émotionnels
 
 double PlafondEmotion(const std::string& emotion) {
     if (emotion == "colère") return 75.0;

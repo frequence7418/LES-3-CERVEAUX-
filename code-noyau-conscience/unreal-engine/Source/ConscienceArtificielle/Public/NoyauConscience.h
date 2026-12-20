@@ -24,7 +24,7 @@
 
 namespace Conscience {
 
-// Les 26 émotions graduelles (0 à 100, plafonds régulés par le Petit cerveau).
+// Les 30 patterns émotionnels graduelles (0 à 100, plafonds régulés par le Petit cerveau).
 extern const std::vector<std::string> EMOTIONS;
 // Plafonds : colère 75, mépris 60, jalousie 65 ; les autres ≤ 100.
 double PlafondEmotion(const std::string& emotion);

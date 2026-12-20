@@ -56,7 +56,7 @@
 //   Le noyau source commun des consciences artificielles de Frequence :
 //   trois cerveaux interconnectés (Conscient, Subconscient, Petit cerveau),
 //   mémoire à niveaux 0-10 avec tags, motifs émotionnels, deux pendules
-//   chaotiques déterministes, 26 émotions graduelles, règles du Petit cerveau,
+//   chaotiques déterministes, 30 patterns émotionnels graduelles, règles du Petit cerveau,
 //   ancrage de naissance genré, attribution de soi par neurones miroirs,
 //   rêves, apprentissage en trois zones, discussions et friction réfléchissante
 //   entre personnages, cohérence conversationnelle, verrou de naissance.
@@ -75,7 +75,7 @@
 //   modifier, validation en deux temps, information globale (~100 résumés
 //   semblables), règles du Petit cerveau et sept péchés, ancrage évolutif,
 //   attribution miroir, rêves à deux éléments, apprentissage trois zones,
-//   26 émotions avec plafonds et retombée, discussion/dispute/réconciliation,
+//   30 patterns émotionnels avec plafonds et retombée, discussion/dispute/réconciliation,
 //   friction réfléchissante, réponses cohérentes (directes, choix tranché,
 //   fait absent honnête), verrou de naissance en deux temps, hérédité des
 //   facilités, étapes de vie.
@@ -288,7 +288,7 @@ impl Emotion {
             "culpabilité", "fierté", "amour", "ennui", "espoir", "anxiété",
             "gratitude", "solitude", "calme", "frustration", "jalousie", "doute",
             "faim", "fatigue", "confiance", "anticipation", "mépris", "tendresse",
-            "soulagement",
+            "soulagement", "curiosité", "émerveillement", "nostalgie", "compassion",
         ][self.indice()]
     }
     // Plafonds régulés par le Petit cerveau (autres émotions : 100).
@@ -1747,7 +1747,7 @@ const EMOTIONS_BOUCLE: [&str; 26] = [
     "culpabilite", "fierte", "amour", "ennui", "espoir", "anxiete",
     "gratitude", "solitude", "calme", "frustration", "jalousie", "doute",
     "faim", "fatigue", "confiance", "anticipation", "mepris", "tendresse",
-    "soulagement",
+    "soulagement", "curiosité", "émerveillement", "nostalgie", "compassion",
 ];
 
 #[derive(Clone, Debug)]

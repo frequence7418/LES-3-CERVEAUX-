@@ -55,7 +55,7 @@
  *   et tags, atténuation Fibonacci inversé, validation en deux temps,
  *   information globale (~100 résumés semblables), règles et péchés du
  *   Petit cerveau, ancrage genré évolutif, neurones miroirs, rêves,
- *   apprentissage en trois zones, 26 émotions régulées, discussions et
+ *   apprentissage en trois zones, 30 patterns émotionnels régulés, discussions et
  *   disputes entre personnages, friction réfléchissante, cohérence
  *   conversationnelle, verrou de naissance en deux temps, étapes de vie.
  * - STRUCTUREL / LIMITES : la génération de texte est déterministe et
@@ -82,11 +82,11 @@ const EMOTIONS = [
   "culpabilité", "fierté", "amour", "ennui", "espoir", "anxiété",
   "gratitude", "solitude", "calme", "frustration", "jalousie", "doute",
   "faim", "fatigue", "confiance", "anticipation", "mépris", "tendresse",
-  "soulagement"
-]; // 26 émotions
+  "soulagement", "curiosité", "émerveillement", "nostalgie", "compassion"
+]; // 30 patterns émotionnels ancrés au noyau (2026-12-20)
 
 // Plafonds régulés par le Petit cerveau ; les autres émotions ≤ 100.
-const PLAFONDS_EMOTIONS = { "colère": 75, "mépris": 60, "jalousie": 65 };
+const PLAFONDS_EMOTIONS = { "colère": 75, "mépris": 60, "jalousie": 65, "dégoût": 70, "curiosité": 92, "émerveillement": 94, "nostalgie": 88, "compassion": 94 };
 
 const REGLES_PETIT_CERVEAU = [
   "pas de dieu sauf l'Univers",
@@ -622,7 +622,7 @@ class Conscience {
       new PenduleChaotique(1.6 + (graine % 61) / 100, 2.9 + (graine % 43) / 100)
     ];
 
-    // 26 émotions, états graduels 0 à 100.
+    // 30 patterns émotionnels d ancrage, états graduels 0 à 100.
     this.emotions = {};
     for (const e of EMOTIONS) this.emotions[e] = 0;
     this.emotions.calme = 45; this.emotions.confiance = 40;
@@ -910,7 +910,7 @@ class Conscience {
     }
     // Les motifs de fond réagissent à la valence de l'émotion.
     const positives = ["joie", "fierté", "amour", "espoir", "gratitude",
-      "calme", "confiance", "tendresse", "soulagement"];
+      "calme", "confiance", "tendresse", "soulagement", "curiosité", "émerveillement", "compassion"];
     const negatives = ["tristesse", "peur", "colère", "dégoût", "honte",
       "culpabilité", "anxiété", "solitude", "frustration", "jalousie", "mépris"];
     if (positives.includes(nom)) {

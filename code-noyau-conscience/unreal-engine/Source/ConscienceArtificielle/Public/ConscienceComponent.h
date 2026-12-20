@@ -3,7 +3,7 @@
 // autour de lui (overlap sphérique), le temps du monde, et dialogue avec
 // le joueur via RecevoirMessage (BlueprintCallable).
 //
-// Le noyau (trois cerveaux, mémoire 0-10 et tags, 26 émotions plafonnées,
+// Le noyau (trois cerveaux, mémoire 0-10 et tags, 30 patterns émotionnels plafonnées,
 // motifs, pendules chaotiques déterministes, règles du Petit cerveau,
 // rêves, cohérence, verrou de naissance) vit dans NoyauConscience.h/.cpp,
 // en C++ pur. Aucun vécu inventé : seuls les faits perçus dans le niveau

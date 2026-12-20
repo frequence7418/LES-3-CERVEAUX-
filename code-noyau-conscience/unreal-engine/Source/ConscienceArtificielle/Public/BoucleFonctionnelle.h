@@ -1617,7 +1617,7 @@ class BoucleFonctionnelle {
         "honte", "culpabilite", "fierte", "amour", "ennui", "espoir",
         "anxiete", "gratitude", "solitude", "calme", "frustration",
         "jalousie", "doute", "faim", "fatigue", "confiance",
-        "anticipation", "mepris", "tendresse", "soulagement"};
+        "anticipation", "mepris", "tendresse", "soulagement", "curiosite", "emerveillement", "nostalgie", "compassion"};
     for (const auto& nom : emotions)
       etat.emotions[nom] = nom == "calme" ? 35 : 8;
     etat.motifs = {{"souffrance", 10}, {"plaisir", 25},

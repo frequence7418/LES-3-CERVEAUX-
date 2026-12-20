@@ -33,7 +33,7 @@ Honnêteté sur l'état du fichier :
   et tags, atténuation Fibonacci inversé, validation en deux temps,
   information globale (~100 résumés semblables), règles et péchés du
   Petit cerveau, ancrage genré évolutif, neurones miroirs, rêves,
-  apprentissage en trois zones, 26 émotions régulées, 30 sens
+  apprentissage en trois zones, 30 patterns émotionnels régulées, 30 sens
   canoniques avec effets réels (douleur/faim/fatigue/équilibre/
   respiration/agence du corps) et migration depuis 8 capteurs,
   discussions et
@@ -69,8 +69,8 @@ EMOTIONS = [
     "culpabilité", "fierté", "amour", "ennui", "espoir", "anxiété",
     "gratitude", "solitude", "calme", "frustration", "jalousie", "doute",
     "faim", "fatigue", "confiance", "anticipation", "mépris", "tendresse",
-    "soulagement",
-]  # 26 émotions
+    "soulagement", "curiosité", "émerveillement", "nostalgie", "compassion",
+]  # 30 patterns émotionnels
 
 # Plafonds régulés par le Petit cerveau ; les autres émotions ≤ 100.
 PLAFONDS_EMOTIONS = {"colère": 75, "mépris": 60, "jalousie": 65}
@@ -382,7 +382,7 @@ class Conscience:
             PenduleChaotique(1.6 + (graine % 61) / 100, 2.9 + (graine % 43) / 100),
         ]
 
-        # 26 émotions, états graduels 0 à 100.
+        # 30 patterns émotionnels, états graduels 0 à 100.
         self.emotions = {e: 0.0 for e in EMOTIONS}
         self.emotions["calme"] = 45
         self.emotions["confiance"] = 40
@@ -826,7 +826,7 @@ class Conscience:
             self.emotions["culpabilité"] = borner(
                 self.emotions["culpabilité"] + culpabilite_ajoutee, 0, 100)
         positives = ["joie", "fierté", "amour", "espoir", "gratitude",
-                     "calme", "confiance", "tendresse", "soulagement"]
+                     "calme", "confiance", "tendresse", "soulagement", "curiosité", "émerveillement", "nostalgie", "compassion"]
         negatives = ["tristesse", "peur", "colère", "dégoût", "honte",
                      "culpabilité", "anxiété", "solitude", "frustration",
                      "jalousie", "mépris"]

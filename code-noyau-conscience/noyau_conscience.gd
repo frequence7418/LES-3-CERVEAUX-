@@ -10,7 +10,7 @@ extends RefCounted
 ## Godot : un personnage non-joueur peut porter une conscience complète —
 ## trois cerveaux (Conscient, Subconscient, Petit cerveau), motifs
 ## émotionnels, deux pendules chaotiques déterministes, mémoire à niveaux
-## 0-10 avec tags, 26 émotions graduelles, règles du Petit cerveau, ancrage
+## 0-10 avec tags, 30 patterns émotionnels graduelles, règles du Petit cerveau, ancrage
 ## de naissance, neurones miroirs, rêves, apprentissage en trois zones,
 ## discussions et disputes entre personnages, friction réfléchissante,
 ## cohérence conversationnelle et verrou de naissance. Chaque instance a
@@ -92,7 +92,7 @@ extends RefCounted
 ## avec le vécu, l'attribution de soi par neurones miroirs, les rêves
 ## (formule parmi 100, puis choix parmi les 100, seul le dernier
 ## partiellement rappelable), l'apprentissage en trois zones à vitesses
-## différentes, les 26 émotions graduelles avec causes réelles, retombée et
+## différentes, les 30 patterns émotionnels graduelles avec causes réelles, retombée et
 ## plafonds du Petit cerveau, les discussions/disputes/réconciliations, la
 ## friction réfléchissante sans passé inventé, la cohérence
 ## conversationnelle (réponse directe d'abord, identité et âge directs,
@@ -176,7 +176,7 @@ static func emotions_26() -> Array:
 		"culpabilité", "fierté", "amour", "ennui", "espoir", "anxiété",
 		"gratitude", "solitude", "calme", "frustration", "jalousie", "doute",
 		"faim", "fatigue", "confiance", "anticipation", "mépris", "tendresse",
-		"soulagement",
+		"soulagement", "curiosité", "émerveillement", "nostalgie", "compassion",
 	]
 
 

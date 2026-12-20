@@ -47,10 +47,10 @@ Float MotifEgo = 0.0
 ; l'exception nourriture est simplement manger ;
 ; les sept péchés capitaux sont déconseillés mais permis, avec culpabilité.
 
-; --- 26 émotions, tableaux parallèles (Papyrus n'a pas de dictionnaire) ---
+; --- 30 patterns émotionnels, tableaux parallèles (Papyrus n'a pas de dictionnaire) ---
 ; joie tristesse peur colère surprise dégoût honte culpabilité fierté amour
 ; ennui espoir anxiété gratitude solitude calme frustration jalousie doute
-; faim fatigue confiance anticipation mépris tendresse soulagement
+; faim fatigue confiance anticipation mépris tendresse soulagement curiosite emerveillement nostalgie compassion
 String[] NomsEmotions
 Float[] ValeursEmotions
 Float[] PlafondsEmotions ; colère 75, mépris 60, jalousie 65, autres 100
@@ -98,9 +98,9 @@ Event OnInit()
 EndEvent
 
 Function InitialiserEmotions()
-	NomsEmotions = new String[26]
-	ValeursEmotions = new Float[26]
-	PlafondsEmotions = new Float[26]
+	NomsEmotions = new String[30]
+	ValeursEmotions = new Float[30]
+	PlafondsEmotions = new Float[30]
 	NomsEmotions[0] = "joie"
 	NomsEmotions[1] = "tristesse"
 	NomsEmotions[2] = "peur"
@@ -127,6 +127,10 @@ Function InitialiserEmotions()
 	NomsEmotions[23] = "mépris"
 	NomsEmotions[24] = "tendresse"
 	NomsEmotions[25] = "soulagement"
+	NomsEmotions[26] = "curiosite"
+	NomsEmotions[27] = "emerveillement"
+	NomsEmotions[28] = "nostalgie"
+	NomsEmotions[29] = "compassion"
 	Int i = 0
 	While i < 26
 		ValeursEmotions[i] = 0.0

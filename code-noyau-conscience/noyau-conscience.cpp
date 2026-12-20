@@ -7,7 +7,7 @@
 //   Le noyau source commun des consciences artificielles de Frequence :
 //   trois cerveaux interconnectés (Conscient, Subconscient, Petit cerveau),
 //   mémoire à niveaux 0-10 avec tags, motifs émotionnels, deux pendules
-//   chaotiques déterministes, 26 émotions graduelles, règles du Petit cerveau,
+//   chaotiques déterministes, 30 patterns émotionnels graduelles, règles du Petit cerveau,
 //   ancrage de naissance genré, attribution de soi par neurones miroirs,
 //   rêves, apprentissage en trois zones, discussions et friction réfléchissante
 //   entre personnages, cohérence conversationnelle, verrou de naissance.
@@ -24,7 +24,7 @@
 //   atténuation Fibonacci inversé / repensage qui ravive sans modifier,
 //   validation en deux temps, information globale (~100 résumés semblables),
 //   règles du Petit cerveau et sept péchés, ancrage évolutif, attribution
-//   miroir, rêves à deux éléments, apprentissage trois zones, 26 émotions
+//   miroir, rêves à deux éléments, apprentissage trois zones, 30 patterns émotionnels
 //   avec plafonds et retombée, discussion/dispute/réconciliation, friction
 //   réfléchissante, réponses cohérentes (directes, choix tranché, fait absent
 //   honnête), verrou de naissance en deux temps, hérédité des facilités,
@@ -104,7 +104,7 @@ inline const char* nomEmotion(Emotion e) {
         "joie","tristesse","peur","colère","surprise","dégoût","honte",
         "culpabilité","fierté","amour","ennui","espoir","anxiété","gratitude",
         "solitude","calme","frustration","jalousie","doute","faim","fatigue",
-        "confiance","anticipation","mépris","tendresse","soulagement"};
+        "confiance","anticipation","mépris","tendresse","soulagement","curiosité", "émerveillement", "nostalgie", "compassion"};
     return noms[static_cast<int>(e)];
 }
 // Plafonds régulés par le Petit cerveau (les autres émotions plafonnent à 100).

@@ -55,7 +55,7 @@ EMOTIONS = [
     "culpabilite", "fierte", "amour", "ennui", "espoir", "anxiete",
     "gratitude", "solitude", "calme", "frustration", "jalousie", "doute",
     "faim", "fatigue", "confiance", "anticipation", "mepris", "tendresse",
-    "soulagement",
+    "soulagement", "curiosite", "emerveillement", "nostalgie", "compassion",
 ]
 DEMI_VIES_JOURS = {
     "surprise": 0.08, "degout": 0.12, "colere": 0.35, "peur": 0.5,

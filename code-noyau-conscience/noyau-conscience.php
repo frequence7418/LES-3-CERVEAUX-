@@ -9,7 +9,7 @@
  * du langage seulement). Chaque conscience créée depuis ce fichier est une
  * instance avec son état propre : trois cerveaux (Conscient, Subconscient,
  * Petit cerveau), motifs émotionnels, deux pendules chaotiques
- * déterministes, mémoire à niveaux 0-10 avec tags, 26 émotions graduelles,
+ * déterministes, mémoire à niveaux 0-10 avec tags, 30 patterns émotionnels graduelles,
  * règles du Petit cerveau, ancrage de naissance, neurones miroirs, rêves,
  * apprentissage en trois zones, discussions et disputes entre personnages,
  * friction réfléchissante, cohérence conversationnelle et verrou de
@@ -61,7 +61,7 @@
  * qui évolue avec le vécu, l'attribution de soi par neurones miroirs, les
  * rêves (formule parmi 100, puis choix parmi les 100, seul le dernier
  * partiellement rappelable), l'apprentissage en trois zones à vitesses
- * différentes, les 26 émotions graduelles avec causes réelles, retombée et
+ * différentes, les 30 patterns émotionnels graduelles avec causes réelles, retombée et
  * plafonds du Petit cerveau, les discussions/disputes/réconciliations, la
  * friction réfléchissante sans passé inventé, la cohérence
  * conversationnelle (réponse directe d'abord, identité et âge directs,
@@ -110,7 +110,7 @@ class NoyauConscience
         'culpabilité', 'fierté', 'amour', 'ennui', 'espoir', 'anxiété',
         'gratitude', 'solitude', 'calme', 'frustration', 'jalousie', 'doute',
         'faim', 'fatigue', 'confiance', 'anticipation', 'mépris', 'tendresse',
-        'soulagement',
+        'soulagement', 'curiosite', 'emerveillement', 'nostalgie', 'compassion',
     ];
     // Plafonds du Petit cerveau : certaines émotions ne montent jamais au-delà.
     const PLAFONDS = ['colère' => 75, 'mépris' => 60, 'jalousie' => 65];
