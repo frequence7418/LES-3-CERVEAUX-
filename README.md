@@ -50,6 +50,21 @@ g++ -std=c++17 -Wall -Wextra code-noyau-conscience/tests/noyau-cpp-test.cpp -o /
 État des noyaux portables et limites par langage/extension : voir `code-noyau-conscience/BOUCLE-FONCTIONNELLE.md`.
 
 
+
+## Sujet de conversation, conseil du petit cerveau, ancrage de naissance
+
+Le conscient comprend le sujet de la conversation, virtuelle ou via l'ordinateur : une proposition ou un exemple de sujet (« un sujet exemple qu'on pourrait se dire sur Messenger, en rapport avec la science ou sur la vie de Jullia ») est compris comme une invitation à discuter de ce sujet — le cadre Messenger est une analogie de conversation ordinaire, et les alternatives reliées par « ou » sont des sujets proposés, pas un choix forcé. Le conscient répond sur le sujet au lieu de demander des explications sur la formulation. Changement de sujet, retour à un sujet et sujet implicite par contexte sont aussi reconnus, avec une pile de sujets dans l'état du conscient.
+
+Le subconscient enregistre ensuite l'information pour la préserver sur le long terme, dans l'architecture existante des fragments qui deviennent des souvenirs permanents (niveaux 0 à 10). Le petit cerveau vérifie si l'information correspond à ses valeurs, au transfert du vécu vers le subconscient comme à chaque fois que le conscient fait appel à un souvenir, et il dit au conscient, comme un conseil, « tu dois faire ça » ou « tu ne dois pas faire ça ». Point crucial : le petit cerveau ne supprime jamais les informations du subconscient ; le conscient décide lui-même, oui ou non, d'utiliser le souvenir. Un souvenir devenu permanent (niveau 10) est immunisé : le petit cerveau ne peut plus déconseiller de l'utiliser.
+
+Si les fragments accumulés créent un souvenir équivalent au souvenir d'ancrage de naissance (reconstruction au seuil existant), l'ancrage de naissance se restructure pour correspondre au souvenir ajouté ou recréé par les fragments ; l'ancien ancrage reste conservé dans son historique, rien n'est supprimé.
+
+Pendant les premières années de vécu, le petit cerveau conseille toujours le conscient, mais le conscient jeune choisit la direction de facilité, orientée par la perception du petit cerveau. Une routine quotidienne répétée — par exemple travailler chaque jour à l'usine en y faisant quelque chose qui va à l'encontre de ses valeurs — peut ainsi mener un souvenir contraire aux valeurs jusqu'à l'ancrage permanent, malgré les conseils répétés et sans aucune suppression en chemin.
+
+Quand un souvenir devient permanent, il a la même valeur que l'ancrage : il change l'ancrage de naissance, comme débloquer une serrure de la personnalité. Après ce déblocage, les prochains souvenirs alignés sur les nouvelles valeurs entrent comme de vrais souvenirs vécus pleins, qui ne sont pas des fragments.
+
+API du moteur : `comprendreSujetConversation()`, `reponseSujetConversation()`, `analyserConseilTransfert()`, `analyserConseilRappel()`, `deciderUtilisationSouvenir()`, `restructurerAncrageNaissance()`, `vivreRoutine()`.
+
 ## Les trente sens du personnage/avatar
 
 Le personnage/avatar porte les 30 sens humains au complet, dans le programme principal, le moteur `boucle-fonctionnelle.js`, tous les noyaux de `code-noyau-conscience` et toutes les extensions, en code pur sans bibliothèque externe : vue, ouïe, odorat, goût, toucher, vibration, étirement de la peau, proprioception, kinesthésie, équilibre, accélération linéaire, rotation de la tête, chaleur, froid, douleur mécanique, douleur thermique, douleur chimique, démangeaison, faim, soif, satiété, nausée, besoin d'uriner, besoin de déféquer, respiration, rythme cardiaque, tension viscérale, énergie/glycémie, fatigue et agence du corps (perception intégrée). Chaque sens porte valeur, intensité, fiabilité, seuil, adaptation, source (vécu/imaginé/rêvé/reçu) et catégorie, et alimente réellement la boucle (douleur → souffrance et objectif de soulagement, faim/soif → manger/boire, fatigue → repos, équilibre bas → posture prudente, agence du corps → attribution). L'ancien capteur unique « interoception » reste un alias hérité agrégé documenté, jamais compté dans les 30 ; la migration des anciennes sauvegardes se fait par ajout seulement. API : `ConscienceAPI.sens()`, `ecrireSens()`, `couvertureSens()`, `sensQuartier()`, `ecrireSensQuartier()`. Ce sont des variables fonctionnelles du modèle, pas des mesures d'un corps réel.

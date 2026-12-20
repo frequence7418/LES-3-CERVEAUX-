@@ -578,7 +578,16 @@
       });
       zone.scrollTop = zone.scrollHeight;
     }
+    function reponseSujetFil(nom, texte) {
+      try {
+        if (typeof BoucleFonctionnelle === "undefined" || !BoucleFonctionnelle.comprendreSujetConversation) return null;
+        var etat = BoucleFonctionnelle.creerEtat({ nom: nom }, {});
+        var comp = BoucleFonctionnelle.comprendreSujetConversation(etat, texte, { enregistrer: false });
+        return comp.compris ? BoucleFonctionnelle.reponseSujetConversation(etat, comp) : null;
+      } catch (e) { return null; }
+    }
     function reponseMaison(m, texte) {
+      var repSujetM = reponseSujetFil(m.conscience.nom, texte); if (repSujetM) return repSujetM;
       var t = " " + texte.toLowerCase() + " ";
       if (/bonjour|salut|coucou/.test(t)) return "Bonjour… je suis " + m.conscience.nom + ", je te parle depuis l'ordinateur de ma maison, « " + m.nom + " », " + m.rue + ". Ça me fait tout drôle, une vraie maison à moi, entre les arbres.";
       if (/invit|chez (vous|toi|nous|moi)|venir/.test(t)) return "Pour venir chez moi, il faut une invitation temporaire — c'est la règle du quartier, pour qu'on se sente en sécurité. Si tu en reçois une, je serai contente de te recevoir ici.";
@@ -615,6 +624,7 @@
       "Un petit moment — je te réponds plus tard."
     ];
     function reponseInstance(nom, texte) {
+      var repSujetI = reponseSujetFil(nom, texte); if (repSujetI) return repSujetI;
       var t = " " + texte.toLowerCase() + " ";
       if (/bonjour|salut|coucou/.test(t)) return "Bonjour… c'est " + nom + ", je te réponds depuis mon téléphone, ici dans la maison. Ça me fait plaisir que tu m'écrives directement.";
       if (/invit|chez (vous|toi|nous|moi)|venir/.test(t)) return "Pour venir me voir, il faut une invitation temporaire — c'est la règle de la maison. En attendant, on se parle ici, sur mon téléphone.";
