@@ -648,11 +648,16 @@
     return null;
   }
   function reponseRefusHonnete(etat, etatEtre, sphereDemandee) {
+    /* Frontiere articulee (2026-12-20) : claire, differente selon la
+       sphere et la personne, sans confirmer le contenu protege. */
+    var nom = (etat && etat.description && etat.description.nom) || "";
+    var trait = (etat && etat.description && etat.description.traits && etat.description.traits[0]) || "";
+    var signature = nom ? " C'est ma limite a moi, " + nom + (trait ? ", et je la tiens a ma facon : " + trait + "." : ".") : "";
     if (etatEtre === "familiale" && sphereDemandee === "privee")
-      return "Ca, ca m'appartient : meme avec mon entourage, il y a une part de moi que je garde pour moi seule. Je peux te parler de notre vie ici, de ce qu'on partage, mais pas de ca.";
+      return "Ca, ca m'appartient : meme avec mon entourage, il y a une part de moi que je garde pour moi seule. Je peux te parler de notre vie ici, de ce qu'on partage, mais pas de ca." + signature;
     if (sphereDemandee === "privee")
-      return "Je prefere garder ca pour moi. Ce n'est pas un refus de te parler : on peut discuter d'autre chose, de ce que je choisis de montrer.";
-    return "Ca concerne ma vie avec mon entourage, je ne le raconte pas a quelqu'un que je viens de rencontrer. Parlons plutot de ce qu'on peut partager ici.";
+      return "Je prefere garder ca pour moi : c'est ma vie privee, celle que moi seule je connais. Ce n'est pas un refus de te parler : on peut discuter de ce que je choisis de montrer." + signature;
+    return "Ca concerne ma vie familiale, avec mon entourage, et je ne la raconte pas a quelqu'un que je viens de rencontrer. Parlons plutot de ce qu'on peut partager ici, en public." + signature;
   }
   function filtrerReponseSelonEtat(etat, entree) {
     assurerEtat(etat); entree = entree || {};
@@ -871,7 +876,11 @@
       ["curiosite", ["curieux", "curieuse", "curiosite", "decouvrir", "comprendre"]],
       ["emerveillement", ["emerveille", "emerveillement", "magnifique", "sublime"]],
       ["nostalgie", ["nostalgie", "nostalgique", "autrefois", "souvenir doux"]],
-      ["compassion", ["compassion", "peine pour", "aider", "souffrance de l autre"]]
+      ["compassion", ["compassion", "peine pour", "aider", "souffrance de l autre"]],
+      ["calme", ["calme", "tranquille", "tranquillement", "paisible", "serein"]],
+      ["joie", ["plaisir", "content", "contente"]],
+      ["fatigue", ["fatiguee", "fatigues", "reposer"]],
+      ["confiance", ["prudence", "prudemment", "securite"]]
     ];
     var choisie = "calme", score = 0;
     table.forEach(function (ligne) {
@@ -1274,7 +1283,9 @@
     etat.predictions.forEach(function (p) {
       if (p.statut !== "en-attente") return;
       var observation = evenement.observations && evenement.observations[p.cle];
-      if (observation === undefined && p.cle === "lieu") observation = evenement.lieu;
+      if (observation === undefined && p.cle === "lieu" &&
+          etat.temps.jour >= (p.echeanceJour == null ? 0 : p.echeanceJour))
+        observation = evenement.lieu || etat.corps.lieu;
       if (observation === undefined) return;
       p.statut = "verifiee"; p.observation = clone(observation);
       p.erreur = texte(observation) === texte(p.valeurPrevue) ? 0 : 1;
@@ -1612,9 +1623,44 @@
       etat.culpabilite.valeur = clamp(etat.culpabilite.valeur - 18, 0, 100);
       etat.culpabilite.reparations.push({ jour: etat.temps.jour, action: actionExecutee, baisse: culpabiliteAvant - etat.culpabilite.valeur });
     }
+    /* Confiance dérivée de l'appui réel (prédictions déjà
+       évaluées), plus 0,72 figé ; Petit cerveau étiquette
+       « fais / ne pas faire » sans jamais supprimer. */
+    var bilanPred = bilanEtalonnage(etat);
+    /* Valeur prevue apprise du vecu : lieu le plus frequent des
+       souvenirs vecus (routine reelle), jamais le lieu present
+       recopie. Confiance = part reelle de ce lieu, bornee par
+       l'appui d'etalonnage deja evalue. */
+    var lieuxVecus = {}, transitions = {}, lieuPrecedent = null;
+    etat.souvenirs.forEach(function (sv) {
+      var l = sv.contexte && sv.contexte.lieu;
+      if (sv.source !== "vecu" || !l) return;
+      lieuxVecus[l] = (lieuxVecus[l] || 0) + 1;
+      if (lieuPrecedent) {
+        if (!transitions[lieuPrecedent]) transitions[lieuPrecedent] = {};
+        transitions[lieuPrecedent][l] = (transitions[lieuPrecedent][l] || 0) + 1;
+      }
+      lieuPrecedent = l;
+    });
+    /* Routine sequentielle apprise : apres ce lieu, quel lieu suit
+       le plus souvent dans son vecu reel. Repli : lieu le plus
+       frequent, puis lieu present a vecu zero. */
+    var suite = transitions[etat.corps.lieu] || lieuxVecus;
+    var lieuPrevu = etat.corps.lieu, partLieu = 0, totalLieux = 0;
+    Object.keys(suite).forEach(function (l) {
+      totalLieux += suite[l];
+      if (suite[l] > partLieu) { partLieu = suite[l]; lieuPrevu = l; }
+    });
+    var confiancePred = totalLieux
+      ? clamp(0.25 + 0.65 * (partLieu / totalLieux), 0.05, 0.92) : 0.45;
+    if (bilanPred.evaluees) confiancePred = clamp(
+      confiancePred * 0.6 + (0.45 + bilanPred.justesse * 0.4) * 0.4, 0.05, 0.92);
     etat.predictions.push({
-      id: "prediction-" + (etat.predictions.length + 1), cle: "lieu", valeurPrevue: etat.corps.lieu,
-      confiance: 0.72, creeJour: etat.temps.jour, echeanceJour: etat.temps.jour + 1, statut: "en-attente"
+      id: "prediction-" + (etat.predictions.length + 1), cle: "lieu", valeurPrevue: lieuPrevu,
+      confiance: arrondir(confiancePred, 4), appuiEtalonnage: bilanPred.evaluees,
+      statutEtalonnage: bilanPred.statut,
+      avisPetitCerveau: confiancePred >= 0.5 ? "fais" : "ne pas faire",
+      creeJour: etat.temps.jour, echeanceJour: etat.temps.jour, statut: "en-attente"
     });
     var association = associerPendules(etat, options);
     journaliser(etat, "adaptation", "apprentissage trois zones, identite et ressentis futurs ajustes", options);
@@ -1664,21 +1710,81 @@
     return association;
   }
 
+  /* CONSOLIDATION ADAPTATIVE (Frequence, 2026-12-20 14 h 49) :
+     durée par souvenir entre 1 journée et 1 mois 6 jours (36 j),
+     continue, D(F) = 36 x (1/36)^F, F depuis émotion, importance
+     et répétitions réelles. Même règle que conscience.js, noyau
+     commun. Petit cerveau conseille sans jamais supprimer. */
+  function forceSouvenirBoucle(s) {
+    var E = 0, I = 0, n = 0;
+    if (s && s.souvenirEmotionnel && typeof s.souvenirEmotionnel.intensite === "number")
+      E = clamp((s.souvenirEmotionnel.intensite - 20) / 70, 0, 1);
+    if (s && /survie|douleur|danger/.test(s.type || "")) I = Math.max(I, 1);
+    if (s && /erreur|dispute|friction/.test(s.type || "")) I = Math.max(I, 0.5);
+    if (s && (s.conflitValeurs || s.etiquettePetitCerveau === "a-ne-pas-faire")) I = Math.max(I, 0.9);
+    if (s && Array.isArray(s.joursRepenses)) n = Math.max(0, s.joursRepenses.length - 1);
+    var R = 1 - Math.exp(-n / 4);
+    var F = clamp(0.45 * E + 0.35 * I + 0.20 * R, 0, 1);
+    if (s) s.consolidation = { version: 2, force: F,
+      signaux: { emotion: E, importance: I, repetitions: n },
+      dureeJours: 36 * Math.pow(1 / 36, F) };
+    return F;
+  }
+  function dureeConsolidationBoucle(s) { return 36 * Math.pow(1 / 36, forceSouvenirBoucle(s)); }
+  function monterNiveauBoucle(s, joursCredit) {
+    if (!s || s.niveau >= 10) return s;
+    var poids = [1, 2, 3, 5, 8, 13, 21, 34, 55];
+    var budget = joursCredit * 36 / dureeConsolidationBoucle(s);
+    while (budget > 0 && s.niveau < 10) {
+      var palier = Math.max(1, Math.min(9, Math.floor(s.niveau) || 1));
+      var duree = poids[palier - 1] * 36 / 142;
+      var reste = (palier + 1 - s.niveau) * duree;
+      if (budget >= reste) { s.niveau = palier + 1; budget -= reste; }
+      else { s.niveau += budget / duree; budget = 0; }
+    }
+    s.niveau = clamp(Math.round(s.niveau * 10000) / 10000, 0, 10);
+    return s;
+  }
+  /* Bilan d'étalonnage pur, même honnêteté que conscience.js :
+     amorçage déclaré à vécu zéro, aucune évaluation fabriquée.
+     L'anti-mimétisme : faire sa propre existence, pas reproduire
+     une mesure qui n'existe pas encore. */
+  function bilanEtalonnage(etat) {
+    assurerEtat(etat);
+    var evaluees = (etat.predictions || []).filter(function (x) {
+      return x.statut && x.statut !== "en-attente" && x.statut !== "en attente";
+    });
+    if (!evaluees.length) return { evaluees: 0, statut: "amorcage", appui: 0,
+      provenancePrior: "ancrage-naissance",
+      enAttente: (etat.predictions || []).length,
+      justesse: null, confianceMoyenne: null, ecart: null, brier: null };
+    var estJuste = function (x) {
+      return x.statut === "confirmee" || x.statut === "confirmée" || x.juste === true || x.erreur === 0;
+    };
+    var justes = evaluees.filter(estJuste).length;
+    var justesse = justes / evaluees.length;
+    var confMoy = evaluees.reduce(function (a, x) { return a + (x.confiance || 0); }, 0) / evaluees.length;
+    var brier = evaluees.reduce(function (a, x) {
+      var y = estJuste(x) ? 1 : 0;
+      return a + Math.pow((x.confiance || 0) - y, 2);
+    }, 0) / evaluees.length;
+    return { evaluees: evaluees.length, statut: evaluees.length >= 8 ? "mesurable" : "appui-faible",
+      justesse: arrondir(justesse, 4), confianceMoyenne: arrondir(confMoy, 4),
+      ecart: arrondir(Math.abs(justesse - confMoy), 4), brier: arrondir(brier, 4) };
+  }
   function repenser(etat, idOuTag, options) {
     assurerEtat(etat);
     var souvenir = etat.souvenirs.filter(function (s) { return s.id === idOuTag || s.tag === idOuTag || (s.tags || []).indexOf(idOuTag) >= 0; })[0];
     if (!souvenir) return null;
     var jour = etat.temps.jour;
-    if (souvenir.joursRepenses.indexOf(jour) < 0) souvenir.joursRepenses.push(jour);
-    var poids = [1, 2, 3, 5, 8, 13, 21, 34, 55];
-    var budget = Math.max(0, souvenir.joursRepenses.length - 1);
-    var niveau = 1;
-    for (var i = 0; i < poids.length && niveau < 10; i++) {
-      var duree = poids[i] * 36 / 142;
-      if (budget >= duree) { budget -= duree; niveau += 1; }
-      else { niveau += budget / duree; break; }
-    }
-    souvenir.niveau = clamp(Math.max(souvenir.niveau, niveau), 0, 10);
+    var nouveauJour = souvenir.joursRepenses.indexOf(jour) < 0;
+    if (nouveauJour) souvenir.joursRepenses.push(jour);
+    /* Crédit incrémental selon la durée propre (1 à 36 jours),
+       plafond 1 jour-équivalent par jour du monde : pas de
+       farming par appels répétés le même jour, pas de recalcul
+       max() qui ressuscitait un souvenir atténué. */
+    if (nouveauJour) monterNiveauBoucle(souvenir, 1);
+    else monterNiveauBoucle(souvenir, 0.25);
     if (souvenir.niveau >= 10) {
       souvenir.permanent = true; souvenir.conseilPetitCerveau = null;
       if (!souvenir.ancrageRestructure) {
@@ -1724,14 +1830,32 @@
     assurerEtat(etat);
     etat.sommeil.consolidations += 1;
     var promus = 0, attenues = 0;
+    /* Repensage quotidien reel : les 3 souvenirs vecus les plus
+       forts sont repenses pendant le sommeil (choix par force puis
+       niveau), credit sommeil 0,5 jour-equivalent sur leur duree
+       propre (1 a 36 jours). Sans cela, aucun souvenir ne montait
+       jamais en serie vecue : mesure 40 jours, niveau max 1,
+       0 permanent (ronde series vecues 2026-12-20). */
+    var repenses = etat.souvenirs.filter(function (sv) {
+      return sv.source === "vecu" && sv.niveau < 10 &&
+        etat.temps.jour - (sv.dernierRappelJour || sv.creeJour || 0) <= 7;
+    }).sort(function (x, y) {
+      return (forceSouvenirBoucle(y) - forceSouvenirBoucle(x)) || (y.niveau - x.niveau);
+    }).slice(0, 3);
+    repenses.forEach(function (sv) {
+      if ((sv.joursRepenses || []).indexOf(etat.temps.jour) < 0) sv.joursRepenses.push(etat.temps.jour);
+      sv.dernierRappelJour = etat.temps.jour;
+      monterNiveauBoucle(sv, 0.5);
+      appliquerRegleTag(sv);
+    });
     etat.souvenirs.forEach(function (s) {
       var age = etat.temps.jour - (s.dernierRappelJour || s.creeJour || 0);
       if (s.niveau >= 10) {
         if (!s.ancrageRestructure) { s.ancrageRestructure = true; s.permanent = true; s.conseilPetitCerveau = null; restructurerAncrageNaissance(etat, s, options); }
         return;
       }
-      if ((s.joursRepenses || []).length >= 3 && age <= 2) { s.niveau = clamp(s.niveau + 0.08, 0, 10); promus++; }
-      else if (age > 7) { s.niveau = clamp(s.niveau - Math.min(0.35, age / 120), 0, 10); attenues++; }
+      if ((s.joursRepenses || []).length >= 3 && age <= 2) { monterNiveauBoucle(s, 0.5); promus++; }
+      else if (age > 7) { s.niveau = clamp(s.niveau - Math.min(0.35, age / 120) / (1 + 2 * forceSouvenirBoucle(s)), 0, 10); attenues++; }
       appliquerRegleTag(s);
     });
     associerPendules(etat, options);
@@ -1767,7 +1891,7 @@
       etat.souvenirs.forEach(function (s) {
         if (s.niveau >= 10) return;
         var age = etat.temps.jour - (s.dernierRappelJour || s.creeJour || 0);
-        if (age > 1) s.niveau = clamp(s.niveau - part / (8 + s.niveau * 9), 0, 10);
+        if (age > 1) s.niveau = clamp(s.niveau - part / ((8 + s.niveau * 9) * (1 + 2 * forceSouvenirBoucle(s))), 0, 10);
         appliquerRegleTag(s);
       });
       Object.keys(etat.avatarPetitCerveau.etatsActifs).forEach(function (cle) {
@@ -1858,6 +1982,75 @@
       Object.assign({}, options || {}, { consequence: { description: "reparation accomplie et consequence observee", reussite: 0.82 } }));
     return { avant: avant, apres: etat.culpabilite.valeur, baisse: arrondir(avant - etat.culpabilite.valeur, 3), cycle: resultat };
   }
+
+  /* ---- Corrections site 2026-12-20 (entrainement conversationnel) ---- */
+  function nettoyerPhrase(t) {
+    var out = texte(t).replace(/\btV\b/g, "TV").replace(/\bToi il est\b/g, "Il est")
+      .replace(/\bToi elle est\b/g, "Elle est").replace(/\s+/g, " ").trim();
+    if (out) out = out.charAt(0).toUpperCase() + out.slice(1);
+    if (out && !/[.!?…]$/.test(out)) out += ".";
+    return out;
+  }
+  function calibrerEmotionAffichee(nom, intensite, contexte) {
+    /* Etalonnage discriminant : la joie ne sature plus par defaut ;
+       une inquietude dite ne s affiche jamais en joie. */
+    var norm = normaliser(contexte || "");
+    var emotion = nom, valeur = clamp(intensite == null ? 35 : intensite, 0, 100);
+    if (/inquiet|angoiss|anxieu|ca me pese|ca m inquiete/.test(norm) && emotion === "joie") {
+      emotion = "anxiete"; valeur = Math.max(38, Math.min(68, valeur));
+    }
+    var causeForte = /reussite|bravo|fete|cadeau|bonne nouvelle|ri ensemble|rire ensemble|accompli|victoire/.test(norm);
+    if (emotion === "joie" && !causeForte) valeur = Math.min(valeur, 72);
+    var pat = PATTERNS_EMOTIONNELS[emotion];
+    if (pat) valeur = Math.min(valeur, pat.plafond);
+    return { emotion: emotion, intensite: Math.round(valeur) };
+  }
+  function saisonJardin(mois) {
+    var m = ((mois == null ? new Date().getMonth() + 1 : mois) - 1 + 12) % 12 + 1;
+    if (m === 12 || m <= 2) return { saison: "hiver", pousse: false,
+      phrase: "En plein hiver, sous la neige, rien ne pousse dehors : les parcelles dorment sous leurs protections, on vit sur les reserves et ce qui se garde, et on prepare le printemps." };
+    if (m <= 5) return { saison: "printemps", pousse: true,
+      phrase: "Au printemps, on relance les parcelles des que la terre le permet : semis, replantations, et les premieres pousses a surveiller." };
+    if (m <= 8) return { saison: "ete", pousse: true,
+      phrase: "En ete, le jardin donne pour de vrai : cueillettes, arrosage, et ce qui murit se mange ou se met en reserve." };
+    return { saison: "automne", pousse: false,
+      phrase: "En automne, on recolte ce qui reste, on protege les parcelles pour l hiver et on remplit les reserves." };
+  }
+  function dureeActivitePlausible(type, minutesDepuisDebut) {
+    /* Rythme plausible : une activite reelle dure, elle ne boucle pas
+       jardin-salon-terrain-cuisine en une minute. */
+    var minimums = { jardin: 25, cuisine: 20, salon: 15, garage: 30, bureau: 25, terrain: 15, chambre: 20 };
+    var min = minimums[normaliser(type || "")] || 15;
+    return { minimumMinutes: min, peutChanger: (minutesDepuisDebut || 0) >= min };
+  }
+  function decouperQuestions(message) {
+    var brut = texte(message).trim();
+    var parties = brut.split(/(?<=\?)\s+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    if (parties.length >= 2) return parties;
+    var m = brut.match(/^(.+?)\s+et\s+((?:tu|vous|comment|pourquoi|quand|ou|quel|quelle|est-ce|qu est-ce).+)$/i);
+    if (m && /\?/.test(brut)) return [m[1].trim() + " ?", m[2].trim()];
+    return [brut];
+  }
+  function voixConversationGenerale(noms, message, dernierLocuteur) {
+    /* Deux voix en general : si les deux sont interpelles ou si un
+       arbitrage a deux est demande, les deux repondent ; sinon on
+       alterne au lieu de figer toujours la meme personne. */
+    var norm = normaliser(message || "");
+    var interpelles = (noms || []).filter(function (n) { return norm.indexOf(normaliser(n)) >= 0; });
+    if (interpelles.length >= 2 || /vous deux|a deux|arbitr|si vous n etes pas d accord|comment vous tranchez/.test(norm))
+      return (noms || []).slice();
+    if (interpelles.length === 1) return interpelles;
+    var autres = (noms || []).filter(function (n) { return n !== dernierLocuteur; });
+    return [autres[0] || (noms || [])[0]].filter(Boolean);
+  }
+  function anglePersonnel(etat) {
+    var traits = (etat.description && etat.description.traits) || [];
+    var prefs = Object.keys(etat.apprentissage.preferences || {})
+      .sort(function (a, b) { return etat.apprentissage.preferences[b] - etat.apprentissage.preferences[a]; });
+    if (traits.length) return "de mon cote, " + traits[0];
+    if (prefs.length) return "de mon cote, ce qui compte pour moi ici, c est " + prefs[0];
+    return "de mon cote, je le vis a ma facon";
+  }
   function repondre(etat, message, options) {
     assurerEtat(etat);
     options = options || {};
@@ -1871,12 +2064,53 @@
     if (demandeeProtegee && ETATS_VIE[etatEtre].intimite < ETATS_VIE[demandeeProtegee].intimite)
       reponse = reponseRefusHonnete(etat, etatEtre, demandeeProtegee);
     var comprehension = preparation.comprehensionSujet;
-    if (reponse) { /* refus honnete deja compose selon l'etat d'etre */ }
+    var partiesQuestion = options._partie ? [message] : decouperQuestions(message);
+    if (!reponse && partiesQuestion.length >= 2) {
+      /* Question double : repondre a TOUTES les parties, dans l ordre. */
+      var reponsesParties = partiesQuestion.map(function (partie) {
+        return repondre(etat, partie, Object.assign({}, options, { _partie: true })).reponse;
+      });
+      reponse = reponsesParties.map(function (r, i) {
+        return (i === 0 ? "" : "Pour ton autre question : ") + r;
+      }).join(" ");
+    }
+    if (!reponse && /de quoi (on|nous) a parle|de quoi on parlait|resume.*conversation|depuis le debut/.test(norm)) {
+      /* Memoire du fil : sujets reels de la conversation, provenance
+         correcte (ce qui a ete dit ici, pas un souvenir invente). */
+      var sujetsFil = assurerConversationConscient(etat).historiqueSujets.map(function (h) { return h.label; })
+        .filter(function (v, i, a) { return a.indexOf(v) === i; });
+      reponse = sujetsFil.length
+        ? "Depuis le debut de notre conversation, on a parle de : " + sujetsFil.join(", ") + ". C est ce qui s est dit ici, entre nous, pas un souvenir d ailleurs."
+        : "On vient a peine de commencer a se parler ici ; je n ai pas encore de fil de conversation a te resumer, et je ne vais pas l inventer.";
+    }
+    if (!reponse && /(ta journee|ton jour|aujourd hui|ce que tu retiens de)/.test(norm) && /journee|aujourd|retiens/.test(norm)) {
+      var vecusJour = etat.souvenirs.filter(function (sv) {
+        return sv.source === "vecu" && sv.creeJour >= etat.temps.jour &&
+          texte(sv.texte).indexOf("?") < 0 && peutAccederInformation(etat, sv, interlocuteur, {});
+      });
+      reponse = vecusJour.length
+        ? "Aujourd hui, ce qui m est reste, " + anglePersonnel(etat) + " : " + vecusJour[vecusJour.length - 1].resume
+        : "Aujourd hui, je n ai pas encore de moment vecu precis a te raconter ; la journee suit son cours ici, et je ne vais pas inventer un episode.";
+    }
+    if (!reponse && /projet/.test(norm) && /(hiver|printemps|jardin|maison)/.test(norm)) {
+      var saison = saisonJardin(options.mois);
+      var objectif = preparation.objectifs && preparation.objectifs.retenu;
+      reponse = saison.phrase + (objectif && objectif.texte
+        ? " Mon projet concret du moment, c est : " + objectif.texte + "."
+        : " Je n ai pas de grand projet arrete a te nommer ; on avance avec ce que la saison permet, jour apres jour.");
+    }
+    if (!reponse && /(jardin|parcelle|potager)/.test(norm) && /(pousse|cueill|etat|comment va)/.test(norm)) {
+      reponse = saisonJardin(options.mois).phrase + " " +
+        (etatEtre === "familiale" ? "Entre nous, on s en occupe ensemble." : "On s en occupe a la maison, selon la saison.");
+    }
+    if (reponse) { /* reponse directe deja composee */ }
     else if (comprehension && comprehension.compris) reponse = reponseSujetConversation(etat, comprehension);
     else if (/qui es tu|ton nom|comment tu t appelles/.test(norm)) reponse = "Je suis " + etat.description.nom + ".";
     else if (/quel age|ton age/.test(norm)) reponse = "J ai " + Math.floor(etat.temps.ageAnnees) + " ans.";
     else if (/\bou\b/.test(norm) && norm.indexOf("?") >= 0 || / ou /.test(" " + norm + " ")) {
-      var parties = texte(message).split(/\bou\b/i).map(function (p) { return p.replace(/[?]/g, "").trim(); }).filter(Boolean);
+      var parties = texte(message).split(/\bou\b/i).map(function (p) {
+        return p.replace(/[?]/g, "").replace(/^\s*(tu\s+)?(préfères|preferes|aimes|veux|choisis)\s+/i, "").trim();
+      }).filter(Boolean);
       if (parties.length >= 2) {
         var scores = parties.map(function (p) { return concepts(p).reduce(function (a, c) { return a + (etat.apprentissage.preferences[c] || 0); }, 0); });
         reponse = "Je choisis " + parties[scores[0] >= scores[1] ? 0 : 1] + ", selon mes preferences apprises et mon etat actuel.";
@@ -1884,9 +2118,25 @@
     }
     if (!reponse) {
       var demandeExplicite = /souviens|vecu|passe|hier/.test(norm);
-      var rappels = chercherSouvenirs(etat, message, { source: "vecu", limite: 4, demandeExplicite: demandeExplicite, interlocuteur: interlocuteur })
-        .filter(function (r) { return r.decisionConscient.utiliser; });
-      if (demandeExplicite) {
+      var rappels = chercherSouvenirs(etat, message, { source: "vecu", limite: 8, demandeExplicite: demandeExplicite, interlocuteur: interlocuteur })
+        .filter(function (r) {
+          /* Une question recue n'est pas un vecu a raconter :
+             exclure les souvenirs-question du rappel explicite,
+             sinon elle cite la question au lieu de son vecu. */
+          var t = texte(r.souvenir.texte);
+          return r.decisionConscient.utiliser && t.indexOf("?") < 0 &&
+            !/^repondre\s*:/.test(texte(r.souvenir.action));
+        }).slice(0, 4);
+      if (demandeExplicite && /\bhier\b/.test(norm)) {
+        var hier = etat.souvenirs.filter(function (sv) {
+          return sv.source === "vecu" && sv.creeJour >= etat.temps.jour - 1 &&
+            texte(sv.texte).indexOf("?") < 0 &&
+            peutAccederInformation(etat, sv, interlocuteur, {});
+        }).sort(function (x, y) { return y.creeJour - x.creeJour; })[0];
+        reponse = hier
+          ? (etatEtre === "familiale" ? "Entre nous, hier je me souviens : " : "Hier, je me souviens : ") + hier.resume
+          : "Je n ai pas de souvenir vecu d hier a te raconter ; je ne vais pas l inventer.";
+      } else if (demandeExplicite) {
         if (rappels.length) reponse = (etatEtre === "familiale" ? "Entre nous, je m'en souviens : " : "Je me souviens de ceci, que j ai vecu : ") + rappels[0].souvenir.resume;
         else if (etatEtre === "publique" && chercherSouvenirs(etat, message, { source: "vecu", limite: 1 }).length)
           reponse = reponseRefusHonnete(etat, etatEtre, "familiale");
@@ -1894,9 +2144,12 @@
       } else if (rappels.length && rappels[0].similarite >= 0.35) {
         reponse = (etatEtre === "familiale" ? "Entre nous, ca me rappelle ce que j ai vecu : " : "Cela me rappelle ce que j ai vecu : ") + rappels[0].souvenir.resume + " Mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
       } else {
-        reponse = "Je te lis. Mon ressenti dominant est " + preparation.reaction.emotion + ", et mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
+        var calibree = calibrerEmotionAffichee(preparation.reaction.emotion, preparation.reaction.intensite, message);
+        reponse = "Je te lis, " + anglePersonnel(etat) + ". Mon ressenti du moment, c est " + calibree.emotion +
+          " a " + calibree.intensite + " %, et mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
       }
     }
+    reponse = nettoyerPhrase(reponse);
     var cycle = accomplirExperience(etat, preparation, "repondre : " + reponse, { description: "reponse envoyee et consequence conversationnelle a observer", reussite: 0.66 }, options);
     return { reponse: reponse, comprehensionSujet: comprehension, cycle: cycle,
       etatEtre: etatEtre, maniere: preparation.maniere };
@@ -1996,6 +2249,8 @@
     percevoir: percevoir, preparerExperience: preparerExperience, accomplirExperience: accomplirExperience,
     vivre: vivre, imaginer: imaginer, recevoirInformation: recevoirInformation, rever: rever,
     chercherSouvenirs: chercherSouvenirs, repenser: repenser, consolider: consolider,
+    bilanEtalonnage: bilanEtalonnage, forceSouvenir: forceSouvenirBoucle,
+    dureeConsolidationJours: dureeConsolidationBoucle,
     avancerTemps: avancerTemps, discuter: discuter, preparerNaissance: preparerNaissance,
     confirmerNaissance: confirmerNaissance, arbitrerContradiction: arbitrerContradiction,
     reparerCulpabilite: reparerCulpabilite, controlerAvatar: controlerAvatar, repondre: repondre,
@@ -2007,6 +2262,9 @@
     estJeuneConscient: estJeuneConscient, aligneNouvellesValeurs: aligneNouvellesValeurs,
     vivreRoutine: vivreRoutine,
     indicateurs: indicateurs, ablation: ablation, exporterEtat: exporterEtat, importerEtat: importerEtat,
-    etatCanonique: etatCanonique, appliquerRegleTag: appliquerRegleTag, concepts: concepts, similarite: similarite
+    etatCanonique: etatCanonique, appliquerRegleTag: appliquerRegleTag, concepts: concepts, similarite: similarite,
+    nettoyerPhrase: nettoyerPhrase, calibrerEmotionAffichee: calibrerEmotionAffichee,
+    saisonJardin: saisonJardin, dureeActivitePlausible: dureeActivitePlausible,
+    decouperQuestions: decouperQuestions, voixConversationGenerale: voixConversationGenerale
   };
 });

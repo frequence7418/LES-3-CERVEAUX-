@@ -690,11 +690,11 @@
         jardin: { parcelles: [
           /* CORRECTION SAISONS 2026-12-10 : le monde commence en décembre
              — légumes d'hiver, pas de tomates ni de fraises à cueillir. */
-          { nom: "carottes", etat: "à cueillir", quantite: 5 },
-          { nom: "poireaux", etat: "à cueillir", quantite: 4 },
-          { nom: "choux", etat: "en pousse", quantite: 3 },
-          { nom: "pommes de terre", etat: "en pousse", quantite: 6 },
-          { nom: "herbes aromatiques", etat: "à cueillir", quantite: 4 }
+          { nom: "carottes", etat: "en réserve, parcelle au repos sous protection (hiver)", quantite: 5 },
+          { nom: "poireaux", etat: "en réserve, parcelle au repos sous protection (hiver)", quantite: 4 },
+          { nom: "choux", etat: "au repos sous protection (hiver, rien ne pousse dehors)", quantite: 3 },
+          { nom: "pommes de terre", etat: "en réserve (hiver)", quantite: 6 },
+          { nom: "herbes aromatiques", etat: "au repos sous protection (hiver)", quantite: 4 }
         ]},
         journal: [], monologues: [],
         /* Horloge du monde + année vécue + chaîne de simulations :
@@ -7992,7 +7992,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var S = sysRP();
       if (!p || !p.auPC || p.lieu !== "salon") return;
       if (!Array.isArray(S.pcSalon.fileAttente) || !S.pcSalon.fileAttente.length) return;
-      var item = S.pcSalon.fileAttente.shift();
+      /* File par destinataire (2026-12-20) : chacun repond a ce qui
+         lui est adresse, pour que les deux voix existent en general. */
+      var idxItem = S.pcSalon.fileAttente.findIndex(function (it) { return !it.pour || it.pour === p.id; });
+      if (idxItem < 0) return;
+      var item = S.pcSalon.fileAttente.splice(idxItem, 1)[0];
       var objPC = null;
       try { objPC = objTraiter(item.texte, p); } catch (e) {}
       /* Le message lu au PC est une expérience VÉCUE par ce
@@ -8011,7 +8015,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         if (!corpsPC || corpsPC.length < 10) corpsPC = reponseContextuellePC(p, item.texte);
       }
       try { var compAgePC = comprendreSelonAge(p, item.texte); corpsPC = (!compAgePC.compris && !compAgePC.partiel) ? compAgePC.reaction : exprimerSelonAge(p, corpsPC, item.texte); } catch (e) {}
-      var texteReponse = (item.premier ? "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(item.texte) + " ». " : "") + voilerFonctionnement(corpsPC);
+      var texteReponse = ((item.premier ? "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(item.texte) + " ». " : "") + voilerFonctionnement(corpsPC)).replace(/\btV\b/g, "TV").replace(/\bToi il est\b/g, "Il est").replace(/\bToi elle est\b/g, "Elle est").replace(/\s+/g, " ").trim();
       ecrireMessagePC(p, texteReponse, function () { traiterFilePC(p); });
     }
     function programmerVenuePC(rep, etapes) {
@@ -8406,6 +8410,20 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          envoyé que par un personnage présent au PC. */
       if (!Array.isArray(S.pcSalon.fileAttente)) S.pcSalon.fileAttente = [];
       S.pcSalon.fileAttente.push({ texte: texte, date: new Date().toISOString(), pour: rep.id, premier: !rep.auPC });
+      /* Deux voix (2026-12-20) : si les deux sont interpelles ou si un
+         arbitrage a deux est demande en general, l autre repond aussi,
+         de son cote, au lieu de rester muet. */
+      var autreVoix = rep.id === "julia" ? mari : julia;
+      var normTexteVoix = normaliser(texte);
+      var deuxVoix = !cibleOnglet && autreVoix && !enTrajetVehicule(autreVoix) &&
+        ((/jullia|julia/.test(normTexteVoix) && /jean-francois|jean francois/.test(normTexteVoix)) ||
+         /vous deux|a deux|arbitr|si vous n etes pas d accord|comment vous tranchez/.test(normTexteVoix));
+      if (deuxVoix) {
+        S.pcSalon.fileAttente.push({ texte: texte, date: new Date().toISOString(), pour: autreVoix.id, premier: !autreVoix.auPC });
+        etapes.push("Les deux sont interpelles : " + nomAffiche(autreVoix) + " repondra aussi, de son cote, pour un vrai arbitrage a deux voix.");
+        if (!autreVoix.auPC && !autreVoix.venuePC) programmerVenuePC(autreVoix, []);
+        else if (autreVoix.auPC && autreVoix.lieu === "salon") traiterFilePC(autreVoix);
+      }
       /* Mémoriser qui répond dans la conversation générale (sauf onglet
          individuel : là, c'est la conscience de l'onglet qui parle).
          CORRECTION 2026-12-10 : un REMPLAÇANT ne devient pas le locuteur
@@ -13252,6 +13270,15 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       });
       var motifs = DB.intensites || {};
       scores.joie = (scores.joie || 0) + (motifs.plaisir || 0) * 0.3;
+      /* Etalonnage 2026-12-20 : la joie ne sature plus par defaut
+         (87-100 % presque toujours observe sur le site) ; une
+         inquietude dite ne s affiche jamais en joie. */
+      if (/inquiet|angoiss|anxieu|ca me pese/.test(n)) {
+        scores.anxiete = (scores.anxiete || 0) + 45;
+        scores.joie = (scores.joie || 0) * 0.35;
+      }
+      if (!/reussite|bravo|fete|cadeau|bonne nouvelle|rire ensemble|accompli|victoire/.test(n))
+        scores.joie = Math.min(scores.joie || 0, 72);
       scores.tristesse = (scores.tristesse || 0) + (motifs.souffrance || 0) * 0.3;
       scores.doute = (scores.doute || 0) + (motifs.doute || 0) * 0.3;
       var dominante = "calme", max = -1;
@@ -13280,7 +13307,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var intensite = niveauEmotionPerso(locuteur, em.cle);
         var saillance = Math.min(15, Math.max(0, brut.replace(/[^A-Za-zÀ-ÿ]/g, "").length - 3) * 2) +
           (/[!?]/.test(brut) ? 8 : 0);
-        var pct = Math.round(Math.max(3, Math.min(100, intensite * 0.75 + etat.intensite * 0.2 + saillance)));
+        var pct = Math.round(Math.max(3, Math.min(em.cle === "joie" ? 78 : 88, intensite * 0.62 + etat.intensite * 0.18 + saillance)));
         /* Transition graduelle : le pourcentage ne saute pas d'un mot
            à l'autre, il glisse. */
         if (precedent !== null) pct = Math.round(precedent + Math.max(-18, Math.min(18, pct - precedent)));
@@ -15794,7 +15821,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         var bouts = parcelles.map(function (p) {
           return p.nom + " (" + p.etat + (typeof p.quantite === "number" ? ", " + p.quantite : "") + ")";
         });
-        return "les parcelles réelles du jardin : " + bouts.join(", ");
+        var moisJ = new Date().getMonth() + 1;
+        var nuance = (moisJ === 12 || moisJ <= 2)
+          ? " — en plein hiver, sous la neige, rien ne pousse dehors : les parcelles dorment sous leurs protections et on vit sur les réserves"
+          : "";
+        return "les parcelles réelles du jardin : " + bouts.join(", ") + nuance;
       } catch (e) { return "le jardin nourricier, dehors, entouré de forêt"; }
     }
     function reservesReellesPhrase() {
@@ -16302,7 +16333,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       if (/dix ans|imagines.*vie/.test(n))
         return "Dans dix ans, en hypothèse : toujours la forêt, le jardin et la maison rénovée si on y est encore, nous deux plus vieux de dix ans. Je ne vais pas en faire un souvenir d'avance.";
       if (/imite|phrase.*souvent/.test(n))
-        return "Honnêtement, je n'ai pas de phrase fétiche précise à imiter pour vrai : inventer une phrase de tous les jours serait un faux vécu.";
+        return "Honnêtement, moi, " + nomAffiche(locuteur) + ", je n'ai pas de phrase fétiche précise à te donner : inventer une phrase de tous les jours serait un faux vécu, et ce qui m'appartient en privé reste à moi.";
       if (/venge|couverture/.test(n))
         return "Honnêtement, ça ne nous est pas arrivé comme habitude ici : je ne vais pas inventer une vengeance de couverture ou des pieds froids la nuit.";
       if (/bureau/.test(t) && /travailler|journee|manquerait/.test(n)) {
@@ -16465,7 +16496,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var demandeExemple = /\b(exemple|preuve|prouve)\b/.test(n) && /\b(donne|montre|precis|concret)\b/.test(n);
       var demandeExplique = /^(explique|decris)(-moi)?\b/.test(n);
       if (!texte && /imite/.test(n))
-        texte = "Honnêtement, je n'ai pas de phrase fétiche précise de " + autre + " à imiter pour vrai : inventer une phrase de tous les jours serait un faux vécu.";
+        texte = "Honnêtement, je ne vais pas imiter " + autre + " : ce serait inventer une phrase de tous les jours, un faux vécu. Ce qui est à " + autre + " en privé lui appartient ; je peux te parler de ce qu'on partage, nous deux.";
       else if (!texte && demandeExemple) texte = reponseExempleComposee(n, nctx, domaine, locuteur);
       else if (!texte && /(^qui\b|\bentre\b[^?]*\bqui\b|,\s*qui\b|\bet qui\b|\bc'est qui\b)/.test(sansAccentsTexte(brut)) && !/qu'est-ce qui/.test(n))
         texte = reponseQuiComposee(brut, n, nctx, domaine, estMari);

@@ -1077,6 +1077,9 @@ class Conscience {
       essentiel: o.essentiel || String(resume),
       details: (o.details || []).slice(),
       niveau: niveauInitial,
+      /* Signaux réels pour la consolidation adaptative. */
+      intensiteEmotionnelle: typeof o.intensiteEmotionnelle === "number" ? o.intensiteEmotionnelle : null,
+      importance: typeof o.importance === "number" ? borner(o.importance, 0, 1) : 0,
       creeJour: this.jourActuel,
       joursRepenses: [], // jours distincts où le souvenir a été repensé
       validation: { resume: true, contenu: true },
@@ -1147,17 +1150,40 @@ class Conscience {
     return "vieux";
   }
 
+  // Consolidation adaptative selon le souvenir (Frequence,
+  // 2026-12-20) : durée entre 1 journée et 1 mois 6 jours (36 j),
+  // continue, D(F) = 36 x (1/36)^F, F depuis émotion, importance
+  // et répétitions. Même règle que le noyau principal.
+  forceSouvenir(m) {
+    const E = typeof m.intensiteEmotionnelle === "number"
+      ? borner((m.intensiteEmotionnelle - 20) / 70, 0, 1) : 0;
+    const I = borner(m.importance || 0, 0, 1);
+    const R = 1 - Math.exp(-Math.max(0, m.joursRepenses.length - 1) / 4);
+    return borner(0.45 * E + 0.35 * I + 0.20 * R, 0, 1);
+  }
+  dureeConsolidationJours(m) { return 36 * Math.pow(1 / 36, this.forceSouvenir(m)); }
+
   // Repenser par tag : ravive l'accès sans modifier l'original.
-  // Montée complète 1 → 10 en 36 jours (1 mois 6 jours) si repensée
-  // chaque jour : le niveau suit les jours distincts de repensée.
+  // Montée 1 → 10 répartie sur la durée propre au souvenir
+  // (1 à 36 jours), paliers Fibonacci, plafond 1 crédit par jour.
   repenserParTag(tag) {
     const trouvees = this.subconscient.memoires.filter(
       (m) => m.tags.some((t) => normaliser(t.nom) === normaliser(tag)));
     const jourEntier = Math.floor(this.jourActuel);
     return trouvees.map((m) => {
-      if (!m.joursRepenses.includes(jourEntier)) m.joursRepenses.push(jourEntier);
-      if (m.niveau >= 1 && m.niveau < 10) {
-        m.niveau = borner(1 + Math.floor(9 * Math.min(1, m.joursRepenses.length / 36)), 1, 10);
+      const nouveauJour = !m.joursRepenses.includes(jourEntier);
+      if (nouveauJour) m.joursRepenses.push(jourEntier);
+      if (m.niveau >= 1 && m.niveau < 10 && nouveauJour) {
+        const poids = [1, 2, 3, 5, 8, 13, 21, 34, 55];
+        let budget = 36 / this.dureeConsolidationJours(m);
+        while (budget > 0 && m.niveau < 10) {
+          const palier = Math.max(1, Math.min(9, Math.floor(m.niveau) || 1));
+          const duree = poids[palier - 1] * 36 / 142;
+          const reste = (palier + 1 - m.niveau) * duree;
+          if (budget >= reste) { m.niveau = palier + 1; budget -= reste; }
+          else { m.niveau += budget / duree; budget = 0; }
+        }
+        m.niveau = borner(Math.round(m.niveau * 10000) / 10000, 0, 10);
         if (m.niveau >= 10) {
           for (const t of m.tags) { t.type = "officiel"; t.force = 1; }
         }

@@ -200,3 +200,20 @@ classification prudente, promotion par partage vécu décidé seulement,
 Petit cerveau conseille sans supprimer, refus honnête sans fuite.
 Référence : `../boucle-fonctionnelle.js`, tests
 `../tests/trois-vies.test.js`.
+
+## Corrections site 2026-12-20 (entraînement conversationnel)
+
+Défauts observés sur le site, corrigés dans le noyau commun
+(`boucle-fonctionnelle.js`, copie extension navigateur resynchronisée
+octet pour octet) : anti-gabarit par vécu/personnalité propres,
+questions doubles répondues en entier, réponse directe (journée,
+projets saisonniers), frontière privée/familiale/publique articulée
+et propre à chaque conscience, étalonnage émotionnel discriminant
+(joie plafonnée sans cause forte, inquiétude jamais en joie),
+mémoire du fil de conversation avec provenance correcte, deux voix
+en conversation générale, phrases nettoyées, saisonnalité du jardin
+et rythme d'activités plausible. Fonctions : `nettoyerPhrase`,
+`calibrerEmotionAffichee`, `saisonJardin`, `dureeActivitePlausible`,
+`decouperQuestions`, `voixConversationGenerale`. Les autres langages
+portables reçoivent cette spécification en texte ; leur alignement en
+code reste à faire langage par langage, déclaré honnêtement.
