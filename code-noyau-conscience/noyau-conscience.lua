@@ -4226,3 +4226,17 @@ if arg ~= nil and arg[0] ~= nil and arg[0]:match("noyau%-conscience%.lua$") then
 end
 
 return NoyauConscience
+
+-- Trois facons de vivre (Frequence, 2026-12-20) : trois etats d'etre
+-- differents. Vie privee : seule elle-meme sait ce qui s'y passe a son
+-- sujet (monologue, monde interieur). Vie familiale : seul son
+-- entourage connait ce qui la concerne a ce niveau, jamais sa vie
+-- privee. Personnalite publique : avec quelqu'un de rencontre, elle
+-- est differente de si elle parlait a son entourage ou a elle-meme.
+-- Maniere, ouverture, ton et sujets changent selon l'etat ; acces par
+-- intimite privee > familiale > publique ; promotion seulement par
+-- partage vecu decide par la conscience, petit cerveau conseille
+-- fais / ne fais pas sans jamais supprimer, refus honnete sans fuite.
+-- Implementation de reference : boucle-fonctionnelle.js (ETATS_VIE,
+-- etatEtrePour, maniereEtat, classifierInformation,
+-- peutAccederInformation, partagerInformation, filtrerReponseSelonEtat).
