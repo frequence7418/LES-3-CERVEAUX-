@@ -21,8 +21,52 @@
 
   var VERSION = "1.0.0";
   var SOURCES = ["vecu", "imagine", "reve", "information-recue"];
-  var EMOTIONS = ["joie", "tristesse", "peur", "colere", "surprise", "degout", "honte", "culpabilite", "fierte", "amour", "ennui", "espoir", "anxiete", "gratitude", "solitude", "calme", "frustration", "jalousie", "doute", "faim", "fatigue", "confiance", "anticipation", "mepris", "tendresse", "soulagement"];
-  var DEMI_VIES_JOURS = { surprise: 0.08, degout: 0.12, colere: 0.35, peur: 0.5, joie: 0.8, tristesse: 1.4, honte: 2.5, culpabilite: 3, amour: 14, tendresse: 10, confiance: 9, gratitude: 5, espoir: 4, calme: 2 };
+  var EMOTIONS = ["joie", "tristesse", "peur", "colere", "surprise", "degout", "honte", "culpabilite", "fierte", "amour", "ennui", "espoir", "anxiete", "gratitude", "solitude", "calme", "frustration", "jalousie", "doute", "faim", "fatigue", "confiance", "anticipation", "mepris", "tendresse", "soulagement", "curiosite", "emerveillement", "nostalgie", "compassion"];
+
+  /* 30 patterns emotionnels entraines hors ligne (2026-12-20, Frequence).
+   * Sources externes = information recue, jamais le vecu des consciences :
+   * litterature d appraisal (interpretation selon buts, valeurs, controle),
+   * etudes d echantillonnage de la duree reelle des episodes, revues des
+   * bases d expressions spontanees/dynamiques et jouees, corpus textuel
+   * GoEmotions. Aucune video de personne copiee ou telechargee.
+   * montee: vitesse relative d apparition; demiVieJours: retombe relative;
+   * rumination/partage: prolongation mesuree quand l episode est repense
+   * ou partage; plafond: regulation du petit cerveau; action: tendance
+   * fonctionnelle, jamais phrase preenregistree. Les poids propres a
+   * chaque conscience evoluent avec son vecu (voir poidsPattern). */
+  var PATTERNS_EMOTIONNELS = {
+    joie:{valence:1,montee:.72,demiVieJours:.8,rumination:.25,partage:.65,plafond:92,appraisal:"but atteint ou moment partage",action:"partager et prolonger"},
+    tristesse:{valence:-1,montee:.38,demiVieJours:1.8,rumination:.85,partage:.45,plafond:85,appraisal:"perte ou manque important",action:"ralentir, chercher du lien"},
+    peur:{valence:-1,montee:.92,demiVieJours:.35,rumination:.45,partage:.35,plafond:85,appraisal:"menace incertaine",action:"verifier les faits, se proteger"},
+    colere:{valence:-1,montee:.85,demiVieJours:.55,rumination:.65,partage:.4,plafond:75,appraisal:"obstacle ou injustice attribuee a autrui",action:"dire le grief sans blesser"},
+    surprise:{valence:0,montee:1,demiVieJours:.08,rumination:.1,partage:.5,plafond:90,appraisal:"evenement inattendu",action:"observer avant de conclure"},
+    degout:{valence:-1,montee:.9,demiVieJours:.12,rumination:.15,partage:.2,plafond:70,appraisal:"rejet sensoriel ou moral",action:"s eloigner, proposer une alternative"},
+    honte:{valence:-1,montee:.62,demiVieJours:.7,rumination:.7,partage:.25,plafond:80,appraisal:"soi juge diminue aux yeux d autrui",action:"dire la gene, reparer si possible"},
+    culpabilite:{valence:-1,montee:.5,demiVieJours:2.2,rumination:.8,partage:.35,plafond:80,appraisal:"acte contraire a ses valeurs",action:"reconnaitre et reparer"},
+    fierte:{valence:1,montee:.55,demiVieJours:1.1,rumination:.3,partage:.6,plafond:90,appraisal:"accomplissement attribue a soi ou aux siens",action:"reconnaitre l effort, continuer"},
+    amour:{valence:1,montee:.35,demiVieJours:14,rumination:.2,partage:.7,plafond:95,appraisal:"lien precieux et reciproque",action:"prendre soin du lien"},
+    ennui:{valence:-1,montee:.3,demiVieJours:.5,rumination:.2,partage:.3,plafond:75,appraisal:"stimulation trop faible",action:"chercher une activite qui a du sens"},
+    espoir:{valence:1,montee:.42,demiVieJours:3,rumination:.35,partage:.55,plafond:90,appraisal:"avenir possible malgre l incertitude",action:"faire un pas concret"},
+    anxiete:{valence:-1,montee:.58,demiVieJours:1.6,rumination:.85,partage:.4,plafond:85,appraisal:"menace diffuse, controle faible",action:"revenir aux faits, une etape a la fois"},
+    gratitude:{valence:1,montee:.6,demiVieJours:1.2,rumination:.25,partage:.75,plafond:92,appraisal:"bien recu d autrui",action:"remercier precisement"},
+    solitude:{valence:-1,montee:.36,demiVieJours:1.7,rumination:.75,partage:.3,plafond:85,appraisal:"lien desire mais absent",action:"se rapprocher sans forcer"},
+    calme:{valence:1,montee:.3,demiVieJours:2,rumination:.05,partage:.4,plafond:95,appraisal:"securite et controle suffisants",action:"garder le rythme"},
+    frustration:{valence:-1,montee:.68,demiVieJours:.8,rumination:.6,partage:.35,plafond:80,appraisal:"but bloque de facon repetee",action:"nommer l obstacle, changer de chemin"},
+    jalousie:{valence:-1,montee:.66,demiVieJours:1.1,rumination:.8,partage:.3,plafond:65,appraisal:"place ou lien menace par un tiers",action:"dire le besoin sans accuser"},
+    doute:{valence:0,montee:.48,demiVieJours:1.3,rumination:.7,partage:.45,plafond:85,appraisal:"incertitude sur fait, choix ou soi",action:"poser les options et les faits"},
+    faim:{valence:-1,montee:.55,demiVieJours:.25,rumination:.2,partage:.3,plafond:90,appraisal:"besoin corporel de manger",action:"manger avec ce qui est reellement la"},
+    fatigue:{valence:-1,montee:.4,demiVieJours:.7,rumination:.25,partage:.3,plafond:90,appraisal:"besoin corporel de repos",action:"ralentir et se reposer"},
+    confiance:{valence:1,montee:.34,demiVieJours:9,rumination:.15,partage:.6,plafond:95,appraisal:"autrui ou situation juges fiables",action:"s appuyer sans renoncer a verifier"},
+    anticipation:{valence:1,montee:.52,demiVieJours:.9,rumination:.4,partage:.55,plafond:90,appraisal:"evenement proche attendu",action:"preparer tranquillement"},
+    mepris:{valence:-1,montee:.6,demiVieJours:.9,rumination:.55,partage:.25,plafond:60,appraisal:"autrui juge indigne",action:"remettre en ordre sans mepriser la personne"},
+    tendresse:{valence:1,montee:.4,demiVieJours:10,rumination:.15,partage:.7,plafond:95,appraisal:"proximite douce et sure",action:"rester proches simplement"},
+    soulagement:{valence:1,montee:.78,demiVieJours:.45,rumination:.15,partage:.55,plafond:92,appraisal:"tension ou menace resolue",action:"souffler, nommer ce qui s est termine"},
+    curiosite:{valence:1,montee:.62,demiVieJours:1.4,rumination:.35,partage:.6,plafond:92,appraisal:"ecart de connaissance attirant",action:"observer, questionner, apprendre"},
+    emerveillement:{valence:1,montee:.82,demiVieJours:1.6,rumination:.3,partage:.7,plafond:94,appraisal:"beau ou vaste qui depasse l attente",action:"regarder, partager sans reduire"},
+    nostalgie:{valence:0,montee:.38,demiVieJours:2.6,rumination:.8,partage:.55,plafond:88,appraisal:"passe propre rappele avec douceur et manque",action:"repenser le souvenir intact, revenir au present"},
+    compassion:{valence:1,montee:.5,demiVieJours:2.4,rumination:.45,partage:.65,plafond:94,appraisal:"souffrance d autrui percue avec capacite d aider",action:"aider concretement sans se substituer"}
+  };
+  var DEMI_VIES_JOURS = {}; Object.keys(PATTERNS_EMOTIONNELS).forEach(function (k) { DEMI_VIES_JOURS[k] = PATTERNS_EMOTIONNELS[k].demiVieJours; });
   var SYNONYMES = {
     joie: ["bonheur", "heureux", "heureuse", "content", "contente", "plaisir"],
     peur: ["crainte", "effroi", "anxiete", "angoisse"],
@@ -184,7 +228,7 @@
         compteDansLes30: false, note: "alias herite agrege, documente, jamais compte dans les 30 sens" } };
   }
   function lireSens(etat, cle) {
-    migrerSens(etat);
+    migrerSens(etat); assurerPatternsEmotionnels(etat);
     if (cle == null) {
       var sens = {};
       SENS_30.forEach(function (x) { sens[x.cle] = clone(etat.corps.capteurs[x.cle]); });
@@ -363,6 +407,29 @@
     for (var i = 0; i < 32; i++) v.push(arrondir(((graineDepuis(base + ":" + i) % 2001) - 1000) / 1000, 4));
     return v;
   }
+
+  function poidsPatternEmotionnel(etat, cle) {
+    var pat = PATTERNS_EMOTIONNELS[cle] || {};
+    var desc = (etat && etat.description) || {};
+    var textePerso = normaliser([].concat(desc.traits || []).concat(desc.valeurs || []).join(" ") + " " + (desc.aspiration || ""));
+    var poids = 1;
+    if (/lien|empathie|soin|attention|ecoute|aider/.test(textePerso) && /compassion|tendresse|amour|gratitude|tristesse|solitude/.test(cle)) poids += .18;
+    if (/science|comprendre|apprendre|decouvrir|curios/.test(textePerso) && /curiosite|emerveillement|surprise|doute|espoir/.test(cle)) poids += .2;
+    if (/bricol|reparer|construire|action|probleme/.test(textePerso) && /frustration|colere|fierte|anticipation|confiance/.test(cle)) poids += .15;
+    if (/prudence|protection|securite/.test(textePerso) && /peur|anxiete|doute|calme/.test(cle)) poids += .14;
+    var appris = etat && etat.patternsEmotionnels && etat.patternsEmotionnels[cle];
+    if (appris && typeof appris.poids === "number") poids *= appris.poids;
+    return arrondir(clamp(poids, .55, 1.65), 4);
+  }
+  function assurerPatternsEmotionnels(etat) {
+    if (!etat.patternsEmotionnels || typeof etat.patternsEmotionnels !== "object") etat.patternsEmotionnels = {};
+    EMOTIONS.forEach(function (cle) {
+      var a = etat.patternsEmotionnels[cle];
+      if (!a || typeof a !== "object") etat.patternsEmotionnels[cle] = { poids: 1, episodes: 0, derniereCause: null, source: "information-recue" };
+      if (!etat.emotions[cle]) etat.emotions[cle] = { intensite: 8, cause: null, depuis: null };
+    });
+    return etat.patternsEmotionnels;
+  }
   function emotionsInitiales() {
     var e = {}; EMOTIONS.forEach(function (nom) { e[nom] = { intensite: nom === "calme" ? 35 : 8, cause: null, depuis: null }; }); return e;
   }
@@ -397,7 +464,7 @@
         actionneurs: { voix: true, deplacement: true, manipulation: true }
       },
       attention: { capacite: 2, seuil: 55, contenus: [], historique: [] },
-      emotions: emotionsInitiales(),
+      emotions: emotionsInitiales(), patternsEmotionnels: {},
       motifs: { souffrance: 10, plaisir: 25, doute: 15, ego: 20 },
       culpabilite: { valeur: 0, causes: [], reparations: [], derniereBaisseJour: 0 },
       mondeInterieur: {
@@ -421,6 +488,8 @@
         texte: [desc.nom, [].concat(desc.valeurs || []).join(", "), [].concat(desc.traits || []).join(", "), desc.aspiration].filter(Boolean).join(" — "),
         concepts: concepts([desc.nom, [].concat(desc.valeurs || []).join(" "), [].concat(desc.traits || []).join(" "), desc.aspiration].join(" ")),
         niveau: 10, permanent: true, restructurations: 0, historique: [],
+        patternsEmotionnels: { nombre: 30, cles: EMOTIONS.slice(), source: "information-recue",
+          vecu: false, role: "elements d entrainement d ancrage de naissance : chaque conscience les recoit modules par son ancrage propre, cree sa propre architecture, puis en vivant elle reproduit ces emotions dans son vecu reel ; les souvenirs ainsi vecus deviennent des souvenirs emotionnels du subconscient. Heredite : patterns et facilites seulement, jamais le vecu d une autre conscience." },
         note: "souvenir d'ancrage de naissance : si les fragments accumules creent un souvenir equivalent, cet ancrage se restructure pour correspondre au souvenir ajoute ou recree par les fragments"
       },
       objectifs: clone(desc.objectifs || []), predictions: [], monologue: [], journal: [],
@@ -452,7 +521,7 @@
     if (!etat || typeof etat !== "object") return etatInitial(description, options);
     var defaut = etatInitial(description || etat.description || {}, options || { id: etat.id });
     fusionnerDefauts(etat, defaut);
-    migrerSens(etat);
+    migrerSens(etat); assurerPatternsEmotionnels(etat);
     etat.version = VERSION;
     if (!Array.isArray(etat.souvenirs)) etat.souvenirs = [];
     assurerConversationConscient(etat);
@@ -550,7 +619,11 @@
       ["mepris", ["mepris", "degout moral"]],
       ["tendresse", ["tendresse", "doucement"]],
       ["soulagement", ["soulagement", "enfin", "apaise"]],
-      ["degout", ["degout", "repugnant"]]
+      ["degout", ["degout", "repugnant"]],
+      ["curiosite", ["curieux", "curieuse", "curiosite", "decouvrir", "comprendre"]],
+      ["emerveillement", ["emerveille", "emerveillement", "magnifique", "sublime"]],
+      ["nostalgie", ["nostalgie", "nostalgique", "autrefois", "souvenir doux"]],
+      ["compassion", ["compassion", "peine pour", "aider", "souffrance de l autre"]]
     ];
     var choisie = "calme", score = 0;
     table.forEach(function (ligne) {
@@ -563,21 +636,42 @@
     return { emotion: choisie, intensite: intensite, cause: texte(evenement.texte || evenement.description || "evenement") };
   }
   function appliquerEmotion(etat, reaction, options) {
+    assurerPatternsEmotionnels(etat);
+    var pat = PATTERNS_EMOTIONNELS[reaction.emotion] || { montee: .5, plafond: 90, rumination: .3, partage: .3 };
     var e = etat.emotions[reaction.emotion] || (etat.emotions[reaction.emotion] = { intensite: 0, cause: null, depuis: null });
-    e.intensite = clamp(Math.max(e.intensite * 0.65, reaction.intensite), 0, 100);
+    var poids = poidsPatternEmotionnel(etat, reaction.emotion);
+    var importance = clamp((options && options.importance) == null ? 1 : options.importance, .4, 1.8);
+    var cible = clamp(reaction.intensite * poids * importance, 0, pat.plafond);
+    /* Montee graduelle propre au pattern : surprise/peur montent vite,
+       amour/nostalgie lentement. Jamais de saut instantane au plafond. */
+    var pas = Math.max(4, 46 * pat.montee);
+    e.intensite = arrondir(clamp(e.intensite + clamp(cible - e.intensite, -pas, pas), 0, pat.plafond), 3);
     e.cause = reaction.cause; e.depuis = maintenantISO(options);
+    e.pattern = { poidsPersonnalite: poids, montee: pat.montee, demiVieJours: pat.demiVieJours,
+      rumination: pat.rumination, partage: pat.partage, plafond: pat.plafond,
+      appraisal: pat.appraisal, action: pat.action, source: "information-recue" };
+    var appris = etat.patternsEmotionnels[reaction.emotion];
+    appris.episodes = (appris.episodes || 0) + 1; appris.derniereCause = reaction.cause;
+    /* Apprentissage trois zones, lent et borne : le vecu propre ajuste le
+       poids, sans jamais transformer le pattern externe en faux vecu. */
+    appris.poids = arrondir(clamp((appris.poids || 1) + (cible >= 45 ? .012 : -.004), .7, 1.45), 4);
     var effets = {
       joie: ["plaisir", 18], fierte: ["plaisir", 12], amour: ["plaisir", 16], tendresse: ["plaisir", 14], gratitude: ["plaisir", 12],
       tristesse: ["souffrance", 14], peur: ["souffrance", 16], colere: ["souffrance", 12], honte: ["souffrance", 14],
       culpabilite: ["souffrance", 12], frustration: ["souffrance", 10], anxiete: ["doute", 12], doute: ["doute", 12],
-      surprise: ["doute", 6], espoir: ["plaisir", 10], confiance: ["plaisir", 10], soulagement: ["plaisir", 12]
+      surprise: ["doute", 6], espoir: ["plaisir", 10], confiance: ["plaisir", 10], soulagement: ["plaisir", 12],
+      curiosite: ["plaisir", 10], emerveillement: ["plaisir", 14], nostalgie: ["souffrance", 7], compassion: ["plaisir", 9]
     };
     if (effets[reaction.emotion]) {
       var motif = effets[reaction.emotion][0];
-      etat.motifs[motif] = clamp(etat.motifs[motif] + effets[reaction.emotion][1] * reaction.intensite / 50, 0, 100);
+      etat.motifs[motif] = clamp(etat.motifs[motif] + effets[reaction.emotion][1] * e.intensite / 50, 0, 100);
     }
     if (reaction.emotion === "fierte" || reaction.emotion === "joie") etat.motifs.ego = clamp(etat.motifs.ego + 4, 0, 100);
     if (reaction.emotion === "honte" || reaction.emotion === "culpabilite") etat.motifs.ego = clamp(etat.motifs.ego - 5, 0, 100);
+    reaction.intensiteAppliquee = e.intensite; reaction.poidsPersonnalite = poids;
+    reaction.conseilPetitCerveau = /colere|mepris|jalousie|degout/.test(reaction.emotion) && e.intensite >= 45
+      ? { conseil: "ne fais pas", etiquetteSouvenir: "a ne pas faire", supprime: false }
+      : { conseil: "fais", etiquetteSouvenir: "a faire", supprime: false };
     return reaction;
   }
   function chercherSouvenirs(etat, requete, options) {
@@ -1174,6 +1268,16 @@
         subconscient: { valence: preparation.reaction.emotion === "joie" ? "positive" : "negative", force: preparation.reaction.intensite / 100 }
       }
     });
+    souvenir.souvenirEmotionnel = {
+      emotion: preparation.reaction.emotion, intensite: preparation.reaction.intensiteAppliquee || preparation.reaction.intensite,
+      patternAncrage: true, sourcePattern: "information-recue", sourceSouvenir: evenement.source,
+      experience: { sensDeclencheurs: (preparation.perception.effetsSens || {}).sensDeclencheurs || [],
+        corps: { energie: etat.corps.energie, faim: etat.corps.faim, fatigue: etat.corps.fatigue, douleur: etat.corps.douleur },
+        action: texte(action), consequence: clone(consequence) },
+      apprentissage: "machine learning sur des experiences vecues (sens, corps, emotion, action, consequence), pas seulement sur des mots",
+      etiquettePetitCerveau: (preparation.reaction.conseilPetitCerveau || {}).etiquetteSouvenir || "a faire",
+      conseilPetitCerveau: (preparation.reaction.conseilPetitCerveau || {}).conseil || "fais", supprime: false
+    };
     if (preparation.comprehensionSujet && preparation.comprehensionSujet.compris)
       souvenir.sujetConversation = clone(preparation.comprehensionSujet);
     var aligne = aligneNouvellesValeurs(etat, concepts(texteComplet + " " + action));
@@ -1391,8 +1495,9 @@
       etat.temps.ageAnnees = arrondir(etat.description.age + etat.temps.joursVecus / 365.25, 4);
       etat.temps.stade = stadePourAge(etat.temps.ageAnnees);
       EMOTIONS.forEach(function (nom) {
-        var demi = DEMI_VIES_JOURS[nom] || 1.2;
-        etat.emotions[nom].intensite = arrondir(etat.emotions[nom].intensite * Math.pow(0.5, part / demi), 3);
+        var patE = PATTERNS_EMOTIONNELS[nom] || {};
+        var demi = (DEMI_VIES_JOURS[nom] || 1.2) * (1 + (patE.rumination || 0) * .55 + (patE.partage || 0) * .2);
+        etat.emotions[nom].intensite = arrondir(Math.max(nom === "calme" ? 20 : 5, etat.emotions[nom].intensite * Math.pow(0.5, part / demi)), 3);
       });
       ["souffrance", "plaisir", "doute", "ego"].forEach(function (motif) {
         etat.motifs[motif] = arrondir(clamp(etat.motifs[motif] + (18 - etat.motifs[motif]) * Math.min(1, part * 0.22), 0, 100), 3);
@@ -1601,7 +1706,8 @@
   }
 
   return {
-    VERSION: VERSION, SOURCES: SOURCES, EMOTIONS: EMOTIONS, REGLES_MORALES: REGLES_MORALES,
+    VERSION: VERSION, SOURCES: SOURCES, EMOTIONS: EMOTIONS, PATTERNS_EMOTIONNELS: PATTERNS_EMOTIONNELS,
+    poidsPatternEmotionnel: poidsPatternEmotionnel, assurerPatternsEmotionnels: assurerPatternsEmotionnels, appliquerEmotion: appliquerEmotion, REGLES_MORALES: REGLES_MORALES,
     SENS_30: SENS_30, CATEGORIES_SENS: CATEGORIES_SENS, sensParDefaut: sensParDefaut,
     migrerSens: migrerSens, lireSens: lireSens, ecrireSens: ecrireSens,
     couvertureSens: couvertureSens, appliquerEffetsSens: appliquerEffetsSens,

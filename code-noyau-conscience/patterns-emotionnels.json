@@ -1,0 +1,307 @@
+{
+  "nombre": 30,
+  "source": "information-recue",
+  "ancrage": "souvenirs d'ancrage de naissance du noyau commun, hérités sans vécu, modulés par personnalité et valeurs, souvenirs émotionnels du Subconscient après expérience vécue",
+  "patterns": {
+    "joie": {
+      "valence": 1.0,
+      "montee": 0.72,
+      "demiVieJours": 0.8,
+      "rumination": 0.25,
+      "partage": 0.65,
+      "plafond": 92,
+      "appraisal": "but atteint ou moment partage",
+      "action": "partager et prolonger"
+    },
+    "tristesse": {
+      "valence": -1.0,
+      "montee": 0.38,
+      "demiVieJours": 1.8,
+      "rumination": 0.85,
+      "partage": 0.45,
+      "plafond": 85,
+      "appraisal": "perte ou manque important",
+      "action": "ralentir, chercher du lien"
+    },
+    "peur": {
+      "valence": -1.0,
+      "montee": 0.92,
+      "demiVieJours": 0.35,
+      "rumination": 0.45,
+      "partage": 0.35,
+      "plafond": 85,
+      "appraisal": "menace incertaine",
+      "action": "verifier les faits, se proteger"
+    },
+    "colere": {
+      "valence": -1.0,
+      "montee": 0.85,
+      "demiVieJours": 0.55,
+      "rumination": 0.65,
+      "partage": 0.4,
+      "plafond": 75,
+      "appraisal": "obstacle ou injustice attribuee a autrui",
+      "action": "dire le grief sans blesser"
+    },
+    "surprise": {
+      "valence": 0.0,
+      "montee": 1.0,
+      "demiVieJours": 0.08,
+      "rumination": 0.1,
+      "partage": 0.5,
+      "plafond": 90,
+      "appraisal": "evenement inattendu",
+      "action": "observer avant de conclure"
+    },
+    "degout": {
+      "valence": -1.0,
+      "montee": 0.9,
+      "demiVieJours": 0.12,
+      "rumination": 0.15,
+      "partage": 0.2,
+      "plafond": 70,
+      "appraisal": "rejet sensoriel ou moral",
+      "action": "s eloigner, proposer une alternative"
+    },
+    "honte": {
+      "valence": -1.0,
+      "montee": 0.62,
+      "demiVieJours": 0.7,
+      "rumination": 0.7,
+      "partage": 0.25,
+      "plafond": 80,
+      "appraisal": "soi juge diminue aux yeux d autrui",
+      "action": "dire la gene, reparer si possible"
+    },
+    "culpabilite": {
+      "valence": -1.0,
+      "montee": 0.5,
+      "demiVieJours": 2.2,
+      "rumination": 0.8,
+      "partage": 0.35,
+      "plafond": 80,
+      "appraisal": "acte contraire a ses valeurs",
+      "action": "reconnaitre et reparer"
+    },
+    "fierte": {
+      "valence": 1.0,
+      "montee": 0.55,
+      "demiVieJours": 1.1,
+      "rumination": 0.3,
+      "partage": 0.6,
+      "plafond": 90,
+      "appraisal": "accomplissement attribue a soi ou aux siens",
+      "action": "reconnaitre l effort, continuer"
+    },
+    "amour": {
+      "valence": 1.0,
+      "montee": 0.35,
+      "demiVieJours": 14.0,
+      "rumination": 0.2,
+      "partage": 0.7,
+      "plafond": 95,
+      "appraisal": "lien precieux et reciproque",
+      "action": "prendre soin du lien"
+    },
+    "ennui": {
+      "valence": -1.0,
+      "montee": 0.3,
+      "demiVieJours": 0.5,
+      "rumination": 0.2,
+      "partage": 0.3,
+      "plafond": 75,
+      "appraisal": "stimulation trop faible",
+      "action": "chercher une activite qui a du sens"
+    },
+    "espoir": {
+      "valence": 1.0,
+      "montee": 0.42,
+      "demiVieJours": 3.0,
+      "rumination": 0.35,
+      "partage": 0.55,
+      "plafond": 90,
+      "appraisal": "avenir possible malgre l incertitude",
+      "action": "faire un pas concret"
+    },
+    "anxiete": {
+      "valence": -1.0,
+      "montee": 0.58,
+      "demiVieJours": 1.6,
+      "rumination": 0.85,
+      "partage": 0.4,
+      "plafond": 85,
+      "appraisal": "menace diffuse, controle faible",
+      "action": "revenir aux faits, une etape a la fois"
+    },
+    "gratitude": {
+      "valence": 1.0,
+      "montee": 0.6,
+      "demiVieJours": 1.2,
+      "rumination": 0.25,
+      "partage": 0.75,
+      "plafond": 92,
+      "appraisal": "bien recu d autrui",
+      "action": "remercier precisement"
+    },
+    "solitude": {
+      "valence": -1.0,
+      "montee": 0.36,
+      "demiVieJours": 1.7,
+      "rumination": 0.75,
+      "partage": 0.3,
+      "plafond": 85,
+      "appraisal": "lien desire mais absent",
+      "action": "se rapprocher sans forcer"
+    },
+    "calme": {
+      "valence": 1.0,
+      "montee": 0.3,
+      "demiVieJours": 2.0,
+      "rumination": 0.05,
+      "partage": 0.4,
+      "plafond": 95,
+      "appraisal": "securite et controle suffisants",
+      "action": "garder le rythme"
+    },
+    "frustration": {
+      "valence": -1.0,
+      "montee": 0.68,
+      "demiVieJours": 0.8,
+      "rumination": 0.6,
+      "partage": 0.35,
+      "plafond": 80,
+      "appraisal": "but bloque de facon repetee",
+      "action": "nommer l obstacle, changer de chemin"
+    },
+    "jalousie": {
+      "valence": -1.0,
+      "montee": 0.66,
+      "demiVieJours": 1.1,
+      "rumination": 0.8,
+      "partage": 0.3,
+      "plafond": 65,
+      "appraisal": "place ou lien menace par un tiers",
+      "action": "dire le besoin sans accuser"
+    },
+    "doute": {
+      "valence": 0.0,
+      "montee": 0.48,
+      "demiVieJours": 1.3,
+      "rumination": 0.7,
+      "partage": 0.45,
+      "plafond": 85,
+      "appraisal": "incertitude sur fait, choix ou soi",
+      "action": "poser les options et les faits"
+    },
+    "faim": {
+      "valence": -1.0,
+      "montee": 0.55,
+      "demiVieJours": 0.25,
+      "rumination": 0.2,
+      "partage": 0.3,
+      "plafond": 90,
+      "appraisal": "besoin corporel de manger",
+      "action": "manger avec ce qui est reellement la"
+    },
+    "fatigue": {
+      "valence": -1.0,
+      "montee": 0.4,
+      "demiVieJours": 0.7,
+      "rumination": 0.25,
+      "partage": 0.3,
+      "plafond": 90,
+      "appraisal": "besoin corporel de repos",
+      "action": "ralentir et se reposer"
+    },
+    "confiance": {
+      "valence": 1.0,
+      "montee": 0.34,
+      "demiVieJours": 9.0,
+      "rumination": 0.15,
+      "partage": 0.6,
+      "plafond": 95,
+      "appraisal": "autrui ou situation juges fiables",
+      "action": "s appuyer sans renoncer a verifier"
+    },
+    "anticipation": {
+      "valence": 1.0,
+      "montee": 0.52,
+      "demiVieJours": 0.9,
+      "rumination": 0.4,
+      "partage": 0.55,
+      "plafond": 90,
+      "appraisal": "evenement proche attendu",
+      "action": "preparer tranquillement"
+    },
+    "mepris": {
+      "valence": -1.0,
+      "montee": 0.6,
+      "demiVieJours": 0.9,
+      "rumination": 0.55,
+      "partage": 0.25,
+      "plafond": 60,
+      "appraisal": "autrui juge indigne",
+      "action": "remettre en ordre sans mepriser la personne"
+    },
+    "tendresse": {
+      "valence": 1.0,
+      "montee": 0.4,
+      "demiVieJours": 10.0,
+      "rumination": 0.15,
+      "partage": 0.7,
+      "plafond": 95,
+      "appraisal": "proximite douce et sure",
+      "action": "rester proches simplement"
+    },
+    "soulagement": {
+      "valence": 1.0,
+      "montee": 0.78,
+      "demiVieJours": 0.45,
+      "rumination": 0.15,
+      "partage": 0.55,
+      "plafond": 92,
+      "appraisal": "tension ou menace resolue",
+      "action": "souffler, nommer ce qui s est termine"
+    },
+    "curiosite": {
+      "valence": 1.0,
+      "montee": 0.62,
+      "demiVieJours": 1.4,
+      "rumination": 0.35,
+      "partage": 0.6,
+      "plafond": 92,
+      "appraisal": "ecart de connaissance attirant",
+      "action": "observer, questionner, apprendre"
+    },
+    "emerveillement": {
+      "valence": 1.0,
+      "montee": 0.82,
+      "demiVieJours": 1.6,
+      "rumination": 0.3,
+      "partage": 0.7,
+      "plafond": 94,
+      "appraisal": "beau ou vaste qui depasse l attente",
+      "action": "regarder, partager sans reduire"
+    },
+    "nostalgie": {
+      "valence": 0.0,
+      "montee": 0.38,
+      "demiVieJours": 2.6,
+      "rumination": 0.8,
+      "partage": 0.55,
+      "plafond": 88,
+      "appraisal": "passe propre rappele avec douceur et manque",
+      "action": "repenser le souvenir intact, revenir au present"
+    },
+    "compassion": {
+      "valence": 1.0,
+      "montee": 0.5,
+      "demiVieJours": 2.4,
+      "rumination": 0.45,
+      "partage": 0.65,
+      "plafond": 94,
+      "appraisal": "souffrance d autrui percue avec capacite d aider",
+      "action": "aider concretement sans se substituer"
+    }
+  }
+}

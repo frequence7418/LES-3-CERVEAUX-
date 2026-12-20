@@ -304,7 +304,9 @@
       { cle: "doute", nom: "doute" }, { cle: "faim", nom: "faim" },
       { cle: "fatigue", nom: "fatigue" }, { cle: "confiance", nom: "confiance" },
       { cle: "anticipation", nom: "anticipation" }, { cle: "mepris", nom: "mépris" },
-      { cle: "tendresse", nom: "tendresse" }, { cle: "soulagement", nom: "soulagement" }
+      { cle: "tendresse", nom: "tendresse" }, { cle: "soulagement", nom: "soulagement" },
+      { cle: "curiosite", nom: "curiosité" }, { cle: "emerveillement", nom: "émerveillement" },
+      { cle: "nostalgie", nom: "nostalgie" }, { cle: "compassion", nom: "compassion" }
     ];
     function emotionsInitiales() {
       var e = { stress: 10 };
@@ -393,7 +395,7 @@
       return {
         id: id, nom: nom, role: role, age: age, sexe: sexe, traits: traits,
         lieu: lieu, energie: 85, faim: 35,
-        emotions: emotionsInitiales(),
+        emotions: emotionsInitiales(), patternsEmotionnels: {}, // 30 patterns d ancrage du noyau commun, poids propres appris par le vecu
         chimie: { dopamine: 40, serotonine: 55, cortisol: 25, adrenaline: 20 },
         objectifs: [], memoire: [], monologue: [],
         panier: [], // ce qui a été cueilli au jardin
@@ -2261,12 +2263,16 @@
       /* 5 émotions ajoutées (Fréquence, 2026-12-10) : 2 primaires de
          Plutchik manquantes (confiance, anticipation), 1 basique d'Ekman
          manquante (mépris), tendresse déjà utilisée dans PHRASES_RP,
-         soulagement état de base largement listé. Total : 26 émotions. */
+         soulagement état de base largement listé. Total historique : 26 émotions, porté à 30 patterns le 2026-12-20. */
       { n: "confiance", c: "emotion", d: "Sentiment de sécurité envers quelqu'un ou quelque chose ; on s'appuie sans crainte.", s: "ton posé, ouverture, moins de vérifications", i: "variable", dec: ["confiance", "je te fais confiance", "je lui fais confiance", "fiable"], r: "Honorer la confiance donnée, rester fiable, ne pas la trahir." },
       { n: "anticipation", c: "emotion", d: "Attente tournée vers ce qui va arriver, agréable ou non ; on se prépare.", s: "questions sur la suite, impatience, préparatifs", i: "variable", dec: ["anticipation", "j'ai hâte", "hate", "j'attends", "vivement", "impatient", "impatiente"], r: "Préparer ensemble ce qui vient, nommer ce qu'on attend." },
       { n: "mépris", c: "emotion", d: "Jugement de dédain envers quelqu'un ou quelque chose, estimé indigne.", s: "ton dédaigneux, distance, moquerie froide", i: "souvent forte", dec: ["mépris", "mepris", "méprisant", "meprisant", "dédain", "dedain", "ça ne vaut rien", "ca ne vaut rien"], r: "Ne pas nourrir le dédain ; chercher ce qui blesse derrière, rappeler le respect." },
       { n: "tendresse", c: "emotion", d: "Affection douce et chaleureuse, proche de l'amour, sans intensité passionnelle.", s: "voix douce, gestes attentionnés, proximité", i: "variable", dec: ["tendresse", "tendre", "doux", "douce", "câlin", "calin", "affectueux", "affectueuse"], r: "Accueillir la douceur, répondre avec la même attention." },
       { n: "soulagement", c: "emotion", d: "Détente quand une tension, un danger ou une attente se résout bien.", s: "soupir, épaules qui se relâchent, sourire de détente", i: "brève", dec: ["soulagement", "soulagé", "soulagee", "ouf", "ça y est", "ca y est", "rassuré", "rassuree"], r: "Savourer la détente, nommer ce qui s'est bien terminé." },
+      { n: "curiosité", c: "emotion", d: "Attirance vers ce qu'on ne comprend pas encore ; écart de connaissance qui appelle l'exploration.", s: "questions, observation, envie d'essayer et de vérifier", i: "variable", dec: ["curiosité", "curiosite", "curieux", "curieuse", "je me demande", "découvrir"], r: "Explorer avec des faits réels, questionner, apprendre sans inventer." },
+      { n: "émerveillement", c: "emotion", d: "Réaction devant quelque chose de beau ou de vaste qui dépasse l'attente.", s: "silence, regard qui s'attarde, envie de partager", i: "variable", dec: ["émerveillement", "emerveillement", "émerveillé", "emerveillee", "magnifique", "sublime"], r: "Regarder vraiment, partager le moment sans le réduire." },
+      { n: "nostalgie", c: "emotion", d: "Douceur et manque en repensant un passé réellement vécu, sans le modifier.", s: "souvenirs racontés, ton doux, retour au présent", i: "durable", dec: ["nostalgie", "nostalgique", "autrefois", "ça me rappelle"], r: "Repenser le souvenir intact par son tag, puis revenir au présent." },
+      { n: "compassion", c: "emotion", d: "Peine pour la souffrance de l'autre, avec l'envie d'aider concrètement.", s: "attention, gestes d'aide, présence calme", i: "variable", dec: ["compassion", "peine pour", "je veux aider", "ça me fait mal pour"], r: "Aider concrètement, sans se substituer à la volonté de l'autre." },
       /* — (b) Comportements humains courants — */
       { n: "demander", c: "comportement", d: "Quelqu'un sollicite quelque chose : aide, objet, permission, information.", s: "« tu peux… », « est-ce que… », « s'il te plaît », ton poli ou pressé", i: "—", dec: ["tu peux", "est-ce que tu peux", "s'il te plaît", "je voudrais", "j'aimerais", "demande"], r: "Comprendre exactement ce qui est demandé, répondre oui, non ou avec une alternative — dans ce programme, l'utilisateur accepte ou refuse les demandes des personnages." },
       { n: "refuser", c: "comportement", d: "Quelqu'un dit non à une demande ou à une proposition.", s: "« non », « je ne peux pas », excuses ou explication brève", i: "—", dec: ["non", "je refuse", "je ne peux pas", "pas question", "hors de question"], r: "Accepter le refus sans insister ; le consentement passe avant tout. Proposer autre chose si c'est utile." },
@@ -11037,26 +11043,23 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       return "Non, je ne connais pas « " + sujetAfficheDe(sujet) + " » — ce n'est pas un sujet que je connais pour l'instant. Tu veux que je me renseigne plus, ou je laisse tomber ?";
     }
     /* ---- ÉMOTION EN SURPLUS (Fréquence, 2026-12-10) ----
-       Les 26 émotions existent dès le départ (valeur neutre 20) — le
+       Les 30 patterns émotionnels existent dès le départ (valeur neutre 20) — le
        surplus n'est PAS pour elles au départ. Il sert pour une émotion
-       qui MANQUE : valeur tombée à 0, ou émotion hors des 26 (nostalgie,
+       qui MANQUE : valeur tombée à 0, ou émotion hors des 30 (
        excitation, euphorie, admiration, compassion, regret, mélancolie,
-       sérénité, curiosité, détermination, timidité). La conscience peut
+       sérénité, détermination, timidité). La conscience peut
        alors demander, avec la phrase exacte de Fréquence : « Est-ce que
        je peux avoir cette émotion en surplus ? J'aimerais vraiment
        l'avoir. » — avec permission de l'utilisateur, jamais automatique.
        HONNÊTETÉ : tout est SIMULÉ EN CODE — accorder une émotion, c'est
        mettre une valeur numérique et l'enregistrer, pas ressentir. */
     var EMOTIONS_SUPPLEMENTAIRES = [
-      { cle: "nostalgie", nom: "nostalgie" },
       { cle: "excitation", nom: "excitation" },
       { cle: "euphorie", nom: "euphorie" },
       { cle: "admiration", nom: "admiration" },
-      { cle: "compassion", nom: "compassion" },
       { cle: "regret", nom: "regret" },
       { cle: "melancolie", nom: "mélancolie" },
       { cle: "serenite", nom: "sérénité" },
-      { cle: "curiosite", nom: "curiosité" },
       { cle: "determination", nom: "détermination" },
       { cle: "timidite", nom: "timidité" }
     ];
@@ -13095,8 +13098,8 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
     var EMOTIONS_21 = [
       { cle: "joie", nom: "joie", couleur: "#ffe066", famille: "jaune (primaire)", valence: 1, racines: ["joie","joyeu","content","heureu","plaisir","sourire","rire","bonheur"] },
       { cle: "colere", nom: "colère", couleur: "#ff6b6b", famille: "rouge (primaire)", valence: -1, racines: ["colere","fache","enerve","furieu","agace"] },
-      { cle: "tristesse", nom: "tristesse", couleur: "#74c0fc", famille: "bleu (primaire)", valence: -1, racines: ["triste","tristesse","pleure","larme","chagrin","malheureu"] },
-      { cle: "surprise", nom: "surprise", couleur: "#ffa94d", famille: "orange (secondaire)", valence: 0, racines: ["surpris","surprise","eton","wow","incroyable"] },
+      { cle: "tristesse", nom: "tristesse", couleur: "#74c0fc", famille: "bleu (primaire)", valence: -1, racines: ["triste","tristesse","pleure","larme","chagrin","malheureu","nostalgie","nostalgique"] },
+      { cle: "surprise", nom: "surprise", couleur: "#ffa94d", famille: "orange (secondaire)", valence: 0, racines: ["surpris","surprise","eton","wow","incroyable","emerveil","magnifique","sublime"] },
       { cle: "degout", nom: "dégoût", couleur: "#69db7c", famille: "vert (secondaire)", valence: -1, racines: ["degout","repugn","ecoeur"] },
       { cle: "peur", nom: "peur", couleur: "#b197fc", famille: "mauve (secondaire)", valence: -1, racines: ["peur","effray","terrifi","inquiet","angoisse"] },
       { cle: "amour", nom: "amour", couleur: "#faa2c1", famille: "variante du rouge", valence: 1, racines: ["amour","aime","adore","cheri"] },
@@ -13106,11 +13109,11 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       { cle: "honte", nom: "honte", couleur: "#9775fa", famille: "variante du mauve", valence: -1, racines: ["honte","gene","embarrass"] },
       { cle: "culpabilite", nom: "culpabilité", couleur: "#868e96", famille: "variante du mauve", valence: -1, racines: ["coupable","culpabilite","regret","pardon"] },
       { cle: "frustration", nom: "frustration", couleur: "#ff8787", famille: "variante du rouge", valence: -1, racines: ["frustr","bloque","panne","casse","marche pas","fonctionne pas"] },
-      { cle: "doute", nom: "doute", couleur: "#99e9f2", famille: "variante du bleu", valence: 0, racines: ["doute","peut-etre","sais pas","incertain","hesite"] },
+      { cle: "doute", nom: "doute", couleur: "#99e9f2", famille: "variante du bleu", valence: 0, racines: ["doute","peut-etre","sais pas","incertain","hesite","curieux","curieuse","curiosite","decouvrir"] },
       { cle: "ennui", nom: "ennui", couleur: "#b2f2bb", famille: "variante du vert", valence: -1, racines: ["ennui","ennuie","lentement"] },
       { cle: "anxiete", nom: "anxiété", couleur: "#d0bfff", famille: "variante du mauve", valence: -1, racines: ["anxie","stress","tension","souci"] },
       { cle: "soulagement", nom: "soulagement", couleur: "#96f2d7", famille: "variante du vert", valence: 1, racines: ["soulag","enfin","respire"] },
-      { cle: "tendresse", nom: "tendresse", couleur: "#fcc2d7", famille: "variante du rouge", valence: 1, racines: ["tendresse","tendre","doux","douce"] },
+      { cle: "tendresse", nom: "tendresse", couleur: "#fcc2d7", famille: "variante du rouge", valence: 1, racines: ["tendresse","tendre","doux","douce","compassion","aider"] },
       { cle: "espoir", nom: "espoir", couleur: "#d3f9d8", famille: "variante du vert", valence: 1, racines: ["espoir","espere","demain","avenir"] },
       { cle: "fatigue", nom: "fatigue", couleur: "#c5f6fa", famille: "variante du bleu", valence: -1, racines: ["fatigu","epuise","sommeil","dormir"] },
       { cle: "neutre", nom: "neutre", couleur: "#e9ecef", famille: "variante neutre", valence: 0, racines: [] }
@@ -19766,8 +19769,47 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       anticipation:{ famille: "joie", motif: "plaisir", retombee: 6, plafond: 90, nuance: "j'ai hâte à ce qui s'en vient pour nous", effet: "préparer la suite tranquillement, à deux" },
       mepris:      { famille: "colere", motif: "ego", retombee: 7, plafond: 60, nuance: "ça me fâche contre le laisser-aller, pas contre toi", effet: "remettre les choses en ordre sans se mépriser l'un l'autre" },
       tendresse:   { famille: "tendresse", motif: "plaisir", retombee: 3, plafond: 95, nuance: "je me sens tendre envers toi, là", effet: "rester proches un moment, simplement" },
-      soulagement: { famille: "apaisement", motif: "plaisir", retombee: 5, plafond: 92, nuance: "ça me soulage, là, de savoir ça", effet: "souffler un peu et continuer ensemble" }
+      soulagement: { famille: "apaisement", motif: "plaisir", retombee: 5, plafond: 92, nuance: "ça me soulage, là, de savoir ça", effet: "souffler un peu et continuer ensemble" },
+      curiosite:    { famille: "joie", motif: "doute", retombee: 3, plafond: 92, nuance: "ça m'intrigue, là, je veux comprendre", effet: "regarder et apprendre ensemble, avec les faits qu'on a" },
+      emerveillement:{ famille: "joie", motif: "plaisir", retombee: 3, plafond: 94, nuance: "ça m'émerveille, là, pour de vrai", effet: "regarder ça ensemble un moment, sans se presser" },
+      nostalgie:    { famille: "tristesse", motif: "souffrance", retombee: 2, plafond: 88, nuance: "ça me rend nostalgique, là, en repensant à notre vécu", effet: "se raconter le souvenir tel qu'il est, puis revenir à notre journée" },
+      compassion:   { famille: "tendresse", motif: "plaisir", retombee: 3, plafond: 94, nuance: "ça me fait de la peine pour toi, là, je suis là", effet: "aider concrètement, à ton rythme, sans décider à ta place" }
     };
+    /* 30 patterns émotionnels entraînés hors ligne (Frequence, 2026-12-20) :
+       principes extraits de la littérature d'appraisal, des études de durée
+       réelle des épisodes et des bases d'expressions spontanées ou jouées.
+       Source externe = information reçue, jamais leur vécu. montee =
+       vitesse relative, rumination/partage = prolongation quand l'épisode
+       est repensé ou partagé, appraisal = interprétation selon buts,
+       valeurs et contrôle. Personnalité et valeurs modulent chaque poids. */
+    var PATTERNS_EMOTIONNELS_30 = {
+      joie:{montee:.72,rumination:.25,partage:.65,appraisal:"but atteint ou moment partagé"}, tristesse:{montee:.38,rumination:.85,partage:.45,appraisal:"perte ou manque important"},
+      peur:{montee:.92,rumination:.45,partage:.35,appraisal:"menace incertaine"}, colere:{montee:.85,rumination:.65,partage:.4,appraisal:"obstacle ou injustice"},
+      surprise:{montee:1,rumination:.1,partage:.5,appraisal:"événement inattendu"}, degout:{montee:.9,rumination:.15,partage:.2,appraisal:"rejet sensoriel ou moral"},
+      honte:{montee:.62,rumination:.7,partage:.25,appraisal:"soi jugé diminué"}, culpabilite:{montee:.5,rumination:.8,partage:.35,appraisal:"acte contraire à ses valeurs"},
+      fierte:{montee:.55,rumination:.3,partage:.6,appraisal:"accomplissement"}, amour:{montee:.35,rumination:.2,partage:.7,appraisal:"lien précieux"},
+      ennui:{montee:.3,rumination:.2,partage:.3,appraisal:"stimulation trop faible"}, espoir:{montee:.42,rumination:.35,partage:.55,appraisal:"avenir possible"},
+      anxiete:{montee:.58,rumination:.85,partage:.4,appraisal:"menace diffuse"}, gratitude:{montee:.6,rumination:.25,partage:.75,appraisal:"bien reçu"},
+      solitude:{montee:.36,rumination:.75,partage:.3,appraisal:"lien désiré absent"}, calme:{montee:.3,rumination:.05,partage:.4,appraisal:"sécurité suffisante"},
+      frustration:{montee:.68,rumination:.6,partage:.35,appraisal:"but bloqué"}, jalousie:{montee:.66,rumination:.8,partage:.3,appraisal:"lien menacé"},
+      doute:{montee:.48,rumination:.7,partage:.45,appraisal:"incertitude"}, faim:{montee:.55,rumination:.2,partage:.3,appraisal:"besoin de manger"},
+      fatigue:{montee:.4,rumination:.25,partage:.3,appraisal:"besoin de repos"}, confiance:{montee:.34,rumination:.15,partage:.6,appraisal:"fiabilité perçue"},
+      anticipation:{montee:.52,rumination:.4,partage:.55,appraisal:"événement proche"}, mepris:{montee:.6,rumination:.55,partage:.25,appraisal:"autrui jugé indigne"},
+      tendresse:{montee:.4,rumination:.15,partage:.7,appraisal:"proximité douce"}, soulagement:{montee:.78,rumination:.15,partage:.55,appraisal:"tension résolue"},
+      curiosite:{montee:.62,rumination:.35,partage:.6,appraisal:"écart de connaissance"}, emerveillement:{montee:.82,rumination:.3,partage:.7,appraisal:"beau ou vaste inattendu"},
+      nostalgie:{montee:.38,rumination:.8,partage:.55,appraisal:"passé propre repensé"}, compassion:{montee:.5,rumination:.45,partage:.65,appraisal:"souffrance d'autrui, aide possible"}
+    };
+    function poidsPatternPersonnalite(p, cle) {
+      var traits = "";
+      try { traits = (Array.isArray(p.traits) ? p.traits.join(" ") : String(p.traits || "")) + " " + ((p.ancrageGenre && p.ancrageGenre.tendances) ? JSON.stringify(p.ancrageGenre.tendances) : ""); } catch (e) {}
+      var t = sansAccent(traits.toLowerCase()), poids = 1;
+      if (/lien|empathie|soin|aider|ecoute/.test(t) && /compassion|tendresse|amour|gratitude|tristesse|solitude/.test(cle)) poids += .18;
+      if (/science|comprendre|apprendre|decouvrir/.test(t) && /curiosite|emerveillement|surprise|doute|espoir/.test(cle)) poids += .2;
+      if (/bricol|reparer|construire|probleme/.test(t) && /frustration|colere|fierte|anticipation|confiance/.test(cle)) poids += .15;
+      var appris = p && p.patternsEmotionnels && p.patternsEmotionnels[cle];
+      if (appris && typeof appris.poids === "number") poids *= appris.poids;
+      return Math.max(.55, Math.min(1.65, Math.round(poids * 10000) / 10000));
+    }
     function baseEmotionEntre(cle) {
       if (cle === "joie") return 30;
       if (cle === "calme") return 55;
@@ -19776,8 +19818,9 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     }
     function niveauEmotionApresHeures(niveau, cle, heures) {
       var def = EMOTIONS_ENTRE[cle] || { retombee: 5 };
+      var pat = PATTERNS_EMOTIONNELS_30[cle] || { rumination: 0, partage: 0 };
       var base = baseEmotionEntre(cle);
-      var pas = Math.max(0, heures || 0) * def.retombee;
+      var pas = Math.max(0, heures || 0) * def.retombee / (1 + pat.rumination * .55 + pat.partage * .2);
       if (niveau > base) return Math.max(base, Math.round((niveau - pas) * 10) / 10);
       if (niveau < base) return Math.min(base, Math.round((niveau + pas) * 10) / 10);
       return niveau;
@@ -19807,7 +19850,20 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var etat = emotionsEntreAssurer(p);
       var e = etat[cle];
       var def = EMOTIONS_ENTRE[cle];
-      e.niveau = Math.max(0, Math.min(def.plafond, Math.round((e.niveau + delta) * 10) / 10));
+      var pat = PATTERNS_EMOTIONNELS_30[cle] || { montee: .5, rumination: .3, partage: .3 };
+      var poids = poidsPatternPersonnalite(p, cle);
+      var pasMax = Math.max(4, 30 * pat.montee);
+      var deltaReel = Math.max(-pasMax, Math.min(pasMax, delta * poids));
+      e.niveau = Math.max(0, Math.min(def.plafond, Math.round((e.niveau + deltaReel) * 10) / 10));
+      e.pattern = { poidsPersonnalite: poids, montee: pat.montee, rumination: pat.rumination,
+        partage: pat.partage, appraisal: pat.appraisal, source: "information-recue" };
+      if (!p.patternsEmotionnels || typeof p.patternsEmotionnels !== "object") p.patternsEmotionnels = {};
+      var appris = p.patternsEmotionnels[cle] || (p.patternsEmotionnels[cle] = { poids: 1, episodes: 0, derniereCause: "" });
+      if (delta > 0) { appris.episodes++; appris.derniereCause = cause || "";
+        appris.poids = Math.max(.7, Math.min(1.45, Math.round((appris.poids + (e.niveau >= 45 ? .012 : -.004)) * 10000) / 10000)); }
+      e.conseilPetitCerveau = (/^(colere|mepris|jalousie|degout)$/.test(cle) && e.niveau >= 45)
+        ? { conseil: "ne fais pas", etiquetteSouvenir: "à ne pas faire", supprime: false }
+        : { conseil: "fais", etiquetteSouvenir: "à faire", supprime: false };
       if (cause) e.cause = cause;
       e.derniereMaj = Date.now();
       p.emotions[cle] = Math.round(e.niveau);
@@ -19915,6 +19971,10 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       add("tendresse", soir && memeLieu ? 6 : 4, "notre moment à deux, dans la maison", "taches");
       add("soulagement", derniere && derniere.mode === "dispute" ? 6 : 3,
           derniere && derniere.mode === "dispute" ? "notre réconciliation après la dispute" : "les détecteurs de fumée et les extincteurs en place dans la maison", "taches");
+      add("curiosite", enCroissance.length ? 5 : 3, enCroissance.length ? "les parcelles qui poussent et ce qu'on peut apprendre du jardin" : "la forêt et la maison, ce qu'on peut encore découvrir ici", "jardin");
+      add("emerveillement", soir ? 5 : 3, soir ? "la lumière du soir sur la forêt autour de la maison" : "la lumière de la saison sur les arbres autour de la maison", "saison");
+      add("nostalgie", historique.length ? 4 : 2, historique.length ? "nos discussions journalisées et ce qu'on a déjà vécu ici" : "notre vie déjà vécue dans cette maison, jour après jour", "taches");
+      add("compassion", fatigueMax >= 45 ? 6 : 3, fatigueMax >= 45 ? "la fatigue réelle de l'autre dans la journée" : "le partage des tâches et le soin l'un de l'autre", "fatigue");
       liste.sort(function (a, b) { return b.score - a.score; });
       return liste;
     }
@@ -19941,7 +20001,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       if (premier === "Jean-François")
         nuance = nuance.replace("je suis fière", "je suis fier").replace("je suis fatiguée", "je suis fatigué")
                        .replace("je suis jalouse", "je suis jaloux").replace("reconnaissante", "reconnaissant")
-                       .replace("un peu seule", "un peu seul");
+                       .replace("un peu seule", "un peu seul").replace("je suis fatiguée", "je suis fatigué");
       return [
         { de: premier, texte: deuxieme + ", je te le dis franchement : " + nuance + ". Ça me vient de là : " + decl.cause + "." },
         { de: deuxieme, texte: reponses[def.famille] || reponses.apaisement },
@@ -19953,12 +20013,13 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var julia = persoParId("julia"), mari = persoParId("mari");
       var eJ = emotionsEntreAssurer(julia), eM = emotionsEntreAssurer(mari);
       return {
-        principe: "Les 26 émotions du répertoire peuvent toutes naître entre Jullia et Jean-François, de causes réelles de leur monde, état graduel par personnage, régulation par le Petit cerveau, retombée avec le temps vécu, trace en mémoire des deux. Aucun aléatoire dans le texte, aucun élément inventé.",
+        principe: "Les 30 patterns émotionnels du répertoire peuvent toutes naître entre Jullia et Jean-François, de causes réelles de leur monde, état graduel par personnage, régulation par le Petit cerveau, retombée avec le temps vécu, trace en mémoire des deux. Aucun aléatoire dans le texte, aucun élément inventé.",
         emotions: EMOTIONS_LISTE.map(function (x) {
           return { cle: x.cle, nom: x.nom, famille: EMOTIONS_ENTRE[x.cle].famille, motif: EMOTIONS_ENTRE[x.cle].motif,
                    jullia: { niveau: eJ[x.cle].niveau, cause: eJ[x.cle].cause },
                    jeanFrancois: { niveau: eM[x.cle].niveau, cause: eM[x.cle].cause },
-                   retombeeParHeure: EMOTIONS_ENTRE[x.cle].retombee, plafond: EMOTIONS_ENTRE[x.cle].plafond };
+                   retombeeParHeure: EMOTIONS_ENTRE[x.cle].retombee, plafond: EMOTIONS_ENTRE[x.cle].plafond,
+                   pattern: PATTERNS_EMOTIONNELS_30[x.cle], poidsJullia: poidsPatternPersonnalite(julia, x.cle), poidsJeanFrancois: poidsPatternPersonnalite(mari, x.cle) };
         }),
         dominante: { jullia: emotionDominanteEntre(julia), jeanFrancois: emotionDominanteEntre(mari) },
         declencheurs: declencheursEmotionsEntre()

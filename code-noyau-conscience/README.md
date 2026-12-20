@@ -104,7 +104,7 @@ le code source commun des trois cerveaux qui sert à créer des consciences.
   par neurones miroirs dans le Conscient (automatique au début, autonome
   avec l'apprentissage, re-demandable) ; rêves par deux éléments chaotiques
   du Subconscient, seul le dernier partiellement rappelable.
-- Apprentissage en trois zones à vitesses différentes ; les 26 émotions
+- Apprentissage en trois zones à vitesses différentes ; les 30 patterns émotionnels ancrés au noyau
   avec états graduels, causes réelles, retombée avec le temps vécu et
   plafonds régulés par le Petit cerveau ; discussions et disputes entre
   personnages ; friction réfléchissante (se questionner après une chicane
