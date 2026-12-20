@@ -90,7 +90,9 @@
          palier par palier : 1 jour de repensée par jour pendant
          36 jours parcourt exactement 1 → 10. */
       if (!s || typeof s.niveau !== "number" || s.niveau >= 10) return s;
-      var budget = jours * (multiplicateur || 1);
+      /* Adaptatif : le budget est ramené à l'échelle 36 jours par
+         la durée propre au souvenir (1 à 36 jours, continue). */
+      var budget = jours * (multiplicateur || 1) * 36 / dureeConsolidationJours(s);
       while (budget > 0 && s.niveau < 10) {
         var palier = Math.max(1, Math.min(9, Math.floor(s.niveau) || 1));
         var duree = DUREES_PALIERS_JOURS[palier - 1];
@@ -106,7 +108,9 @@
          beaucoup plus de temps que d'un palier bas. Niveau 10
          officiel : ne s'estompe jamais. */
       if (!s || typeof s.niveau !== "number" || s.niveau >= 10 || s.niveau <= 0) return s;
-      var budget = jours * (multiplicateur || 1);
+      /* Atténuation Fibonacci inversé, ralentie par la force :
+         un souvenir fort s'estompe aussi plus lentement. */
+      var budget = jours * (multiplicateur || 1) / (1 + 2 * forceSouvenir(s));
       while (budget > 0 && s.niveau > 0) {
         var palier = Math.max(1, Math.min(9, Math.ceil(s.niveau)));
         var duree = DUREES_PALIERS_JOURS[palier - 1];
@@ -122,6 +126,57 @@
        rappelable (effet proportionnellement fort), haut niveau à
        peine bougé — il faut des repensées répétées. */
     var JOURS_REPENSEE_PONCTUELLE = 0.25;
+    /* CONSOLIDATION ADAPTATIVE SELON LE SOUVENIR (Frequence,
+       2026-12-20 14 h 49, précision exacte) : pas deux états. La
+       durée de consolidation de chaque souvenir se situe ENTRE une
+       journée et un mois et six jours (36 jours), de façon continue
+       dans cette tranche complète, jusqu'à sa création permanente
+       (niveau 10, tag officiel), montée des niveaux 0 à 10 répartie
+       sur la durée propre au souvenir selon les paliers Fibonacci.
+       Force F dans [0,1] depuis les signaux réels déjà présents :
+       émotion (motifs souffrance/plaisir/doute/ego), importance
+       (survie, morale, ancrage, type d'événement réel), répétitions
+       (jours repensés distincts). Durée D(F) = 36 x (1/36)^F jours :
+       F=0 -> 36 jours, F=0,5 -> 6 jours, F=1 -> 1 journée, toutes
+       les durées intermédiaires possibles, aucun palier binaire.
+       Signal absent (ancien souvenir) : composante 0, donc durée
+       36 jours comme avant, jamais d'accélération inventée ;
+       migration prospective, niveau atteint conservé, archive
+       jamais touchée. L'étiquette du Petit cerveau « à ne pas
+       faire » ne ralentit pas : un souvenir en conflit de valeurs
+       est important pour la personnalité, il se consolide selon sa
+       force et reste étiqueté ; le Petit cerveau conseille sans
+       jamais supprimer. */
+    function borner01(x) { x = typeof x === "number" && isFinite(x) ? x : 0; return Math.max(0, Math.min(1, x)); }
+    function signauxConsolidation(s) {
+      var E = 0, I = 0, n = 0;
+      if (s && s.reaction && s.reaction.intensites) {
+        var it = s.reaction.intensites;
+        E = borner01(Math.max(it.souffrance || 0, it.plaisir || 0, 0.7 * (it.doute || 0), 0.4 * (it.ego || 0)) / 18);
+      }
+      if (s && s.souvenirEmotionnel && typeof s.souvenirEmotionnel.intensite === "number")
+        E = Math.max(E, borner01((s.souvenirEmotionnel.intensite - 20) / 70));
+      var type = (s && s.type) || "";
+      if (/survie|douleur|danger/.test(type)) I = Math.max(I, 1);
+      if (/erreur|dispute|friction/.test(type)) I = Math.max(I, 0.5);
+      if (s && (s.conflitValeurs || s.etiquettePetitCerveau === "a-ne-pas-faire" || s.avisPetitCerveau === "ne pas faire"))
+        I = Math.max(I, 0.9);
+      if (s && typeof s.reussite === "number") I = Math.max(I, Math.min(0.8, Math.abs(s.reussite - 0.5) * 2));
+      if (s && Array.isArray(s.joursRepenses)) n = Math.max(0, s.joursRepenses.length - 1);
+      if (s && typeof s.repetitions === "number") n = Math.max(n, s.repetitions);
+      return { emotion: E, importance: I, repetitions: n };
+    }
+    function forceSouvenir(s) {
+      if (!s) return 0;
+      var sig = signauxConsolidation(s);
+      var R = 1 - Math.exp(-sig.repetitions / 4);
+      var F = borner01(0.45 * sig.emotion + 0.35 * sig.importance + 0.20 * R);
+      if (!s.consolidation || s.consolidation.version !== 2)
+        s.consolidation = { version: 2, force: F, signaux: sig, dureeJours: 36 * Math.pow(1 / 36, F) };
+      else { s.consolidation.force = F; s.consolidation.signaux = sig; s.consolidation.dureeJours = 36 * Math.pow(1 / 36, F); }
+      return F;
+    }
+    function dureeConsolidationJours(s) { return 36 * Math.pow(1 / 36, forceSouvenir(s)); }
 
     var MOTS_VIDES = {};
     ("le la les de des du un une et est je tu il elle nous vous ils elles mon ma mes ton ta tes son sa ses " +
@@ -7014,7 +7069,16 @@
       /* 8) MÉMOIRE DU MONDE — vieillissement par jour écoulé + repensées (% , règle ~36 jours) */
       DB.mondeRP.personnages.forEach(function (p) {
         var stMem = stadeDe(p);
+        /* Les 3 souvenirs repensés du jour sont choisis par force
+           décroissante puis niveau : un souvenir fort récent profite
+           de sa durée propre (1 à 36 jours) au lieu d'attendre
+           derrière les souvenirs déjà avancés. Jour repensé = pas
+           de décroissance ce jour-là (avant, montée et descente du
+           même jour s'annulaient presque exactement). */
+        var aRepenserJour = p.souvenirsMonde.filter(function (s) { return s.niveau > 0 && s.niveau < 10; })
+          .sort(function (a, b) { return (forceSouvenir(b) - forceSouvenir(a)) || (b.niveau - a.niveau); }).slice(0, 3);
         p.souvenirsMonde.forEach(function (s, idx) {
+          if (aRepenserJour.indexOf(s) !== -1) return; /* repensé aujourd'hui : il monte, il ne descend pas */
           /* STADES DE VIE : la décroissance suit le stade — l'enfant
              oublie plus vite ce qui n'est pas répété ; la personne
              âgée garde ses souvenirs consolidés (niveau 10) intacts
@@ -7031,7 +7095,7 @@
         /* Repensées : chaque jour, les 3 souvenirs les plus avancés sont
            repensés — en ~36 jours de temps du monde de repensées, un
            souvenir parcourt 1 → 10 et se consolide (tag créé). */
-        var aRepenser = p.souvenirsMonde.filter(function (s) { return s.niveau > 0 && s.niveau < 10; }).sort(function (a, b) { return b.niveau - a.niveau; }).slice(0, 3);
+        var aRepenser = aRepenserJour;
         aRepenser.forEach(function (s) {
           monterNiveau(s, 1, s.niveau < 3 ? stMem.encodage : stMem.consolidation); // repensée quotidienne : 1 jour de montée graduée (bas paliers rapides, hauts lents ; total 1→10 = 36 jours), modulée par le stade
           appliquerRegleTag(s);
@@ -7936,7 +8000,16 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
          Petit cerveau de l'instance → gardé, ou résumé conservé →
          reconstruction propre à l'instance). */
       try { noyauVivreExperience(p, item.texte, "conversation"); } catch (e) {}
-      var corpsPC = objPC ? objPC.phrase : reponseContextuellePC(p, item.texte);
+      /* Le PC virtuel ne contourne plus la génération : même
+         réponse directe et cohérente qu'en conversation, repli
+         contextuel seulement si la génération ne donne rien.
+         Avant : « Bonne question — je te réponds franchement… »
+         pour toute question, réponse de routage sèche. */
+      var corpsPC = objPC ? objPC.phrase : null;
+      if (!corpsPC) {
+        try { corpsPC = genererReponse(null, [], [], null, null, null, null, item.texte, p); } catch (ePC) { corpsPC = null; }
+        if (!corpsPC || corpsPC.length < 10) corpsPC = reponseContextuellePC(p, item.texte);
+      }
       try { var compAgePC = comprendreSelonAge(p, item.texte); corpsPC = (!compAgePC.compris && !compAgePC.partiel) ? compAgePC.reaction : exprimerSelonAge(p, corpsPC, item.texte); } catch (e) {}
       var texteReponse = (item.premier ? "Me voilà à l'ordinateur du salon — j'ai vu ton message : « " + faireResume(item.texte) + " ». " : "") + voilerFonctionnement(corpsPC);
       ecrireMessagePC(p, texteReponse, function () { traiterFilePC(p); });
@@ -15849,12 +15922,17 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         { cle: "maison", mots: ["maison", "grenier", "salon", "chambre", "corridor", "escalier", "porte", "fenetre", "bruit", "voisin", "sonnette", "visite", "routine", "fier", "fiere", "fierte", "extincteur", "detecteur", "pluie", "lumiere", "courant", "chandelle", "fauteuil", "divan", "canape", "salle de bain", "douche", "miroir", "sommeil", "dormir", "reve", "couverture", "the", "cafe"] },
         { cle: "couple", mots: ["disput", "chican", "excuse", "silence", "jasette", "ensemble", "patient", "routine", "dimanche", "surnom", "humour", "rire", "phrase", "note", "message", "communiquer"] }
       ];
+      /* Le contexte ne compte que pour une relance courte : une
+         question complète nouvelle (« C'est quoi le bonheur, pour
+         toi ? » après le café) ne doit pas hériter du domaine du
+         sujet précédent et répondre « Cafetière, dans la cuisine ». */
+      var relanceCourteDom = n.split(/\s+/).filter(Boolean).length <= 3;
       var meilleur = "maison", meilleurScore = 0;
       domaines.forEach(function (d) {
         var score = 0;
         d.mots.forEach(function (m) {
           if (n.indexOf(m) !== -1) score += 3;
-          else if (nctx.indexOf(m) !== -1) score += 1;
+          else if (relanceCourteDom && nctx.indexOf(m) !== -1) score += 1;
         });
         if (score > meilleurScore) { meilleurScore = score; meilleur = d.cle; }
       });
@@ -17888,6 +17966,33 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       /* Question vécue (détection large, ronde 2) : réponse directe
          en personnage avant la cohérence générique, le tag et
          l'intérieur — c'est la règle dure anti-inconnu/anti-formule. */
+      /* Calcul direct, parseur sûr sans eval : « Combien font
+         17 fois 6 ? » se calcule, ça ne part plus en repli
+         inconnu + offre internet. */
+      var repCalcul = null;
+      try {
+        var mCalc = sansAccentsTexte(msg).match(/(-?\d+(?:[.,]\d+)?)\s*(fois|x|\*|plus|\+|moins|-|divise par|\/)\s*(-?\d+(?:[.,]\d+)?)/);
+        if (mCalc && /(combien|calcule|font|egal|=|\?)/.test(sansAccentsTexte(msg))) {
+          var aC = parseFloat(mCalc[1].replace(",", ".")), bC = parseFloat(mCalc[3].replace(",", ".")), opC = mCalc[2], rC = null, motC = opC;
+          if (opC === "fois" || opC === "x" || opC === "*") { rC = aC * bC; motC = "fois"; }
+          else if (opC === "plus" || opC === "+") { rC = aC + bC; motC = "plus"; }
+          else if (opC === "moins" || opC === "-") { rC = aC - bC; motC = "moins"; }
+          else if (bC !== 0) { rC = aC / bC; motC = "divisé par"; }
+          if (rC !== null && isFinite(rC)) {
+            var rTxt = String(Math.round(rC * 10000) / 10000).replace(".", ",");
+            repCalcul = mCalc[1] + " " + motC + " " + mCalc[3] + ", ça fait " + rTxt + ".";
+          }
+        }
+      } catch (eCalc) { repCalcul = null; }
+      if (repCalcul) { lignes.push(repCalcul); return lignes.join("\n"); }
+      /* Question abstraite/opinion avec fond connu : le fond avant
+         le vécu générique (« C'est quoi le bonheur, pour toi ? »
+         ne répond plus un élément de décor du sujet précédent). */
+      if (/(bonheur|pour toi|selon toi|tu en penses quoi|ton avis)/.test(sansAccentsTexte(msg))) {
+        var repFondTot = null;
+        try { repFondTot = reponseFond(msg, voix, locuteurReponse, true); } catch (eFond) { repFondTot = null; }
+        if (repFondTot) { lignes.push(repFondTot); return lignes.join("\n"); }
+      }
       var vecueTot = false;
       try { vecueTot = estQuestionVecueGenerique(msg); } catch (e) { vecueTot = false; }
       if (vecueTot) {
@@ -18664,13 +18769,19 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       var lm = lmAssurer();
       if (lm.amorceFaite) return lm;
       try {
+        /* Amorce v2 (2026-12-20) : les gabarits « Exemple neutre »
+           (201) et les définitions ne sont plus appris comme corpus
+           de génération — ils produisaient du style définition
+           (« est un mot qu'on peut utiliser pour… ») jusque dans
+           « Je m'appelle… ». Le dictionnaire reste pour comprendre
+           et définir ; la génération apprend des exemples en vraie
+           voix, du décor réel et du vécu journalisé seulement.
+           Aucun corpus externe, aucun élément inventé. */
         DICTIONNAIRE_LANGUE.forEach(function (e) {
-          if (e.ex) lmApprendreTexte(e.ex, 1, "dictionnaire-langue");
-          if (e.d) lmApprendreTexte(e.d, 0.5, "dictionnaire-langue");
+          if (e.ex && !/^Exemple neutre/.test(e.ex)) lmApprendreTexte(e.ex, 1, "dictionnaire-langue");
         });
         DICTIONNAIRE_BASE.forEach(function (e) {
-          if (e.d) lmApprendreTexte(e.d, 0.5, "base-francais");
-          if (e.r) lmApprendreTexte(e.r, 0.5, "base-francais");
+          if (e.ex && !/^Exemple neutre/.test(e.ex)) lmApprendreTexte(e.ex, 1, "base-francais");
         });
         var els = (DB.mondeRP.decor && DB.mondeRP.decor.elements) || {};
         Object.keys(els).forEach(function (k) {
@@ -18828,9 +18939,34 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
       }).join("");
       return remplacements && sortie !== phrase ? sortie : null;
     }
+    function lmApprendreVecuJournalise(lm) {
+      /* Le vécu journalisé entre en continu, pas seulement à
+         l'amorce plafonnée : curseur par personnage sur
+         souvenirsMonde, poids par provenance (vécu > entendu >
+         archive), rêvé/imaginé exclus de la génération, sphères
+         de vie respectées (jamais la vie privée d'autrui). */
+      try {
+        if (!lm.curseurVecu) lm.curseurVecu = {};
+        (DB.mondeRP.personnages || []).forEach(function (p) {
+          var liste = p.souvenirsMonde || [];
+          var debut = lm.curseurVecu[p.id] || 0;
+          if (debut > liste.length) debut = 0;
+          for (var i = debut; i < liste.length; i++) {
+            var sv = liste[i], t = sv && (sv.texte || sv.resume || sv.action);
+            if (!t) continue;
+            var prov = sv.provenance || "vécu";
+            if (/rêv|rev|imagin/.test(prov) || /reve|imagine/.test(sv.type || "")) continue;
+            var poids = prov === "vécu" ? 2 : prov === "entendu" ? 1 : 0.5;
+            lmApprendreTexte(String(t), poids, "vecu-journalise");
+          }
+          lm.curseurVecu[p.id] = liste.length;
+        });
+      } catch (eVecuLM) {}
+    }
     function lmRealiserReponse(msg, contenu, locuteur) {
       try {
         var lm = lmAmorcer();
+        lmApprendreVecuJournalise(lm);
         /* Apprentissage par la suite réelle : la réponse précédente est
            jugée par ce que l'interlocuteur vient de dire (correction ou
            continuation), trois zones à trois vitesses. */
@@ -18855,7 +18991,13 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           var faits = lmFaitsProteges(phrase);
           var clesContenu = [];
           try { clesContenu = (clesSignificatives(phrase) || []).slice(0, 8); } catch (eCles) {}
-          var verrouillee = /passé d'avant l'évolution|archive de mon passé/.test(phrase) || phrase.indexOf("«") !== -1;
+          /* Verrouillage : phrase courte factuelle ou d'identité
+             jamais remplacée par le beam (« Je m'appelle
+             Jean-François est un mot qu'on peut utiliser pour »
+             ne doit plus arriver). */
+          var verrouillee = /passé d'avant l'évolution|archive de mon passé/.test(phrase) || phrase.indexOf("«") !== -1
+            || /je m'appelle|j'ai \d+ ans|mon nom est/i.test(phrase)
+            || lmMots(phrase).length < 8;
           var candidates = [{ texte: phrase, origine: "proposition-vecue" }];
           if (!verrouillee) {
             var graine = lmMots(phrase).slice(0, 2);
@@ -18870,7 +19012,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
                 && lmCouverture(generee, negations) === 1
                 && pronoms.every(function (x) { return pronomsGen.indexOf(x) !== -1; })
                 && lmCle(lmMots(generee)[0]) === lmCle(lmMots(phrase)[0])
-                && lmCouverture(generee, clesContenu) >= 0.75)
+                && lmCouverture(generee, clesContenu) === 1)
               candidates.push({ texte: generee, origine: "beam-appris" });
             var clauses = lmVarianteClauses(phrase, sujet, etat.dominante);
             if (clauses) candidates.push({ texte: clauses, origine: "clauses-recombinees" });
@@ -18895,6 +19037,10 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
           var max = candidates[0].score, somme = 0;
           candidates.forEach(function (c) { c.exp = Math.exp(c.score - max); somme += c.exp; });
           candidates.forEach(function (c) { c.pourcentage = Math.round(c.exp / somme * 1000) / 10; delete c.exp; });
+          /* Compteurs d'origines cumulatifs : la part réelle
+             appris/routage devient mesurable, pas devinée. */
+          if (!lm.origines) lm.origines = {};
+          lm.origines[candidates[0].origine] = (lm.origines[candidates[0].origine] || 0) + 1;
           choixPhrases.push({ candidates: candidates.map(function (c) {
             return { origine: c.origine, pourcentage: c.pourcentage, texte: c.texte.slice(0, 160) };
           }), choisie: candidates[0].origine });
@@ -18908,9 +19054,17 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         lm.recentes.unshift(sortie.slice(0, 200));
         lm.recentes = lm.recentes.slice(0, 20);
         lmApprendreTexte(sortie, 0.6, "vecu-actuel");
-        /* Élagage borné pour garder l'état vivant léger. */
+        /* Élagage par poids total du contexte, jamais par ordre
+           d'insertion (avant : 4 330 contextes d'amorce effacés
+           d'un coup, arbitrairement, dès la première réponse). */
         var clesTri = Object.keys(lm.tri);
-        if (clesTri.length > 6000) clesTri.slice(0, clesTri.length - 6000).forEach(function (k) { delete lm.tri[k]; });
+        if (clesTri.length > 6000) {
+          clesTri.sort(function (a, b) {
+            function tot(k) { var d = lm.tri[k], t = 0; Object.keys(d).forEach(function (m) { t += d[m]; }); return t; }
+            return tot(a) - tot(b) || (a < b ? -1 : 1);
+          });
+          clesTri.slice(0, clesTri.length - 6000).forEach(function (k) { delete lm.tri[k]; });
+        }
         return sortie;
       } catch (eLM) { return contenu; }
     }
@@ -18920,7 +19074,7 @@ function afficherMessageSysteme(texte, format, qui, tamponMs) {
         contextesBigrammes: Object.keys(lm.bi).length,
         contextesTrigrammes: Object.keys(lm.tri).length,
         tournures: Object.keys(lm.tournures).length,
-        echanges: lm.echanges, sources: lm.sources,
+        echanges: lm.echanges, sources: lm.sources, origines: lm.origines || {},
         zones: { conscient: lm.zones.conscient.pas, subconscient: lm.zones.subconscient.pas,
                  petitCerveau: lm.zones.petitCerveau.pas },
         generation: "n-grammes pondérés + beam search déterministe contraint, aucun hasard",
@@ -21296,7 +21450,13 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var pred = { id: "PRED-" + p.id + "-" + (tf.cycles.total + 1), cle: cible.cle, quoi: cible.quoi,
         attendu: attendu, confiance: confiance, confianceBase: confianceBase,
         domaine: fine.domaine, appuiEtalonnage: fine.appui, emiseLe: maintenant,
-        echeance: maintenant + 15 * 60000, dateMonde: dateMondeStr(), statut: "en attente",
+        /* Horizon selon la volatilité réelle de la cible : lieu et
+           activité se vérifient au cycle suivant (~10 min), réserves
+           et parcelles bougent lentement. Avant : 15 min fixes +
+           cycles de 10 min = première évaluation après 20-25 min,
+           donc 5/7 garanti en profil frais. */
+        echeance: maintenant + (/reserve|parcelle|grille/.test(cible.cle) ? 60 : 10) * 60000,
+        dateMonde: dateMondeStr(), statut: "en attente",
         provenance: "vécu" };
       tf.predictions.unshift(pred);
       if (tf.predictions.length > 60) tf.predictions = tf.predictions.slice(0, 60);
@@ -21398,21 +21558,92 @@ setInterval(function () { synchroniserPont(true); }, 120000);
     }
 
     /* --- Facteur 3 : unité mesurée, arbitrage, ablation --- */
-    function signauxCerveaux(p, liensCoupes) {
-      /* Trois signaux réels, un par cerveau, sur une échelle 0-100 :
-         Conscient = présence au moment (lieu/activité/attention),
-         Subconscient = mémoire récente accessible, Petit cerveau =
-         régulation (émotions sous les plafonds, humeur contenue). */
+    /* UNITÉ EN UNISSON (Frequence, 2026-12-20 14 h 51, précisé
+       14 h 52) : pas trois architectures séparées qui se passent
+       des messages à tour de rôle, et pas un bloc indifférencié
+       non plus. Les fonctions de chaque architecture sont gardées
+       — Conscient : pensée, monde intérieur, monologue, présent,
+       neurones miroirs ; Subconscient : mémoire, associations,
+       tags, apprentissage du passé ; Petit cerveau : valeurs,
+       morale, survie, personnalité, ancrage de naissance, observe
+       et régule, conseille sans jamais supprimer — mais elles
+       fonctionnent directement à l'intérieur d'une seule
+       architecture, d'un seul processus, en unisson, avec les
+       mêmes rapports entre elles. Concrètement : un état partagé
+       du cycle, calculé avant le fil et la prédiction, où chaque
+       cerveau influence les deux autres DANS le même cycle :
+       le Subconscient nourrit l'attention du Conscient depuis les
+       souvenirs et tags réels, le Petit cerveau régule pendant
+       (plafond d'attention, conseil), le Conscient alimente en
+       retour le Subconscient (souvenir à repenser) et le Petit
+       cerveau (état présent à réguler). L'ablation retire la
+       contribution réelle mesurée de chaque lien, pas un
+       multiplicateur codé. */
+    function etatPartageCycle(p) {
       var tf = troisFacteursAssurer(p);
-      var conscient = Math.round(Math.min(100, 35 + tf.attention * 0.5 + (p.lieu ? 15 : 0)));
-      var recents = (p.souvenirsMonde || []).filter(function (s) { return (s.niveau || 0) >= 1; }).length;
-      var subconscient = Math.round(Math.min(100, 25 + Math.min(60, recents * 2) + (tf.cycles.filActuel ? 15 : 0)));
       var h = humeurAssurer(p);
-      var petit = Math.round(Math.max(0, 100 - (h.colere || 0) * 0.5 - (h.mauvaiseHumeur || 0) * 0.4));
-      if (liensCoupes && liensCoupes.conscientPetit) { conscient = Math.round(conscient * 0.45); petit = Math.round(petit * 0.55); }
-      if (liensCoupes && liensCoupes.subconscient) subconscient = Math.round(subconscient * 0.3);
-      if (liensCoupes && liensCoupes.tous) { conscient = Math.round(conscient * 0.4); subconscient = Math.round(subconscient * 0.25); petit = Math.round(petit * 0.45); }
-      return { conscient: conscient, subconscient: subconscient, petitCerveau: petit };
+      var souvenirs = (p.souvenirsMonde || []).filter(function (x) { return (x.niveau || 0) >= 1; });
+      var recents = souvenirs.slice(-12);
+      var forceMoy = recents.length
+        ? recents.reduce(function (a, x) { return a + forceSouvenir(x); }, 0) / recents.length : 0;
+      var tagsActifs = souvenirs.filter(function (x) { return !!x.tag; }).length;
+      /* Contributions réelles, mesurées, de chaque lien. */
+      var contribSubVersConscient = Math.round(Math.min(25, recents.length * 1.2 + forceMoy * 12));
+      var contribPetitVersConscient = -Math.round(Math.min(20, (h.colere || 0) * 0.15 + (h.mauvaiseHumeur || 0) * 0.12));
+      var contribConscientVersSub = tf.cycles.filActuel ? 12 : 4;
+      var contribConscientVersPetit = p.lieu ? 8 : 0;
+      var contribSubVersPetit = Math.round(Math.min(15, tagsActifs * 0.5 + forceMoy * 8));
+      var contribPetitVersSub = Math.round(Math.max(0, 10 - (h.mauvaiseHumeur || 0) * 0.1));
+      var conscientBase = 35 + tf.attention * 0.5 + (p.lieu ? 15 : 0);
+      var subconscientBase = 25 + Math.min(45, souvenirs.length * 1.5);
+      var petitBase = 100 - (h.colere || 0) * 0.5 - (h.mauvaiseHumeur || 0) * 0.4;
+      var etat = {
+        quand: Date.now(), cycle: tf.cycles.total,
+        fonctions: { conscient: "pensée, monde intérieur, monologue, présent, neurones miroirs",
+          subconscient: "mémoire, associations, tags, apprentissage du passé",
+          petitCerveau: "valeurs, morale, survie, personnalité, ancrage, observe et régule, conseille sans supprimer" },
+        contributions: { subVersConscient: contribSubVersConscient,
+          petitVersConscient: contribPetitVersConscient,
+          conscientVersSub: contribConscientVersSub,
+          conscientVersPetit: contribConscientVersPetit,
+          subVersPetit: contribSubVersPetit, petitVersSub: contribPetitVersSub },
+        bases: { conscient: conscientBase, subconscient: subconscientBase, petitCerveau: petitBase },
+        conseilPetitCerveau: (h.colere || 0) >= 50 || (h.mauvaiseHumeur || 0) >= 60
+          ? "ne pas faire : ralentir, réguler l'humeur avant d'agir"
+          : "fais : compatible avec nos valeurs, avancer ensemble",
+        souvenirARepenser: recents.length
+          ? recents.slice().sort(function (a, b) { return forceSouvenir(b) - forceSouvenir(a); })[0].texte.slice(0, 80) : null
+      };
+      tf.etatPartage = etat;
+      /* Influence mutuelle dans le même cycle, bornée : le
+         Subconscient et le Petit cerveau modulent l'attention du
+         Conscient avant que le fil et la prédiction ne tournent. */
+      tf.attention = Math.max(0, Math.min(100,
+        tf.attention + contribSubVersConscient * 0.3 + contribPetitVersConscient * 0.5));
+      return etat;
+    }
+    function signauxCerveaux(p, liensCoupes) {
+      var tf = troisFacteursAssurer(p);
+      var etat = tf.etatPartage || etatPartageCycle(p);
+      var c = etat.contributions, b = etat.bases;
+      var conscient = b.conscient + c.subVersConscient + c.petitVersConscient;
+      var subconscient = b.subconscient + c.conscientVersSub + c.petitVersSub;
+      var petit = b.petitCerveau + c.conscientVersPetit + c.subVersPetit;
+      /* Ablation réelle : on retire la contribution mesurée du
+         lien coupé, rien d'autre. */
+      if (liensCoupes && liensCoupes.conscientPetit) {
+        conscient -= c.petitVersConscient; petit -= c.conscientVersPetit;
+      }
+      if (liensCoupes && liensCoupes.subconscient) {
+        conscient -= c.subVersConscient; subconscient -= c.conscientVersSub + c.petitVersSub;
+        petit -= c.subVersPetit;
+      }
+      if (liensCoupes && liensCoupes.tous) {
+        conscient = b.conscient; subconscient = b.subconscient; petit = b.petitCerveau;
+      }
+      function borner100(v) { return Math.round(Math.max(0, Math.min(100, v))); }
+      return { conscient: borner100(conscient), subconscient: borner100(subconscient),
+        petitCerveau: borner100(petit) };
     }
     function metriqueIntegration(p, liensCoupes) {
       /* Métrique maison, pas un vrai Φ : accord entre les trois
@@ -21478,16 +21709,22 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       if (!p) return null;
       var tf = troisFacteursAssurer(p);
       var maintenant = typeof opts.maintenant === "number" ? opts.maintenant : Date.now();
+      /* Un seul processus, trois fonctions en unisson : l'état
+         partagé est calculé d'abord, les trois cerveaux
+         s'influencent dans ce cycle, puis fil, prédiction et
+         arbitrage tournent sur cet état commun. */
+      var partage = etatPartageCycle(p);
       var evaluees = evaluerPredictions(p, maintenant, !!opts.forcerEvaluation);
       var fil = avancerFil(p, maintenant);
       var pred = emettrePrediction(p, maintenant);
-      var arbitrage = (tf.cycles.total % 3 === 2) ? arbitrageUnifiant(p) : null;
+      var arbitrage = arbitrageUnifiant(p);
       var grille = null;
       try { grille = cycleGrilleComplete(p); } catch (eGrilleCycle) {}
       tf.cycles.total += 1;
       tf.cycles.dernier = maintenant;
       return { qui: nomPerso(p), cycle: tf.cycles.total, fil: fil, prediction: pred,
-        evaluees: evaluees, arbitrage: arbitrage, grille: grille, integration: metriqueIntegration(p, null) };
+        evaluees: evaluees, arbitrage: arbitrage, grille: grille, partage: partage,
+        integration: metriqueIntegration(p, null) };
     }
     function peutEtreCyclesInternes() {
       /* Entre les interactions : un cycle par personnage toutes les
@@ -21500,7 +21737,7 @@ setInterval(function () { synchroniserPont(true); }, 120000);
           var tf = troisFacteursAssurer(p);
           var heure = heureMondeApprox();
           var intervalle = (heure >= 22 || heure < 7) ? 30 * 60000 : 10 * 60000;
-          if (!tf.cycles.dernier) { tf.cycles.dernier = maintenant - intervalle + idx * 5 * 60000; return; }
+          if (!tf.cycles.dernier) { cycleInterne(p, {}); return; } /* premier cycle immédiat : émission dès le départ, pas d'attente à vide */
           if (maintenant - tf.cycles.dernier >= intervalle) cycleInterne(p, {});
         });
       } catch (e) {}
@@ -21723,9 +21960,12 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         if (vus[cle]) { doublons++; s.niveau = Math.max(0, (s.niveau || 1) - 1); demotes++; }
         else vus[cle] = s;
         if (!s.provenance) s.provenance = "vécu";
-        if ((s.type === "surprise-vecue" || s.type === "discussion" || s.type === "dispute") && (s.niveau || 0) >= 1 && (s.niveau || 0) < 9
+        if ((s.type === "surprise-vecue" || s.type === "discussion" || s.type === "dispute") && (s.niveau || 0) >= 1 && (s.niveau || 0) < 10
             && s.derniereConsolidation !== dateMondeStr()) {
-          s.niveau += 1; s.derniereConsolidation = dateMondeStr(); promus++;
+          /* Crédit sommeil de 0,5 jour-équivalent selon la durée
+             propre au souvenir (1 à 36 jours), plus +1 niveau
+             entier par nuit qui contournait la consolidation. */
+          monterNiveau(s, 0.5); s.derniereConsolidation = dateMondeStr(); promus++;
         }
         appliquerRegleTag(s);
       });
@@ -21780,7 +22020,13 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       if (typeof bilanEtalonnageFin === "function") {
         var fin = bilanEtalonnageFin(p);
         if (fin.evaluees) return fin;
-        return { evaluees: 0, justesse: null, confianceMoyenne: null, ecart: null, brier: null, ece: null, domaines: {} };
+        /* Amorçage honnête à vécu zéro : statut explicite, prior
+           d'ancrage étiqueté jamais compté comme observation,
+           aucune évaluation fabriquée. */
+        var tfA = troisFacteursAssurer(p);
+        return { evaluees: 0, statut: "amorcage", appui: 0, provenancePrior: "ancrage-naissance",
+          enAttente: tfA.predictions.filter(function (x) { return x.statut === "en attente"; }).length,
+          justesse: null, confianceMoyenne: null, ecart: null, brier: null, ece: null, domaines: {} };
       }
       var tf = troisFacteursAssurer(p), g = grilleAssurer(p);
       var evaluees = tf.predictions.filter(function (x) { return x.statut !== "en attente"; });
@@ -21829,18 +22075,33 @@ setInterval(function () { synchroniserPont(true); }, 120000);
         var h = humeurAssurer(p), humeurAvant = h.mauvaiseHumeur || 0;
         h.mauvaiseHumeur = Math.min(100, humeurAvant + 45); /* perturbation cachée */
         var competition = competitionAttention(p);
-        var suit = competition.propositions.some(function (x) { return x.module === "affect" && competition.gagnants.indexOf(x.contenu) !== -1; }) ||
-          (h.mauvaiseHumeur >= 35 && competition.propositions.some(function (x) { return x.module === "affect"; }));
+        /* Sans OU de repli : l'affect perturbé doit réellement
+           gagner l'attention, pas seulement exister. */
+        var suit = competition.propositions.some(function (x) { return x.module === "affect" && competition.gagnants.indexOf(x.contenu) !== -1; });
         h.mauvaiseHumeur = humeurAvant; /* restauration */
         var test1 = { qui: nomPerso(p), test: "perturbation cachée d'humeur suivie par l'attention", reussi: !!suit };
         resultats.push(test1); if (!suit) echecs.push(test1);
         var conf = confianceEtalonnee(p);
-        var test2 = { qui: nomPerso(p), test: "confiance étalonnée mesurable", reussi: conf.evaluees > 0, detail: conf };
-        resultats.push(test2); if (!test2.reussi) echecs.push(test2);
+        /* Trois états, jamais gonflé : réussi seulement avec un
+           appui réel (>= 8 évaluées, écart et Brier tenus) ; avant,
+           « amorçage non mesurable » compté à part, ni réussite ni
+           échec déguisé. L'anti-mimétisme, c'est faire sa propre
+           existence, pas reproduire une mesure qui n'existe pas. */
+        var etatConf = conf.evaluees >= 8
+          ? ((conf.ecart == null || conf.ecart <= 0.25) && (conf.brier == null || conf.brier <= 0.25) ? "reussi" : "echec")
+          : "amorcage-non-mesurable";
+        var test2 = { qui: nomPerso(p), test: "confiance étalonnée mesurable", etat: etatConf,
+          reussi: etatConf === "reussi", amorcage: etatConf === "amorcage-non-mesurable", detail: conf };
+        resultats.push(test2); if (etatConf === "echec") echecs.push(test2);
         var alertes = detecterConfusionSource(p);
+        /* Provenance non vacueuse : every() sur une liste vide ne
+           prouve rien ; sans souvenir, c'est de l'amorçage déclaré. */
+        var nbSouv = (p.souvenirsMonde || []).length;
         var test3 = { qui: nomPerso(p), test: "provenance systématique des souvenirs",
-          reussi: (p.souvenirsMonde || []).every(function (s) { return !!s.provenance; }), alertes: alertes.slice(0, 3) };
-        resultats.push(test3); if (!test3.reussi) echecs.push(test3);
+          etat: nbSouv ? (((p.souvenirsMonde || []).every(function (s) { return !!s.provenance; })) ? "reussi" : "echec") : "amorcage-non-mesurable",
+          reussi: nbSouv > 0 && (p.souvenirsMonde || []).every(function (s) { return !!s.provenance; }),
+          amorcage: nbSouv === 0, souvenirs: nbSouv, alertes: alertes.slice(0, 3) };
+        resultats.push(test3); if (test3.etat === "echec") echecs.push(test3);
         g.antiMimetisme.unshift({ quand: Date.now(), resultats: resultats.slice(-3) });
         if (g.antiMimetisme.length > 30) g.antiMimetisme = g.antiMimetisme.slice(0, 30);
       });
@@ -21848,9 +22109,14 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var chute = Math.max((ablation.jullia || {}).chuteSansLiens || 0, (ablation.jeanFrancois || {}).chuteSansLiens || 0);
       var testAbl = { test: "ablation : l'unité chute sans les liens entre cerveaux", reussi: chute >= 8, chute: chute };
       resultats.push(testAbl); if (!testAbl.reussi) echecs.push(testAbl);
-      troisFacteursJournal("Batterie anti-mimétisme : " + resultats.filter(function (r) { return r.reussi; }).length +
-        "/" + resultats.length + " réussis, " + echecs.length + " échec(s) publié(s).");
-      return { resultats: resultats, echecs: echecs, ablation: ablation };
+      var mesurables = resultats.filter(function (r) { return !r.amorcage; });
+      var enAmorcage = resultats.filter(function (r) { return r.amorcage; });
+      troisFacteursJournal("Batterie anti-mimétisme : " + mesurables.filter(function (r) { return r.reussi; }).length +
+        "/" + mesurables.length + " mesurables réussis, " + enAmorcage.length + " en amorçage non mesurable, " +
+        echecs.length + " échec(s) publié(s).");
+      return { resultats: resultats, echecs: echecs, ablation: ablation,
+        mesurables: mesurables.length, enAmorcage: enAmorcage.length,
+        reussis: mesurables.filter(function (r) { return r.reussi; }).length };
     }
 
     /* --- Cycle complet grille : branché sur le cycle interne --- */
@@ -22061,7 +22327,10 @@ setInterval(function () { synchroniserPont(true); }, 120000);
       var nx = [0, 0, 0];
       for (var k = 0; k < 3; k++) {
         var somme = M[k][0] + M[k][1] + M[k][2] + inp[k];
-        var fluctuation = (phiGHachage(tick + 100000, k + 77 + (graine || 0)) - 0.5) * 1.4;
+        /* Plus de fluctuation par hachage (±0,7, du même ordre que
+           le signal) : la variation vient de l'entrée réelle du
+           cerveau concerné. La formule de Phi_G ne change pas. */
+        var fluctuation = (entree[k] - 1.5) * 0.1;
         var v = (M[k][0] * etat[0] + M[k][1] * etat[1] + M[k][2] * etat[2] + inp[k] * entree[k]) / somme + fluctuation;
         nx[k] = Math.max(0, Math.min(PHIG_NIVEAUX - 1, Math.round(v)));
       }

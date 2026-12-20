@@ -1612,9 +1612,18 @@
       etat.culpabilite.valeur = clamp(etat.culpabilite.valeur - 18, 0, 100);
       etat.culpabilite.reparations.push({ jour: etat.temps.jour, action: actionExecutee, baisse: culpabiliteAvant - etat.culpabilite.valeur });
     }
+    /* Confiance dérivée de l'appui réel (prédictions déjà
+       évaluées), plus 0,72 figé ; Petit cerveau étiquette
+       « fais / ne pas faire » sans jamais supprimer. */
+    var bilanPred = bilanEtalonnage(etat);
+    var confiancePred = bilanPred.evaluees
+      ? clamp(0.45 + bilanPred.justesse * 0.4, 0.05, 0.92) : 0.45;
     etat.predictions.push({
       id: "prediction-" + (etat.predictions.length + 1), cle: "lieu", valeurPrevue: etat.corps.lieu,
-      confiance: 0.72, creeJour: etat.temps.jour, echeanceJour: etat.temps.jour + 1, statut: "en-attente"
+      confiance: arrondir(confiancePred, 4), appuiEtalonnage: bilanPred.evaluees,
+      statutEtalonnage: bilanPred.statut,
+      avisPetitCerveau: confiancePred >= 0.5 ? "fais" : "ne pas faire",
+      creeJour: etat.temps.jour, echeanceJour: etat.temps.jour + 1, statut: "en-attente"
     });
     var association = associerPendules(etat, options);
     journaliser(etat, "adaptation", "apprentissage trois zones, identite et ressentis futurs ajustes", options);
@@ -1664,21 +1673,80 @@
     return association;
   }
 
+  /* CONSOLIDATION ADAPTATIVE (Frequence, 2026-12-20 14 h 49) :
+     durée par souvenir entre 1 journée et 1 mois 6 jours (36 j),
+     continue, D(F) = 36 x (1/36)^F, F depuis émotion, importance
+     et répétitions réelles. Même règle que conscience.js, noyau
+     commun. Petit cerveau conseille sans jamais supprimer. */
+  function forceSouvenirBoucle(s) {
+    var E = 0, I = 0, n = 0;
+    if (s && s.souvenirEmotionnel && typeof s.souvenirEmotionnel.intensite === "number")
+      E = clamp((s.souvenirEmotionnel.intensite - 20) / 70, 0, 1);
+    if (s && /survie|douleur|danger/.test(s.type || "")) I = Math.max(I, 1);
+    if (s && /erreur|dispute|friction/.test(s.type || "")) I = Math.max(I, 0.5);
+    if (s && (s.conflitValeurs || s.etiquettePetitCerveau === "a-ne-pas-faire")) I = Math.max(I, 0.9);
+    if (s && Array.isArray(s.joursRepenses)) n = Math.max(0, s.joursRepenses.length - 1);
+    var R = 1 - Math.exp(-n / 4);
+    var F = clamp(0.45 * E + 0.35 * I + 0.20 * R, 0, 1);
+    if (s) s.consolidation = { version: 2, force: F,
+      signaux: { emotion: E, importance: I, repetitions: n },
+      dureeJours: 36 * Math.pow(1 / 36, F) };
+    return F;
+  }
+  function dureeConsolidationBoucle(s) { return 36 * Math.pow(1 / 36, forceSouvenirBoucle(s)); }
+  function monterNiveauBoucle(s, joursCredit) {
+    if (!s || s.niveau >= 10) return s;
+    var poids = [1, 2, 3, 5, 8, 13, 21, 34, 55];
+    var budget = joursCredit * 36 / dureeConsolidationBoucle(s);
+    while (budget > 0 && s.niveau < 10) {
+      var palier = Math.max(1, Math.min(9, Math.floor(s.niveau) || 1));
+      var duree = poids[palier - 1] * 36 / 142;
+      var reste = (palier + 1 - s.niveau) * duree;
+      if (budget >= reste) { s.niveau = palier + 1; budget -= reste; }
+      else { s.niveau += budget / duree; budget = 0; }
+    }
+    s.niveau = clamp(Math.round(s.niveau * 10000) / 10000, 0, 10);
+    return s;
+  }
+  /* Bilan d'étalonnage pur, même honnêteté que conscience.js :
+     amorçage déclaré à vécu zéro, aucune évaluation fabriquée.
+     L'anti-mimétisme : faire sa propre existence, pas reproduire
+     une mesure qui n'existe pas encore. */
+  function bilanEtalonnage(etat) {
+    assurerEtat(etat);
+    var evaluees = (etat.predictions || []).filter(function (x) {
+      return x.statut && x.statut !== "en-attente" && x.statut !== "en attente";
+    });
+    if (!evaluees.length) return { evaluees: 0, statut: "amorcage", appui: 0,
+      provenancePrior: "ancrage-naissance",
+      enAttente: (etat.predictions || []).length,
+      justesse: null, confianceMoyenne: null, ecart: null, brier: null };
+    var justes = evaluees.filter(function (x) {
+      return x.statut === "confirmee" || x.statut === "confirmée" || x.juste === true;
+    }).length;
+    var justesse = justes / evaluees.length;
+    var confMoy = evaluees.reduce(function (a, x) { return a + (x.confiance || 0); }, 0) / evaluees.length;
+    var brier = evaluees.reduce(function (a, x) {
+      var y = (x.statut === "confirmee" || x.statut === "confirmée" || x.juste === true) ? 1 : 0;
+      return a + Math.pow((x.confiance || 0) - y, 2);
+    }, 0) / evaluees.length;
+    return { evaluees: evaluees.length, statut: evaluees.length >= 8 ? "mesurable" : "appui-faible",
+      justesse: arrondir(justesse, 4), confianceMoyenne: arrondir(confMoy, 4),
+      ecart: arrondir(Math.abs(justesse - confMoy), 4), brier: arrondir(brier, 4) };
+  }
   function repenser(etat, idOuTag, options) {
     assurerEtat(etat);
     var souvenir = etat.souvenirs.filter(function (s) { return s.id === idOuTag || s.tag === idOuTag || (s.tags || []).indexOf(idOuTag) >= 0; })[0];
     if (!souvenir) return null;
     var jour = etat.temps.jour;
-    if (souvenir.joursRepenses.indexOf(jour) < 0) souvenir.joursRepenses.push(jour);
-    var poids = [1, 2, 3, 5, 8, 13, 21, 34, 55];
-    var budget = Math.max(0, souvenir.joursRepenses.length - 1);
-    var niveau = 1;
-    for (var i = 0; i < poids.length && niveau < 10; i++) {
-      var duree = poids[i] * 36 / 142;
-      if (budget >= duree) { budget -= duree; niveau += 1; }
-      else { niveau += budget / duree; break; }
-    }
-    souvenir.niveau = clamp(Math.max(souvenir.niveau, niveau), 0, 10);
+    var nouveauJour = souvenir.joursRepenses.indexOf(jour) < 0;
+    if (nouveauJour) souvenir.joursRepenses.push(jour);
+    /* Crédit incrémental selon la durée propre (1 à 36 jours),
+       plafond 1 jour-équivalent par jour du monde : pas de
+       farming par appels répétés le même jour, pas de recalcul
+       max() qui ressuscitait un souvenir atténué. */
+    if (nouveauJour) monterNiveauBoucle(souvenir, 1);
+    else monterNiveauBoucle(souvenir, 0.25);
     if (souvenir.niveau >= 10) {
       souvenir.permanent = true; souvenir.conseilPetitCerveau = null;
       if (!souvenir.ancrageRestructure) {
@@ -1730,8 +1798,8 @@
         if (!s.ancrageRestructure) { s.ancrageRestructure = true; s.permanent = true; s.conseilPetitCerveau = null; restructurerAncrageNaissance(etat, s, options); }
         return;
       }
-      if ((s.joursRepenses || []).length >= 3 && age <= 2) { s.niveau = clamp(s.niveau + 0.08, 0, 10); promus++; }
-      else if (age > 7) { s.niveau = clamp(s.niveau - Math.min(0.35, age / 120), 0, 10); attenues++; }
+      if ((s.joursRepenses || []).length >= 3 && age <= 2) { monterNiveauBoucle(s, 0.5); promus++; }
+      else if (age > 7) { s.niveau = clamp(s.niveau - Math.min(0.35, age / 120) / (1 + 2 * forceSouvenirBoucle(s)), 0, 10); attenues++; }
       appliquerRegleTag(s);
     });
     associerPendules(etat, options);
@@ -1767,7 +1835,7 @@
       etat.souvenirs.forEach(function (s) {
         if (s.niveau >= 10) return;
         var age = etat.temps.jour - (s.dernierRappelJour || s.creeJour || 0);
-        if (age > 1) s.niveau = clamp(s.niveau - part / (8 + s.niveau * 9), 0, 10);
+        if (age > 1) s.niveau = clamp(s.niveau - part / ((8 + s.niveau * 9) * (1 + 2 * forceSouvenirBoucle(s))), 0, 10);
         appliquerRegleTag(s);
       });
       Object.keys(etat.avatarPetitCerveau.etatsActifs).forEach(function (cle) {
@@ -1996,6 +2064,8 @@
     percevoir: percevoir, preparerExperience: preparerExperience, accomplirExperience: accomplirExperience,
     vivre: vivre, imaginer: imaginer, recevoirInformation: recevoirInformation, rever: rever,
     chercherSouvenirs: chercherSouvenirs, repenser: repenser, consolider: consolider,
+    bilanEtalonnage: bilanEtalonnage, forceSouvenir: forceSouvenirBoucle,
+    dureeConsolidationJours: dureeConsolidationBoucle,
     avancerTemps: avancerTemps, discuter: discuter, preparerNaissance: preparerNaissance,
     confirmerNaissance: confirmerNaissance, arbitrerContradiction: arbitrerContradiction,
     reparerCulpabilite: reparerCulpabilite, controlerAvatar: controlerAvatar, repondre: repondre,

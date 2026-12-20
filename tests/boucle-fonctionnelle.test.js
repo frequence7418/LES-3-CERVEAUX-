@@ -999,7 +999,11 @@ test("[11] routine quotidienne contraire aux valeurs devient ancrage permanent",
     45, opts({ consequence: { description: "journee d usine terminee", reussite: 0.7 } }));
   assert(res.souvenirRoutine, "souvenir de routine suivi");
   egal(res.permanent, true, "la routine repetee mene a l'ancrage permanent malgre les conseils");
-  assert(e.souvenirs.length >= 30, "aucun souvenir de routine supprime en chemin");
+  /* Consolidation adaptative (2026-12-20) : routine contraire aux
+     valeurs = souvenir fort, elle devient permanente plus vite
+     qu'en 36 jours fixes, donc moins de souvenirs quotidiens
+     avant l'ancrage — mais aucun n'est supprimé en chemin. */
+  assert(e.souvenirs.length >= 20, "aucun souvenir de routine supprime en chemin");
   assert(e.souvenirs.some(function (s) { return s.conseilPetitCerveau; }), "conseils repetes pendant la routine");
   egal(B.deciderUtilisationSouvenir(e, res.souvenirRoutine, {}).conseil, null,
     "permanent : le petit cerveau ne peut plus deconseiller");
