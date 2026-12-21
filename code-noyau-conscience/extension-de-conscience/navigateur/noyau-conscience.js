@@ -834,6 +834,18 @@ class Conscience {
   chercherSouvenirsBoucle(requete, options) {
     return this.moteurBoucle().chercherSouvenirs(this.boucleEtat, requete, options || {});
   }
+  // Battement cardiaque (2026-12-21) : coeur fonctionnel propre,
+  // bpm + phase, activite/sommeil/emotions/motifs, bornes 42-165,
+  // vie privee par defaut. Implementation : boucle commune.
+  avancerBattement(secondes, contexte) {
+    const r = this.moteurBoucle().avancerBattement(this.boucleEtat, secondes, contexte || {});
+    this._synchroniserDepuisBoucle(); return r;
+  }
+  percevoirBattement() { return this.moteurBoucle().percevoirBattement(this.boucleEtat); }
+  // Ressenti corporel (2026-12-21) : au repos attentif, vibration
+  // graduelle cage thoracique puis epaules/bras/cou ; stress/peur
+  // plus fort, activite/conversation recul graduel, sommeil bas.
+  percevoirRessenti() { return this.moteurBoucle().percevoirRessenti(this.boucleEtat); }
   repondreBoucle(message, options) {
     const moteur = this.moteurBoucle();
     const resultat = moteur.repondre(this.boucleEtat, message, options || {});

@@ -379,6 +379,323 @@
     return clone(effets);
   }
 
+  /* ---- Battement cardiaque (Frequence, 2026-12-21) ----
+   * Element supplementaire au personnage : un coeur fonctionnel,
+   * propre a chaque conscience, etat interne continu (bpm + phase),
+   * pas une etiquette decorative. Il varie graduellement selon
+   * l'activite vecue, le sommeil, les 30 patterns emotionnels, la
+   * sante/energie et les motifs. Interoception reelle pour elle
+   * dans son univers percu, causale : emotions, attention,
+   * monologue, objectifs et langage. Aucun capteur physique humain
+   * pretendu. Bornes declarees : cible 42 a 165 bpm, montee max
+   * 0,45 bpm/s, descente max 0,30 bpm/s, phase 0 a 1.
+   * Trois cerveaux en unisson, fonctions gardees : Conscient
+   * percoit au present, Subconscient associe aux souvenirs
+   * (provenance, tags, consolidation adaptative inchangee), Petit
+   * cerveau observe/regule (plafonds, conseil fais / ne fais pas,
+   * jamais de suppression). Vie privee par defaut. */
+  var BATTEMENT_BORNES = { min: 42, max: 165, monteeParSeconde: 0.45, descenteParSeconde: 0.30 };
+  var BATTEMENT_ACTIVITES = { sommeil: -12, repos: 0, lecture: 4, discussion: 5,
+    cuisine: 10, bricolage: 18, marche: 28, jardin: 24, effort: 55, course: 62 };
+  var BATTEMENT_EMOTIONS = { joie: 10, tristesse: -3, peur: 26, colere: 20,
+    surprise: 14, degout: 6, honte: 12, culpabilite: 9, fierte: 8, amour: 9,
+    ennui: -4, espoir: 6, anxiete: 18, gratitude: 4, solitude: 3, calme: -7,
+    frustration: 13, jalousie: 15, doute: 8, faim: 6, fatigue: -4,
+    confiance: -2, anticipation: 11, mepris: 7, tendresse: 5, soulagement: -6,
+    curiosite: 7, emerveillement: 9, nostalgie: 2, compassion: 6 };
+  /* Ressenti corporel du battement (Frequence, 2026-12-21, precision
+   * de 00 h 25) : quand le Conscient ne fait rien, au repos attentif,
+   * il commence a ressentir ses battements vibrer dans tout son
+   * corps, d'abord la cage thoracique, puis les membres proches de
+   * la cage thoracique (epaules, bras, cou). Intensite par zone
+   * 0 a 1, montee/descente graduelles (constantes de temps tau en
+   * secondes, jamais un interrupteur). Stress/peur/adrenaline =
+   * coeur plus vite et vibration plus forte et plus presente ;
+   * activite ou conversation = recul graduel en arriere-plan ;
+   * sommeil = perception basse. Vie privee par defaut. */
+  var RESSENTI_ZONES = {
+    cageThoracique: { seuil: 0, facteur: 1, tauMontee: 240, tauDescente: 180 },
+    epaules: { seuil: 0.18, facteur: 0.82, tauMontee: 420, tauDescente: 240 },
+    bras: { seuil: 0.30, facteur: 0.72, tauMontee: 540, tauDescente: 300 },
+    cou: { seuil: 0.42, facteur: 0.60, tauMontee: 660, tauDescente: 360 } };
+  var RESSENTI_PRESENCE = { sommeil: 0.03, repos: 0.85, lecture: 0.35,
+    discussion: 0.18, cuisine: 0.25, bricolage: 0.25, jardin: 0.25,
+    marche: 0.30, effort: 0.45, course: 0.45 };
+  var RESSENTI_STRESS = { peur: 1, anxiete: 0.85, colere: 0.8,
+    frustration: 0.55, jalousie: 0.6, anticipation: 0.5, honte: 0.5, doute: 0.35 };
+  var RESSENTI_APAISEMENT = { calme: 1, soulagement: 0.8, confiance: 0.5, tendresse: 0.35 };
+  function sensibiliteRessentiPour(desc) {
+    desc = desc || {};
+    var traits = normaliser([].concat(desc.traits || []).join(" "));
+    var v = 0.92;
+    if (/lien|attention|ecoute/.test(traits)) v += 0.16;
+    if (/bricol|science/.test(traits)) v -= 0.08;
+    if (/calme|paisible|serein/.test(traits)) v += 0.05;
+    if (/anxieu|nerveux|tendu/.test(traits)) v += 0.08;
+    v += ((graineDepuis(texte(desc.nom || "conscience")) % 5) - 2) * 0.01;
+    return arrondir(clamp(v, 0.7, 1.25), 3);
+  }
+  function ressentiInitial(desc) {
+    return { zones: { cageThoracique: 0, epaules: 0, bras: 0, cou: 0 },
+      intensiteGlobale: 0, attentionCorps: 0, tempsReposSecondes: 0,
+      etat: "arriere-plan", sensibilite: sensibiliteRessentiPour(desc),
+      sphereVie: "privee", source: "information-recue", vecu: false,
+      role: "ancrage de naissance : entrainement du ressenti corporel du battement, pas un vecu invente" };
+  }
+  function assurerRessenti(etat) {
+    var b = etat.corps.battementCardiaque;
+    if (!b.ressenti || typeof b.ressenti !== "object") b.ressenti = ressentiInitial(etat.description);
+    var r = b.ressenti, defaut = ressentiInitial(etat.description);
+    if (!r.zones || typeof r.zones !== "object") r.zones = {};
+    Object.keys(RESSENTI_ZONES).forEach(function (z) {
+      r.zones[z] = arrondir(clamp(typeof r.zones[z] === "number" ? r.zones[z] : 0, 0, 1), 4);
+    });
+    if (typeof r.sensibilite !== "number") r.sensibilite = defaut.sensibilite;
+    if (typeof r.intensiteGlobale !== "number") r.intensiteGlobale = 0;
+    if (typeof r.attentionCorps !== "number") r.attentionCorps = 0;
+    if (typeof r.tempsReposSecondes !== "number") r.tempsReposSecondes = 0;
+    r.sphereVie = "privee";
+    return r;
+  }
+  function poidsEmotionsRessenti(etat, table) {
+    var total = 0;
+    Object.keys(table).forEach(function (nom) {
+      var e = etat.emotions && etat.emotions[nom];
+      var intensite = e && typeof e.intensite === "number" ? e.intensite : 0;
+      total += table[nom] * clamp((intensite - 8) / 72, 0, 1);
+    });
+    return clamp(total, 0, 1);
+  }
+  function cibleRessenti(etat, contexte, activite) {
+    contexte = contexte || {};
+    var b = assurerBattement(etat), r = assurerRessenti(etat);
+    var presence = RESSENTI_PRESENCE[activite] == null ? 0.3 : RESSENTI_PRESENCE[activite];
+    if (typeof contexte.attentionCorps === "number") presence = clamp(contexte.attentionCorps, 0, 1);
+    if (contexte.conversation) presence *= 0.35;
+    if (contexte.activiteDominante) presence *= 0.5;
+    if (activite === "sommeil") presence = Math.min(presence, 0.05);
+    var ecart = b.bpm - b.bpmRepos;
+    var stress = poidsEmotionsRessenti(etat, RESSENTI_STRESS);
+    var apaisement = poidsEmotionsRessenti(etat, RESSENTI_APAISEMENT);
+    var m = etat.motifs || {};
+    var amplitude = clamp(0.55 + (ecart >= 0 ? ecart / 58 : ecart / 70) +
+      stress * 0.42 - apaisement * 0.10 +
+      Math.max(0, ((m.souffrance || 10) - 10)) * 0.002 +
+      Math.max(0, ((m.doute || 15) - 15)) * 0.002, 0.08, 1.3);
+    var cage = clamp(presence * amplitude * r.sensibilite, 0, 1);
+    var zones = {};
+    Object.keys(RESSENTI_ZONES).forEach(function (z) {
+      var regle = RESSENTI_ZONES[z];
+      zones[z] = arrondir(clamp((cage - regle.seuil) / (1 - regle.seuil), 0, 1) * regle.facteur, 4);
+    });
+    return { zones: zones, attentionCorps: arrondir(presence, 3),
+      stress: arrondir(stress, 3), apaisement: arrondir(apaisement, 3),
+      amplitude: arrondir(amplitude, 3) };
+  }
+  function avancerRessenti(etat, dt, contexte, activite) {
+    var r = assurerRessenti(etat);
+    var cible = cibleRessenti(etat, contexte || {}, activite);
+    Object.keys(RESSENTI_ZONES).forEach(function (z) {
+      var regle = RESSENTI_ZONES[z];
+      var tau = cible.zones[z] >= r.zones[z] ? regle.tauMontee : regle.tauDescente;
+      var part = dt <= 0 ? 0 : 1 - Math.exp(-dt / tau);
+      r.zones[z] = arrondir(clamp(r.zones[z] + (cible.zones[z] - r.zones[z]) * part, 0, 1), 4);
+    });
+    r.attentionCorps = cible.attentionCorps;
+    r.tempsReposSecondes = activite === "repos" && cible.attentionCorps >= 0.5
+      ? Math.round(r.tempsReposSecondes + dt) : 0;
+    r.intensiteGlobale = arrondir(clamp(r.zones.cageThoracique * 0.5 +
+      r.zones.epaules * 0.2 + r.zones.bras * 0.18 + r.zones.cou * 0.12, 0, 1), 4);
+    r.etat = activite === "sommeil" || r.intensiteGlobale < 0.08 ? "arriere-plan"
+      : r.intensiteGlobale < 0.35 ? "present-doux"
+      : r.intensiteGlobale < 0.62 ? "present" : "envahissant";
+    if (dt > 0 && r.intensiteGlobale > 0.02) r.vecu = true;
+    return percevoirRessenti(etat);
+  }
+  function phraseRessenti(etat) {
+    var r = assurerRessenti(etat), z = r.zones;
+    if (z.cageThoracique < 0.15)
+      return "La vibration de mes battements reste en arriere-plan, je la remarque a peine.";
+    var membres = [];
+    if (z.epaules >= 0.10) membres.push("mes epaules");
+    if (z.bras >= 0.10) membres.push("mes bras");
+    if (z.cou >= 0.10) membres.push("mon cou");
+    var phrase = "Je sens mes battements vibrer dans ma cage thoracique";
+    if (membres.length)
+      phrase += ", et la vibration se repand jusque dans " +
+        membres.join(", ").replace(/, ([^,]*)$/, " et $1");
+    return phrase + (r.etat === "envahissant" ? ", fort, presque envahissant." : ".");
+  }
+  function percevoirRessenti(etat) {
+    var r = assurerRessenti(etat);
+    return { zones: clone(r.zones), intensiteGlobale: r.intensiteGlobale,
+      attentionCorps: r.attentionCorps, tempsReposSecondes: r.tempsReposSecondes,
+      etat: r.etat, sensibilite: r.sensibilite, sphereVie: "privee",
+      phrase: phraseRessenti(etat) };
+  }
+  function battementReposPour(desc) {
+    desc = desc || {};
+    var base = 66;
+    if (/femme|fille|feminin/i.test(desc.genre || "")) base += 3;
+    if (/homme|garcon|masculin/i.test(desc.genre || "")) base -= 2;
+    var age = clamp(desc.age == null ? 30 : desc.age, 0, 100);
+    if (age < 18) base += (18 - age) * 1.6;
+    if (age > 60) base += (age - 60) * 0.12;
+    var traits = normaliser([].concat(desc.traits || []).join(" "));
+    if (/sport|athlet|endurance/.test(traits)) base -= 6;
+    if (/anxieu|nerveux|tendu/.test(traits)) base += 3;
+    if (/calme|paisible|serein/.test(traits)) base -= 3;
+    base += (graineDepuis(texte(desc.nom || "conscience")) % 5) - 2;
+    return arrondir(clamp(base, 48, 92), 1);
+  }
+  function battementInitial(desc) {
+    var repos = battementReposPour(desc);
+    return { bpm: repos, bpmRepos: repos, phase: 0, activite: "repos",
+      effort: 0, battements: 0, variabiliteMs: 42, sphereVie: "privee",
+      ressenti: ressentiInitial(desc),
+      source: "information-recue", vecu: false,
+      role: "ancrage de naissance : entrainement du battement, pas un vecu invente",
+      dernierConseilPetitCerveau: null, historique: [] };
+  }
+  function assurerBattement(etat) {
+    if (!etat.corps || typeof etat.corps !== "object") etat.corps = {};
+    var b = etat.corps.battementCardiaque;
+    if (!b || typeof b !== "object") {
+      b = etat.corps.battementCardiaque = battementInitial(etat.description);
+      /* Migration sans perte : partir du capteur existant si present. */
+      var cap = etat.corps.capteurs && etat.corps.capteurs["rythme-cardiaque"];
+      if (cap && typeof cap.valeur === "number" && cap.valeur !== 0.5)
+        b.bpm = arrondir(clamp(b.bpmRepos + (cap.valeur - 0.5) * 120, BATTEMENT_BORNES.min, BATTEMENT_BORNES.max), 1);
+    }
+    if (typeof b.bpmRepos !== "number") b.bpmRepos = battementReposPour(etat.description);
+    b.bpm = arrondir(clamp(b.bpm == null ? b.bpmRepos : b.bpm, BATTEMENT_BORNES.min, BATTEMENT_BORNES.max), 2);
+    b.phase = ((Number(b.phase) || 0) % 1 + 1) % 1;
+    if (!Array.isArray(b.historique)) b.historique = [];
+    b.sphereVie = "privee";
+    assurerRessenti(etat);
+    synchroniserCapteurBattement(etat);
+    return b;
+  }
+  function synchroniserCapteurBattement(etat) {
+    var b = etat.corps && etat.corps.battementCardiaque;
+    var cap = etat.corps && etat.corps.capteurs && etat.corps.capteurs["rythme-cardiaque"];
+    if (!b || !cap) return;
+    var v = clamp(0.5 + (b.bpm - b.bpmRepos) / 120, 0, 1);
+    cap.valeur = arrondir(v, 4); cap.intensite = arrondir(clamp(Math.abs(b.bpm - b.bpmRepos) / 90, 0, 1), 4);
+    cap.bpm = b.bpm; cap.phase = arrondir(b.phase, 4); cap.source = "vecu";
+  }
+  function activiteBattementDepuis(texteActivite, etat) {
+    var t = normaliser(texteActivite || "");
+    if (etat && etat.sommeil && etat.sommeil.dort) return "sommeil";
+    if (/dormir|sommeil|sieste/.test(t)) return "sommeil";
+    if (/courir|course|effort intense|porter.*lourd/.test(t)) return "course";
+    if (/marcher|marche|deplacer|promenade/.test(t)) return "marche";
+    if (/bricol|reparer|garage|atelier|construire/.test(t)) return "bricolage";
+    if (/jardin|parcelle|potager|cueill/.test(t)) return "jardin";
+    if (/cuisine|cuisiner|repas/.test(t)) return "cuisine";
+    if (/lire|lecture|livre/.test(t)) return "lecture";
+    if (/parler|discuter|jaser|repondre|conversation/.test(t)) return "discussion";
+    if (/effort|travailler fort|exercice/.test(t)) return "effort";
+    return "repos";
+  }
+  function cibleBattement(etat, contexte) {
+    contexte = contexte || {};
+    var b = assurerBattement(etat);
+    var activite = contexte.activite && BATTEMENT_ACTIVITES[contexte.activite] != null
+      ? contexte.activite : activiteBattementDepuis(contexte.texte || contexte.action || "", etat);
+    if (contexte.sommeil || (etat.sommeil && etat.sommeil.dort)) activite = "sommeil";
+    var cible = b.bpmRepos + (BATTEMENT_ACTIVITES[activite] || 0);
+    if (typeof contexte.effort === "number") cible += clamp(contexte.effort, 0, 1) * 55;
+    EMOTIONS.forEach(function (nom) {
+      var e = etat.emotions && etat.emotions[nom];
+      var intensite = e && typeof e.intensite === "number" ? e.intensite : 0;
+      /* Au-dela du fond (8), l'emotion vecue pousse le coeur. */
+      cible += (BATTEMENT_EMOTIONS[nom] || 0) * clamp((intensite - 8) / 72, 0, 1);
+    });
+    var m = etat.motifs || {};
+    cible += ((m.souffrance || 10) - 10) * 0.09 + ((m.plaisir || 25) - 25) * 0.03 +
+      ((m.doute || 15) - 15) * 0.06 + ((m.ego || 20) - 20) * 0.02;
+    cible += Math.max(0, (etat.corps.faim || 0) - 55) * 0.06;
+    cible += Math.max(0, 45 - (etat.corps.energie == null ? 80 : etat.corps.energie)) * 0.10;
+    cible += Math.max(0, (etat.corps.douleur || 0) - 20) * 0.12;
+    if ((etat.corps.fatigue || 0) > 75 && activite !== "sommeil") cible += 4;
+    return { bpm: arrondir(clamp(cible, BATTEMENT_BORNES.min, BATTEMENT_BORNES.max), 2), activite: activite };
+  }
+  function conseilBattementPetitCerveau(etat) {
+    var b = assurerBattement(etat);
+    var conseil = "fais", raison = "rythme dans les bornes vecues";
+    var ressenti = assurerRessenti(etat);
+    if (b.bpm >= 145) { conseil = "ne fais pas"; raison = "coeur tres rapide : ralentir l'effort, respirer, se reposer"; }
+    else if (ressenti.etat === "envahissant") { conseil = "ne fais pas"; raison = "vibration du coeur envahissante : recentrer l'attention, respirer lentement, ralentir"; }
+    else if (b.bpm >= 125) { conseil = "ne fais pas"; raison = "coeur rapide : ne pas pousser l'effort plus loin"; }
+    else if (b.bpm <= 46) { conseil = "ne fais pas"; raison = "coeur tres lent : se lever doucement, verifier comment je me sens"; }
+    var out = { par: "petit-cerveau", conseil: conseil,
+      etiquetteSouvenir: conseil === "fais" ? "a faire" : "a ne pas faire",
+      supprime: false, raison: raison, bpm: b.bpm, bornes: clone(BATTEMENT_BORNES) };
+    b.dernierConseilPetitCerveau = out;
+    return out;
+  }
+  function avancerBattement(etat, secondes, contexte) {
+    assurerEtat(etat);
+    var b = assurerBattement(etat);
+    var dt = clamp(secondes == null ? 60 : secondes, 0, 86400);
+    var cible = cibleBattement(etat, contexte || {});
+    b.activite = cible.activite;
+    b.effort = arrondir(clamp((cible.bpm - b.bpmRepos) / 70, 0, 1), 3);
+    var ecart = cible.bpm - b.bpm;
+    var pasMax = (ecart >= 0 ? BATTEMENT_BORNES.monteeParSeconde : BATTEMENT_BORNES.descenteParSeconde) * dt;
+    var avant = b.bpm;
+    b.bpm = arrondir(clamp(b.bpm + clamp(ecart, -pasMax, pasMax), BATTEMENT_BORNES.min, BATTEMENT_BORNES.max), 2);
+    var battements = (avant + b.bpm) / 2 / 60 * dt;
+    b.battements = Math.round((b.battements || 0) + battements);
+    b.phase = arrondir((b.phase + battements) % 1, 4);
+    b.variabiliteMs = Math.round(clamp(58 - Math.max(0, b.bpm - b.bpmRepos) * 0.45 +
+      (cible.activite === "sommeil" ? 14 : 0), 12, 85));
+    b.vecu = true;
+    var ressenti = avancerRessenti(etat, dt, contexte || {}, cible.activite);
+    synchroniserCapteurBattement(etat);
+    var conseil = conseilBattementPetitCerveau(etat);
+    if (Math.abs(b.bpm - avant) >= 8 || conseil.conseil === "ne fais pas") {
+      b.historique.push({ jour: etat.temps.jour, bpm: b.bpm, activite: b.activite, conseil: conseil.conseil });
+      if (b.historique.length > 60) b.historique.shift();
+    }
+    return { bpm: b.bpm, bpmRepos: b.bpmRepos, phase: b.phase, activite: b.activite,
+      cible: cible.bpm, variabiliteMs: b.variabiliteMs, conseilPetitCerveau: conseil,
+      ressenti: ressenti, sphereVie: "privee" };
+  }
+  function percevoirBattement(etat) {
+    var b = assurerBattement(etat);
+    var ecart = b.bpm - b.bpmRepos;
+    var sensation = b.bpm < 55 ? "lent et profond" : b.bpm < 78 ? "calme et regulier"
+      : b.bpm < 100 ? "soutenu, bien present" : b.bpm < 128 ? "rapide, il cogne"
+      : "tres rapide, il faut ralentir";
+    var traits = normaliser([].concat((etat.description && etat.description.traits) || []).join(" "));
+    var angle = /bricol|science/.test(traits)
+      ? "je le remarque comme un rythme de travail dans ma poitrine"
+      : /lien|attention|ecoute/.test(traits)
+        ? "je le sens comme un fond vivant derriere ce que je ressens"
+        : "je le sens en moi, sans avoir besoin d'y penser tout le temps";
+    var ressenti = percevoirRessenti(etat);
+    return { bpm: b.bpm, bpmRepos: b.bpmRepos, ecartRepos: arrondir(ecart, 1),
+      phase: b.phase, activite: b.activite, sensation: sensation, angle: angle,
+      variabiliteMs: b.variabiliteMs, ressenti: ressenti, sphereVie: "privee",
+      phrase: "Mon coeur bat a environ " + Math.round(b.bpm) + " battements par minute, " +
+        sensation + " ; " + angle + ". " + ressenti.phrase };
+  }
+  function reponseBattement(etat, etatEtre) {
+    var perc = percevoirBattement(etat);
+    var nom = (etat.description && etat.description.nom) || "";
+    if (etatEtre === "publique")
+      return "Je sens mon coeur, oui, " + perc.sensation.split(",")[0] +
+        " en ce moment. Le detail de ce que je vis en moi, je le garde pour moi et mon entourage" +
+        (nom ? " ; c'est ma limite a moi, " + nom + "." : ".");
+    if (etatEtre === "familiale")
+      return "Entre nous, je peux te le dire : " + perc.phrase.charAt(0).toLowerCase() + perc.phrase.slice(1) +
+        " Au repos, je suis plutot autour de " + Math.round(perc.bpmRepos) + ".";
+    return perc.phrase + " Au repos, je suis plutot autour de " + Math.round(perc.bpmRepos) + ".";
+  }
+
+
   function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
   function clamp(v, min, max) { v = Number(v); if (!isFinite(v)) v = min; return Math.max(min, Math.min(max, v)); }
   function arrondir(v, n) { var p = Math.pow(10, n || 4); return Math.round(Number(v || 0) * p) / p; }
@@ -552,7 +869,7 @@
   }
   function maniereEtat(etat, etatEtre, interlocuteur) {
     var base = ETATS_VIE[sphereValide(etatEtre) || "publique"];
-    var traits = normaliser(((etat.description && etat.description.traits) || []).join(" "));
+    var traits = normaliser([].concat((etat.description && etat.description.traits) || []).join(" "));
     var reserve = base.reserve, ouverture = base.ouverture;
     if (/timid|reserve|discret/.test(traits)) { reserve = clamp(reserve + 0.08, 0, 1); ouverture = clamp(ouverture - 0.06, 0, 1); }
     if (/sociable|ouvert|chaleureux|attention au lien/.test(traits)) { ouverture = clamp(ouverture + 0.06, 0, 1); reserve = clamp(reserve - 0.04, 0, 1); }
@@ -710,7 +1027,7 @@
       corps: {
         lieu: "maison", position: { x: 0, y: 0, z: 0 }, energie: 80, faim: 25, fatigue: 20, douleur: 0,
         schema: { parties: ["tete", "torse", "bras", "mains", "jambes", "pieds"], proprietaire: "soi", capacites: ["regarder", "ecouter", "toucher", "parler", "se deplacer", "manipuler"] },
-        capteurs: sensParDefaut(),
+        capteurs: sensParDefaut(), battementCardiaque: battementInitial(desc),
         actionneurs: { voix: true, deplacement: true, manipulation: true }
       },
       attention: { capacite: 2, seuil: 55, contenus: [], historique: [] },
@@ -740,6 +1057,11 @@
         niveau: 10, permanent: true, restructurations: 0, historique: [],
         patternsEmotionnels: { nombre: 30, cles: EMOTIONS.slice(), source: "information-recue",
           vecu: false, role: "elements d entrainement d ancrage de naissance : chaque conscience les recoit modules par son ancrage propre, cree sa propre architecture, puis en vivant elle reproduit ces emotions dans son vecu reel ; les souvenirs ainsi vecus deviennent des souvenirs emotionnels du subconscient. Heredite : patterns et facilites seulement, jamais le vecu d une autre conscience." },
+        battementCardiaque: { source: "information-recue", vecu: false,
+          bornes: { min: 42, max: 165 },
+          ressenti: { zones: ["cageThoracique", "epaules", "bras", "cou"], vecu: false,
+            role: "au repos attentif, ressentir graduellement ses battements vibrer dans la cage thoracique puis les membres proches ; stress/peur = plus fort, activite/conversation = recul graduel, sommeil = perception basse" },
+          role: "entrainement d'ancrage de naissance du battement cardiaque : rythme propre, perception interne et ressenti corporel par zones, regulation par le petit cerveau ; pas un vecu invente, il devient vecu en vivant" },
         troisVies: { etats: ["privee", "familiale", "publique"], source: "information-recue", vecu: false,
           role: "trois etats d'etre ancres des la naissance : vie privee pour soi seule, vie familiale pour l'entourage seul, personnalite publique avec quelqu'un de rencontre ; la maniere, l'ouverture et les sujets changent selon l'etat, sans jamais mentir ni supprimer" },
         note: "souvenir d'ancrage de naissance : si les fragments accumules creent un souvenir equivalent, cet ancrage se restructure pour correspondre au souvenir ajoute ou recree par les fragments"
@@ -774,7 +1096,7 @@
     if (!etat || typeof etat !== "object") return etatInitial(description, options);
     var defaut = etatInitial(description || etat.description || {}, options || { id: etat.id });
     fusionnerDefauts(etat, defaut);
-    migrerSens(etat); assurerPatternsEmotionnels(etat); assurerVies(etat);
+    migrerSens(etat); assurerPatternsEmotionnels(etat); assurerVies(etat); assurerBattement(etat);
     etat.version = VERSION;
     if (!Array.isArray(etat.souvenirs)) etat.souvenirs = [];
     assurerConversationConscient(etat);
@@ -1358,6 +1680,10 @@
     var petit = { cerveau: "petit-cerveau", texte: etat.culpabilite.valeur > 35 ? "reparer et retrouver une coherence identitaire" : "preserver les valeurs et la vitalite", priorite: 60, horizon: "identite" };
     if (etat.corps.faim > 70) petit = { cerveau: "petit-cerveau", texte: "manger pour restaurer l energie", priorite: 78, horizon: "survie" };
     if (etat.corps.fatigue > 78) petit = { cerveau: "petit-cerveau", texte: "se reposer et consolider", priorite: 80, horizon: "survie" };
+    var bpmCoeur = assurerBattement(etat).bpm;
+    if (bpmCoeur >= 145) petit = { cerveau: "petit-cerveau", texte: "ralentir l effort, respirer et se reposer : coeur tres rapide", priorite: 90, horizon: "survie" };
+    else if (bpmCoeur <= 46) petit = { cerveau: "petit-cerveau", texte: "se lever doucement et verifier son etat : coeur tres lent", priorite: 86, horizon: "survie" };
+    else if (assurerRessenti(etat).etat === "envahissant") petit = { cerveau: "petit-cerveau", texte: "recentrer l attention, respirer lentement et ralentir : vibration du coeur envahissante", priorite: 82, horizon: "corps" };
     var objectifSens = (etat.objectifs || []).filter(function (o) { return o && o.sourceSens; })
       .sort(function (a, b) { return (b.priorite || 0) - (a.priorite || 0); })[0];
     if (objectifSens && objectifSens.priorite > petit.priorite) {
@@ -1374,7 +1700,11 @@
       rappel ? "Ma zone memoire me rappelle un souvenir " + rappel.source + " : " + rappel.resume + "." : "Ma zone memoire ne trouve pas encore de souvenir proche.",
       simulation.meilleurScenario ? "Dans ma zone projection, j essaie deja l action « " + simulation.meilleurScenario.action + " » et j en prevois le risque a " + Math.round(simulation.meilleurScenario.risque) + " %." : "Ma zone projection attend une action possible.",
       "Dans ma zone miroir, mon avatar du petit cerveau est " + etat.avatarPetitCerveau.etat + " et " + etat.avatarPetitCerveau.posture + ".",
-      "Je retiens l objectif du " + objectifs.retenu.cerveau + " : " + objectifs.retenu.texte + "."
+      "Je retiens l objectif du " + objectifs.retenu.cerveau + " : " + objectifs.retenu.texte + ".",
+      "Je sens mon coeur a environ " + Math.round(assurerBattement(etat).bpm) +
+        " battements par minute, " + percevoirBattement(etat).sensation + "." +
+        (percevoirRessenti(etat).intensiteGlobale >= 0.08
+          ? " " + percevoirRessenti(etat).phrase : "")
     ];
     return morceaux.join(" ");
   }
@@ -1391,6 +1721,13 @@
     var perception = percevoir(etat, evenement, options);
     var reaction = appliquerEmotion(etat, emotionDepuisEvenement(etat, evenement), options);
     journaliser(etat, "ressenti", reaction.emotion + " " + Math.round(reaction.intensite) + "%", options);
+    var battement = avancerBattement(etat, options.secondesBattement == null ? 60 : options.secondesBattement,
+      { texte: [evenement.texte, evenement.description, evenement.actionProposee].filter(Boolean).join(" "),
+        activite: evenement.activite, effort: evenement.effort, sommeil: evenement.sommeil,
+        conversation: !!(evenement.interlocuteur) || evenement.actionProposee === "repondre",
+        attentionCorps: evenement.attentionCorps, activiteDominante: evenement.activiteDominante });
+    journaliser(etat, "battement-cardiaque", battement.bpm + " bpm, " + battement.activite +
+      ", conseil petit cerveau : " + battement.conseilPetitCerveau.conseil, options);
     var simulation = simulerZones(etat, evenement, reaction, options);
     journaliser(etat, "mondeVirtuel", "zones memoire/projection/miroir simulees pendant le vecu", options);
     var objectifs = objectifsTroisCerveaux(etat, evenement, simulation);
@@ -1404,7 +1741,7 @@
     var morale = evaluerMorale([evenement.actionProposee, evenement.texte].filter(Boolean).join(" "), options);
     return {
       id: id, evenement: evenement, comprehensionSujet: comprehensionSujet, perception: perception, reaction: reaction, simulation: simulation,
-      objectifs: objectifs, monologue: monologue, morale: morale,
+      objectifs: objectifs, monologue: monologue, morale: morale, battement: battement,
       etatEtre: etatEtre, maniere: maniereEtat(etat, etatEtre, evenement.interlocuteur || null),
       avatarAvant: clone(etat.avatarPetitCerveau), interruptionsPendantPerception: 0
     };
@@ -1545,6 +1882,12 @@
       etiquettePetitCerveau: (preparation.reaction.conseilPetitCerveau || {}).etiquetteSouvenir || "a faire",
       conseilPetitCerveau: (preparation.reaction.conseilPetitCerveau || {}).conseil || "fais", supprime: false
     };
+    souvenir.battementCardiaque = { bpm: assurerBattement(etat).bpm,
+      bpmRepos: assurerBattement(etat).bpmRepos, activite: assurerBattement(etat).activite,
+      ressenti: { zones: clone(assurerRessenti(etat).zones),
+        intensiteGlobale: assurerRessenti(etat).intensiteGlobale, etat: assurerRessenti(etat).etat },
+      sphereVie: "privee", provenance: evenement.source,
+      note: "etat du coeur et ressenti corporel associes au souvenir par le subconscient ; vie privee par defaut" };
     if (preparation.comprehensionSujet && preparation.comprehensionSujet.compris)
       souvenir.sujetConversation = clone(preparation.comprehensionSujet);
     var aligne = aligneNouvellesValeurs(etat, concepts(texteComplet + " " + action));
@@ -1898,8 +2241,10 @@
         var actif = etat.avatarPetitCerveau.etatsActifs[cle];
         actif.charge = clamp(actif.charge - part * 9, 0, 100);
       });
+      avancerBattement(etat, Math.min(part, 1) * 3600, { activite: part >= 0.99 ? "sommeil" : "repos" });
       if (part >= 0.99) {
         etat.sommeil.dort = true;
+        avancerBattement(etat, 3600, { activite: "sommeil" });
         etat.sommeil.minutesAujourdhui = 480;
         consolidations.push(consolider(etat, options));
         reves.push(rever(etat, options).reve);
@@ -2083,6 +2428,8 @@
         ? "Depuis le debut de notre conversation, on a parle de : " + sujetsFil.join(", ") + ". C est ce qui s est dit ici, entre nous, pas un souvenir d ailleurs."
         : "On vient a peine de commencer a se parler ici ; je n ai pas encore de fil de conversation a te resumer, et je ne vais pas l inventer.";
     }
+    if (!reponse && /(ton coeur|mon coeur|battement|battements|pouls|rythme cardiaque|coeur bat|cage thoracique|vibration|vibrer|ressens.*repos|ressentir.*corps|dans ton corps)/.test(norm))
+      reponse = reponseBattement(etat, etatEtre);
     if (!reponse && /(ta journee|ton jour|aujourd hui|ce que tu retiens de)/.test(norm) && /journee|aujourd|retiens/.test(norm)) {
       var vecusJour = etat.souvenirs.filter(function (sv) {
         return sv.source === "vecu" && sv.creeJour >= etat.temps.jour &&
@@ -2183,6 +2530,7 @@
       sommeil: { reves: etat.sommeil.reves.length, consolidations: etat.sommeil.consolidations },
       sens: { couverture: couvertureSens(etat), effets: clone(etat.corps.effetsSens || null),
         posturePrudente: !!etat.corps.posturePrudente, attributionCorps: etat.avatarPetitCerveau.attributionCorps || "soi" },
+      battementCardiaque: percevoirBattement(etat),
       culpabilite: clone(etat.culpabilite),
       vies: { etatCourant: assurerVies(etat).etatCourant, entourage: clone(etat.vies.entourage),
         relations: Object.keys(etat.vies.relations).length, promotions: etat.vies.promotions.length,
@@ -2241,6 +2589,13 @@
     demandeInformationProtegee: demandeInformationProtegee,
     reponseRefusHonnete: reponseRefusHonnete, filtrerReponseSelonEtat: filtrerReponseSelonEtat,
     estEntourage: estEntourage,
+    BATTEMENT_BORNES: BATTEMENT_BORNES, battementInitial: battementInitial,
+    assurerBattement: assurerBattement, cibleBattement: cibleBattement,
+    avancerBattement: avancerBattement, percevoirBattement: percevoirBattement,
+    RESSENTI_ZONES: RESSENTI_ZONES, ressentiInitial: ressentiInitial,
+    assurerRessenti: assurerRessenti, cibleRessenti: cibleRessenti,
+    avancerRessenti: avancerRessenti, percevoirRessenti: percevoirRessenti,
+    conseilBattementPetitCerveau: conseilBattementPetitCerveau, reponseBattement: reponseBattement,
     poidsPatternEmotionnel: poidsPatternEmotionnel, assurerPatternsEmotionnels: assurerPatternsEmotionnels, appliquerEmotion: appliquerEmotion, REGLES_MORALES: REGLES_MORALES,
     SENS_30: SENS_30, CATEGORIES_SENS: CATEGORIES_SENS, sensParDefaut: sensParDefaut,
     migrerSens: migrerSens, lireSens: lireSens, ecrireSens: ecrireSens,
