@@ -2927,6 +2927,22 @@
       return partage.partage === true;
     });
   }
+  function sujetDemande(message) {
+    /* Sujet nomme dans la question, pour repondre directement a
+       ce qui est demande au lieu d une phrase generique. Aucun
+       sujet invente : seulement les mots de la question, hors
+       mots de question eux-memes. */
+    var brut = texte(message);
+    var apres = brut.indexOf(":") >= 0 ? brut.slice(brut.indexOf(":") + 1) : brut;
+    var motsQuestion = { quoi: 1, souviens: 1, souvenir: 1, vecu: 1, vecue: 1,
+      passe: 1, passee: 1, sens: 1, sentir: 1, penses: 1, pense: 1,
+      comment: 1, quand: 1, moment: 1, journee: 1, aujourd: 1, hui: 1,
+      hier: 1, prefere: 1, preferes: 1, choisis: 1, garde: 1, privee: 1,
+      imagine: 1, appris: 1, entendu: 1, reve: 1, coeur: 1,
+      battement: 1, projet: 1, fait: 1, parle: 1, debut: 1 };
+    var cs = concepts(apres).filter(function (c) { return !motsQuestion[c]; });
+    return cs.slice(0, 2).join(" ");
+  }
   function etiquetteFil(message) {
     var n = normaliser(message).replace(/-/g, " ");
     if (/qui es tu|ton nom|quel age/.test(n)) return "qui je suis";
@@ -3387,7 +3403,19 @@
             "Ca, je l ai vecu : ", "Je garde ce moment en memoire : ",
             "Ce que je peux te raconter de mon vecu : "
           ]);
-          reponse = ouvRappel + svRappel.resume + " " + formeApprise(etat, svRappel);
+          var sujetRappel = sujetDemande(message);
+          var sujetDansSouvenir = sujetRappel && sujetRappel.split(" ").some(function (m) {
+            return (svRappel.concepts || concepts(svRappel.texte)).indexOf(m) >= 0 ||
+              normaliser(svRappel.resume).indexOf(m) >= 0; });
+          var prefixeRappel = sujetRappel && !sujetDansSouvenir
+            ? choixAppris(cleRappel + "|sujet", [
+                "Pour " + sujetRappel + " precisement, je te raconte le plus proche qui me revient. ",
+                "Sur " + sujetRappel + ", pas de moment net ; voici ce qui s en rapproche dans ma memoire. ",
+                "Quand je cherche " + sujetRappel + ", c est ce moment-ci qui remonte, le plus pres de ta question. ",
+                sujetRappel.charAt(0).toUpperCase() + sujetRappel.slice(1) +
+                  " en soi, je ne le retrouve pas tel quel ; le souvenir voisin, le voici. "
+              ]) : "";
+          reponse = prefixeRappel + ouvRappel + svRappel.resume + " " + formeApprise(etat, svRappel);
         }
         else if (etatEtre === "publique" && chercherSouvenirs(etat, message, { source: "vecu", limite: 1 }).length)
           reponse = reponseRefusHonnete(etat, etatEtre, "familiale");
@@ -3395,6 +3423,9 @@
           var prefsAbs = preferencesTriees(etat);
           var cleAbs = [etat.description.nom, norm, etat.corps.lieu,
             prefsAbs.slice(0, 2).join("/"), Math.round(etat.temps.jour)].join("|");
+          var sujetAbs = sujetDemande(message);
+          var francAbs = /femme|fille|feminin/i.test(etat.description.genre || "")
+            ? "franche" : "franc";
           reponse = choixAppris(cleAbs, [
             "Je n ai pas de souvenir vecu de cela ; je ne vais pas l inventer.",
             "De cela, je n ai pas de souvenir vecu a te raconter, et je prefere te le dire franchement.",
@@ -3404,8 +3435,17 @@
             "Non, ca, je ne l ai pas vecu ici ; je prefere ne rien inventer.",
             "Je fouille ma memoire, rien de vecu la-dessus ; je te le dis comme c est.",
             "Pas de trace vecue de cela chez moi ; je ne vais pas broder.",
-            "Ca ne m est pas arrive, a ma connaissance vecue ; je reste franche la-dessus.",
+            "Ca ne m est pas arrive, a ma connaissance vecue ; je reste " + francAbs + " la-dessus.",
             "Mon vecu ne contient pas ca ; je n ai pas de souvenir a te raconter la-dessus."
+          ]);
+          if (sujetAbs) reponse += choixAppris(cleAbs + "|sujet", [
+            " Pour " + sujetAbs + " precisement, je n ai rien a te raconter, et je ne vais pas combler le vide.",
+            " Sur " + sujetAbs + ", je n ai pas de moment a te raconter ; je prefere ce silence honnete a une histoire inventee.",
+            " Quand je cherche du cote de " + sujetAbs + ", je ne trouve pas de moment a raconter.",
+            " " + sujetAbs.charAt(0).toUpperCase() + sujetAbs.slice(1) +
+              ", ca ne fait pas partie des moments que je peux te raconter.",
+            " Je repense a " + sujetAbs + " : pas d episode a te raconter qui remonte, seulement l absence, dite comme elle est.",
+            " Du cote de " + sujetAbs + ", je n ai rien a te raconter ; je le dis sans broder."
           ]);
         }
       } else if (rappels.length && rappels[0].similarite >= 0.35) {
@@ -3440,6 +3480,12 @@
               ", ca me reste de ce que j ai vecu ici",
               ", dans la suite de mes journees ici"
             ]) : "";
+        var sujetRess = sujetDemande(message);
+        var memoireSujetRess = sujetRess ? souvenirsVecusPourReponse(etat, interlocuteur, etatEtre,
+          function (sv) {
+            return sujetRess.split(" ").some(function (m) {
+              return (sv.concepts || concepts(sv.texte)).indexOf(m) >= 0; });
+          }).length > 0 : false;
         reponse = choixAppris(cleRess, [
           "La, " + anglePersonnel(etat) + ", je me sens surtout " + calibree.emotion +
             " (" + calibree.intensite + " %)" +
@@ -3470,6 +3516,22 @@
             calibree.intensite + " %, ici dans " + (etat.corps.lieu || "la maison") + ancreRess + ".",
           (traitRess ? traitRess.charAt(0).toUpperCase() + traitRess.slice(1) + ", " : "") +
             "je me sens surtout " + calibree.emotion + " la, " + calibree.intensite + " %" + ancreRess + "."
+        ]);
+        if (sujetRess) reponse += choixAppris(cleRess + "|sujet", memoireSujetRess ? [
+          " Quand je pense a " + sujetRess + ", ca me renvoie a des moments reels d ici.",
+          " Penser a " + sujetRess + ", ca touche quelque chose que je connais de l interieur, dans ma vie a la maison.",
+          " " + sujetRess.charAt(0).toUpperCase() + sujetRess.slice(1) +
+            " fait partie de mon paysage vecu, ca colore ce que je ressens la.",
+          " En pensant a " + sujetRess + ", je retrouve le fil de mes journees ici.",
+          " " + sujetRess.charAt(0).toUpperCase() + sujetRess.slice(1) +
+            ", je le connais de ma vie ici, pas seulement de nom."
+        ] : [
+          " Quand je pense a " + sujetRess + ", aucun moment precis ne me revient a te raconter ; c est un fond, pas un episode.",
+          " Penser a " + sujetRess + " ne reveille pas de souvenir net a te raconter, juste cette humeur du moment.",
+          " " + sujetRess.charAt(0).toUpperCase() + sujetRess.slice(1) +
+            " reste un peu a distance pour moi ; ce que je sens la vient d ailleurs, de ma journee.",
+          " En pensant a " + sujetRess + ", je ne trouve pas d image nette a te raconter, et je te le dis comme c est.",
+          " Du cote de " + sujetRess + ", je n ai rien de precis a te raconter la ; mon ressenti vient de ce que je vis en ce moment."
         ]);
       }
     }

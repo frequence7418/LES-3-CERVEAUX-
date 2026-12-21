@@ -928,6 +928,459 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
 
     </div>
 
+    <!-- ===== CORRECTEUR (Frequence, 2026-12-21) =====
+         Un correcteur, pas une sécurité : quand Frequence écrit et
+         envoie, les mots sont corrigés dans le sens/direction de sa
+         phrase, sans changer son intention, puis le message corrigé
+         part dans la conversation. Ce script est chargé AVANT
+         conscience.js : son écouteur d'envoi réécrit le champ, puis
+         le gestionnaire de conscience.js envoie le texte corrigé.
+         Règles : /me, /moi, /action, parenthèses d'actions et noms
+         propres (Jullia, Jean-François, Frequence) préservés ;
+         correction incertaine = son mot gardé tel quel plutôt que
+         deviner un autre sens ; aucun élément du monde inventé ;
+         aucun aléatoire. -->
+    <script>
+    /* CORRECTEUR-DEBUT */
+    (function () {
+      "use strict";
+      var PROTEGES = { "jullia": 1, "jean-françois": 1, "jean-francois": 1, "frequence": 1, "github": 1, "betty": 1 };
+      var COMMANDES = { "/me": 1, "/moi": 1, "/action": 1 };
+      /* Fautes connues, corrigées dans le sens habituel de ses phrases. */
+      var FAUTES = {
+        "pouse": "pousse", "pouser": "pousser", "poussez": "poussez",
+        "gardient": "gardien", "gardients": "gardiens",
+        "consiense": "conscience", "consience": "conscience",
+        "consciense": "conscience", "consciances": "consciences",
+        "cerveaux": "cerveaux", "cerveau": "cerveau",
+        "squelete": "squelette", "squeletes": "squelettes",
+        "correcteure": "correcteur", "securiter": "sécurité",
+        "oubli": "oublie", "oublit": "oublie",
+        "envoit": "envoie", "envoye": "envoie",
+        "ecrit": "écris", "ecrire": "écrire", "ecris": "écris",
+        "repond": "réponds", "repondre": "répondre",
+        "coment": "comment", "pourqoi": "pourquoi",
+        "quest": "qu'est", "cest": "c'est", "jai": "j'ai",
+        "tas": "t'as", "quil": "qu'il", "quelle": "qu'elle",
+        "bocoup": "beaucoup", "beaucoups": "beaucoup",
+        "toujour": "toujours", "maintenent": "maintenant",
+        "aujourdhui": "aujourd'hui", "demain": "demain",
+        "maison": "maison", "jardin": "jardin",
+        "fenetre": "fenêtre", "fenetres": "fenêtres",
+        "cafe": "café", "cafetiere": "cafetière",
+        "grillepain": "grille-pain", "deja": "déjà",
+        "tres": "très", "apres": "après", "pres": "près",
+        "etre": "être", "meme": "même", "memes": "mêmes",
+        "ca": "ça", "sa": "ça",
+        "veut": "veut", "veux": "veux",
+        "peut": "peut", "peux": "peux", "peu": "peu",
+        "sait": "sait", "sais": "sais",
+        "dit": "dit", "dis": "dis",
+        "fait": "fait", "fais": "fais",
+        "va": "va", "vas": "vas", "vais": "vais",
+        "bien": "bien", "mal": "mal",
+        "merci": "merci", "salut": "salut", "bonjour": "bonjour",
+        "bonsoir": "bonsoir", "bonne": "bonne", "nuit": "nuit",
+        "matin": "matin", "soir": "soir", "jour": "jour",
+        "jours": "jours", "heure": "heure", "heures": "heures",
+        "minute": "minute", "minutes": "minutes",
+        "temps": "temps", "moment": "moment",
+        "chose": "chose", "choses": "choses",
+        "truc": "truc", "trucs": "trucs",
+        "phrase": "phrase", "phrases": "phrases",
+        "mot": "mot", "mots": "mots", "texte": "texte",
+        "message": "message", "messages": "messages",
+        "conversation": "conversation",
+        "question": "question", "questions": "questions",
+        "reponse": "réponse", "reponses": "réponses",
+        "probleme": "problème", "problemes": "problèmes",
+        "endroit": "endroit", "place": "place",
+        "memoire": "mémoire", "souvenir": "souvenir",
+        "souvenirs": "souvenirs", "vecu": "vécu",
+        "reve": "rêve", "reves": "rêves", "dormir": "dormir",
+        "sommeil": "sommeil", "reveil": "réveil",
+        "manger": "manger", "boire": "boire", "faim": "faim",
+        "soif": "soif", "fatigue": "fatigue", "fatiguee": "fatiguée",
+        "content": "content", "contente": "contente",
+        "triste": "triste", "heureux": "heureux", "heureuse": "heureuse",
+        "peur": "peur", "colere": "colère", "joie": "joie",
+        "amour": "amour", "calme": "calme", "doute": "doute",
+        "espoir": "espoir", "confiance": "confiance",
+        "curiosite": "curiosité", "nostalgie": "nostalgie",
+        "compassion": "compassion", "gratitude": "gratitude",
+        "solitude": "solitude", "ennui": "ennui",
+        "honte": "honte", "culpabilite": "culpabilité",
+        "fierte": "fierté", "jalousie": "jalousie",
+        "frustration": "frustration", "anxiete": "anxiété",
+        "surprise": "surprise", "degout": "dégoût",
+        "tendresse": "tendresse", "soulagement": "soulagement",
+        "anticipation": "anticipation", "mepris": "mépris",
+        "emerveillement": "émerveillement",
+        "battement": "battement", "coeur": "cœur",
+        "parole": "parole", "voix": "voix", "souffle": "souffle",
+        "respiration": "respiration", "poumons": "poumons",
+        "bouche": "bouche", "nez": "nez", "levres": "lèvres",
+        "langue": "langue", "langage": "langage",
+        "unite": "unité", "pourcentage": "pourcentage",
+        "score": "score", "mesure": "mesure", "mesures": "mesures",
+        "test": "test", "tests": "tests", "vague": "vague",
+        "vagues": "vagues", "simulation": "simulation",
+        "simulations": "simulations", "processus": "processus",
+        "depot": "dépôt", "depots": "dépôts", "site": "site",
+        "page": "page", "fichier": "fichier", "fichiers": "fichiers",
+        "certificat": "certificat", "certificats": "certificats",
+        "copie": "copie", "locale": "locale", "local": "local",
+        "lot": "lot", "lots": "lots", "carte": "carte",
+        "cartes": "cartes", "autorisation": "autorisation",
+        "lecture": "lecture", "ecriture": "écriture",
+        "correction": "correction", "corrections": "corrections",
+        "correcteur": "correcteur", "sens": "sens",
+        "direction": "direction", "intention": "intention",
+        "oublier": "oublier", "cacher": "cacher",
+        "garder": "garder", "dire": "dire", "parler": "parler",
+        "ecouter": "écouter", "regarder": "regarder",
+        "voir": "voir", "entendre": "entendre",
+        "penser": "penser", "croire": "croire", "savoir": "savoir",
+        "connaitre": "connaître", "comprendre": "comprendre",
+        "apprendre": "apprendre", "enseigner": "enseigner",
+        "vivre": "vivre", "vie": "vie", "mort": "mort",
+        "naissance": "naissance", "enfant": "enfant",
+        "enfants": "enfants", "parent": "parent", "parents": "parents",
+        "famille": "famille", "mari": "mari", "femme": "femme",
+        "homme": "homme", "personne": "personne",
+        "personnes": "personnes", "monde": "monde",
+        "univers": "univers", "foret": "forêt", "arbre": "arbre",
+        "arbres": "arbres", "neige": "neige", "hiver": "hiver",
+        "ete": "été", "printemps": "printemps", "automne": "automne",
+        "soleil": "soleil", "lune": "lune", "ciel": "ciel",
+        "pluie": "pluie", "vent": "vent", "froid": "froid",
+        "chaud": "chaud", "rue": "rue", "trottoir": "trottoir",
+        "cour": "cour", "porte": "porte", "sonnette": "sonnette",
+        "salon": "salon", "cuisine": "cuisine", "chambre": "chambre",
+        "bureau": "bureau", "garage": "garage", "grenier": "grenier",
+        "escaliers": "escaliers", "toit": "toit", "mur": "mur",
+        "murs": "murs", "table": "table", "chaise": "chaise",
+        "lit": "lit", "ordinateur": "ordinateur",
+        "telephone": "téléphone", "livre": "livre",
+        "pain": "pain", "eau": "eau", "feu": "feu",
+        "bois": "bois", "reserves": "réserves",
+        "chien": "chien", "chat": "chat", "animal": "animal",
+        "animaux": "animaux", "pere": "père", "mere": "mère",
+        "frere": "frère", "soeur": "sœur", "ami": "ami",
+        "amis": "amis", "voisin": "voisin", "visite": "visite",
+        "invitation": "invitation", "bienvenue": "bienvenue",
+        "oui": "oui", "non": "non", "peut-etre": "peut-être",
+        "merci": "merci", "pardon": "pardon", "excuse": "excuse",
+        "bravo": "bravo", "super": "super", "genial": "génial",
+        "beau": "beau", "belle": "belle", "grand": "grand",
+        "grande": "grande", "petit": "petit", "petite": "petite",
+        "nouveau": "nouveau", "nouvelle": "nouvelle",
+        "premier": "premier", "premiere": "première",
+        "dernier": "dernier", "derniere": "dernière",
+        "autre": "autre", "autres": "autres", "meme": "même",
+        "chaque": "chaque", "tout": "tout", "toute": "toute",
+        "tous": "tous", "toutes": "toutes", "rien": "rien",
+        "quelque": "quelque", "quelques": "quelques",
+        "plus": "plus", "moins": "moins", "assez": "assez",
+        "trop": "trop", "beaucoup": "beaucoup", "peu": "peu",
+        "bien": "bien", "mieux": "mieux", "vite": "vite",
+        "lentement": "lentement", "doucement": "doucement",
+        "souvent": "souvent", "parfois": "parfois",
+        "jamais": "jamais", "toujours": "toujours",
+        "maintenant": "maintenant", "hier": "hier",
+        "demain": "demain", "avant": "avant", "apres": "après",
+        "pendant": "pendant", "depuis": "depuis",
+        "ici": "ici", "la": "là", "dehors": "dehors",
+        "dedans": "dedans", "dessus": "dessus", "dessous": "dessous",
+        "devant": "devant", "derriere": "derrière",
+        "gauche": "gauche", "droite": "droite",
+        "chez": "chez", "dans": "dans", "sur": "sur",
+        "sous": "sous", "avec": "avec", "sans": "sans",
+        "pour": "pour", "contre": "contre", "entre": "entre",
+        "vers": "vers", "par": "par", "de": "de", "du": "du",
+        "des": "des", "le": "le", "la": "la", "les": "les",
+        "un": "un", "une": "une", "au": "au", "aux": "aux",
+        "je": "je", "tu": "tu", "il": "il", "elle": "elle",
+        "nous": "nous", "vous": "vous", "ils": "ils",
+        "elles": "elles", "on": "on", "moi": "moi", "toi": "toi",
+        "lui": "lui", "eux": "eux", "mon": "mon", "ma": "ma",
+        "mes": "mes", "ton": "ton", "ta": "ta", "tes": "tes",
+        "son": "son", "sa": "sa", "ses": "ses",
+        "notre": "notre", "votre": "votre", "leur": "leur",
+        "leurs": "leurs", "ce": "ce", "cet": "cet",
+        "cette": "cette", "ces": "ces", "qui": "qui",
+        "que": "que", "quoi": "quoi", "dont": "dont",
+        "quand": "quand", "comment": "comment",
+        "pourquoi": "pourquoi", "combien": "combien",
+        "quel": "quel", "quelle": "quelle", "quels": "quels",
+        "quelles": "quelles", "est": "est", "sont": "sont",
+        "suis": "suis", "es": "es", "sommes": "sommes",
+        "etes": "êtes", "ai": "ai", "as": "as", "a": "a",
+        "avons": "avons", "avez": "avez", "ont": "ont",
+        "et": "et", "ou": "ou", "mais": "mais", "donc": "donc",
+        "alors": "alors", "parce": "parce", "si": "si",
+        "ne": "ne", "pas": "pas", "plus": "plus",
+        "se": "se", "me": "me", "te": "te", "y": "y", "en": "en"
+      };
+      /* Dictionnaire : mots corrects reconnus tels quels. */
+      var DICTIONNAIRE = {};
+      Object.keys(FAUTES).forEach(function (k) { DICTIONNAIRE[FAUTES[k]] = 1; });
+      ("pousse pousser poussez gardien gardiens conscience consciences cerveau cerveaux " +
+       "squelette squelettes correcteur sécurité oublie oublier envoie envoyer écris écrire " +
+       "réponds répondre comment pourquoi beaucoup toujours maintenant aujourd'hui demain " +
+       "maison jardin fenêtre fenêtres café cafetière grille-pain déjà très après près " +
+       "être même mêmes ça veux veut peux peut peu sais sait dis dit fais fait vas va vais " +
+       "bien mal merci salut bonjour bonsoir bonne nuit matin soir jour jours heure heures " +
+       "minute minutes temps moment chose choses truc trucs phrase phrases mot mots texte " +
+       "message messages conversation question questions réponse réponses problème problèmes " +
+       "endroit place mémoire souvenir souvenirs vécu rêve rêves dormir sommeil réveil " +
+       "manger boire faim soif fatigue fatiguée content contente triste heureux heureuse " +
+       "peur colère joie amour calme doute espoir confiance curiosité nostalgie compassion " +
+       "gratitude solitude ennui honte culpabilité fierté jalousie frustration anxiété " +
+       "surprise dégoût tendresse soulagement anticipation mépris émerveillement battement " +
+       "cœur parole voix souffle respiration poumons bouche nez lèvres langue langage unité " +
+       "pourcentage score mesure mesures test tests vague vagues simulation simulations " +
+       "processus dépôt dépôts site page fichier fichiers certificat certificats copie " +
+       "locale local lot lots carte cartes autorisation lecture écriture correction " +
+       "corrections sens direction intention cacher garder dire parler écouter regarder " +
+       "voir entendre penser croire savoir connaître comprendre apprendre enseigner vivre " +
+       "vie mort naissance enfant enfants parent parents famille mari femme homme personne " +
+       "personnes monde univers forêt arbre arbres neige hiver été printemps automne soleil " +
+       "lune ciel pluie vent froid chaud rue trottoir cour porte sonnette salon cuisine " +
+       "chambre bureau garage grenier escaliers toit mur murs table chaise lit ordinateur " +
+       "téléphone livre pain eau feu bois réserves chien chat animal animaux père mère " +
+       "frère sœur ami amis voisin visite invitation bienvenue oui non peut-être pardon " +
+       "excuse bravo super génial beau belle grand grande petit petite nouveau nouvelle " +
+       "premier première dernier dernière autre autres chaque tout toute tous toutes rien " +
+       "quelque quelques plus moins assez trop souvent parfois jamais hier avant pendant " +
+       "depuis ici là dehors dedans dessus dessous devant derrière gauche droite chez dans " +
+       "sur sous avec sans pour contre entre vers par de du des le la les un une au aux " +
+       "je tu il elle nous vous ils elles on moi toi lui eux mon ma mes ton ta tes son sa " +
+       "ses notre votre leur leurs ce cet cette ces qui que quoi dont quand combien quel " +
+       "quelle quels quelles est sont suis es sommes êtes ai as a avons avez ont et ou " +
+       "mais donc alors parce si ne pas se me te y en à où dès prêt prête sûr sûre " +
+       "vrai vraie faux fausse honnête honnêtement directement seulement aussi encore " +
+       "vraiment juste comme quand même bien sûr en fait du coup par exemple " +
+       "travailler travail projet étape terminer fini finir commencer continuer arrêter " +
+       "planter plantage panne pannes relancer redémarrer vérifier surveiller observer " +
+       "informer élément éléments système systèmes séparé séparés parallèle relais " +
+       "veiller veille journal journaux historique cause causes raison raisons " +
+       "post-vagues seuil seuils stable stabilité forme formes diversité " +
+       "apprentissage entraînement entraîner vécu vécue vécus vécues " +
+       "subconscient conscient ancrage personnalité valeurs morale survie " +
+       "pendule pendules chaotique chaotiques neurone neurones miroir miroirs " +
+       "émotion émotions émotionnel émotionnelle pattern patterns " +
+       "privée familiale publique sphère sphères fuite fuites " +
+       "spatial action actions réaction réactions parenthèses commande commandes " +
+       "appelle appelles appellent appeler quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize vingt trente quarante cinquante soixante cent mille premier deuxième troisième " +
+       "thé plante plantes plantent planter manque manquent manquer donne donnes donnent donner regarde regardes regardent regarder sens sent sentent sentir " +
+       "penses pense pensent aimer aime aimes aiment demander demande demandes demandent trouver trouve trouves trouvent passer passe passes passent " +
+       "tenir tiens tient tenons tenez tiennent laisser laisse laisses laissent suivre suis suit suivons suivez suivent mettre mets met mettons mettez mettent " +
+       "prendre prends prend prenons prenez prennent venir viens vient venons venez viennent devoir dois doit devons devez doivent pouvoir peux peut pouvons pouvez peuvent " +
+       "vouloir veux veut voulons voulez veulent aller vais vas va allons allez vont faire fais fait faisons faites font dire dis dit disons dites disent " +
+       "voir vois voit voyons voyez voient savoir sais sait savons savez savent connaître connais connaît connaissons connaissez connaissent " +
+       "comprendre comprends comprend comprenons comprenez comprennent apprendre apprends apprend apprenons apprenez apprennent " +
+       "vivre vis vit vivons vivez vivent mourir meurs meurt mourons mourez meurent naître nais naît naissons naissez naissent " +
+       "dormir dors dort dormons dormez dorment manger mange manges mangent boire bois boit buvons buvez boivent " +
+       "parler parle parles parlent écouter écoute écoutes écoutent entendre entends entend entendons entendez entendent " +
+       "écrire écris écrit écrivons écrivez écrivent lire lis lit lisons lisez lisent répondre réponds répond répondons répondez répondent " +
+       "envoyer envoie envoies envoient pousser pousse pousses poussent tirer tire tires tirent ouvrir ouvre ouvres ouvrent fermer ferme fermes ferment " +
+       "entrer entre entres entrent sortir sors sort sortons sortez sortent monter monte montes montent descendre descends descend descendons descendez descendent " +
+       "arriver arrive arrives arrivent partir pars part partons partez partent rester reste restes restent retourner retourne retournes retournent " +
+       "commencer commence commences commencent terminer termine termines terminent finir finis finit finissons finissez finissent continuer continue continues continuent arrêter arrête arrêtes arrêtent " +
+       "travailler travaille travailles travaillent jouer joue joues jouent rire ris rit rions riez rient pleurer pleure pleures pleurent sourire souris sourit " +
+       "aimer détester préférer préfère préfères préfèrent espérer espère espères espèrent attendre attends attend attendons attendez attendent " +
+       "chercher cherche cherches cherchent montrer montre montres montrent expliquer explique expliques expliquent raconter raconte racontes racontent " +
+       "oublier oublie oublies oublient rappeler rappelle rappelles rappellent souvenir souviens souvient souvenons souvenez souviennent " +
+       "garder garde gardes gardent cacher cache caches cachent montrer vérifier vérifie vérifies vérifient surveiller surveille surveilles surveillent " +
+       "observer observe observes observent informer informe informes informent relancer relance relances relancent redémarrer redémarre redémarres redémarrent " +
+       "corriger corrige corriges corrigent confirmer confirme confirmes confirment décider décide décides décident choisir choisis choisit choisissons choisissez choisissent " +
+       "régler règle règles règlent régler ajouter ajoute ajoutes ajoutent enlever enlève enlèves enlèvent changer change changes changent " +
+       "confirmation confirmations décision décisions choix réponse réponses question questions exemple exemples avant après " +
+       "journée journées semaine semaines mois année années nuit nuits matin matins soir soirs " +
+       "chambre chambres cuisine cuisines salon salons bureau bureaux garage garages grenier greniers " +
+       "fenêtre fenêtres porte portes mur murs toit toits escalier escaliers " +
+       "jardin jardins cour cours rue rues trottoir trottoirs forêt forêts arbre arbres " +
+       "maison maisons appartement appartements ville villes village villages " +
+       "chien chiens chat chats animal animaux oiseau oiseaux poisson poissons " +
+       "père pères mère mères frère frères sœur sœurs ami amie amis amies voisin voisine voisins voisines " +
+       "enfant enfants parent parents famille familles mari maris femme femmes homme hommes personne personnes " +
+       "main mains pied pieds tête têtes œil yeux oreille oreilles bouche bouches nez langue langues lèvre lèvres " +
+       "cœur cœurs corps peau sang os muscle muscles cerveau cerveaux " +
+       "eau eaux feu feux terre terres air airs vent vents pluie pluies neige neiges glace glaces " +
+       "soleil soleils lune lunes étoile étoiles ciel cieux nuage nuages " +
+       "pain pains café cafés thé thés lait laits fromage fromages fruit fruits légume légumes viande viandes " +
+       "livre livres page pages mot mots phrase phrases texte textes lettre lettres " +
+       "temps moment moments heure heures minute minutes seconde secondes jour jours " +
+       "chose choses truc trucs affaire affaires histoire histoires idée idées " +
+       "problème problèmes solution solutions raison raisons cause causes effet effets " +
+       "travail travaux projet projets étape étapes plan plans but buts objectif objectifs " +
+       "système systèmes élément éléments partie parties côté côtés endroit endroits place places " +
+       "début débuts fin fins milieu milieux centre centres bord bords " +
+       "bon bonne bons bonnes mauvais mauvaise mauvais mauvaises beau belle beaux belles " +
+       "grand grande grands grandes petit petite petits petites nouveau nouvelle nouveaux nouvelles " +
+       "premier première premiers premières dernier dernière derniers dernières autre autres même mêmes " +
+       "chaque tout toute tous toutes aucun aucune certains certaines plusieurs quelques " +
+       "beaucoup peu assez trop plus moins très bien mal mieux vite lentement doucement " +
+       "souvent parfois jamais toujours maintenant hier demain avant après pendant depuis " +
+       "ici là dehors dedans dessus dessous devant derrière gauche droite " +
+       "chez dans sur sous avec sans pour contre entre vers par de du des au aux " +
+       "et ou mais donc alors parce si quand comment pourquoi combien " +
+       "oui non peut-être merci pardon excuse bravo super génial"
+
+      ).split(/\s+/).forEach(function (m) { if (m) DICTIONNAIRE[m] = 1; });
+
+      /* Paires fréquentes : le sens de la phrase départage les candidats. */
+      var BIGRAMMES = {};
+      ("pousse sur|sur github|les gardiens|le gardien|quatre gardiens|4 gardiens|" +
+       "post-vagues|les squelettes|le correcteur|un correcteur|pas une sécurité|" +
+       "dans le sens|de ta phrase|ma phrase|le message|la conversation|" +
+       "faut pas|pas oublier|pas cacher|l'endroit du|du problème|où le|le problème|" +
+       "je te|tu me|je veux|tu veux|je sais|tu sais|je dis|tu dis|" +
+       "comment tu|comment vous|pourquoi tu|qu'est-ce|est-ce que|" +
+       "bonne nuit|bonne journée|bon matin|à demain|à bientôt|" +
+       "je vais|tu vas|il va|elle va|nous allons|vous allez|" +
+       "dans la|dans le|sur la|sur le|à la|à le|au jardin|à la maison|" +
+       "chez moi|chez toi|chez nous|merci beaucoup|s'il te|s'il vous"
+      ).split("|").forEach(function (p) { BIGRAMMES[p] = 1; });
+
+      function sansAccents(s) {
+        return s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe").replace(/æ/g, "ae");
+      }
+      function distance(a, b) {
+        var la = a.length, lb = b.length;
+        if (Math.abs(la - lb) > 2) return 99;
+        var prec = [], cour = [], i, j;
+        for (j = 0; j <= lb; j++) prec[j] = j;
+        for (i = 1; i <= la; i++) {
+          cour[0] = i;
+          for (j = 1; j <= lb; j++) {
+            var cout = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+            cour[j] = Math.min(prec[j] + 1, cour[j - 1] + 1, prec[j - 1] + cout);
+            if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) {
+              cour[j] = Math.min(cour[j], prec[j - 2] + 1);
+            }
+          }
+          var tmp = prec; prec = cour; cour = tmp;
+        }
+        return prec[lb];
+      }
+      function memeCasse(modele, mot) {
+        if (modele.length > 1 && modele === modele.toUpperCase()) return mot.toUpperCase();
+        if (modele.charAt(0) === modele.charAt(0).toUpperCase() && modele.charAt(0) !== modele.charAt(0).toLowerCase()) {
+          return mot.charAt(0).toUpperCase() + mot.slice(1);
+        }
+        return mot;
+      }
+      /* Homophones départagés par le sens de la phrase. */
+      function homophone(mot, avant, apres, finPhrase) {
+        if (mot === "a") {
+          var verbesA = { "vais":1,"vas":1,"va":1,"penses":1,"pense":1,"pensent":1,"parles":1,"demandes":1,"regardes":1,"donnes":1,"envoies":1,"reste":1,"restes":1,"aller":1,"retourne":1,"retourner":1,"pense":1,"penser":1,"parle":1,"parler":1,"demande":1,"demander":1,"réponds":1,"écris":1,"dis":1,"dire":1,"viens":1,"venir":1,"reste":1,"rester":1,"habite":1,"assis":1,"debout":1,"regarde":1,"donne":1,"donner":1,"envoie":1,"envoyer":1 };
+          if (verbesA[avant]) return "à";
+          if (apres === "la" || apres === "le" || apres === "les") {
+            if (verbesA[avant]) return "à";
+          }
+          return null;
+        }
+        if (mot === "ou") {
+          if (finPhrase) return "où";
+          var avantOu = { "sais":1,"savez":1,"est":1,"sont":1,"vas":1,"allez":1,"dis":1,"dites":1 };
+          if (avantOu[avant]) return "où";
+          return null;
+        }
+        if (mot === "la" && (avant === "est" || avant === "sont" || avant === "reste" || avant === "viens")) return "là";
+        return null;
+      }
+      function corrigerMot(motBrut, avant, apres, finPhrase) {
+        var bas = motBrut.toLowerCase();
+        if (PROTEGES[bas] || COMMANDES[bas]) return motBrut;
+        if (/^[0-9]/.test(motBrut)) return motBrut;
+        /* Nom propre inconnu avec majuscule en milieu de phrase : gardé. */
+        var hom = homophone(bas, avant, apres, finPhrase);
+        if (hom) return memeCasse(motBrut, hom);
+        if (DICTIONNAIRE[bas]) return motBrut;
+        if (FAUTES[bas] && FAUTES[bas] !== bas) return memeCasse(motBrut, FAUTES[bas]);
+        var sans = sansAccents(bas);
+        /* Accents seuls manquants, forme unique au dictionnaire. */
+        var formes = Object.keys(DICTIONNAIRE).filter(function (m) { return sansAccents(m) === sans; });
+        if (formes.length === 1) return memeCasse(motBrut, formes[0]);
+        if (formes.length > 1) return motBrut;
+        /* Candidats proches, départagés par les paires de la phrase.
+           Égalité ou doute : son mot est gardé tel quel. */
+        var seuil = bas.length <= 6 ? 1 : 2;
+        var meilleur = null, meilleurScore = 99, egalite = false;
+        Object.keys(DICTIONNAIRE).forEach(function (cand) {
+          var d = distance(sans, sansAccents(cand));
+          if (d > seuil) return;
+          var score = d;
+          if (avant && BIGRAMMES[avant + " " + cand]) score -= 0.5;
+          if (apres && BIGRAMMES[cand + " " + apres]) score -= 0.5;
+          if (score < meilleurScore) { meilleurScore = score; meilleur = cand; egalite = false; }
+          else if (score === meilleurScore && cand !== meilleur) { egalite = true; }
+        });
+        if (meilleur && !egalite) return memeCasse(motBrut, meilleur);
+        return motBrut;
+      }
+      function corrigerSegment(segment) {
+        var jetons = segment.split(/(\s+)/);
+        var mots = [];
+        jetons.forEach(function (j, idx) { if (j && !/^\s+$/.test(j)) mots.push(idx); });
+        function motNu(j) {
+          var m = j.match(/[A-Za-zÀ-ÖØ-öø-ÿŒœÆæ'’-]+/);
+          return m ? m[0].toLowerCase() : "";
+        }
+        mots.forEach(function (idx, rang) {
+          var jeton = jetons[idx];
+          var avant = rang > 0 ? motNu(jetons[mots[rang - 1]]) : "";
+          var apres = rang < mots.length - 1 ? motNu(jetons[mots[rang + 1]]) : "";
+          var apresBrut = rang < mots.length - 1 ? jetons[mots[rang + 1]] : "";
+          var finPhrase = rang === mots.length - 1 || /[?!…]\s*$/.test(jeton) || /^[?!….,;:]+$/.test(apresBrut);
+          jetons[idx] = jeton.replace(/[A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿŒœÆæ]+)*/g, function (mot) {
+            /* Élision : l', d', j', n', s', qu' préservées, suite corrigée. */
+            var elision = mot.match(/^(l|d|j|n|s|t|c|m|qu)['’](.+)$/i);
+            if (elision) {
+              return elision[1] + "'" + corrigerMot(elision[2], avant, apres, finPhrase);
+            }
+            /* Mot composé : chaque partie corrigée, trait d'union gardé. */
+            if (mot.indexOf("-") !== -1 && !PROTEGES[mot.toLowerCase()]) {
+              return mot.split("-").map(function (partie) {
+                return partie ? corrigerMot(partie, avant, apres, finPhrase) : partie;
+              }).join("-");
+            }
+            return corrigerMot(mot, avant, apres, finPhrase);
+          });
+        });
+        return jetons.join("");
+      }
+      function corriger(texte) {
+        if (!texte || !texte.trim()) return texte;
+        /* /me dit : texte exact, jamais corrigé. */
+        var ditExact = texte.match(/^(\s*\/(?:me|moi)\s+dit\s*:)([\s\S]*)$/i);
+        if (ditExact) return texte;
+        /* Parenthèses d'actions préservées telles quelles. */
+        var parties = texte.split(/(\([^)]*\))/g);
+        return parties.map(function (partie, i) {
+          if (i % 2 === 1) return partie;
+          return corrigerSegment(partie);
+        }).join("");
+      }
+      var api = { corriger: corriger, nom: "correcteur" };
+      if (typeof window !== "undefined") window.Correcteur = api;
+      if (typeof module !== "undefined" && module.exports) module.exports = api;
+      /* À l'envoi : corriger d'abord, puis le message corrigé part
+         dans la conversation (gestionnaire de conscience.js). */
+      if (typeof document !== "undefined" && document.getElementById) {
+        var formulaire = document.getElementById("chat-form");
+        var champ = document.getElementById("chat-input");
+        if (formulaire && champ) {
+          formulaire.addEventListener("submit", function () {
+            if (champ.value && champ.value.trim()) champ.value = corriger(champ.value);
+          });
+        }
+      }
+    })();
+    /* CORRECTEUR-FIN */
+    </script>
     <script src="boucle-fonctionnelle.js"></script>
     <script src="conscience.js"></script>
   
