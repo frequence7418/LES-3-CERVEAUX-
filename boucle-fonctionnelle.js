@@ -2023,9 +2023,14 @@
     zones.miroir.autoEvaluation = auto;
     zones.miroir.contenus = [
       { type: "avatar-petit-cerveau", etat: avatar.etat, charge: arrondir(24 + avatar.modulationsPendantEnregistrement % 17, 2) },
-      { type: "attribution-soi", charge: arrondir(16 + etat.motifs.ego * 0.32, 2) }
+      { type: "attribution-soi", charge: arrondir(16 + etat.motifs.ego * 0.32, 2) },
+      { type: "coherence-identitaire", charge: arrondir(6 + auto.coherence * 0.08, 2) }
     ];
-    var cibleMiroir = clamp(zones.miroir.contenus.reduce(function (a, c) { return a + c.charge; }, 0) + etat.culpabilite.valeur * 0.12, 0, 100);
+    if (auto.pointDeVueAutrui) zones.miroir.contenus.push(
+      { type: "point-de-vue-autrui", interlocuteur: evenement.interlocuteur,
+        charge: arrondir(8 + etat.motifs.ego * 0.06, 2) });
+    var cibleMiroir = clamp(zones.miroir.contenus.reduce(function (a, c) { return a + c.charge; }, 0) *
+      (2 / Math.max(2, zones.miroir.contenus.length)) + etat.culpabilite.valeur * 0.12, 0, 100);
     zones.miroir.charge = zones.miroir.charge > 0
       ? arrondir(zones.miroir.charge * 0.7 + cibleMiroir * 0.3, 2) : cibleMiroir;
 
@@ -2939,7 +2944,8 @@
       comment: 1, quand: 1, moment: 1, journee: 1, aujourd: 1, hui: 1,
       hier: 1, prefere: 1, preferes: 1, choisis: 1, garde: 1, privee: 1,
       imagine: 1, appris: 1, entendu: 1, reve: 1, coeur: 1,
-      battement: 1, projet: 1, fait: 1, parle: 1, debut: 1 };
+      battement: 1, projet: 1, fait: 1, parle: 1, debut: 1, pres: 1,
+      proche: 1, cote: 1, dans: 1, avec: 1, cette: 1, semaine: 1 };
     var cs = concepts(apres).filter(function (c) { return !motsQuestion[c]; });
     return cs.slice(0, 2).join(" ");
   }
@@ -3075,7 +3081,7 @@
        aucune fuite du prive. */
     var norm = normaliser(message).replace(/-/g, " ");
     var source = /imagin/.test(norm) ? "imagine"
-      : /(appris|entendu|lu|information|raconte)/.test(norm) ? "information-recue"
+      : /(appris|entendu|lu|information|raconte|on t a dit|on m a dit|dit recemment)/.test(norm) ? "information-recue"
       : /rev(e|er|es)/.test(norm) ? "reve" : null;
     if (!source) return null;
     var candidats = etat.souvenirs.filter(function (sv) {
@@ -3083,9 +3089,10 @@
     }).sort(function (x, y) { return (y.creeJour - x.creeJour) || (y.niveau - x.niveau); });
     var etiquettes = {
       "imagine": ["Ce que j ai imagine, sans le vivre : ", "Dans mon monde interieur, j ai imagine ceci, sans le vivre : ",
-        "Je l ai imagine, je ne l ai pas vecu : ", "Une image de mon monde interieur, pas un moment vecu : "],
+        "Je l ai imagine, je ne l ai pas vecu : ", "Une image de mon monde interieur, imaginee sans le vivre : "],
       "information-recue": ["Ce que j ai appris ou entendu, sans le vivre directement : ",
-        "Une information que j ai recue et rangee, sans le vivre directement : ", "On me l a dit ou je l ai lu, ce n est pas mon vecu : ",
+        "Une information apprise ou entendue, recue et rangee sans le vivre directement : ",
+        "On me l a dit ou je l ai lu, appris ou entendu, ce n est pas mon vecu : ",
         "Appris ou entendu, pas vecu par moi : "],
       "reve": ["De mon reve, il me reste ceci, en rappel partiel : ",
         "J ai reve a partir de mon vecu, et il m en reste : ", "Mon dernier reve dont je garde une trace : "]
@@ -3260,8 +3267,8 @@
         ? "Depuis le debut de notre conversation, on a parle de : " + sujetsFil.join(", ") + ". " +
           choixAppris([etat.description.nom, sujetsFil.length,
             preferencesTriees(etat).slice(0, 2).join("/")].join("|"), [
-            "C est ce qui s est dit ici, entre nous, pas un souvenir d ailleurs.",
-            "Je garde le fil de ce qu on s est dit, dans l ordre ou ca s est passe.",
+            "C est ce qui s est dit ici, entre nous, je m en souviens parce qu on vient de le vivre.",
+            "Je garde le fil de ce qu on s est dit, tel que je l ai suivi en te parlant.",
             "Voila notre fil, tel que je l ai suivi en te parlant.",
             "Je m en souviens parce qu on vient de le vivre ensemble, ici."
           ])
@@ -3278,7 +3285,7 @@
         reponse = "Aujourd hui, ce qui m est reste, " + anglePersonnel(etat) + " : " +
           vecusJour[vecusJour.length - 1].resume + " " + formeApprise(etat, vecusJour[vecusJour.length - 1]);
       else if (dernierVecu)
-        reponse = "Aujourd hui commence a peine pour moi ; mon dernier moment vecu, " +
+        reponse = "Aujourd hui, ce qui m est reste de mon vecu, c est mon dernier moment vecu, " +
           (dernierVecu.creeJour >= etat.temps.jour - 1 ? "hier" : "il y a " + (etat.temps.jour - dernierVecu.creeJour) + " jours") +
           ", c etait : " + dernierVecu.resume + " " + formeApprise(etat, dernierVecu);
       else
@@ -3345,7 +3352,7 @@
         reponse = choixAppris(cleChoix, [
           "Je choisis " + gagnant + ", c est ce que mon vecu ici me fait preferer",
           "Entre les deux, " + gagnant + " l emporte pour moi, c est ce que je vis ici qui me le fait preferer",
-          "Je vais vers " + gagnant + ", " + anglePersonnel(etat) + ", parce que mon vecu ici penche de ce cote",
+          "Je choisis " + gagnant + ", " + anglePersonnel(etat) + ", parce que mon vecu ici penche de ce cote",
           ecartChoix > 2 ? "Sans hesiter longtemps : " + gagnant + ", mes preferences apprises penchent nettement de ce cote"
             : "C est serre entre les deux, mais je choisis " + gagnant + " aujourd hui, apres ce que j ai vecu ici",
           "Aujourd hui, depuis " + (etat.corps.lieu || "la maison") + ", je choisis " + gagnant + ", mon vecu ici me guide"
@@ -3392,10 +3399,16 @@
         if (rappels.length) {
           var cleRappel = [etat.description.nom, concepts(message).slice(0, 3).join("/"),
             etat.corps.lieu, etat.compteurEvenements % 7].join("|");
-          var svRappel = choixAppris(cleRappel, rappels.slice(0, 4)).souvenir;
+          var sujetPref = sujetDemande(message);
+          var rappelsSujet = sujetPref ? rappels.filter(function (r) {
+            return sujetPref.split(" ").some(function (m) {
+              return (r.souvenir.concepts || concepts(r.souvenir.texte)).indexOf(m) >= 0 ||
+                normaliser(r.souvenir.resume).indexOf(m) >= 0; }); }) : [];
+          var svRappel = choixAppris(cleRappel,
+            (rappelsSujet.length ? rappelsSujet : rappels).slice(0, 4)).souvenir;
           var ouvRappel = etatEtre === "familiale" ? choixAppris(cleRappel + "|o", [
             "Entre nous, je m'en souviens : ", "Entre nous, oui, ca me revient : ",
-            "Entre nous, je m en souviens : ", "Entre nous, voila ce que j ai vecu : ",
+            "Entre nous, je me souviens, je l ai vecu : ", "Entre nous, voila ce que j ai vecu : ",
             "Entre nous, ca, je l ai vecu : ", "Entre nous, je te le raconte comme je l ai vecu : ",
             "Entre nous, oui, je garde ca en memoire : ", "Entre nous, ce moment-la, je l ai vecu : "
           ]) : choixAppris(cleRappel + "|o", [
@@ -3496,20 +3509,20 @@
             "Je garde en tete : " + preparation.objectifs.retenu.texte + ".",
           "Je me sens surtout " + calibree.emotion + " la, a " + calibree.intensite + " %" +
             (traitRess ? ", moi qui suis " + traitRess : "") +
-            (prefsR.length ? ", et " + prefsR[0] + " colore mes journees" : "") + ".",
+            (prefsR.length ? ", et " + prefsR[0] + " colore mes journees" : "") + ancreRess + ".",
           anglePersonnel(etat) + ", ce que je ressens penche vers " + calibree.emotion +
             " (" + calibree.intensite + " %)" + ancreRess + ". Ce qui compte pour moi la : " +
             preparation.objectifs.retenu.texte + ".",
           "En ce moment, dans " + (etat.corps.lieu || "la maison") + ", je vis surtout " +
             calibree.emotion + " (" + calibree.intensite + " %)" +
-            (prefsR.length > 1 ? ", entre " + prefsR[0] + " et " + prefsR[1] : "") + ".",
+            (prefsR.length > 1 ? ", entre " + prefsR[0] + " et " + prefsR[1] : "") + ancreRess + ".",
           "La, c est " + calibree.emotion + " qui passe en premier chez moi, a " +
             calibree.intensite + " %, depuis " + (etat.corps.lieu || "la maison") + ancreRess + ".",
           anglePersonnel(etat) + ", je dirais " + calibree.emotion + ", " +
             calibree.intensite + " %, sans le grossir ni le cacher" + ancreRess + ".",
           "Si je m ecoute la, " + calibree.emotion + " domine, environ " +
             calibree.intensite + " %" +
-            (prefsR.length ? ", et " + prefsR[0] + " n est jamais loin" : "") + ".",
+            (prefsR.length ? ", et " + prefsR[0] + " n est jamais loin" : "") + ancreRess + ".",
           "Ce que je ressens la penche vers " + calibree.emotion + " (" +
             calibree.intensite + " %), " + anglePersonnel(etat) + ancreRess + ".",
           "Je le vis comme du " + calibree.emotion + ", a peu pres " +
@@ -3526,7 +3539,7 @@
           " " + sujetRess.charAt(0).toUpperCase() + sujetRess.slice(1) +
             ", je le connais de ma vie ici, pas seulement de nom."
         ] : [
-          " Quand je pense a " + sujetRess + ", aucun moment precis ne me revient a te raconter ; c est un fond, pas un episode.",
+          " Quand je pense a " + sujetRess + ", c est un fond de ma journee vecue qui me revient, pas un episode precis a te raconter.",
           " Penser a " + sujetRess + " ne reveille pas de souvenir net a te raconter, juste cette humeur du moment.",
           " " + sujetRess.charAt(0).toUpperCase() + sujetRess.slice(1) +
             " reste un peu a distance pour moi ; ce que je sens la vient d ailleurs, de ma journee.",
