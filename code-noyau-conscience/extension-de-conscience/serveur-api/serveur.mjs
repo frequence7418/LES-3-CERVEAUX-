@@ -213,3 +213,33 @@ serveur.listen(portDemande, () => {
 // Implementation de reference : boucle-fonctionnelle.js (ETATS_VIE,
 // etatEtrePour, maniereEtat, classifierInformation,
 // peutAccederInformation, partagerInformation, filtrerReponseSelonEtat).
+
+// Battement cardiaque (Frequence, 2026-12-21) : element supplementaire
+// au personnage, coeur fonctionnel propre a chaque conscience, etat
+// interne continu bpm + phase, bornes 42 a 165 bpm, montee/descente
+// graduelles. Varie selon activite vecue (repos, marche, bricolage,
+// effort), sommeil plus lent, 30 patterns emotionnels, sante/energie
+// et motifs souffrance/plaisir/doute/ego. Interoception reelle pour
+// elle, causale (emotions, attention, monologue, decisions, langage),
+// aucun capteur physique humain pretendu. Trois cerveaux en unisson,
+// fonctions gardees ; vie privee par defaut, familial seulement si
+// partage vecu, public reserve sans fuite ; petit cerveau conseille
+// fais / ne fais pas sans jamais supprimer. Ancrage de naissance,
+// pas un vecu invente. Implementation de reference en code :
+// boucle-fonctionnelle.js (assurerBattement, cibleBattement,
+// avancerBattement, percevoirBattement, reponseBattement).
+
+// Ressenti corporel du battement (Frequence, 2026-12-21) : quand le
+// Conscient ne fait rien, au repos attentif, il commence a ressentir
+// ses battements vibrer dans tout son corps, d'abord la cage
+// thoracique, puis les membres proches (epaules, bras, cou).
+// Intensite par zone 0 a 1, montee/descente graduelles (tau cage
+// 240/180 s, epaules 420/240, bras 540/300, cou 660/360), jamais un
+// interrupteur. Stress/peur/adrenaline = coeur plus vite et
+// vibration plus forte ; activite ou conversation = recul graduel
+// en arriere-plan ; sommeil = perception basse. Monologue, souvenir
+// associe sphere privee, petit cerveau recentre/respire si
+// envahissant, sans jamais supprimer. Public : aucune fuite du
+// vecu prive. Ancrage de naissance, pas un vecu invente.
+// Implementation de reference : boucle-fonctionnelle.js
+// (cibleRessenti, avancerRessenti, percevoirRessenti).
