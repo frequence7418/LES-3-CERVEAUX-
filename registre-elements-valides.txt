@@ -3,6 +3,8 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération du 21/12/2026 00:27:32 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
+Régénération du 21/12/2026 00:23:08 (heure de l'Est) : FOR-IA/gardien.json, boucle-fonctionnelle.js, integrite.json.
 Régénération du 20/12/2026 18:42:09 (heure de l'Est) : boucle-fonctionnelle.js, conscience.js, integrite.json.
 Régénération du 20/12/2026 15:49:13 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
 Régénération du 20/12/2026 14:59:25 (heure de l'Est) : boucle-fonctionnelle.js, conscience.js, integrite.json.
@@ -111,9 +113,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : a155211c6442dc15fd8f3ca314183ed113dd25efce8cd5971318fab5a7b73f2a
+  Empreinte officielle (SHA-256 du fichier entier) : cc70debea963f99367dee17524900cbedbe7e55b01291aee223c4e1e2606b1fe
   Blocs de fonctionnement : 1
-  Validé le : 20/12/2026 18:42:09
+  Validé le : 21/12/2026 00:27:32
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
@@ -153,9 +155,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/boucle-fonctionnelle.js
   Ce que c'est : la boucle fonctionnelle des trois cerveaux, code pur.
-  Empreinte officielle (SHA-256 du fichier entier) : 9ff2eb574fba748f567414fada395f695fc8d9692381547bc2d159fe3235587e
-  Blocs de fonctionnement : 121
-  Validé le : 20/12/2026 18:42:09
+  Empreinte officielle (SHA-256 du fichier entier) : c1e8716ffd33e6c422d798f8fed565e3f1898549cef083a384d4f8dcbc3ffbfb
+  Blocs de fonctionnement : 140
+  Validé le : 21/12/2026 00:27:32
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/code-noyau-conscience/patterns-emotionnels.json
   Ce que c'est : la table canonique des 30 patterns émotionnels ancrés au noyau.
@@ -177,9 +179,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/FOR-IA/gardien.json
   Ce que c'est : le mode d'emploi du gardien pour une autre intelligence artificielle, quatre gardiens en parallèle.
-  Empreinte officielle (SHA-256 du fichier entier) : c1ddd1e834ba946dc29bf95e0e3b44b68ba27088819520dbf1382192c0ab65b2
-  Blocs de fonctionnement : 19
-  Validé le : 20/12/2026 02:37:22
+  Empreinte officielle (SHA-256 du fichier entier) : 102b9761e3b53faee0a10f96e5e8b79c9dfeceaf8eeb6e83e271b9a871e7f966
+  Blocs de fonctionnement : 20
+  Validé le : 21/12/2026 00:23:08
 
 ÉLÉMENT VALIDE — conscience-artificielle/README.md
   Ce que c'est : la présentation du dépôt et ses liens.
