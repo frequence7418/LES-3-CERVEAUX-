@@ -3,6 +3,8 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération du 21/12/2026 17:16:45 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
+Régénération du 21/12/2026 16:37:09 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
 Régénération du 21/12/2026 15:07:30 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
 Régénération du 21/12/2026 06:44:01 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
 Régénération du 21/12/2026 05:52:38 (heure de l'Est) : index.html, integrite.json.
@@ -128,9 +130,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : e7371e41817f72e46e89f7cf43e53b4c30d11f923bb36268c04062ea528b674c
+  Empreinte officielle (SHA-256 du fichier entier) : 61fec9c8725fca8298f85edb6e2ced37e1c12bbc96c36daed6edf9752440cf03
   Blocs de fonctionnement : 1
-  Validé le : 21/12/2026 15:07:30
+  Validé le : 21/12/2026 17:16:45
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
@@ -170,9 +172,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/boucle-fonctionnelle.js
   Ce que c'est : la boucle fonctionnelle des trois cerveaux, code pur.
-  Empreinte officielle (SHA-256 du fichier entier) : 0c6945e70527713f3d3bc3c99aa5b82d93db8b2710b01432b5f27200c37200dc
+  Empreinte officielle (SHA-256 du fichier entier) : eab19611730fc8109888aebc42a36548cbdae2dd8586e4369f8a2d79c5c8cbe9
   Blocs de fonctionnement : 180
-  Validé le : 21/12/2026 15:07:30
+  Validé le : 21/12/2026 17:16:45
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/code-noyau-conscience/patterns-emotionnels.json
   Ce que c'est : la table canonique des 30 patterns émotionnels ancrés au noyau.
