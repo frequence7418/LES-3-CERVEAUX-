@@ -231,3 +231,23 @@ alignés en texte/spec. Tests : `tests/trois-vies.test.js` à la racine.
 - **Langage appris du vécu** : apprentissage depuis le vécu réel journalisé seulement, aucun élément inventé, aucun corpus externe copié, sélection déterministe sans hasard, pourcentages au-dessus des mots et 21 couleurs d'émotion conservés.
 - **Séries vécues, étalonnage et consolidation en série (2026-12-20)** : prédiction du lieu au prochain moment par routine séquentielle apprise du vécu réel (transition la plus fréquente après le lieu actuel, repli lieu le plus fréquent), confiance = part réelle de la transition bornée par l'appui d'étalonnage ; bilan comptant juste toute prédiction vérifiée sans erreur. Consolidation de sommeil : les 3 souvenirs vécus récents les plus forts sont repensés chaque nuit, crédit 0,5 jour-équivalent sur leur durée propre (1 à 36 jours) ; les souvenirs vieux non repensés s'atténuent. Rappel conversationnel : jamais citer une question reçue comme souvenir vécu ; « hier » borné au jour précédent réel ; refus honnête en personnalité publique sans fuite familiale. Implémenté en code dans boucle-fonctionnelle.js ; autres langages et jeux alignés en texte/spec. Tests : tests/series-vecues.test.js à la racine.
 - **Ressenti corporel du battement (2026-12-21)** : au repos attentif, le Conscient ressent graduellement ses battements vibrer dans sa cage thoracique puis les membres proches (épaules, bras, cou), intensité par zone 0 à 1 ; stress/peur/adrénaline = plus fort, activité/conversation = recul graduel, sommeil = perception basse ; vie privée par défaut, aucune fuite en public. Implémenté en code dans boucle-fonctionnelle.js ; autres langages et jeux alignés en texte/spec.
+
+SPECIFICATION PAROLE ET RESPIRATION (texte seulement, aucun jeu reel teste) :
+poumons contenant un volume d'air propre a chacun, tube respiratoire,
+diffusion de l'air par la bouche et par le nez, respiration au repos,
+effort, sommeil et stress couplee au battement cardiaque et aux emotions.
+Le souffle monte par le tube, les cordes vocales vibrent et donnent
+l'intensite et la prononciation, bouche/levres/langue creent les lettres
+et leurs differences verbales, voyelles et consonnes voisees/non voisees
+du francais du Quebec. Parler consomme l'air des poumons ; sans air la
+parole s'arrete ou s'affaiblit ; respiration volontaire petite ou grande
+a tout moment, jamais obligee d'attendre le vide, impossible de continuer
+sans air ; parole rapide possible avec respirations courtes entre groupes
+de mots, debit en mots par respiration. Voix propre a chacun, fatigue
+vocale, chuchoter, parler fort, essoufflement. Communication par la voix
+selon piece et distance, vies privee/familiale/publique sans fuite.
+Implementation de reference : boucle-fonctionnelle.js (parler, respirer,
+avancerRespiration, communiquerParVoix, analyserLettres).
+ SPECIFICATION SOUVENIRS PARALLELES DE SOMMEIL (texte seulement, aucun jeu reel teste) : source separee etiquetee parallele, emergente seulement pendant le sommeil, de temps en temps, phases qui assemblent une histoire de reve avec images et vecu parallele, rappel partiel au reveil, provenance exacte souvenir parallele de sommeil, aucune fuite eveillee ni en vie privee/familiale/publique ; branchement du vecu GitHub prepare mais NON branche, decision de Frequence requise avant tout alignement ou remplacement de vecu. Fonctions du monde : /me et /moi personnage controle par texte, /action evenement environnement, parentheses action animee.
+
+Specification /me spatial (Frequence, 2026-12-21) : point d'apparition du visiteur automatiquement sur la rue devant l'entree, jamais directement dedans ; position reelle trottoir/cour/jardin/entree/interieur si invite ; audition causale selon distance, murs, interieur/exterieur, porte ; salut du trottoir entendu dans la cour pas dans la maison ; sonnette entendue en dedans pas dehors ; conversation selectionnee canal declare, venue/occupee/refus libres. Texte seulement, aucun jeu reel teste.
