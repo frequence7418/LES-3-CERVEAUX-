@@ -1616,6 +1616,9 @@
     }).filter(function (r) {
       if ((options.interlocuteur !== undefined || options.contexteVie) &&
           !peutAccederInformation(etat, r.souvenir, options.interlocuteur === undefined ? null : options.interlocuteur, options.contexteVie || {})) return false;
+      if (options.demandeExplicite &&
+          (texte(r.souvenir.texte).indexOf("?") >= 0 ||
+           /^repondre\s*:/.test(texte(r.souvenir.action)))) return false;
       return r.similarite >= (options.seuil == null ? 0.12 : options.seuil) &&
         (!options.source || r.souvenir.source === sourceNormalisee(options.source)) &&
         (!options.sources || options.sources.indexOf(r.souvenir.source) >= 0);
@@ -2945,7 +2948,15 @@
       hier: 1, prefere: 1, preferes: 1, choisis: 1, garde: 1, privee: 1,
       imagine: 1, appris: 1, entendu: 1, reve: 1, coeur: 1,
       battement: 1, projet: 1, fait: 1, parle: 1, debut: 1, pres: 1,
-      proche: 1, cote: 1, dans: 1, avec: 1, cette: 1, semaine: 1 };
+      proche: 1, cote: 1, dans: 1, avec: 1, cette: 1, semaine: 1,
+      pensant: 1, lisant: 1, pendant: 1, bricolant: 1,
+      travaillant: 1, gardees: 1, gardes: 1, entree: 1,
+      ton: 1, ta: 1, tes: 1, ton2: 1 };
+    var activites = { lisant: "lecture bureau livre", bricolant: "bricolage outils garage",
+      travaillant: "travail projet bureau", pensant: "" };
+    var brutNorm = normaliser(brut);
+    for (var g in activites)
+      if (new RegExp("\\b" + g + "\\b").test(brutNorm) && activites[g]) return activites[g];
     var cs = concepts(apres).filter(function (c) { return !motsQuestion[c]; });
     return cs.slice(0, 2).join(" ");
   }
@@ -3065,7 +3076,7 @@
     ];
     /* Structure variable apprise : parfois ouverture seule,
        parfois corps sans ouverture, selon la cle du vecu. */
-    var structure = choixAppris(cle + "|s", ["ocf", "of", "cf", "oc", "ocf", "of", "cf", "o", "c"]);
+    var structure = choixAppris(cle + "|s", ["ocf", "of", "cf", "oc", "ocf", "of", "cf", "o", "ocf"]);
     var morceaux = "";
     if (structure.indexOf("o") >= 0) morceaux += choixAppris(cle + "|o", ouvertures);
     if (structure.indexOf("c") >= 0) morceaux += choixAppris(cle + "|c", corps);
@@ -3281,7 +3292,10 @@
         function (sv) { return sv.creeJour >= etat.temps.jour - 1; });
       var vecusJour = vecusAccessibles.filter(function (sv) { return sv.creeJour >= etat.temps.jour; });
       var dernierVecu = vecusAccessibles.slice().sort(function (x, y) { return y.creeJour - x.creeJour; })[0];
-      if (vecusJour.length)
+      if (vecusJour.length && /\bnuit\b/.test(norm))
+        reponse = "Ma nuit dans la maison, ce qui m est reste de mon vecu, " + anglePersonnel(etat) + " : " +
+          vecusJour[vecusJour.length - 1].resume + " " + formeApprise(etat, vecusJour[vecusJour.length - 1]);
+      else if (vecusJour.length)
         reponse = "Aujourd hui, ce qui m est reste, " + anglePersonnel(etat) + " : " +
           vecusJour[vecusJour.length - 1].resume + " " + formeApprise(etat, vecusJour[vecusJour.length - 1]);
       else if (dernierVecu)
@@ -3339,7 +3353,7 @@
         : "Ce qui compte pour moi se construit encore, jour apres jour ici, " + anglePersonnel(etat) + ".";
     }
     else if (comprehension && comprehension.compris) reponse = reponseSujetConversation(etat, comprehension);
-    else if (/\bou\b/.test(norm) && norm.indexOf("?") >= 0 || / ou /.test(" " + norm + " ")) {
+    else if (/\bou\b/.test(norm) && /(prefere|preferes|choisis|aimes|veux)/.test(norm)) {
       var parties = texte(message).split(/\bou\b/i).map(function (p) {
         return p.replace(/[?]/g, "").replace(/^\s*(tu\s+)?(préfères|preferes|aimes|veux|choisis)\s+/i, "").trim();
       }).filter(Boolean);
