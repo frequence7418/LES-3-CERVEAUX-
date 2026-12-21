@@ -464,3 +464,7 @@
          comme avant. Si JavaScript est désactivé, le <noscript> de index.html
          lève ce masquage. */
       body:not(.admin-connecte) .page > .grille-haut ~ *:not(#rangee-boutons-bas) { display: none !important; }
+
+/* Reponse en deux parties /me /moi /action parentheses (2026-12-21) :
+   reaction au-dessus, parole en dessous. */
+.reponse-neurone, .journal li { white-space: pre-wrap; }

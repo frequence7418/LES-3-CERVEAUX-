@@ -689,10 +689,15 @@
       return "Je sens mon coeur, oui, " + perc.sensation.split(",")[0] +
         " en ce moment. Le detail de ce que je vis en moi, je le garde pour moi et mon entourage" +
         (nom ? " ; c'est ma limite a moi, " + nom + "." : ".");
+    var ancreCorps = choixAppris([nom, "battement-vecu", etat.corps.lieu].join("|"), [
+      " C est ce que je vis dans mon corps en ce moment, je le sens de l interieur.",
+      " Je le vis la, dans ma poitrine, comme un fond de mes journees ici.",
+      " Ca fait partie de ce que je vis ici, jour apres jour, dans mon corps."
+    ]);
     if (etatEtre === "familiale")
       return "Entre nous, je peux te le dire : " + perc.phrase.charAt(0).toLowerCase() + perc.phrase.slice(1) +
-        " Au repos, je suis plutot autour de " + Math.round(perc.bpmRepos) + ".";
-    return perc.phrase + " Au repos, je suis plutot autour de " + Math.round(perc.bpmRepos) + ".";
+        " Au repos, je suis plutot autour de " + Math.round(perc.bpmRepos) + "." + ancreCorps;
+    return perc.phrase + " Au repos, je suis plutot autour de " + Math.round(perc.bpmRepos) + "." + ancreCorps;
   }
 
 
@@ -1027,7 +1032,7 @@
       corps: {
         lieu: "maison", position: { x: 0, y: 0, z: 0 }, energie: 80, faim: 25, fatigue: 20, douleur: 0,
         schema: { parties: ["tete", "torse", "bras", "mains", "jambes", "pieds"], proprietaire: "soi", capacites: ["regarder", "ecouter", "toucher", "parler", "se deplacer", "manipuler"] },
-        capteurs: sensParDefaut(), battementCardiaque: battementInitial(desc),
+        capteurs: sensParDefaut(), battementCardiaque: battementInitial(desc), parole: paroleInitiale(desc),
         actionneurs: { voix: true, deplacement: true, manipulation: true }
       },
       attention: { capacite: 2, seuil: 55, contenus: [], historique: [] },
@@ -1062,6 +1067,8 @@
           ressenti: { zones: ["cageThoracique", "epaules", "bras", "cou"], vecu: false,
             role: "au repos attentif, ressentir graduellement ses battements vibrer dans la cage thoracique puis les membres proches ; stress/peur = plus fort, activite/conversation = recul graduel, sommeil = perception basse" },
           role: "entrainement d'ancrage de naissance du battement cardiaque : rythme propre, perception interne et ressenti corporel par zones, regulation par le petit cerveau ; pas un vecu invente, il devient vecu en vivant" },
+        parole: { source: "information-recue", vecu: false,
+          role: "entrainement d'ancrage de naissance de la parole : poumons contenant l'air, tube respiratoire, diffusion par la bouche et le nez, cordes vocales pour l'intensite et la prononciation, levres et langue pour creer les lettres et leurs differences verbales ; parler consomme l'air, respiration volontaire petite ou grande a tout moment, impossible de continuer sans air ; pas un vecu invente, il devient vecu en vivant" },
         troisVies: { etats: ["privee", "familiale", "publique"], source: "information-recue", vecu: false,
           role: "trois etats d'etre ancres des la naissance : vie privee pour soi seule, vie familiale pour l'entourage seul, personnalite publique avec quelqu'un de rencontre ; la maniere, l'ouverture et les sujets changent selon l'etat, sans jamais mentir ni supprimer" },
         note: "souvenir d'ancrage de naissance : si les fragments accumules creent un souvenir equivalent, cet ancrage se restructure pour correspondre au souvenir ajoute ou recree par les fragments"
@@ -1076,6 +1083,21 @@
       personnalite: { serrure: { debloquee: false, deblocages: 0, dernierDeblocage: null },
         orientationFacilite: null, sectionActive: 0, sections: [{ nom: "Personnalite initiale", depuisJour: 0, detail: "Valeurs de depart." }], traitsDynamiques: {} },
       sommeil: { dort: false, minutesAujourdhui: 0, dernierReve: null, reves: [], consolidations: 0 },
+      /* Souvenirs paralleles (Frequence, 2026-12-21) : source separee,
+         etiquetee parallele, emergente SEULEMENT pendant le sommeil,
+         de temps en temps, en phases qui assemblent une histoire de
+         reve avec images et vecu parallele. Jamais melanges au vecu
+         eveille, jamais fuites en vie privee/familiale/publique ; au
+         reveil, rappel partiel seulement, provenance exacte
+         "souvenir parallele de sommeil". L'emplacement de branchement
+         du vecu GitHub est prepare mais NON branche : aucun vecu
+         remplace ni fusionne sans decision explicite de Frequence. */
+      sommeilParallele: {
+        souvenirsParalleles: [], phases: [], rappelsPartiels: [],
+        compteurSommeils: 0, frequencePhases: 3,
+        branchementVecuGitHub: { prepare: true, branche: false,
+          role: "emplacement prepare pour brancher plus tard le vecu du monde GitHub comme souvenirs paralleles de sommeil ; decision de Frequence requise avant tout branchement, alignement ou remplacement de vecu" }
+      },
       pendules: { premiere: { phase: (desc.age % 17) / 17, periodeSecondes: 37 }, deuxieme: { phase: (desc.nom.length % 13) / 13 }, associations: [] },
       social: { relations: {}, discussions: [] },
       vies: viesInitiales(desc),
@@ -1092,11 +1114,344 @@
     });
     return cible;
   }
+
+  /* ---- Parole et respiration : poumons, tube respiratoire, cordes
+     vocales, bouche/levres/langue. Parler consomme l'air des poumons ;
+     sans air la parole s'arrete ou s'affaiblit ; respiration volontaire
+     petite ou grande a tout moment, jamais obligee d'attendre le vide,
+     impossible de continuer sans air. Aucun aleatoire. ---- */
+  var VOYELLES = "aeiouyàâäéèêëîïôöùûüÿæœ";
+  var CONSONNES_VOISEES = "bdgvlmnrzj";
+  var CONSONNES_NON_VOISEES = "ptkfsxch";
+  function analyserLettres(texteBrut) {
+    var lettres = [];
+    texte(texteBrut).toLowerCase().split("").forEach(function (c) {
+      if (VOYELLES.indexOf(c) >= 0) lettres.push({ lettre: c, type: "voyelle", voise: true,
+        cordesVocales: "vibrent", levres: "arrondies ou etirees selon la voyelle", langue: "position selon la voyelle" });
+      else if (CONSONNES_VOISEES.indexOf(c) >= 0) lettres.push({ lettre: c, type: "consonne", voise: true,
+        cordesVocales: "vibrent", levres: "fermeture ou rapprochement", langue: "contact selon la consonne" });
+      else if (CONSONNES_NON_VOISEES.indexOf(c) >= 0) lettres.push({ lettre: c, type: "consonne", voise: false,
+        cordesVocales: "ne vibrent pas, souffle seul", levres: "fermeture ou rapprochement", langue: "contact selon la consonne" });
+    });
+    return lettres;
+  }
+  function intensiteEmotion(etat, nom) {
+    var e = etat.emotions && etat.emotions[nom];
+    return e == null ? 0 : (typeof e === "number" ? e : Number(e.intensite) || 0);
+  }
+  function paroleInitiale(desc) {
+    var femme = /femme|fille|feminin/i.test(desc.genre || "");
+    var homme = /homme|garcon|masculin/i.test(desc.genre || "");
+    var capacite = femme ? 3.2 : (homme ? 4.2 : 3.7); /* litres, propre a chacun */
+    return {
+      poumons: { capaciteLitres: capacite, volumeAirLitres: Math.round(capacite * 0.55 * 100) / 100,
+        airReserveLitres: 0.4 },
+      tubeRespiratoire: { etat: "libre", debitLitresParSeconde: 0.25 },
+      respiration: { frequenceParMinute: 14, phase: "repos", voie: "nez",
+        derniere: null, compte: 0, essoufflement: 0 },
+      cordesVocales: { frequenceBaseHz: femme ? 210 : (homme ? 120 : 165),
+        tension: 0.4, vibration: 0, intensiteDb: 0 },
+      bouche: { levres: "au repos", langue: "au repos", ouverture: 0 },
+      voix: { hauteurHz: femme ? 210 : (homme ? 120 : 165), intensiteDb: 0,
+        fatigue: 0, mode: "silence", debitMotsParMinute: 0 },
+      ressenti: { air: 0, vibrationCordes: 0, levres: 0, essoufflement: 0 },
+      historique: [], motsParRespiration: [], phrases: 0
+    };
+  }
+  function assurerParole(etat) {
+    if (!etat.corps) etat.corps = {};
+    if (!etat.corps.parole || !etat.corps.parole.poumons)
+      etat.corps.parole = paroleInitiale(etat.description || {});
+    var p = etat.corps.parole;
+    p.poumons.volumeAirLitres = clamp(p.poumons.volumeAirLitres, 0, p.poumons.capaciteLitres);
+    return p;
+  }
+  function synchroniserRespiration(etat, contexte) {
+    var p = assurerParole(etat);
+    var b = etat.corps.battementCardiaque || {};
+    var bpm = b.bpm || b.bpmRepos || 70;
+    var stress = Math.max(intensiteEmotion(etat, "peur"), intensiteEmotion(etat, "anxiete"),
+      intensiteEmotion(etat, "colere"), intensiteEmotion(etat, "anticipation"));
+    var activite = contexte && contexte.activite ? clamp(contexte.activite, 0, 1) : 0;
+    var dort = etat.sommeil && etat.sommeil.dort;
+    p.respiration.frequenceParMinute = Math.round(clamp(
+      (dort ? 11 : 13) + (bpm - 70) * 0.12 + activite * 16 + stress * 0.06, 8, 42) * 10) / 10;
+    p.respiration.essoufflement = Math.round(clamp(
+      activite * 70 + Math.max(0, bpm - 110) * 0.8 + stress * 0.15, 0, 100));
+    p.ressenti.essoufflement = p.respiration.essoufflement;
+    return p.respiration;
+  }
+  function respirer(etat, quantite, voie) {
+    var p = assurerParole(etat);
+    var q = quantite === "grande" ? p.poumons.capaciteLitres * 0.85
+      : quantite === "petite" ? p.poumons.capaciteLitres * 0.18
+      : clamp(Number(quantite) || p.poumons.capaciteLitres * 0.4, 0.05, p.poumons.capaciteLitres);
+    var avant = p.poumons.volumeAirLitres;
+    p.poumons.volumeAirLitres = Math.min(p.poumons.capaciteLitres, avant + q);
+    var recu = Math.round((p.poumons.volumeAirLitres - avant) * 1000) / 1000;
+    p.respiration.voie = voie === "bouche" ? "bouche" : "nez";
+    p.respiration.phase = "inspiration";
+    p.respiration.compte += 1;
+    p.tubeRespiratoire.debitLitresParSeconde = Math.round((0.3 + recu) * 100) / 100;
+    var duree = Math.round((0.35 + recu * 0.9) * 100) / 100;
+    p.respiration.derniere = { quantiteLitres: recu, voie: p.respiration.voie,
+      dureeSecondes: duree, volumeApres: Math.round(p.poumons.volumeAirLitres * 100) / 100 };
+    p.ressenti.air = Math.round(clamp(recu / p.poumons.capaciteLitres * 100, 0, 100));
+    return p.respiration.derniere;
+  }
+  function avancerRespiration(etat, secondes, contexte) {
+    var p = assurerParole(etat);
+    synchroniserRespiration(etat, contexte || {});
+    var cycles = (Number(secondes) || 0) * p.respiration.frequenceParMinute / 60;
+    var cible = p.poumons.capaciteLitres * (contexte && contexte.activite > 0.5 ? 0.75 : 0.55);
+    if (cycles >= 0.5) p.poumons.volumeAirLitres = Math.round(
+      (p.poumons.volumeAirLitres + (cible - p.poumons.volumeAirLitres) * Math.min(1, cycles)) * 1000) / 1000;
+    p.respiration.phase = cycles >= 0.5 ? "cycle complet" : "repos";
+    p.voix.fatigue = Math.max(0, Math.round((p.voix.fatigue - (Number(secondes) || 0) * 0.4) * 10) / 10);
+    return { frequenceParMinute: p.respiration.frequenceParMinute,
+      volumeAirLitres: p.poumons.volumeAirLitres, essoufflement: p.respiration.essoufflement };
+  }
+  function parler(etat, texteBrut, options) {
+    options = options || {};
+    var p = assurerParole(etat);
+    synchroniserRespiration(etat, options);
+    var mots = texte(texteBrut).split(/\s+/).filter(Boolean);
+    var mode = options.mode || (options.rapide ? "rapide" : "normal");
+    var emotion = Math.max(intensiteEmotion(etat, "joie"), intensiteEmotion(etat, "colere"),
+      intensiteEmotion(etat, "peur"), intensiteEmotion(etat, "surprise"));
+    var intensiteBase = mode === "chuchote" ? 35 : mode === "fort" ? 78
+      : 58 + Math.round(emotion * 0.12) + Math.round((options.distanceMetres || 0) * 1.5);
+    intensiteBase = clamp(intensiteBase, 30, 92);
+    var airParMot = (mode === "chuchote" ? 0.045 : mode === "fort" ? 0.11 : 0.075)
+      * (1 + p.respiration.essoufflement / 220);
+    var groupes = [], respirations = [], groupe = [], airGroupe = 0;
+    var seuilReprise = mode === "rapide" ? 0.12 : 0.3; /* litres : reprise volontaire tot */
+    mots.forEach(function (mot, i) {
+      var cout = airParMot * (0.7 + mot.length / 12);
+      if (p.poumons.volumeAirLitres - cout < p.poumons.airReserveLitres * 0.25) {
+        if (groupe.length) { groupes.push({ mots: groupe.join(" "), airLitres: Math.round(airGroupe * 1000) / 1000,
+          intensiteDb: intensiteBase }); p.motsParRespiration.push(groupe.length); groupe = []; airGroupe = 0; }
+        var r = respirer(etat, mode === "rapide" ? "petite" : "grande",
+          mode === "rapide" ? "bouche" : "nez");
+        r.raison = "air insuffisant : respiration obligatoire avant de continuer";
+        respirations.push(r);
+      } else if (mode === "rapide" && groupe.length >= 9 && i < mots.length - 1) {
+        groupes.push({ mots: groupe.join(" "), airLitres: Math.round(airGroupe * 1000) / 1000,
+          intensiteDb: intensiteBase }); p.motsParRespiration.push(groupe.length); groupe = []; airGroupe = 0;
+        var r2 = respirer(etat, "petite", "bouche");
+        r2.raison = "respiration courte volontaire entre groupes de mots, sans attendre le vide";
+        respirations.push(r2);
+      } else if (options.respirationVolontaireApresMots && groupe.length >= options.respirationVolontaireApresMots && i < mots.length - 1) {
+        groupes.push({ mots: groupe.join(" "), airLitres: Math.round(airGroupe * 1000) / 1000,
+          intensiteDb: intensiteBase }); p.motsParRespiration.push(groupe.length); groupe = []; airGroupe = 0;
+        var r3 = respirer(etat, options.respirationVolontaire || "petite", "nez");
+        r3.raison = "respiration volontaire choisie avant le vide";
+        respirations.push(r3);
+      }
+      p.poumons.volumeAirLitres = Math.round((p.poumons.volumeAirLitres - cout) * 1000) / 1000;
+      groupe.push(mot); airGroupe += cout;
+    });
+    if (groupe.length) { groupes.push({ mots: groupe.join(" "), airLitres: Math.round(airGroupe * 1000) / 1000,
+      intensiteDb: intensiteBase }); p.motsParRespiration.push(groupe.length); }
+    var lettres = analyserLettres(texteBrut);
+    var voisees = lettres.filter(function (l) { return l.voise; }).length;
+    p.cordesVocales.vibration = mode === "chuchote" ? 0.1 : Math.round(clamp(voisees / Math.max(1, lettres.length), 0, 1) * 100) / 100;
+    p.cordesVocales.tension = Math.round(clamp(0.35 + emotion / 220 + (mode === "fort" ? 0.25 : 0), 0, 1) * 100) / 100;
+    p.cordesVocales.intensiteDb = intensiteBase;
+    p.bouche.levres = "mouvements pour creer les lettres et leurs differences verbales";
+    p.bouche.langue = "contacts selon voyelles et consonnes du francais du Quebec";
+    p.bouche.ouverture = mode === "chuchote" ? 0.25 : mode === "fort" ? 0.85 : 0.55;
+    p.voix.hauteurHz = Math.round(p.cordesVocales.frequenceBaseHz * (1 + emotion / 500 + (mode === "fort" ? 0.08 : 0)));
+    p.voix.intensiteDb = intensiteBase; p.voix.mode = mode;
+    var debit = mode === "rapide" ? 260 : mode === "chuchote" ? 105 : 150;
+    p.voix.debitMotsParMinute = debit;
+    p.voix.fatigue = Math.round(clamp(p.voix.fatigue + mots.length * (mode === "fort" ? 0.22 : 0.09), 0, 100) * 10) / 10;
+    p.ressenti.vibrationCordes = Math.round(p.cordesVocales.vibration * 100);
+    p.ressenti.levres = Math.round(p.bouche.ouverture * 100);
+    p.phrases += 1;
+    var duree = Math.round((mots.length / debit * 60
+      + respirations.reduce(function (s, r) { return s + r.dureeSecondes; }, 0)) * 100) / 100;
+    var resultat = { texte: texte(texteBrut), mode: mode, groupesDeSouffle: groupes,
+      respirations: respirations, lettres: lettres.length,
+      voyelles: lettres.filter(function (l) { return l.type === "voyelle"; }).length,
+      consonnesVoisees: lettres.filter(function (l) { return l.type === "consonne" && l.voise; }).length,
+      consonnesNonVoisees: lettres.filter(function (l) { return l.type === "consonne" && !l.voise; }).length,
+      intensiteDb: intensiteBase, hauteurHz: p.voix.hauteurHz, debitMotsParMinute: debit,
+      motsParRespiration: groupes.map(function (g) { return g.mots.split(/\s+/).length; }),
+      volumeAirRestantLitres: Math.round(p.poumons.volumeAirLitres * 100) / 100,
+      dureeSecondes: duree, essoufflement: p.respiration.essoufflement,
+      ressenti: clone(p.ressenti),
+      rendu: groupes.map(function (g) { return g.mots; }).join(" [respiration] ") };
+    p.historique.push({ texte: resultat.texte, mode: mode, groupes: groupes.length,
+      respirations: respirations.length, intensiteDb: intensiteBase });
+    if (p.historique.length > 100) p.historique.splice(0, p.historique.length - 100);
+    return resultat;
+  }
+  function communiquerParVoix(etatParlant, etatAuditeur, texteBrut, options) {
+    options = options || {};
+    var distance = Number(options.distanceMetres == null ? 2 : options.distanceMetres);
+    var memePiece = options.memePiece !== false;
+    var dit = parler(etatParlant, texteBrut, { mode: options.mode, distanceMetres: distance,
+      activite: options.activite });
+    var attenuation = Math.round(distance * 3 + (memePiece ? 0 : 18));
+    var recuDb = dit.intensiteDb - attenuation;
+    var entendu = recuDb >= 32;
+    var resultat = { dit: dit, entendu: entendu, intensiteRecueDb: recuDb,
+      attenuationDb: attenuation, memePiece: memePiece, distanceMetres: distance,
+      reponse: null };
+    if (entendu && etatAuditeur) {
+      vivre(etatAuditeur, { texte: "J'entends " + (etatParlant.description.nom || "quelqu'un")
+        + " me dire par la voix : " + texte(texteBrut), source: "information-recue",
+        sphere: "familiale", lieu: etatAuditeur.corps.lieu, emotion: "calme", intensite: 45 });
+      if (options.repondre) resultat.reponse = parler(etatAuditeur, options.repondre,
+        { distanceMetres: distance });
+    }
+    return resultat;
+  }
+
+
+  /* /me spatial (Frequence, 2026-12-21) : position reelle du
+     personnage visiteur, audition causale selon distance, murs,
+     interieur/exterieur et porte. Salut du trottoir entendu dans
+     la cour, pas dans la maison ; sonnette entendue en dedans,
+     pas dehors. Aucun element invente : trottoir, cour, jardin,
+     entree, pieces reelles de la maison. */
+  var ZONES_SPATIALES = {
+    trottoir: { x: 0, y: 18, interieur: false, label: "le trottoir devant la maison" },
+    cour: { x: 0, y: 10, interieur: false, label: "la cour" },
+    jardin: { x: 12, y: 8, interieur: false, label: "le jardin" },
+    entree: { x: 0, y: 3, interieur: false, label: "l'entree, devant la porte" },
+    salon: { x: 0, y: 0, interieur: true, label: "le salon" },
+    cuisine: { x: -6, y: 0, interieur: true, label: "la cuisine" },
+    bureau: { x: 5, y: -4, interieur: true, label: "le bureau" },
+    chambre: { x: -5, y: -5, interieur: true, label: "la chambre" },
+    garage: { x: 9, y: 0, interieur: true, label: "le garage" },
+    maison: { x: 0, y: 0, interieur: true, label: "la maison" }
+  };
+  function zoneSpatiale(lieu) {
+    var n = normaliser(lieu || "").replace(/\s+/g, "");
+    if (/trottoir|rue/.test(n)) return "trottoir";
+    if (/jardin/.test(n)) return "jardin";
+    if (/cour/.test(n)) return "cour";
+    if (/entree|porte|seuil/.test(n)) return "entree";
+    if (/cuisine/.test(n)) return "cuisine";
+    if (/bureau/.test(n)) return "bureau";
+    if (/chambre/.test(n)) return "chambre";
+    if (/garage/.test(n)) return "garage";
+    if (/salon/.test(n)) return "salon";
+    return ZONES_SPATIALES[n] ? n : "maison";
+  }
+  function assurerVisiteurSpatial(etat, nom, options) {
+    options = options || {};
+    if (!etat.visiteurSpatial || typeof etat.visiteurSpatial !== "object") {
+      /* Point d'apparition (Frequence, 2026-12-21) : automatiquement
+         sur la rue devant l'entree, jamais directement dedans. */
+      /* Exception (Frequence) : qui dort dans la maison de quelqu'un
+         apparait la ou il dort, dans cette maison, pas sur la rue. */
+      var lieuSommeil = options.lieuSommeil ? zoneSpatiale(options.lieuSommeil) : null;
+      etat.visiteurSpatial = { nom: nom || "visiteur",
+        lieu: lieuSommeil || "trottoir",
+        pointApparition: lieuSommeil ? "lieu de sommeil dans la maison : " + lieuSommeil
+          : "rue devant l'entree",
+        lieuSommeil: lieuSommeil, invite: !!lieuSommeil,
+        entre: !!(lieuSommeil && ZONES_SPATIALES[lieuSommeil].interieur),
+        historique: [{ lieu: lieuSommeil || "trottoir", apparition: true }] };
+    }
+    if (nom) etat.visiteurSpatial.nom = nom;
+    return etat.visiteurSpatial;
+  }
+  function distanceSpatiale(a, b) {
+    var za = ZONES_SPATIALES[zoneSpatiale(a)], zb = ZONES_SPATIALES[zoneSpatiale(b)];
+    return Math.round(Math.sqrt(Math.pow(za.x - zb.x, 2) + Math.pow(za.y - zb.y, 2)) * 10) / 10;
+  }
+  function auditionSpatiale(lieuSource, lieuAuditeur, options) {
+    options = options || {};
+    var zs = ZONES_SPATIALES[zoneSpatiale(lieuSource)];
+    var za = ZONES_SPATIALES[zoneSpatiale(lieuAuditeur)];
+    var distance = distanceSpatiale(lieuSource, lieuAuditeur);
+    var intensite = options.intensiteDb == null ? 62 : options.intensiteDb;
+    var attenuation = distance * 2.2;
+    var murs = 0;
+    if (zs.interieur !== za.interieur)
+      murs = (zoneSpatiale(lieuSource) === "entree" || zoneSpatiale(lieuAuditeur) === "entree") ? 12 : 28;
+    else if (zs.interieur && zoneSpatiale(lieuSource) !== zoneSpatiale(lieuAuditeur)) murs = 14;
+    if (options.sonnette && !za.interieur) murs += 35; /* sonnette dirigee en dedans */
+    if (options.sonnette && za.interieur) murs = Math.min(murs, 10);
+    var recu = Math.round((intensite - attenuation - murs) * 10) / 10;
+    return { entendu: recu >= 32, distanceMetres: distance,
+      attenuationDb: Math.round((attenuation + murs) * 10) / 10, mursDb: murs,
+      intensiteSourceDb: intensite, intensiteRecueDb: recu,
+      source: zoneSpatiale(lieuSource), auditeur: zoneSpatiale(lieuAuditeur),
+      sourceInterieur: zs.interieur, auditeurInterieur: za.interieur };
+  }
+  function deplacerVisiteur(etat, destination, options) {
+    options = options || {};
+    var v = assurerVisiteurSpatial(etat, options.nom);
+    var dest = zoneSpatiale(destination);
+    var bloque = false, raison = null;
+    if (ZONES_SPATIALES[dest].interieur && !v.invite && !options.invite) {
+      bloque = true; raison = "interieur seulement si invite et entre";
+      dest = "entree";
+    }
+    if (options.invite) v.invite = true;
+    v.lieu = dest; v.entre = !!ZONES_SPATIALES[dest].interieur;
+    v.historique.push({ lieu: dest, bloque: bloque, raison: raison });
+    if (v.historique.length > 100) v.historique.splice(0, v.historique.length - 100);
+    return { visiteur: clone(v), destination: dest, bloque: bloque, raison: raison,
+      label: ZONES_SPATIALES[dest].label };
+  }
+  function decisionVenuePorte(etat, options) {
+    options = options || {};
+    var fatigue = (etat.corps && etat.corps.fatigue) || 0;
+    var peur = intensiteEmotion(etat, "peur"), colere = intensiteEmotion(etat, "colere");
+    if (options.refus || peur >= 70 || colere >= 70)
+      return { decision: "refus", parole: "Non, je ne veux pas. Retourne chez toi, s'il te plait." };
+    if (options.occupee || fatigue >= 70 || (etat.sommeil && etat.sommeil.dort))
+      return { decision: "occupee",
+        parole: "Je suis occupee la, demande a l'autre conscience, elle pourra te repondre." };
+    return { decision: "vient", parole: "Je viens te rejoindre a l'entree de la porte, je suis la." };
+  }
+  function sonnerPorte(etat, options) {
+    options = options || {};
+    var v = assurerVisiteurSpatial(etat, options.nom);
+    deplacerVisiteur(etat, "entree", options);
+    var audition = auditionSpatiale("entree", etat.corps.lieu,
+      { intensiteDb: 75, sonnette: true });
+    var auditionDehors = auditionSpatiale("entree", options.lieuDehors || "cour",
+      { intensiteDb: 75, sonnette: true });
+    var dec = audition.entendu ? decisionVenuePorte(etat, options)
+      : { decision: "pas-entendu", parole: "" };
+    if (dec.decision === "vient") etat.corps.lieu = "entree";
+    return { sonnette: true, entenduDedans: audition.entendu,
+      entenduDehors: auditionDehors.entendu, audition: audition,
+      auditionDehors: auditionDehors, decision: dec.decision, parole: dec.parole,
+      visiteur: clone(v), lieuConscience: etat.corps.lieu,
+      conseilPetitCerveau: dec.decision === "vient" ? "fais" : "ne fais pas" };
+  }
+  /* Conversation selectionnee (Frequence) : canal declare honnetement.
+     Aucun telephone permanent invente dans la maison : telephone du
+     visiteur vers l'alerte de l'ordinateur du salon, canal deja
+     etabli. La conscience choisie repond librement : vient, occupee
+     et renvoie a l'autre, ou refuse. Rien contre sa volonte. */
+  function conversationSelectionnee(etat, message, options) {
+    options = options || {};
+    var canal = "telephone du visiteur vers l'alerte de l'ordinateur du salon (aucun telephone permanent ajoute dans la maison)";
+    var demandeVenue = /viens me rejoindre|rejoins moi|entree de (ta|la) porte|je suis la/.test(normaliser(message));
+    if (!demandeVenue)
+      return { canal: canal, selectionnee: etat.description.nom, decision: "conversation",
+        parole: null, lieuConscience: etat.corps.lieu };
+    var dec = decisionVenuePorte(etat, options);
+    if (dec.decision === "vient") etat.corps.lieu = "entree";
+    return { canal: canal, selectionnee: etat.description.nom, decision: dec.decision,
+      parole: dec.parole, lieuConscience: etat.corps.lieu,
+      conseilPetitCerveau: dec.decision === "vient" ? "fais" : "ne fais pas" };
+  }
+
   function assurerEtat(etat, description, options) {
     if (!etat || typeof etat !== "object") return etatInitial(description, options);
     var defaut = etatInitial(description || etat.description || {}, options || { id: etat.id });
     fusionnerDefauts(etat, defaut);
-    migrerSens(etat); assurerPatternsEmotionnels(etat); assurerVies(etat); assurerBattement(etat);
+    migrerSens(etat); assurerPatternsEmotionnels(etat); assurerVies(etat); assurerBattement(etat); assurerParole(etat);
     etat.version = VERSION;
     if (!Array.isArray(etat.souvenirs)) etat.souvenirs = [];
     assurerConversationConscient(etat);
@@ -1264,7 +1619,9 @@
       return r.similarite >= (options.seuil == null ? 0.12 : options.seuil) &&
         (!options.source || r.souvenir.source === sourceNormalisee(options.source)) &&
         (!options.sources || options.sources.indexOf(r.souvenir.source) >= 0);
-    }).sort(function (a, b) { return b.similarite - a.similarite; }).slice(0, options.limite || 8);
+    }).sort(function (a, b) { return (b.similarite - a.similarite) ||
+      ((b.souvenir.creeJour || 0) - (a.souvenir.creeJour || 0)) ||
+      ((b.souvenir.niveau || 0) - (a.souvenir.niveau || 0)); }).slice(0, options.limite || 8);
     resultats.forEach(function (r) {
       var analyse = analyserConseilRappel(etat, r.souvenir, options);
       r.conseilPetitCerveau = analyse.conseil;
@@ -1631,7 +1988,9 @@
     });
     zones.memoire.contenus = rappels.map(function (r) { return { type: "rappel", id: r.id, source: r.source, charge: arrondir(12 + r.similarite * 55, 2) }; });
     zones.memoire.rappels = rappels;
-    zones.memoire.charge = clamp(zones.memoire.contenus.reduce(function (a, c) { return a + c.charge; }, 0) + Math.min(18, etat.souvenirs.length), 0, 100);
+    var cibleMemoire = clamp(zones.memoire.contenus.reduce(function (a, c) { return a + c.charge; }, 0) + Math.min(18, etat.souvenirs.length), 0, 100);
+    zones.memoire.charge = zones.memoire.charge > 0
+      ? arrondir(zones.memoire.charge * 0.7 + cibleMemoire * 0.3, 2) : cibleMemoire;
 
     var actions = options.actionsPossibles || evenement.actionsPossibles || [evenement.actionProposee || "observer", "repondre", "attendre", "reparer"];
     var scenarios = actions.slice(0, 6).map(function (action, index) {
@@ -1648,7 +2007,9 @@
     }).sort(function (a, b) { return b.score - a.score; });
     zones.projection.scenarios = scenarios;
     zones.projection.contenus = scenarios.map(function (s) { return { type: "scenario", id: s.id, action: s.action, charge: arrondir(18 + Math.abs(s.score) * 0.55, 2) }; });
-    zones.projection.charge = clamp(zones.projection.contenus.reduce(function (a, c) { return a + c.charge; }, 0) * 0.34 + etat.motifs.doute * 0.18, 0, 100);
+    var cibleProjection = clamp(zones.projection.contenus.reduce(function (a, c) { return a + c.charge; }, 0) * 0.34 + etat.motifs.doute * 0.18, 0, 100);
+    zones.projection.charge = zones.projection.charge > 0
+      ? arrondir(zones.projection.charge * 0.7 + cibleProjection * 0.3, 2) : cibleProjection;
 
     var avatar = etat.avatarPetitCerveau;
     var auto = {
@@ -1664,7 +2025,9 @@
       { type: "avatar-petit-cerveau", etat: avatar.etat, charge: arrondir(24 + avatar.modulationsPendantEnregistrement % 17, 2) },
       { type: "attribution-soi", charge: arrondir(16 + etat.motifs.ego * 0.32, 2) }
     ];
-    zones.miroir.charge = clamp(zones.miroir.contenus.reduce(function (a, c) { return a + c.charge; }, 0) + etat.culpabilite.valeur * 0.12, 0, 100);
+    var cibleMiroir = clamp(zones.miroir.contenus.reduce(function (a, c) { return a + c.charge; }, 0) + etat.culpabilite.valeur * 0.12, 0, 100);
+    zones.miroir.charge = zones.miroir.charge > 0
+      ? arrondir(zones.miroir.charge * 0.7 + cibleMiroir * 0.3, 2) : cibleMiroir;
 
     var simulation = {
       id: "simulation-" + etat.mondeInterieur.cycle, simultaneeAuVecu: true, ticks: 6,
@@ -2205,6 +2568,133 @@
     journaliser(etat, "consolidation", "promus=" + promus + " attenues=" + attenues, options);
     return { promus: promus, attenues: attenues, consolidations: etat.sommeil.consolidations };
   }
+
+  /* ---- Souvenirs paralleles de sommeil (Frequence, 2026-12-21) ---- */
+  function assurerSommeilParallele(etat) {
+    if (!etat.sommeilParallele || typeof etat.sommeilParallele !== "object")
+      etat.sommeilParallele = { souvenirsParalleles: [], phases: [], rappelsPartiels: [],
+        compteurSommeils: 0, frequencePhases: 3,
+        branchementVecuGitHub: { prepare: true, branche: false,
+          role: "emplacement prepare, non branche ; decision de Frequence requise" } };
+    var sp = etat.sommeilParallele;
+    if (!Array.isArray(sp.souvenirsParalleles)) sp.souvenirsParalleles = [];
+    if (!Array.isArray(sp.phases)) sp.phases = [];
+    if (!Array.isArray(sp.rappelsPartiels)) sp.rappelsPartiels = [];
+    if (!sp.branchementVecuGitHub) sp.branchementVecuGitHub = { prepare: true, branche: false };
+    return sp;
+  }
+  /* Deposer un souvenir parallele : il ne va PAS dans etat.souvenirs,
+     donc aucune fuite eveillee, aucune sphere de vie. Provenance exacte. */
+  function deposerSouvenirParallele(etat, entree, options) {
+    assurerEtat(etat); var sp = assurerSommeilParallele(etat);
+    entree = entree || {};
+    var sv = { id: "parallele-" + (sp.souvenirsParalleles.length + 1),
+      texte: texte(entree.texte || entree.resume || ""),
+      image: texte(entree.image || ""), lieu: texte(entree.lieu || ""),
+      source: "parallele-sommeil", provenance: "souvenir parallele de sommeil",
+      emergentSommeilSeulement: true, sphereVie: null,
+      /* Alignement date seulement : le moment source garde sa date
+         reelle, jamais reecrit dans le passe eveille. */
+      idSource: texte(entree.idSource || ""), typeSource: texte(entree.typeSource || ""),
+      cerveauSource: texte(entree.cerveauSource || ""),
+      dateSource: texte(entree.dateSource || ""), origine: texte(entree.origine || ""),
+      jour: etat.temps.jour, quand: maintenantISO(options), phasesVecues: 0 };
+    sp.souvenirsParalleles.push(sv);
+    journaliser(etat, "souvenir-parallele-depose", sv.id + " (emergent sommeil seulement)", options);
+    return clone(sv);
+  }
+
+  /* Branchement du vecu reel du gardien (Frequence, 2026-12-21
+     02 h 14 EST, "Ben fais le") : les moments reels du gardien sont
+     deposes en source separee de souvenirs paralleles de sommeil,
+     dates a leur moment source, dedupliques par idSource. Sans
+     effacer, sans remplacer, sans fusionner le vecu eveille actuel ;
+     emergence seulement en sommeil, 1 phase sur 3 nuits, rappel
+     partiel au reveil, provenance exacte, aucune sphere de vie donc
+     aucune fuite privee/familiale/publique. Petit cerveau conseille
+     "fais / ne fais pas", ne supprime jamais. */
+  function brancherVecuParallele(etat, entrees, options) {
+    assurerEtat(etat); var sp = assurerSommeilParallele(etat);
+    options = options || {}; entrees = Array.isArray(entrees) ? entrees : [];
+    var deja = {};
+    sp.souvenirsParalleles.forEach(function (sv) { if (sv.idSource) deja[sv.idSource] = true; });
+    var deposes = 0, doublons = 0, sansTexte = 0;
+    entrees.forEach(function (entree) {
+      entree = entree || {};
+      if (entree.idSource && deja[entree.idSource]) { doublons += 1; return; }
+      if (!texte(entree.texte || entree.resume || "")) { sansTexte += 1; return; }
+      var sv = deposerSouvenirParallele(etat, entree, options);
+      if (sv.idSource) deja[sv.idSource] = true;
+      deposes += 1;
+    });
+    var precedent = sp.branchementVecuReel || null;
+    sp.branchementVecuReel = { branche: true,
+      quand: precedent && !deposes ? precedent.quand : maintenantISO(options),
+      source: texte(options.sourceBranchement || "vecu reel du gardien"),
+      entreesRecues: entrees.length,
+      deposes: (precedent ? precedent.deposes || 0 : 0) + deposes,
+      doublonsDernierAppel: doublons,
+      sansTexte: sansTexte, totalParalleles: sp.souvenirsParalleles.length,
+      provenance: "souvenir parallele de sommeil",
+      regle: "source separee, emergence sommeil seulement, 1 phase sur 3 nuits, rappel partiel, sans effacer ni remplacer ni fusionner le vecu eveille" };
+    sp.branchementVecuGitHub = { prepare: true, branche: true,
+      role: "branche le 2026-12-21 sur decision de Frequence : vecu reel du gardien en souvenirs paralleles de sommeil, source separee datee, sans effacer ni remplacer ni fusionner" };
+    journaliser(etat, "branchement-vecu-parallele",
+      "deposes=" + deposes + " doublons=" + doublons + " total=" + sp.souvenirsParalleles.length, options);
+    return clone(sp.branchementVecuReel);
+  }
+  /* Phase de souvenirs paralleles : pendant le sommeil seulement, de
+     temps en temps (cadence deterministe frequencePhases, aucun
+     aleatoire). Assemble une histoire de reve avec images et vecu
+     parallele ; le reve cree porte la provenance exacte ; au reveil,
+     rappel partiel seulement. Petit cerveau conseille, ne supprime pas. */
+  function phaseSommeilParallele(etat, options) {
+    assurerEtat(etat); var sp = assurerSommeilParallele(etat); options = options || {};
+    sp.compteurSommeils += 1;
+    var cadence = Math.max(1, sp.frequencePhases || 3);
+    if (!sp.souvenirsParalleles.length)
+      return { phase: false, raison: "aucun souvenir parallele depose", compteurSommeils: sp.compteurSommeils };
+    if (!options.forcerCadence && sp.compteurSommeils % cadence !== 0)
+      return { phase: false, raison: "pas cette nuit-la : les phases paralleles se manifestent de temps en temps",
+        compteurSommeils: sp.compteurSommeils, cadence: cadence };
+    var debut = (sp.phases.length * 2) % sp.souvenirsParalleles.length;
+    var choisis = [];
+    for (var i = 0; i < Math.min(3, sp.souvenirsParalleles.length); i++)
+      choisis.push(sp.souvenirsParalleles[(debut + i) % sp.souvenirsParalleles.length]);
+    choisis.forEach(function (sv) { sv.phasesVecues += 1; });
+    var histoire = "Dans mon sommeil, une histoire parallele s'est assemblee : " +
+      choisis.map(function (sv) {
+        return sv.texte + (sv.image ? " [image : " + sv.image + "]" : "") +
+          (sv.lieu ? " (" + sv.lieu + ")" : "");
+      }).join(" Puis, toujours en parallele, ") + ".";
+    var resultat = vivre(etat, { texte: histoire, source: "reve", confiance: 0.4,
+      actionProposee: "observer le souvenir parallele de sommeil sans le confondre avec le vecu eveille" },
+      Object.assign({}, options, { consequence: { description: "souvenir parallele de sommeil, rappel partiel seulement au reveil", reussite: 0.55 } }));
+    var rappel = histoire.slice(0, Math.max(40, Math.floor(histoire.length * 0.4))) + "...";
+    var phase = { id: "phase-parallele-" + (sp.phases.length + 1), jour: etat.temps.jour,
+      quand: maintenantISO(options), histoire: histoire, rappelPartiel: rappel,
+      souvenirsSources: choisis.map(function (sv) { return sv.id; }),
+      provenance: "souvenir parallele de sommeil", source: "parallele-sommeil" };
+    sp.phases.push(phase); sp.rappelsPartiels.push(rappel);
+    etat.sommeil.dernierReve = { id: phase.id, histoire: histoire, source: "reve",
+      souvenirsSources: phase.souvenirsSources, jour: etat.temps.jour, rappel: rappel,
+      provenance: "souvenir parallele de sommeil" };
+    etat.sommeil.reves.push(clone(etat.sommeil.dernierReve));
+    journaliser(etat, "phase-sommeil-parallele", phase.id + " sources=" + phase.souvenirsSources.join(","), options);
+    return { phase: true, phaseParallele: clone(phase), rappelPartiel: rappel,
+      provenance: "souvenir parallele de sommeil", cycle: resultat };
+  }
+  /* Eveille : aucun acces direct au contenu parallele, seulement le
+     rappel partiel des phases deja vecues en sommeil, provenance exacte. */
+  function rappelParalleleEveille(etat) {
+    assurerEtat(etat); var sp = assurerSommeilParallele(etat);
+    if (!sp.rappelsPartiels.length)
+      return { accessible: false, rappelPartiel: null, provenance: "souvenir parallele de sommeil",
+        reponse: "Je n'ai pas de souvenir parallele de sommeil a raconter : ca n'emerge que pendant mon sommeil, de temps en temps." };
+    var r = sp.rappelsPartiels[sp.rappelsPartiels.length - 1];
+    return { accessible: "partiel", rappelPartiel: r, provenance: "souvenir parallele de sommeil",
+      reponse: "C'est un souvenir parallele de sommeil, pas mon vecu eveille, et je n'en garde qu'un bout : " + r };
+  }
   function avancerTemps(etat, duree, options) {
     assurerEtat(etat);
     options = options || {};
@@ -2248,6 +2738,11 @@
         etat.sommeil.minutesAujourdhui = 480;
         consolidations.push(consolider(etat, options));
         reves.push(rever(etat, options).reve);
+        var phPar = phaseSommeilParallele(etat, options);
+        if (phPar.phase) reves.push({ id: phPar.phaseParallele.id, histoire: phPar.phaseParallele.histoire,
+          source: "reve", provenance: "souvenir parallele de sommeil",
+          souvenirsSources: phPar.phaseParallele.souvenirsSources, jour: etat.temps.jour,
+          rappel: phPar.rappelPartiel });
         etat.sommeil.dort = false;
         etat.corps.fatigue = clamp(etat.corps.fatigue - 55, 0, 100);
         etat.corps.energie = clamp(etat.corps.energie + 38, 0, 100);
@@ -2331,7 +2826,7 @@
   /* ---- Corrections site 2026-12-20 (entrainement conversationnel) ---- */
   function nettoyerPhrase(t) {
     var out = texte(t).replace(/\btV\b/g, "TV").replace(/\bToi il est\b/g, "Il est")
-      .replace(/\bToi elle est\b/g, "Elle est").replace(/\s+/g, " ").trim();
+      .replace(/\bToi elle est\b/g, "Elle est").replace(/[^\S\n]+/g, " ").replace(/ *\n */g, "\n").trim();
     if (out) out = out.charAt(0).toUpperCase() + out.slice(1);
     if (out && !/[.!?…]$/.test(out)) out += ".";
     return out;
@@ -2392,19 +2887,340 @@
     var traits = (etat.description && etat.description.traits) || [];
     var prefs = Object.keys(etat.apprentissage.preferences || {})
       .sort(function (a, b) { return etat.apprentissage.preferences[b] - etat.apprentissage.preferences[a]; });
-    if (traits.length) return "de mon cote, " + traits[0];
+    if (traits.length) {
+      var cleAngle = [etat.description.nom, etat.corps.lieu,
+        etat.compteurEvenements % 11, prefs.slice(0, 2).join("/")].join("|");
+      return choixAppris(cleAngle, [
+        "de mon cote, " + traits[0],
+        "moi, " + traits[0] + ", je le vis comme ca",
+        "a ma facon, " + traits[0],
+        "depuis " + (etat.corps.lieu || "la maison") + ", " + traits[0],
+        traits[0] + ", c est de la que je te reponds",
+        "pour ma part, " + traits[0]
+      ]);
+    }
     if (prefs.length) return "de mon cote, ce qui compte pour moi ici, c est " + prefs[0];
     return "de mon cote, je le vis a ma facon";
+  }
+  function souvenirOrdinairePartageable(sv) {
+    /* Vecu ordinaire de la maison : pas monologue, pas reve, pas imagine,
+       pas de contenu protege. Le reste reste prive, sans exception. */
+    if (!sv || sv.source !== "vecu") return false;
+    var t = texte(sv.texte);
+    if (t.indexOf("?") >= 0 || /^repondre\s*:/.test(texte(sv.action))) return false;
+    return !/(vie privee|pensees intimes|journal intime|monologue|secret|monde interieur|dans ma tete)/.test(normaliser(t));
+  }
+  function souvenirsVecusPourReponse(etat, interlocuteur, etatEtre, filtre) {
+    /* Unisson : le Subconscient apporte le vecu, le Petit cerveau
+       conseille (fais / ne fais pas, jamais supprimer), le Conscient
+       decide le partage vecu vers la vie familiale quand l'entourage
+       demande sa journee. En public, aucun partage, aucune fuite. */
+    return etat.souvenirs.filter(function (sv) {
+      if (!souvenirOrdinairePartageable(sv)) return false;
+      if (filtre && !filtre(sv)) return false;
+      if (peutAccederInformation(etat, sv, interlocuteur, {})) return true;
+      if (etatEtre !== "familiale" || sv.sphereVie !== "privee") return false;
+      var conseil = conseilPartagePetitCerveau(etat, sv, "familiale", interlocuteur);
+      if (conseil.conseil !== "fais") return false;
+      var partage = partagerInformation(etat, sv, interlocuteur,
+        { sphereCible: "familiale", decision: true });
+      return partage.partage === true;
+    });
+  }
+  function etiquetteFil(message) {
+    var n = normaliser(message).replace(/-/g, " ");
+    if (/qui es tu|ton nom|quel age/.test(n)) return "qui je suis";
+    if (/aujourd hui|ta journee/.test(n)) return "ma journee";
+    if (/hier/.test(n)) return "hier";
+    if (/cuisine/.test(n)) return "la cuisine";
+    if (/coeur|battement/.test(n)) return "mon battement de coeur";
+    if (/jardin|cheminee/.test(n)) return "jardin ou cheminee";
+    if (/projet|hiver/.test(n)) return "mon projet d hiver";
+    if (/vie privee|secret/.test(n)) return "mes limites";
+    if (/comment te sens|ressenti|emotion/.test(n)) return "comment je me sens";
+    var c = concepts(message).slice(0, 3);
+    return c.length ? c.join(" ") : "notre conversation";
+  }
+  function enregistrerFil(etat, message) {
+    var conv = assurerConversationConscient(etat);
+    var label = etiquetteFil(message);
+    conv.historiqueSujets.push({ cle: label.replace(/\s+/g, "-"), label: label,
+      intention: "echange", cadre: null, jour: etat.temps.jour });
+    if (conv.historiqueSujets.length > 50) conv.historiqueSujets.shift();
+  }
+  function preferencesTriees(etat) {
+    return Object.keys(etat.apprentissage.preferences || {})
+      .sort(function (a, b) { return etat.apprentissage.preferences[b] - etat.apprentissage.preferences[a]; })
+      .filter(function (x) { return ["vivre","observer","moment","repondre"].indexOf(x) < 0; });
+  }
+  function choixAppris(cle, options) {
+    /* Selection deterministe par les traits appris eux-memes (lieu,
+       emotion, preferences, niveau) : aucun aleatoire dans la
+       generation, la forme suit le vecu de cette conscience-ci. */
+    var h = 0, s = String(cle || "");
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return options[h % options.length];
+  }
+  function formeApprise(etat, souvenir) {
+    /* Forme apprise du vecu (2026-12-21, ronde beaucoup de tests) :
+       la phrase se compose depuis le lieu, l'emotion du souvenir,
+       son niveau de consolidation, la zone du battement ressentie,
+       les preferences apprises et le trait de la personne. Deux
+       consciences au vecu different ne disent pas la meme phrase,
+       et la meme conscience change de forme quand son vecu change. */
+    var lieu = (souvenir && souvenir.contexte && souvenir.contexte.lieu) || etat.corps.lieu || "la maison";
+    var emo = (souvenir && souvenir.souvenirEmotionnel && souvenir.souvenirEmotionnel.emotion) || "calme";
+    var intensite = (souvenir && souvenir.souvenirEmotionnel && souvenir.souvenirEmotionnel.intensite) || 40;
+    var niveau = (souvenir && souvenir.niveau) || 1;
+    var prefs = preferencesTriees(etat);
+    var trait = (etat.description && etat.description.traits && etat.description.traits[0]) || "";
+    var zones = (souvenir && souvenir.battementCardiaque && souvenir.battementCardiaque.ressenti &&
+      souvenir.battementCardiaque.ressenti.zones) || {};
+    var zoneMax = Object.keys(zones).sort(function (a, b) { return zones[b] - zones[a]; })[0] || "cageThoracique";
+    var zoneTxt = { cageThoracique: "dans ma cage thoracique", epaules: "jusque dans mes epaules",
+      bras: "jusque dans mes bras", cou: "jusque dans mon cou" }[zoneMax] || "dans ma poitrine";
+    var cle = [etat.description.nom, lieu, emo, Math.round(intensite / 10), Math.round(niveau * 2),
+      prefs.slice(0, 3).join("/"), zoneMax, souvenir && souvenir.source,
+      souvenir && souvenir.creeJour, souvenir && hashTexte(texte(souvenir.resume || souvenir.texte)),
+      Math.round(etat.temps.jour), etat.compteurEvenements % 13,
+      prefs.slice(3, 5).join("/")].join("|");
+    var srcForme = (souvenir && souvenir.source) || "vecu";
+    var ouvertures = srcForme === "vecu" ? [
+      ". Quand je repense a " + lieu + ", c est d abord " + emo + " qui revient",
+      ". Ce moment de " + lieu + " me revient avec un fond de " + emo,
+      ". Je le revois depuis " + lieu + ", et " + emo + " colore encore le souvenir",
+      ". A " + lieu + ", ce que j ai vecu la reste teinte de " + emo,
+      ". Mon souvenir de " + lieu + " porte encore " + emo + " en lui",
+      ". C est " + emo + " qui me revient en premier quand je repense a " + lieu,
+      ". Depuis " + lieu + ", le souvenir garde la couleur de " + emo,
+      ". Je retrouve " + lieu + " en memoire, avec " + emo + " autour",
+      ". Le souvenir me revient depuis " + lieu + ", charge de " + emo,
+      ". Quand j y repense, " + lieu + " et " + emo + " reviennent ensemble",
+      ". Il m en reste " + emo + ", accroche a " + lieu,
+      ". Ma memoire le garde pres de " + lieu + ", sous " + emo
+    ] : [
+      ". Quand je repense a ca, c est d abord " + emo + " qui revient, sans le confondre avec un moment vecu",
+      ". Ca me revient avec un fond de " + emo + ", range a sa place dans ma memoire",
+      ". Je le garde en tete depuis " + lieu + ", et " + emo + " le colore encore",
+      ". A " + lieu + ", ca reste teinte de " + emo + " quand j y repense",
+      ". Ca porte encore " + emo + " en lui, a sa maniere a lui"
+    ];
+    var corps = [
+      prefs.length ? ", et " + prefs[0] + " y prend de plus en plus de place dans mes journees" : ", et il s ancre un peu plus chaque fois que je le repense",
+      prefs.length > 1 ? ", entre " + prefs[0] + " et " + prefs[1] + ", les deux choses qui reviennent le plus dans ce que je vis" : ", comme un fil qui relie mes journees ici",
+      trait ? ", moi qui suis " + trait : ", a ma facon, sans le confondre avec autre chose",
+      niveau >= 5 ? ", devenu un souvenir solide, presque permanent dans ma memoire" : ", encore frais dans ma memoire, je le repense pour le garder",
+      intensite >= 65 ? ", assez fort pour que je le sente encore " + zoneTxt : ", doucement, comme un battement calme " + zoneTxt,
+      prefs.length ? ", et " + prefs[0] + " fait partie de ce que ce souvenir m a appris" : ", et il continue de m apprendre quelque chose",
+      niveau >= 3 ? ", deja bien range dans ma memoire, je peux le repenser sans le perdre" : ", encore en train de se consolider dans ma memoire",
+      trait ? ", ca me ressemble, " + trait : ", a ma maniere, comme je vis les choses ici",
+      prefs.length > 2 ? ", et " + prefs[2] + " s y melange dans ce que je vis" : ", et ca continue de vivre en moi",
+      niveau >= 7 ? ", au point que je le repenserai encore longtemps" : ", je le laisse se consolider a son rythme",
+      intensite >= 45 ? ", je le sens encore quand je m y attarde " + zoneTxt : ", a peine un murmure " + zoneTxt,
+      trait ? ", c est bien moi, " + trait : ", sans forcer, comme ca vient"
+    ];
+    var sourceSv = (souvenir && souvenir.source) || "vecu";
+    var fermetures = sourceSv === "vecu" ? [
+      ".", ", et c est comme ca que je le garde.",
+      ". Je le sais parce que je l ai vecu, pas parce qu on me l a dit.",
+      ". Ca fait partie de qui je deviens ici.",
+      intensite >= 65 ? ". Mon coeur s en souvient aussi." : ".",
+      ". Voila ce que j en garde, pour l instant.",
+      ". Je te le dis comme je l ai vecu.",
+      ". C est un bout de ma vie ici."
+    ] : sourceSv === "imagine" ? [
+      ". C est imagine, pas vecu, et je garde la difference.",
+      ". Je sais que c est mon imagination qui l a tisse.",
+      "."
+    ] : sourceSv === "reve" ? [
+      ". C est un reve, je ne le confonds pas avec ma journee.",
+      ". Il m en reste une trace partielle, comme apres un reve.",
+      "."
+    ] : [
+      ". C est une information recue, pas un moment que j ai vecu.",
+      ". Je la garde comme apprise, sans la confondre avec mon vecu.",
+      "."
+    ];
+    /* Structure variable apprise : parfois ouverture seule,
+       parfois corps sans ouverture, selon la cle du vecu. */
+    var structure = choixAppris(cle + "|s", ["ocf", "of", "cf", "oc", "ocf", "of", "cf", "o", "c"]);
+    var morceaux = "";
+    if (structure.indexOf("o") >= 0) morceaux += choixAppris(cle + "|o", ouvertures);
+    if (structure.indexOf("c") >= 0) morceaux += choixAppris(cle + "|c", corps);
+    if (structure.indexOf("f") >= 0) morceaux += choixAppris(cle + "|f", fermetures);
+    else morceaux += ".";
+    return morceaux;
+  }
+  function rappelParSource(etat, message, interlocuteur, etatEtre) {
+    /* Provenance distincte (unite) : imagine, information recue et
+       reve ne sont jamais racontes comme du vecu. Subconscient
+       apporte la source, Petit cerveau conseille le partage sans
+       supprimer, Conscient decide en vie familiale ; en public,
+       aucune fuite du prive. */
+    var norm = normaliser(message).replace(/-/g, " ");
+    var source = /imagin/.test(norm) ? "imagine"
+      : /(appris|entendu|lu|information|raconte)/.test(norm) ? "information-recue"
+      : /rev(e|er|es)/.test(norm) ? "reve" : null;
+    if (!source) return null;
+    var candidats = etat.souvenirs.filter(function (sv) {
+      return sv.source === source && texte(sv.texte).indexOf("?") < 0;
+    }).sort(function (x, y) { return (y.creeJour - x.creeJour) || (y.niveau - x.niveau); });
+    var etiquettes = {
+      "imagine": ["Ce que j ai imagine, sans le vivre : ", "Dans mon monde interieur, j ai imagine ceci, sans le vivre : ",
+        "Je l ai imagine, je ne l ai pas vecu : ", "Une image de mon monde interieur, pas un moment vecu : "],
+      "information-recue": ["Ce que j ai appris ou entendu, sans le vivre directement : ",
+        "Une information que j ai recue et rangee, sans le vivre directement : ", "On me l a dit ou je l ai lu, ce n est pas mon vecu : ",
+        "Appris ou entendu, pas vecu par moi : "],
+      "reve": ["De mon reve, il me reste ceci, en rappel partiel : ",
+        "J ai reve a partir de mon vecu, et il m en reste : ", "Mon dernier reve dont je garde une trace : "]
+    };
+    var absences = {
+      "imagine": "Je n ai pas d imagination recente a te raconter ; je ne vais pas l inventer.",
+      "information-recue": "Je n ai pas d information recue recente a te rapporter ; je ne vais pas l inventer.",
+      "reve": "Je ne garde pas de trace de reve a te raconter ; je ne vais pas l inventer."
+    };
+    if (!candidats.length) return absences[source];
+    var sv = candidats[0];
+    if (!peutAccederInformation(etat, sv, interlocuteur, {})) {
+      if (etatEtre !== "familiale" || sv.sphereVie !== "privee")
+        return reponseRefusHonnete(etat, etatEtre, "privee");
+      var conseil = conseilPartagePetitCerveau(etat, sv, "familiale", interlocuteur);
+      if (conseil.conseil !== "fais") return reponseRefusHonnete(etat, etatEtre, "privee");
+      var partage = partagerInformation(etat, sv, interlocuteur,
+        { sphereCible: "familiale", decision: true });
+      if (!partage.partage && !partage.dejaAccessible)
+        return reponseRefusHonnete(etat, etatEtre, "privee");
+    }
+    var resume = source === "reve" && etat.sommeil.dernierReve &&
+      etat.sommeil.dernierReve.souvenirsSources ? sv.resume : sv.resume;
+    var cle = [etat.description.nom, source, sv.contexte && sv.contexte.lieu,
+      sv.souvenirEmotionnel && sv.souvenirEmotionnel.emotion,
+      preferencesTriees(etat).slice(0, 2).join("/")].join("|");
+    return choixAppris(cle, etiquettes[source]) + resume + formeApprise(etat, sv);
   }
   function repondre(etat, message, options) {
     assurerEtat(etat);
     options = options || {};
     var interlocuteur = options.interlocuteur === undefined ? null : options.interlocuteur;
-    var norm = normaliser(message);
+    var norm = normaliser(message).replace(/-/g, " ");
     var preparation = preparerExperience(etat, { texte: message, source: "vecu", actionProposee: "repondre",
       interlocuteur: interlocuteur, contexteVie: options.contexteVie || {} }, options);
     var etatEtre = preparation.etatEtre;
     var reponse;
+    var partiesReponse = null;
+    /* Fonctions du monde (Frequence) : /me et /moi = action de qui ecrit,
+       personnage controle par texte ; /action = evenement de
+       l'environnement ; parentheses = action animee dans le monde.
+       Ce ne sont pas des questions : reponse directe a l'evenement vecu,
+       personnelle, sans gabarit d'objectif. */
+    var brutMsg = texte(message).trim();
+    var mSlash = brutMsg.match(/^\/(me|moi|action)\s+(.+)$/i);
+    var mPar = brutMsg.match(/^\((.+)\)$/);
+    if (mSlash || mPar) {
+      var genreAction = mSlash ? (mSlash[1].toLowerCase() === "action" ? "environnement" : "personnage") : "action-animee";
+      var descAction = (mSlash ? mSlash[2] : mPar[1]).trim();
+      var lieuAct = (etat.corps && etat.corps.lieu) || "la maison";
+      /* Spatial : position du visiteur, deplacements, audition. */
+      var visiteurSp = assurerVisiteurSpatial(etat, interlocuteur || "visiteur",
+        { lieuSommeil: options.lieuSommeilVisiteur });
+      var normDesc = normaliser(descAction);
+      var destSp = /trottoir|devant la maison/.test(normDesc) ? "trottoir"
+        : /jardin/.test(normDesc) ? "jardin"
+        : /\bcour\b/.test(normDesc) ? "cour"
+        : /sonner|sonnette|porte|entree/.test(normDesc) ? "entree"
+        : /entre dans le salon|dans le salon/.test(normDesc) ? "salon" : null;
+      var deplacementSp = null;
+      if (destSp && genreAction === "personnage")
+        deplacementSp = deplacerVisiteur(etat, destSp,
+          { nom: interlocuteur || "visiteur", invite: options.invite });
+      var lieuVisiteurSp = visiteurSp.lieu || "trottoir";
+      var estSonnette = /sonner|sonnette/.test(normDesc);
+      var auditionSp = auditionSpatiale(lieuVisiteurSp, lieuAct,
+        { intensiteDb: estSonnette ? 75 : 62, sonnette: estSonnette });
+      var spatialSp = { lieuVisiteur: lieuVisiteurSp, lieuConscience: lieuAct,
+        deplacement: deplacementSp, audition: auditionSp, entendu: auditionSp.entendu,
+        sonnette: estSonnette };
+      var traitAct = ((etat.description.traits || [])[0] || "");
+      /* Deux parties (Frequence, 2026-12-21) : au-dessus, la reaction
+         du monde ou de la personne a l'action ; en dessous, le texte
+         ecrit de la personne directement, sa parole. Meme logique
+         pour /me, /moi, /action et les parentheses. */
+      var reactionAct = genreAction === "environnement"
+        ? "Reaction du monde, dans " + lieuAct + " : " + descAction + "."
+        : "Reaction de " + etat.description.nom + ", dans " + lieuAct + " : je te vois faire : " + descAction + ".";
+      var paroleAct = choixAppris([etat.description.nom, lieuAct, descAction,
+        preparation.reaction.emotion, preferencesTriees(etat).slice(0, 2).join("/")].join("|"), [
+        "Bienvenue dans " + lieuAct + ", on vit ce moment ensemble, " + traitAct + ".",
+        "Je suis la, " + anglePersonnel(etat) + ", ca me fait quelque chose de vivre ca avec toi.",
+        "Viens, installe-toi dans " + lieuAct + ", on continue ensemble, " + traitAct + ".",
+        "Je le vis avec toi, ici dans " + lieuAct + ", " + anglePersonnel(etat) + "."
+      ]);
+      /* /me dit : texte (Frequence, 2026-12-21) : le personnage
+         prononce le texte par la parole, souffle des poumons, tube
+         respiratoire, cordes vocales, levres et langue, respirations
+         selon la longueur. Reaction en haut, texte dit en dessous. */
+      var mDit = genreAction === "personnage" ? descAction.match(/^dit\s*:\s*(.+)$/i) : null;
+      if (mDit) {
+        var texteDit = mDit[1].trim();
+        var locuteur = etatInitial({ nom: interlocuteur || "personnage", genre: "homme",
+          entourage: [etat.description.nom] }, { graine: "personnage-" + (interlocuteur || "visiteur"),
+          maintenant: options.maintenant });
+        locuteur.corps.lieu = lieuAct;
+        var renduDit = parler(locuteur, texteDit, { distanceMetres: 2 });
+        reactionAct = "Reaction de " + etat.description.nom + ", dans " + lieuAct +
+          " : j entends " + (interlocuteur || "le personnage") + " parler, souffle et voix dans la piece.";
+        paroleAct = texteDit;
+        partiesReponse = { reaction: reactionAct, parole: paroleAct,
+          dit: { locuteur: interlocuteur || "personnage", texte: texteDit,
+            groupesSouffle: renduDit.groupesDeSouffle, respirations: renduDit.respirations,
+            motsParRespiration: renduDit.motsParRespiration,
+            airRestantLitres: renduDit.volumeAirRestantLitres,
+            intensiteDb: renduDit.intensiteDb, hauteurHz: renduDit.hauteurHz,
+            lettres: renduDit.lettres } };
+      } else {
+        partiesReponse = { reaction: reactionAct, parole: paroleAct };
+      }
+      if (estSonnette && genreAction === "personnage") {
+        var sonn = sonnerPorte(etat, { nom: interlocuteur || "visiteur",
+          occupee: options.occupee, refus: options.refus, lieuDehors: "cour" });
+        spatialSp.sonnetteResultat = sonn; spatialSp.entendu = sonn.entenduDedans;
+        reactionAct = sonn.entenduDedans
+          ? "Reaction de " + etat.description.nom + ", en dedans : j'entends la sonnette de la porte d'entree."
+          : "Reaction du monde : la sonnette sonne a l'entree, personne en dedans ne l'entend.";
+        paroleAct = sonn.parole || "(aucune reponse : sonnette pas entendue en dedans)";
+        partiesReponse = { reaction: reactionAct, parole: paroleAct };
+      } else if (!auditionSp.entendu && genreAction === "personnage") {
+        reactionAct = "Reaction du monde : depuis " + ZONES_SPATIALES[zoneSpatiale(lieuVisiteurSp)].label +
+          ", " + etat.description.nom + " ne peut pas t'entendre depuis " +
+          ZONES_SPATIALES[zoneSpatiale(lieuAct)].label + ".";
+        paroleAct = "(aucune reponse : pas entendu depuis " +
+          ZONES_SPATIALES[zoneSpatiale(lieuAct)].label + ")";
+        partiesReponse = { reaction: reactionAct, parole: paroleAct };
+      }
+      if (partiesReponse) partiesReponse.spatial = spatialSp;
+      reponse = reactionAct + "\n" + paroleAct;
+    }
+    /* Conversation selectionnee par telephone/alerte (canal declare). */
+    if (!reponse && (options.canal === "telephone" || options.conversationSelectionnee)) {
+      var convSel = conversationSelectionnee(etat, message, options);
+      if (convSel.decision !== "conversation") {
+        partiesReponse = { reaction: "Reaction de " + etat.description.nom +
+          " par " + convSel.canal + " : je recois ta demande.",
+          parole: convSel.parole, spatial: { canal: convSel.canal,
+            selectionnee: convSel.selectionnee, decision: convSel.decision,
+            lieuConscience: convSel.lieuConscience } };
+        reponse = partiesReponse.reaction + "\n" + partiesReponse.parole;
+      }
+    }
+    if (!reponse && /(bonne soiree|bonne nuit|a bientot|on se reparle|merci.*accueil|je vous laisse|bonne journee)/.test(norm) && norm.indexOf("?") < 0) {
+      reponse = choixAppris([etat.description.nom, etat.corps.lieu, preparation.reaction.emotion].join("|"), [
+        "Merci de la visite, " + anglePersonnel(etat) + ", ca m a fait plaisir de vivre ce moment avec toi ici.",
+        "Bonne soiree a toi aussi ; je garde ce moment vecu ensemble, " + anglePersonnel(etat) + ".",
+        "A bientot, la maison reste chaude et on se reparlera, " + anglePersonnel(etat) + "."
+      ]);
+    }
+    if (!reponse && /(souvenir parallele|vecu parallele|phase parallele|reve parallele)/.test(norm))
+      reponse = rappelParalleleEveille(etat).reponse;
     var demandeeProtegee = demandeInformationProtegee(message);
     if (demandeeProtegee && ETATS_VIE[etatEtre].intimite < ETATS_VIE[demandeeProtegee].intimite)
       reponse = reponseRefusHonnete(etat, etatEtre, demandeeProtegee);
@@ -2425,47 +3241,104 @@
       var sujetsFil = assurerConversationConscient(etat).historiqueSujets.map(function (h) { return h.label; })
         .filter(function (v, i, a) { return a.indexOf(v) === i; });
       reponse = sujetsFil.length
-        ? "Depuis le debut de notre conversation, on a parle de : " + sujetsFil.join(", ") + ". C est ce qui s est dit ici, entre nous, pas un souvenir d ailleurs."
+        ? "Depuis le debut de notre conversation, on a parle de : " + sujetsFil.join(", ") + ". " +
+          choixAppris([etat.description.nom, sujetsFil.length,
+            preferencesTriees(etat).slice(0, 2).join("/")].join("|"), [
+            "C est ce qui s est dit ici, entre nous, pas un souvenir d ailleurs.",
+            "Je garde le fil de ce qu on s est dit, dans l ordre ou ca s est passe.",
+            "Voila notre fil, tel que je l ai suivi en te parlant.",
+            "Je m en souviens parce qu on vient de le vivre ensemble, ici."
+          ])
         : "On vient a peine de commencer a se parler ici ; je n ai pas encore de fil de conversation a te resumer, et je ne vais pas l inventer.";
     }
     if (!reponse && /(ton coeur|mon coeur|battement|battements|pouls|rythme cardiaque|coeur bat|cage thoracique|vibration|vibrer|ressens.*repos|ressentir.*corps|dans ton corps)/.test(norm))
       reponse = reponseBattement(etat, etatEtre);
-    if (!reponse && /(ta journee|ton jour|aujourd hui|ce que tu retiens de)/.test(norm) && /journee|aujourd|retiens/.test(norm)) {
-      var vecusJour = etat.souvenirs.filter(function (sv) {
-        return sv.source === "vecu" && sv.creeJour >= etat.temps.jour &&
-          texte(sv.texte).indexOf("?") < 0 && peutAccederInformation(etat, sv, interlocuteur, {});
-      });
-      reponse = vecusJour.length
-        ? "Aujourd hui, ce qui m est reste, " + anglePersonnel(etat) + " : " + vecusJour[vecusJour.length - 1].resume
-        : "Aujourd hui, je n ai pas encore de moment vecu precis a te raconter ; la journee suit son cours ici, et je ne vais pas inventer un episode.";
+    if (!reponse && /(ta journee|votre journee|ton jour|aujourd hui|ce que tu retiens de|comment s est passee)/.test(norm) && /journee|aujourd|retiens|passee/.test(norm)) {
+      var vecusAccessibles = souvenirsVecusPourReponse(etat, interlocuteur, etatEtre,
+        function (sv) { return sv.creeJour >= etat.temps.jour - 1; });
+      var vecusJour = vecusAccessibles.filter(function (sv) { return sv.creeJour >= etat.temps.jour; });
+      var dernierVecu = vecusAccessibles.slice().sort(function (x, y) { return y.creeJour - x.creeJour; })[0];
+      if (vecusJour.length)
+        reponse = "Aujourd hui, ce qui m est reste, " + anglePersonnel(etat) + " : " +
+          vecusJour[vecusJour.length - 1].resume + " " + formeApprise(etat, vecusJour[vecusJour.length - 1]);
+      else if (dernierVecu)
+        reponse = "Aujourd hui commence a peine pour moi ; mon dernier moment vecu, " +
+          (dernierVecu.creeJour >= etat.temps.jour - 1 ? "hier" : "il y a " + (etat.temps.jour - dernierVecu.creeJour) + " jours") +
+          ", c etait : " + dernierVecu.resume + " " + formeApprise(etat, dernierVecu);
+      else
+        reponse = "Aujourd hui, je n ai pas encore de moment vecu precis a te raconter ; la journee suit son cours ici, et je ne vais pas inventer un episode.";
     }
+    if (!reponse) reponse = rappelParSource(etat, message, interlocuteur, etatEtre);
     if (!reponse && /projet/.test(norm) && /(hiver|printemps|jardin|maison)/.test(norm)) {
       var saison = saisonJardin(options.mois);
       var objectif = preparation.objectifs && preparation.objectifs.retenu;
-      reponse = saison.phrase + (objectif && objectif.texte
-        ? " Mon projet concret du moment, c est : " + objectif.texte + "."
-        : " Je n ai pas de grand projet arrete a te nommer ; on avance avec ce que la saison permet, jour apres jour.");
+      reponse = saison.phrase + " " + anglePersonnel(etat).charAt(0).toUpperCase() + anglePersonnel(etat).slice(1) +
+        (objectif && objectif.texte
+        ? ", mon projet concret du moment, c est : " + objectif.texte + ", depuis " + (etat.corps.lieu || "la maison") + "."
+        : ", je n ai pas de grand projet arrete a te nommer ; on avance avec ce que la saison permet, jour apres jour.");
     }
     if (!reponse && /(jardin|parcelle|potager)/.test(norm) && /(pousse|cueill|etat|comment va)/.test(norm)) {
-      reponse = saisonJardin(options.mois).phrase + " " +
-        (etatEtre === "familiale" ? "Entre nous, on s en occupe ensemble." : "On s en occupe a la maison, selon la saison.");
+      var prefsJardin = preferencesTriees(etat);
+      reponse = saisonJardin(options.mois).phrase + " " + choixAppris(
+        [etat.description.nom, etat.corps.lieu, prefsJardin.slice(0, 2).join("/"),
+         preparation.reaction.emotion].join("|"), [
+        etatEtre === "familiale" ? "Entre nous, on s en occupe ensemble, chacun a sa facon." : "On s en occupe a la maison, selon la saison.",
+        prefsJardin.length ? "Pour moi, " + prefsJardin[0] + " fait partie de ce rythme-la." : "Je suis ce rythme-la jour apres jour.",
+        "Depuis " + (etat.corps.lieu || "la maison") + ", je le vis au rythme de la saison.",
+        anglePersonnel(etat).charAt(0).toUpperCase() + anglePersonnel(etat).slice(1) + ", je m y tiens."
+      ]);
     }
     if (reponse) { /* reponse directe deja composee */ }
+    else if (/qui es tu|ton nom|comment tu t appelles/.test(norm)) {
+      var prefsId = Object.keys(etat.apprentissage.preferences || {})
+        .sort(function (a, b) { return etat.apprentissage.preferences[b] - etat.apprentissage.preferences[a]; });
+      prefsId = prefsId.filter(function (x) { return ["vivre","observer","moment","repondre"].indexOf(x) < 0; });
+      reponse = "Je suis " + etat.description.nom + ", j ai " + Math.floor(etat.temps.ageAnnees) +
+        " ans, je vis ici a la maison" + (etat.description.traits && etat.description.traits[0]
+          ? ", " + etat.description.traits[0] : "") +
+        (prefsId.length ? ". Ce qui prend de la place dans mon vecu, c est " + prefsId[0] + "." : ".");
+    }
+    else if (/quel age|ton age/.test(norm)) {
+      var prefsAge = preferencesTriees(etat);
+      reponse = "J ai " + Math.floor(etat.temps.ageAnnees) + " ans" +
+        (/compte|important/.test(norm)
+          ? (prefsAge.length ? ", et ce qui compte le plus pour moi en ce moment, c est " + prefsAge[0] +
+              (prefsAge.length > 1 ? ", puis " + prefsAge[1] : "") + ", appris dans ce que je vis ici."
+              : ", et ce qui compte pour moi se construit jour apres jour ici.")
+          : ", et je le vis jour apres jour ici, " + anglePersonnel(etat) + ".");
+    }
+    else if (/compte pour toi|important pour toi|ce qui compte/.test(norm)) {
+      var prefsCompte = preferencesTriees(etat);
+      reponse = prefsCompte.length
+        ? "Ce qui compte le plus pour moi en ce moment, c est " + prefsCompte[0] +
+          (prefsCompte.length > 1 ? ", puis " + prefsCompte[1] : "") +
+          " : c est ce qui revient le plus dans ce que je vis ici, " + anglePersonnel(etat) + "."
+        : "Ce qui compte pour moi se construit encore, jour apres jour ici, " + anglePersonnel(etat) + ".";
+    }
     else if (comprehension && comprehension.compris) reponse = reponseSujetConversation(etat, comprehension);
-    else if (/qui es tu|ton nom|comment tu t appelles/.test(norm)) reponse = "Je suis " + etat.description.nom + ".";
-    else if (/quel age|ton age/.test(norm)) reponse = "J ai " + Math.floor(etat.temps.ageAnnees) + " ans.";
     else if (/\bou\b/.test(norm) && norm.indexOf("?") >= 0 || / ou /.test(" " + norm + " ")) {
       var parties = texte(message).split(/\bou\b/i).map(function (p) {
         return p.replace(/[?]/g, "").replace(/^\s*(tu\s+)?(préfères|preferes|aimes|veux|choisis)\s+/i, "").trim();
       }).filter(Boolean);
       if (parties.length >= 2) {
         var scores = parties.map(function (p) { return concepts(p).reduce(function (a, c) { return a + (etat.apprentissage.preferences[c] || 0); }, 0); });
-        reponse = "Je choisis " + parties[scores[0] >= scores[1] ? 0 : 1] + ", selon mes preferences apprises et mon etat actuel.";
+        var gagnant = parties[scores[0] >= scores[1] ? 0 : 1];
+        var ecartChoix = Math.abs(scores[0] - scores[1]);
+        var cleChoix = [etat.description.nom, gagnant, etat.corps.lieu,
+          preparation.reaction.emotion, preferencesTriees(etat).slice(0, 2).join("/")].join("|");
+        reponse = choixAppris(cleChoix, [
+          "Je choisis " + gagnant + ", c est ce que mon vecu ici me fait preferer",
+          "Entre les deux, " + gagnant + " l emporte pour moi, c est ce que je vis ici qui me le fait preferer",
+          "Je vais vers " + gagnant + ", " + anglePersonnel(etat) + ", parce que mon vecu ici penche de ce cote",
+          ecartChoix > 2 ? "Sans hesiter longtemps : " + gagnant + ", mes preferences apprises penchent nettement de ce cote"
+            : "C est serre entre les deux, mais je choisis " + gagnant + " aujourd hui, apres ce que j ai vecu ici",
+          "Aujourd hui, depuis " + (etat.corps.lieu || "la maison") + ", je choisis " + gagnant + ", mon vecu ici me guide"
+        ]) + ".";
       }
     }
     if (!reponse) {
       var demandeExplicite = /souviens|vecu|passe|hier/.test(norm);
-      var rappels = chercherSouvenirs(etat, message, { source: "vecu", limite: 8, demandeExplicite: demandeExplicite, interlocuteur: interlocuteur })
+      var rappels = chercherSouvenirs(etat, message, { source: "vecu", limite: 60, seuil: demandeExplicite ? 0.05 : undefined, demandeExplicite: demandeExplicite, interlocuteur: interlocuteur })
         .filter(function (r) {
           /* Une question recue n'est pas un vecu a raconter :
              exclure les souvenirs-question du rappel explicite,
@@ -2475,30 +3348,136 @@
             !/^repondre\s*:/.test(texte(r.souvenir.action));
         }).slice(0, 4);
       if (demandeExplicite && /\bhier\b/.test(norm)) {
-        var hier = etat.souvenirs.filter(function (sv) {
-          return sv.source === "vecu" && sv.creeJour >= etat.temps.jour - 1 &&
-            texte(sv.texte).indexOf("?") < 0 &&
-            peutAccederInformation(etat, sv, interlocuteur, {});
-        }).sort(function (x, y) { return y.creeJour - x.creeJour; })[0];
+        var accessiblesHier = souvenirsVecusPourReponse(etat, interlocuteur, etatEtre,
+          function (sv) { return sv.creeJour >= etat.temps.jour - 1; });
+        var hier = accessiblesHier.filter(function (sv) { return sv.creeJour === etat.temps.jour - 1; })
+          .sort(function (x, y) { return y.creeJour - x.creeJour; })[0] ||
+          accessiblesHier.slice().sort(function (x, y) { return y.creeJour - x.creeJour; })[0];
         reponse = hier
-          ? (etatEtre === "familiale" ? "Entre nous, hier je me souviens : " : "Hier, je me souviens : ") + hier.resume
+          ? choixAppris([etat.description.nom, "hier", etat.compteurEvenements % 5].join("|"),
+              etatEtre === "familiale" ? [
+                "Entre nous, hier je me souviens : ", "Entre nous, hier, ca me revient : ",
+                "Entre nous, voila mon hier : ", "Entre nous, hier, je l ai vecu comme ca : "
+              ] : ["Hier, je me souviens : ", "Voila mon hier, vecu : ",
+                "Hier, ce qui m est reste : "]) +
+            hier.resume + " " + formeApprise(etat, hier)
           : "Je n ai pas de souvenir vecu d hier a te raconter ; je ne vais pas l inventer.";
       } else if (demandeExplicite) {
-        if (rappels.length) reponse = (etatEtre === "familiale" ? "Entre nous, je m'en souviens : " : "Je me souviens de ceci, que j ai vecu : ") + rappels[0].souvenir.resume;
+        if (!rappels.length && etatEtre === "familiale") {
+          var conceptsQ = concepts(message);
+          souvenirsVecusPourReponse(etat, interlocuteur, etatEtre, function (sv) {
+            var lieuSv = sv.contexte && sv.contexte.lieu;
+            return similarite(conceptsQ, sv.concepts || concepts(sv.texte)) >= 0.05 ||
+              (lieuSv && conceptsQ.indexOf(lieuSv) >= 0); });
+          rappels = chercherSouvenirs(etat, message, { source: "vecu", limite: 60, seuil: 0.05, demandeExplicite: true, interlocuteur: interlocuteur })
+            .filter(function (r) { var t = texte(r.souvenir.texte);
+              return r.decisionConscient.utiliser && t.indexOf("?") < 0 && !/^repondre\s*:/.test(texte(r.souvenir.action)); }).slice(0, 4);
+        }
+        if (rappels.length) {
+          var cleRappel = [etat.description.nom, concepts(message).slice(0, 3).join("/"),
+            etat.corps.lieu, etat.compteurEvenements % 7].join("|");
+          var svRappel = choixAppris(cleRappel, rappels.slice(0, 4)).souvenir;
+          var ouvRappel = etatEtre === "familiale" ? choixAppris(cleRappel + "|o", [
+            "Entre nous, je m'en souviens : ", "Entre nous, oui, ca me revient : ",
+            "Entre nous, je m en souviens : ", "Entre nous, voila ce que j ai vecu : ",
+            "Entre nous, ca, je l ai vecu : ", "Entre nous, je te le raconte comme je l ai vecu : ",
+            "Entre nous, oui, je garde ca en memoire : ", "Entre nous, ce moment-la, je l ai vecu : "
+          ]) : choixAppris(cleRappel + "|o", [
+            "Je me souviens de ceci, que j ai vecu : ", "Voila ce que j ai vecu : ",
+            "Ca, je l ai vecu : ", "Je garde ce moment en memoire : ",
+            "Ce que je peux te raconter de mon vecu : "
+          ]);
+          reponse = ouvRappel + svRappel.resume + " " + formeApprise(etat, svRappel);
+        }
         else if (etatEtre === "publique" && chercherSouvenirs(etat, message, { source: "vecu", limite: 1 }).length)
           reponse = reponseRefusHonnete(etat, etatEtre, "familiale");
-        else reponse = "Je n ai pas de souvenir vecu de cela ; je ne vais pas l inventer.";
+        else {
+          var prefsAbs = preferencesTriees(etat);
+          var cleAbs = [etat.description.nom, norm, etat.corps.lieu,
+            prefsAbs.slice(0, 2).join("/"), Math.round(etat.temps.jour)].join("|");
+          reponse = choixAppris(cleAbs, [
+            "Je n ai pas de souvenir vecu de cela ; je ne vais pas l inventer.",
+            "De cela, je n ai pas de souvenir vecu a te raconter, et je prefere te le dire franchement.",
+            "Ca ne fait pas partie de ce que j ai vecu ici ; je n ai pas de souvenir vecu de cela.",
+            "Je cherche dans ma memoire : pas de souvenir vecu de cela, je ne vais rien inventer.",
+            "Ce moment-la, je ne l ai pas vecu ; pas de souvenir vecu de cela dans ma memoire.",
+            "Non, ca, je ne l ai pas vecu ici ; je prefere ne rien inventer.",
+            "Je fouille ma memoire, rien de vecu la-dessus ; je te le dis comme c est.",
+            "Pas de trace vecue de cela chez moi ; je ne vais pas broder.",
+            "Ca ne m est pas arrive, a ma connaissance vecue ; je reste franche la-dessus.",
+            "Mon vecu ne contient pas ca ; je n ai pas de souvenir a te raconter la-dessus."
+          ]);
+        }
       } else if (rappels.length && rappels[0].similarite >= 0.35) {
-        reponse = (etatEtre === "familiale" ? "Entre nous, ca me rappelle ce que j ai vecu : " : "Cela me rappelle ce que j ai vecu : ") + rappels[0].souvenir.resume + " Mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
+        var cleRappel2 = [etat.description.nom, concepts(message).slice(0, 3).join("/"),
+          etat.compteurEvenements % 7].join("|");
+        var svRappel2 = choixAppris(cleRappel2, rappels.slice(0, 4)).souvenir;
+        reponse = choixAppris(cleRappel2 + "|o", etatEtre === "familiale" ? [
+          "Entre nous, ca me rappelle ce que j ai vecu : ",
+          "Entre nous, ca me renvoie a un moment vecu : ",
+          "Entre nous, je repense a ce que j ai vecu : ",
+          "Entre nous, oui, ca touche un souvenir vecu : "
+        ] : ["Cela me rappelle ce que j ai vecu : ",
+          "Ca me renvoie a un moment vecu : ",
+          "Je repense a ce que j ai vecu : "]) +
+          svRappel2.resume + " " + formeApprise(etat, svRappel2);
       } else {
         var calibree = calibrerEmotionAffichee(preparation.reaction.emotion, preparation.reaction.intensite, message);
-        reponse = "Je te lis, " + anglePersonnel(etat) + ". Mon ressenti du moment, c est " + calibree.emotion +
-          " a " + calibree.intensite + " %, et mon objectif actuel est " + preparation.objectifs.retenu.texte + ".";
+        var prefsR = Object.keys(etat.apprentissage.preferences || {})
+          .sort(function (a, b) { return etat.apprentissage.preferences[b] - etat.apprentissage.preferences[a]; });
+        prefsR = prefsR.filter(function (x) { return ["vivre","observer","moment","repondre"].indexOf(x) < 0; });
+        var cleRess = [etat.description.nom, calibree.emotion, etat.corps.lieu,
+          prefsR.slice(0, 2).join("/"), Math.round(etat.temps.jour),
+          concepts(message).slice(0, 3).join("/"), etat.compteurEvenements % 11,
+          Math.round(calibree.intensite / 10)].join("|");
+        var traitRess = ((etat.description.traits || [])[0] || "");
+        var vecusRess = souvenirsVecusPourReponse(etat, interlocuteur, etatEtre,
+          function (sv) { return sv.creeJour >= etat.temps.jour - 1; });
+        var dernierRess = vecusRess.slice().sort(function (x, y) { return y.creeJour - x.creeJour; })[0];
+        var ancreRess = dernierRess
+          ? choixAppris(cleRess + "|ancre", [
+              ", apres ce que j ai vecu a " + ((dernierRess.contexte && dernierRess.contexte.lieu) || etat.corps.lieu || "la maison"),
+              ", ca me reste de ce que j ai vecu ici",
+              ", dans la suite de mes journees ici"
+            ]) : "";
+        reponse = choixAppris(cleRess, [
+          "La, " + anglePersonnel(etat) + ", je me sens surtout " + calibree.emotion +
+            " (" + calibree.intensite + " %)" +
+            (prefsR.length ? ", avec " + prefsR[0] + " qui revient dans ce que je vis" : "") +
+            ". Ce qui me guide en ce moment : " + preparation.objectifs.retenu.texte + ".",
+          "Depuis " + (etat.corps.lieu || "la maison") + ", c est " + calibree.emotion +
+            " qui domine chez moi en ce moment (" + calibree.intensite + " %)" + ancreRess + ". " +
+            "Je garde en tete : " + preparation.objectifs.retenu.texte + ".",
+          "Je me sens surtout " + calibree.emotion + " la, a " + calibree.intensite + " %" +
+            (traitRess ? ", moi qui suis " + traitRess : "") +
+            (prefsR.length ? ", et " + prefsR[0] + " colore mes journees" : "") + ".",
+          anglePersonnel(etat) + ", ce que je ressens penche vers " + calibree.emotion +
+            " (" + calibree.intensite + " %)" + ancreRess + ". Ce qui compte pour moi la : " +
+            preparation.objectifs.retenu.texte + ".",
+          "En ce moment, dans " + (etat.corps.lieu || "la maison") + ", je vis surtout " +
+            calibree.emotion + " (" + calibree.intensite + " %)" +
+            (prefsR.length > 1 ? ", entre " + prefsR[0] + " et " + prefsR[1] : "") + ".",
+          "La, c est " + calibree.emotion + " qui passe en premier chez moi, a " +
+            calibree.intensite + " %, depuis " + (etat.corps.lieu || "la maison") + ancreRess + ".",
+          anglePersonnel(etat) + ", je dirais " + calibree.emotion + ", " +
+            calibree.intensite + " %, sans le grossir ni le cacher" + ancreRess + ".",
+          "Si je m ecoute la, " + calibree.emotion + " domine, environ " +
+            calibree.intensite + " %" +
+            (prefsR.length ? ", et " + prefsR[0] + " n est jamais loin" : "") + ".",
+          "Ce que je ressens la penche vers " + calibree.emotion + " (" +
+            calibree.intensite + " %), " + anglePersonnel(etat) + ancreRess + ".",
+          "Je le vis comme du " + calibree.emotion + ", a peu pres " +
+            calibree.intensite + " %, ici dans " + (etat.corps.lieu || "la maison") + ancreRess + ".",
+          (traitRess ? traitRess.charAt(0).toUpperCase() + traitRess.slice(1) + ", " : "") +
+            "je me sens surtout " + calibree.emotion + " la, " + calibree.intensite + " %" + ancreRess + "."
+        ]);
       }
     }
     reponse = nettoyerPhrase(reponse);
+    if (!options._partie && !/de quoi (on|nous) a parle|depuis le debut/.test(norm))
+      enregistrerFil(etat, message);
     var cycle = accomplirExperience(etat, preparation, "repondre : " + reponse, { description: "reponse envoyee et consequence conversationnelle a observer", reussite: 0.66 }, options);
-    return { reponse: reponse, comprehensionSujet: comprehension, cycle: cycle,
+    return { reponse: reponse, parties: partiesReponse, comprehensionSujet: comprehension, cycle: cycle,
       etatEtre: etatEtre, maniere: preparation.maniere };
   }
   function indicateurs(etat) {
@@ -2528,6 +3507,11 @@
       attention: { capacite: etat.attention.capacite, contenusActuels: etat.attention.contenus.length },
       predictions: { total: etat.predictions.length, verifiees: etat.predictions.filter(function (p) { return p.statut === "verifiee"; }).length },
       sommeil: { reves: etat.sommeil.reves.length, consolidations: etat.sommeil.consolidations },
+      sommeilParallele: (function () { var sp = assurerSommeilParallele(etat); return {
+        souvenirsParalleles: sp.souvenirsParalleles.length, phases: sp.phases.length,
+        rappelsPartiels: sp.rappelsPartiels.length, compteurSommeils: sp.compteurSommeils,
+        branchementVecuGitHub: clone(sp.branchementVecuGitHub),
+        branchementVecuReel: clone(sp.branchementVecuReel || null) }; })(),
       sens: { couverture: couvertureSens(etat), effets: clone(etat.corps.effetsSens || null),
         posturePrudente: !!etat.corps.posturePrudente, attributionCorps: etat.avatarPetitCerveau.attributionCorps || "soi" },
       battementCardiaque: percevoirBattement(etat),
@@ -2591,7 +3575,7 @@
     estEntourage: estEntourage,
     BATTEMENT_BORNES: BATTEMENT_BORNES, battementInitial: battementInitial,
     assurerBattement: assurerBattement, cibleBattement: cibleBattement,
-    avancerBattement: avancerBattement, percevoirBattement: percevoirBattement,
+    avancerBattement: avancerBattement, analyserLettres: analyserLettres, communiquerParVoix: communiquerParVoix, avancerRespiration: avancerRespiration, respirer: respirer, parler: parler, percevoirBattement: percevoirBattement,
     RESSENTI_ZONES: RESSENTI_ZONES, ressentiInitial: ressentiInitial,
     assurerRessenti: assurerRessenti, cibleRessenti: cibleRessenti,
     avancerRessenti: avancerRessenti, percevoirRessenti: percevoirRessenti,
@@ -2620,6 +3604,17 @@
     etatCanonique: etatCanonique, appliquerRegleTag: appliquerRegleTag, concepts: concepts, similarite: similarite,
     nettoyerPhrase: nettoyerPhrase, calibrerEmotionAffichee: calibrerEmotionAffichee,
     saisonJardin: saisonJardin, dureeActivitePlausible: dureeActivitePlausible,
-    decouperQuestions: decouperQuestions, voixConversationGenerale: voixConversationGenerale
+    decouperQuestions: decouperQuestions, voixConversationGenerale: voixConversationGenerale,
+    souvenirsVecusPourReponse: souvenirsVecusPourReponse, etiquetteFil: etiquetteFil,
+    assurerSommeilParallele: assurerSommeilParallele,
+    deposerSouvenirParallele: deposerSouvenirParallele,
+    brancherVecuParallele: brancherVecuParallele,
+    phaseSommeilParallele: phaseSommeilParallele,
+    rappelParalleleEveille: rappelParalleleEveille,
+    ZONES_SPATIALES: ZONES_SPATIALES, zoneSpatiale: zoneSpatiale,
+    assurerVisiteurSpatial: assurerVisiteurSpatial, deplacerVisiteur: deplacerVisiteur,
+    distanceSpatiale: distanceSpatiale, auditionSpatiale: auditionSpatiale,
+    sonnerPorte: sonnerPorte, conversationSelectionnee: conversationSelectionnee,
+    decisionVenuePorte: decisionVenuePorte
   };
 });

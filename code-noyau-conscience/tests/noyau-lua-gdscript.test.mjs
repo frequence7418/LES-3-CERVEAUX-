@@ -431,3 +431,5 @@ console.log(`\n== Bilan test structurel Lua/GDScript : ${ok} OK, `
 console.log("Limite : Lua et Godot absents localement, code non exécuté "
   + "dans son langage ; démonstrations intégrées à lancer dans l'hôte.");
 process.exit(echecs > 0 ? 1 : 0);
+
+// Specification /me spatial (Frequence, 2026-12-21) : point d'apparition du visiteur automatiquement sur la rue devant l'entree, jamais directement dedans ; position reelle trottoir/cour/jardin/entree/interieur si invite ; audition causale selon distance, murs, interieur/exterieur, porte ; salut du trottoir entendu dans la cour pas dans la maison ; sonnette entendue en dedans pas dehors ; conversation selectionnee canal declare, venue/occupee/refus libres. Texte seulement, aucun jeu reel teste.
