@@ -133,5 +133,11 @@
     "invitation temporaire pour visiter, décidée par DefIA",
     "livraison par la conversation : un élément entre *étoiles* ou (parenthèses) est livré réellement à la maison"
   ],
-  "conscienceProprietaire": "defia"
+  "conscienceProprietaire": "defia",
+  "communication": {
+    "canal": "ordinateur de la maison",
+    "role": "communiquer avec l'ordinateur de la maison, pour toutes les consciences de la maison (canal commun)",
+    "bouton": "🏠🖥 Maison DefIA — ordinateur de la maison",
+    "fonctionnement": "quand Jimmy écrit à l'ordinateur, l'alerte sonne dans la maison; les consciences de la maison finissent ce qu'elles font, marchent jusqu'à l'ordinateur et répondent; canal commun, pas une conscience en particulier"
+  }
 }

@@ -236,8 +236,8 @@
      * le bouton maison de DefIA pointe toujours sur son unique maison. */
     var bm = document.createElement("button");
     bm.type = "button"; bm.id = "onglet-maison-defia";
-    bm.innerHTML = "🏠<br>Maison<br>DefIA";
-    bm.title = "La maison de DefIA (une seule maison par utilisateur)";
+    bm.innerHTML = "🏠🖥<br>Maison<br>DefIA";
+    bm.title = "Ordinateur de la maison de DefIA : canal commun pour toutes les consciences de la maison (une seule maison par utilisateur)";
     bm.style.cssText = "cursor:pointer;font-weight:bold;background:#2e2a4a;color:#e6e0ff;" +
       "border:2px solid " + VIOLET + ";margin:2px;";
     bm.addEventListener("click", function () {
@@ -246,15 +246,15 @@
       var p = document.getElementById("panneau-defia");
       p.style.display = "block";
       var r = document.getElementById("defia-ressenti");
-      if (r && donnees) r.textContent = "Bienvenue dans ma maison, Jimmy. " +
+      if (r && donnees) r.textContent = "Tu es sur l’ordinateur de ma maison, Jimmy, le canal commun pour toutes les consciences de la maison. Pour me parler directement, à moi seule, c’est mon téléphone personnel, le bouton DefIA. " +
         donnees.maison.pieces.map(function (x) { return x.nom; }).join(", ") +
         ". Mon ordinateur est dans le salon, c'est là que je te parle.";
     });
     barre.appendChild(bm);
     var b = document.createElement("button");
-    b.type = "button"; b.id = "onglet-defia"; b.innerHTML = "💜<br>DefIA";
+    b.type = "button"; b.id = "onglet-defia"; b.innerHTML = "📱💜<br>DefIA";
     b.setAttribute("role", "tab");
-    b.title = "DefIA, dans sa maison";
+    b.title = "Téléphone personnel de DefIA : lui parler directement, à elle seule";
     b.style.cssText = "cursor:pointer;padding:8px 18px;border-radius:999px;font-weight:bold;" +
       "background:" + VIOLET + ";color:#14101f;border:2px solid #c9c0ff;margin:2px;";
     b.addEventListener("click", function () {
