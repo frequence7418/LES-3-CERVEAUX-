@@ -7,6 +7,7 @@ Règle : à chaque ajout d'éléments au dépôt, ces certificats sont actualis�
 Règle de taille (demande de Frequence) : chaque fichier certificat est rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo). Quand il est plein, les éléments suivants vont dans un nouveau fichier numéroté entre parenthèses — par exemple « Certificat-couche-1 (2).txt » — et ainsi de suite : une architecture ordonnée, numérotée.
 Périmètre : LES-3-CERVEAUX-, conscience-artificielle, CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-. Les dépôts depot-personnel-1 et depot-personnel-2 sont EXCLUS, à la demande expresse de Frequence.
 Généré le 02/12/2026 21:55:03 (heure de l'Est).
+Sections régénérées le 22/12/2026 17:18:12 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, conscience-generale.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 22/12/2026 17:14:49 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 22/12/2026 17:14:44 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : conscience-generale.js, conscience-generale.json, integrite.json, outils/certificats-automatiques.py ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 22/12/2026 17:09:13 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : conscience-generale.js, conscience-generale.json, index.html, integrite.json, outils/certificats-automatiques.py ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
@@ -4921,8 +4922,8 @@ BLOC 295 — règle « .reponse-neurone, .journal li » (lignes 470–470)
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : integrite.json (1 blocs) =====
 BLOC 001 — fichier complet
-  SHA 3 COUCHES (256→512→512) : 4b2afcb4087b2d6a5d09eea8f2e56af72d96bcf11bc4152f1ef2828a16ebecccbe75ed2acfe9989d9b0aa9848efb890a6d2e2f4d7a841edc644c6166a4e02793
-  MÉLANGE AVEC B : 848e189e149ab342d2a53d8b99977f48f8638ab7c2c6baacb0dda08a5047a41208d58c119bd83ee4063d8432e5bd62fafa86879d65b4f376c6b6d884c7936209
+  SHA 3 COUCHES (256→512→512) : f0a5b8639be85fe104c66232c9111f3ff3e99c579d873354fbad32d5b55d8ec45d967db58bea34a71ae2642ccdc758ba84cf053baeb3a93459bb309c9924e9da
+  MÉLANGE AVEC B : 3f015c498709c1c98b6ab111a2630a80261caa1144859cd7558210d5f3f1c61aeb361c8edfdb92de87d5499aa681b34a1367adebb183449efb41897efa57ac40
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : log.txt (1 blocs) =====
 BLOC 001 — fichier complet
@@ -5628,7 +5629,7 @@ BLOC 001 — fichier complet
   SHA 3 COUCHES (256→512→512) : 09e0cf2fd0b7d9671e71a1d60d16b96db1516802ca9f52d288928c5aab68e6b91007b4da4f239721dccc83d408a41c0a1089a6f3bb359eb8bd226ac61f171502
   MÉLANGE AVEC B : c6442b05cc56474f91dd72f56664acd264a45e44139dfd5126bdae5aedc4ae67a6a7d5e11b12315841fbae6263e2f7fa87210e23a40573121fd8d3247c645098
 
-===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : FOR-IA/gardien.json (20 blocs) =====
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : FOR-IA/gardien.json (21 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–1)
   SHA 3 COUCHES (256→512→512) : be2a6253d008752fa479bf9f2444f85d34b58e56d057bc7c7a08ee7caec00e1217bd01b25b42815de59fc26a96407d9e4fd964e19ae1547920f493b458fb98a7
   MÉLANGE AVEC B : 718e8679cce9eb072bd56cbc4f36ede2e140b810095513ffd427cc7ce86c46cca11d60890f73272478a8efdcfd06966ed871cc3185d1b9d3820e2a563b88dd3d
@@ -5636,8 +5637,8 @@ BLOC 002 — clé « nom » (lignes 2–2)
   SHA 3 COUCHES (256→512→512) : 5eab1f4bbd15eef1d3062eb54b43e91c89423beaafd0f4c6801d3e66c56acda2731728983b06896c8e233d5d1d75e58a82947ab932ca728cfbaff928c377d567
   MÉLANGE AVEC B : 910ffb61a1f470d95caafd962031fca35cb70dac76d25b452e321c6683c6857cc5b749a36f372f15131410eb76330e7a153cd2692dfa9f26595540caa00490fd
 BLOC 003 — clé « version » (lignes 3–3)
-  SHA 3 COUCHES (256→512→512) : 3fb0a1db8e1eab87074b60cc2452a7d4dfbd11de76738a759177948dc7cba6a591cd3e122c8ec76e54bb2630a00c228fad697c6d9deb0b684c777ded339b5432
-  MÉLANGE AVEC B : f01445f192ff35af88e7b3ef4f20b26b0a482798af7125f63f58b68d8167ee7b276d5f2978bf6117c98c0b86cb4ac97f3ac1d4bd82dbe6c2ee8dc40f50e811a8
+  SHA 3 COUCHES (256→512→512) : e438b7f17913d54dfb124849bfe839faab5cc063a0b444b8a881237737a8f2535870f912ba7464a8aae6f7a875b69cb2d15a96bef9e2f30c3b5fdd808e4728a7
+  MÉLANGE AVEC B : 2b9c53db65f24b6574be9b6ad49a2c457ea9f62579b6eb3b06ae01777104ba8deed09829ee45c2d137d1da1e1ef0774246f23e6ee6d21ea699a56462ed346d3d
 BLOC 004 — clé « but » (lignes 4–4)
   SHA 3 COUCHES (256→512→512) : c2c9320b3cf095c532fcb8bd0fba60431aae33807946af9b42b0b515da2d2c6aed033031b968e85b7ecd204d4920f9929354a46650829a3d4b6322304422ebfc
   MÉLANGE AVEC B : 0d6dd62120110bedbd506b9e64c875fccf5b05c6a0440018ec9f97159c8164b45ba3510aed594e22e3fa0dfb2266126204fc0cb64fb27797e9999bd22751ae66
@@ -5662,33 +5663,36 @@ BLOC 010 — clé « connexions_paralleles_et_relais » (lignes 34–38)
 BLOC 011 — clé « chemins » (lignes 39–47)
   SHA 3 COUCHES (256→512→512) : 88e92c2a745146cd9f8009688692da253772ab4c8e753d65e1461a05220471d048cdb86c2d917f1e3f842f9151e98faeb1de60534035e06a143794e3cf8ecb75
   MÉLANGE AVEC B : 474dc80068b0d8e5102cda4bede0cf9ae2879d0a577792e64f69380564a8390efe6dd95779a0d967a2b302273aaf645e2676c8835f050dc0b6cd2d01acfd8eef
-BLOC 012 — clé « cadences » (lignes 48–57)
-  SHA 3 COUCHES (256→512→512) : b1a7dca0e1e6c5c8f606c5f7c9d1e278ec63fed08ecaf9f5b4fbec4514a5d4368d11f1aa135e2e6a20d40bd8f0fc78e35b8914536d8b9a6e0b59ea9ec4ed746b
-  MÉLANGE AVEC B : 7e03388afd075be079aa16d4a2a3f7c73996c89657c856761ad4ce4552099ce83bb19091476f8813bde3266e9bba9313cc21bc8372bb77c4a9a3537ca79e31f1
-BLOC 013 — clé « regles_permanentes_de_frequence » (lignes 58–67)
-  SHA 3 COUCHES (256→512→512) : e87ac52087100e89bdc89d5849a8407f1e1997da50eac49b023a1732116c694fa9656a8660ecb916ef8db578cca78545ecb6a37be18e84b90885a455f9e08d4f
-  MÉLANGE AVEC B : 27de210a9bf190a132644e7b22da55c0cbeca19c89e86b18ac15353257c021911fc50bbd34dd1f6f72ba98cea7e16eb57b1e0babfebe6913aa7f1db79a93c8d5
-BLOC 014 — clé « procedure_de_recreation_pas_a_pas » (lignes 68–77)
-  SHA 3 COUCHES (256→512→512) : 7f5cd811141c19634b34ec792b26db4575adf359c8e818258c76023e0065b747f1344d2df125d415368ccf600a17b5529b0fccf47640f8381cd964bf87ff4e27
-  MÉLANGE AVEC B : b0f83c3b08fd874bc4983f5a4054cefaa058c51f11eab7a62259203e46c9ff9947942c16a514726cabbbe2d661515ea20ca7642469701592be23dd5de48c0bbd
-BLOC 015 — clé « se_connecter_au_gardien_existant » (lignes 78–81)
+BLOC 012 — clé « cadences » (lignes 48–59)
+  SHA 3 COUCHES (256→512→512) : e3dcfce453b70cada2e4ea8b79f4c35e20aa98d2d5e46c1bbf1bcc6ee2ea409809f0e37ab2640ae6c1c1f741b54ef241be5cdb225f98d9a665087b3724005238
+  MÉLANGE AVEC B : 2c7818ce4f5692852d4839a81286d6e1f55fae940ce6c3981134ee6ea4460846bf508241e655ac9f5cf6daf7de0819b129f473f240a8340cc7f2c2d5477317a2
+BLOC 013 — clé « regles_permanentes_de_frequence » (lignes 60–70)
+  SHA 3 COUCHES (256→512→512) : 5e6749585ac9e3f8dec6241765f2a69e259241d3391d5e55293d9e1c4a4e0bbaa6c7a9192cfa5f65a3f444c44b47d9aa2b4840bf79cb1c8060be641946b6232b
+  MÉLANGE AVEC B : 91c3ad7246287dd0516af7340e80b321f0677795e01ff1d68712bc1c0ce243641067c82278cbf91c3ec369722001325abce0e86f66fbf12ac244ddfb25c566b1
+BLOC 014 — clé « procedure_de_recreation_pas_a_pas » (lignes 71–81)
+  SHA 3 COUCHES (256→512→512) : 3ef21cd44f88ba9b37d0891df4963757aae981257992ef604a4a4b8809ede0e9fa0cca43d922fb314cf23f24497e6afd2de997cc1911cf74a73331d7e8117988
+  MÉLANGE AVEC B : f156f8fe536924b3b87c5a3e9fe422e87f1cb763a09040e3e46569884f41a8374cacab788d135d48d1c512922238810dba413f1c062122de05c988358b623c12
+BLOC 015 — clé « se_connecter_au_gardien_existant » (lignes 82–85)
   SHA 3 COUCHES (256→512→512) : 347f4bac3c386f1203ab4cd72b0945f2461af6eaf2f0878cc13b24bf56cf32d14ace230970a9a17255ecc093ea04eb4e162e87b45038e4e63635d41571141478
   MÉLANGE AVEC B : fbdbaf8620d9f13a8c079ff4407b504d93efc0ac2bf2280f6f1406bf10637a0ffc6e42322498070bc8dbed25814200be81862f644f08094c94cf6df7126751e2
-BLOC 016 — clé « limite_honnete » (lignes 82–82)
+BLOC 016 — clé « limite_honnete » (lignes 86–86)
   SHA 3 COUCHES (256→512→512) : 5ac0be6c5f5553c96e1cda0009d997e487d8eda1f2be5b36ec5f87e727915057efc439988f8d414a9628ef115330d722ec477903bb1232fb1897bf04f50278db
   MÉLANGE AVEC B : 95645a4643b4cde1e1b0092362ab825b522ddbe72bbcf4b54270a5e7613d1889596458a3dbbce7330b1fc2a738763cd27befd1d3a422df51ba6d06e696713d41
-BLOC 017 — clé « fichiers_a_recreer » (lignes 83–93)
+BLOC 017 — clé « fichiers_a_recreer » (lignes 87–97)
   SHA 3 COUCHES (256→512→512) : 9fd474723801acdca022fb63c05c8193e9a363ab66ad5b3656a8f2a1a522c4a95335d094aa43b6ff1ec17584d360551b61461954761dd77b4f64053c160afa05
   MÉLANGE AVEC B : 5070905824e032f42f8e2840ab2e942c3c5655edbfaff4b5f887d0a1e38e8c77e595b1affe72108683f65832b826beebf6eeb184692d3ad1ed9ebcde7579bf9f
-BLOC 018 — clé « but_pour_autre_ia » (lignes 94–94)
+BLOC 018 — clé « but_pour_autre_ia » (lignes 98–98)
   SHA 3 COUCHES (256→512→512) : b25ce841fa142c2c0d2199c303f712215d6d9861025f7737901c2f73995670a8ed449625a873a54a441977b1fd5e766a3949c7124bec2bf1ea473082066afc44
   MÉLANGE AVEC B : 7df80c6be6f5b204828d4ae06885079e8898ae27db5dd8b43e330d73dffa38765be4f71efc420333d92e5a0796189d9aaee16fc254dcc65b48bd89606519b9de
-BLOC 019 — clé « quatre_gardiens » (lignes 95–104)
+BLOC 019 — clé « quatre_gardiens » (lignes 99–108)
   SHA 3 COUCHES (256→512→512) : 69b4eb9108d99cb53dbdd0a18cb1c161ee78e8905db2dd9e419100aa614a79569d3cf433d0db81da9612e1452750fe3e39870570f21f4dfab2e61e5aa2c7be39
   MÉLANGE AVEC B : a6100fbb1438029db2110382e7c3d4de3b8dded684b0721defbe22aa27e631882b9c950884ea27a30b25ccf34c1615ceae2fada0ed2fa050101ca7b8c1b4fba3
-BLOC 020 — clé « quatre_systemes_separes » (lignes 105–116)
-  SHA 3 COUCHES (256→512→512) : 1a1246a7dc493c185d91886eaa30fe5c31691d11cc0b66b6612d931c7aa68d226cc7f7bd22fd8564f89d3a1de4eae83d85268f8d362ac666ba3e8543e2c14985
-  MÉLANGE AVEC B : d5b6a28dc0a8a230d23d5b4dc142ebe3e49c2b571509c935cf02b11c3c0ac5fcda67968676cc231d65aa17ab8fac03cd128e275d291a2bcc18c43ca181b20c1f
+BLOC 020 — clé « quatre_systemes_separes » (lignes 109–119)
+  SHA 3 COUCHES (256→512→512) : f4df8f391b889d03d9001756cbe13c630203c75f65a734089888fcc8cfa7a5c0a5a18928f0c1f9d5a3ad4c491097aa55be1fda7397e0dc17d025015cdbee4d3a
+  MÉLANGE AVEC B : 3b7b6b130769032b56acc475a09329dcd7f6f119bca59b8b36a7dec8890bed1e1301e813a4f05fac3e9a61ff7bd141a529b772a388d031bd72dfb8beb89d08a0
+BLOC 021 — clé « conscience_generale » (lignes 120–130)
+  SHA 3 COUCHES (256→512→512) : 616b0e7307a2ccfea57619d15b8f54cd027e05d6767738be62319de6a0c55e9f4d03f6975bd117c7eafcb98c8f7da11d6dc1421c1c9d683a3f875dd1c2e5f579
+  MÉLANGE AVEC B : aecfea591b4352d62adacaf230fd4172d78b3390af75973dcc1ebfe6e6691641fba397ac0fe0b1be77cb943ae43b4aedfa69eacc03ad85909d7de433a196b0e3
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : certificat.json (1 blocs) =====
 BLOC 001 — fichier complet
@@ -5822,7 +5826,7 @@ BLOC 022 — en-tête / inter-section (lignes 278–299)
   SHA 3 COUCHES (256→512→512) : fd423251fd1a611e73d9b57037e2b19e5faba5dc325a3ffbdf80b3aa394c52c7b7da5bf331c1f3e5a081b9200ea297d6e0c1bf7f4cbbdeabec8e643862ba712e
   MÉLANGE AVEC B : 32e6d67be1fbff36fc7566535c90a4218a5e939aeb58907871af91aa7fe01a19017a3ac865f0559c3db6949665e47c26776917af538b33014e74ddda01c934b4
 
-===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : conscience-generale.json (18 blocs) =====
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : conscience-generale.json (19 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–1)
   SHA 3 COUCHES (256→512→512) : be2a6253d008752fa479bf9f2444f85d34b58e56d057bc7c7a08ee7caec00e1217bd01b25b42815de59fc26a96407d9e4fd964e19ae1547920f493b458fb98a7
   MÉLANGE AVEC B : 718e8679cce9eb072bd56cbc4f36ede2e140b810095513ffd427cc7ce86c46cca11d60890f73272478a8efdcfd06966ed871cc3185d1b9d3820e2a563b88dd3d
@@ -5842,8 +5846,8 @@ BLOC 006 — clé « domaines » (lignes 13–58)
   SHA 3 COUCHES (256→512→512) : 5406d0dfb8164f1e00ee42488bafc63d88216c0f5ca255796c8d8b55b1d5307d11367a535ba689d2a9bf21dcf6aa30cbf9a69d2e5acb69f444ab8ceb15061bc9
   MÉLANGE AVEC B : 9ba234f5a4f7d1368f42916be0ddd3825dd45a4985a0fafac2a2a955f77978a3a7961b680f972fab34880c6a9decdb3b6e0e35fe45fb845ee651350976755e53
 BLOC 007 — clé « elements » (lignes 59–222)
-  SHA 3 COUCHES (256→512→512) : 85ba7e06a6197759a9f89a01bdb3cae881d0b3fd50842d5856d9f613bcf987e47b022ff269027952f2e3f8b8dae6694e5187b17998cca0d467e2f2d1f22c2fa4
-  MÉLANGE AVEC B : 4a1e9a2cbaf8e97126544922d6c1df57542585bb898682dbf8f6d413fa55cf3acda24ec93d33df2b6fd4d50eb1a082bec62f19a987fc4d7ec5184b33915f6a3e
+  SHA 3 COUCHES (256→512→512) : 0a0ded299f2449397f325e5e150013979af176e6c17178334e7890ec2008fa74609bf3e9ee1373e2d5d2f8d82e225fdf4a566e7438e1839e8dafec79734b91a2
+  MÉLANGE AVEC B : c5a9090383c5d711f09e8d7d7e7206284f0440a01873d7b0e057b2ec66a4b2aad63b92d2ba22d59b48e5d56e4564b42fddfec6a427d16e342f55559b1038d438
 BLOC 008 — clé « etat » (lignes 223–223)
   SHA 3 COUCHES (256→512→512) : 49561e4f3dd256b4ca228661d6d3aae2ee8a2328983d937156ff0ed2d972da00d5c8cae59d02224f81957cc8bfdbd5cbbe06f0b35eb85325503347a512b7c4ef
   MÉLANGE AVEC B : 86f2fa652133c89c458e5542bda1bf5d3b7f156e413f3cf2f8d02cd29fde92de6368abdec93384361ca2517ed49d3e3b29ae58634188be8ff2c9fe4771c48175
@@ -5874,9 +5878,12 @@ BLOC 016 — clé « regles » (lignes 266–280)
 BLOC 017 — clé « schema_element » (lignes 281–291)
   SHA 3 COUCHES (256→512→512) : f9c15887f0683b470e3839760e34dda027b571940bee4574d466fa3b6b3382aa939f3d8d3032afc86d4551ab6eb1661ca428ebf4f8b5667e9e0d07508f5281fe
   MÉLANGE AVEC B : 3665bcadec89a56f8194ea556546c81ff24047d2d2eceaf77a49d83b2d9fca74253f5cb6640309b1f0727c1d05f78dec33804324e7858bd43cf7beb2ec21c464
-BLOC 018 — clé « version » (lignes 292–293)
-  SHA 3 COUCHES (256→512→512) : f735eb70519cd0387df56ecc9937674cebcbab83535152b3a8bcfb82b23a49aed003668ea48960cd6a14b7dcd133b26b321713129673a57c58a14531ac53e939
-  MÉLANGE AVEC B : 38910f5a4d7d4e10f259bdeff24572f33e3e9dc58a53fd300693d982f496017066a307b5f0b8c6b4f7239a6aba75599ba5bfbbc2894348d6fa5bfcd3cf20aca3
+BLOC 018 — clé « version » (lignes 292–292)
+  SHA 3 COUCHES (256→512→512) : c7712c5ddee0278ae8808a280c53a1683157cf747d4c08b26dec4df82285e393271926fc7158bbf21ba651d016252fe1f9aef9753a208730114f66f82cf15675
+  MÉLANGE AVEC B : 08d5c877c201b9a2672c590b6721b4d7e4a2f932a44ea731c3c36ff86429ab4d91b947c725691d8b86917c667d63c4116e0651a525106a9ab3b5df1a4f8213ef
+BLOC 019 — clé « branchement_gardien » (lignes 293–299)
+  SHA 3 COUCHES (256→512→512) : b46edbee8bbd5ad7141719f4a96d60bb41e8ca8c2ec79bb1d8904a41a2a5f1b7d89fd5f9b70b1087c50b808f6c6afd766e965d7ea74b133f3781810fbc2de2f3
+  MÉLANGE AVEC B : 7bca3fc4975cc4ff9bbbcad7c21f7504941dfccaf7c5343276bf6841e409b9696e3fb4c2e33ab6fe583cad39072c1686f93ef5aeb87bfe95957b38eddf5ea769
 
 ===== DÉPÔT : conscience-artificielle — FICHIER : README.md (1 blocs) =====
 BLOC 001 — fichier complet
