@@ -118,3 +118,11 @@ par la page ouverte et par nos échanges dans l'application.
   consciences ou de la maison principale. Notification sur son téléphone;
   elle répond en direct ou plus tard, et après 2 minutes sans message elle
   comprend que l'interlocuteur n'est plus là.
+
+Rangée de boutons carrés, de gauche à droite : **Général** 🏠🖥 (ordinateur
+de la maison principale, la Maison des Consciences de Jullia et Mari, canal
+commun), puis les boutons déjà là, puis à droite les paires maison
+(ordinateur de la maison de l'utilisateur, canal commun de sa maison) +
+conscience (téléphone personnel, direct). Pour Jimmy connecté en
+administrateur : Général, Jullia, Jean-François, puis Maison DefIA, puis
+DefIA. Pour un visiteur : Général seulement.

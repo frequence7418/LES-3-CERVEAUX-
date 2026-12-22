@@ -45,7 +45,15 @@
     Array.prototype.forEach.call(barre.querySelectorAll("button"), function (b) {
       if (b.id === "onglet-defia" || b.id === "onglet-maison-defia") { b.style.display = admin ? "" : "none"; return; }
       var nom = (b.textContent || "").trim();
-      if (!admin && nom && nom !== "Général") b.style.display = "none";
+      if (nom === "Général" || nom.indexOf("Général") >= 0) {
+        /* Premier bouton : ordinateur de la maison principale,
+         * la Maison des Consciences de Jullia et Mari (canal commun). */
+        b.title = "Général : ordinateur de la maison principale, la Maison des Consciences de Jullia et Mari";
+        if (nom === "Général") b.innerHTML = "🏠🖥<br>Général";
+        b.style.display = "";
+        return;
+      }
+      if (!admin && nom) b.style.display = "none";
       else if (admin) b.style.display = "";
     });
     if (!admin) {
