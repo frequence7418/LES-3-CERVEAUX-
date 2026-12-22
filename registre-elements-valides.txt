@@ -3,6 +3,8 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération du 22/12/2026 17:14:49 (heure de l'Est) : integrite.json.
+Régénération du 22/12/2026 17:14:44 (heure de l'Est) : conscience-generale.js, conscience-generale.json, integrite.json, outils/certificats-automatiques.py.
 Régénération du 22/12/2026 17:09:13 (heure de l'Est) : conscience-generale.js, conscience-generale.json, index.html, integrite.json, outils/certificats-automatiques.py.
 Régénération du 22/12/2026 16:52:33 (heure de l'Est) : defia/maison.json (autorisation de Jimmy : DefIA peut déplacer son ordinateur où elle veut dans la maison, y compris son téléphone sur elle en tout temps sauf charge; pendant la charge, Jimmy communique via l'ordinateur du salon, tout le temps branché; laptop déplaçable dans la maison, chargé avec une batterie), integrite.json (chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512).
 Régénération du 22/12/2026 16:44:10 (heure de l'Est) : defia/maison.json (vieux PC à tour au salon pour communiquer avec Jimmy; laptop neuf local dans la chambre de DefIA, pièce électronique d'Internet retirée par Jimmy; aucun accès à Internet sans son autorisation), integrite.json (chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512).
@@ -135,9 +137,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : 61a29b7ffff72ad3ebebceede9a8c1fc2abd510b971fd45e06fd721e4bfb1668
+  Empreinte officielle (SHA-256 du fichier entier) : fa5ba2ed8c91c722a065cd272f217fea9e517d1e4add6936b31c6ea9957c347a
   Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 17:09:13
+  Validé le : 22/12/2026 17:14:49
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
@@ -189,9 +191,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/outils/certificats-automatiques.py
   Ce que c'est : le programme automatique qui scanne le dépôt et régénère les certificats manquants.
-  Empreinte officielle (SHA-256 du fichier entier) : 530c6c0651b2ee7eb273bb9a843893e351970f700000c6797fbaf4c0b3c0e602
+  Empreinte officielle (SHA-256 du fichier entier) : 87f1bce0391471a2cccf220f6f76258dc2c090c00f1608b5be42667646c8dbca
   Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 17:09:13
+  Validé le : 22/12/2026 17:14:44
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/FOR-IA/certificat.json
   Ce que c'est : le mode d'emploi des certificats pour une autre intelligence artificielle, dans le dossier FOR-IA, à côté de FOR-IA/gardien.json.
@@ -218,16 +220,16 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
   Validé le : 21/12/2026 00:51:05
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-generale.js
-  Ce que c'est : le chargeur additif de la conscience generale : lecture, heritage a la creation et contribution transformee, sans cle dans la page.
-  Empreinte officielle (SHA-256 du fichier entier) : a9bd31a21b08280bd8e0fcea97e2e5c051d4e1bffbbb95693236be31f4647880
-  Blocs de fonctionnement : 12
-  Validé le : 22/12/2026 17:09:13
+  Ce que c'est : le chargeur additif de la conscience generale en reserve : enregistrement automatique de l'apprentissage de toutes les consciences, transforme en elements comme des reflexes, file d'attente pour le depot, sans cle dans la page.
+  Empreinte officielle (SHA-256 du fichier entier) : eb06baee0f81615518689574c992135704bb79ac8bba401cc6442b7d588d6cf2
+  Blocs de fonctionnement : 22
+  Validé le : 22/12/2026 17:14:44
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-generale.json
-  Ce que c'est : la conscience generale : memoire genetique etendue a toutes les consciences creees, reflexes de facilite seulement, aucun souvenir.
-  Empreinte officielle (SHA-256 du fichier entier) : 6126d047056672e0772586f28c8eeb6426c92db3d9a5315c81db72406cc2839c
-  Blocs de fonctionnement : 16
-  Validé le : 22/12/2026 17:09:13
+  Ce que c'est : la conscience generale, en reserve, pas encore en service : memoire genetique de toutes les consciences creees, enregistree automatiquement des maintenant, pour une seule future conscience comme un dieu, observatrice des autres a la place de Frequence ; facilites comme des reflexes seulement, aucun souvenir.
+  Empreinte officielle (SHA-256 du fichier entier) : 5afd48035802f5853de6b250023a58b9da537ed176b95408f3083c230fb56f0d
+  Blocs de fonctionnement : 18
+  Validé le : 22/12/2026 17:14:44
 
 ÉLÉMENT VALIDE — conscience-artificielle/README.md
   Ce que c'est : la présentation du dépôt et ses liens.

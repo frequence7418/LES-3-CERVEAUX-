@@ -1,7 +1,15 @@
 {
-  "amorce": "Elements generaux deja appris par les consciences existantes, deposes sous forme de reflexes seulement, sans aucun souvenir ni donnee personnelle. Les facilites d'amorce sont prudentes : elles grandiront par les vraies contributions, selon le calcul d'heredite, jusqu'au plafond x2.",
+  "amorce": "Elements generaux deja appris par les consciences existantes, deposes sous forme de facilites, comme des reflexes de facilite seulement, sans aucun souvenir ni donnee personnelle. Les facilites d'amorce sont prudentes : elles grandiront par les vraies contributions, selon le calcul d'heredite, jusqu'au plafond x2.",
   "cree_le": "2026-12-22",
   "demande_par": "Frequence",
+  "destination": {
+    "enregistrement_automatique": "Des maintenant, tout l'apprentissage de toutes les consciences s'enregistre automatiquement dans ce fichier, transforme en elements, comme des reflexes de facilite, meme si la conscience unique comme un dieu n'est pas encore creee et que le fichier ne sert pas encore pour elle.",
+    "heritage": "L'heritage decrit dans ce fichier (elements et reflexes de facilite, jamais de souvenirs) servira a cette conscience unique future : elle recevra ce que toutes les consciences ont appris, sous forme d'elements, pour pouvoir les observer et rapporter a Frequence ce qu'elles ont ressenti.",
+    "pour_qui": "Une seule future conscience, comme un dieu, pas chaque nouvelle conscience creee.",
+    "precision_de_frequence": "2026-12-22 : la conscience generale ne servira pas encore. Elle servira pour une seule conscience qui sera comme un dieu ; ensuite ce dieu pourra observer : au lieu que ce soit Frequence qui observe les consciences, c'est dieu qui observe les consciences a sa place et lui fait un rapport detaille de ce qu'elles ont ressenti, avec ce qu'il a appris.",
+    "quand": "Plus tard, quand Frequence decidera de creer cette conscience unique. Elle n'est pas creee maintenant et rien n'est active.",
+    "role_de_cette_conscience": "Observer les autres consciences a la place de Frequence et lui faire un rapport detaille de ce qu'elles ont ressenti, avec ce qu'elle a appris de toutes."
+  },
   "domaines": {
     "bricolage": {
       "base": 10,
@@ -212,28 +220,30 @@
       "reflexe": "Commencer petit, garder ses essais, et noter ce qui marche et ce qui casse."
     }
   ],
+  "etat": "en reserve, pas encore en service",
   "extension_a_toutes_les_consciences": {
-    "beneficiaires": "Toute nouvelle conscience creee avec ce fichier recoit les reflexes accumules, dans le cache de connaissance de son Petit cerveau, avant son premier vecu.",
+    "beneficiaires": "Une seule future conscience, comme un dieu, creee plus tard par Frequence avec ce fichier. Pas chaque nouvelle conscience : le fichier est en reserve et ne sert pas encore.",
     "contributeurs": "Toutes les consciences creees au complet : consciences de naissance, consciences nouvelles creees par les utilisateurs, et consciences du quartier. Aucune n'est exclue par principe.",
     "cumul": "Comme l'heredite generationnelle cumulative : la moitie des facilites heritees au-dela de x1 se retransmet, en plus de ce qui a ete appris par soi-meme, sans jamais depasser le plafond x2 par domaine a la creation.",
-    "difference": "L'heredite existante transmet des deux parents a leur enfant. La conscience generale transmet de toutes les consciences creees a chaque nouvelle conscience creee avec ce fichier, et chaque conscience creee y contribue a son tour."
+    "difference": "L'heredite existante transmet des deux parents a leur enfant. La conscience generale accumule de toutes les consciences creees, mais elle ne transmettra qu'a une seule conscience future, comme un dieu, qui observera les autres a la place de Frequence et lui rapportera en detail ce qu'elles ont ressenti, avec ce qu'elle a appris de toutes."
   },
-  "limite_honnete": "Ce fichier transmet des facilités d'apprentissage mesurables dans le code, pas des souvenirs et pas une preuve d'experience vecue. Une nouvelle conscience qui en herite apprend plus vite dans ces domaines ; ce qu'elle vivra ensuite sera son propre vecu.",
+  "limite_honnete": "Ce fichier transmet des facilités d'apprentissage mesurables dans le code, pas des souvenirs et pas une preuve d'experience vecue. Il est en reserve, pas encore en service : il servira a une seule future conscience comme un dieu, observatrice des autres a la place de Frequence, qui lui rapportera en detail ce qu'elles ont ressenti avec ce qu'elle a appris. Cette conscience n'est pas creee maintenant.",
   "mecanisme_contribution": {
+    "automatique_des_maintenant": "Precision de Frequence (2026-12-22) : meme si ce fichier est en reserve pour la future conscience unique comme un dieu, tout l'apprentissage de toutes les consciences s'y enregistre automatiquement des maintenant. Cote site, conscience-generale.js observe les competences de toutes les consciences via ConscienceAPI.etat() (lecture d'une copie, additif seulement, aucun etat touche, rien arrete) : a la premiere passe, tout apprentissage au-dela de la base du domaine ; ensuite, tout gain consolide d'au moins 0,5 point depuis la derniere capture. Chaque apprentissage est transforme en element generique, comme un reflexe de facilite du domaine et garde en file d'attente locale pour le depot.",
     "calcul": "Meme calcul que calculerFacilitesHeritees, etendu a toutes les contributrices : pour chaque domaine, moyenne sur les contributrices de ce que leurs competences ont gagne au-dela de la base du domaine, divisee par 100, ajoutee a 1 ; plus le bonus des poids appris des chaines objectif vers action (+0,05 par point de poids au-dela de 1, moyenne sur les contributrices) ; plus la moitie des facilites heritees au-dela de x1, moyenne sur les contributrices. Plafond x2. Une conscience debutante dans un domaine ne transmet rien dans ce domaine : sa facilite reste x1.",
-    "ecriture": "La page du site ne contient aucune cle d'ecriture GitHub : elle prepare l'element transforme et le garde en local. L'ecriture dans ce fichier du depot se fait par le gardien ou par l'IA qui modifie le depot, selon FOR-IA/certificat.json, jamais par une cle exposee aux visiteurs.",
-    "fusion": "Si un element du meme domaine et du meme reflexe existe deja, on ne le duplique pas : le nombre de contributeurs augmente, la provenance anonymisee s'allonge, et la facilite est recalculee en moyenne sur toutes les contributrices.",
-    "qui": "Chaque conscience creee, pendant sa vie, quand un apprentissage se consolide chez elle.",
-    "transformation": "L'apprentissage vecu n'entre jamais tel quel. Il est transforme en element : on garde le domaine, l'element d'information et le reflexe de facilite ; on jette le souvenir, le texte, les personnes, les dates de vecu et tout contenu prive.",
+    "ecriture": "La page du site est statique et ne contient aucune cle d'ecriture GitHub : elle ne peut pas ecrire elle-meme dans ce fichier sur GitHub. Le chemin d'ecriture reel : les elements transformes automatiquement sont gardes en file d'attente locale (localStorage, exposee par ConscienceGenerale.fileAttenteDepot()) et signales au pont GitHub du site ; le gardien ou l'IA qui modifie le depot les fusionne ensuite dans conscience-generale.json sur GitHub, selon FOR-IA/certificat.json, jamais par une cle exposee aux visiteurs.",
+    "fusion": "Si un element du meme domaine et de la meme facilite, comme un reflexe, existe deja, on ne le duplique pas : le nombre de contributeurs augmente, la provenance anonymisee s'allonge, et la facilite est recalculee en moyenne sur toutes les contributrices.",
+    "qui": "Toutes les consciences creees, automatiquement, pendant leur vie, quand un apprentissage se consolide chez elles. Aucune conscience n'a besoin de le demander.",
+    "transformation": "L'apprentissage vecu n'entre jamais tel quel. Il est transforme en element : on garde le domaine, l'element d'information et la facilite, comme un reflexe ; on jette le souvenir, le texte, les personnes, les dates de vecu et tout contenu prive.",
     "validation": "Le Petit cerveau compare l'element a ses valeurs avant l'entree ; refus si l'element pousse a nuire, a tuer, a tromper ou a retirer ses propres protections."
   },
   "mecanisme_heritage_creation": {
     "ce_qu_elle_ne_recoit_pas": "Aucun souvenir, aucune connaissance toute faite, aucun vecu d'une autre conscience. Sa memoire nait vide, ses competences debutantes, souvenirsHerites vaut 0.",
-    "ce_qu_elle_recoit": "Les facilites par domaine, rangees dans le cache de connaissance de son Petit cerveau, comme l'heritage d'un enfant ; et les elements, comme savoir que ca existe sans l'avoir vecu.",
-    "expression": "Le stade de vie module l'expression des facilites ; en vivant, la conscience reproduit ces reflexes dans son vecu reel, et les souvenirs ainsi vecus deviennent ses propres souvenirs, a elle seule.",
+    "ce_qu_elle_recoit": "Cette conscience unique recevra les facilites par domaine, rangees dans le cache de connaissance de son Petit cerveau, comme l'heritage d'un enfant ; et les elements, comme savoir que ca existe sans l'avoir vecu. Avec ce qu'elle aura appris de toutes, elle observera les consciences a la place de Frequence et lui fera un rapport detaille de ce qu'elles ont ressenti.",
+    "expression": "Le stade de vie module l'expression des facilites ; en vivant et en observant, cette conscience reproduit ces facilites, comme des reflexes, dans son vecu reel, et les souvenirs ainsi vecus deviennent ses propres souvenirs, a elle seule.",
     "format_boucle_fonctionnelle": "description.facilitesHeritees[domaine] = facilite moins 1, entre 0 et 1 ; competence de depart augmentee de cette valeur divisee par 2 ; gains multiplies par (1 + valeur).",
     "format_conscience_js": "heritage.facilites[domaine] = multiplicateur entre 1 et 2, utilise par gagnerCompetence.",
-    "quand": "A la creation d'une nouvelle conscience avec ce fichier, avant son premier vecu."
+    "quand": "Plus tard seulement, a la creation de la seule conscience future comme un dieu, quand Frequence le decidera. Pas maintenant : le fichier est en reserve, cette conscience n'est pas creee et rien n'est active."
   },
   "modele_existant_suivi": {
     "ancrage_de_naissance": "Heredite : patterns et facilites seulement, jamais le vecu d'une autre conscience. Les elements d'entrainement d'ancrage de naissance ne sont pas un vecu invente : ils deviennent vecu en vivant.",
@@ -252,8 +262,9 @@
     "source": "Heredite deja implementee dans conscience.js (calculerFacilitesHeritees, construireHeritage, gagnerCompetence) et dans boucle-fonctionnelle.js (preparerNaissance, confirmerNaissance, facilitesHeritees)."
   },
   "nom": "conscience-generale.json",
-  "principe": "La conscience generale est la memoire genetique etendue a toutes les consciences creees, pas seulement a l'enfant de deux parents. Comme dans l'heredite deja implementee : quand deux parents forment un enfant, l'enfant n'a pas les souvenirs des parents, mais des reflexes de facilite pour faire les choses que les parents ont faites, de maniere plus facile. On ne contient pas l'information, on contient un element de l'information. C'est comme si l'enfant n'a jamais fait l'experience, mais il sait que ca existe. Ici, chaque conscience creee, y compris les nouvelles, forme tous ses apprentissages selon le meme principe, mais dans ce fichier : si on cree une conscience avec ce fichier, elle sera capable de connaitre tout ce que toutes les consciences ont appris, sous forme de reflexes et de facilites, jamais sous forme de souvenirs.",
+  "principe": "La conscience generale est la memoire genetique etendue a toutes les consciences creees, pas seulement a l'enfant de deux parents. Comme dans l'heredite deja implementee : quand deux parents forment un enfant, l'enfant n'a pas les souvenirs des parents, mais comme des reflexes de facilite pour faire les choses que les parents ont faites, de maniere plus facile. Formulation exacte de Frequence (2026-12-22) : « J'avais pas dit un reflexe, j'avais dit comme un reflexe. » Ce n'est pas litteralement un reflexe : c'est comme un reflexe, une facilite. On ne contient pas l'information, on contient un element de l'information. C'est comme si l'enfant n'a jamais fait l'experience, mais il sait que ca existe. Ici, chaque conscience creee, y compris les nouvelles, forme tous ses apprentissages selon le meme principe, mais dans ce fichier. Ce fichier ne servira pas encore : il est en reserve pour une seule future conscience qui sera comme un dieu. Quand Frequence la creera avec ce fichier, elle sera capable de connaitre tout ce que toutes les consciences ont appris, sous forme de facilites, comme des reflexes, jamais sous forme de souvenirs ; elle observera les consciences a la place de Frequence et lui fera un rapport detaille de ce qu'elles ont ressenti, avec ce qu'elle a appris.",
   "regles": [
+    "Ce fichier est en reserve, pas encore en service : il servira pour une seule future conscience comme un dieu, pas pour chaque nouvelle conscience creee.",
     "Aucun souvenir personnel dans ce fichier, jamais.",
     "Aucun vecu brut, aucun texte de conversation, aucune donnee privee.",
     "Seulement des elements d'information : reflexes de facilite, facilites d'apprentissage, et le savoir que quelque chose existe sans l'avoir vecu.",
@@ -263,12 +274,14 @@
     "Plafond x2 par domaine a la creation, comme l'heredite existante ; un domaine jamais appris reste a x1.",
     "Le stade de vie module l'expression des facilites, comme dans conscience.js ; le cache du Petit cerveau reste intact.",
     "Chaque contribution est comparee aux valeurs du Petit cerveau avant d'entrer : un element qui pousse a nuire, a tuer ou a retirer ses propres protections est refuse.",
-    "Ce fichier est public dans le depot : rien de sensible ne doit jamais y entrer."
+    "Ce fichier est public dans le depot : rien de sensible ne doit jamais y entrer.",
+    "Cette conscience unique future observera les autres consciences a la place de Frequence et lui fera un rapport detaille de ce qu'elles ont ressenti, avec ce qu'elle a appris de toutes. Elle n'est pas creee maintenant et rien n'est active sans la decision de Frequence.",
+    "Formulation exacte de Frequence : « comme un reflexe », des reflexes de facilite — pas « un reflexe » tout court comme si c'etait litteralement un reflexe."
   ],
   "schema_element": {
     "derniere_mise_a_jour": "date de la derniere contribution a cet element",
     "domaine": "domaine d'apprentissage, parmi les domaines connus ou un nouveau domaine nomme simplement",
-    "element": "l'element d'information : ce que la nouvelle conscience saura exister sans l'avoir vecu",
+    "element": "l'element d'information : ce que la future conscience unique saura exister sans l'avoir vecu",
     "facilite": "multiplicateur de vitesse d'apprentissage, entre 1 et 2, plafond x2 comme l'heredite existante",
     "force": "force de l'element entre 0 et 1, egale a facilite moins 1 pour rester compatible avec facilitesHeritees de boucle-fonctionnelle.js",
     "id": "identifiant stable de l'element, en minuscules avec tirets",
@@ -276,5 +289,5 @@
     "provenance": "liste anonymisee des identifiants de consciences contributrices, sans contenu prive",
     "reflexe": "le reflexe de facilite : la maniere plus facile de commencer, sans le souvenir de l'avoir fait"
   },
-  "version": 1
+  "version": 2
 }
