@@ -605,10 +605,10 @@
       "taille_octets": 55632
     },
     "defia/maison.json": {
-      "sha256": "cdf8a73face57274e20451fbfaa69abac9dbf46d8176fb271d738620ae105a76",
-      "sha512": "a75caaddfa8005c0126fd229f6bb04c820a8ac52410f27d2b178a6da1e813f96c842d5ec69e3896b8dfcf62f9ab4cbf2cdd29b986c3d426ef88318292ab3f87f",
-      "deuxieme_sha512": "ef3a5ccf42f5c90102ed96431dcd23e6cd0811840f4241ea5d324ada8b263ee19e99443722bc8609cebc5c62831a6f7a5899c297cfed3b55353f71fbe1799012",
-      "taille_octets": 9950
+      "sha256": "c7ca557e32c1847ad44be39eb7ad57b496d276d36f88dc7d545c6aaea113d9eb",
+      "sha512": "56c0a2308d2999365ad7148a57b759ec61e55c8d852e63b7664690e2195fc489cec492ea64ad39e871801d01ebfe9c5ba08b0f951aa43256f928f60cc8db8217",
+      "deuxieme_sha512": "d09e39c711ef8f1355e0c6af80eceb1e6ac8dc6d51f115c90e7e74fc70734cf60bdbd9abc497f003d905f74f6c393a2b4071062f0b2e02861d333203546f079f",
+      "taille_octets": 11361
     },
     "defia/onglet-defia.js": {
       "sha256": "266eae5511019c391cbb04e0f56d7dbfc5cb5031f68ecd8fafe11312a48d096a",
@@ -1128,6 +1128,6 @@
     }
   },
   "nombre_fichiers": 187,
-  "ronde": "certificats, mise à jour defia/maison.json (ajouts autorisés par Jimmy dans la maison de DefIA), outil manuel, 22/12/2026 16:41:48 — chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512",
+  "ronde": "certificats, mise à jour defia/maison.json (vieux PC à tour au salon pour communiquer avec Jimmy; laptop neuf local dans la chambre, carte réseau retirée par Jimmy; aucun Internet sans son autorisation), outil manuel, 22/12/2026 16:44:10 — chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512",
   "note": "Manifeste régénéré par scan complet ; entrée integrite.json = empreinte de la version précédente du manifeste (auto-référence impossible à jour)."
 }
