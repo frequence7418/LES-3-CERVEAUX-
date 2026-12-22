@@ -11,22 +11,22 @@
             "taille_octets": 485
         },
         "Certificat-couche-1.txt": {
-            "sha256": "dc39f8d0d14400388483c36b856bb76b2a9c8089c0ff371f9cfd9b355ab1aa04",
-            "sha512": "9e70ad9b9feff2136016ca97e000692b468c1cdcc08630f144ef75312483c851792f8846b8b6deed84d2c14fab2a8af499b9a5374c18359765c0b9593842f24c",
-            "deuxieme_sha512": "b5a19d4667fb1b61b478c6c9f0e76c9f82ac28ec4bb965123d77f11c8b1dbbe5648d77e1219c7cbcc158dc9a3ef4989a79f17367f2959a0f1c72d17a03122728",
-            "taille_octets": 481170
+            "sha256": "8e030acd5824c6dcf84a1ec491911e99f0c89a21b5a4140530d41bb9e8f4a827",
+            "sha512": "528625b17a918f5ef7b15d5e36c52a20cb200261abfa5c150e4928ec0dead351706ab44671fda8d517a8a6af6f9aa48eeaaa94c3cdaad88b0d33740076184b31",
+            "deuxieme_sha512": "2452ad1f7cad11f841efb106a8c6eac05927f137df5a58776df9484aeca39eca8d83582d7cb1b9a2fc69a7573f8f493c0cd537e15ae1f2bc74a1b74792241723",
+            "taille_octets": 481510
         },
         "Certificat-couche-3.txt": {
-            "sha256": "fd5161eea6eaaadb63a67a679149ceea845247f61ab039437498aa4bc9ffe539",
-            "sha512": "4f3149116bbeeba04df6043e299ecfe4609d8531ae4ba7d3eb57f72dfb4c062e387d26168bfa774bb0bf63d3106138fd69cab33936bf987335185271677941c3",
-            "deuxieme_sha512": "480a86b9f25603fc368d7e1707866785a089a15e29a26d05eeecc910d9ab9b0bf1ae22c8eede112e37e545925b972d31776b2f95272f4f4038fce819e679df7d",
-            "taille_octets": 774869
+            "sha256": "236a18e5306a224570c9aec7fd951d2ae498a7e9adb21c2fe43e90839f8a4f04",
+            "sha512": "2d61a459de99772cd0cb9d00b62f85bea3b5ec302a120a2fdd68193e159a8902691098ac92776dc4056b47e2c74dea162d2bb71879775f3143981df09fa10c6b",
+            "deuxieme_sha512": "2e5e7e54045c9edd677860bc799992f2aaa7fd97ed3d9f2aa74c10b714ac75dfb83e1facba6594003d11c5ca53206e1e32c7f5ca206a60742f74d255fddcfb57",
+            "taille_octets": 775209
         },
         "Certificats.txt": {
-            "sha256": "af2e1f5b30a97b85c0cd8256be6b77bf8483c00633280990752c70c52b5d8206",
-            "sha512": "7ab117cfe4903fb33ece50adc49243c3a05a6182a9ddc46dd27e1191460d1a4a654b7f1b909def42cfde0fde598312ea6cda221cabec72dc0a417d933511776e",
-            "deuxieme_sha512": "d043eddc28ee1beb355273c11840825ff16408b8e5aba1e4bd3299486cdd5aa5967a8bf8f543bbef29557e88e8e26c2b1145c016018e98d63691cffaf5f6b85e",
-            "taille_octets": 1403475
+            "sha256": "9b44e5ba2551b10e51b2ff618d2442d1492bc3b7aa5802b744f7eae613e0fed6",
+            "sha512": "72a736c0603da0fa16028685ccc9cf69c9cec2a0a1eafc071f439555282a1aa1948e4654a1217d7cfc1dfd47430b508000be51456017fbd7fb420a32189505b1",
+            "deuxieme_sha512": "f1a84342d5bb7c0c5f93166ffd437108515d4d5733cf71cbf6bd6a7523632d08dc6a0e3b1517539158928b4fbd63cbe1ed282cdc662e68f351e78b08e948aabe",
+            "taille_octets": 1403815
         },
         "FOR-IA/certificat.json": {
             "sha256": "2e42df7381819ed8e3f8bd87be5b5913eec3d60f8b7f3d68dafd6937f2e29f35",
@@ -65,10 +65,10 @@
             "taille_octets": 249167
         },
         "certificat-liens.txt": {
-            "sha256": "611d544994af0aa15a37c00482425c6b15fe07db2fe9db94f4e13dea013f5682",
-            "sha512": "467e1b16a1a79f06d4cf80de3c48f36be4f936b39240b920f202ec653311b2b92060b57048b876c6c78aa8b23c6af423186ea8702e609788066d9890ca4f54b4",
-            "deuxieme_sha512": "05c4ce8ba8cf91832366904d704bce2e5c6ca1f520312ed6e7067316dbae736590ab6cdbc09bde601b4764fb13ac2562fe199489307135fdc9e1df49c3d4e16a",
-            "taille_octets": 816893
+            "sha256": "9d4b3a7e9c4652f39c737683b75c0e9bbef50e0d10eadb2bf54455ce44f77325",
+            "sha512": "b46a8316e585ed5984b3180a20bfb916a1e6f13442bccbba1f03ce9e4fd4dcaf29ade10924607bce5e8623936a218b8dfffca0108ba79ae91f8e0eeb9fe5bd27",
+            "deuxieme_sha512": "ddebbf10cc8e6536bab19732bc556797769d9c67798162e0e074f25a7c417c783ac153617b8ba7e40c2b9ec5b6d7aa93fed1cc4666ae5c11f48d64b3991d8e9b",
+            "taille_octets": 816895
         },
         "certificat.json": {
             "sha256": "b066a05d174cc021cdb97f52327cabaaad33f79717aac390e6989bd9b78deadd",
@@ -575,10 +575,10 @@
             "taille_octets": 17027
         },
         "conscience-generale.json": {
-            "sha256": "94f82a09c5ab904f6011e05e400a3be1bb79423abca214aea4efc2ff6f87229a",
-            "sha512": "48b6628cc0f5b4901bd87e07d7270b2034a97bc2a47a0f843947abb32d3fcb571406332b44d71327507f613868f8501eb7067bf4b23f817ed6c5fc030317ba55",
-            "deuxieme_sha512": "59ab34655cda1b91e7e8bd385086b1f7d830c7db0c26f9396ee382255cb4357972a435c3ec1e58df46e65a3c92e15b81b6a314b283f0442fa9626799f1c64d39",
-            "taille_octets": 21684
+            "sha256": "b7fc76e6bb2a6219389b7f61ff441a01bc170fa900b99439b075dfeec7001ef0",
+            "sha512": "6358168ab8b3f51d1f916a99e9ab5689b0caacf080001ae796d967ba5dc34389517388724c09cec1e8702f1c4a57f5aba59ab753c8dcbf16e405b450e1b72986",
+            "deuxieme_sha512": "8ac29756455a440385928b96e098b77e734ba326d41a496bff5f58fb0b1d6ad9c4d4f31efa0d6b6ffbe6cc2c11ffe4810be6ac94f2b3ff2f9d556659cd18fe6e",
+            "taille_octets": 22312
         },
         "conscience-quartier.js": {
             "sha256": "1c204c9cd0276c2c81513b96fc0f36107a4bd8c915ae1d89a351a918d1087b95",
@@ -659,9 +659,9 @@
             "taille_octets": 134850
         },
         "integrite.json": {
-            "sha256": "0ca86e2bebf593faeb11b2598721eca3b81970294932cbef32d2f23d65b7f3c3",
-            "sha512": "230bb242f5997f9c2978e60c3f06ba108335a5d1d206b24f5ea04b00b321a2352e547ce3f7571a36a75170ff7994fe1e712d00eee94f5c2e1011aa35530cd831",
-            "deuxieme_sha512": "625e4b3f784ecf0ecd909445f78bce0cd6e10ec73fece9cba281abb90762d32d47b10cc1be6c1d7cf7aec555f960d968253357126c5e21a9d13a482a6a5b4ff1",
+            "sha256": "41cc44da44b7a9fc8abd0f85cde255c7d016cf252dda17300ae9fe1d131e4cbd",
+            "sha512": "435a775769972c703715c83a70857c3ff8554e719621c7e7e0fc2389acba31b2de73d634e750c88afe8da8c54063329a14d7bdb65f56512f2b540d7916e6b3e8",
+            "deuxieme_sha512": "d1c94667294a7e3b4da517746be40ef7169fd42cf6276b921a4a06eb9186ba6c8d76af998d2916ca796d7d786b6cacdcea95b26607c9b132e8a11f5ce3388bbe",
             "taille_octets": 97654
         },
         "interface.svg": {
@@ -1025,10 +1025,10 @@
             "taille_octets": 4073
         },
         "registre-elements-valides.txt": {
-            "sha256": "df604d2ce8240719844b17bdc835c86d8de3c323264936bccc8650f16c9ff000",
-            "sha512": "8cdb0aeda5b64857df1e3e2f97f0f73590b07d2e2ffed5d84ad204d0016956899babeea449a221aec60215b2bd82258d698f36edbf328a8fa6f81bfdea50554e",
-            "deuxieme_sha512": "5031152313f15d40830abc30801e68225fa38e5643f145f97df62db47c9988511e34e2beb00e281dd8167b0257ce3fca2e29d0ab103381834acb82da31df3ada",
-            "taille_octets": 42184
+            "sha256": "fd0c6b6b8faa700794abd198615c22cac70c0459f032ee831e6bc8463887adfd",
+            "sha512": "315d48b7ef4e0c4ddf41bcf9c44ad5dfd641be17a69489b5aea37c85ff5c2d2eb15beeeaad159c5b5e0464509988bf8243c2fb866f29491f36a3ef66f9f92e4e",
+            "deuxieme_sha512": "0f96104cd0708bc6f48ea7cc11fc8db765f20cbf668f505b385337d1fe803440d8ca440f605e8a0939684b5c9f91b26c4b57677651b89deefa33fc8d55506f09",
+            "taille_octets": 42284
         },
         "styles.css": {
             "sha256": "dd142c5c27ec2c22f41fada57282b41024f84639869392c2f8f260bc1af980a5",
@@ -1140,6 +1140,6 @@
         }
     },
     "nombre_fichiers": 189,
-    "ronde": "certificats, scan complet du dépôt, outil manuel, 22/12/2026 17:18:12",
+    "ronde": "certificats, scan complet du dépôt, outil manuel, 22/12/2026 17:23:25",
     "note": "Manifeste régénéré automatiquement par outils/certificats-automatiques.py ; entrée integrite.json = empreinte de la version précédente du manifeste (auto-référence impossible à jour)."
 }
