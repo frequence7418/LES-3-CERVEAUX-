@@ -16,6 +16,23 @@
     </script>
     <link rel="stylesheet" href="styles.css" />
     <noscript><style>body:not(.admin-connecte) .page > .grille-haut ~ *:not(#rangee-boutons-bas) { display: block !important; }</style></noscript>
+    <style id="isolation-propriete-chargement">
+      /* Propriété (Jimmy, 2026-12-22) : rien des autres comptes ne doit
+         apparaître, même brièvement pendant le chargement. La liste des
+         éléments reste invisible jusqu'à ce que le compte connecté soit
+         connu; elle ne se remplit qu'avec ses seuls éléments. */
+      #barre-onglets-consciences { visibility: hidden; }
+      body.liste-elements-prete #barre-onglets-consciences { visibility: visible; }
+      /* Icônes carrées sur une seule rangée (Jimmy, 2026-12-22). */
+      #rangee-boutons-bas { flex-direction: row !important; align-items: stretch; overflow-x: auto; }
+      #barre-onglets-consciences { display: flex; flex-direction: row; gap: 6px; align-items: stretch; }
+      #barre-onglets-consciences button, #rangee-deux-boutons button {
+        width: 64px; height: 64px; min-width: 64px; flex: 0 0 64px;
+        border-radius: 12px; font-size: 0.72em; line-height: 1.15;
+        white-space: normal; word-break: break-word; padding: 4px;
+      }
+      #rangee-deux-boutons { display: flex; gap: 6px; margin-left: auto; }
+    </style>
   </head>
   <body>
     <div class="page">

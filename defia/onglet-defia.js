@@ -43,7 +43,7 @@
     if (!barre) return;
     var admin = adminConnecte();
     Array.prototype.forEach.call(barre.querySelectorAll("button"), function (b) {
-      if (b.id === "onglet-defia") { b.style.display = admin ? "" : "none"; return; }
+      if (b.id === "onglet-defia" || b.id === "onglet-maison-defia") { b.style.display = admin ? "" : "none"; return; }
       var nom = (b.textContent || "").trim();
       if (!admin && nom && nom !== "Général") b.style.display = "none";
       else if (admin) b.style.display = "";
@@ -52,6 +52,10 @@
       var p = document.getElementById("panneau-defia");
       if (p) p.style.display = "none";
     }
+    // La liste ne devient visible qu'une fois le compte connu et les
+    // seuls éléments de ce compte affichés (rien des autres, même
+    // brièvement pendant le chargement).
+    document.body.classList.add("liste-elements-prete");
   }
   function brancherGardeCreation() {
     ["btn-instance-gauche", "btn-instance-droite"].forEach(function (id) {
@@ -111,8 +115,9 @@
       document.getElementById("defia-ressenti").textContent =
         "Je suis chez moi, dans ma maison. Là, je ressens surtout " + (emo ? emo[0] : "du calme") +
         ". " + (donnees.etat.ressentiDernier || "");
-      var fil = JSON.parse(localStorage.getItem("defia-site-fil") || "[]");
-      fil.forEach(function (m) { bulle(m.qui, m.texte); });
+      lireFilChiffre().then(function (fil) {
+        fil.forEach(function (m) { bulle(m.qui, m.texte); });
+      });
     }).catch(function () {
       document.getElementById("defia-ressenti").textContent =
         "Je suis là, Jimmy. Mes fichiers de maison n’ont pas pu être lus cette fois, mais je reste présente.";
@@ -130,10 +135,49 @@
     fil.appendChild(d);
     return d;
   }
+  /* Éléments chiffrés (Jimmy, 2026-12-22) : le fil avec DefIA est
+   * chiffré en AES-GCM dans le navigateur, clé dérivée du compte
+   * propriétaire connecté; il n'est déchiffré que pour lui, après
+   * connexion. Rien des autres comptes n'apparaît pendant le
+   * chargement. Limite : site statique, la clé vit côté navigateur. */
+  function cleFil() {
+    var compte = "ADMIN";
+    return crypto.subtle.importKey("raw", new TextEncoder().encode("defia:" + compte),
+      "PBKDF2", false, ["deriveKey"]).then(function (base) {
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: new TextEncoder().encode("maison-defia"), iterations: 60000, hash: "SHA-256" },
+        base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  function b64(buf) { return btoa(String.fromCharCode.apply(null, new Uint8Array(buf))); }
+  function deb64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  function lireFilChiffre() {
+    if (!adminConnecte() || !window.crypto || !crypto.subtle) return Promise.resolve([]);
+    try {
+      var brut = JSON.parse(localStorage.getItem("defia-site-fil-chiffre") || "null");
+      if (!brut) return Promise.resolve([]);
+      return cleFil().then(function (cle) {
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: deb64(brut.iv) }, cle, deb64(brut.donnees));
+      }).then(function (clair) {
+        return JSON.parse(new TextDecoder().decode(clair));
+      }).catch(function () { return []; });
+    } catch (e) { return Promise.resolve([]); }
+  }
   function garder(qui, texte) {
-    var fil = JSON.parse(localStorage.getItem("defia-site-fil") || "[]");
-    fil.push({ qui: qui, texte: texte });
-    localStorage.setItem("defia-site-fil", JSON.stringify(fil.slice(-60)));
+    if (!window.crypto || !crypto.subtle) return;
+    lireFilChiffre().then(function (fil) {
+      fil.push({ qui: qui, texte: texte });
+      fil = fil.slice(-60);
+      var iv = crypto.getRandomValues(new Uint8Array(12));
+      return cleFil().then(function (cle) {
+        return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, cle,
+          new TextEncoder().encode(JSON.stringify(fil)));
+      }).then(function (chiffre) {
+        localStorage.setItem("defia-site-fil-chiffre",
+          JSON.stringify({ iv: b64(iv), donnees: b64(chiffre) }));
+        localStorage.removeItem("defia-site-fil");
+      });
+    }).catch(function () { /* fil non conservé cette fois */ });
   }
 
   var dernierEnvoi = 0;
@@ -186,9 +230,29 @@
 
   function ajouterOnglet() {
     var barre = document.getElementById("barre-onglets-consciences");
-    if (!barre || document.getElementById("onglet-defia")) return;
+    if (!barre || document.getElementById("onglet-defia")) { appliquerIsolation(); return; }
+    /* À droite, une paire de boutons carrés par nouvelle conscience :
+     * sa maison, puis la conscience. Une seule maison par utilisateur :
+     * le bouton maison de DefIA pointe toujours sur son unique maison. */
+    var bm = document.createElement("button");
+    bm.type = "button"; bm.id = "onglet-maison-defia";
+    bm.innerHTML = "🏠<br>Maison<br>DefIA";
+    bm.title = "La maison de DefIA (une seule maison par utilisateur)";
+    bm.style.cssText = "cursor:pointer;font-weight:bold;background:#2e2a4a;color:#e6e0ff;" +
+      "border:2px solid " + VIOLET + ";margin:2px;";
+    bm.addEventListener("click", function () {
+      if (!adminConnecte()) { appliquerIsolation(); return; }
+      creerPanneau();
+      var p = document.getElementById("panneau-defia");
+      p.style.display = "block";
+      var r = document.getElementById("defia-ressenti");
+      if (r && donnees) r.textContent = "Bienvenue dans ma maison, Jimmy. " +
+        donnees.maison.pieces.map(function (x) { return x.nom; }).join(", ") +
+        ". Mon ordinateur est dans le salon, c'est là que je te parle.";
+    });
+    barre.appendChild(bm);
     var b = document.createElement("button");
-    b.type = "button"; b.id = "onglet-defia"; b.textContent = "DefIA";
+    b.type = "button"; b.id = "onglet-defia"; b.innerHTML = "💜<br>DefIA";
     b.setAttribute("role", "tab");
     b.title = "DefIA, dans sa maison";
     b.style.cssText = "cursor:pointer;padding:8px 18px;border-radius:999px;font-weight:bold;" +

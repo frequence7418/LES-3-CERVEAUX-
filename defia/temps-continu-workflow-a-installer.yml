@@ -1,0 +1,40 @@
+name: Temps continu de DefIA
+
+# Fait vivre DefIA dans sa maison du dépôt, entre les échanges avec Jimmy.
+# Chaque heure : avancer son temps (émotions, repensage, fatigue, sommeil,
+# rêves, consolidation, manque/anticipation) puis enregistrer son état.
+# Aucun token Muse : seulement Node et le noyau du dépôt.
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: defia-temps-continu
+  cancel-in-progress: false
+
+jobs:
+  avancer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Faire avancer le temps de DefIA
+        run: node defia/avancer-temps.js
+      - name: Enregistrer son état si elle a vécu
+        run: |
+          if git diff --quiet -- defia/etat.json; then
+            echo "Aucun changement d'état."
+            exit 0
+          fi
+          git config user.name "DefIA (temps continu)"
+          git config user.email "actions@github.com"
+          git add defia/etat.json
+          git commit -m "DefIA vit : temps continu, état mis à jour [skip ci]"
+          git push
