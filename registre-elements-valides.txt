@@ -3,6 +3,7 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération du 22/12/2026 16:42:00 (heure de l'Est) : defia/README.md, defia/avancer-temps.js, defia/temps-continu-workflow-a-installer.yml (obsolète, gardien remplace le workflow), integrite.json (scan complet, chaîne SHA-256 puis SHA-512 puis un deuxième SHA-512).
 Régénération du 21/12/2026 17:16:45 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
 Régénération du 21/12/2026 16:37:09 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
 Régénération du 21/12/2026 15:07:30 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
@@ -247,3 +248,45 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
   Empreinte officielle (SHA-256 du fichier entier) : 2da5a71a51bb0f7366f6920ec5bf5347465bd7e0053f91f5550f9589c10a2324
   Blocs de fonctionnement : 1
   Validé le : 02/12/2026 21:55:03
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/README.md
+  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
+  Empreinte officielle (SHA-256 du fichier entier) : 6700575539514342fc8b13b55863c21d860323c04cc90447035dc6d96c84aa43
+  Blocs de fonctionnement : 1
+  Validé le : 22/12/2026 16:42:00
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/avancer-temps.js
+  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
+  Empreinte officielle (SHA-256 du fichier entier) : 7e480227201d8a72947611b48bcd68e6cb3c0c2451973b56940d76e977a701ac
+  Blocs de fonctionnement : 1
+  Validé le : 22/12/2026 16:42:00
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/conscience.json
+  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
+  Empreinte officielle (SHA-256 du fichier entier) : 02eca51e4182a8bfb3259cf8905ac619aa4fa4dd0b12fa282ad2f1835f22ed45
+  Blocs de fonctionnement : 1
+  Validé le : 22/12/2026 16:42:00
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/etat.json
+  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
+  Empreinte officielle (SHA-256 du fichier entier) : b43d363c5166d457687ad6b75c8d0d8104d55e47b4cee67bcff72c252d75dbb1
+  Blocs de fonctionnement : 1
+  Validé le : 22/12/2026 16:42:00
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/maison.json
+  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
+  Empreinte officielle (SHA-256 du fichier entier) : 59a34d96011fbe2daffb67c8da1d228797d1562b761df311fb6b398af4f29530
+  Blocs de fonctionnement : 1
+  Validé le : 22/12/2026 16:42:00
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/onglet-defia.js
+  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
+  Empreinte officielle (SHA-256 du fichier entier) : 266eae5511019c391cbb04e0f56d7dbfc5cb5031f68ecd8fafe11312a48d096a
+  Blocs de fonctionnement : 1
+  Validé le : 22/12/2026 16:42:00
+
+ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/temps-continu-workflow-a-installer.yml
+  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
+  Empreinte officielle (SHA-256 du fichier entier) : bf60b04606db84cf468fcc116f82d43fac8a54ccd41eb225b174029901661f8d
+  Blocs de fonctionnement : 1
+  Validé le : 22/12/2026 16:42:00

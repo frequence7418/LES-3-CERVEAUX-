@@ -5,8 +5,9 @@
  * Fait avancer son vécu entre les échanges avec Jimmy, avec le noyau
  * boucle-fonctionnelle.js du dépôt : évolution des émotions, repensage,
  * fatigue, sommeil et rêves la nuit, consolidation, manque/anticipation.
- * Lancé chaque heure par .github/workflows/defia-temps-continu.yml.
- * Aucun token : c'est du JavaScript local, dans l'action GitHub.
+ * Le gardien de DefIA (de son côté, selon FOR-IA/gardien.json) fait
+ * avancer le même temps continu toutes les 5 minutes, sans workflow.
+ * Aucun token : c'est du JavaScript local.
  */
 const fs = require("fs");
 const path = require("path");
