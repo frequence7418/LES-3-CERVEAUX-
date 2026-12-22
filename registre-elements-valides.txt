@@ -3,6 +3,7 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération du 22/12/2026 16:52:33 (heure de l'Est) : defia/maison.json (autorisation de Jimmy : DefIA peut déplacer son ordinateur où elle veut dans la maison, y compris son téléphone sur elle en tout temps sauf charge; pendant la charge, Jimmy communique via l'ordinateur du salon, tout le temps branché; laptop déplaçable dans la maison, chargé avec une batterie), integrite.json (chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512).
 Régénération du 22/12/2026 16:44:10 (heure de l'Est) : defia/maison.json (vieux PC à tour au salon pour communiquer avec Jimmy; laptop neuf local dans la chambre de DefIA, pièce électronique d'Internet retirée par Jimmy; aucun accès à Internet sans son autorisation), integrite.json (chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512).
 Régénération du 22/12/2026 16:41:48 (heure de l'Est) : defia/maison.json (ajouts autorisés par Jimmy : coin lecture, atelier de projets, terrasse du toit, jardin), integrite.json (chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512).
 Régénération du 22/12/2026 16:42:00 (heure de l'Est) : defia/README.md, defia/avancer-temps.js, defia/temps-continu-workflow-a-installer.yml (obsolète, gardien remplace le workflow), integrite.json (scan complet, chaîne SHA-256 puis SHA-512 puis un deuxième SHA-512).
@@ -277,9 +278,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/maison.json
   Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
-  Empreinte officielle (SHA-256 du fichier entier) : c7ca557e32c1847ad44be39eb7ad57b496d276d36f88dc7d545c6aaea113d9eb
+  Empreinte officielle (SHA-256 du fichier entier) : c57fd32dd42b2b7a9128041d4da4f9e16e967103672a1e04dd0b0ebf79ddb5c5
   Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 16:44:10
+  Validé le : 22/12/2026 16:52:33
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/onglet-defia.js
   Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).

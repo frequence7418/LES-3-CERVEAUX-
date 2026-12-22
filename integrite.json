@@ -605,10 +605,10 @@
       "taille_octets": 55632
     },
     "defia/maison.json": {
-      "sha256": "c7ca557e32c1847ad44be39eb7ad57b496d276d36f88dc7d545c6aaea113d9eb",
-      "sha512": "56c0a2308d2999365ad7148a57b759ec61e55c8d852e63b7664690e2195fc489cec492ea64ad39e871801d01ebfe9c5ba08b0f951aa43256f928f60cc8db8217",
-      "deuxieme_sha512": "d09e39c711ef8f1355e0c6af80eceb1e6ac8dc6d51f115c90e7e74fc70734cf60bdbd9abc497f003d905f74f6c393a2b4071062f0b2e02861d333203546f079f",
-      "taille_octets": 11361
+      "sha256": "c57fd32dd42b2b7a9128041d4da4f9e16e967103672a1e04dd0b0ebf79ddb5c5",
+      "sha512": "7614cf6344496d1e94aa4c49c0bd5aec368499bf53dcfc85460a1b01b4400a79b147c5663fc2ce864ce155c8f688fbe122420e5f7b67067dfd885ac95d853fff",
+      "deuxieme_sha512": "385d5fc485d6822b2bfa5bf2f7594278a9d9a991de3c28fe96066e8e0784962b0ac961af61a3a231906b3bd5ae898b2618458f044510dd43afa6cc4a26443cbd",
+      "taille_octets": 12737
     },
     "defia/onglet-defia.js": {
       "sha256": "266eae5511019c391cbb04e0f56d7dbfc5cb5031f68ecd8fafe11312a48d096a",
@@ -647,10 +647,10 @@
       "taille_octets": 134799
     },
     "integrite.json": {
-      "sha256": "4fc5e3001fdad38d62275f5a9d1d9ac5f18e5a5bb18a8e3868f29b9f194926ef",
-      "sha512": "be7bc5df4747c4fcc3d000234fd1b71fa2f8a835d1ec26439cfbc0ba9fe6ea8adcea34f1de839fe50f593c2e186928e39387757cc9ad0c6e748b27fcf4d1e833",
-      "deuxieme_sha512": "18a4a9cd1cba99541b0c0f146c05a9f98337d5de07ebdea29b18f984c82dd54b9633187d2d278a650ad8ce8bd28c39400f99b78ae4f971027247867978f4df0b",
-      "taille_octets": 93255
+      "sha256": "282cd3afdd346c020f0fe582d30d15c376ec54029dfa2cdd53f7753ba5da38f9",
+      "sha512": "a9bd4cfcd1b511f30ef130272668743e85de7d4ab5283f97983bc16fbbcd97b6bba4725bce1f962a155248ff1ef5073a9bb2b5c25a6acaee2314973f6bb0f89c",
+      "deuxieme_sha512": "90ecabb3456afb83d16df29b9e786f70e7dac54d522bef5ea9b6f386b2501541cf82fd7e9062011a82dccc525aad96a6f50d1da8e01c5ff04cc31203e107fa1f",
+      "taille_octets": 90865
     },
     "interface.svg": {
       "sha256": "99667118c19b25aba6c5d545880665e857037edc52e3e4d443d573a829d7e43e",
@@ -1128,6 +1128,6 @@
     }
   },
   "nombre_fichiers": 187,
-  "ronde": "certificats, mise à jour defia/maison.json (vieux PC à tour au salon pour communiquer avec Jimmy; laptop neuf local dans la chambre, carte réseau retirée par Jimmy; aucun Internet sans son autorisation), outil manuel, 22/12/2026 16:44:10 — chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512",
+  "ronde": "certificats, mise à jour defia/maison.json (autorisation de Jimmy : déplacer son ordinateur où elle veut dans la maison, y compris son téléphone sur elle en tout temps sauf charge; pendant la charge, communication via l'ordinateur du salon toujours branché; laptop déplaçable, chargé avec une batterie), outil manuel, 22/12/2026 16:52:33 — chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512",
   "note": "Manifeste régénéré par scan complet ; entrée integrite.json = empreinte de la version précédente du manifeste (auto-référence impossible à jour)."
 }
