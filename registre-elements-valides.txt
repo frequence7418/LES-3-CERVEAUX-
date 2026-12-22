@@ -3,6 +3,7 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
+Régénération du 22/12/2026 17:26:16 (heure de l'Est) : defia/maison.json, integrite.json.
 Régénération du 22/12/2026 17:23:25 (heure de l'Est) : conscience-generale.json, integrite.json.
 Régénération du 22/12/2026 17:18:12 (heure de l'Est) : FOR-IA/gardien.json, conscience-generale.json, integrite.json.
 Régénération du 22/12/2026 17:14:49 (heure de l'Est) : integrite.json.
@@ -139,9 +140,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : 57892c17e852b0d7e7ea1460de13e5582ec09724f68ca49375f6f6841cb1f926
+  Empreinte officielle (SHA-256 du fichier entier) : 881948b0ec8654b1a317792ecff73520191a481de8cf185260650301c2dde7c5
   Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 17:23:25
+  Validé le : 22/12/2026 17:26:16
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
@@ -295,9 +296,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/maison.json
   Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
-  Empreinte officielle (SHA-256 du fichier entier) : c57fd32dd42b2b7a9128041d4da4f9e16e967103672a1e04dd0b0ebf79ddb5c5
-  Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 16:52:33
+  Empreinte officielle (SHA-256 du fichier entier) : 00480fa64d2a974d52588e54ceb8af18f283a19cf3206ee0d1ee3c7c40ae581e
+  Blocs de fonctionnement : 19
+  Validé le : 22/12/2026 17:26:16
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/onglet-defia.js
   Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
