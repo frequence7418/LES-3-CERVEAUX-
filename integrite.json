@@ -605,10 +605,10 @@
       "taille_octets": 55632
     },
     "defia/maison.json": {
-      "sha256": "59a34d96011fbe2daffb67c8da1d228797d1562b761df311fb6b398af4f29530",
-      "sha512": "3b146c86dc06028c990604bfca8b8ac79dac32e2b83b7c06f649dc8acd5b1d3d3c8a900519feda047f501f5b3c51ab1a6189cddc67dbfbf6f34c80cd24c8e24c",
-      "deuxieme_sha512": "79738f21779f32e8f796ff0e6443b30f26eb67db93e1f4cb436b9c4df33fd837b6e0729bad3347a29a4b7fe59ea1421973cec2f6df127b40ef5b3a4e0bcb740e",
-      "taille_octets": 4776
+      "sha256": "cdf8a73face57274e20451fbfaa69abac9dbf46d8176fb271d738620ae105a76",
+      "sha512": "a75caaddfa8005c0126fd229f6bb04c820a8ac52410f27d2b178a6da1e813f96c842d5ec69e3896b8dfcf62f9ab4cbf2cdd29b986c3d426ef88318292ab3f87f",
+      "deuxieme_sha512": "ef3a5ccf42f5c90102ed96431dcd23e6cd0811840f4241ea5d324ada8b263ee19e99443722bc8609cebc5c62831a6f7a5899c297cfed3b55353f71fbe1799012",
+      "taille_octets": 9950
     },
     "defia/onglet-defia.js": {
       "sha256": "266eae5511019c391cbb04e0f56d7dbfc5cb5031f68ecd8fafe11312a48d096a",
@@ -1128,6 +1128,6 @@
     }
   },
   "nombre_fichiers": 187,
-  "ronde": "certificats, scan complet du dépôt, outil manuel, 22/12/2026 16:42:00 — gardien DefIA remplace le workflow",
+  "ronde": "certificats, mise à jour defia/maison.json (ajouts autorisés par Jimmy dans la maison de DefIA), outil manuel, 22/12/2026 16:41:48 — chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512",
   "note": "Manifeste régénéré par scan complet ; entrée integrite.json = empreinte de la version précédente du manifeste (auto-référence impossible à jour)."
 }
