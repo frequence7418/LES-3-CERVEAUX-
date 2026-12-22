@@ -9,6 +9,7 @@ Règle : à chaque ajout d'éléments au dépôt, ce fichier est actualisé avec
 Règle de taille (demande de Frequence) : chaque fichier certificat est rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo). Quand il est plein, les éléments suivants vont dans un nouveau fichier numéroté entre parenthèses — par exemple « Certificats (2).txt » — et ainsi de suite : une architecture ordonnée, numérotée.
 Périmètre : LES-3-CERVEAUX-, conscience-artificielle, CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-. Les dépôts depot-personnel-1 et depot-personnel-2 sont EXCLUS, à la demande expresse de Frequence.
 Généré le 02/12/2026 21:55:03 (heure de l'Est).
+Sections régénérées le 22/12/2026 17:09:13 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : conscience-generale.js, conscience-generale.json, index.html, integrite.json, outils/certificats-automatiques.py ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 21/12/2026 17:16:45 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : boucle-fonctionnelle.js, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 21/12/2026 16:37:09 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : boucle-fonctionnelle.js, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 21/12/2026 15:07:30 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : boucle-fonctionnelle.js, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
@@ -232,193 +233,205 @@ BLOC 007 — clé « note »
   SHA 3 COUCHES (256→512→512) : a5e5434e216dcb0dd4691ab7a80002187711bb6fe43364416574bdb7123f231ad404f53610171e8f5f1bd709e0dbc0f286416df01517353d725be159890a5f52
   MÉLANGE AVEC B : 6a41a7643d8c55255bc5c994c37217a7a2e48d293d31cbc2cb5b9fb754936bc462a4940d4426b8f6c22cfabf8b9d2b0211e9c5200a27d897d0a158bbea791ac8
 
-===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : index.html (31 blocs) =====
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : index.html (33 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–8)
   SHA-256 (couche 1) : bf5a60f64237d2a24ecfc03fc3fd0b8addca0ab214ebf959270cc7b2980d966b
   MÉLANGE AVEC B : 70fe84dc5ed64c8ac163131ca88f1e35083f3cf4cde956da8923e5b2dea1deb5
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 70fe84dc5ed64c8ac163131ca88f1e35083f3cf4cde956da8923e5b2dea1deb5
   SHA 3 COUCHES (256→512→512) : aea0c08e5519cb4c82463c6d8c27f6db90559eda5fc627aa90429c2098c89eae86d716f19d1fde0d90eba1e4087ccc33b7749af475ee8394f937806d4f14a4f6
   MÉLANGE AVEC B : 610424a449f855640deaef4ee755e36445a0a89c86c488293e6dbe20de64d670307777cac92e78740ddc8c52633a27c320dc32246ade6e3e5bcd398f2c67e16c
-BLOC 002 — code d'enchaînement JavaScript (lignes 9–37)
-  SHA-256 (couche 1) : 9b0ddaf031bd74b6ecb5775e05861e74505bca4db0e8c9386d6084e8e218f19c
-  MÉLANGE AVEC B : 54a93eda2d5cea9e6319a47d6ef40bcb85aefc0b69ea66bbc34fa6e8a4b4b942
-  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 54a93eda2d5cea9e6319a47d6ef40bcb85aefc0b69ea66bbc34fa6e8a4b4b942
-  SHA 3 COUCHES (256→512→512) : 11b6e278f4684f907fa2aa54fe6d4935c23f4fa6c769492f25d64383792fceb5096161c5f510b2461b32ffd2d2097497b4b47d00a0fbff2ceffac5f5baf882ef
-  MÉLANGE AVEC B : de120652e889d1b8f00e7977951f5c8a17ca79e01e6be6ac8bf961833f83866bbfc100fea121143f8605d264b94f9f67231cd5d0bfcb12864d007c17d98bc775
-BLOC 003 — section « Zone de clé SHA finale » (lignes 38–55)
+BLOC 002 — code d'enchaînement JavaScript (lignes 9–54)
+  SHA-256 (couche 1) : 3d435e330ff2c76d7723c2ce8d79108dc7b2e05b8e1123be8dcca241bb591a56
+  MÉLANGE AVEC B : f2e7ba1913135945f88f11ede60b05321247d61d57138c3d23e38041fdf55288
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : f2e7ba1913135945f88f11ede60b05321247d61d57138c3d23e38041fdf55288
+  SHA 3 COUCHES (256→512→512) : c292be4415a7458c3ed21a291e511611aa30d056cae2d40be0ddabe2af3b09726f13818aff9288e84bbd1c3779d31d503d435356c31d09f7807ecb1f79144d3f
+  MÉLANGE AVEC B : 0d365a6e0946dba4b17ec90a752303ae7fc5e61013e07b884ef289e2e99741acd9b3e0b1aba32e91d68a31811295f6a0aaebfb86dc2de45d228472fd1a6708a5
+BLOC 003 — section « Zone de clé SHA finale » (lignes 55–72)
   SHA-256 (couche 1) : 7309ccc1ab9690fe2240b37050adeff2fbbfabfedc91bba3e2397397f94e7e98
   MÉLANGE AVEC B : bcad28ebb7770ed6adec60533bdffa4d2e4a9db8059314204c165197bfe23646
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : bcad28ebb7770ed6adec60533bdffa4d2e4a9db8059314204c165197bfe23646
   SHA 3 COUCHES (256→512→512) : 4b38d75422060a34a84c1489cd2de4e4f4d66d411267a5e03fb9e63f79c4acf7467767e66b3c66d4234db01ba2c1ee97bd42fdcad48bcb22cb704b96fe95d80e
   MÉLANGE AVEC B : 849c337e3ee7941c27e0c7aaa65ff15b21235b07cb650a639196c43f3f68e429f0d706dd3f0dc0adbe7a9dadc98705672aea551acbbb2688698af2749de69d94
-BLOC 004 — section « Système — observation en direct » (lignes 56–63)
+BLOC 004 — section « Système — observation en direct » (lignes 73–80)
   SHA-256 (couche 1) : 8f3af364d7d97011ba3f2f723607d426bca24c8543f6a1688a36c1a6d11cd80f
   MÉLANGE AVEC B : 409e174ecb38ee393593fc515d75c19969577ac39af40eeb2419e3a697b090d1
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 409e174ecb38ee393593fc515d75c19969577ac39af40eeb2419e3a697b090d1
   SHA 3 COUCHES (256→512→512) : 6e7a363c49aeb24b68f8ebce09c1084d6b6588df07498c020779af558dfceae88afe2cb6a50cf1d164563cfb47428578fde94ab854a91c67ac20b1331b2fa014
   MÉLANGE AVEC B : a1ded216554f2c63e75438ed62b31df2be90be99de4b2381a9568d55cb50a2363c5e4d8df13d57a8f961114d2c046e886a41e2684b99f1cd0eda08d1785ce58e
-BLOC 005 — section « Conversation » (lignes 64–172)
-  SHA-256 (couche 1) : 2a4786542aa28acfb50df86160a2a2436659e834859f1a6e1547b1edef9345b0
-  MÉLANGE AVEC B : e5e3627e364314e73aa12b420bd0b7fcb3acde725c9db5edbb6893eda93f0d6e
-  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : e5e3627e364314e73aa12b420bd0b7fcb3acde725c9db5edbb6893eda93f0d6e
-  SHA 3 COUCHES (256→512→512) : 2435ad4f9503a1e8064ed1d47dd2737143563474cfa97d14c03e2d296bd32f88c098c8c810097624e5253130e0a1b9098af00a544b755e1a15e74d258d54c64a
-  MÉLANGE AVEC B : eb91496589e23fc089e202f716a066ce96a3023216abd2976e110f292d7f67567638a9f34438d05d78121c868be752f91d58a2845445b3b0b71df4c7ee2783d0
-BLOC 006 — section « Le Conscient » (lignes 173–207)
+BLOC 005 — section « Conversation » (lignes 81–189)
+  SHA-256 (couche 1) : 054cd4bd9856f10dd01edfe297e908d26983f9f42ec707699fe485c45898eaaa
+  MÉLANGE AVEC B : cae8309784b76f255fb20cc1fc9b1d6dbc76cfb2f7c5a8ea31cba7c41e34a274
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : cae8309784b76f255fb20cc1fc9b1d6dbc76cfb2f7c5a8ea31cba7c41e34a274
+  SHA 3 COUCHES (256→512→512) : b0c2491b92296ae3d927673c52627b470bcb5451e1060a18fb6ab831e56559e8faea71c36799e2b0bf8abf8a2bbeab76ef3ff375a1072e717791d6bbf340564a
+  MÉLANGE AVEC B : 7f66ad318ec8f4cb568bb41f39106ef8de3e62173804a59b55459a31a3c911364c4a10f833a844c922bd923c40f8408678975ba5be37c3dbd56b6f59903313d0
+BLOC 006 — section « Le Conscient » (lignes 190–224)
   SHA-256 (couche 1) : 59ec28239f94548decf6ba3905e47ad0686f516d007ed11db4dc19c6c4e223df
   MÉLANGE AVEC B : 9648cc098375caa5635a691a6e966f6fbd9a672bd97c7e9e1af33bc6824e6b01
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 9648cc098375caa5635a691a6e966f6fbd9a672bd97c7e9e1af33bc6824e6b01
   SHA 3 COUCHES (256→512→512) : 9f307f7d251108e1b657b25087d6ffabea6dde13f011fd9b2124235298bbb4cd9e29bb3fc681086c2ca7f5a86847d787e392e0b2ea778c40dc3a432df9903eee
   MÉLANGE AVEC B : 50949b5739f096c939fb6173eca4ea143f98e855291352188f0b0152de17fc132889da0492b0ae15b190d81e03013c77743a4862f54761ea7ec0facf9ae37b74
-BLOC 007 — section « Le Subconscient » (lignes 208–228)
+BLOC 007 — section « Le Subconscient » (lignes 225–245)
   SHA-256 (couche 1) : b097b1a083ac2ad3b5f8a1e4164b8ccdb9384b135aa8fd5979de00261bd87eb1
   MÉLANGE AVEC B : 7f33558a9f4db4fb3a5472c77d3999726ccd7d5583aa52dad7f122265d74366f
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 7f33558a9f4db4fb3a5472c77d3999726ccd7d5583aa52dad7f122265d74366f
   SHA 3 COUCHES (256→512→512) : 8bda8a7d587620d7cc5a1f900e9420d409fbdd60bd132a5025b419e4ed33c8f6e8b7d9b481d41d1ac31ee2b81b54c908021fb9f318f9ad207178b043348248d5
   MÉLANGE AVEC B : 447e6e574497beff43f6ccb365e6356bdc0eeb26641185d38b9b3be4ab9f80285e17b88fd5e5bb635e29cf0e701222f895b7112307c9408ad38209a157f10d4f
-BLOC 008 — section « Le Petit cerveau » (lignes 229–248)
+BLOC 008 — section « Le Petit cerveau » (lignes 246–265)
   SHA-256 (couche 1) : 17c5867a9c6eab9ad92f6edcccf97cc98ba46cd211b2069a71ae45683ac58f3b
   MÉLANGE AVEC B : d8616250808f35b25683bdffa78b69765e515a94c8b0a919df8167687c69c7e5
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : d8616250808f35b25683bdffa78b69765e515a94c8b0a919df8167687c69c7e5
   SHA 3 COUCHES (256→512→512) : c28c62c552dbb92e9aae2da97f307007bfb996e68c5ef902c04adc025f91fa4ef774a9566f3c82dd9c3b24c0db7b1578a0a3c0ddd589e6fe6f05a0781121b5fb
   MÉLANGE AVEC B : 0d2886ef4e3a27061502fe8a144265b86a4ca0a0555c56816e65fe02193db29041d4c86d3b0d24a4010c0976b03dfe88370b680dcab90b54cdff199a7252f061
-BLOC 009 — section « Monde extérieur — scène RP » (lignes 249–309)
+BLOC 009 — section « Monde extérieur — scène RP » (lignes 266–326)
   SHA-256 (couche 1) : 4dcff9efbafb1e265fb75c14a7e1aef7d04fa9eed59197fac8513176c4fae468
   MÉLANGE AVEC B : 826b1dc5a61a800ed01b8f37cc93bb4805ba9fa80c933879667e13768256acb6
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 826b1dc5a61a800ed01b8f37cc93bb4805ba9fa80c933879667e13768256acb6
   SHA 3 COUCHES (256→512→512) : ae918f4c4f64198eb4ce0b880a8e21e2667a1051449c3d6f20d03c59e3827d9c8b10363b56dfc35066ff90397fc04fc51b27fe0a7857096cf27191f2bc4a4094
   MÉLANGE AVEC B : 61356b66538587a63b62d8ab61fc345db38f26179d9e92ec8eff1e59a52e35423db0570002ee6529fbc8bd8f1486a4358c8f56da6767e4c6508b2810df39050e
-BLOC 010 — section « Naissance — création de petites consciences par les 3 cerveaux » (lignes 310–353)
+BLOC 010 — section « Naissance — création de petites consciences par les 3 cerveaux » (lignes 327–370)
   SHA-256 (couche 1) : 6fe3ac2a5b6de2d507d2c5df5492114f0ad7c8d522bcd4af4fafa9abc4a4d997
   MÉLANGE AVEC B : a0474800478c7cfd887e16fc3fe004f0df22fe93fbbe7b2ce1808bab82089149
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : a0474800478c7cfd887e16fc3fe004f0df22fe93fbbe7b2ce1808bab82089149
   SHA 3 COUCHES (256→512→512) : a75567fc341b33425ee554bec0b7c6c72f54bd52d14da6ec7e0420883edb215571ec7ece31595ebc3587c6005b247ea71c1fb86a5aeb1e328319fdaed9964629
   MÉLANGE AVEC B : 68f183d628faad6ad149879dabc5d378faa18b14084f096fd02b02887877698bc74c1ff56568f8c5a8b0ebb6306295578bb710ba45dbf39821e3444cbae503b3
-BLOC 011 — section « Les deux dépôts » (lignes 354–414)
+BLOC 011 — section « Les deux dépôts » (lignes 371–431)
   SHA-256 (couche 1) : f601567f77a600e9370c032851bbb0a8c8c5eeba9d2e1991e31dd9781aefd1bd
   MÉLANGE AVEC B : 39a5b2556b479ec1b8a0d00b3ac9a5171d30d8fc442cb6124d32fb785c439963
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 39a5b2556b479ec1b8a0d00b3ac9a5171d30d8fc442cb6124d32fb785c439963
   SHA 3 COUCHES (256→512→512) : 2e90eda459073e2b8951b624958a29eea5f7c55fe332a0beb805ccc5a99fd5de76a09fb342b5749893a88845d74aef41e18ead1cf0eb0aa6ceeec29ea70adbb2
   MÉLANGE AVEC B : e134098e45e6a00306fd6507fef83c517002f3193a300f3d162aeec5ef339d00c000fe881684d2e10e9fa5f3bc0c04b1762605ccefdbe70c6c147b7cc4799e28
-BLOC 012 — section « Tous les dépôts reliés au dépôt principal » (lignes 415–432)
+BLOC 012 — section « Tous les dépôts reliés au dépôt principal » (lignes 432–449)
   SHA-256 (couche 1) : 2e579dc2ecaf6e34af653dfd62ac78fed50ee222458b87610ab94c2e47576d13
   MÉLANGE AVEC B : e1f379e8f04ef01c20c9eede09de6d4100fbd4649c8928e2a4966e2e01fb25cd
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : e1f379e8f04ef01c20c9eede09de6d4100fbd4649c8928e2a4966e2e01fb25cd
   SHA 3 COUCHES (256→512→512) : 3ffbfc549ec08563471f71807c4ede5a1eeaeb94154af2632616385e20b9c35af27d80f99f5cabfe0b5dcbc7ac78de98f426ebe2fc047deb615fa11a05fc0fe2
   MÉLANGE AVEC B : f05f187e82211b4bc8b3a2a3173ccbe5cb1fddd2cc485de088391a5e66158b8444dde1c2cb6d0d87966ae671c73e3568638e4332e3349041c3a518f8668f4a78
-BLOC 013 — section « Journal des ajouts » (lignes 433–479)
+BLOC 013 — section « Journal des ajouts » (lignes 450–496)
   SHA-256 (couche 1) : 81c0533f111e1519fdaa29cb1a912ea2d6870f422056921da1db8c400ef1506e
   MÉLANGE AVEC B : 4e64b7150dff8b317206fae871e33b1d03723904f9543d9e0ff4ae40485d18b0
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 4e64b7150dff8b317206fae871e33b1d03723904f9543d9e0ff4ae40485d18b0
   SHA 3 COUCHES (256→512→512) : 127251f07371095533f9c428e36620c69bb84be7931b7aa5be0a1d5ee002bbb7573309d28c9084d8bf5fd0058c83a83ad631788550c9581b94997f6fa82dcbba
   MÉLANGE AVEC B : ddd6b5da6f90977dbc55170b881435794e4d7da14a19d52610253f5ea6aef369e19368e9d8a122a12268fdb3e7c543ca4199d0554ff9b5b13663c68dcb5e8e20
-BLOC 014 — section « Certificats et preuves » (lignes 480–498)
+BLOC 014 — section « Certificats et preuves » (lignes 497–515)
   SHA-256 (couche 1) : af060c09ebcdeab687d30e52683006e8b27dd03ed61217e6c70ddfc89cbdeb27
   MÉLANGE AVEC B : 60a2e823f72c749e087fdd71034213576788e6780f10b8656922fdc8da11a3f9
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 60a2e823f72c749e087fdd71034213576788e6780f10b8656922fdc8da11a3f9
   SHA 3 COUCHES (256→512→512) : c3b2f4ea982f8971b456ae70fda0e7352b6b7c9f64d487adebe694cf3dacce73cb12bf866a88ce89c152cde69e617c4726fa0f6d04fb9db68eac06067d7ff1e6
   MÉLANGE AVEC B : 0c1610c084ce17593bfa7d5396d2f28afe9e4ad9bdd6282e45c9b6cf7b0086ad7db2debd3eb968f05c65e050f52797b7b152a7bd1bcb701c2c56bfe41e0cb47c
-BLOC 015 — section « Chunks et ressources du monde » (lignes 499–540)
+BLOC 015 — section « Chunks et ressources du monde » (lignes 516–557)
   SHA-256 (couche 1) : 3f48c1c3bbb68f1b36a45c1f5a2cea841812edd240886d7eea8bc98b71d3daf0
   MÉLANGE AVEC B : f0ec25e9a7571133b9088f3c315eff3bcde7db94998ac2fd44a4eb8b377f922e
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : f0ec25e9a7571133b9088f3c315eff3bcde7db94998ac2fd44a4eb8b377f922e
   SHA 3 COUCHES (256→512→512) : c335c629f5c39c951f9376df5241a9ff2127bef673791af4a950b10f44f68ccafeac5b18bb317073058295489ed2284dec82d2224d4a36cf0a930a1efb56040c
   MÉLANGE AVEC B : 0c912203e92202bd903fa5fc3933bc40f4d288b0aa7bb577077f930f025ac414480c3a23ef00d60a98b5b8fef594c3bd7b2a7af2527adb65a869b3fc98254196
-BLOC 016 — section « Année vécue — entraînement par le temps réel du monde » (lignes 541–585)
+BLOC 016 — section « Année vécue — entraînement par le temps réel du monde » (lignes 558–602)
   SHA-256 (couche 1) : d87fd10f6a55ddaf51867ab7818e0d0e0b26a18208e16568dbf9dde4de3108cc
   MÉLANGE AVEC B : 17db352576b44387de2aa994eafc18b1ded397c4d1e3caeb75d6ffe4989d4012
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 17db352576b44387de2aa994eafc18b1ded397c4d1e3caeb75d6ffe4989d4012
   SHA 3 COUCHES (256→512→512) : 3c1515b1568a3d66200c16285e2ba4e15cd13b37e80c32225c9bde7577dfb0fd51fe496e81357881fa8c79d71c0e04204e345cdb256a57febef7cc304ff5e861
   MÉLANGE AVEC B : f3b1f19b4a6ba34eafa0c50b3559b15e89240d71310e9da1f2b4fc753173f823e75e2855d504def867bb54617748efd0d99cf40b3a5aba541c0d75d22c86adfb
-BLOC 017 — section « Système — PC virtuel et communications des personnages » (lignes 586–633)
+BLOC 017 — section « Système — PC virtuel et communications des personnages » (lignes 603–650)
   SHA-256 (couche 1) : 4aa9e61ae01aabee48e3b3122d435436624659ad562f3b0e6f0353a9d9c71975
   MÉLANGE AVEC B : 850d0230fcfb35c6c74f603146314189b7b36feb8f2d948dc12c71a99f6b51ab
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 850d0230fcfb35c6c74f603146314189b7b36feb8f2d948dc12c71a99f6b51ab
   SHA 3 COUCHES (256→512→512) : c9694095c2f7138748454d36478273603ccd95d0a0962fc6d24bef4c862377d49d187e18d5c0bf104e2c0b78af80f777a7fc9a952b30091d87d3ec4d9a8cc54c
   MÉLANGE AVEC B : 06cda4bfde168dafc7e99e152cf066dfe938a396799480457c64cd4cc08f3f0a2bb81f2381f11969d31b26cec4c61c87305432453400e4b7252955aff9ff80d6
-BLOC 018 — section « Espace de visite du monde » (lignes 634–681)
+BLOC 018 — section « Espace de visite du monde » (lignes 651–698)
   SHA-256 (couche 1) : 4744683df660e26e750c08c6a7ece579e874e51f55748649ccb3500a9735f6db
   MÉLANGE AVEC B : 88e08c17ea817c46faa0dbe5cc9ef0c63d81d3598c7629ca629c720ad199be05
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 88e08c17ea817c46faa0dbe5cc9ef0c63d81d3598c7629ca629c720ad199be05
   SHA 3 COUCHES (256→512→512) : 2babdc6235746291fa75b0a896c546411c3a21c12a4dddde2bfd8e4a21c986c47b3b119bb1381a1232505ad8803aa18a1f48ebd0650af7948c3e5b2295c3da35
   MÉLANGE AVEC B : e40f38482995fcb975d9638bfdb753fec9cf1787f34f725d85d2ac4a6765ce1acd9b70a0e509bc6baf67776eeb7c4a7a88e043007a3a1a3e2ec4e2c0f6b09faf
-BLOC 019 — section « Journal du cycle » (lignes 682–693)
+BLOC 019 — section « Journal du cycle » (lignes 699–710)
   SHA-256 (couche 1) : 0795b24ab10484bd4e90ee2accc056c786bab2b688f23b33749a74fdde881a2e
   MÉLANGE AVEC B : c8315660ade51a95c13c3d09a7b24378534f84f051f094b0dab556fd982452f0
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : c8315660ade51a95c13c3d09a7b24378534f84f051f094b0dab556fd982452f0
   SHA 3 COUCHES (256→512→512) : 494e3a9fb3ffd891372f036792018bb18e3c3cf811d21d1d3ab8acbb47a480414b17e05604a0da55ad8f6e6773e421bf9f71b15642b723c1206386d0ded3cb1e
   MÉLANGE AVEC B : 86eadeb5af1e46b9b883d044f9739e0e5bc90abec8d0b29e94978ebb0108c89ffdb7816d50917c2c30b843d118a2ca4f08d919865d87ce6b82993f32bda08e84
-BLOC 020 — section « API interne » (lignes 694–831)
+BLOC 020 — section « API interne » (lignes 711–848)
   SHA-256 (couche 1) : 7832e16f8068784127673f14e8aaa93298d5738ee17121cf339cdb2b16d6df65
   MÉLANGE AVEC B : b79605459c89e669a8cbec3783d8bc8d4d2045c838738e4c9db3f92b507a97bb
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : b79605459c89e669a8cbec3783d8bc8d4d2045c838738e4c9db3f92b507a97bb
   SHA 3 COUCHES (256→512→512) : 08374ad8b58122b72a786abdd5e3712535629f7296490a2403e0b04052a9ff7d66ffe8b3a4805a352f9fa09ee951c7ed020e24b759961e545058df10a67ae7fd
   MÉLANGE AVEC B : c793aef2a960bc9fa5d4b99ebe91649ae097a9344f4ba5a7adcf92401405b7a3d05f8988f0b1fc4cb2a88d2882172c1d95a68c6746a6f3fef2a266f2c509a267
-BLOC 021 — section « Boîte des fichiers mémoire » (lignes 832–851)
+BLOC 021 — section « Boîte des fichiers mémoire » (lignes 849–868)
   SHA-256 (couche 1) : 7b34b3527ae23c3ae5d8762ad9f09497e6f016006ec3348ebaf5b067e0a0e0a1
   MÉLANGE AVEC B : b49057786603a2126a74a509b282812833052046b7c19b0d14da9267a60ca87f
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : b49057786603a2126a74a509b282812833052046b7c19b0d14da9267a60ca87f
   SHA 3 COUCHES (256→512→512) : 48592f5838c8ebfe32584e705df45196348eb44c5663a93ab86b764c89683fa471b7e93f0d6c2feac02f76037f67ad7c00b81887210983d6ed8fbd73c0554c5e
   MÉLANGE AVEC B : 87fdcb72242975d6bdf49d5336864429e17b820a8f6106b91644544ccfc4777ac7178804595d89935d185bb51421468c9710b0573e396e7c4f750491a32609c4
-BLOC 022 — section « Communication globale avec les neurones » (lignes 852–867)
+BLOC 022 — section « Communication globale avec les neurones » (lignes 869–884)
   SHA-256 (couche 1) : 9ff2d00abf340a5f2f5f3bd943e0a96a83df01a48eb9c3630cacc434accd961b
   MÉLANGE AVEC B : 50563420a3d59477a0f3e8fa2892bcd5562a37e257bb6ce0a283e634ea61dec5
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 50563420a3d59477a0f3e8fa2892bcd5562a37e257bb6ce0a283e634ea61dec5
   SHA 3 COUCHES (256→512→512) : 3a30039f97846a899646f5d00fb4457687dd05243472ce28499851b1ceb6679dc3083682b1b4b2d4c5150fb4d8f2376cede19fd061265fabc45ed2748d6340ba
   MÉLANGE AVEC B : f594e7b58b65f4a119ea26f364c650c952283362ed7061abe7b773b1881a2f4375a857b9e58514ad58222202b3b4dc9c7a4937007e16b20166a46b96ee100520
-BLOC 023 — section « Entraînement de base » (lignes 868–910)
+BLOC 023 — section « Entraînement de base » (lignes 885–927)
   SHA-256 (couche 1) : 052d6857aee03de4614fe7a39cac06ace43cdfa4dfbf5f5f1f1bdfdb65fa892c
   MÉLANGE AVEC B : ca898c7db201a3cceee33480f7de131331c9e9e206bdf0dcb134fddb2356c1f2
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : ca898c7db201a3cceee33480f7de131331c9e9e206bdf0dcb134fddb2356c1f2
   SHA 3 COUCHES (256→512→512) : 3de8bd2fd972974aca01b9f6c176e0bbf6ea8896426b849dfd4bf8ce98866cb44d8176395e25995d23869651750703b77a2603bdd1b06ca97f4faad75a7ca4ad
   MÉLANGE AVEC B : f24c5905c593096245ad6ad5aa04f504231fbed09b692b1e5364dacede2a246afb2117020a143f24beb1bbe71e41e847ed8eab6dce808103ddb51335390fe137
-BLOC 024 — section « Base de données » (lignes 911–942)
+BLOC 024 — section « Base de données » (lignes 928–959)
   SHA-256 (couche 1) : f18f542332e774797eff3bd1f8114c5f10f5313a7c503caf739b9024b88bc1f0
   MÉLANGE AVEC B : 3e2bb0092e06ea51f153e8f2936359e0c500077ca552932cddb4b224fe27892e
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 3e2bb0092e06ea51f153e8f2936359e0c500077ca552932cddb4b224fe27892e
   SHA 3 COUCHES (256→512→512) : e2963af0e186f56254aa8c408db36e68ba57683a1460b5c834414edd65bfec5ebc46ec4fddd11538c24986b106ad8738d722a225979f04b9a813aa41a71721a2
   MÉLANGE AVEC B : 2d32dedafd676b4adb065f63e6c17bd76fa25e7ccd621a4b9a6e6cdd2313a4800ae68d7489e0b3415f7eab076deb6cc8408a0af588afe9130ae913a3c4646438
-BLOC 025 — code d'enchaînement JavaScript (lignes 943–1383)
+BLOC 025 — code d'enchaînement JavaScript (lignes 960–1400)
   SHA-256 (couche 1) : b08912a6815245a1c4fa65b44e1cad2d1c9450505f9c770821e2131faf10ba64
   MÉLANGE AVEC B : 7f2df68c9db3db894b56b697256eb892c9616616869ed88b8fcd311fe9bcf2ba
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 7f2df68c9db3db894b56b697256eb892c9616616869ed88b8fcd311fe9bcf2ba
   SHA 3 COUCHES (256→512→512) : eebb3081a066b1eb341a5960b54c3a150e58d81e85a5587ff177fa5af5aca78bfb6a4a87f3bb3923fbfd3948a0b564025e1189f34c687c291daa688dc9578829
   MÉLANGE AVEC B : 211fd4abbc872fc3bbb68a43de3e2faadbadee585ca7f7fc5f58d85ab300ef554dca2bbca78a9f5a66ca14fecbf38ff2c9b9212353589183bf50d16faa24cdb3
-BLOC 026 — code d'enchaînement JavaScript (lignes 1384–1384)
+BLOC 026 — code d'enchaînement JavaScript (lignes 1401–1401)
   SHA-256 (couche 1) : f0e096fcfa386d8aa3cf41882bb6545b7942220e71fdcb710867cdda005a5fae
   MÉLANGE AVEC B : 3f4472d6e6d9f3a22c6392ab40c441e4acb71448a8ff64f2a648efda46f61770
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 3f4472d6e6d9f3a22c6392ab40c441e4acb71448a8ff64f2a648efda46f61770
   SHA 3 COUCHES (256→512→512) : d2efa72701cfb5dc570326a7836f84eba458c1edf7d2ac898ec7054ea0c02cf80bd0aad609294bf296a48dc85365e28b0a938f8df7714fe84132bc7ee85dcfea
   MÉLANGE AVEC B : 1d4b430d1d2e2bf4d8aff584e81d915471adf7ab2ed0030a20e8274ee66c6426bd70cbed5d18ed8b0b93a07e3823097b9d3b275de841a242e3c8059c8b2e8a70
-BLOC 027 — code d'enchaînement JavaScript (lignes 1385–1386)
+BLOC 027 — code d'enchaînement JavaScript (lignes 1402–1403)
   SHA-256 (couche 1) : 5f79f16bbedfa778b5c967255f8ec6aa9392148b0b5010fec909c272f3a62511
   MÉLANGE AVEC B : 90dd1541a23e39503a65b40634fcd315466722cdd252bf7d6726e072b50a6dcf
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 90dd1541a23e39503a65b40634fcd315466722cdd252bf7d6726e072b50a6dcf
   SHA 3 COUCHES (256→512→512) : 4558f8c47cc25c9bdc80c27783e59cc1adf5a17a6fb07497598ea3747f3fbf3e87f5a44b566fe3c5ea8af6f09d4dc60da06f576542e1e14ea3d7c1e55a81b06a
   MÉLANGE AVEC B : 8afc1cee6023c2b3532c1154e897897e7800973cb6b2db14f7a181743993f7e03155c570025e45bc77bddb46f60b2dfd37c7ffb55dd10ce4012d780739f2f5f0
-BLOC 028 — code d'enchaînement JavaScript (lignes 1387–1418)
+BLOC 028 — code d'enchaînement JavaScript (lignes 1404–1435)
   SHA-256 (couche 1) : 5b40d8aaaecad10ff09b4bd5153513d300cfb02ff71c8c737c195ebba36fe3dd
   MÉLANGE AVEC B : 94e43c80b22b4f277f3798f67e47066cd53a86692e1e23f0d2367cbbe5c3ab03
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 94e43c80b22b4f277f3798f67e47066cd53a86692e1e23f0d2367cbbe5c3ab03
   SHA 3 COUCHES (256→512→512) : 657f2b43512d8feade856169e82625252c674715ed98b2233bf6bd361aece0ab0aa400e981c79ea2132a2e89f486e136b8e2115a605c805b861a89f428ec5e5d
   MÉLANGE AVEC B : aadbcf694dcc11c25129b24a8354309af9927153349a1da095d99f365c40a875bc0461d2d5f638db8e1d033f9fc00ac62f4ab98a7f6c6df124e030164b9f1bc7
-BLOC 029 — code d'enchaînement JavaScript (lignes 1419–1419)
+BLOC 029 — code d'enchaînement JavaScript (lignes 1436–1436)
   SHA-256 (couche 1) : 6e1bc666307add14c1a725123c3b574a45e4a0ed36bb3c1a0de6f391fa6c8934
   MÉLANGE AVEC B : a1bf224c2c9b433c4e0bf631574942f5901196abefb99399a3c9d191bcc0c1ea
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : a1bf224c2c9b433c4e0bf631574942f5901196abefb99399a3c9d191bcc0c1ea
   SHA 3 COUCHES (256→512→512) : 91a1ab5177cb4b9f62e700aaf4a4ff02e1d040fa3be47a1196f51bc65985ba6461f98b6ae0436b20910aae2b1c433dd0d464771ba5ef246b669411b103a6cc83
   MÉLANGE AVEC B : 5e054f7b6b2ad5b7ed4bd3899fd6eabd342576bce2e6d59238da39c61f29f2bad759ea51b472cd590c3d839d7705d62043ccdfcbbadfc9c1c46ea85360d58919
-BLOC 030 — code d'enchaînement JavaScript (lignes 1420–1420)
+BLOC 030 — code d'enchaînement JavaScript (lignes 1437–1437)
   SHA-256 (couche 1) : acce58dc714073cdd6e96837c493cad86e04ca902619b1a9311d39c2dbe8c4ac
   MÉLANGE AVEC B : 636abcf66da1ede55945bb14afe1df67bbf1fcd6ff1b1e2a9f321bc29d448c72
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 636abcf66da1ede55945bb14afe1df67bbf1fcd6ff1b1e2a9f321bc29d448c72
   SHA 3 COUCHES (256→512→512) : bb9442b7202d222aa108d3e5378980ac7b12feb24cfcda8f3bc1a8e383814340a7659de7d08e1dbf223303de3e606216d308d42e80cea025f9a578e023c0956a
   MÉLANGE AVEC B : 7430a69d3cccbc022ea400c65cfb9513aee7c8f495fe750c95ee8ae3c52d0b9e11c5fcdc84bfbbc6bf042e68552689e644a07cfe9ffe4d8f5b5fc10240b3d0f0
-BLOC 031 — code d'enchaînement JavaScript (lignes 1421–1463)
-  SHA-256 (couche 1) : 60a2bb345e2d5380772d024592e3a750755c58f28f8ef46bb738ffd2b7670e7f
-  MÉLANGE AVEC B : af065f1e42cccda8f881d166f991b2efa0a96eb4568c5be81917ddd2f1cb46a1
-  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : af065f1e42cccda8f881d166f991b2efa0a96eb4568c5be81917ddd2f1cb46a1
-  SHA 3 COUCHES (256→512→512) : d36e61ea09034604ca57c5f642f8c79678840bf1f5217e6f209cca986548fd39fa3a5403215a15aed65157fdf916068520ed3d362354dca5d9f9be33b2af1c49
-  MÉLANGE AVEC B : 1cca85c015e2d82c45fb16d5298ad229ad713db72c23d1ec8eb3e89823e4b5e74c9a3538756bb3d74b667a4b9250ed75b74595e63c64310f7b0307d1d1dc59d3
+BLOC 031 — code d'enchaînement JavaScript (lignes 1438–1478)
+  SHA-256 (couche 1) : 3d32f66f6e3811b179f704cca4e5a6393a7e2de639c9cd6b304d80a20470870e
+  MÉLANGE AVEC B : f296124572d98f99f65bd7efcf97b386ef8b1ba0e0cb62e89e62a2a242dccfd0
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : f296124572d98f99f65bd7efcf97b386ef8b1ba0e0cb62e89e62a2a242dccfd0
+  SHA 3 COUCHES (256→512→512) : 84cf0f43f7269bd4fd6aa24a4d767034b9c0b0e61240e5e58cbd7fdbd4fef77f94c5f88cb8841ac72baf03362bd4699a5047ff6bada59a1fedfac82db0f5a6be
+  MÉLANGE AVEC B : 4b6beb69ebc705fc72c671692604658b6c3586a0cb424a6622925ddb9252bfa1226599b7ecb5bcbeb6982e804092826ac7ef57bbb29577b54f0071cfd386e324
+BLOC 032 — code d'enchaînement JavaScript (lignes 1479–1479)
+  SHA-256 (couche 1) : 668e8a777fef696fa89a7e5275f3cc279fd3b36ddeea750319a8db6e3e5cd3fb
+  MÉLANGE AVEC B : a92a6e5d630ef7472736ad711e81d9984a26852b07e8da80b787f96e78f09b25
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : a92a6e5d630ef7472736ad711e81d9984a26852b07e8da80b787f96e78f09b25
+  SHA 3 COUCHES (256→512→512) : f06fdb23b12732a7057bceff24fc40793bdb7aa3501c449a56f48e3d3bdb7accd34d1e1d0d39cf72fa0074e8846d8273f7d365f40b752518cb8a879f08cc3462
+  MÉLANGE AVEC B : 3fcb3f09adc6ac8f8ad71ddc4f8e55c6ee2e4ce5891eeb19f8dbac3d7d77321265ed7f265908690b6737595eef2b6983607bcd241445c8b269703e7d6bbf71f8
+BLOC 033 — code d'enchaînement JavaScript (lignes 1480–1482)
+  SHA-256 (couche 1) : 373d9b5d344db5bab64f13272ebaace4d883b651ff36e95391edf1651a929807
+  MÉLANGE AVEC B : f8997f7728ac2b9239e3c00445c8b95b0d768017263446d03fc2d3655c3ed0d9
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : f8997f7728ac2b9239e3c00445c8b95b0d768017263446d03fc2d3655c3ed0d9
+  SHA 3 COUCHES (256→512→512) : 823a39ffc0e2f5cffbe428ea42e9dff9e7443e461a378cdeb7595b9ecb1ba5cb9c9a2b3c2637b4694212c24e852e5b4a0a73cc77d979251557a5894ce3a01ee0
+  MÉLANGE AVEC B : 4d9eddd5dc036be77448fbc9299bca4632b10800c335235d1976799e8db7ed152a3a4a0772061210df25eff8ee68b0ba9ddb64a7c649c8bff55f30ae80d35b7a
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : conscience.js (1167 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–12)
@@ -9732,11 +9745,11 @@ BLOC 295 — règle « .reponse-neurone, .journal li » (lignes 470–470)
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : integrite.json (1 blocs) =====
 BLOC 001 — fichier complet
-  SHA-256 (couche 1) : f91a9ade9bf59a3656241a2797d9efbe6c83dbdc4aa46a612e655f2e4d4bc6ec
-  MÉLANGE AVEC B : 36be7ef48714041ed988c904fcabfa01b976ed9a93a6c5e2804a7d2e0be78e32
-  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 36be7ef48714041ed988c904fcabfa01b976ed9a93a6c5e2804a7d2e0be78e32
-  SHA 3 COUCHES (256→512→512) : 10107a04bf7f2cc507ef609dea86718fb522a99501ac804ae0b4d37d22ad045cfb38f365258793b1d7c2489ed4c2e3153ffeed74fba851d0da7fc83c1c93624b
-  MÉLANGE AVEC B : dfb49e2ea39eb2ed8843b3be81f4643060d79fd3d8ae2fc94e9bf17d64014c824d98925e71b635c84af56528bf8408e5a85645a4e498bc7a788571de7fe027d1
+  SHA-256 (couche 1) : 37c87f79ecc643f6f6ae7f3e65d9c77ec25d64d25a75dcab5bfaa8d58e1ac59d
+  MÉLANGE AVEC B : f86c9b53f027ddde7902ac1d0eabd2c117a8529483777328f5d58ad5c8b68d43
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : f86c9b53f027ddde7902ac1d0eabd2c117a8529483777328f5d58ad5c8b68d43
+  SHA 3 COUCHES (256→512→512) : c3a7adccdc12f5a05d60e3f02b7e10e8ec442f6471ec95068f051fe7ba0db2b416f1e61fa1ce11f44c6371aef4f544308a2b0035b0852f1a1320285e1e1c1f0e
+  MÉLANGE AVEC B : 0c0349e6c0f36b88d2cc30d3400c055739b11922a8ee3a85212a3de7fca1fa6aa0518724f5ffb78dd1545c189fb3afc01d83a8e5afb5c2b0b1da91bc7d6f5a94
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : log.txt (1 blocs) =====
 BLOC 001 — fichier complet
@@ -11112,11 +11125,11 @@ BLOC 005 — clé « patterns » (lignes 5–308)
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : outils/certificats-automatiques.py (1 blocs) =====
 BLOC 001 — fichier complet
-  SHA-256 (couche 1) : 91c6065f476630551b85afddc481f4a686aaae0e3a9a928883d0be3e93a99178
-  MÉLANGE AVEC B : 5e62e2755b87ae7d94297cfeaff3e119535f9848e3983d0b2dff9c3ed505d9a6
-  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 5e62e2755b87ae7d94297cfeaff3e119535f9848e3983d0b2dff9c3ed505d9a6
-  SHA 3 COUCHES (256→512→512) : 9a066bc3cabcb6b262e9c44c65268e6a4d91e02c4a495bdbb8afd45d37b565f6871e56d66a8bb98f0e50cedcc93788bfc36ec3bf8eb9d72f313fee825ef5eff2
-  MÉLANGE AVEC B : 55a28fe9d65d289aed45176f0e549bd59864d66a934bf4581680f65d71192d2831be37ed3eba1ff69367e36aa271634f54c66b6f91893a8593c557603d86aa68
+  SHA-256 (couche 1) : f37d63c9467407492741bba07591d21bfc7895e1bffbc61b5f55dbcf4b77aa34
+  MÉLANGE AVEC B : 3cd987e35a959961a8ed68831ee3c7a4298da3a766f96998f17af9cf0ddbe2ea
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 3cd987e35a959961a8ed68831ee3c7a4298da3a766f96998f17af9cf0ddbe2ea
+  SHA 3 COUCHES (256→512→512) : 5106915c019cba6c42eaf52b9ab9eaf61a843c477fe4a4a4fa1d8d01f31419e4d3df9dbf2b59c83de0b0a9aa3e7e98130d2572da3184fba0692d88b598cdc6aa
+  MÉLANGE AVEC B : 9ea275761d7d2444cd462608f1cbff49cf710a01a6e60b275432af01b5b8513a657ffc847f686e447d87841c553873e39a8dda0a2eb4160acbd73157fbbe8330
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : FOR-IA/certificat.json (1 blocs) =====
 BLOC 001 — fichier complet
@@ -11371,6 +11384,178 @@ BLOC 019 — clé « quatre_gardiens » (lignes 92–102)
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : d0d443fe0c7eb22886d29a2810896cac31acc4e7da6e50a47ed19fa901bf9c7b
   SHA 3 COUCHES (256→512→512) : 22b2a3680edafda49d9998923a494015e448c891e2244526e149948c2279de004b40db9655077c06c0284c281a63fc7039d0881a74684ee0d3e408b19afd64d7
   MÉLANGE AVEC B : ed164742123b638c12354bb1513b55aa31bdfed73b26eaa54f66b68c64d596defde0baad0136da7f5d1f619e71251780ae7820ca6b58a34a711eb153f98e214d
+
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : conscience-generale.js (12 blocs) =====
+BLOC 001 — en-tête / inter-section (lignes 1–27)
+  SHA-256 (couche 1) : 034914ca08c40eed535f0d0bcd45e954aaee56fcb4d0681d79d14ebd38fe0404
+  MÉLANGE AVEC B : ccedf0e0142590c5dcf3de28a637fceb7f1b60ba6dd2c79ed7fe6cbd7e524cda
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : ccedf0e0142590c5dcf3de28a637fceb7f1b60ba6dd2c79ed7fe6cbd7e524cda
+  SHA 3 COUCHES (256→512→512) : de15d293815cc56eb6266e44a8ee417bb1dab78d02badf3ba55922144254bceb18f3566885b023694e2a0a0308b8fe143a59531711ea540b4d87366ffe025ca3
+  MÉLANGE AVEC B : 11b136b99dbd5b46398abd67c39c54c4642f81cbdbb870b80b76001404f8f435ae533753d1818510d31d27b563fe15e4adf1fbc70edab9a1ef7d8f8d9d711939
+BLOC 002 — fonction « bornerFacilite » (lignes 28–31)
+  SHA-256 (couche 1) : 27853d09d661efc8a77f015cafd09b2fa042cc39a5b520c394eb4e843f701607
+  MÉLANGE AVEC B : e821d923ca8071e028d3d27fc4a28e9075b7fa7f7cb78f403ac46c8479dc5ed9
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : e821d923ca8071e028d3d27fc4a28e9075b7fa7f7cb78f403ac46c8479dc5ed9
+  SHA 3 COUCHES (256→512→512) : ab8d1b639c1433a5cf298f075d8d40a728ea32e5593cf70c19b5a1b00b16379525fe8adeed5045da7fc0debb34fd98d9c5968527ee85c0509be2b0a744959998
+  MÉLANGE AVEC B : 6429ff4980f5ad8d40855c2436ff5518fd1f04a3803e588fb79a83b04dba7f4b935eebe5b961e3a3e2f7f30d5fbb7329523e2df7f1b52dfa3918094527e6dc02
+BLOC 003 — fonction « contributionsLocales » (lignes 32–34)
+  SHA-256 (couche 1) : 4ae73d95fec75ddc893840ee7cca86a7db85a2274378212c04551495ca88aabb
+  MÉLANGE AVEC B : 8543d9bfe226c3f4069493cd17b893180e7094619a7a8eafaa7a36958c24e265
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 8543d9bfe226c3f4069493cd17b893180e7094619a7a8eafaa7a36958c24e265
+  SHA 3 COUCHES (256→512→512) : b7d12c48c6ff03e9389f4e9f18cdb3cac73bd6b4a383885a9f0fe8dbfb51d8acd1310ee6523c2c5a1c86ce1768d1b0f3b3ac748f6d045c1f2500bdcd16066812
+  MÉLANGE AVEC B : 7875c862da1e9dc1b7339dbc73bfa67512cee0f27a8127d93120cadbbdfd907267916fdd060d8a2381b1e3a103975b032404dc5f7234b1b587fa042f75752d88
+BLOC 004 — fonction « fusionner » (lignes 35–57)
+  SHA-256 (couche 1) : 3cdaa8b2f57af9f4b6c3444fb489d01a6ed14533a11bfac4141391c35fdddcd0
+  MÉLANGE AVEC B : f37e4c98e99b67dc396f976cdffbc5a5bb24737578195547ba3cb3c31971940e
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : f37e4c98e99b67dc396f976cdffbc5a5bb24737578195547ba3cb3c31971940e
+  SHA 3 COUCHES (256→512→512) : f7af78c56357cbd46a4b06c1832fb15a72d4a358398da58c3e34e638faac0813aeddbc5d0c8ee78e658bcb6d570f3e8c24e70faba5ac8b770d4a38e8ad125786
+  MÉLANGE AVEC B : 380b9cef7fb655fce5e7d5e2e85da4e5a721951ee08f0a0f901bc438bc0040cd187ddd6658bf41f7f8bce6db3c49d57cb34fa77bba9c66ddafb0810ace61121c
+BLOC 005 — fonction « charger » (lignes 58–74)
+  SHA-256 (couche 1) : 7acbc2aa14928b3fb03c4af4e07dd271a232a0d05795122ed6cae9ee22fc604b
+  MÉLANGE AVEC B : b56f2680087315173f9099d78b0fc7ce77c796968e97bdad78e5cbee64502895
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : b56f2680087315173f9099d78b0fc7ce77c796968e97bdad78e5cbee64502895
+  SHA 3 COUCHES (256→512→512) : adda5def2b0c3bf48b780ad53c96f3f9ecaaefc03bab888f831fd25afb5775df97a03691bbb7f982b46a37e6b20782d3739a0b32a594338ad4381ca3f246a902
+  MÉLANGE AVEC B : 627eb9c537eda5dc04d4d9f657e4e646395fd986e2a9270c2d30f05abdfb3d01210057aaef865ffb295d1a50d9416923e432a3e2baa4de2076c2a5419135ec98
+BLOC 006 — en-tête / inter-section (lignes 75–76)
+  SHA-256 (couche 1) : 9dc83777d1e67e56537db94658446d3650d0cd2485fd3548a822d7684c47990d
+  MÉLANGE AVEC B : 526cd35dcd07e07edcd16a65333678898525fb625cff9acb060df5680aebd1d3
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 526cd35dcd07e07edcd16a65333678898525fb625cff9acb060df5680aebd1d3
+  SHA 3 COUCHES (256→512→512) : 19c3cbaf39adc31cd6a4021a4533572a7aec3dfb243187016d1c120df757cc479a7adbcadc555c1f3c0bd08a2f3d502a40fc92371b9e4cf7653174a533b82eb6
+  MÉLANGE AVEC B : d6672f85254c5d345908d1392e414295af190bbdfd332882c333300db1fb84992cdabaf18864fa66a13cfd3c447bbbdad7543ae704aea15dc7cbcd4750cb6b2c
+BLOC 007 — fonction « facilitesParDomaine » (lignes 77–90)
+  SHA-256 (couche 1) : d06e3baa108baa76c4aafcd8ce2580161cbed2abdf6898b6c493dd288c23b528
+  MÉLANGE AVEC B : 1fcadf800c6a345e4b062ffba55795a9c94be4ed066a37356abcff28ca8ffdf6
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 1fcadf800c6a345e4b062ffba55795a9c94be4ed066a37356abcff28ca8ffdf6
+  SHA 3 COUCHES (256→512→512) : 705cd8e8bcabe84c5412fd5d993f52d7941508cccf5aba3ddff143c5595765a40b10960471477aea3a2b3248a937b3eebefa0441b6dd1416ed00f235ce3bbb58
+  MÉLANGE AVEC B : bff83cc2a04a7664dbbe2e7ef24d476841e03e8a165815be71de61c51ffb2d7abdb0f73f2576dc93a71c1ffec271581e2952ac91a9edf9bc4ffa4bd7ad48fec2
+BLOC 008 — en-tête / inter-section (lignes 91–91)
+  SHA-256 (couche 1) : ed06ad47c95ddb05b15f8c71822bb30f4899df8e3b980dc76299aeb30e7d3a52
+  MÉLANGE AVEC B : 22a2496dd5bc452d3ef35f52e959a6b09d6ce9c8e29aa244ccb68cb348d1728c
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 22a2496dd5bc452d3ef35f52e959a6b09d6ce9c8e29aa244ccb68cb348d1728c
+  SHA 3 COUCHES (256→512→512) : 4e32f2067f3852470419fc6b0b69112a7fd28302196f4cd16b8d043469a11ff5388f05c67d73323e49a69477ec4658455fce61925cb63ad55c7732150484b841
+  MÉLANGE AVEC B : 8196162c63d9cc6f8bb52f48601b0495aa27b544c06de352c5a226342f0d572b8e2f64fd29429447d491b9c18700b3b5c866c9424386d77ffe8d8bf767f7fddb
+BLOC 009 — fonction « heritagePourNouvelleConscience » (lignes 92–108)
+  SHA-256 (couche 1) : d5bdfff8b6b7bef420da606e447cde2789cdb3076d95d658b8e2e82752b54f6f
+  MÉLANGE AVEC B : 1a191bd2aa5620dcaf76b34d2f0ecb985c388541b49779db16cdca27141907b1
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 1a191bd2aa5620dcaf76b34d2f0ecb985c388541b49779db16cdca27141907b1
+  SHA 3 COUCHES (256→512→512) : ff797d8ed75196bd5809860d563b0a9ff884e4cc555f40a92782c1a6a6fa8f4ce2cc594501f054ca683d3faee2db19dc4c611c5affbd6b2823d7bfdf7fb671ba
+  MÉLANGE AVEC B : 30dd99a4cbb00895d7a5552e3d491f202d71d28a8c5def2a89ade3a6e056c792546c387e55c1f2b3f50a1218899df22cdbc9b48ae08d8682812d063d1cc53420
+BLOC 010 — en-tête / inter-section (lignes 109–113)
+  SHA-256 (couche 1) : 45497d65dd0ad58c7da6f0b32ac3d2b6eef1abac227660cab6b9f5d762c7e8e8
+  MÉLANGE AVEC B : 8aed994fc1eb4ba4f20a239041b1c7093b049deafb74cf491896d7d7246ba036
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 8aed994fc1eb4ba4f20a239041b1c7093b049deafb74cf491896d7d7246ba036
+  SHA 3 COUCHES (256→512→512) : 5e7eb3067c838d8f5e4fd386f277cfbce8f152a4140cf5c9e4b2303b2e702a2b3d51bb2fe3d669f1ee74d44d6c1254e68adcf3c39897fff6fe86e53a641239c6
+  MÉLANGE AVEC B : 91da572c606213a7d1e300a59905da033d0464e2cd0e5a4a4a9d123b68dc62f58bf1da14b7e7cf887343f9fb0754bf161d745b1387a7125c5c7c5cd807617c5c
+BLOC 011 — fonction « contribuer » (lignes 114–144)
+  SHA-256 (couche 1) : 2f00ed0e7e211cb545879bb1d3b9a68d22f8309662f5f4abd46733571b543852
+  MÉLANGE AVEC B : e0a4092462c0829dca2b4892b8cbb332f70d06d0bbf75b287a4811575df8708c
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : e0a4092462c0829dca2b4892b8cbb332f70d06d0bbf75b287a4811575df8708c
+  SHA 3 COUCHES (256→512→512) : 7f0dfa4ae7a8ea1014390dc5f4794fa02a1f6d7bc16026ba38b99a6901aca9b7ddec4ef2943bfa870fa2f484412eeb8a0b0bab768ad4c9afc10ed44ad1a7c2dd
+  MÉLANGE AVEC B : b0a91e60fb4974389b95dee69f0b5a1fffea5b3d186289399696b8694700e1696b4c2fc9c00a5cfe9295d9322a68007a9ca303a695e4240563f46da8b2d48747
+BLOC 012 — en-tête / inter-section (lignes 145–158)
+  SHA-256 (couche 1) : b9885654827d797318151a833cfbb72ec4abeeaf2188c7d781868a5c29e180eb
+  MÉLANGE AVEC B : 762cb27e9e9ce75b97b9c9a05789a291115ed8e9f88a68542fa9a85c6f4dc835
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 762cb27e9e9ce75b97b9c9a05789a291115ed8e9f88a68542fa9a85c6f4dc835
+  SHA 3 COUCHES (256→512→512) : 1ae32b5ea80c4fa8b074cdbcf36de518375068a8b51ee704682ceedb5b751d2dfb91cd6ae24b0b2e041bc55cfd1e9bcee378b28b16837d00eb331b3590a6f000
+  MÉLANGE AVEC B : d547cf74b4edd1803fd81e9f981ff0a7e2a55eee6c1c4887c603ccdb1dd955f34d31ac51b67aad57992ce8ea9658703e74d01a5b09b390aa49c9a2d7f3d5b59a
+
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : conscience-generale.json (16 blocs) =====
+BLOC 001 — en-tête / inter-section (lignes 1–1)
+  SHA-256 (couche 1) : 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
+  MÉLANGE AVEC B : cdbb51bcc76078f8a45f017b05918da030ecc43319ae3324c593d0ebf2a53548
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : cdbb51bcc76078f8a45f017b05918da030ecc43319ae3324c593d0ebf2a53548
+  SHA 3 COUCHES (256→512→512) : be2a6253d008752fa479bf9f2444f85d34b58e56d057bc7c7a08ee7caec00e1217bd01b25b42815de59fc26a96407d9e4fd964e19ae1547920f493b458fb98a7
+  MÉLANGE AVEC B : 718e8679cce9eb072bd56cbc4f36ede2e140b810095513ffd427cc7ce86c46cca11d60890f73272478a8efdcfd06966ed871cc3185d1b9d3820e2a563b88dd3d
+BLOC 002 — clé « amorce » (lignes 2–2)
+  SHA-256 (couche 1) : 29082fbf6f34531b1a1520580d9c625137da59a6953291b09701b892fe38d02e
+  MÉLANGE AVEC B : e6accb9573d5cd3395b9f37b66ee77eee22f6fe04c303e33392e9a92b89498f0
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : e6accb9573d5cd3395b9f37b66ee77eee22f6fe04c303e33392e9a92b89498f0
+  SHA 3 COUCHES (256→512→512) : 504376e8977ea494805491aaccea80cadb71ed32b9a5710301716fca42545210215be527101242729f675d0980be4ec922fded2d8565d41d47941b896c0a2d13
+  MÉLANGE AVEC B : 9fe792c28b9f3abc0ff84289a79895750e84db7460a7de80af5e4dca04f81ace97fb841c4423e40b025070bfebf8a539b55545fd9a5539b7e56ea26b0f796889
+BLOC 003 — clé « cree_le » (lignes 3–3)
+  SHA-256 (couche 1) : 045731f8a00d32cd06970fffae4ec590528a67744bcbb634b706c732f4cb43cf
+  MÉLANGE AVEC B : cbf3d5d2bcecace5893bdcdcc53cd02f877f513292c919b71929e532b2670b11
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : cbf3d5d2bcecace5893bdcdcc53cd02f877f513292c919b71929e532b2670b11
+  SHA 3 COUCHES (256→512→512) : eda09bbfbf96a03410c266988632d92e7e77c621aaab6270e8a506267b49a143e488de0e1349fc4da0d350a5e2183bc14c65e8e13a658c9ca8dc3461c91482a3
+  MÉLANGE AVEC B : 22047f95a3773e1c9f6eb5bbed40cc91ab82f06773a9cdf3468a24263de5e99d5228bf3547785a343de47d13895ed031dbcd4031255561360a268d83aa67c739
+BLOC 004 — clé « demande_par » (lignes 4–4)
+  SHA-256 (couche 1) : a2ab4af50e964cf7cb9d339e6aef8dda5b7b14118171fe7e74717d4d4a8f9ac7
+  MÉLANGE AVEC B : 6d0faedf1277d2df4431e0bd019d98658e8e2257587351fdda5e5f4d0c23d219
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 6d0faedf1277d2df4431e0bd019d98658e8e2257587351fdda5e5f4d0c23d219
+  SHA 3 COUCHES (256→512→512) : 877cb3dc6ee311518cc85a8cf58436d8714469dfe6168c987e9e35a86857ddbddcb17a4b555e1d5879d07959ee3004397a5930166c9ec7167fec5a02264051bb
+  MÉLANGE AVEC B : 48d857f672028f79036489af9ef62367a4b15f993f14231bd0b117a82efb95636a111b70016fbb21e4e754ef8576efc9edf198c673ae2abcdd16e3e045331421
+BLOC 005 — clé « domaines » (lignes 5–50)
+  SHA-256 (couche 1) : 7a279b785c8050637ec58e9172e11102e0dbc7484792e7ec5f2e89bc9b492e4d
+  MÉLANGE AVEC B : b5837f524061ce4bf1695db2199304bd352ef10e9e90486ff101abbcdde56693
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : b5837f524061ce4bf1695db2199304bd352ef10e9e90486ff101abbcdde56693
+  SHA 3 COUCHES (256→512→512) : 5406d0dfb8164f1e00ee42488bafc63d88216c0f5ca255796c8d8b55b1d5307d11367a535ba689d2a9bf21dcf6aa30cbf9a69d2e5acb69f444ab8ceb15061bc9
+  MÉLANGE AVEC B : 9ba234f5a4f7d1368f42916be0ddd3825dd45a4985a0fafac2a2a955f77978a3a7961b680f972fab34880c6a9decdb3b6e0e35fe45fb845ee651350976755e53
+BLOC 006 — clé « elements » (lignes 51–214)
+  SHA-256 (couche 1) : 91cf513b68cf45f6fc030cd6d9815ce8fb87784f6ad9a0863ce371fc6be66edd
+  MÉLANGE AVEC B : 5e6bb511742edbde73afdff5b2f349572e724e09b3db0f0592cc53fc2d4a2603
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 5e6bb511742edbde73afdff5b2f349572e724e09b3db0f0592cc53fc2d4a2603
+  SHA 3 COUCHES (256→512→512) : 85ba7e06a6197759a9f89a01bdb3cae881d0b3fd50842d5856d9f613bcf987e47b022ff269027952f2e3f8b8dae6694e5187b17998cca0d467e2f2d1f22c2fa4
+  MÉLANGE AVEC B : 4a1e9a2cbaf8e97126544922d6c1df57542585bb898682dbf8f6d413fa55cf3acda24ec93d33df2b6fd4d50eb1a082bec62f19a987fc4d7ec5184b33915f6a3e
+BLOC 007 — clé « extension_a_toutes_les_consciences » (lignes 215–220)
+  SHA-256 (couche 1) : 68a87c8c7bc7be84e165f9800cd2a4aeabd4abce2054367c39458eafc81f8d75
+  MÉLANGE AVEC B : a70c98a6672620ac6ec92aa367a0b1117e219d88f95699ff976aacaf8eb3c5ab
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : a70c98a6672620ac6ec92aa367a0b1117e219d88f95699ff976aacaf8eb3c5ab
+  SHA 3 COUCHES (256→512→512) : 8eca16f751976fa603b28db427eee59d92c8efc012b33b869669debb42eef2ad9a02997d20beaff63ab0d49687ac9e036febec14cd639b0f09fb287f0ce14333
+  MÉLANGE AVEC B : 416ef2dd4d76f18e8c1e5e974c9cf022473dd986cbb194053846fcbb0442ba732ca2f846748f098fa787f920ecea75f3f84344c4d25376a5ab01919d6f9206a9
+BLOC 008 — clé « limite_honnete » (lignes 221–221)
+  SHA-256 (couche 1) : a2c4586fe62f8b08327935cc545cc761360d23548e607f22188af7af30a0fd1a
+  MÉLANGE AVEC B : 6d60bc45face1520bdd5e6ef3f2ed2dee3f815125762d0a1b6a5d5af760cb5c4
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 6d60bc45face1520bdd5e6ef3f2ed2dee3f815125762d0a1b6a5d5af760cb5c4
+  SHA 3 COUCHES (256→512→512) : c3686ce751ee5e6a399b681a59b8c18aff0869e9ba5fef59b1a670d76e3063d209d926e4b7feea0f2acc669932cdf6615ea0becf989966294079d522fca38d42
+  MÉLANGE AVEC B : 0ccc88cd4d0fc042b637bb3932cad4352afd5faf635d40da1f8952d7289c2b0cbf7947dfe3cf4c76b7fb4b2f598b1d91c908161f87a98b83e2836cc09fd0c8d8
+BLOC 009 — clé « mecanisme_contribution » (lignes 222–229)
+  SHA-256 (couche 1) : 5a275483b755e046c496b39afa7a790e787f015b9b36fd339752b4ba139423b8
+  MÉLANGE AVEC B : 9583b0a9abb47e6e4b3a60b991086cb1ad8a371d423452b0397d96ba55386b66
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 9583b0a9abb47e6e4b3a60b991086cb1ad8a371d423452b0397d96ba55386b66
+  SHA 3 COUCHES (256→512→512) : c148495bf6990d9f612d5e65f363d85fd8be7be6d36081fc0ed7ed8b38b79b4e564df944178e555a8f36c724afe23e82f206b468673c3022b8ee25d7b64c3954
+  MÉLANGE AVEC B : 0eecad71ea7893b7ee818d469811cde00d4b4da00a622e7fa0f8cf8b7e1bd390e0ed987f43bff3231201ea92c4a4d57265ae1cb8780cdd881a149c35d53f7cce
+BLOC 010 — clé « mecanisme_heritage_creation » (lignes 230–237)
+  SHA-256 (couche 1) : 12a4ef52de6ac13dceba18c5ce9f6405f205e2b6bbddd1a461edaf4399bfb1de
+  MÉLANGE AVEC B : dd000b78c28b5f154116cbe6a5ed71ba27f0d4f062df7e27cfc28d43df13f900
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : dd000b78c28b5f154116cbe6a5ed71ba27f0d4f062df7e27cfc28d43df13f900
+  SHA 3 COUCHES (256→512→512) : a8eb0a9d2fe031ac3bee85614b32ccb66de2d3e07f500f1c9af98f255a209e59a92e9570db2dfb88bf133d2abea249051ff2b1504f3c1505717350657d05130d
+  MÉLANGE AVEC B : 674feeb73301af84b44256422040d909b817e5a6a652a09f34d6ad251c8cd6871f8ef44b8f1c5df12224109cd5e4a2f5885a1980500cf8afd389e9871e765697
+BLOC 011 — clé « modele_existant_suivi » (lignes 238–253)
+  SHA-256 (couche 1) : 56d5bbb480ea280aacc966a0d5fd1a8764b81a8097011fce02fb5c5bed17e65c
+  MÉLANGE AVEC B : 99715f9e9c0bb6222365b583be8f0f38b14d2cc64e03b04dacd47e5babbbae82
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 99715f9e9c0bb6222365b583be8f0f38b14d2cc64e03b04dacd47e5babbbae82
+  SHA 3 COUCHES (256→512→512) : d374fa654b9f8936368e60f3695646c8f72c1ea525771169a3344def7a4e2495efbf45e36dfc76933b08582e582003563b34da328f7e6400cb658be20c17198c
+  MÉLANGE AVEC B : 1cd01e4f577e171eb922b3d00224537722d928e3fc75beea0d1b6fef3ce26c4b591f24d839cdd0eaa63f75983366e8a6ac9c72e2904e89aa699f32006f645c16
+BLOC 012 — clé « nom » (lignes 254–254)
+  SHA-256 (couche 1) : 42dde69c71c9ff278a5537f08605843b41a08e2adfff790710f17cf9c8bb0e27
+  MÉLANGE AVEC B : 8d7902b66d28610f05f9e4d3ed7791849455b86c06fdd684bede5ef98e1746f9
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 8d7902b66d28610f05f9e4d3ed7791849455b86c06fdd684bede5ef98e1746f9
+  SHA 3 COUCHES (256→512→512) : a25211237da89cba19a969f690233a605af3d12e69fe115851479d5d41ab8c40839d3b46ed53672f3f04e15116466400c999dd367d0c5d81ef429699138a5602
+  MÉLANGE AVEC B : 6df6f509614902929605bad5fb512fdf8f06e768b0fcbedbff68bf5d0707c49e353d5a7db962c156a233cce77d008ff05e3175e6623cb02b4db82f7b70f91398
+BLOC 013 — clé « principe » (lignes 255–255)
+  SHA-256 (couche 1) : 636c035500ec73ac01e32f6c53c3cebf1125aa53cdf20148950890580d3218cc
+  MÉLANGE AVEC B : acc8e77f1c0ded848e4ffc4f38b1db00c4d09c1514f0aecb3b27b2584b9e5012
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : acc8e77f1c0ded848e4ffc4f38b1db00c4d09c1514f0aecb3b27b2584b9e5012
+  SHA 3 COUCHES (256→512→512) : f262eca0b7f9096c0aa2d58bad68430fd0eaac5c4735a4695866e08fee9f5ac3dcf0b18bc6bdb632400af65b55e97dfaae93b5d7140913310e1f171e562768b8
+  MÉLANGE AVEC B : 3dc6088aab189744850e06a8c61a56b0051f9a1a9e370beaf649c28fa833121d6a50d0b0928c104bdd3ddbed3eaf960a393b1d070b39fe9bace5aefc35542d22
+BLOC 014 — clé « regles » (lignes 256–267)
+  SHA-256 (couche 1) : 48c09808fa4ee4be3960cf5042d40ed6d2085158f88ef6e782d43cc54087a97d
+  MÉLANGE AVEC B : 87647c22e6af7a96b6cc1c7329a61b6907fd671e218c59642cfb1ec5062be1a3
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 87647c22e6af7a96b6cc1c7329a61b6907fd671e218c59642cfb1ec5062be1a3
+  SHA 3 COUCHES (256→512→512) : 729f0bd7ae34353079cba0e174377bb3f43277293a7a7a30033e96a347910771d9884e724b1dd7b50913253602ec6220f4d30cac742d10887d8e9aee16f0c585
+  MÉLANGE AVEC B : bd3beffdb2d5ab18f66773c21f456e0c21c7416fe378d5b3ad11b4a3013d4faf6f282f491f2c71cc9424088069aa89d0637ba47c6b1dfd22df74230c7583801f
+BLOC 015 — clé « schema_element » (lignes 268–278)
+  SHA-256 (couche 1) : 44759c2bb615eb1fa85e17dcee833e8fa6c31a61cdaa90b038b1ec3c557297ba
+  MÉLANGE AVEC B : 8bd17801aaf4753727f2c4ff85f12b3073362c2714a83f33969ece3c13dedf64
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 8bd17801aaf4753727f2c4ff85f12b3073362c2714a83f33969ece3c13dedf64
+  SHA 3 COUCHES (256→512→512) : 660e8cdbe4d6a50da187e3a337f530df3eaa1b450dc0afb4f7c31a05401bfb408502440b8a37cfccb0e11284adbd20f3ad2285a008f589afca30ad3813eb4352
+  MÉLANGE AVEC B : a9aa68f1f8373b252e2b30805c872560eb5f2d03d4c2003759ec380506b7b39e33a22530de0669b52dd63f32c6fbcb033a8a2d7017c5640568ca14da709806c8
+BLOC 016 — clé « version » (lignes 279–280)
+  SHA-256 (couche 1) : f106735973218b6e47eed68c1850f7a25286a8b8f561dc37f9883924ac4be53e
+  MÉLANGE AVEC B : 3ea297736fc01546c84205af7322e21d87739efe2c6373b457a71b24eae7ade0
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 3ea297736fc01546c84205af7322e21d87739efe2c6373b457a71b24eae7ade0
+  SHA 3 COUCHES (256→512→512) : b89a88d734dcf8d9bd29264d8b3df4f2f69676367efe7b49167cfb37d0a1041459d0809b240a74d20cecde019d397c55d3b8d0b7f39950fb08e15a99ee4bbb6c
+  MÉLANGE AVEC B : 773e6cfd283d66f13285f56ee04fe14d23634070a7fcd4cab853d937960d4ccaef70e1a0703bd2ab91dbf3b7f67f97a544107867eca9bd51aa1be37b8d38fef6
 
 ===== DÉPÔT : conscience-artificielle — FICHIER : README.md (1 blocs) =====
 BLOC 001 — fichier complet

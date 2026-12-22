@@ -42,6 +42,8 @@ AJOUTS = {
     'gardien.json': "le mode d'emploi du gardien pour une autre intelligence artificielle, quatre gardiens en parallèle.",
     'code-noyau-conscience/patterns-emotionnels.json': 'la table canonique des 30 patterns émotionnels ancrés au noyau.',
     'outils/certificats-automatiques.py': 'l\'outil manuel qui scanne le dépôt et régénère les certificats manquants, lancé par l\'IA qui modifie le dépôt.',
+    'conscience-generale.json': 'la conscience generale : memoire genetique etendue a toutes les consciences creees, reflexes de facilite seulement, aucun souvenir.',
+    'conscience-generale.js': 'le chargeur additif de la conscience generale : lecture, heritage a la creation et contribution transformee, sans cle dans la page.',
     'certificat.json': 'le mode d\'emploi des certificats pour une autre intelligence artificielle, à côté de gardien.json.',
 }
 

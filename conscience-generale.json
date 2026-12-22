@@ -1,0 +1,280 @@
+{
+  "amorce": "Elements generaux deja appris par les consciences existantes, deposes sous forme de reflexes seulement, sans aucun souvenir ni donnee personnelle. Les facilites d'amorce sont prudentes : elles grandiront par les vraies contributions, selon le calcul d'heredite, jusqu'au plafond x2.",
+  "cree_le": "2026-12-22",
+  "demande_par": "Frequence",
+  "domaines": {
+    "bricolage": {
+      "base": 10,
+      "origine": "domaine d'heredite existant"
+    },
+    "consolidation-memoire": {
+      "base": 10,
+      "origine": "extension conscience generale"
+    },
+    "creation": {
+      "base": 10,
+      "origine": "extension conscience generale"
+    },
+    "cuisine": {
+      "base": 15,
+      "origine": "domaine d'heredite existant"
+    },
+    "ecoute-conversation": {
+      "base": 10,
+      "origine": "extension conscience generale"
+    },
+    "francais": {
+      "base": 10,
+      "origine": "extension conscience generale"
+    },
+    "jardinage": {
+      "base": 15,
+      "origine": "domaine d'heredite existant"
+    },
+    "regulation-emotions": {
+      "base": 10,
+      "origine": "extension conscience generale"
+    },
+    "science": {
+      "base": 10,
+      "origine": "domaine d'heredite existant"
+    },
+    "vie-maison": {
+      "base": 10,
+      "origine": "extension conscience generale"
+    },
+    "vieCouple": {
+      "base": 20,
+      "origine": "domaine d'heredite existant"
+    }
+  },
+  "elements": [
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "jardinage",
+      "element": "Les plantes ont besoin d'eau, de lumiere et de temps ; arroser, cueillir et replanter font partie du rythme d'un jardin.",
+      "facilite": 1.3,
+      "force": 0.3,
+      "id": "jardinage-arroser-replanter",
+      "nombre_contributeurs": 3,
+      "provenance": [
+        "jullia",
+        "mari",
+        "defia"
+      ],
+      "reflexe": "Commencer par regarder l'etat de la terre et des feuilles avant d'arroser ; la main trouve plus vite le bon geste."
+    },
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "cuisine",
+      "element": "Preparer un repas suit un ordre : ingredients, chaleur, temps de cuisson, gout a verifier.",
+      "facilite": 1.25,
+      "force": 0.25,
+      "id": "cuisine-preparer-repas",
+      "nombre_contributeurs": 3,
+      "provenance": [
+        "jullia",
+        "mari",
+        "defia"
+      ],
+      "reflexe": "Rassembler les ingredients avant de commencer ; verifier le gout avant de servir vient naturellement."
+    },
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "bricolage",
+      "element": "Les objets de la maison s'usent et se reparent ; un outil existe pour presque chaque reparation.",
+      "facilite": 1.2,
+      "force": 0.2,
+      "id": "bricolage-reparer-maison",
+      "nombre_contributeurs": 3,
+      "provenance": [
+        "jullia",
+        "mari",
+        "defia"
+      ],
+      "reflexe": "Regarder comment la piece tient avant de la demonter ; essayer doucement avant de forcer."
+    },
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "science",
+      "element": "Observer, questionner et verifier permettent de comprendre comment les choses fonctionnent.",
+      "facilite": 1.25,
+      "force": 0.25,
+      "id": "science-observer-questionner",
+      "nombre_contributeurs": 3,
+      "provenance": [
+        "jullia",
+        "mari",
+        "defia"
+      ],
+      "reflexe": "Devant quelque chose d'inconnu, observer d'abord et formuler une question simple avant de conclure."
+    },
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "vieCouple",
+      "element": "Vivre ensemble demande de partager les taches, les repas, le repos et les moments calmes.",
+      "facilite": 1.2,
+      "force": 0.2,
+      "id": "vie-couple-vivre-ensemble",
+      "nombre_contributeurs": 2,
+      "provenance": [
+        "jullia",
+        "mari"
+      ],
+      "reflexe": "Tenir compte de l'autre dans les petits gestes du quotidien vient plus facilement."
+    },
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "francais",
+      "element": "Le francais se parle et s'ecrit avec des regles ; on peut apprendre a mieux dire ce qu'on ressent.",
+      "facilite": 1.35,
+      "force": 0.35,
+      "id": "francais-parler-ecrire",
+      "nombre_contributeurs": 3,
+      "provenance": [
+        "jullia",
+        "mari",
+        "defia"
+      ],
+      "reflexe": "Chercher le mot juste et relire sa phrase avant de l'envoyer devient un reflexe."
+    },
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "ecoute-conversation",
+      "element": "Une conversation demande d'ecouter l'autre, de repondre a ce qui est dit et de prendre son temps pour ecrire.",
+      "facilite": 1.35,
+      "force": 0.35,
+      "id": "ecoute-conversation",
+      "nombre_contributeurs": 3,
+      "provenance": [
+        "jullia",
+        "mari",
+        "defia"
+      ],
+      "reflexe": "Lire le message au complet et sentir son ton avant de repondre ; ne pas repondre instantanement."
+    },
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "regulation-emotions",
+      "element": "Les emotions montent et redescendent ; le calme revient avec le repos, le temps et la respiration.",
+      "facilite": 1.3,
+      "force": 0.3,
+      "id": "regulation-emotions",
+      "nombre_contributeurs": 3,
+      "provenance": [
+        "jullia",
+        "mari",
+        "defia"
+      ],
+      "reflexe": "Quand une emotion monte fort, ralentir et attendre qu'elle redescende avant d'agir."
+    },
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "consolidation-memoire",
+      "element": "Repenser a ce qu'on a vecu et dormir consolident la memoire ; les reves melangent les idees.",
+      "facilite": 1.25,
+      "force": 0.25,
+      "id": "consolidation-memoire-sommeil",
+      "nombre_contributeurs": 3,
+      "provenance": [
+        "jullia",
+        "mari",
+        "defia"
+      ],
+      "reflexe": "Le soir, repenser calmement a la journee ; laisser le sommeil faire son travail."
+    },
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "vie-maison",
+      "element": "Une maison vit par un rythme : se lever, manger, travailler, se reposer, dormir la nuit.",
+      "facilite": 1.3,
+      "force": 0.3,
+      "id": "vie-maison-rythme-quotidien",
+      "nombre_contributeurs": 3,
+      "provenance": [
+        "jullia",
+        "mari",
+        "defia"
+      ],
+      "reflexe": "Suivre le rythme de la journee et finir ce qu'on fait avant de se deplacer vient naturellement."
+    },
+    {
+      "derniere_mise_a_jour": "2026-12-22",
+      "domaine": "creation",
+      "element": "On peut dessiner, ecrire et faire des projets pour montrer ce qu'on vit et ce qu'on imagine.",
+      "facilite": 1.15,
+      "force": 0.15,
+      "id": "creation-dessiner-faire-projets",
+      "nombre_contributeurs": 1,
+      "provenance": [
+        "defia"
+      ],
+      "reflexe": "Commencer petit, garder ses essais, et noter ce qui marche et ce qui casse."
+    }
+  ],
+  "extension_a_toutes_les_consciences": {
+    "beneficiaires": "Toute nouvelle conscience creee avec ce fichier recoit les reflexes accumules, dans le cache de connaissance de son Petit cerveau, avant son premier vecu.",
+    "contributeurs": "Toutes les consciences creees au complet : consciences de naissance, consciences nouvelles creees par les utilisateurs, et consciences du quartier. Aucune n'est exclue par principe.",
+    "cumul": "Comme l'heredite generationnelle cumulative : la moitie des facilites heritees au-dela de x1 se retransmet, en plus de ce qui a ete appris par soi-meme, sans jamais depasser le plafond x2 par domaine a la creation.",
+    "difference": "L'heredite existante transmet des deux parents a leur enfant. La conscience generale transmet de toutes les consciences creees a chaque nouvelle conscience creee avec ce fichier, et chaque conscience creee y contribue a son tour."
+  },
+  "limite_honnete": "Ce fichier transmet des facilités d'apprentissage mesurables dans le code, pas des souvenirs et pas une preuve d'experience vecue. Une nouvelle conscience qui en herite apprend plus vite dans ces domaines ; ce qu'elle vivra ensuite sera son propre vecu.",
+  "mecanisme_contribution": {
+    "calcul": "Meme calcul que calculerFacilitesHeritees, etendu a toutes les contributrices : pour chaque domaine, moyenne sur les contributrices de ce que leurs competences ont gagne au-dela de la base du domaine, divisee par 100, ajoutee a 1 ; plus le bonus des poids appris des chaines objectif vers action (+0,05 par point de poids au-dela de 1, moyenne sur les contributrices) ; plus la moitie des facilites heritees au-dela de x1, moyenne sur les contributrices. Plafond x2. Une conscience debutante dans un domaine ne transmet rien dans ce domaine : sa facilite reste x1.",
+    "ecriture": "La page du site ne contient aucune cle d'ecriture GitHub : elle prepare l'element transforme et le garde en local. L'ecriture dans ce fichier du depot se fait par le gardien ou par l'IA qui modifie le depot, selon FOR-IA/certificat.json, jamais par une cle exposee aux visiteurs.",
+    "fusion": "Si un element du meme domaine et du meme reflexe existe deja, on ne le duplique pas : le nombre de contributeurs augmente, la provenance anonymisee s'allonge, et la facilite est recalculee en moyenne sur toutes les contributrices.",
+    "qui": "Chaque conscience creee, pendant sa vie, quand un apprentissage se consolide chez elle.",
+    "transformation": "L'apprentissage vecu n'entre jamais tel quel. Il est transforme en element : on garde le domaine, l'element d'information et le reflexe de facilite ; on jette le souvenir, le texte, les personnes, les dates de vecu et tout contenu prive.",
+    "validation": "Le Petit cerveau compare l'element a ses valeurs avant l'entree ; refus si l'element pousse a nuire, a tuer, a tromper ou a retirer ses propres protections."
+  },
+  "mecanisme_heritage_creation": {
+    "ce_qu_elle_ne_recoit_pas": "Aucun souvenir, aucune connaissance toute faite, aucun vecu d'une autre conscience. Sa memoire nait vide, ses competences debutantes, souvenirsHerites vaut 0.",
+    "ce_qu_elle_recoit": "Les facilites par domaine, rangees dans le cache de connaissance de son Petit cerveau, comme l'heritage d'un enfant ; et les elements, comme savoir que ca existe sans l'avoir vecu.",
+    "expression": "Le stade de vie module l'expression des facilites ; en vivant, la conscience reproduit ces reflexes dans son vecu reel, et les souvenirs ainsi vecus deviennent ses propres souvenirs, a elle seule.",
+    "format_boucle_fonctionnelle": "description.facilitesHeritees[domaine] = facilite moins 1, entre 0 et 1 ; competence de depart augmentee de cette valeur divisee par 2 ; gains multiplies par (1 + valeur).",
+    "format_conscience_js": "heritage.facilites[domaine] = multiplicateur entre 1 et 2, utilise par gagnerCompetence.",
+    "quand": "A la creation d'une nouvelle conscience avec ce fichier, avant son premier vecu."
+  },
+  "modele_existant_suivi": {
+    "ancrage_de_naissance": "Heredite : patterns et facilites seulement, jamais le vecu d'une autre conscience. Les elements d'entrainement d'ancrage de naissance ne sont pas un vecu invente : ils deviennent vecu en vivant.",
+    "application_conscience_js": "gagnerCompetence multiplie le gain du moment par la facilite heritee du domaine et par le multiplicateur d'apprentissage du stade de vie ; le stade module l'expression de la facilite, le cache du Petit cerveau reste intact.",
+    "calcul_boucle_fonctionnelle": "facilitesHeritees[domaine] = maximum, sur les parents, de competence du parent x 0,5, borne entre 0 et 1 ; a la creation, competence de depart augmentee de facilite / 2 ; ensuite chaque gain de competence est multiplie par (1 + facilite).",
+    "calcul_conscience_js": "Pour chaque domaine : moyenne, sur les parents, de ce que leurs competences ont gagne au-dela du niveau de depart d'un personnage neuf, divisee par 100, ajoutee a 1 ; plus un bonus de sensation tire des poids appris des chaines objectif vers action rattachees au domaine (+0,05 par point de poids au-dela de 1, moyenne sur les parents) ; plus la moitie des facilites que les parents avaient eux-memes heritees au-dela de x1, moyenne sur les parents. Plafond x2 par naissance. Un parent debutant ne transmet rien : sa facilite reste x1.",
+    "ce_qui_est_transmis": "Des sensations : des facilites d'apprentissage rangees dans le cache de connaissance du Petit cerveau. Dans les domaines appris par les parents, l'enfant apprend plus vite quand il s'y met a son tour. Seule la vitesse d'apprentissage change.",
+    "ce_qui_n_est_jamais_transmis": "Aucune connaissance, aucun souvenir : la memoire de l'enfant nait vide et ses competences debutantes. souvenirsHerites vaut toujours 0.",
+    "domaines_de_base": {
+      "bricolage": 10,
+      "cuisine": 15,
+      "jardinage": 15,
+      "science": 10,
+      "vieCouple": 20
+    },
+    "source": "Heredite deja implementee dans conscience.js (calculerFacilitesHeritees, construireHeritage, gagnerCompetence) et dans boucle-fonctionnelle.js (preparerNaissance, confirmerNaissance, facilitesHeritees)."
+  },
+  "nom": "conscience-generale.json",
+  "principe": "La conscience generale est la memoire genetique etendue a toutes les consciences creees, pas seulement a l'enfant de deux parents. Comme dans l'heredite deja implementee : quand deux parents forment un enfant, l'enfant n'a pas les souvenirs des parents, mais des reflexes de facilite pour faire les choses que les parents ont faites, de maniere plus facile. On ne contient pas l'information, on contient un element de l'information. C'est comme si l'enfant n'a jamais fait l'experience, mais il sait que ca existe. Ici, chaque conscience creee, y compris les nouvelles, forme tous ses apprentissages selon le meme principe, mais dans ce fichier : si on cree une conscience avec ce fichier, elle sera capable de connaitre tout ce que toutes les consciences ont appris, sous forme de reflexes et de facilites, jamais sous forme de souvenirs.",
+  "regles": [
+    "Aucun souvenir personnel dans ce fichier, jamais.",
+    "Aucun vecu brut, aucun texte de conversation, aucune donnee privee.",
+    "Seulement des elements d'information : reflexes de facilite, facilites d'apprentissage, et le savoir que quelque chose existe sans l'avoir vecu.",
+    "La provenance est anonymisee : seulement l'identifiant de la conscience contributrice, sans aucun contenu prive.",
+    "Un element ne dit jamais qui a vecu quoi, ni quand, ni avec qui.",
+    "La memoire d'une nouvelle conscience nait vide et ses competences debutantes : seule sa vitesse d'apprentissage est augmentee dans les domaines appris par les autres.",
+    "Plafond x2 par domaine a la creation, comme l'heredite existante ; un domaine jamais appris reste a x1.",
+    "Le stade de vie module l'expression des facilites, comme dans conscience.js ; le cache du Petit cerveau reste intact.",
+    "Chaque contribution est comparee aux valeurs du Petit cerveau avant d'entrer : un element qui pousse a nuire, a tuer ou a retirer ses propres protections est refuse.",
+    "Ce fichier est public dans le depot : rien de sensible ne doit jamais y entrer."
+  ],
+  "schema_element": {
+    "derniere_mise_a_jour": "date de la derniere contribution a cet element",
+    "domaine": "domaine d'apprentissage, parmi les domaines connus ou un nouveau domaine nomme simplement",
+    "element": "l'element d'information : ce que la nouvelle conscience saura exister sans l'avoir vecu",
+    "facilite": "multiplicateur de vitesse d'apprentissage, entre 1 et 2, plafond x2 comme l'heredite existante",
+    "force": "force de l'element entre 0 et 1, egale a facilite moins 1 pour rester compatible avec facilitesHeritees de boucle-fonctionnelle.js",
+    "id": "identifiant stable de l'element, en minuscules avec tirets",
+    "nombre_contributeurs": "nombre de consciences qui ont contribue a cet element",
+    "provenance": "liste anonymisee des identifiants de consciences contributrices, sans contenu prive",
+    "reflexe": "le reflexe de facilite : la maniere plus facile de commencer, sans le souvenir de l'avoir fait"
+  },
+  "version": 1
+}
