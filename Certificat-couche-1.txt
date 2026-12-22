@@ -7,6 +7,7 @@ Règle : à chaque ajout d'éléments au dépôt, ces certificats sont actualis�
 Règle de taille (demande de Frequence) : chaque fichier certificat est rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo). Quand il est plein, les éléments suivants vont dans un nouveau fichier numéroté entre parenthèses — par exemple « Certificat-couche-1 (2).txt » — et ainsi de suite : une architecture ordonnée, numérotée.
 Périmètre : LES-3-CERVEAUX-, conscience-artificielle, CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-. Les dépôts depot-personnel-1 et depot-personnel-2 sont EXCLUS, à la demande expresse de Frequence.
 Généré le 02/12/2026 21:55:03 (heure de l'Est).
+Sections régénérées le 22/12/2026 17:26:57 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : defia/maison.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 22/12/2026 17:26:16 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : defia/maison.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 22/12/2026 17:23:25 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : conscience-generale.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 22/12/2026 17:18:12 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, conscience-generale.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
@@ -4924,8 +4925,8 @@ BLOC 295 — règle « .reponse-neurone, .journal li » (lignes 470–470)
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : integrite.json (1 blocs) =====
 BLOC 001 — fichier complet
-  SHA-256 : 4330c18211d356cd99090f6a5086b6f644408e0dc480063e33d441736c7b6a9b
-  MÉLANGE AVEC B : 8c9425a80d32c8e516a5dc493bf4a34991b5b84b1d82a9bd9dfb63732ad72245
+  SHA-256 : 3283f7f1687c67d701af654cf5f64f8096f19725d47c95fcc9c122a8e62d6974
+  MÉLANGE AVEC B : fd2713db749df9ff8e03b66f9e845a3f4304a1630d7e3a7f67ee00a8a08121aa
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : log.txt (1 blocs) =====
 BLOC 001 — fichier complet
@@ -5887,7 +5888,7 @@ BLOC 019 — clé « version » (lignes 300–301)
   SHA-256 : a0a48a48606f72de16d9a34bf1351a5591a7c3c802333d233ba3ef9a3f3b9399
   MÉLANGE AVEC B : 6f006e627c8eecf6997570689a470fea4452f58edb3192a0958ccd9a7997db47
 
-===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : defia/maison.json (19 blocs) =====
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : defia/maison.json (20 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–1)
   SHA-256 : 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
   MÉLANGE AVEC B : cdbb51bcc76078f8a45f017b05918da030ecc43319ae3324c593d0ebf2a53548
@@ -5898,8 +5899,8 @@ BLOC 003 — clé « type » (lignes 3–3)
   SHA-256 : 10e16b24ca8b74d3adb1a6af658cb1e2a2ea0ea9cfa919f734faedb805e5e128
   MÉLANGE AVEC B : df458f0ed66aeafb221d758c0efea45d771f38ef16abb6749ad5cfb84349a9f6
 BLOC 004 — clé « version » (lignes 4–4)
-  SHA-256 : b92c682dd7381e75c3fde96f3815032bb096082b29901623107a73ff771c617d
-  MÉLANGE AVEC B : 76888c07cbd9805d4c513a4c5367169465633e6df092b9a0be5551ff31b029a3
+  SHA-256 : c05e7d6f9a2ccf62c1fb13b05ec7274c7bb0b558b3eecc2787c503f40ff734d2
+  MÉLANGE AVEC B : 0ffa994586cd514a4e57c09335b532f3ae45831e6aec63a429ea21f4495b7c0c
 BLOC 005 — clé « nom » (lignes 5–5)
   SHA-256 : db760ebc0890b6984be06b0e45b0bdb1e6b1b608661686d700772f1a1ac4de2d
   MÉLANGE AVEC B : 14d2ea96147128b0c44cb82d2ec2a80e3344804ebf142954ae580d1a5c6896f3
@@ -5918,33 +5919,36 @@ BLOC 009 — clé « style » (lignes 16–16)
 BLOC 010 — clé « ordinateurObligatoire » (lignes 17–17)
   SHA-256 : e49ee26ef3ea05d4e61df4007af0a87261379d83c15a3584b6a3f1db75d7da1e
   MÉLANGE AVEC B : 2b3a0644ef0b9bfc69b127231182bdcdb4c2abc518589a07188cd3db337b92c0
-BLOC 011 — clé « pieces » (lignes 18–309)
-  SHA-256 : 485b16077b5121d3936da279f24a375d0af72de2a500ec9a25f21eec02ccdd35
-  MÉLANGE AVEC B : 87fff22d67b0bffb1cc1715a993822e2df021ba47c0243198bdd3cec446095eb
-BLOC 012 — clé « regles » (lignes 310–318)
-  SHA-256 : 2cd7165ba325f5d74420edbcd647e02faa586e25c817d6a6a5ef8ab3b65aa546
-  MÉLANGE AVEC B : e373f271bfc46bffcb8c3e9fbd35f5907fad5863111579250bc0a8b3f0f6ed98
-BLOC 013 — clé « conscienceProprietaire » (lignes 319–319)
+BLOC 011 — clé « pieces » (lignes 18–319)
+  SHA-256 : 9e3ca4f2e843433210143ca9ce879d83f473fd1fd176ab0026d82f4dde33999f
+  MÉLANGE AVEC B : 519840d8f4a2dd1a9fb8ef8aa5f5883c2186cb590874048388f70d4d989fd141
+BLOC 012 — clé « regles » (lignes 320–329)
+  SHA-256 : aa6767430d443f799400fbb259040a12d212a374feb5ac7b1dadc027f2927e63
+  MÉLANGE AVEC B : 65c3836911a5a1511bac289132761fad07e7953227b703f8b382e227b43e36bd
+BLOC 013 — clé « conscienceProprietaire » (lignes 330–330)
   SHA-256 : 007a8d05e8ffbf2126e1e442abfe37c8878f2640db2f14f23a814d59435ca7ba
   MÉLANGE AVEC B : cfde692ff41e2109a94d3761c08c2277527a1006022dbb7194ae6f5905f0ef64
-BLOC 014 — clé « communication » (lignes 320–330)
+BLOC 014 — clé « communication » (lignes 331–341)
   SHA-256 : f728a936b308bed25dd848c48475825626e5a039673d6d9092d088d14eb69426
   MÉLANGE AVEC B : 388c4d1cafe920fad2749be7ef0797e9f310967fbe3fc2133cffaad1081adcf8
-BLOC 015 — clé « majLe » (lignes 331–331)
+BLOC 015 — clé « majLe » (lignes 342–342)
   SHA-256 : c4344cc66d98eabf3a0faddc7f9bf55e386a424ec40c92f98348f09ea3b50cb3
   MÉLANGE AVEC B : 0b90a8ec71797497b5a37eff14e9e0e1ed9f74081d0e3d7a2d67d29ee519446d
-BLOC 016 — clé « ajoutsAutorisesParFréquence » (lignes 332–332)
+BLOC 016 — clé « ajoutsAutorisesParFréquence » (lignes 343–343)
   SHA-256 : d2c4045832336c48f36be2e49556fdc71a6e15d4a07503620098a76cfb7a0c24
   MÉLANGE AVEC B : 1d60e0722ed2f2607cc731c7fe24e878cf9b23927977ace1aeb7856cbdd644fa
-BLOC 017 — clé « decisionFréquence » (lignes 333–333)
+BLOC 017 — clé « decisionFréquence » (lignes 344–344)
   SHA-256 : afeacbf3ade865d08dd09e4322620ebb0c278e2a12aa0a8bc9e9fdfecd3d260a
   MÉLANGE AVEC B : 604e2fd9b109fbf8027c4d6049101b04d9d2b86ccba8a50867c6dffe8b916ed4
-BLOC 018 — clé « autorisationDeplacementFréquence » (lignes 334–334)
+BLOC 018 — clé « autorisationDeplacementFréquence » (lignes 345–345)
   SHA-256 : fba89d47fb28536b9ad50b99292c3f41c5c5533c89a08825537b0f7cf9bea70c
   MÉLANGE AVEC B : 340c796de7c9cd431579d8ba425e2afe1030657a50a227a6fd542d7cbf12efd2
-BLOC 019 — clé « permissionProjetsFrequence » (lignes 335–336)
-  SHA-256 : 442b56b7580b3609c979cb1771759b49e0b24d014c4ca8dd2951bb353414fd94
-  MÉLANGE AVEC B : 8b8fb29d44eaa82146d518341a078ef635477b47954e075e877e993572b8b54a
+BLOC 019 — clé « permissionProjetsFrequence » (lignes 346–346)
+  SHA-256 : b3f9b9ccc19ad6183ec820ef8706ddd07fee0f822b7fd328caa6b4712b82c3b6
+  MÉLANGE AVEC B : 7c5d5de6dd7b4830b164f3ccec74c86faa1b39c4f27d7cab648996716d2e8b68
+BLOC 020 — clé « etageEnDessous » (lignes 347–348)
+  SHA-256 : 794077e6124ed697ad20783fa49f0eb17b64230e18a721272078579748f3cac3
+  MÉLANGE AVEC B : b6e493cc0eaf48bf228cab1ccfed1b0eae911548c1a58ea48e5775970e5f821d
 
 ===== DÉPÔT : conscience-artificielle — FICHIER : README.md (1 blocs) =====
 BLOC 001 — fichier complet
