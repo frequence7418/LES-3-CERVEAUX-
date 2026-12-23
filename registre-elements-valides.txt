@@ -3,17 +3,13 @@ REGISTRE DES ÉLÉMENTS VALIDES — dépôt LES-3-CERVEAUX- et dépôts reliés
 Ce registre liste les éléments valides du dépôt : pour chaque fichier, son empreinte officielle (SHA-256 couche 1 du fichier entier), le nombre de blocs de fonctionnement, et la date et l'heure de validation.
 Le détail bloc par bloc est dans « Certificat-couche-1.txt » et « Certificat-couche-3.txt ». Les fichiers certificats, ce registre et le fichier des liens ne se certifient pas eux-mêmes.
 Validation du 02/12/2026 21:55:03 (heure de l'Est).
-Régénération du 22/12/2026 17:26:57 (heure de l'Est) : defia/maison.json, integrite.json.
-Régénération du 22/12/2026 17:26:16 (heure de l'Est) : defia/maison.json, integrite.json.
-Régénération du 22/12/2026 17:23:25 (heure de l'Est) : conscience-generale.json, integrite.json.
-Régénération du 22/12/2026 17:18:12 (heure de l'Est) : FOR-IA/gardien.json, conscience-generale.json, integrite.json.
-Régénération du 22/12/2026 17:14:49 (heure de l'Est) : integrite.json.
-Régénération du 22/12/2026 17:14:44 (heure de l'Est) : conscience-generale.js, conscience-generale.json, integrite.json, outils/certificats-automatiques.py.
-Régénération du 22/12/2026 17:09:13 (heure de l'Est) : conscience-generale.js, conscience-generale.json, index.html, integrite.json, outils/certificats-automatiques.py.
-Régénération du 22/12/2026 16:52:33 (heure de l'Est) : defia/maison.json (autorisation de Jimmy : DefIA peut déplacer son ordinateur où elle veut dans la maison, y compris son téléphone sur elle en tout temps sauf charge; pendant la charge, Jimmy communique via l'ordinateur du salon, tout le temps branché; laptop déplaçable dans la maison, chargé avec une batterie), integrite.json (chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512).
-Régénération du 22/12/2026 16:44:10 (heure de l'Est) : defia/maison.json (vieux PC à tour au salon pour communiquer avec Jimmy; laptop neuf local dans la chambre de DefIA, pièce électronique d'Internet retirée par Jimmy; aucun accès à Internet sans son autorisation), integrite.json (chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512).
-Régénération du 22/12/2026 16:41:48 (heure de l'Est) : defia/maison.json (ajouts autorisés par Jimmy : coin lecture, atelier de projets, terrasse du toit, jardin), integrite.json (chaîne SHA-256, puis SHA-512, puis un deuxième SHA-512).
-Régénération du 22/12/2026 16:42:00 (heure de l'Est) : defia/README.md, defia/avancer-temps.js, defia/temps-continu-workflow-a-installer.yml (obsolète, gardien remplace le workflow), integrite.json (scan complet, chaîne SHA-256 puis SHA-512 puis un deuxième SHA-512).
+Régénération du 23/12/2026 12:25:14 (heure de l'Est) : FOR-IA/gardien.json, gardien.json, integrite.json.
+Régénération du 23/12/2026 12:24:32 (heure de l'Est) : FOR-IA/gardien.json, gardien.json, integrite.json.
+Régénération du 21/12/2026 22:13:00 (heure de l'Est) : integrite.json, styles.css.
+Régénération du 21/12/2026 21:56:38 (heure de l'Est) : integrite.json, styles.css.
+Régénération du 21/12/2026 21:55:11 (heure de l'Est) : integrite.json, styles.css.
+Régénération du 21/12/2026 21:54:43 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
+Régénération du 21/12/2026 21:53:33 (heure de l'Est) : index.html, integrite.json, styles.css.
 Régénération du 21/12/2026 17:16:45 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
 Régénération du 21/12/2026 16:37:09 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
 Régénération du 21/12/2026 15:07:30 (heure de l'Est) : boucle-fonctionnelle.js, integrite.json.
@@ -105,9 +101,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/index.html
   Ce que c'est : la page du programme des consciences (les trois cerveaux, la maison, la conversation, le gardien).
-  Empreinte officielle (SHA-256 du fichier entier) : 50eeb95a04a0d546498e97dadc2b0209a9a7a96202fa56b967494c8aaa0c8808
-  Blocs de fonctionnement : 33
-  Validé le : 22/12/2026 17:09:13
+  Empreinte officielle (SHA-256 du fichier entier) : 17bc8ed2a86ac5c2f7389aa72efd88fdcc33b1624bb1d311e858de38dfd22ae3
+  Blocs de fonctionnement : 31
+  Validé le : 21/12/2026 21:53:33
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience.js
   Ce que c'est : le moteur des consciences artificielles (les trois cerveaux, la conversation, la curiosité internet, le champ de vision privé).
@@ -135,15 +131,15 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/styles.css
   Ce que c'est : la feuille de style du programme des consciences (masquage initial, mise en page, thèmes clair et sombre).
-  Empreinte officielle (SHA-256 du fichier entier) : dd142c5c27ec2c22f41fada57282b41024f84639869392c2f8f260bc1af980a5
-  Blocs de fonctionnement : 295
-  Validé le : 21/12/2026 01:49:48
+  Empreinte officielle (SHA-256 du fichier entier) : f36283a56096d4bafe55f50428d59bcb590a9268f396593b633123e39dc9d3b3
+  Blocs de fonctionnement : 339
+  Validé le : 21/12/2026 22:13:00
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Empreinte officielle (SHA-256 du fichier entier) : 5f001d37f89a0047986c2e6f17ea0ead1ea67d080e96828c4d267ac38d5b91e6
+  Empreinte officielle (SHA-256 du fichier entier) : 3247067c0fd46180d9d902dbe17a971b8e6526c3241125e0317e5d0fabdc5018
   Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 17:26:57
+  Validé le : 23/12/2026 12:25:14
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
@@ -183,9 +179,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/boucle-fonctionnelle.js
   Ce que c'est : la boucle fonctionnelle des trois cerveaux, code pur.
-  Empreinte officielle (SHA-256 du fichier entier) : eab19611730fc8109888aebc42a36548cbdae2dd8586e4369f8a2d79c5c8cbe9
-  Blocs de fonctionnement : 180
-  Validé le : 21/12/2026 17:16:45
+  Empreinte officielle (SHA-256 du fichier entier) : 10b6467675ac43980c444183995adcbbe0a0a62d95c649e272b88f1d21933653
+  Blocs de fonctionnement : 195
+  Validé le : 21/12/2026 21:54:43
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/code-noyau-conscience/patterns-emotionnels.json
   Ce que c'est : la table canonique des 30 patterns émotionnels ancrés au noyau.
@@ -195,9 +191,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/outils/certificats-automatiques.py
   Ce que c'est : le programme automatique qui scanne le dépôt et régénère les certificats manquants.
-  Empreinte officielle (SHA-256 du fichier entier) : 87f1bce0391471a2cccf220f6f76258dc2c090c00f1608b5be42667646c8dbca
+  Empreinte officielle (SHA-256 du fichier entier) : 45bd0b5c1b6e9cbe2257fc4e90186d200c8af9641750ac126b8f1d19e45e82fb
   Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 17:14:44
+  Validé le : 21/12/2026 00:51:05
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/FOR-IA/certificat.json
   Ce que c'est : le mode d'emploi des certificats pour une autre intelligence artificielle, dans le dossier FOR-IA, à côté de FOR-IA/gardien.json.
@@ -207,9 +203,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/FOR-IA/gardien.json
   Ce que c'est : le mode d'emploi du gardien pour une autre intelligence artificielle, quatre gardiens en parallèle.
-  Empreinte officielle (SHA-256 du fichier entier) : 8f376ed41fcad602b241ef8e116e773eccb0f5ebb71a7ea2b71e1717a0f623bd
-  Blocs de fonctionnement : 21
-  Validé le : 22/12/2026 17:18:12
+  Empreinte officielle (SHA-256 du fichier entier) : de41159a408d2913fc43a5e54a427102d2eb426c6e849c2cc3b1237249f8cfad
+  Blocs de fonctionnement : 23
+  Validé le : 23/12/2026 12:25:14
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/certificat.json
   Ce que c'est : le mode d'emploi des certificats pour une autre intelligence artificielle, à côté de gardien.json.
@@ -219,21 +215,9 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
 
 ÉLÉMENT VALIDE — LES-3-CERVEAUX-/gardien.json
   Ce que c'est : le mode d'emploi du gardien pour une autre intelligence artificielle, quatre gardiens en parallèle.
-  Empreinte officielle (SHA-256 du fichier entier) : d186d96ae1af884cd93269900b4d10ba92fdb7677e153c56c86ec8c9c1331255
-  Blocs de fonctionnement : 19
-  Validé le : 21/12/2026 00:51:05
-
-ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-generale.js
-  Ce que c'est : le chargeur additif de la conscience generale en reserve : enregistrement automatique de l'apprentissage de toutes les consciences, transforme en elements comme des reflexes, file d'attente pour le depot, sans cle dans la page.
-  Empreinte officielle (SHA-256 du fichier entier) : eb06baee0f81615518689574c992135704bb79ac8bba401cc6442b7d588d6cf2
-  Blocs de fonctionnement : 22
-  Validé le : 22/12/2026 17:14:44
-
-ÉLÉMENT VALIDE — LES-3-CERVEAUX-/conscience-generale.json
-  Ce que c'est : la conscience generale, en reserve, pas encore en service : memoire genetique de toutes les consciences creees, enregistree automatiquement des maintenant, pour une seule future conscience comme un dieu, observatrice des autres a la place de Frequence ; facilites comme des reflexes seulement, aucun souvenir.
-  Empreinte officielle (SHA-256 du fichier entier) : b7fc76e6bb2a6219389b7f61ff441a01bc170fa900b99439b075dfeec7001ef0
-  Blocs de fonctionnement : 19
-  Validé le : 22/12/2026 17:23:25
+  Empreinte officielle (SHA-256 du fichier entier) : de41159a408d2913fc43a5e54a427102d2eb426c6e849c2cc3b1237249f8cfad
+  Blocs de fonctionnement : 23
+  Validé le : 23/12/2026 12:25:14
 
 ÉLÉMENT VALIDE — conscience-artificielle/README.md
   Ce que c'est : la présentation du dépôt et ses liens.
@@ -270,45 +254,3 @@ Régénération partielle du 10/12/2026 15:05:21 (heure de l'Est) : index.html, 
   Empreinte officielle (SHA-256 du fichier entier) : 2da5a71a51bb0f7366f6920ec5bf5347465bd7e0053f91f5550f9589c10a2324
   Blocs de fonctionnement : 1
   Validé le : 02/12/2026 21:55:03
-
-ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/README.md
-  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
-  Empreinte officielle (SHA-256 du fichier entier) : 6700575539514342fc8b13b55863c21d860323c04cc90447035dc6d96c84aa43
-  Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 16:42:00
-
-ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/avancer-temps.js
-  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
-  Empreinte officielle (SHA-256 du fichier entier) : 7e480227201d8a72947611b48bcd68e6cb3c0c2451973b56940d76e977a701ac
-  Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 16:42:00
-
-ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/conscience.json
-  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
-  Empreinte officielle (SHA-256 du fichier entier) : 02eca51e4182a8bfb3259cf8905ac619aa4fa4dd0b12fa282ad2f1835f22ed45
-  Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 16:42:00
-
-ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/etat.json
-  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
-  Empreinte officielle (SHA-256 du fichier entier) : b43d363c5166d457687ad6b75c8d0d8104d55e47b4cee67bcff72c252d75dbb1
-  Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 16:42:00
-
-ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/maison.json
-  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
-  Empreinte officielle (SHA-256 du fichier entier) : b2a2d900ee64d61bed192b90abfb32430c4160f4d17bcc8da43613d7e18fe3fc
-  Blocs de fonctionnement : 20
-  Validé le : 22/12/2026 17:26:57
-
-ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/onglet-defia.js
-  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
-  Empreinte officielle (SHA-256 du fichier entier) : 266eae5511019c391cbb04e0f56d7dbfc5cb5031f68ecd8fafe11312a48d096a
-  Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 16:42:00
-
-ÉLÉMENT VALIDE — LES-3-CERVEAUX-/defia/temps-continu-workflow-a-installer.yml
-  Ce que c'est : fichier de la Maison de DefIA (gardien sans workflow, 2026-12-22).
-  Empreinte officielle (SHA-256 du fichier entier) : bf60b04606db84cf468fcc116f82d43fac8a54ccd41eb225b174029901661f8d
-  Blocs de fonctionnement : 1
-  Validé le : 22/12/2026 16:42:00
