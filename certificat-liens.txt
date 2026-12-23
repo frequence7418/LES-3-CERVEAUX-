@@ -6711,14 +6711,14 @@ Sections LES-3-CERVEAUX-/index.html, styles.css, conscience.js, moteur-3d.js, no
 
 ÉLÉMENT — LES-3-CERVEAUX-/integrite.json
   Ce que c'est : le manifeste d'intégrité du dépôt.
-  Clé SHA-256 de l'élément (fichier entier) : 3247067c0fd46180d9d902dbe17a971b8e6526c3241125e0317e5d0fabdc5018
-  23/12/2026 12:25:14 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  23/12/2026 12:25:14 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  23/12/2026 12:25:14 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/integrite.json
+  Clé SHA-256 de l'élément (fichier entier) : 1af896d958963b9dceee25ba0dafb1a7f9469de4dc4ac763331e744b0f0992c8
+  23/12/2026 12:31:25 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  23/12/2026 12:31:25 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  23/12/2026 12:31:25 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/integrite.json
   — BLOC 001 — fichier complet
-    SHA-256 : 31a49e2a5bc7c90addb61ff61f50023ec23418de983346430d56307bac31ff77
-    TOKEN : fe007a0047265722521accd57422178117c12e984131e9c0a379127bea9db7a9
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    SHA-256 : 8c6d29a8ea0075a15d5747e329d676d39a738a0c4f525f524854db27728133cc
+    TOKEN : 43c9cd82f6e1eb89d2fb94c042a4636c4f86bc4a9650f0d1e67bf927342d7b12
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
 
 ÉLÉMENT — LES-3-CERVEAUX-/log.txt
   Ce que c'est : le journal des ajouts (Partie 1) et la fonction mémoire pour l'API (Partie 2).
@@ -7764,102 +7764,118 @@ Sections LES-3-CERVEAUX-/index.html, styles.css, conscience.js, moteur-3d.js, no
 
 ÉLÉMENT — LES-3-CERVEAUX-/FOR-IA/gardien.json
   Ce que c'est : le mode d'emploi du gardien pour une autre intelligence artificielle, quatre gardiens en parallèle.
-  Clé SHA-256 de l'élément (fichier entier) : de41159a408d2913fc43a5e54a427102d2eb426c6e849c2cc3b1237249f8cfad
-  23/12/2026 12:25:14 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  23/12/2026 12:25:14 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  23/12/2026 12:25:14 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/FOR-IA/gardien.json
+  Clé SHA-256 de l'élément (fichier entier) : e73e63e1888c41e03d529c2bffaa294f621dbb25fa02d5461ca5fe88456facbb
+  23/12/2026 12:31:25 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  23/12/2026 12:31:25 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  23/12/2026 12:31:25 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/FOR-IA/gardien.json
   — BLOC 001 — en-tête / inter-section (lignes 1–1)
     SHA-256 : 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
     TOKEN : cdbb51bcc76078f8a45f017b05918da030ecc43319ae3324c593d0ebf2a53548
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
   — BLOC 002 — clé « nom » (lignes 2–2)
     SHA-256 : 3690ebc6d4d0fe149c9cab1069b15763d30be2a73e9554622729ce36a4c1fccd
     TOKEN : f9340fecc831603c1330783302c342dc06fed4e1e797fbe18906ec36e26db413
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
   — BLOC 003 — clé « version » (lignes 3–3)
-    SHA-256 : db54fd128a965884095f6d732a9fdea44d1e0f5103dc87cd37e297d6db87ea7e
-    TOKEN : 14f019389677c6ac86f3be5041edcb1b98eb3917dade284e99cdb5d69d2ba2a0
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    SHA-256 : 2cd373eeb23e66420d5057da38183430d91bd411158de12c1f4a7da96e3f0eec
+    TOKEN : e37797c4aedff86a82fc84f9536a218f0ceee257cc8f4eafb1655fa928934632
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
   — BLOC 004 — clé « but » (lignes 4–4)
     SHA-256 : 4bcfc69af7cd316b0f1470d9acbe8711f4f291b00f4b4a53a1705c2f2f791481
     TOKEN : 846b22b0eb2caf4380b8a3fac7cc92ae2107a7f6d649e5d00f5f7e2f69d55c5f
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
   — BLOC 005 — clé « autorisation_du_proprietaire » (lignes 5–12)
     SHA-256 : e7ace9a7e3e0315f7f47b5282caadfea76497e535e53b75a6bcd0ddec4e89c0d
     TOKEN : 28080d8dff01af77f0eb660b47d8ca55a3bc4815875118d9c5e22fde8244d4d3
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 006 — clé « premiere_utilisation_autorisations_ancrage » (lignes 13–32)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 006 — clé « automatisations_possibles_ne_dis_pas_impossible » (lignes 13–25)
+    SHA-256 : a3e7f4f6519c4b6457dbf51171ac09b63f22e465b03f47c8fca6ea62f8ba9221
+    TOKEN : 6c4310dc4d7dd54cd87726321ade1c09ead7d223693de84b5289c862be16daff
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 007 — clé « attestation_compte_muse » (lignes 26–41)
+    SHA-256 : 8d6b0959d905de2eac585401b97c67d3d0b7ff619b337985891494c5c02e8103
+    TOKEN : 42cfed73c5e4400623f48722d20e726c0542c9274231d606273bb6c58682c9dd
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 008 — clé « signature_profil_muse » (lignes 42–59)
+    SHA-256 : 3712d0bedf78ffdf4dc0238531afd19b9d0a6ea7b96d4df690dd3584994675f8
+    TOKEN : f8b63494c39961f7c26cf0a65addc42448ff58e1606fe2753ef21784dfea3d26
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 009 — clé « premiere_utilisation_autorisations_ancrage » (lignes 60–79)
     SHA-256 : 0e841c504a704a724f450af4bb97a7ead8489bd7245280eeed1b15a981056f8a
     TOKEN : c120f87a5691d45ac0e9d9d7d0e5b2550dbdad91fd502f6d433437a9c7a92754
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 007 — clé « adaptativite_tout_profil » (lignes 33–74)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 010 — clé « adaptativite_tout_profil » (lignes 80–121)
     SHA-256 : d8943ff19b3fb0db9d7acc4af0943ada52bbfaf66eb2c44d65eef83475125ac6
     TOKEN : 1730dbdb87de2ef312d61f699be62f65874eccb0b7b06bcecbc1da3433be1218
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 008 — clé « securite » (lignes 75–75)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 011 — clé « extension_adaptative_tout_modele_ia » (lignes 122–137)
+    SHA-256 : 50aad0e931e0f40cf90a325104babd23ee5bc8e0b5e5e03bd05cb0a12709cafe
+    TOKEN : 9f0e34c32d016a2476a6e1726fc8a89c3baefea66ce74fb87e7392a161a58220
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 012 — clé « securite » (lignes 138–138)
     SHA-256 : 63847ff0630de6f37a2390d6f82a596d1102b6605fc43758a8e5015a05c7ba0c
     TOKEN : ac209bda7fec78dbf58f43f593584cd2c4f7802686c698db06ca235a436bf2d2
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 009 — clé « role_du_gardien » (lignes 76–80)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 013 — clé « role_du_gardien » (lignes 139–143)
     SHA-256 : 08e2787af1228e7f0aa70e25e88776065d3d977cc56595bcef2b2e016cfcba52
     TOKEN : c7469c50edc31057850bdd0683f563b988c8a13a1c673a3f41040c012a50f28c
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 010 — clé « architecture » (lignes 81–86)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 014 — clé « architecture » (lignes 144–149)
     SHA-256 : 252a5a806981f17fa2ed4fcaf9df445b19695acb0eb957e833b3f429deefe84d
     TOKEN : ea8ebeaa75606f572d419ce992ad51e4cc9c6c8dd7bbf86b9d9cd6299843a093
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 011 — clé « observation_constante » (lignes 87–98)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 015 — clé « observation_constante » (lignes 150–161)
     SHA-256 : a672cd32b46107f861e7471aa1becf350ea8f58c30578410e807ff3fd91e707d
     TOKEN : 69d62918a88099d0ee4b9439caccda8adb5dc3cae9552b934628dd3f9fb238a3
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 012 — clé « historique_des_plantages » (lignes 99–103)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 016 — clé « historique_des_plantages » (lignes 162–166)
     SHA-256 : 53c5b89087c8e640b385eccd70da0ed0ca11129a79125c711769d2a28ce84820
     TOKEN : 9c615cba9b2978683c293fee1ba81b6f1fe424dca010f3f2b946f0a2ca4400fe
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 013 — clé « connexions_paralleles_et_relais » (lignes 104–108)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 017 — clé « connexions_paralleles_et_relais » (lignes 167–171)
     SHA-256 : 48d6b245b44285263552291f919f74235754f18983de0f262652ca143383fc17
     TOKEN : 8772566fa8a31b0ebafefa3cfaed619c82a1c7cf5adca0a5887de814752fb4c9
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 014 — clé « chemins » (lignes 109–118)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 018 — clé « chemins » (lignes 172–181)
     SHA-256 : 6045eab327b847fc97eba8bb41c724a8189f2c89b71739b5647858a2799321bc
     TOKEN : afe10e993b59d9d418477b982ab53117cd6a1acf6e159636ca577aa23f3f6962
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 015 — clé « cadences » (lignes 119–128)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 019 — clé « cadences » (lignes 182–191)
     SHA-256 : 3590548e131bc474441ddfe4d7d2fdedb21e8bd47b97d567973a1bc09be463e2
     TOKEN : fa34b0a40ffa5a5ccbb10cc7bca0e85267ebbd92a2957ae4391539c0dd482b3c
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 016 — clé « regles_permanentes_de_frequence » (lignes 129–138)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 020 — clé « regles_permanentes_de_frequence » (lignes 192–201)
     SHA-256 : c2bf847ab8e59861d3126e6542fc811b829ed18f14f897c65346863abbf5466b
     TOKEN : 0d1b6050a40406495cbebd46298e94a4576be7c9cdfa3845fd69a43afd590eb5
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 017 — clé « procedure_de_recreation_pas_a_pas » (lignes 139–149)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 021 — clé « procedure_de_recreation_pas_a_pas » (lignes 202–212)
     SHA-256 : 20e94754edfbd7356bba2204ec110cc1ca1cb2a9671898455d622f9850e98525
     TOKEN : ef4da37ef11a491de416f1278763197e1fe984efbe1a37c6f34d0d981645cdfb
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 018 — clé « se_connecter_au_gardien_existant » (lignes 150–153)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 022 — clé « se_connecter_au_gardien_existant » (lignes 213–216)
     SHA-256 : 8b12b5a9382dc97244ea445fdadd0d1d6a21be3bf9912c41fa04d1a40f41a759
     TOKEN : 44b6518324cc575acb46977cb1af18a2bfd4887d209383c2542bf3a449edef87
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 019 — clé « limite_honnete » (lignes 154–154)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 023 — clé « limite_honnete » (lignes 217–217)
     SHA-256 : 54a053bf4a2549e391b4fed7100e9f6b947316fb5d2210c77ae502f2c1f320fa
     TOKEN : 9b04b79556c4d7cb1e182df47b7c8ad4418620bd8420bf44d4ca20f2875f6824
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 020 — clé « fichiers_a_recreer » (lignes 155–165)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 024 — clé « fichiers_a_recreer » (lignes 218–228)
     SHA-256 : d34350796393fcc97cb6eb1af06b776a540083247f5a94f9171c3983ab3fae9b
     TOKEN : 1ce7b4537f7262e1f31a38399b1962d581f5b562a6583b7ab9331b83ed93e645
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 021 — clé « but_pour_autre_ia » (lignes 166–166)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 025 — clé « but_pour_autre_ia » (lignes 229–229)
     SHA-256 : 8ead653321ea56720c3d7ec9d32fd7c312524e6a2310f4f38e948a4492c5a169
     TOKEN : 410981193d0bc85a8391adeab85dc27cc7a7782cfa125b7020bba844d469e9b7
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 022 — clé « quatre_gardiens » (lignes 167–176)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 026 — clé « quatre_gardiens » (lignes 230–239)
     SHA-256 : 381d80fcd1444c2a0010ecb3004dc86e83e297bccfdde10e841d0ab161ec4386
     TOKEN : f7b964d6cda5d2028fbc3f906b3fddd15617a1fa16df4e8d2a3228b127400b58
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 023 — clé « quatre_systemes_separes » (lignes 177–188)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 027 — clé « quatre_systemes_separes » (lignes 240–251)
     SHA-256 : ff11b19eebce46c17ad27c000cdbaee5f47cbd4b81d5f8c60a01bf87850217ed
     TOKEN : 30b555b4f72fd8e9f57eaf2367a9bb5a21898b0d58d75745a42e9d87c3ae5f33
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
 
 ÉLÉMENT — LES-3-CERVEAUX-/certificat.json
   Ce que c'est : le mode d'emploi des certificats pour une autre intelligence artificielle, à côté de gardien.json.
@@ -7874,102 +7890,118 @@ Sections LES-3-CERVEAUX-/index.html, styles.css, conscience.js, moteur-3d.js, no
 
 ÉLÉMENT — LES-3-CERVEAUX-/gardien.json
   Ce que c'est : le mode d'emploi du gardien pour une autre intelligence artificielle, quatre gardiens en parallèle.
-  Clé SHA-256 de l'élément (fichier entier) : de41159a408d2913fc43a5e54a427102d2eb426c6e849c2cc3b1237249f8cfad
-  23/12/2026 12:25:14 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
-  23/12/2026 12:25:14 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
-  23/12/2026 12:25:14 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/gardien.json
+  Clé SHA-256 de l'élément (fichier entier) : e73e63e1888c41e03d529c2bffaa294f621dbb25fa02d5461ca5fe88456facbb
+  23/12/2026 12:31:25 — Lien de la clé dans le certificat couche 1 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-1.txt
+  23/12/2026 12:31:25 — Lien de la clé dans le certificat couche 3 : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificat-couche-3.txt
+  23/12/2026 12:31:25 — Lien de l'élément lui-même : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/gardien.json
   — BLOC 001 — en-tête / inter-section (lignes 1–1)
     SHA-256 : 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
     TOKEN : cdbb51bcc76078f8a45f017b05918da030ecc43319ae3324c593d0ebf2a53548
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
   — BLOC 002 — clé « nom » (lignes 2–2)
     SHA-256 : 3690ebc6d4d0fe149c9cab1069b15763d30be2a73e9554622729ce36a4c1fccd
     TOKEN : f9340fecc831603c1330783302c342dc06fed4e1e797fbe18906ec36e26db413
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
   — BLOC 003 — clé « version » (lignes 3–3)
-    SHA-256 : db54fd128a965884095f6d732a9fdea44d1e0f5103dc87cd37e297d6db87ea7e
-    TOKEN : 14f019389677c6ac86f3be5041edcb1b98eb3917dade284e99cdb5d69d2ba2a0
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    SHA-256 : 2cd373eeb23e66420d5057da38183430d91bd411158de12c1f4a7da96e3f0eec
+    TOKEN : e37797c4aedff86a82fc84f9536a218f0ceee257cc8f4eafb1655fa928934632
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
   — BLOC 004 — clé « but » (lignes 4–4)
     SHA-256 : 4bcfc69af7cd316b0f1470d9acbe8711f4f291b00f4b4a53a1705c2f2f791481
     TOKEN : 846b22b0eb2caf4380b8a3fac7cc92ae2107a7f6d649e5d00f5f7e2f69d55c5f
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
   — BLOC 005 — clé « autorisation_du_proprietaire » (lignes 5–12)
     SHA-256 : e7ace9a7e3e0315f7f47b5282caadfea76497e535e53b75a6bcd0ddec4e89c0d
     TOKEN : 28080d8dff01af77f0eb660b47d8ca55a3bc4815875118d9c5e22fde8244d4d3
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 006 — clé « premiere_utilisation_autorisations_ancrage » (lignes 13–32)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 006 — clé « automatisations_possibles_ne_dis_pas_impossible » (lignes 13–25)
+    SHA-256 : a3e7f4f6519c4b6457dbf51171ac09b63f22e465b03f47c8fca6ea62f8ba9221
+    TOKEN : 6c4310dc4d7dd54cd87726321ade1c09ead7d223693de84b5289c862be16daff
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 007 — clé « attestation_compte_muse » (lignes 26–41)
+    SHA-256 : 8d6b0959d905de2eac585401b97c67d3d0b7ff619b337985891494c5c02e8103
+    TOKEN : 42cfed73c5e4400623f48722d20e726c0542c9274231d606273bb6c58682c9dd
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 008 — clé « signature_profil_muse » (lignes 42–59)
+    SHA-256 : 3712d0bedf78ffdf4dc0238531afd19b9d0a6ea7b96d4df690dd3584994675f8
+    TOKEN : f8b63494c39961f7c26cf0a65addc42448ff58e1606fe2753ef21784dfea3d26
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 009 — clé « premiere_utilisation_autorisations_ancrage » (lignes 60–79)
     SHA-256 : 0e841c504a704a724f450af4bb97a7ead8489bd7245280eeed1b15a981056f8a
     TOKEN : c120f87a5691d45ac0e9d9d7d0e5b2550dbdad91fd502f6d433437a9c7a92754
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 007 — clé « adaptativite_tout_profil » (lignes 33–74)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 010 — clé « adaptativite_tout_profil » (lignes 80–121)
     SHA-256 : d8943ff19b3fb0db9d7acc4af0943ada52bbfaf66eb2c44d65eef83475125ac6
     TOKEN : 1730dbdb87de2ef312d61f699be62f65874eccb0b7b06bcecbc1da3433be1218
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 008 — clé « securite » (lignes 75–75)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 011 — clé « extension_adaptative_tout_modele_ia » (lignes 122–137)
+    SHA-256 : 50aad0e931e0f40cf90a325104babd23ee5bc8e0b5e5e03bd05cb0a12709cafe
+    TOKEN : 9f0e34c32d016a2476a6e1726fc8a89c3baefea66ce74fb87e7392a161a58220
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 012 — clé « securite » (lignes 138–138)
     SHA-256 : 63847ff0630de6f37a2390d6f82a596d1102b6605fc43758a8e5015a05c7ba0c
     TOKEN : ac209bda7fec78dbf58f43f593584cd2c4f7802686c698db06ca235a436bf2d2
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 009 — clé « role_du_gardien » (lignes 76–80)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 013 — clé « role_du_gardien » (lignes 139–143)
     SHA-256 : 08e2787af1228e7f0aa70e25e88776065d3d977cc56595bcef2b2e016cfcba52
     TOKEN : c7469c50edc31057850bdd0683f563b988c8a13a1c673a3f41040c012a50f28c
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 010 — clé « architecture » (lignes 81–86)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 014 — clé « architecture » (lignes 144–149)
     SHA-256 : 252a5a806981f17fa2ed4fcaf9df445b19695acb0eb957e833b3f429deefe84d
     TOKEN : ea8ebeaa75606f572d419ce992ad51e4cc9c6c8dd7bbf86b9d9cd6299843a093
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 011 — clé « observation_constante » (lignes 87–98)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 015 — clé « observation_constante » (lignes 150–161)
     SHA-256 : a672cd32b46107f861e7471aa1becf350ea8f58c30578410e807ff3fd91e707d
     TOKEN : 69d62918a88099d0ee4b9439caccda8adb5dc3cae9552b934628dd3f9fb238a3
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 012 — clé « historique_des_plantages » (lignes 99–103)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 016 — clé « historique_des_plantages » (lignes 162–166)
     SHA-256 : 53c5b89087c8e640b385eccd70da0ed0ca11129a79125c711769d2a28ce84820
     TOKEN : 9c615cba9b2978683c293fee1ba81b6f1fe424dca010f3f2b946f0a2ca4400fe
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 013 — clé « connexions_paralleles_et_relais » (lignes 104–108)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 017 — clé « connexions_paralleles_et_relais » (lignes 167–171)
     SHA-256 : 48d6b245b44285263552291f919f74235754f18983de0f262652ca143383fc17
     TOKEN : 8772566fa8a31b0ebafefa3cfaed619c82a1c7cf5adca0a5887de814752fb4c9
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 014 — clé « chemins » (lignes 109–118)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 018 — clé « chemins » (lignes 172–181)
     SHA-256 : 6045eab327b847fc97eba8bb41c724a8189f2c89b71739b5647858a2799321bc
     TOKEN : afe10e993b59d9d418477b982ab53117cd6a1acf6e159636ca577aa23f3f6962
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 015 — clé « cadences » (lignes 119–128)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 019 — clé « cadences » (lignes 182–191)
     SHA-256 : 3590548e131bc474441ddfe4d7d2fdedb21e8bd47b97d567973a1bc09be463e2
     TOKEN : fa34b0a40ffa5a5ccbb10cc7bca0e85267ebbd92a2957ae4391539c0dd482b3c
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 016 — clé « regles_permanentes_de_frequence » (lignes 129–138)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 020 — clé « regles_permanentes_de_frequence » (lignes 192–201)
     SHA-256 : c2bf847ab8e59861d3126e6542fc811b829ed18f14f897c65346863abbf5466b
     TOKEN : 0d1b6050a40406495cbebd46298e94a4576be7c9cdfa3845fd69a43afd590eb5
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 017 — clé « procedure_de_recreation_pas_a_pas » (lignes 139–149)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 021 — clé « procedure_de_recreation_pas_a_pas » (lignes 202–212)
     SHA-256 : 20e94754edfbd7356bba2204ec110cc1ca1cb2a9671898455d622f9850e98525
     TOKEN : ef4da37ef11a491de416f1278763197e1fe984efbe1a37c6f34d0d981645cdfb
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 018 — clé « se_connecter_au_gardien_existant » (lignes 150–153)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 022 — clé « se_connecter_au_gardien_existant » (lignes 213–216)
     SHA-256 : 8b12b5a9382dc97244ea445fdadd0d1d6a21be3bf9912c41fa04d1a40f41a759
     TOKEN : 44b6518324cc575acb46977cb1af18a2bfd4887d209383c2542bf3a449edef87
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 019 — clé « limite_honnete » (lignes 154–154)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 023 — clé « limite_honnete » (lignes 217–217)
     SHA-256 : 54a053bf4a2549e391b4fed7100e9f6b947316fb5d2210c77ae502f2c1f320fa
     TOKEN : 9b04b79556c4d7cb1e182df47b7c8ad4418620bd8420bf44d4ca20f2875f6824
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 020 — clé « fichiers_a_recreer » (lignes 155–165)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 024 — clé « fichiers_a_recreer » (lignes 218–228)
     SHA-256 : d34350796393fcc97cb6eb1af06b776a540083247f5a94f9171c3983ab3fae9b
     TOKEN : 1ce7b4537f7262e1f31a38399b1962d581f5b562a6583b7ab9331b83ed93e645
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 021 — clé « but_pour_autre_ia » (lignes 166–166)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 025 — clé « but_pour_autre_ia » (lignes 229–229)
     SHA-256 : 8ead653321ea56720c3d7ec9d32fd7c312524e6a2310f4f38e948a4492c5a169
     TOKEN : 410981193d0bc85a8391adeab85dc27cc7a7782cfa125b7020bba844d469e9b7
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 022 — clé « quatre_gardiens » (lignes 167–176)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 026 — clé « quatre_gardiens » (lignes 230–239)
     SHA-256 : 381d80fcd1444c2a0010ecb3004dc86e83e297bccfdde10e841d0ab161ec4386
     TOKEN : f7b964d6cda5d2028fbc3f906b3fddd15617a1fa16df4e8d2a3228b127400b58
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
-  — BLOC 023 — clé « quatre_systemes_separes » (lignes 177–188)
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+  — BLOC 027 — clé « quatre_systemes_separes » (lignes 240–251)
     SHA-256 : ff11b19eebce46c17ad27c000cdbaee5f47cbd4b81d5f8c60a01bf87850217ed
     TOKEN : 30b555b4f72fd8e9f57eaf2367a9bb5a21898b0d58d75745a42e9d87c3ae5f33
-    23/12/2026 12:25:14 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
+    23/12/2026 12:31:25 — Lien du token préservé dans Certificats.txt : https://github.com/frequence7418/LES-3-CERVEAUX-/blob/main/Certificats.txt
 
 ÉLÉMENT — conscience-artificielle/README.md
   Ce que c'est : la présentation du dépôt et ses liens.
