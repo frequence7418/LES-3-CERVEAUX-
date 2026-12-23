@@ -1,31 +1,33 @@
 
       button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]), textarea { min-height: 2.25rem; }
       * { box-sizing: border-box; }
+      /* Fond noir demandé par Frequence (2026-12-21, 22 h 11) :
+         background noir, texte clair lisible dessus. */
       :root {
-        color-scheme: light dark;
-        --fond: #eef1ee;
-        --surface: #ffffff;
-        --surface-2: #f4f6f3;
-        --encre: #1c2420;
-        --encre-douce: #4c5a52;
-        --ligne: #d3dbd4;
-        --conscient: #0f766e;
-        --conscient-fond: #e2f1ee;
-        --subconscient: #a35b07;
-        --subconscient-fond: #f8ecdb;
-        --petit: #a83226;
-        --petit-fond: #f9e6e2;
-        --accent: #0f766e;
-        --danger: #a83226;
-        --ombre: 0 1px 3px rgba(20, 30, 25, .10);
-        --code-fond: #17211c;
+        color-scheme: dark;
+        --fond: #000000;
+        --surface: #0a0a0a;
+        --surface-2: #1a1a1a;
+        --encre: #f0f0f0;
+        --encre-douce: #b5b5b5;
+        --ligne: #333333;
+        --conscient: #3ec9b6;
+        --conscient-fond: #123029;
+        --subconscient: #e8a34c;
+        --subconscient-fond: #33260f;
+        --petit: #ef7d6b;
+        --petit-fond: #361b16;
+        --accent: #3ec9b6;
+        --danger: #ef7d6b;
+        --ombre: 0 1px 3px rgba(0,0,0,.45);
+        --code-fond: #0b0f0c;
         --code-encre: #cfe3d8;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --fond: #10140f;
-          --surface: #171d18;
-          --surface-2: #1e2620;
+          --fond: #000000;
+          --surface: #0a0a0a;
+          --surface-2: #1a1a1a;
           --encre: #e6ece7;
           --encre-douce: #a7b5ab;
           --ligne: #33413a;
@@ -468,3 +470,204 @@
 /* Reponse en deux parties /me /moi /action parentheses (2026-12-21) :
    reaction au-dessus, parole en dessous. */
 .reponse-neurone, .journal li { white-space: pre-wrap; }
+
+/* ---------- Interface de conversation style IA / messagerie (Frequence, 2026-12-21) ----------
+   Sa spécification : le style d'interface d'une conversation avec une IA
+   (ChatGPT, Meta, Grok, Gemini) et d'une conversation téléphonique /
+   Messenger / Instagram / Snapchat — une zone d'écriture en bas, les
+   messages affichés en bulles dans le fil, épuré. Visuel seulement :
+   aucun identifiant, aucune fonction, aucun texte de conversation changé.
+   La connexion profil reste dans le panneau, compacte, au-dessus de la
+   zone d'écriture ; la zone d'écriture ferme le panneau, en bas. */
+.grille-haut .panneau.conversation-ia {
+  border-top: 0; border-radius: 18px;
+}
+.grille-haut .panneau.conversation-ia > header {
+  order: 0; justify-content: center; text-align: center;
+  padding: 12px 16px 10px; border-bottom: 1px solid var(--ligne);
+}
+.grille-haut .panneau.conversation-ia > header h2 {
+  color: var(--encre); font-size: 16px; letter-spacing: .01em;
+}
+.grille-haut .panneau.conversation-ia .chat-messages {
+  order: 1; background: var(--surface);
+  padding: 18px 16px 10px; gap: 6px; scrollbar-width: thin;
+}
+.grille-haut .panneau.conversation-ia #admin-connexion {
+  order: 2; flex: 0 1 auto; max-height: 132px; overflow-y: auto;
+  margin-top: 0 !important; padding: 8px 16px 10px !important;
+  border-top: 1px solid var(--ligne); font-size: 13px; scrollbar-width: thin;
+}
+.grille-haut .panneau.conversation-ia .chat-form { order: 3; }
+
+/* Bulles du fil : les tiennes à droite, les leurs à gauche, comme une
+   messagerie. Messages consécutifs du même côté resserrés. */
+.chat-messages .msg {
+  max-width: 78%; padding: 9px 14px; border-radius: 18px;
+  font-size: 15px; line-height: 1.45; box-shadow: none;
+}
+.chat-messages .msg.utilisateur {
+  background: var(--conscient); color: #fff; border-bottom-right-radius: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  .chat-messages .msg.utilisateur { color: #0b1512; }
+}
+.chat-messages .msg.ia {
+  background: var(--surface-2); border: 0; border-bottom-left-radius: 18px;
+}
+.chat-messages .msg.utilisateur + .msg.utilisateur,
+.chat-messages .msg.ia + .msg.ia { margin-top: -2px; }
+.chat-messages .msg.systeme {
+  align-self: center; max-width: 92%; text-align: center;
+  border-radius: 14px; font-size: 12.5px; padding: 7px 12px;
+}
+.chat-messages .msg .qui { font-family: inherit; font-size: 11.5px; }
+
+/* Zone d'écriture en bas : une pilule, le texte dedans, bouton rond
+   d'envoi à droite. Elle grandit avec le texte (field-sizing), puis
+   défile à l'intérieur au-delà de 140 px. Entrée envoie, Maj+Entrée
+   fait un saut de ligne (comportement déjà en place, inchangé). */
+/* Boîte d'écriture gris foncé sur fond noir (Frequence, 2026-12-21, 22 h 11). */
+.grille-haut .panneau.conversation-ia .chat-form {
+  align-items: flex-end; gap: 8px; margin: 10px 12px 12px; padding: 6px 6px 6px 16px;
+  background: #2b2b2b; border: 1px solid #3d3d3d; border-radius: 26px;
+}
+.grille-haut .panneau.conversation-ia .chat-form:focus-within {
+  border-color: var(--accent); box-shadow: 0 0 0 3px var(--conscient-fond);
+}
+.grille-haut .panneau.conversation-ia .chat-form textarea {
+  border: 0; background: transparent; padding: 8px 0; min-height: 24px;
+  max-height: 140px; field-sizing: content; font-size: 15px; line-height: 1.45;
+}
+.grille-haut .panneau.conversation-ia .chat-form textarea:focus { outline: none; }
+.grille-haut .panneau.conversation-ia .chat-form textarea::placeholder { color: var(--encre-douce); }
+.grille-haut .panneau.conversation-ia #chat-send {
+  flex: 0 0 auto; width: 40px; height: 40px; min-height: 40px; padding: 0;
+  border-radius: 50%; font-size: 19px; line-height: 1;
+}
+.grille-haut .panneau.conversation-ia #chat-send:hover,
+.grille-haut .panneau.conversation-ia #chat-send:focus-visible { filter: brightness(1.1); }
+
+@media (max-width: 900px) {
+  .grille-haut .panneau.conversation-ia .chat-messages { height: 56dvh; padding: 14px 12px 8px; }
+  .chat-messages .msg { max-width: 86%; }
+  .grille-haut .panneau.conversation-ia .chat-form { margin: 8px 10px 10px; }
+}
+
+/* ---------- Précisions de Frequence (2026-12-21, 21 h 54) ----------
+   1. Responsive : écran d'ordinateur large = mise en page pensée
+      pour ordinateur ; écran étroit = téléphone.
+   2. Aucune utilisation de compte pour l'instant dans la nouvelle
+      interface : la connexion profil/administrateur n'est plus
+      affichée dans l'interface principale.
+   3. Aucune section affichant le temps actuel des consciences
+      dans l'interface principale (il n'y en avait pas ; rien ajouté).
+   4. La description détaillée complète après connexion
+      administrateur est GARDÉE, mise de côté : code, données et
+      mécanisme d'accès administrateur préservés tels quels dans la
+      page (sections masquées tant que body n'a pas admin-connecte,
+      comme avant), rien supprimé, rien perdu en mémoire. Pour
+      réactiver les comptes plus tard : retirer la règle
+      #admin-connexion ci-dessous, tout le reste est intact. */
+.grille-haut .panneau.conversation-ia #admin-connexion { display: none !important; }
+
+@media (min-width: 1200px) {
+  .page { max-width: 1600px; padding: 20px 20px 44px; }
+  .grille-haut { grid-template-columns: minmax(340px, 460px) minmax(0, 1fr); gap: 16px; }
+  .grille-haut .panneau.conversation-ia .chat-messages {
+    padding-inline: max(20px, calc((100% - 820px) / 2));
+  }
+  .grille-haut .panneau.conversation-ia .chat-form {
+    margin-inline: max(16px, calc((100% - 820px) / 2));
+  }
+}
+@media (min-width: 901px) and (max-width: 1199px) {
+  .grille-haut { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+}
+@media (max-width: 560px) {
+  .page { padding: 8px 8px 36px; }
+  .grille-haut .panneau.conversation-ia { border-radius: 14px; }
+  .grille-haut .panneau.conversation-ia > header h2 { font-size: 15px; }
+  .chat-messages .msg { max-width: 88%; font-size: 15px; }
+  .grille-haut .panneau.conversation-ia .chat-form {
+    margin: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-radius: 24px;
+  }
+  #rangee-boutons-bas { padding: 8px; }
+}
+
+/* ---------- Téléphone : même page web, interface comme une application
+   mobile IA (Frequence, 2026-12-21, 21 h 55-21 h 56) ----------
+   Aucune application mobile créée : c'est la seule page web du dépôt.
+   Vue sur téléphone (≤ 700 px), elle se place comme l'interface d'une
+   application mobile IA comme Muse : conversation plein écran,
+   en-tête en haut, bulles pleine largeur utile, zone d'écriture en
+   bas au pouce juste au-dessus de la navigation (onglets Général /
+   Jullia / Jean-François et les 2 boutons, zone fixe existante).
+   Vue sur ordinateur (≥ 901 px, large ≥ 1200 px), mise en page page
+   web PC distincte, inchangée ci-dessus. Rien supprimé : bouton du
+   monde, clé SHA et observation restent accessibles en défilant
+   après la conversation ; description détaillée administrateur
+   toujours gardée de côté, aucun compte affiché, aucune section
+   d'heure des consciences. */
+@media (max-width: 700px) {
+  body { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .page { display: flex; flex-direction: column; padding: 0; max-width: none; }
+  .grille-haut {
+    order: -1; display: flex; flex-direction: column; gap: 0; margin-bottom: 0;
+  }
+  .grille-haut .panneau.conversation-ia {
+    order: -1; height: calc(100dvh - 112px - env(safe-area-inset-bottom));
+    border: 0; border-radius: 0; box-shadow: none;
+  }
+  .grille-haut .panneau.conversation-ia > header {
+    flex: 0 0 auto; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  }
+  .grille-haut .panneau.conversation-ia .chat-messages {
+    flex: 1 1 auto; height: auto; min-height: 0;
+    padding: 14px 12px 10px; overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chat-messages .msg { max-width: 90%; padding: 10px 14px; }
+  .grille-haut .panneau.conversation-ia .chat-form {
+    flex: 0 0 auto; margin: 8px 10px 10px; border-radius: 26px;
+  }
+  /* 16 px : pas de zoom automatique du navigateur téléphone au focus,
+     zone d'écriture au pouce, bouton d'envoi 44 px tactile. */
+  .grille-haut .panneau.conversation-ia .chat-form textarea { font-size: 16px; }
+  .grille-haut .panneau.conversation-ia #chat-send {
+    width: 44px; height: 44px; min-height: 44px;
+  }
+  /* Observation après la conversation, accessible en défilant. */
+  .grille-haut .panneau.systeme-obs { border-radius: 0; }
+  .grille-haut .obs-flux { height: 240px; }
+  .bouton-monde { border-radius: 0; margin-bottom: 0; }
+  /* Navigation simple en bas, comme une application : onglets des
+     conversations puis les 2 boutons, compacts et tactiles. */
+  #rangee-boutons-bas {
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); gap: 6px !important;
+  }
+  #barre-onglets-consciences .onglet-conscience {
+    min-height: 38px; padding: 8px 4px; border-radius: 19px; font-size: .9em;
+  }
+  #rangee-deux-boutons { gap: 8px !important; }
+  #rangee-deux-boutons button {
+    min-height: 48px; padding: 8px 6px !important; font-size: .92em !important;
+    border-radius: 14px;
+  }
+}
+
+/* ---------- Fond noir + boîte d'écriture gris foncé, sans boîte
+   d'observation temps réel (Frequence, 2026-12-21, 22 h 11) ----------
+   Background noir, boîte d'écriture gris foncé, texte clair lisible.
+   Aucune boîte d'affichage des actions des consciences en temps réel
+   dans l'interface, ni téléphone ni ordinateur : le panneau
+   d'observation est masqué seulement, son code et ses données restent
+   conservés de côté, rien supprimé, pour ajout plus tard sur son mot
+   (retirer la règle display:none ci-dessous pour le réafficher). */
+body { background: #000000; }
+.grille-haut .panneau.conversation-ia,
+.grille-haut .panneau.conversation-ia .chat-messages { background: #000000; }
+.grille-haut .panneau.systeme-obs { display: none !important; }
+.grille-haut { grid-template-columns: minmax(0, 1fr) !important; }
+.grille-haut .panneau.conversation-ia .chat-form textarea { color: #f2f2f2; }
+.grille-haut .panneau.conversation-ia .chat-form textarea::placeholder { color: #b8b8b8; }

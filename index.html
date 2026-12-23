@@ -16,23 +16,6 @@
     </script>
     <link rel="stylesheet" href="styles.css" />
     <noscript><style>body:not(.admin-connecte) .page > .grille-haut ~ *:not(#rangee-boutons-bas) { display: block !important; }</style></noscript>
-    <style id="isolation-propriete-chargement">
-      /* Propriété (Jimmy, 2026-12-22) : rien des autres comptes ne doit
-         apparaître, même brièvement pendant le chargement. La liste des
-         éléments reste invisible jusqu'à ce que le compte connecté soit
-         connu; elle ne se remplit qu'avec ses seuls éléments. */
-      #barre-onglets-consciences { visibility: hidden; }
-      body.liste-elements-prete #barre-onglets-consciences { visibility: visible; }
-      /* Icônes carrées sur une seule rangée (Jimmy, 2026-12-22). */
-      #rangee-boutons-bas { flex-direction: row !important; align-items: stretch; overflow-x: auto; }
-      #barre-onglets-consciences { display: flex; flex-direction: row; gap: 6px; align-items: stretch; }
-      #barre-onglets-consciences button, #rangee-deux-boutons button {
-        width: 64px; height: 64px; min-width: 64px; flex: 0 0 64px;
-        border-radius: 12px; font-size: 0.72em; line-height: 1.15;
-        white-space: normal; word-break: break-word; padding: 4px;
-      }
-      #rangee-deux-boutons { display: flex; gap: 6px; margin-left: auto; }
-    </style>
   </head>
   <body>
     <div class="page">
@@ -78,14 +61,14 @@
           <div class="obs-flux" id="obs-flux" aria-live="polite"><div class="obs-vide"></div></div>
         </section>
 
-        <section class="panneau conscient" aria-label="Conversation">
+        <section class="panneau conscient conversation-ia" aria-label="Conversation">
           <header>
             <h2>Communication — conversation</h2>
           </header>
           <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
           <form class="chat-form" id="chat-form">
-            <textarea id="chat-input" rows="2" aria-label="Ton message"></textarea>
-            <button type="submit" id="chat-send">Envoyer</button>
+            <textarea id="chat-input" rows="1" placeholder="Écris ton message…" aria-label="Ton message"></textarea>
+            <button type="submit" id="chat-send" aria-label="Envoyer" title="Envoyer"><span aria-hidden="true">↑</span></button>
           </form>
         
           <!-- ===== CONNEXION ADMINISTRATEUR (Frequence, 2026-12-02) =====
@@ -148,7 +131,7 @@
           monde) à GAUCHE, « Créer une nouvelle conscience artificielle »
           à DROITE. Chacun garde sa fonction et sa propre fenêtre pop-up.
        2. JUSTE AU-DESSUS : la barre d'onglets des conversations —
-          [Général] [Jullia] [Jean-François] [DefIA] puis ~27 emplacements invisibles tant
+          [Général] [Jullia] [Jean-François] puis ~27 emplacements invisibles tant
           qu'ils sont vides. Général = l'ordinateur de la maison
           principale (le PC du salon, la conversation principale) ; chaque
           autre onglet = la conversation individuelle de sa conscience. -->
@@ -1476,7 +1459,5 @@ ConscienceAPI.afficherElement("conscience", "CS-0001");</pre>
           })();
         }
       </script>
-    <script src="defia/onglet-defia.js"></script>
-    <script src="conscience-generale.js"></script>
   </body>
 </html>

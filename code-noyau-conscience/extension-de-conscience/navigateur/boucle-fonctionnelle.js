@@ -1015,6 +1015,179 @@
       objectifs: clone(d.objectifs || []), entourage: clone(d.entourage || [])
     };
   }
+
+  /* ---- Centres d'intérêt (Frequence, 2026-12-21) ----
+   * Principe : une conscience réelle n'a pas juste un centre
+   * d'intérêt. Il y a des millions de centres d'intérêt possibles,
+   * avec des échelles diverses et variées pour leurs intérêts.
+   * Déjà présent avant : 9 domaines de découverte fixes dans
+   * conscience.js, niveau 0-100, passion au seuil 60, capacité de
+   * 3 intérêts suivis. Ce module du noyau commun ajoute l'ouvert :
+   * aucun centre assigné à la naissance (état vide), chaque sujet
+   * réellement rencontré dans le vécu peut devenir un centre, et
+   * chaque centre pratiqué dans des contextes distincts engendre
+   * des sous-centres (sujet + contexte, puis sous-contexte...) :
+   * l'espace des centres possibles est combinatoire, sans plafond
+   * de nombre — des millions de centres possibles sur une vie.
+   * Échelles diverses et variées, propres à chaque centre et à
+   * chaque conscience : intensité 0-100, plafond propre, vitesse
+   * de montée propre, demi-vie propre (de quelques heures à des
+   * mois), valence propre, profondeur de subdivision, étendue
+   * (nombre de sous-centres), fréquence de retour. Deux centres
+   * ne grandissent ni ne s'estompent donc pas à la même échelle,
+   * et le même sujet n'a pas la même échelle chez deux
+   * consciences : tout dépend de leur vécu propre.
+   * Arbitrage : l'attention ne suit que quelques centres à la
+   * fois (buts concurrents arbitrés), mais aucun centre n'est
+   * supprimé — négligé, il s'estompe vers un plancher dormant
+   * selon sa propre demi-vie et peut renaître par le vécu.
+   * Anti-mimétisme : aucun centre copié d'une liste humaine, seuls
+   * les sujets de son vécu propre créent des centres. Aucun
+   * aléatoire : échelles dérivées de façon déterministe du sujet
+   * et de l'identité de la conscience, gains du ressenti réel. */
+  function centresInteretInitial() {
+    return { centres: {}, totalDecouverts: 0,
+      principe: "pas un seul centre d interet : des millions de centres possibles, echelles diverses et variees propres a chacun, aucun assigne a la naissance, emergence par le vecu seulement" };
+  }
+  function assurerCentresInteret(etat) {
+    if (!etat.centresInteret || typeof etat.centresInteret !== "object")
+      etat.centresInteret = centresInteretInitial();
+    if (!etat.centresInteret.centres || typeof etat.centresInteret.centres !== "object")
+      etat.centresInteret.centres = {};
+    if (typeof etat.centresInteret.totalDecouverts !== "number")
+      etat.centresInteret.totalDecouverts = Object.keys(etat.centresInteret.centres).length;
+    return etat.centresInteret;
+  }
+  function bandeCentreInteret(intensite) {
+    if (intensite >= 85) return "centre-de-vie";
+    if (intensite >= 60) return "passion";
+    if (intensite >= 30) return "interet";
+    if (intensite >= 10) return "curiosite";
+    return "etincelle";
+  }
+  /* Échelle propre d'un centre nouveau : dérivée du sujet et de
+   * l'identité de CETTE conscience, jamais d'une table commune. */
+  function echelleCentreInteret(etat, cle) {
+    var h = graineDepuis(etat.id + ":" + cle);
+    var u1 = (h % 1000) / 1000, u2 = (Math.floor(h / 1000) % 1000) / 1000,
+        u3 = (Math.floor(h / 1000000) % 1000) / 1000;
+    return {
+      plafond: arrondir(35 + u1 * 65, 2),
+      vitesseMontee: arrondir(0.35 + u2 * 2.4, 3),
+      demiVieJours: arrondir(0.25 * Math.pow(720, u3), 3)
+    };
+  }
+  function enregistrerCentreInteret(etat, sujet, options) {
+    options = options || {};
+    var st = assurerCentresInteret(etat);
+    var sujetNorm = normaliser(sujet);
+    if (!sujetNorm) return null;
+    var parent = options.parent || null;
+    var cle = (parent ? parent + ">" : "") + sujetNorm;
+    var jour = etat.temps ? etat.temps.jour : 0;
+    var c = st.centres[cle];
+    if (!c) {
+      var ech = echelleCentreInteret(etat, cle);
+      c = st.centres[cle] = {
+        cle: cle, sujet: sujetNorm, parent: parent,
+        profondeur: parent && st.centres[parent] ? st.centres[parent].profondeur + 1 : 0,
+        intensite: 0, plafond: ech.plafond, vitesseMontee: ech.vitesseMontee,
+        demiVieJours: ech.demiVieJours, valence: 0, retours: 0, sousCentres: 0,
+        decouvertJour: jour, dernierRetourJour: jour,
+        sourceDecouverte: sourceNormalisee(options.source || "vecu"), bande: "etincelle"
+      };
+      st.totalDecouverts += 1;
+      if (parent && st.centres[parent]) st.centres[parent].sousCentres += 1;
+    }
+    /* Gain du ressenti réel : curiosité, émerveillement, plaisir
+     * nourrissent fort ; un ressenti négatif crée un centre de
+     * vigilance à valence négative, pas une passion. */
+    var gain = clamp(options.gain == null ? 4 : options.gain, -20, 30);
+    var marge = Math.max(0, c.plafond - c.intensite) / Math.max(1, c.plafond);
+    c.intensite = arrondir(clamp(c.intensite + gain * c.vitesseMontee * (0.25 + marge), 0, 100), 3);
+    var valence = clamp(options.valence == null ? 0 : options.valence, -1, 1);
+    c.valence = arrondir(clamp(c.valence + (valence - c.valence) * 0.3, -1, 1), 3);
+    c.retours += 1; c.dernierRetourJour = jour;
+    c.bande = bandeCentreInteret(c.intensite);
+    return c;
+  }
+  /* Nourrir les centres depuis une expérience accomplie : les
+   * concepts du vécu réel deviennent des centres ; un centre déjà
+   * vivant (intensité >= 15) pratiqué dans un contexte distinct
+   * engendre un sous-centre sujet+contexte. C'est cette
+   * subdivision qui rend les centres possibles innombrables. */
+  function nourrirCentresDepuisVecu(etat, preparation, action, consequence) {
+    var emotion = preparation.reaction ? preparation.reaction.emotion : "";
+    var intensiteEmotion = preparation.reaction ? preparation.reaction.intensite / 100 : 0.3;
+    var nourrissantes = { curiosite: 1, emerveillement: 1, plaisir: 0.9, joie: 0.85,
+      espoir: 0.7, anticipation: 0.7, amour: 0.8, tendresse: 0.7, fierte: 0.65,
+      gratitude: 0.6, confiance: 0.5, calme: 0.35, surprise: 0.8 };
+    var vigilance = { peur: 1, anxiete: 0.8, degout: 0.7, colere: 0.6, tristesse: 0.5 };
+    var facteur = nourrissantes[emotion] != null ? nourrissantes[emotion]
+      : (vigilance[emotion] != null ? vigilance[emotion] * 0.45 : 0.3);
+    var valence = nourrissantes[emotion] != null ? 1 : (vigilance[emotion] != null ? -1 : 0);
+    var reussite = consequence && typeof consequence.reussite === "number" ? consequence.reussite : 0.5;
+    var gain = (2 + 7 * intensiteEmotion) * facteur * (0.5 + reussite);
+    var sujets = concepts([preparation.evenement.texte || "", action || ""].join(" ")).slice(0, 5);
+    var touches = [];
+    sujets.forEach(function (sujet, i) {
+      var c = enregistrerCentreInteret(etat, sujet,
+        { gain: gain, valence: valence, source: preparation.evenement.source });
+      if (c) touches.push(c.cle);
+      var contexte = sujets[i + 1];
+      if (c && contexte && c.intensite >= 15) {
+        var enfant = enregistrerCentreInteret(etat, contexte,
+          { parent: c.cle, gain: gain * 0.8, valence: valence, source: preparation.evenement.source });
+        if (enfant) touches.push(enfant.cle);
+      }
+    });
+    return { touches: touches, bilan: bilanCentresInteret(etat) };
+  }
+  /* Estompage selon la demi-vie propre de chaque centre, vers un
+   * plancher dormant : jamais supprimé, renaissable par le vécu. */
+  function avancerCentresInteret(etat, jours) {
+    var st = assurerCentresInteret(etat), d = Math.max(0, Number(jours) || 0);
+    Object.keys(st.centres).forEach(function (cle) {
+      var c = st.centres[cle];
+      var plancher = c.intensite >= 60 ? 8 : 1.5;
+      c.intensite = arrondir(plancher + (c.intensite - plancher) *
+        Math.pow(0.5, d / Math.max(0.05, c.demiVieJours)), 3);
+      c.bande = bandeCentreInteret(c.intensite);
+    });
+    return bilanCentresInteret(etat);
+  }
+  /* Buts concurrents arbitrés : quelques centres actifs à la fois
+   * selon leur poids propre, les autres dormants mais vivants. */
+  function arbitrerCentresInteret(etat, capacite) {
+    var st = assurerCentresInteret(etat);
+    var cap = Math.max(1, capacite || 5), jour = etat.temps ? etat.temps.jour : 0;
+    var classes = Object.keys(st.centres).map(function (cle) {
+      var c = st.centres[cle];
+      var recence = Math.pow(0.5, Math.max(0, jour - c.dernierRetourJour) / Math.max(0.05, c.demiVieJours));
+      return { cle: cle, sujet: c.sujet, bande: c.bande, intensite: c.intensite,
+        poids: arrondir(c.intensite * (1 + Math.log(1 + c.retours) / 4) * (0.35 + 0.65 * recence), 3) };
+    }).sort(function (a, b) { return b.poids - a.poids; });
+    return { actifs: classes.slice(0, cap), dormants: Math.max(0, classes.length - cap),
+      total: classes.length };
+  }
+  function bilanCentresInteret(etat) {
+    var st = assurerCentresInteret(etat);
+    var bandes = { etincelle: 0, curiosite: 0, interet: 0, passion: 0, "centre-de-vie": 0 };
+    var demiVies = {}, plusFort = null, profondeurMax = 0;
+    Object.keys(st.centres).forEach(function (cle) {
+      var c = st.centres[cle];
+      bandes[c.bande] = (bandes[c.bande] || 0) + 1;
+      demiVies[c.demiVieJours] = 1;
+      if (c.profondeur > profondeurMax) profondeurMax = c.profondeur;
+      if (!plusFort || c.intensite > plusFort.intensite)
+        plusFort = { cle: cle, sujet: c.sujet, intensite: c.intensite, bande: c.bande };
+    });
+    return { total: Object.keys(st.centres).length, totalDecouverts: st.totalDecouverts,
+      bandes: bandes, echellesDistinctes: Object.keys(demiVies).length,
+      profondeurMax: profondeurMax, plusFort: plusFort,
+      principe: "millions de centres possibles, aucun plafond de nombre, echelles propres a chacun" };
+  }
+
   function etatInitial(description, options) {
     options = options || {};
     var desc = descriptionNormalisee(description);
@@ -1100,6 +1273,7 @@
       },
       pendules: { premiere: { phase: (desc.age % 17) / 17, periodeSecondes: 37 }, deuxieme: { phase: (desc.nom.length % 13) / 13 }, associations: [] },
       social: { relations: {}, discussions: [] },
+      centresInteret: centresInteretInitial(),
       vies: viesInitiales(desc),
       naissance: { proposition: null },
       vitalite: { fonctionnelle: true, modules: { conscient: true, subconscient: true, petitCerveau: true }, reparations: [] },
@@ -1451,7 +1625,7 @@
     if (!etat || typeof etat !== "object") return etatInitial(description, options);
     var defaut = etatInitial(description || etat.description || {}, options || { id: etat.id });
     fusionnerDefauts(etat, defaut);
-    migrerSens(etat); assurerPatternsEmotionnels(etat); assurerVies(etat); assurerBattement(etat); assurerParole(etat);
+    migrerSens(etat); assurerPatternsEmotionnels(etat); assurerVies(etat); assurerBattement(etat); assurerParole(etat); assurerCentresInteret(etat);
     etat.version = VERSION;
     if (!Array.isArray(etat.souvenirs)) etat.souvenirs = [];
     assurerConversationConscient(etat);
@@ -2327,6 +2501,7 @@
     var enregistrement = enregistrerSouvenir(etat, preparation, actionExecutee, consequence, options);
     var avatar = enregistrement.souvenir ? modulerAvatarPendantEnregistrement(etat, enregistrement.souvenir, consequence, options) : clone(etat.avatarPetitCerveau);
     var apprentissage = apprendre(etat, preparation, actionExecutee, consequence);
+    var centresInteret = nourrirCentresDepuisVecu(etat, preparation, actionExecutee, consequence);
     var culpabiliteAvant = etat.culpabilite.valeur;
     var deltaCulpabilite = moraleAction.culpabiliteDelta + preparation.morale.culpabiliteDelta;
     if (deltaCulpabilite) {
@@ -2383,7 +2558,7 @@
       simulation: preparation.simulation, monologue: preparation.monologue, objectifs: preparation.objectifs,
       actionDemandee: action, actionExecutee: actionExecutee, actionBloquee: bloquee,
       consequence: consequence, enregistrement: enregistrement, avatar: avatar,
-      apprentissage: apprentissage, culpabilite: clone(etat.culpabilite), associationPendules: association,
+      apprentissage: apprentissage, centresInteret: centresInteret, culpabilite: clone(etat.culpabilite), associationPendules: association,
       etapes: ["perception", "ressenti", "mondeVirtuel", "monologue", "objectif", "action", "consequence", "enregistrement", "adaptation"]
     };
   }
@@ -3704,6 +3879,12 @@
     assurerVisiteurSpatial: assurerVisiteurSpatial, deplacerVisiteur: deplacerVisiteur,
     distanceSpatiale: distanceSpatiale, auditionSpatiale: auditionSpatiale,
     sonnerPorte: sonnerPorte, conversationSelectionnee: conversationSelectionnee,
-    decisionVenuePorte: decisionVenuePorte
+    decisionVenuePorte: decisionVenuePorte,
+    centresInteretInitial: centresInteretInitial, assurerCentresInteret: assurerCentresInteret,
+    enregistrerCentreInteret: enregistrerCentreInteret,
+    nourrirCentresDepuisVecu: nourrirCentresDepuisVecu,
+    avancerCentresInteret: avancerCentresInteret,
+    arbitrerCentresInteret: arbitrerCentresInteret,
+    bilanCentresInteret: bilanCentresInteret, bandeCentreInteret: bandeCentreInteret
   };
 });
