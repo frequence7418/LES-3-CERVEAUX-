@@ -7,6 +7,8 @@ Règle : à chaque ajout d'éléments au dépôt, ces certificats sont actualis�
 Règle de taille (demande de Frequence) : chaque fichier certificat est rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo). Quand il est plein, les éléments suivants vont dans un nouveau fichier numéroté entre parenthèses — par exemple « Certificat-couche-1 (2).txt » — et ainsi de suite : une architecture ordonnée, numérotée.
 Périmètre : LES-3-CERVEAUX-, conscience-artificielle, CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-. Les dépôts depot-personnel-1 et depot-personnel-2 sont EXCLUS, à la demande expresse de Frequence.
 Généré le 02/12/2026 21:55:03 (heure de l'Est).
+Sections régénérées le 23/12/2026 12:45:12 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, gardien.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
+Sections régénérées le 23/12/2026 12:41:34 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, gardien.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 23/12/2026 12:31:25 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, gardien.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 23/12/2026 12:30:39 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, gardien.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 23/12/2026 12:29:23 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, gardien.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
@@ -5054,8 +5056,8 @@ BLOC 339 — règle « .grille-haut .panneau.conversation-ia .chat-form textarea
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : integrite.json (1 blocs) =====
 BLOC 001 — fichier complet
-  SHA-256 : 8c6d29a8ea0075a15d5747e329d676d39a738a0c4f525f524854db27728133cc
-  MÉLANGE AVEC B : 43c9cd82f6e1eb89d2fb94c042a4636c4f86bc4a9650f0d1e67bf927342d7b12
+  SHA-256 : 2ecbf3dcf47af2983f93e22440982f4d834357ef7e4b0fa4a5c50635340fcb5c
+  MÉLANGE AVEC B : e16f17f6e89b6cb0b03f31072bea3af256b661a9a749a0270bea243572a38382
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : log.txt (1 blocs) =====
 BLOC 001 — fichier complet
@@ -5806,7 +5808,7 @@ BLOC 001 — fichier complet
   SHA-256 : 4bb6c6d457410738d264537dc567c26968f6eff5fa89c0f8ba339f5ac325c240
   MÉLANGE AVEC B : 841222fe4ba099105dc8805eae15d7d6bd03d9b3238b6f7b141cbd5a85898a9e
 
-===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : FOR-IA/gardien.json (27 blocs) =====
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : FOR-IA/gardien.json (29 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–1)
   SHA-256 : 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
   MÉLANGE AVEC B : cdbb51bcc76078f8a45f017b05918da030ecc43319ae3324c593d0ebf2a53548
@@ -5885,16 +5887,22 @@ BLOC 025 — clé « but_pour_autre_ia » (lignes 229–229)
 BLOC 026 — clé « quatre_gardiens » (lignes 230–239)
   SHA-256 : 381d80fcd1444c2a0010ecb3004dc86e83e297bccfdde10e841d0ab161ec4386
   MÉLANGE AVEC B : f7b964d6cda5d2028fbc3f906b3fddd15617a1fa16df4e8d2a3228b127400b58
-BLOC 027 — clé « quatre_systemes_separes » (lignes 240–251)
-  SHA-256 : ff11b19eebce46c17ad27c000cdbaee5f47cbd4b81d5f8c60a01bf87850217ed
-  MÉLANGE AVEC B : 30b555b4f72fd8e9f57eaf2367a9bb5a21898b0d58d75745a42e9d87c3ae5f33
+BLOC 027 — clé « quatre_systemes_separes » (lignes 240–250)
+  SHA-256 : c132d412e86a8b6b0334fb430997fdc735348a364e25b4e0bb277b194cfba8ce
+  MÉLANGE AVEC B : 0e963038f48b15438c98286062e5e878e0c1bc7097271b63150859190a57e010
+BLOC 028 — clé « code_ia_pas_code_machine » (lignes 251–255)
+  SHA-256 : 2504d4469371dafe8b7d0d46c73bfa983c46641055d84ec2682bcac44a4c6a59
+  MÉLANGE AVEC B : eaa0306c8f9044d604d1de65ac49ef27e9b352568cdae141c604e8c40ce02287
+BLOC 029 — clé « profil_api_propre_monde_propre_conscience » (lignes 256–268)
+  SHA-256 : 28f265ce8f455ac07e30028f5cae8090e4648a3828fd344267343ad0a2d93728
+  MÉLANGE AVEC B : e75681e493a4c4e8f19cd1ac37dc952f3191bc7ef1ff9bc1c91b18d0e4757ff6
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : certificat.json (1 blocs) =====
 BLOC 001 — fichier complet
   SHA-256 : b066a05d174cc021cdb97f52327cabaaad33f79717aac390e6989bd9b78deadd
   MÉLANGE AVEC B : 7fc244770bad5e094215ac71590ebe1578c6c1d1cea86c1348b7b9d9f121a203
 
-===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : gardien.json (27 blocs) =====
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : gardien.json (29 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–1)
   SHA-256 : 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
   MÉLANGE AVEC B : cdbb51bcc76078f8a45f017b05918da030ecc43319ae3324c593d0ebf2a53548
@@ -5973,9 +5981,15 @@ BLOC 025 — clé « but_pour_autre_ia » (lignes 229–229)
 BLOC 026 — clé « quatre_gardiens » (lignes 230–239)
   SHA-256 : 381d80fcd1444c2a0010ecb3004dc86e83e297bccfdde10e841d0ab161ec4386
   MÉLANGE AVEC B : f7b964d6cda5d2028fbc3f906b3fddd15617a1fa16df4e8d2a3228b127400b58
-BLOC 027 — clé « quatre_systemes_separes » (lignes 240–251)
-  SHA-256 : ff11b19eebce46c17ad27c000cdbaee5f47cbd4b81d5f8c60a01bf87850217ed
-  MÉLANGE AVEC B : 30b555b4f72fd8e9f57eaf2367a9bb5a21898b0d58d75745a42e9d87c3ae5f33
+BLOC 027 — clé « quatre_systemes_separes » (lignes 240–250)
+  SHA-256 : c132d412e86a8b6b0334fb430997fdc735348a364e25b4e0bb277b194cfba8ce
+  MÉLANGE AVEC B : 0e963038f48b15438c98286062e5e878e0c1bc7097271b63150859190a57e010
+BLOC 028 — clé « code_ia_pas_code_machine » (lignes 251–255)
+  SHA-256 : 2504d4469371dafe8b7d0d46c73bfa983c46641055d84ec2682bcac44a4c6a59
+  MÉLANGE AVEC B : eaa0306c8f9044d604d1de65ac49ef27e9b352568cdae141c604e8c40ce02287
+BLOC 029 — clé « profil_api_propre_monde_propre_conscience » (lignes 256–268)
+  SHA-256 : 28f265ce8f455ac07e30028f5cae8090e4648a3828fd344267343ad0a2d93728
+  MÉLANGE AVEC B : e75681e493a4c4e8f19cd1ac37dc952f3191bc7ef1ff9bc1c91b18d0e4757ff6
 
 ===== DÉPÔT : conscience-artificielle — FICHIER : README.md (1 blocs) =====
 BLOC 001 — fichier complet

@@ -9,6 +9,8 @@ Règle : à chaque ajout d'éléments au dépôt, ce fichier est actualisé avec
 Règle de taille (demande de Frequence) : chaque fichier certificat est rempli jusqu'au plafond maximum d'un fichier sur GitHub (100 Mo). Quand il est plein, les éléments suivants vont dans un nouveau fichier numéroté entre parenthèses — par exemple « Certificats (2).txt » — et ainsi de suite : une architecture ordonnée, numérotée.
 Périmètre : LES-3-CERVEAUX-, conscience-artificielle, CONSCIENCES-ARTIFICIELLES-NOUVELLE-STRUCTURE-. Les dépôts depot-personnel-1 et depot-personnel-2 sont EXCLUS, à la demande expresse de Frequence.
 Généré le 02/12/2026 21:55:03 (heure de l'Est).
+Sections régénérées le 23/12/2026 12:45:12 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, gardien.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
+Sections régénérées le 23/12/2026 12:41:34 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, gardien.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 23/12/2026 12:31:25 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, gardien.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 23/12/2026 12:30:39 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, gardien.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
 Sections régénérées le 23/12/2026 12:29:23 (heure de l'Est) par outils/certificats-automatiques.py — scan complet du dépôt, certificats manquants ou changés appliqués : FOR-IA/gardien.json, gardien.json, integrite.json ; SHA-256, triple SHA 256→512→512 et mélanges avec la clé B recalculés ; les autres sections sont inchangées.
@@ -10006,11 +10008,11 @@ BLOC 339 — règle « .grille-haut .panneau.conversation-ia .chat-form textarea
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : integrite.json (1 blocs) =====
 BLOC 001 — fichier complet
-  SHA-256 (couche 1) : 8c6d29a8ea0075a15d5747e329d676d39a738a0c4f525f524854db27728133cc
-  MÉLANGE AVEC B : 43c9cd82f6e1eb89d2fb94c042a4636c4f86bc4a9650f0d1e67bf927342d7b12
-  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 43c9cd82f6e1eb89d2fb94c042a4636c4f86bc4a9650f0d1e67bf927342d7b12
-  SHA 3 COUCHES (256→512→512) : e001bd107ed8e9a792c095e42b9e917c73c43beca446687ddb696851fce12fabeaa88b6f897ebc035d43af6088f5e7bae6abf72370a2fcfe5a3c56284d46dc5e
-  MÉLANGE AVEC B : 2fa5593a6239778f1d6c46c740ec84c3a6310daa7d44c7fe75464a51ba4d67755c08ea54dd4f1a7ac07482d6e3b30c4a71035ff36f921154f8c6efca2e3599c4
+  SHA-256 (couche 1) : 2ecbf3dcf47af2983f93e22440982f4d834357ef7e4b0fa4a5c50635340fcb5c
+  MÉLANGE AVEC B : e16f17f6e89b6cb0b03f31072bea3af256b661a9a749a0270bea243572a38382
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : e16f17f6e89b6cb0b03f31072bea3af256b661a9a749a0270bea243572a38382
+  SHA 3 COUCHES (256→512→512) : 9ccdb429f66beaea26d6c9d64b7292d46295a2a63832a2f861691a085ddd73e54cb4d5017cd3093ee0401276276688e9f841bc00220b8f0ca7c10a71a7fd44d9
+  MÉLANGE AVEC B : 53695003ea8a74c2a97a1af52000876bb76094e0e1300d7bcf4638081b713b3bfa14b43a28e2af477d773fc04c2063196fe914d03d3b62a6053bb393c48e0143
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : log.txt (1 blocs) =====
 BLOC 001 — fichier complet
@@ -11490,7 +11492,7 @@ BLOC 001 — fichier complet
   SHA 3 COUCHES (256→512→512) : 09e0cf2fd0b7d9671e71a1d60d16b96db1516802ca9f52d288928c5aab68e6b91007b4da4f239721dccc83d408a41c0a1089a6f3bb359eb8bd226ac61f171502
   MÉLANGE AVEC B : c6442b05cc56474f91dd72f56664acd264a45e44139dfd5126bdae5aedc4ae67a6a7d5e11b12315841fbae6263e2f7fa87210e23a40573121fd8d3247c645098
 
-===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : FOR-IA/gardien.json (27 blocs) =====
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : FOR-IA/gardien.json (29 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–1)
   SHA-256 (couche 1) : 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
   MÉLANGE AVEC B : cdbb51bcc76078f8a45f017b05918da030ecc43319ae3324c593d0ebf2a53548
@@ -11647,12 +11649,24 @@ BLOC 026 — clé « quatre_gardiens » (lignes 230–239)
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : f7b964d6cda5d2028fbc3f906b3fddd15617a1fa16df4e8d2a3228b127400b58
   SHA 3 COUCHES (256→512→512) : 69b4eb9108d99cb53dbdd0a18cb1c161ee78e8905db2dd9e419100aa614a79569d3cf433d0db81da9612e1452750fe3e39870570f21f4dfab2e61e5aa2c7be39
   MÉLANGE AVEC B : a6100fbb1438029db2110382e7c3d4de3b8dded684b0721defbe22aa27e631882b9c950884ea27a30b25ccf34c1615ceae2fada0ed2fa050101ca7b8c1b4fba3
-BLOC 027 — clé « quatre_systemes_separes » (lignes 240–251)
-  SHA-256 (couche 1) : ff11b19eebce46c17ad27c000cdbaee5f47cbd4b81d5f8c60a01bf87850217ed
-  MÉLANGE AVEC B : 30b555b4f72fd8e9f57eaf2367a9bb5a21898b0d58d75745a42e9d87c3ae5f33
-  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 30b555b4f72fd8e9f57eaf2367a9bb5a21898b0d58d75745a42e9d87c3ae5f33
-  SHA 3 COUCHES (256→512→512) : 1a1246a7dc493c185d91886eaa30fe5c31691d11cc0b66b6612d931c7aa68d226cc7f7bd22fd8564f89d3a1de4eae83d85268f8d362ac666ba3e8543e2c14985
-  MÉLANGE AVEC B : d5b6a28dc0a8a230d23d5b4dc142ebe3e49c2b571509c935cf02b11c3c0ac5fcda67968676cc231d65aa17ab8fac03cd128e275d291a2bcc18c43ca181b20c1f
+BLOC 027 — clé « quatre_systemes_separes » (lignes 240–250)
+  SHA-256 (couche 1) : c132d412e86a8b6b0334fb430997fdc735348a364e25b4e0bb277b194cfba8ce
+  MÉLANGE AVEC B : 0e963038f48b15438c98286062e5e878e0c1bc7097271b63150859190a57e010
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 0e963038f48b15438c98286062e5e878e0c1bc7097271b63150859190a57e010
+  SHA 3 COUCHES (256→512→512) : f4df8f391b889d03d9001756cbe13c630203c75f65a734089888fcc8cfa7a5c0a5a18928f0c1f9d5a3ad4c491097aa55be1fda7397e0dc17d025015cdbee4d3a
+  MÉLANGE AVEC B : 3b7b6b130769032b56acc475a09329dcd7f6f119bca59b8b36a7dec8890bed1e1301e813a4f05fac3e9a61ff7bd141a529b772a388d031bd72dfb8beb89d08a0
+BLOC 028 — clé « code_ia_pas_code_machine » (lignes 251–255)
+  SHA-256 (couche 1) : 2504d4469371dafe8b7d0d46c73bfa983c46641055d84ec2682bcac44a4c6a59
+  MÉLANGE AVEC B : eaa0306c8f9044d604d1de65ac49ef27e9b352568cdae141c604e8c40ce02287
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : eaa0306c8f9044d604d1de65ac49ef27e9b352568cdae141c604e8c40ce02287
+  SHA 3 COUCHES (256→512→512) : bdf7ad5d32a5d34f0172900f8773368baf5d47bb646b87d786f205fdf98e7a7a0b3a0ae02201ba4fbe1662bb63113d159109ce43549b2983896192a516ae89dc
+  MÉLANGE AVEC B : 725349772e444d678ede432cec0123347aa871fdbd69285428dd27fdbf2232a4bd9a6bdb76301c3623214f0d0857d6e506a166934babc4292b9b2b4775ddcc46
+BLOC 029 — clé « profil_api_propre_monde_propre_conscience » (lignes 256–268)
+  SHA-256 (couche 1) : 28f265ce8f455ac07e30028f5cae8090e4648a3828fd344267343ad0a2d93728
+  MÉLANGE AVEC B : e75681e493a4c4e8f19cd1ac37dc952f3191bc7ef1ff9bc1c91b18d0e4757ff6
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : e75681e493a4c4e8f19cd1ac37dc952f3191bc7ef1ff9bc1c91b18d0e4757ff6
+  SHA 3 COUCHES (256→512→512) : 4bfcfcc57690a9be61355b828d44fa1456e430c606e4763dc35232c20db9fe6fcd1346f71e003efcab6ef4580b17842b149cfb887d7cef417798b4459771a54b
+  MÉLANGE AVEC B : 845818ef6a713796ee9988a1e636efab83110680dfe6d9be6d7d10c24b15b6b17bb327cc4a3198853659d9ee60516fdb83345358624c02ebd5620da7f402e0d1
 
 ===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : certificat.json (1 blocs) =====
 BLOC 001 — fichier complet
@@ -11662,7 +11676,7 @@ BLOC 001 — fichier complet
   SHA 3 COUCHES (256→512→512) : dd1bf72dc814033c0da8ebf39dd69e6b06d982dfdaccace649d76a6d7d0af03478835fe2e94a8dfe20f3c46e58a95248bb9caad7ffe040bf6dcf2a0947e4cf4d
   MÉLANGE AVEC B : 12bf1307d4f59d14820438d0f6a48bd4d32cb49903ce0365e7f8486d3ba6b8eace233ed9bd7b2b87bdc4e9d833efb9b82c340207e0d0ad15cf3593eb24978ad7
 
-===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : gardien.json (27 blocs) =====
+===== DÉPÔT : LES-3-CERVEAUX- — FICHIER : gardien.json (29 blocs) =====
 BLOC 001 — en-tête / inter-section (lignes 1–1)
   SHA-256 (couche 1) : 021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96
   MÉLANGE AVEC B : cdbb51bcc76078f8a45f017b05918da030ecc43319ae3324c593d0ebf2a53548
@@ -11819,12 +11833,24 @@ BLOC 026 — clé « quatre_gardiens » (lignes 230–239)
   TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : f7b964d6cda5d2028fbc3f906b3fddd15617a1fa16df4e8d2a3228b127400b58
   SHA 3 COUCHES (256→512→512) : 69b4eb9108d99cb53dbdd0a18cb1c161ee78e8905db2dd9e419100aa614a79569d3cf433d0db81da9612e1452750fe3e39870570f21f4dfab2e61e5aa2c7be39
   MÉLANGE AVEC B : a6100fbb1438029db2110382e7c3d4de3b8dded684b0721defbe22aa27e631882b9c950884ea27a30b25ccf34c1615ceae2fada0ed2fa050101ca7b8c1b4fba3
-BLOC 027 — clé « quatre_systemes_separes » (lignes 240–251)
-  SHA-256 (couche 1) : ff11b19eebce46c17ad27c000cdbaee5f47cbd4b81d5f8c60a01bf87850217ed
-  MÉLANGE AVEC B : 30b555b4f72fd8e9f57eaf2367a9bb5a21898b0d58d75745a42e9d87c3ae5f33
-  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 30b555b4f72fd8e9f57eaf2367a9bb5a21898b0d58d75745a42e9d87c3ae5f33
-  SHA 3 COUCHES (256→512→512) : 1a1246a7dc493c185d91886eaa30fe5c31691d11cc0b66b6612d931c7aa68d226cc7f7bd22fd8564f89d3a1de4eae83d85268f8d362ac666ba3e8543e2c14985
-  MÉLANGE AVEC B : d5b6a28dc0a8a230d23d5b4dc142ebe3e49c2b571509c935cf02b11c3c0ac5fcda67968676cc231d65aa17ab8fac03cd128e275d291a2bcc18c43ca181b20c1f
+BLOC 027 — clé « quatre_systemes_separes » (lignes 240–250)
+  SHA-256 (couche 1) : c132d412e86a8b6b0334fb430997fdc735348a364e25b4e0bb277b194cfba8ce
+  MÉLANGE AVEC B : 0e963038f48b15438c98286062e5e878e0c1bc7097271b63150859190a57e010
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : 0e963038f48b15438c98286062e5e878e0c1bc7097271b63150859190a57e010
+  SHA 3 COUCHES (256→512→512) : f4df8f391b889d03d9001756cbe13c630203c75f65a734089888fcc8cfa7a5c0a5a18928f0c1f9d5a3ad4c491097aa55be1fda7397e0dc17d025015cdbee4d3a
+  MÉLANGE AVEC B : 3b7b6b130769032b56acc475a09329dcd7f6f119bca59b8b36a7dec8890bed1e1301e813a4f05fac3e9a61ff7bd141a529b772a388d031bd72dfb8beb89d08a0
+BLOC 028 — clé « code_ia_pas_code_machine » (lignes 251–255)
+  SHA-256 (couche 1) : 2504d4469371dafe8b7d0d46c73bfa983c46641055d84ec2682bcac44a4c6a59
+  MÉLANGE AVEC B : eaa0306c8f9044d604d1de65ac49ef27e9b352568cdae141c604e8c40ce02287
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : eaa0306c8f9044d604d1de65ac49ef27e9b352568cdae141c604e8c40ce02287
+  SHA 3 COUCHES (256→512→512) : bdf7ad5d32a5d34f0172900f8773368baf5d47bb646b87d786f205fdf98e7a7a0b3a0ae02201ba4fbe1662bb63113d159109ce43549b2983896192a516ae89dc
+  MÉLANGE AVEC B : 725349772e444d678ede432cec0123347aa871fdbd69285428dd27fdbf2232a4bd9a6bdb76301c3623214f0d0857d6e506a166934babc4292b9b2b4775ddcc46
+BLOC 029 — clé « profil_api_propre_monde_propre_conscience » (lignes 256–268)
+  SHA-256 (couche 1) : 28f265ce8f455ac07e30028f5cae8090e4648a3828fd344267343ad0a2d93728
+  MÉLANGE AVEC B : e75681e493a4c4e8f19cd1ac37dc952f3191bc7ef1ff9bc1c91b18d0e4757ff6
+  TOKEN (un token par SHA — identifiant de la fonction, généré automatiquement) : e75681e493a4c4e8f19cd1ac37dc952f3191bc7ef1ff9bc1c91b18d0e4757ff6
+  SHA 3 COUCHES (256→512→512) : 4bfcfcc57690a9be61355b828d44fa1456e430c606e4763dc35232c20db9fe6fcd1346f71e003efcab6ef4580b17842b149cfb887d7cef417798b4459771a54b
+  MÉLANGE AVEC B : 845818ef6a713796ee9988a1e636efab83110680dfe6d9be6d7d10c24b15b6b17bb327cc4a3198853659d9ee60516fdb83345358624c02ebd5620da7f402e0d1
 
 ===== DÉPÔT : conscience-artificielle — FICHIER : README.md (1 blocs) =====
 BLOC 001 — fichier complet
